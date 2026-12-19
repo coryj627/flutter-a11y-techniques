@@ -1,0 +1,1241 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading test/probe_test.dart
+00:00 +0: p01 android
+F14PROBE p01 focus: Root Focus Scope
+F14PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+F14FT p01 android closed #6 role=none label="p01 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 android closed #7 role=none label="p01 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 android closed #9 role=none label="p01 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 android closed #11 role=none label="p01 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p01 chosen: Apple, Banana
+F14FT p01 android tap Banana -> p01 chosen: Apple, Banana
+F14FT p01 android after tap #6 role=none label="p01 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 android after tap #7 role=none label="p01 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 android after tap #9 role=none label="p01 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 android after tap #11 role=none label="p01 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p01 chosen: Apple
+F14PROBE p01 focus: TextButton: Before p01
+F14FT p01 android start -> p01 focus: TextButton: Before p01
+F14PROBE p01 focus: CheckboxListTile: p01 Apple
+F14FT p01 android key tab -> p01 focus: CheckboxListTile: p01 Apple | p01 chosen: Apple | focused nodes: "p01 Apple"
+F14PROBE p01 chosen: none
+F14FT p01 android key space -> p01 focus: CheckboxListTile: p01 Apple | p01 chosen: none | focused nodes: "p01 Apple"
+F14PROBE p01 focus: CheckboxListTile: p01 Banana
+F14FT p01 android key down -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+F14PROBE p01 chosen: Banana
+F14FT p01 android key space -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14PROBE p01 focus: CheckboxListTile: p01 Cherry
+F14FT p01 android key down -> p01 focus: CheckboxListTile: p01 Cherry | p01 chosen: Banana | focused nodes: "p01 Cherry"
+F14PROBE p01 focus: CheckboxListTile: p01 Banana
+F14FT p01 android key up -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 android key end -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 android key home -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 android key ctrl+a -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 android key shift+down -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14PROBE p01 chosen: none
+F14FT p01 android key enter -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+F14PROBE p01 focus: CheckboxListTile: p01 Cherry
+F14FT p01 android key tab -> p01 focus: CheckboxListTile: p01 Cherry | p01 chosen: none | focused nodes: "p01 Cherry"
+F14PROBE p01 focus: CheckboxListTile: p01 Banana
+F14FT p01 android key shift+tab -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+F14FT p01 android key escape -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+00:00 +1: p02 android
+F14PROBE p02 focus: Root Focus Scope
+F14PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02)
+F14FT p02 android closed #6 role=none label="p02 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p02 android closed #7 role=none label="p02 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 android closed #9 role=none label="p02 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 android closed #11 role=none label="p02 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p02 chosen: Apple, Banana
+F14FT p02 android tap Banana -> p02 chosen: Apple, Banana
+F14FT p02 android after tap #6 role=none label="p02 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p02 android after tap #7 role=none label="p02 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 android after tap #9 role=none label="p02 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 android after tap #11 role=none label="p02 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p02 chosen: Apple
+F14PROBE p02 focus: TextButton: Before p02
+F14FT p02 android start -> p02 focus: TextButton: Before p02
+F14PROBE p02 focus: CheckboxListTile: p02 Apple
+F14FT p02 android key tab -> p02 focus: CheckboxListTile: p02 Apple | p02 chosen: Apple | focused nodes: "p02 Apple"
+F14PROBE p02 chosen: none
+F14FT p02 android key space -> p02 focus: CheckboxListTile: p02 Apple | p02 chosen: none | focused nodes: "p02 Apple"
+F14PROBE p02 focus: CheckboxListTile: p02 Banana
+F14FT p02 android key down -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+F14PROBE p02 chosen: Banana
+F14FT p02 android key space -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14PROBE p02 focus: CheckboxListTile: p02 Cherry
+F14FT p02 android key down -> p02 focus: CheckboxListTile: p02 Cherry | p02 chosen: Banana | focused nodes: "p02 Cherry"
+F14PROBE p02 focus: CheckboxListTile: p02 Banana
+F14FT p02 android key up -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 android key end -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 android key home -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 android key ctrl+a -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 android key shift+down -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14PROBE p02 chosen: none
+F14FT p02 android key enter -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+F14PROBE p02 focus: CheckboxListTile: p02 Cherry
+F14FT p02 android key tab -> p02 focus: CheckboxListTile: p02 Cherry | p02 chosen: none | focused nodes: "p02 Cherry"
+F14PROBE p02 focus: CheckboxListTile: p02 Banana
+F14FT p02 android key shift+tab -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+F14FT p02 android key escape -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+00:00 +2: p03 android
+F14PROBE p03 focus: Root Focus Scope
+F14PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+F14FT p03 android closed #6 role=none label="p03 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 android closed #7 role=none label="p03 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 android closed #8 role=none label="p03 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 android closed #9 role=none label="p03 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p03 chosen: Apple, Banana
+F14FT p03 android tap Banana -> p03 chosen: Apple, Banana
+F14FT p03 android after tap #6 role=none label="p03 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 android after tap #7 role=none label="p03 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 android after tap #8 role=none label="p03 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 android after tap #9 role=none label="p03 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p03 chosen: Apple
+F14PROBE p03 focus: TextButton: Before p03
+F14FT p03 android start -> p03 focus: TextButton: Before p03
+F14PROBE p03 focus: ListTile: p03 Apple
+F14FT p03 android key tab -> p03 focus: ListTile: p03 Apple | p03 chosen: Apple | focused nodes: "p03 Apple"
+F14PROBE p03 chosen: none
+F14FT p03 android key space -> p03 focus: ListTile: p03 Apple | p03 chosen: none | focused nodes: "p03 Apple"
+F14PROBE p03 focus: ListTile: p03 Banana
+F14FT p03 android key down -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+F14PROBE p03 chosen: Banana
+F14FT p03 android key space -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14PROBE p03 focus: ListTile: p03 Cherry
+F14FT p03 android key down -> p03 focus: ListTile: p03 Cherry | p03 chosen: Banana | focused nodes: "p03 Cherry"
+F14PROBE p03 focus: ListTile: p03 Banana
+F14FT p03 android key up -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 android key end -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 android key home -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 android key ctrl+a -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 android key shift+down -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14PROBE p03 chosen: none
+F14FT p03 android key enter -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+F14PROBE p03 focus: ListTile: p03 Cherry
+F14FT p03 android key tab -> p03 focus: ListTile: p03 Cherry | p03 chosen: none | focused nodes: "p03 Cherry"
+F14PROBE p03 focus: ListTile: p03 Banana
+F14FT p03 android key shift+tab -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+F14FT p03 android key escape -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+00:00 +3: p04 android
+F14PROBE p04 focus: Root Focus Scope
+F14PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+F14FT p04 android closed #6 role=none label="p04 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 android closed #7 role=none label="p04 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 android closed #8 role=none label="p04 Banana" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 android closed #9 role=none label="p04 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p04 chosen: Apple, Banana
+F14FT p04 android tap Banana -> p04 chosen: Apple, Banana
+F14FT p04 android after tap #6 role=none label="p04 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 android after tap #7 role=none label="p04 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 android after tap #18 role=none label="p04 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 android after tap #9 role=none label="p04 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p04 chosen: Apple
+F14PROBE p04 focus: TextButton: Before p04
+F14FT p04 android start -> p04 focus: TextButton: Before p04
+F14PROBE p04 focus: ListTile: p04 Apple
+F14FT p04 android key tab -> p04 focus: ListTile: p04 Apple | p04 chosen: Apple | focused nodes: "p04 Apple"
+F14PROBE p04 chosen: none
+F14FT p04 android key space -> p04 focus: ListTile: p04 Apple | p04 chosen: none | focused nodes: "p04 Apple"
+F14PROBE p04 focus: ListTile: p04 Banana
+F14FT p04 android key down -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+F14PROBE p04 chosen: Banana
+F14FT p04 android key space -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14PROBE p04 focus: ListTile: p04 Cherry
+F14FT p04 android key down -> p04 focus: ListTile: p04 Cherry | p04 chosen: Banana | focused nodes: "p04 Cherry"
+F14PROBE p04 focus: ListTile: p04 Banana
+F14FT p04 android key up -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 android key end -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 android key home -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 android key ctrl+a -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 android key shift+down -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14PROBE p04 chosen: none
+F14FT p04 android key enter -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+F14PROBE p04 focus: ListTile: p04 Cherry
+F14FT p04 android key tab -> p04 focus: ListTile: p04 Cherry | p04 chosen: none | focused nodes: "p04 Cherry"
+F14PROBE p04 focus: ListTile: p04 Banana
+F14FT p04 android key shift+tab -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+F14FT p04 android key escape -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+00:00 +4: p05 android
+F14PROBE p05 focus: Root Focus Scope
+F14PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+F14FT p05 android closed #6 role=none label="p05 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 android closed #7 role=none label="p05 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 android closed #8 role=none label="p05 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 android closed #9 role=none label="p05 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p05 chosen: Apple, Banana
+F14FT p05 android tap Banana -> p05 chosen: Apple, Banana
+F14FT p05 android after tap #6 role=none label="p05 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 android after tap #7 role=none label="p05 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 android after tap #8 role=none label="p05 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 android after tap #9 role=none label="p05 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p05 chosen: Apple
+F14PROBE p05 focus: TextButton: Before p05
+F14FT p05 android start -> p05 focus: TextButton: Before p05
+F14PROBE p05 focus: FilterChip: p05 Apple
+F14FT p05 android key tab -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+F14PROBE p05 chosen: none
+F14FT p05 android key space -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14PROBE p05 focus: TextButton: After p05
+F14FT p05 android key down -> p05 focus: TextButton: After p05 | p05 chosen: none | focused nodes: "After p05"
+F14FT p05 android key space -> p05 focus: TextButton: After p05 | p05 chosen: none | focused nodes: "After p05"
+F14FT p05 android key down -> p05 focus: TextButton: After p05 | p05 chosen: none | focused nodes: "After p05"
+F14PROBE p05 focus: FilterChip: p05 Apple
+F14FT p05 android key up -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 android key end -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 android key home -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 android key ctrl+a -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 android key shift+down -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14PROBE p05 chosen: Apple
+F14FT p05 android key enter -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+F14PROBE p05 focus: FilterChip: p05 Banana
+F14FT p05 android key tab -> p05 focus: FilterChip: p05 Banana | p05 chosen: Apple | focused nodes: "p05 Banana"
+F14PROBE p05 focus: FilterChip: p05 Apple
+F14FT p05 android key shift+tab -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+F14FT p05 android key escape -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+00:00 +5: p06 android
+F14PROBE p06 focus: Root Focus Scope
+F14PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+F14FT p06 android closed #7 role=none label="p06 Fruits, choose any" value="" hint="" tooltip="" [button,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p06 android open #7 role=none label="p06 Fruits, choose any" value="" hint="" tooltip="" [button,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p06 android open #19 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 android open #21 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#20
+F14FT p06 android open #22 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 android open #24 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#23
+F14FT p06 android open #25 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 android open #27 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#26
+F14PROBE p06 chosen: Apple, Banana
+F14FT p06 android tap Banana -> p06 chosen: Apple, Banana
+F14FT p06 android after tap #7 role=none label="p06 Fruits, choose any" value="" hint="" tooltip="" [button,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p06 android after tap #19 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 android after tap #21 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#20
+F14FT p06 android after tap #22 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 android after tap #24 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#23
+F14FT p06 android after tap #25 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 android after tap #27 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#26
+F14PROBE p06 chosen: Apple
+F14PROBE p06 focus: TextButton: Before p06
+F14FT p06 android start -> p06 focus: TextButton: Before p06
+F14PROBE p06 focus: TextButton: p06 Fruits, choose any
+F14FT p06 android key tab -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key space -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14PROBE p06 focus: TextButton: After p06
+F14FT p06 android key down -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14FT p06 android key space -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14FT p06 android key down -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14PROBE p06 focus: TextButton: p06 Fruits, choose any
+F14FT p06 android key up -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key end -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key home -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key ctrl+a -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key shift+down -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key enter -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14PROBE p06 focus: TextButton: After p06
+F14FT p06 android key tab -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14PROBE p06 focus: TextButton: p06 Fruits, choose any
+F14FT p06 android key shift+tab -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 android key escape -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+00:01 +6: p07 android
+F14PROBE p07 focus: Root Focus Scope
+F14PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+F14FT p07 android closed #6 role=none label="p07 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 android closed #7 role=none label="p07 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 android closed #8 role=none label="p07 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 android closed #9 role=none label="p07 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p07 chosen: Apple, Banana
+F14FT p07 android tap Banana -> p07 chosen: Apple, Banana
+F14FT p07 android after tap #6 role=none label="p07 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 android after tap #7 role=none label="p07 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 android after tap #8 role=none label="p07 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 android after tap #9 role=none label="p07 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p07 chosen: Apple
+F14PROBE p07 focus: TextButton: Before p07
+F14FT p07 android start -> p07 focus: TextButton: Before p07
+F14PROBE p07 focus: TextButton: After p07
+F14FT p07 android key tab -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 android key space -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 android key down -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 android key space -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 android key down -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14PROBE p07 focus: TextButton: Before p07
+F14FT p07 android key up -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 android key end -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 android key home -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 android key ctrl+a -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 android key shift+down -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 android key enter -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14PROBE p07 focus: TextButton: After p07
+F14FT p07 android key tab -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14PROBE p07 focus: TextButton: Before p07
+F14FT p07 android key shift+tab -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 android key escape -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+00:01 +7: p08 android
+F14PROBE p08 focus: Root Focus Scope
+F14PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08)
+F14FT p08 android closed #6 role=none label="p08 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 android closed #7 role=none label="p08 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 android closed #9 role=none label="p08 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 android closed #11 role=none label="p08 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p08 chosen: Apple, Banana
+F14FT p08 android tap Banana -> p08 chosen: Apple, Banana
+F14FT p08 android after tap #6 role=none label="p08 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 android after tap #7 role=none label="p08 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 android after tap #9 role=none label="p08 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 android after tap #11 role=none label="p08 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p08 chosen: Apple
+F14PROBE p08 focus: TextButton: Before p08
+F14FT p08 android start -> p08 focus: TextButton: Before p08
+F14PROBE p08 focus: CupertinoListTile: p08 Apple
+F14FT p08 android key tab -> p08 focus: CupertinoListTile: p08 Apple | p08 chosen: Apple | focused nodes: ""
+F14PROBE p08 chosen: none
+F14FT p08 android key space -> p08 focus: CupertinoListTile: p08 Apple | p08 chosen: none | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Banana
+F14FT p08 android key down -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+F14PROBE p08 chosen: Banana
+F14FT p08 android key space -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Cherry
+F14FT p08 android key down -> p08 focus: CupertinoListTile: p08 Cherry | p08 chosen: Banana | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Banana
+F14FT p08 android key up -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 android key end -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 android key home -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 android key ctrl+a -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 android key shift+down -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14PROBE p08 chosen: none
+F14FT p08 android key enter -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Cherry
+F14FT p08 android key tab -> p08 focus: CupertinoListTile: p08 Cherry | p08 chosen: none | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Banana
+F14FT p08 android key shift+tab -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+F14FT p08 android key escape -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+00:01 +8: p09 android
+F14PROBE p09 focus: Root Focus Scope
+F14PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+F14FT p09 android closed #6 role=none label="p09 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p09 android closed #17 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p09 android closed #9 role=none label="p09 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#8
+F14FT p09 android closed #12 role=none label="p09 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p09 android closed #15 role=none label="p09 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p09 chosen: Apple, Banana
+F14FT p09 android tap Banana -> p09 chosen: Apple, Banana
+F14FT p09 android after tap #6 role=none label="p09 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p09 android after tap #17 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p09 android after tap #9 role=none label="p09 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#8
+F14FT p09 android after tap #12 role=none label="p09 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p09 android after tap #15 role=none label="p09 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p09 chosen: Apple
+F14PROBE p09 focus: TextButton: Before p09
+F14FT p09 android start -> p09 focus: TextButton: Before p09
+F14PROBE p09 focus: CheckboxListTile: p09 Apple
+F14FT p09 android key tab -> p09 focus: CheckboxListTile: p09 Apple | p09 chosen: Apple | focused nodes: "p09 Apple"
+F14PROBE p09 chosen: none
+F14FT p09 android key space -> p09 focus: CheckboxListTile: p09 Apple | p09 chosen: none | focused nodes: "p09 Apple"
+F14PROBE p09 focus: CheckboxListTile: p09 Banana
+F14FT p09 android key down -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+F14PROBE p09 chosen: Banana
+F14FT p09 android key space -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14PROBE p09 focus: CheckboxListTile: p09 Cherry
+F14FT p09 android key down -> p09 focus: CheckboxListTile: p09 Cherry | p09 chosen: Banana | focused nodes: "p09 Cherry"
+F14PROBE p09 focus: CheckboxListTile: p09 Banana
+F14FT p09 android key up -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 android key end -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 android key home -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 android key ctrl+a -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 android key shift+down -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14PROBE p09 chosen: none
+F14FT p09 android key enter -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+F14PROBE p09 focus: CheckboxListTile: p09 Cherry
+F14FT p09 android key tab -> p09 focus: CheckboxListTile: p09 Cherry | p09 chosen: none | focused nodes: "p09 Cherry"
+F14PROBE p09 focus: CheckboxListTile: p09 Banana
+F14FT p09 android key shift+tab -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+F14FT p09 android key escape -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+00:01 +9: p10 android
+F14PROBE p10 focus: Root Focus Scope
+F14PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10)
+F14FT p10 android closed #6 role=none label="p10 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 android closed #7 role=list label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 android closed #8 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 android closed #9 role=none label="p10 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#8
+F14FT p10 android closed #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 android closed #12 role=none label="p10 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p10 android closed #14 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 android closed #15 role=none label="p10 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p10 chosen: Apple, Banana
+F14FT p10 android tap Banana -> p10 chosen: Apple, Banana
+F14FT p10 android after tap #6 role=none label="p10 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 android after tap #7 role=list label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 android after tap #8 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 android after tap #9 role=none label="p10 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#8
+F14FT p10 android after tap #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 android after tap #12 role=none label="p10 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p10 android after tap #14 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 android after tap #15 role=none label="p10 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p10 chosen: Apple
+F14PROBE p10 focus: TextButton: Before p10
+F14FT p10 android start -> p10 focus: TextButton: Before p10
+F14PROBE p10 focus: CheckboxListTile: p10 Apple
+F14FT p10 android key tab -> p10 focus: CheckboxListTile: p10 Apple | p10 chosen: Apple | focused nodes: "p10 Apple"
+F14PROBE p10 chosen: none
+F14FT p10 android key space -> p10 focus: CheckboxListTile: p10 Apple | p10 chosen: none | focused nodes: "p10 Apple"
+F14PROBE p10 focus: CheckboxListTile: p10 Banana
+F14FT p10 android key down -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+F14PROBE p10 chosen: Banana
+F14FT p10 android key space -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14PROBE p10 focus: CheckboxListTile: p10 Cherry
+F14FT p10 android key down -> p10 focus: CheckboxListTile: p10 Cherry | p10 chosen: Banana | focused nodes: "p10 Cherry"
+F14PROBE p10 focus: CheckboxListTile: p10 Banana
+F14FT p10 android key up -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 android key end -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 android key home -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 android key ctrl+a -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 android key shift+down -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14PROBE p10 chosen: none
+F14FT p10 android key enter -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+F14PROBE p10 focus: CheckboxListTile: p10 Cherry
+F14FT p10 android key tab -> p10 focus: CheckboxListTile: p10 Cherry | p10 chosen: none | focused nodes: "p10 Cherry"
+F14PROBE p10 focus: CheckboxListTile: p10 Banana
+F14FT p10 android key shift+tab -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+F14FT p10 android key escape -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+00:01 +10: p11 android
+F14PROBE p11 focus: Root Focus Scope
+F14PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p11)
+F14FT p11 android closed #6 role=none label="p11 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p11 android closed #11 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p11 android closed #8 role=none label="p11 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 android closed #9 role=none label="p11 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 android closed #10 role=none label="p11 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p11 chosen: Apple, Banana
+F14FT p11 android tap Banana -> p11 chosen: Apple, Banana
+F14FT p11 android after tap #6 role=none label="p11 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p11 android after tap #11 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p11 android after tap #8 role=none label="p11 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 android after tap #9 role=none label="p11 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 android after tap #10 role=none label="p11 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p11 chosen: Apple
+F14PROBE p11 focus: TextButton: Before p11
+F14FT p11 android start -> p11 focus: TextButton: Before p11
+F14PROBE p11 focus: ListTile: p11 Apple
+F14FT p11 android key tab -> p11 focus: ListTile: p11 Apple | p11 chosen: Apple | focused nodes: "p11 Apple"
+F14PROBE p11 chosen: none
+F14FT p11 android key space -> p11 focus: ListTile: p11 Apple | p11 chosen: none | focused nodes: "p11 Apple"
+F14PROBE p11 focus: ListTile: p11 Banana
+F14FT p11 android key down -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+F14PROBE p11 chosen: Banana
+F14FT p11 android key space -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14PROBE p11 focus: ListTile: p11 Cherry
+F14FT p11 android key down -> p11 focus: ListTile: p11 Cherry | p11 chosen: Banana | focused nodes: "p11 Cherry"
+F14PROBE p11 focus: ListTile: p11 Banana
+F14FT p11 android key up -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 android key end -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 android key home -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 android key ctrl+a -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 android key shift+down -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14PROBE p11 chosen: none
+F14FT p11 android key enter -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+F14PROBE p11 focus: ListTile: p11 Cherry
+F14FT p11 android key tab -> p11 focus: ListTile: p11 Cherry | p11 chosen: none | focused nodes: "p11 Cherry"
+F14PROBE p11 focus: ListTile: p11 Banana
+F14FT p11 android key shift+tab -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+F14FT p11 android key escape -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+00:01 +11: p12 android
+F14PROBE p12 focus: Root Focus Scope
+F14PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+F14FT p12 android closed #6 role=none label="p12 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p12 android closed #7 role=none label="p12 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 android closed #8 role=none label="p12 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 android closed #9 role=none label="p12 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p12 chosen: Apple, Banana
+F14FT p12 android tap Banana -> p12 chosen: Apple, Banana
+F14FT p12 android after tap #6 role=none label="p12 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p12 android after tap #7 role=none label="p12 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 android after tap #8 role=none label="p12 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 android after tap #9 role=none label="p12 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p12 chosen: Apple
+F14PROBE p12 focus: TextButton: Before p12
+F14FT p12 android start -> p12 focus: TextButton: Before p12
+F14PROBE p12 focus: ListTile: p12 Apple
+F14FT p12 android key tab -> p12 focus: ListTile: p12 Apple | p12 chosen: Apple | focused nodes: "p12 Apple"
+F14PROBE p12 chosen: none
+F14FT p12 android key space -> p12 focus: ListTile: p12 Apple | p12 chosen: none | focused nodes: "p12 Apple"
+F14PROBE p12 focus: ListTile: p12 Banana
+F14FT p12 android key down -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+F14PROBE p12 chosen: Banana
+F14FT p12 android key space -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14PROBE p12 focus: ListTile: p12 Cherry
+F14FT p12 android key down -> p12 focus: ListTile: p12 Cherry | p12 chosen: Banana | focused nodes: "p12 Cherry"
+F14PROBE p12 focus: ListTile: p12 Banana
+F14FT p12 android key up -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 android key end -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 android key home -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 android key ctrl+a -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 android key shift+down -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14PROBE p12 chosen: none
+F14FT p12 android key enter -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+F14PROBE p12 focus: ListTile: p12 Cherry
+F14FT p12 android key tab -> p12 focus: ListTile: p12 Cherry | p12 chosen: none | focused nodes: "p12 Cherry"
+F14PROBE p12 focus: ListTile: p12 Banana
+F14FT p12 android key shift+tab -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+F14FT p12 android key escape -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+00:01 +12: p13 android
+F14PROBE p13 focus: Root Focus Scope
+F14PROBE p13 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p13)
+F14FT p13 android closed #6 role=list label="p13 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p13 android closed #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 android closed #8 role=none label="p13 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#7
+F14FT p13 android closed #10 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 android closed #11 role=none label="p13 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#10
+F14FT p13 android closed #13 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 android closed #14 role=none label="p13 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#13
+F14FT p13 android closed #23 role=none label="p13 p10 with the list named by its visible label (Semantics(label:))" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#21
+F14PROBE p13 chosen: Apple, Banana
+F14FT p13 android tap Banana -> p13 chosen: Apple, Banana
+F14FT p13 android after tap #6 role=list label="p13 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p13 android after tap #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 android after tap #8 role=none label="p13 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#7
+F14FT p13 android after tap #10 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 android after tap #11 role=none label="p13 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#10
+F14FT p13 android after tap #13 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 android after tap #14 role=none label="p13 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#13
+F14FT p13 android after tap #23 role=none label="p13 p10 with the list named by its visible label (Semantics(label:))" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#21
+F14PROBE p13 chosen: Apple
+F14PROBE p13 focus: TextButton: Before p13
+F14FT p13 android start -> p13 focus: TextButton: Before p13
+F14PROBE p13 focus: CheckboxListTile: p13 Apple
+F14FT p13 android key tab -> p13 focus: CheckboxListTile: p13 Apple | p13 chosen: Apple | focused nodes: "p13 Apple"
+F14PROBE p13 chosen: none
+F14FT p13 android key space -> p13 focus: CheckboxListTile: p13 Apple | p13 chosen: none | focused nodes: "p13 Apple"
+F14PROBE p13 focus: CheckboxListTile: p13 Banana
+F14FT p13 android key down -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+F14PROBE p13 chosen: Banana
+F14FT p13 android key space -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14PROBE p13 focus: CheckboxListTile: p13 Cherry
+F14FT p13 android key down -> p13 focus: CheckboxListTile: p13 Cherry | p13 chosen: Banana | focused nodes: "p13 Cherry"
+F14PROBE p13 focus: CheckboxListTile: p13 Banana
+F14FT p13 android key up -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 android key end -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 android key home -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 android key ctrl+a -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 android key shift+down -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14PROBE p13 chosen: none
+F14FT p13 android key enter -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+F14PROBE p13 focus: CheckboxListTile: p13 Cherry
+F14FT p13 android key tab -> p13 focus: CheckboxListTile: p13 Cherry | p13 chosen: none | focused nodes: "p13 Cherry"
+F14PROBE p13 focus: CheckboxListTile: p13 Banana
+F14FT p13 android key shift+tab -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+F14FT p13 android key escape -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+00:01 +13: p14 android
+F14PROBE p14 focus: Root Focus Scope
+F14PROBE p14 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p14)
+F14FT p14 android closed #6 role=list label="p14 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p14 android closed #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 android closed #8 role=none label="p14 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#7
+F14FT p14 android closed #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 android closed #10 role=none label="p14 Banana" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#9
+F14FT p14 android closed #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 android closed #12 role=none label="p14 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p14 chosen: Apple, Banana
+F14FT p14 android tap Banana -> p14 chosen: Apple, Banana
+F14FT p14 android after tap #6 role=list label="p14 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p14 android after tap #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 android after tap #8 role=none label="p14 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#7
+F14FT p14 android after tap #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 android after tap #21 role=none label="p14 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#9
+F14FT p14 android after tap #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 android after tap #12 role=none label="p14 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p14 chosen: Apple
+F14PROBE p14 focus: TextButton: Before p14
+F14FT p14 android start -> p14 focus: TextButton: Before p14
+F14PROBE p14 focus: ListTile: p14 Apple
+F14FT p14 android key tab -> p14 focus: ListTile: p14 Apple | p14 chosen: Apple | focused nodes: "p14 Apple"
+F14PROBE p14 chosen: none
+F14FT p14 android key space -> p14 focus: ListTile: p14 Apple | p14 chosen: none | focused nodes: "p14 Apple"
+F14PROBE p14 focus: ListTile: p14 Banana
+F14FT p14 android key down -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+F14PROBE p14 chosen: Banana
+F14FT p14 android key space -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14PROBE p14 focus: ListTile: p14 Cherry
+F14FT p14 android key down -> p14 focus: ListTile: p14 Cherry | p14 chosen: Banana | focused nodes: "p14 Cherry"
+F14PROBE p14 focus: ListTile: p14 Banana
+F14FT p14 android key up -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 android key end -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 android key home -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 android key ctrl+a -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 android key shift+down -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14PROBE p14 chosen: none
+F14FT p14 android key enter -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+F14PROBE p14 focus: ListTile: p14 Cherry
+F14FT p14 android key tab -> p14 focus: ListTile: p14 Cherry | p14 chosen: none | focused nodes: "p14 Cherry"
+F14PROBE p14 focus: ListTile: p14 Banana
+F14FT p14 android key shift+tab -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+F14FT p14 android key escape -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+00:01 +14: p15 android
+F14PROBE p15 focus: Root Focus Scope
+F14PROBE p15 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p15)
+F14FT p15 android closed #6 role=list label="p15 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p15 android closed #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 android closed #8 role=none label="p15 Apple" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#7
+F14FT p15 android closed #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 android closed #10 role=none label="p15 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#9
+F14FT p15 android closed #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 android closed #12 role=none label="p15 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p15 chosen: Apple, Banana
+F14FT p15 android tap Banana -> p15 chosen: Apple, Banana
+F14FT p15 android after tap #6 role=list label="p15 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p15 android after tap #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 android after tap #8 role=none label="p15 Apple" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#7
+F14FT p15 android after tap #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 android after tap #10 role=none label="p15 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#9
+F14FT p15 android after tap #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 android after tap #12 role=none label="p15 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap,focus} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p15 chosen: Apple
+F14PROBE p15 focus: TextButton: Before p15
+F14FT p15 android start -> p15 focus: TextButton: Before p15
+F14PROBE p15 focus: ListTile: p15 Apple
+F14FT p15 android key tab -> p15 focus: ListTile: p15 Apple | p15 chosen: Apple | focused nodes: "p15 Apple"
+F14PROBE p15 chosen: none
+F14FT p15 android key space -> p15 focus: ListTile: p15 Apple | p15 chosen: none | focused nodes: "p15 Apple"
+F14PROBE p15 focus: ListTile: p15 Banana
+F14FT p15 android key down -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+F14PROBE p15 chosen: Banana
+F14FT p15 android key space -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14PROBE p15 focus: ListTile: p15 Cherry
+F14FT p15 android key down -> p15 focus: ListTile: p15 Cherry | p15 chosen: Banana | focused nodes: "p15 Cherry"
+F14PROBE p15 focus: ListTile: p15 Banana
+F14FT p15 android key up -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 android key end -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 android key home -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 android key ctrl+a -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 android key shift+down -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14PROBE p15 chosen: none
+F14FT p15 android key enter -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+F14PROBE p15 focus: ListTile: p15 Cherry
+F14FT p15 android key tab -> p15 focus: ListTile: p15 Cherry | p15 chosen: none | focused nodes: "p15 Cherry"
+F14PROBE p15 focus: ListTile: p15 Banana
+F14FT p15 android key shift+tab -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+F14FT p15 android key escape -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+00:01 +15: p01 iOS
+F14PROBE p01 focus: Root Focus Scope
+F14PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+F14FT p01 iOS closed #6 role=none label="p01 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 iOS closed #7 role=none label="p01 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 iOS closed #9 role=none label="p01 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 iOS closed #11 role=none label="p01 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p01 chosen: Apple, Banana
+F14FT p01 iOS tap Banana -> p01 chosen: Apple, Banana
+F14FT p01 iOS after tap #6 role=none label="p01 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 iOS after tap #7 role=none label="p01 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 iOS after tap #9 role=none label="p01 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p01 iOS after tap #11 role=none label="p01 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p01 chosen: Apple
+F14PROBE p01 focus: TextButton: Before p01
+F14FT p01 iOS start -> p01 focus: TextButton: Before p01
+F14PROBE p01 focus: CheckboxListTile: p01 Apple
+F14FT p01 iOS key tab -> p01 focus: CheckboxListTile: p01 Apple | p01 chosen: Apple | focused nodes: "p01 Apple"
+F14PROBE p01 chosen: none
+F14FT p01 iOS key space -> p01 focus: CheckboxListTile: p01 Apple | p01 chosen: none | focused nodes: "p01 Apple"
+F14PROBE p01 focus: CheckboxListTile: p01 Banana
+F14FT p01 iOS key down -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+F14PROBE p01 chosen: Banana
+F14FT p01 iOS key space -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14PROBE p01 focus: CheckboxListTile: p01 Cherry
+F14FT p01 iOS key down -> p01 focus: CheckboxListTile: p01 Cherry | p01 chosen: Banana | focused nodes: "p01 Cherry"
+F14PROBE p01 focus: CheckboxListTile: p01 Banana
+F14FT p01 iOS key up -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 iOS key end -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 iOS key home -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 iOS key ctrl+a -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14FT p01 iOS key shift+down -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana | focused nodes: "p01 Banana"
+F14PROBE p01 chosen: none
+F14FT p01 iOS key enter -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+F14PROBE p01 focus: CheckboxListTile: p01 Cherry
+F14FT p01 iOS key tab -> p01 focus: CheckboxListTile: p01 Cherry | p01 chosen: none | focused nodes: "p01 Cherry"
+F14PROBE p01 focus: CheckboxListTile: p01 Banana
+F14FT p01 iOS key shift+tab -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+F14FT p01 iOS key escape -> p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none | focused nodes: "p01 Banana"
+00:01 +16: p02 iOS
+F14PROBE p02 focus: Root Focus Scope
+F14PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02)
+F14FT p02 iOS closed #6 role=none label="p02 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p02 iOS closed #7 role=none label="p02 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 iOS closed #9 role=none label="p02 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 iOS closed #11 role=none label="p02 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p02 chosen: Apple, Banana
+F14FT p02 iOS tap Banana -> p02 chosen: Apple, Banana
+F14FT p02 iOS after tap #6 role=none label="p02 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p02 iOS after tap #7 role=none label="p02 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 iOS after tap #9 role=none label="p02 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p02 iOS after tap #11 role=none label="p02 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p02 chosen: Apple
+F14PROBE p02 focus: TextButton: Before p02
+F14FT p02 iOS start -> p02 focus: TextButton: Before p02
+F14PROBE p02 focus: CheckboxListTile: p02 Apple
+F14FT p02 iOS key tab -> p02 focus: CheckboxListTile: p02 Apple | p02 chosen: Apple | focused nodes: "p02 Apple"
+F14PROBE p02 chosen: none
+F14FT p02 iOS key space -> p02 focus: CheckboxListTile: p02 Apple | p02 chosen: none | focused nodes: "p02 Apple"
+F14PROBE p02 focus: CheckboxListTile: p02 Banana
+F14FT p02 iOS key down -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+F14PROBE p02 chosen: Banana
+F14FT p02 iOS key space -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14PROBE p02 focus: CheckboxListTile: p02 Cherry
+F14FT p02 iOS key down -> p02 focus: CheckboxListTile: p02 Cherry | p02 chosen: Banana | focused nodes: "p02 Cherry"
+F14PROBE p02 focus: CheckboxListTile: p02 Banana
+F14FT p02 iOS key up -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 iOS key end -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 iOS key home -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 iOS key ctrl+a -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14FT p02 iOS key shift+down -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: Banana | focused nodes: "p02 Banana"
+F14PROBE p02 chosen: none
+F14FT p02 iOS key enter -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+F14PROBE p02 focus: CheckboxListTile: p02 Cherry
+F14FT p02 iOS key tab -> p02 focus: CheckboxListTile: p02 Cherry | p02 chosen: none | focused nodes: "p02 Cherry"
+F14PROBE p02 focus: CheckboxListTile: p02 Banana
+F14FT p02 iOS key shift+tab -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+F14FT p02 iOS key escape -> p02 focus: CheckboxListTile: p02 Banana | p02 chosen: none | focused nodes: "p02 Banana"
+00:02 +17: p03 iOS
+F14PROBE p03 focus: Root Focus Scope
+F14PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+F14FT p03 iOS closed #6 role=none label="p03 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 iOS closed #7 role=none label="p03 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 iOS closed #8 role=none label="p03 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 iOS closed #9 role=none label="p03 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p03 chosen: Apple, Banana
+F14FT p03 iOS tap Banana -> p03 chosen: Apple, Banana
+F14FT p03 iOS after tap #6 role=none label="p03 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 iOS after tap #7 role=none label="p03 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 iOS after tap #8 role=none label="p03 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p03 iOS after tap #9 role=none label="p03 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p03 chosen: Apple
+F14PROBE p03 focus: TextButton: Before p03
+F14FT p03 iOS start -> p03 focus: TextButton: Before p03
+F14PROBE p03 focus: ListTile: p03 Apple
+F14FT p03 iOS key tab -> p03 focus: ListTile: p03 Apple | p03 chosen: Apple | focused nodes: "p03 Apple"
+F14PROBE p03 chosen: none
+F14FT p03 iOS key space -> p03 focus: ListTile: p03 Apple | p03 chosen: none | focused nodes: "p03 Apple"
+F14PROBE p03 focus: ListTile: p03 Banana
+F14FT p03 iOS key down -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+F14PROBE p03 chosen: Banana
+F14FT p03 iOS key space -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14PROBE p03 focus: ListTile: p03 Cherry
+F14FT p03 iOS key down -> p03 focus: ListTile: p03 Cherry | p03 chosen: Banana | focused nodes: "p03 Cherry"
+F14PROBE p03 focus: ListTile: p03 Banana
+F14FT p03 iOS key up -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 iOS key end -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 iOS key home -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 iOS key ctrl+a -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14FT p03 iOS key shift+down -> p03 focus: ListTile: p03 Banana | p03 chosen: Banana | focused nodes: "p03 Banana"
+F14PROBE p03 chosen: none
+F14FT p03 iOS key enter -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+F14PROBE p03 focus: ListTile: p03 Cherry
+F14FT p03 iOS key tab -> p03 focus: ListTile: p03 Cherry | p03 chosen: none | focused nodes: "p03 Cherry"
+F14PROBE p03 focus: ListTile: p03 Banana
+F14FT p03 iOS key shift+tab -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+F14FT p03 iOS key escape -> p03 focus: ListTile: p03 Banana | p03 chosen: none | focused nodes: "p03 Banana"
+00:02 +18: p04 iOS
+F14PROBE p04 focus: Root Focus Scope
+F14PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+F14FT p04 iOS closed #6 role=none label="p04 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 iOS closed #7 role=none label="p04 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 iOS closed #8 role=none label="p04 Banana" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 iOS closed #9 role=none label="p04 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p04 chosen: Apple, Banana
+F14FT p04 iOS tap Banana -> p04 chosen: Apple, Banana
+F14FT p04 iOS after tap #6 role=none label="p04 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 iOS after tap #7 role=none label="p04 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 iOS after tap #18 role=none label="p04 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p04 iOS after tap #9 role=none label="p04 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p04 chosen: Apple
+F14PROBE p04 focus: TextButton: Before p04
+F14FT p04 iOS start -> p04 focus: TextButton: Before p04
+F14PROBE p04 focus: ListTile: p04 Apple
+F14FT p04 iOS key tab -> p04 focus: ListTile: p04 Apple | p04 chosen: Apple | focused nodes: "p04 Apple"
+F14PROBE p04 chosen: none
+F14FT p04 iOS key space -> p04 focus: ListTile: p04 Apple | p04 chosen: none | focused nodes: "p04 Apple"
+F14PROBE p04 focus: ListTile: p04 Banana
+F14FT p04 iOS key down -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+F14PROBE p04 chosen: Banana
+F14FT p04 iOS key space -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14PROBE p04 focus: ListTile: p04 Cherry
+F14FT p04 iOS key down -> p04 focus: ListTile: p04 Cherry | p04 chosen: Banana | focused nodes: "p04 Cherry"
+F14PROBE p04 focus: ListTile: p04 Banana
+F14FT p04 iOS key up -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 iOS key end -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 iOS key home -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 iOS key ctrl+a -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14FT p04 iOS key shift+down -> p04 focus: ListTile: p04 Banana | p04 chosen: Banana | focused nodes: "p04 Banana"
+F14PROBE p04 chosen: none
+F14FT p04 iOS key enter -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+F14PROBE p04 focus: ListTile: p04 Cherry
+F14FT p04 iOS key tab -> p04 focus: ListTile: p04 Cherry | p04 chosen: none | focused nodes: "p04 Cherry"
+F14PROBE p04 focus: ListTile: p04 Banana
+F14FT p04 iOS key shift+tab -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+F14FT p04 iOS key escape -> p04 focus: ListTile: p04 Banana | p04 chosen: none | focused nodes: "p04 Banana"
+00:02 +19: p05 iOS
+F14PROBE p05 focus: Root Focus Scope
+F14PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+F14FT p05 iOS closed #6 role=none label="p05 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 iOS closed #7 role=none label="p05 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 iOS closed #8 role=none label="p05 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 iOS closed #9 role=none label="p05 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p05 chosen: Apple, Banana
+F14FT p05 iOS tap Banana -> p05 chosen: Apple, Banana
+F14FT p05 iOS after tap #6 role=none label="p05 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 iOS after tap #7 role=none label="p05 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 iOS after tap #8 role=none label="p05 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p05 iOS after tap #9 role=none label="p05 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p05 chosen: Apple
+F14PROBE p05 focus: TextButton: Before p05
+F14FT p05 iOS start -> p05 focus: TextButton: Before p05
+F14PROBE p05 focus: FilterChip: p05 Apple
+F14FT p05 iOS key tab -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+F14PROBE p05 chosen: none
+F14FT p05 iOS key space -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14PROBE p05 focus: TextButton: After p05
+F14FT p05 iOS key down -> p05 focus: TextButton: After p05 | p05 chosen: none | focused nodes: "After p05"
+F14FT p05 iOS key space -> p05 focus: TextButton: After p05 | p05 chosen: none | focused nodes: "After p05"
+F14FT p05 iOS key down -> p05 focus: TextButton: After p05 | p05 chosen: none | focused nodes: "After p05"
+F14PROBE p05 focus: FilterChip: p05 Apple
+F14FT p05 iOS key up -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 iOS key end -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 iOS key home -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 iOS key ctrl+a -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14FT p05 iOS key shift+down -> p05 focus: FilterChip: p05 Apple | p05 chosen: none | focused nodes: "p05 Apple"
+F14PROBE p05 chosen: Apple
+F14FT p05 iOS key enter -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+F14PROBE p05 focus: FilterChip: p05 Banana
+F14FT p05 iOS key tab -> p05 focus: FilterChip: p05 Banana | p05 chosen: Apple | focused nodes: "p05 Banana"
+F14PROBE p05 focus: FilterChip: p05 Apple
+F14FT p05 iOS key shift+tab -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+F14FT p05 iOS key escape -> p05 focus: FilterChip: p05 Apple | p05 chosen: Apple | focused nodes: "p05 Apple"
+00:02 +20: p06 iOS
+F14PROBE p06 focus: Root Focus Scope
+F14PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+F14FT p06 iOS closed #7 role=none label="p06 Fruits, choose any" value="" hint="" tooltip="" [button,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p06 iOS open #7 role=none label="p06 Fruits, choose any" value="" hint="" tooltip="" [button,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p06 iOS open #19 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 iOS open #21 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#20
+F14FT p06 iOS open #22 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 iOS open #24 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#23
+F14FT p06 iOS open #25 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 iOS open #27 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#26
+F14PROBE p06 chosen: Apple, Banana
+F14FT p06 iOS tap Banana -> p06 chosen: Apple, Banana
+F14FT p06 iOS after tap #7 role=none label="p06 Fruits, choose any" value="" hint="" tooltip="" [button,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p06 iOS after tap #19 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 iOS after tap #21 role=none label="p06 Apple" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#20
+F14FT p06 iOS after tap #22 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 iOS after tap #24 role=none label="p06 Banana" value="" hint="" tooltip="" [checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#23
+F14FT p06 iOS after tap #25 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#18
+F14FT p06 iOS after tap #27 role=none label="p06 Cherry" value="" hint="" tooltip="" [checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#26
+F14PROBE p06 chosen: Apple
+F14PROBE p06 focus: TextButton: Before p06
+F14FT p06 iOS start -> p06 focus: TextButton: Before p06
+F14PROBE p06 focus: TextButton: p06 Fruits, choose any
+F14FT p06 iOS key tab -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key space -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14PROBE p06 focus: TextButton: After p06
+F14FT p06 iOS key down -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14FT p06 iOS key space -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14FT p06 iOS key down -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14PROBE p06 focus: TextButton: p06 Fruits, choose any
+F14FT p06 iOS key up -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key end -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key home -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key ctrl+a -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key shift+down -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key enter -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14PROBE p06 focus: TextButton: After p06
+F14FT p06 iOS key tab -> p06 focus: TextButton: After p06 | p06 chosen: Apple | focused nodes: "After p06"
+F14PROBE p06 focus: TextButton: p06 Fruits, choose any
+F14FT p06 iOS key shift+tab -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+F14FT p06 iOS key escape -> p06 focus: TextButton: p06 Fruits, choose any | p06 chosen: Apple | focused nodes: "p06 Fruits, choose any"
+00:02 +21: p07 iOS
+F14PROBE p07 focus: Root Focus Scope
+F14PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+F14FT p07 iOS closed #6 role=none label="p07 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 iOS closed #7 role=none label="p07 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 iOS closed #8 role=none label="p07 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 iOS closed #9 role=none label="p07 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p07 chosen: Apple, Banana
+F14FT p07 iOS tap Banana -> p07 chosen: Apple, Banana
+F14FT p07 iOS after tap #6 role=none label="p07 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 iOS after tap #7 role=none label="p07 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 iOS after tap #8 role=none label="p07 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p07 iOS after tap #9 role=none label="p07 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p07 chosen: Apple
+F14PROBE p07 focus: TextButton: Before p07
+F14FT p07 iOS start -> p07 focus: TextButton: Before p07
+F14PROBE p07 focus: TextButton: After p07
+F14FT p07 iOS key tab -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 iOS key space -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 iOS key down -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 iOS key space -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14FT p07 iOS key down -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14PROBE p07 focus: TextButton: Before p07
+F14FT p07 iOS key up -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 iOS key end -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 iOS key home -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 iOS key ctrl+a -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 iOS key shift+down -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 iOS key enter -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14PROBE p07 focus: TextButton: After p07
+F14FT p07 iOS key tab -> p07 focus: TextButton: After p07 | p07 chosen: Apple | focused nodes: "After p07"
+F14PROBE p07 focus: TextButton: Before p07
+F14FT p07 iOS key shift+tab -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+F14FT p07 iOS key escape -> p07 focus: TextButton: Before p07 | p07 chosen: Apple | focused nodes: "Before p07"
+00:02 +22: p08 iOS
+F14PROBE p08 focus: Root Focus Scope
+F14PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08)
+F14FT p08 iOS closed #6 role=none label="p08 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 iOS closed #7 role=none label="p08 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 iOS closed #9 role=none label="p08 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 iOS closed #11 role=none label="p08 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p08 chosen: Apple, Banana
+F14FT p08 iOS tap Banana -> p08 chosen: Apple, Banana
+F14FT p08 iOS after tap #6 role=none label="p08 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 iOS after tap #7 role=none label="p08 Apple" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 iOS after tap #9 role=none label="p08 Banana" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14FT p08 iOS after tap #11 role=none label="p08 Cherry" value="" hint="" tooltip="" [] {tap} scrollIndex=null scrollChildren=null parent=#4
+F14PROBE p08 chosen: Apple
+F14PROBE p08 focus: TextButton: Before p08
+F14FT p08 iOS start -> p08 focus: TextButton: Before p08
+F14PROBE p08 focus: CupertinoListTile: p08 Apple
+F14FT p08 iOS key tab -> p08 focus: CupertinoListTile: p08 Apple | p08 chosen: Apple | focused nodes: ""
+F14PROBE p08 chosen: none
+F14FT p08 iOS key space -> p08 focus: CupertinoListTile: p08 Apple | p08 chosen: none | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Banana
+F14FT p08 iOS key down -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+F14PROBE p08 chosen: Banana
+F14FT p08 iOS key space -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Cherry
+F14FT p08 iOS key down -> p08 focus: CupertinoListTile: p08 Cherry | p08 chosen: Banana | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Banana
+F14FT p08 iOS key up -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 iOS key end -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 iOS key home -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 iOS key ctrl+a -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14FT p08 iOS key shift+down -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana | focused nodes: ""
+F14PROBE p08 chosen: none
+F14FT p08 iOS key enter -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Cherry
+F14FT p08 iOS key tab -> p08 focus: CupertinoListTile: p08 Cherry | p08 chosen: none | focused nodes: ""
+F14PROBE p08 focus: CupertinoListTile: p08 Banana
+F14FT p08 iOS key shift+tab -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+F14FT p08 iOS key escape -> p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none | focused nodes: ""
+00:02 +23: p09 iOS
+F14PROBE p09 focus: Root Focus Scope
+F14PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+F14FT p09 iOS closed #6 role=none label="p09 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p09 iOS closed #17 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p09 iOS closed #9 role=none label="p09 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#8
+F14FT p09 iOS closed #12 role=none label="p09 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p09 iOS closed #15 role=none label="p09 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p09 chosen: Apple, Banana
+F14FT p09 iOS tap Banana -> p09 chosen: Apple, Banana
+F14FT p09 iOS after tap #6 role=none label="p09 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p09 iOS after tap #17 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p09 iOS after tap #9 role=none label="p09 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#8
+F14FT p09 iOS after tap #12 role=none label="p09 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p09 iOS after tap #15 role=none label="p09 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p09 chosen: Apple
+F14PROBE p09 focus: TextButton: Before p09
+F14FT p09 iOS start -> p09 focus: TextButton: Before p09
+F14PROBE p09 focus: CheckboxListTile: p09 Apple
+F14FT p09 iOS key tab -> p09 focus: CheckboxListTile: p09 Apple | p09 chosen: Apple | focused nodes: "p09 Apple"
+F14PROBE p09 chosen: none
+F14FT p09 iOS key space -> p09 focus: CheckboxListTile: p09 Apple | p09 chosen: none | focused nodes: "p09 Apple"
+F14PROBE p09 focus: CheckboxListTile: p09 Banana
+F14FT p09 iOS key down -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+F14PROBE p09 chosen: Banana
+F14FT p09 iOS key space -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14PROBE p09 focus: CheckboxListTile: p09 Cherry
+F14FT p09 iOS key down -> p09 focus: CheckboxListTile: p09 Cherry | p09 chosen: Banana | focused nodes: "p09 Cherry"
+F14PROBE p09 focus: CheckboxListTile: p09 Banana
+F14FT p09 iOS key up -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 iOS key end -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 iOS key home -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 iOS key ctrl+a -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14FT p09 iOS key shift+down -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: Banana | focused nodes: "p09 Banana"
+F14PROBE p09 chosen: none
+F14FT p09 iOS key enter -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+F14PROBE p09 focus: CheckboxListTile: p09 Cherry
+F14FT p09 iOS key tab -> p09 focus: CheckboxListTile: p09 Cherry | p09 chosen: none | focused nodes: "p09 Cherry"
+F14PROBE p09 focus: CheckboxListTile: p09 Banana
+F14FT p09 iOS key shift+tab -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+F14FT p09 iOS key escape -> p09 focus: CheckboxListTile: p09 Banana | p09 chosen: none | focused nodes: "p09 Banana"
+00:02 +24: p10 iOS
+F14PROBE p10 focus: Root Focus Scope
+F14PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10)
+F14FT p10 iOS closed #6 role=none label="p10 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 iOS closed #7 role=list label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 iOS closed #8 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 iOS closed #9 role=none label="p10 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#8
+F14FT p10 iOS closed #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 iOS closed #12 role=none label="p10 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p10 iOS closed #14 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 iOS closed #15 role=none label="p10 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p10 chosen: Apple, Banana
+F14FT p10 iOS tap Banana -> p10 chosen: Apple, Banana
+F14FT p10 iOS after tap #6 role=none label="p10 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 iOS after tap #7 role=list label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p10 iOS after tap #8 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 iOS after tap #9 role=none label="p10 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#8
+F14FT p10 iOS after tap #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 iOS after tap #12 role=none label="p10 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p10 iOS after tap #14 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#7
+F14FT p10 iOS after tap #15 role=none label="p10 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#14
+F14PROBE p10 chosen: Apple
+F14PROBE p10 focus: TextButton: Before p10
+F14FT p10 iOS start -> p10 focus: TextButton: Before p10
+F14PROBE p10 focus: CheckboxListTile: p10 Apple
+F14FT p10 iOS key tab -> p10 focus: CheckboxListTile: p10 Apple | p10 chosen: Apple | focused nodes: "p10 Apple"
+F14PROBE p10 chosen: none
+F14FT p10 iOS key space -> p10 focus: CheckboxListTile: p10 Apple | p10 chosen: none | focused nodes: "p10 Apple"
+F14PROBE p10 focus: CheckboxListTile: p10 Banana
+F14FT p10 iOS key down -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+F14PROBE p10 chosen: Banana
+F14FT p10 iOS key space -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14PROBE p10 focus: CheckboxListTile: p10 Cherry
+F14FT p10 iOS key down -> p10 focus: CheckboxListTile: p10 Cherry | p10 chosen: Banana | focused nodes: "p10 Cherry"
+F14PROBE p10 focus: CheckboxListTile: p10 Banana
+F14FT p10 iOS key up -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 iOS key end -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 iOS key home -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 iOS key ctrl+a -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14FT p10 iOS key shift+down -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: Banana | focused nodes: "p10 Banana"
+F14PROBE p10 chosen: none
+F14FT p10 iOS key enter -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+F14PROBE p10 focus: CheckboxListTile: p10 Cherry
+F14FT p10 iOS key tab -> p10 focus: CheckboxListTile: p10 Cherry | p10 chosen: none | focused nodes: "p10 Cherry"
+F14PROBE p10 focus: CheckboxListTile: p10 Banana
+F14FT p10 iOS key shift+tab -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+F14FT p10 iOS key escape -> p10 focus: CheckboxListTile: p10 Banana | p10 chosen: none | focused nodes: "p10 Banana"
+00:02 +25: p11 iOS
+F14PROBE p11 focus: Root Focus Scope
+F14PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p11)
+F14FT p11 iOS closed #6 role=none label="p11 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p11 iOS closed #11 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p11 iOS closed #8 role=none label="p11 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 iOS closed #9 role=none label="p11 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 iOS closed #10 role=none label="p11 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p11 chosen: Apple, Banana
+F14FT p11 iOS tap Banana -> p11 chosen: Apple, Banana
+F14FT p11 iOS after tap #6 role=none label="p11 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p11 iOS after tap #11 role=none label="" value="" hint="" tooltip="" [implicitScroll] {} scrollIndex=0 scrollChildren=3 parent=#7
+F14FT p11 iOS after tap #8 role=none label="p11 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 iOS after tap #9 role=none label="p11 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14FT p11 iOS after tap #10 role=none label="p11 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p11 chosen: Apple
+F14PROBE p11 focus: TextButton: Before p11
+F14FT p11 iOS start -> p11 focus: TextButton: Before p11
+F14PROBE p11 focus: ListTile: p11 Apple
+F14FT p11 iOS key tab -> p11 focus: ListTile: p11 Apple | p11 chosen: Apple | focused nodes: "p11 Apple"
+F14PROBE p11 chosen: none
+F14FT p11 iOS key space -> p11 focus: ListTile: p11 Apple | p11 chosen: none | focused nodes: "p11 Apple"
+F14PROBE p11 focus: ListTile: p11 Banana
+F14FT p11 iOS key down -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+F14PROBE p11 chosen: Banana
+F14FT p11 iOS key space -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14PROBE p11 focus: ListTile: p11 Cherry
+F14FT p11 iOS key down -> p11 focus: ListTile: p11 Cherry | p11 chosen: Banana | focused nodes: "p11 Cherry"
+F14PROBE p11 focus: ListTile: p11 Banana
+F14FT p11 iOS key up -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 iOS key end -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 iOS key home -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 iOS key ctrl+a -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14FT p11 iOS key shift+down -> p11 focus: ListTile: p11 Banana | p11 chosen: Banana | focused nodes: "p11 Banana"
+F14PROBE p11 chosen: none
+F14FT p11 iOS key enter -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+F14PROBE p11 focus: ListTile: p11 Cherry
+F14FT p11 iOS key tab -> p11 focus: ListTile: p11 Cherry | p11 chosen: none | focused nodes: "p11 Cherry"
+F14PROBE p11 focus: ListTile: p11 Banana
+F14FT p11 iOS key shift+tab -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+F14FT p11 iOS key escape -> p11 focus: ListTile: p11 Banana | p11 chosen: none | focused nodes: "p11 Banana"
+00:02 +26: p12 iOS
+F14PROBE p12 focus: Root Focus Scope
+F14PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+F14FT p12 iOS closed #6 role=none label="p12 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p12 iOS closed #7 role=none label="p12 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 iOS closed #8 role=none label="p12 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 iOS closed #9 role=none label="p12 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p12 chosen: Apple, Banana
+F14FT p12 iOS tap Banana -> p12 chosen: Apple, Banana
+F14FT p12 iOS after tap #6 role=none label="p12 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p12 iOS after tap #7 role=none label="p12 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 iOS after tap #8 role=none label="p12 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14FT p12 iOS after tap #9 role=none label="p12 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#6
+F14PROBE p12 chosen: Apple
+F14PROBE p12 focus: TextButton: Before p12
+F14FT p12 iOS start -> p12 focus: TextButton: Before p12
+F14PROBE p12 focus: ListTile: p12 Apple
+F14FT p12 iOS key tab -> p12 focus: ListTile: p12 Apple | p12 chosen: Apple | focused nodes: "p12 Apple"
+F14PROBE p12 chosen: none
+F14FT p12 iOS key space -> p12 focus: ListTile: p12 Apple | p12 chosen: none | focused nodes: "p12 Apple"
+F14PROBE p12 focus: ListTile: p12 Banana
+F14FT p12 iOS key down -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+F14PROBE p12 chosen: Banana
+F14FT p12 iOS key space -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14PROBE p12 focus: ListTile: p12 Cherry
+F14FT p12 iOS key down -> p12 focus: ListTile: p12 Cherry | p12 chosen: Banana | focused nodes: "p12 Cherry"
+F14PROBE p12 focus: ListTile: p12 Banana
+F14FT p12 iOS key up -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 iOS key end -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 iOS key home -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 iOS key ctrl+a -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14FT p12 iOS key shift+down -> p12 focus: ListTile: p12 Banana | p12 chosen: Banana | focused nodes: "p12 Banana"
+F14PROBE p12 chosen: none
+F14FT p12 iOS key enter -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+F14PROBE p12 focus: ListTile: p12 Cherry
+F14FT p12 iOS key tab -> p12 focus: ListTile: p12 Cherry | p12 chosen: none | focused nodes: "p12 Cherry"
+F14PROBE p12 focus: ListTile: p12 Banana
+F14FT p12 iOS key shift+tab -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+F14FT p12 iOS key escape -> p12 focus: ListTile: p12 Banana | p12 chosen: none | focused nodes: "p12 Banana"
+00:02 +27: p13 iOS
+F14PROBE p13 focus: Root Focus Scope
+F14PROBE p13 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p13)
+F14FT p13 iOS closed #6 role=list label="p13 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p13 iOS closed #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 iOS closed #8 role=none label="p13 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#7
+F14FT p13 iOS closed #10 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 iOS closed #11 role=none label="p13 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#10
+F14FT p13 iOS closed #13 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 iOS closed #14 role=none label="p13 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#13
+F14FT p13 iOS closed #23 role=none label="p13 p10 with the list named by its visible label (Semantics(label:))" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#21
+F14PROBE p13 chosen: Apple, Banana
+F14FT p13 iOS tap Banana -> p13 chosen: Apple, Banana
+F14FT p13 iOS after tap #6 role=list label="p13 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p13 iOS after tap #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 iOS after tap #8 role=none label="p13 Apple" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#7
+F14FT p13 iOS after tap #10 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 iOS after tap #11 role=none label="p13 Banana" value="" hint="" tooltip="" [selected=isFalse,checked=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#10
+F14FT p13 iOS after tap #13 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p13 iOS after tap #14 role=none label="p13 Cherry" value="" hint="" tooltip="" [selected=isFalse,checked=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#13
+F14FT p13 iOS after tap #23 role=none label="p13 p10 with the list named by its visible label (Semantics(label:))" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#21
+F14PROBE p13 chosen: Apple
+F14PROBE p13 focus: TextButton: Before p13
+F14FT p13 iOS start -> p13 focus: TextButton: Before p13
+F14PROBE p13 focus: CheckboxListTile: p13 Apple
+F14FT p13 iOS key tab -> p13 focus: CheckboxListTile: p13 Apple | p13 chosen: Apple | focused nodes: "p13 Apple"
+F14PROBE p13 chosen: none
+F14FT p13 iOS key space -> p13 focus: CheckboxListTile: p13 Apple | p13 chosen: none | focused nodes: "p13 Apple"
+F14PROBE p13 focus: CheckboxListTile: p13 Banana
+F14FT p13 iOS key down -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+F14PROBE p13 chosen: Banana
+F14FT p13 iOS key space -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14PROBE p13 focus: CheckboxListTile: p13 Cherry
+F14FT p13 iOS key down -> p13 focus: CheckboxListTile: p13 Cherry | p13 chosen: Banana | focused nodes: "p13 Cherry"
+F14PROBE p13 focus: CheckboxListTile: p13 Banana
+F14FT p13 iOS key up -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 iOS key end -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 iOS key home -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 iOS key ctrl+a -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14FT p13 iOS key shift+down -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana | focused nodes: "p13 Banana"
+F14PROBE p13 chosen: none
+F14FT p13 iOS key enter -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+F14PROBE p13 focus: CheckboxListTile: p13 Cherry
+F14FT p13 iOS key tab -> p13 focus: CheckboxListTile: p13 Cherry | p13 chosen: none | focused nodes: "p13 Cherry"
+F14PROBE p13 focus: CheckboxListTile: p13 Banana
+F14FT p13 iOS key shift+tab -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+F14FT p13 iOS key escape -> p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none | focused nodes: "p13 Banana"
+00:02 +28: p14 iOS
+F14PROBE p14 focus: Root Focus Scope
+F14PROBE p14 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p14)
+F14FT p14 iOS closed #6 role=list label="p14 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p14 iOS closed #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 iOS closed #8 role=none label="p14 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#7
+F14FT p14 iOS closed #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 iOS closed #10 role=none label="p14 Banana" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#9
+F14FT p14 iOS closed #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 iOS closed #12 role=none label="p14 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p14 chosen: Apple, Banana
+F14FT p14 iOS tap Banana -> p14 chosen: Apple, Banana
+F14FT p14 iOS after tap #6 role=list label="p14 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p14 iOS after tap #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 iOS after tap #8 role=none label="p14 Apple" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#7
+F14FT p14 iOS after tap #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 iOS after tap #21 role=none label="p14 Banana" value="" hint="" tooltip="" [button,selected=isTrue,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#9
+F14FT p14 iOS after tap #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p14 iOS after tap #12 role=none label="p14 Cherry" value="Not selected" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p14 chosen: Apple
+F14PROBE p14 focus: TextButton: Before p14
+F14FT p14 iOS start -> p14 focus: TextButton: Before p14
+F14PROBE p14 focus: ListTile: p14 Apple
+F14FT p14 iOS key tab -> p14 focus: ListTile: p14 Apple | p14 chosen: Apple | focused nodes: "p14 Apple"
+F14PROBE p14 chosen: none
+F14FT p14 iOS key space -> p14 focus: ListTile: p14 Apple | p14 chosen: none | focused nodes: "p14 Apple"
+F14PROBE p14 focus: ListTile: p14 Banana
+F14FT p14 iOS key down -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+F14PROBE p14 chosen: Banana
+F14FT p14 iOS key space -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14PROBE p14 focus: ListTile: p14 Cherry
+F14FT p14 iOS key down -> p14 focus: ListTile: p14 Cherry | p14 chosen: Banana | focused nodes: "p14 Cherry"
+F14PROBE p14 focus: ListTile: p14 Banana
+F14FT p14 iOS key up -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 iOS key end -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 iOS key home -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 iOS key ctrl+a -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14FT p14 iOS key shift+down -> p14 focus: ListTile: p14 Banana | p14 chosen: Banana | focused nodes: "p14 Banana"
+F14PROBE p14 chosen: none
+F14FT p14 iOS key enter -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+F14PROBE p14 focus: ListTile: p14 Cherry
+F14FT p14 iOS key tab -> p14 focus: ListTile: p14 Cherry | p14 chosen: none | focused nodes: "p14 Cherry"
+F14PROBE p14 focus: ListTile: p14 Banana
+F14FT p14 iOS key shift+tab -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+F14FT p14 iOS key escape -> p14 focus: ListTile: p14 Banana | p14 chosen: none | focused nodes: "p14 Banana"
+00:02 +29: p15 iOS
+F14PROBE p15 focus: Root Focus Scope
+F14PROBE p15 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p15)
+F14FT p15 iOS closed #6 role=list label="p15 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p15 iOS closed #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 iOS closed #8 role=none label="p15 Apple" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#7
+F14FT p15 iOS closed #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 iOS closed #10 role=none label="p15 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#9
+F14FT p15 iOS closed #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 iOS closed #12 role=none label="p15 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p15 chosen: Apple, Banana
+F14FT p15 iOS tap Banana -> p15 chosen: Apple, Banana
+F14FT p15 iOS after tap #6 role=list label="p15 Fruits, choose any" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#4
+F14FT p15 iOS after tap #7 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 iOS after tap #8 role=none label="p15 Apple" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#7
+F14FT p15 iOS after tap #9 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 iOS after tap #10 role=none label="p15 Banana" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#9
+F14FT p15 iOS after tap #11 role=listItem label="" value="" hint="" tooltip="" [] {} scrollIndex=null scrollChildren=null parent=#6
+F14FT p15 iOS after tap #12 role=none label="p15 Cherry" value="" hint="" tooltip="" [button,selected=isFalse,focused=isFalse,enabled=isTrue] {tap} scrollIndex=null scrollChildren=null parent=#11
+F14PROBE p15 chosen: Apple
+F14PROBE p15 focus: TextButton: Before p15
+F14FT p15 iOS start -> p15 focus: TextButton: Before p15
+F14PROBE p15 focus: ListTile: p15 Apple
+F14FT p15 iOS key tab -> p15 focus: ListTile: p15 Apple | p15 chosen: Apple | focused nodes: "p15 Apple"
+F14PROBE p15 chosen: none
+F14FT p15 iOS key space -> p15 focus: ListTile: p15 Apple | p15 chosen: none | focused nodes: "p15 Apple"
+F14PROBE p15 focus: ListTile: p15 Banana
+F14FT p15 iOS key down -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+F14PROBE p15 chosen: Banana
+F14FT p15 iOS key space -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14PROBE p15 focus: ListTile: p15 Cherry
+F14FT p15 iOS key down -> p15 focus: ListTile: p15 Cherry | p15 chosen: Banana | focused nodes: "p15 Cherry"
+F14PROBE p15 focus: ListTile: p15 Banana
+F14FT p15 iOS key up -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 iOS key end -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 iOS key home -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 iOS key ctrl+a -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14FT p15 iOS key shift+down -> p15 focus: ListTile: p15 Banana | p15 chosen: Banana | focused nodes: "p15 Banana"
+F14PROBE p15 chosen: none
+F14FT p15 iOS key enter -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+F14PROBE p15 focus: ListTile: p15 Cherry
+F14FT p15 iOS key tab -> p15 focus: ListTile: p15 Cherry | p15 chosen: none | focused nodes: "p15 Cherry"
+F14PROBE p15 focus: ListTile: p15 Banana
+F14FT p15 iOS key shift+tab -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+F14FT p15 iOS key escape -> p15 focus: ListTile: p15 Banana | p15 chosen: none | focused nodes: "p15 Banana"
+00:02 +30: All tests passed!
