@@ -1,0 +1,48 @@
+F15: Autocomplete inside TestId (MergeSemantics(Semantics(identifier:))) on
+the Android emulator and the iOS simulator (FL-669).
+
+The second device run of F15 (2026-12-19, Flutter 3.47.5, `python3
+tool/evidence.py F15 --only android,talkback,ios,voiceover-ios`), with the
+examples as committed in 9e33beb9 and 4e19cf1b: `good-autocomplete` and
+`bad-no-label` had `TestId` round their `Autocomplete`;
+`good-dropdown-menu` had a semantics container with the identifier round
+its `DropdownMenu`. "l" was typed into each field, with the field's room
+for the list scrolled into view above the soft keyboard.
+
+Android (the tree and key tests; Pixel 10a AVD, Android 17; the instrumented test reads the app's
+window through UiAutomation), the failures, as JUnit printed them:
+
+  eachFieldIsATextFieldAndItsSuggestionsHaveNoState: good-autocomplete: suggestions for l expected:<[Lisbon, London, Lyon]> but was:<[]>
+  backNeverClosesTheListAndLeavesTheScreen: good-autocomplete: suggestions for l expected:<[Lisbon, London, Lyon]> but was:<[]>
+  escapeClosesTheList: good-autocomplete: suggestions for l expected:<[Lisbon, London, Lyon]> but was:<[]>
+  inAutocompleteDownMovesNoFocusAndEnterChooses: good-autocomplete: still shown expected:<[Lisbon, London, Lyon]> but was:<[]>
+
+iOS (iPhone 17 simulator, iOS 27.2): testEachFieldIsATextFieldAndItsSuggestionsHaveNoState,
+testDownAndEnterChoose and testEscapeClosesTheList failed on
+good-autocomplete with no element London; the VoiceOver walk (XCUIVoiceOverService)
+heard, row by row:
+
+  good-autocomplete: typed: Search results found // ... // option: (no London) // chosen: (no London)
+  good-dropdown-menu: typed: l // ... // option: London // chosen: ndon / Back Button
+  bad-no-label: typed: Search results found // ... // option: (no London) // chosen: (no London)
+
+"Search results found" is Autocomplete's own announcement that its list has
+suggestions, so the list was open; its suggestions were in neither
+platform's accessibility tree. The DropdownMenu's were, in both.
+
+The same Autocomplete in the F15 probe (fixture p02, no TestId round it)
+had its three suggestions in both trees (android-tree.txt, ios.txt). On the
+web, where Flutter builds the tree from its hit-test order, the suggestions
+were there with TestId (F15's web spec, first run).
+
+The cause, from the framework source (Flutter 3.47.5,
+widgets/overlay.dart, semantics/semantics.dart): OverlayPortal marks the
+node round its child with `traversalParentIdentifier`, and the overlay's
+nodes are sent as that node's children in traversal order. Off the web,
+a node that merges its descendants lists none of them as children, so
+under a MergeSemantics round the child the marked node is never sent and
+the overlay's nodes have no parent the engine reaches. F15's
+widget test "the test identifier round the field (FL-669)" pins the merge.
+
+The third device run, with the identifier on a semantics container round
+every field (commit d586b5ad), is in docs/evidence/F15/.

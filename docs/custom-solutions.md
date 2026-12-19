@@ -87,6 +87,7 @@ example is added without a decision.
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
 | [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
+| [F15 Combobox and autocomplete](#f15-combobox-and-autocomplete) | 2 | 0 | 0 | 2 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
@@ -121,7 +122,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 179 | 52 | 14 | 113 |
+| All | 181 | 52 | 14 | 115 |
 
 ## C01 Button
 
@@ -382,6 +383,15 @@ not filled ([FL-631](flutter-limitations.md#fl-631)).
 | `good-material` | Nothing: `TextField` with `keyboardType: TextInputType.number`, `FilteringTextInputFormatter.digitsOnly` and `labelText`, between `IconButton`s with `tooltip`, `onPressed: null` at a limit | none (FL-630); the nearest is a number `TextField` and two `IconButton`s | none ([FL-631](flutter-limitations.md#fl-631), [FL-633](flutter-limitations.md#fl-633)) | R6, R7: APG Spinbutton, MDN input type=number | not custom |
 | `good-cupertino` | Nothing is built: `Semantics(label:)` on the `CupertinoTextField`, its visible label in `ExcludeSemantics`, as F01; `CupertinoButton`s whose `Icon` has a `semanticLabel` | none (FL-630); the nearest is a `CupertinoTextField` and two `CupertinoButton`s | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R6: APG Spinbutton, MDN input type=number | not custom |
 | `good-live-value` | Nothing: a `Text` in `Semantics(liveRegion: true)`, a documented property applied as its API documentation describes, between `IconButton`s with `tooltip` | none (FL-630) | none (FL-631, FL-633) | R4, R7: APG Spinbutton | not custom |
+
+## F15 Combobox and autocomplete
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-autocomplete` | Nothing: `Autocomplete` with its field built by `fieldViewBuilder`, a `TextFormField` with `InputDecoration(labelText:)` and `onEditingComplete`, as their documentation describes | `Autocomplete` | None filled (no combo box role, open state or active option, [FL-660](flutter-limitations.md#fl-660), [FL-661](flutter-limitations.md#fl-661), [FL-662](flutter-limitations.md#fl-662); left as they are) | R1 to R8: APG Combobox, iOS Search Suggestions, Android View Autocomplete input controls, Android Compose Exposed dropdown menus, MDN: datalist | not custom |
+| `good-dropdown-menu` | Nothing: `DropdownMenu(label:, requestFocusOnTap: true, enableFilter: true, showTrailingIcon: false)` | `DropdownMenu` | None filled ([FL-660](flutter-limitations.md#fl-660), [FL-662](flutter-limitations.md#fl-662), [FL-665](flutter-limitations.md#fl-665) left as they are) | R1 to R8: APG Combobox, iOS Search Suggestions, Android View Autocomplete input controls, Android Compose Exposed dropdown menus, MDN: datalist | not custom |
 
 ## F16 Date and time pickers
 

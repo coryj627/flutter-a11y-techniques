@@ -1,0 +1,257 @@
+// F15 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/f15/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures as Android and as iOS, with MediaQuery.supportsAnnounce true (as
+// iOS and the web report it) and false (as Android reports it, FL-018), and
+// prints one line per reading, prefixed F15FT: the nodes of the field and
+// its list, closed, after typing "l", after each key; the announcements
+// sent (takeAnnouncements); what has keyboard focus, what is chosen, the
+// field's text, and how many suggestion nodes ("London") are in the tree.
+import 'dart:ui' show CheckedState, Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('F15FT $s');
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isButton) 'button',
+    if (f.isExpanded != Tristate.none) 'expanded=${f.isExpanded.name}',
+    if (f.isSelected != Tristate.none) 'selected=${f.isSelected.name}',
+    if (f.isChecked != CheckedState.none) 'checked=${f.isChecked.name}',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.scopesRoute) 'scopesRoute',
+    if (f.namesRoute) 'namesRoute',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+    if (f.isTextField) 'textField',
+    if (f.isReadOnly) 'readOnly',
+    if (f.isLiveRegion) 'liveRegion',
+    if (f.hasImplicitScrolling) 'implicitScroll',
+  ].join(',');
+}
+
+String actions(SemanticsData d) => [
+  for (final a in SemanticsAction.values)
+    if (d.hasAction(a)) a.name,
+].join(',');
+
+List<SemanticsNode> nodes(WidgetTester tester) {
+  final out = <SemanticsNode>[];
+  void visit(SemanticsNode n) {
+    out.add(n);
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  for (final view in tester.binding.renderViews) {
+    final root = view.owner?.semanticsOwner?.rootSemanticsNode;
+    if (root != null) visit(root);
+  }
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  return '#${n.id} role=${d.role.name} label="${d.label}" '
+      'tooltip="${d.tooltip}" value="${d.value}" hint="${d.hint}" '
+      'input=${d.inputType.name} [${flags(d)}] {${actions(d)}} '
+      'controls=${d.controlsNodes} id="${d.identifier}" '
+      'parent=#${n.parent?.id}';
+}
+
+void dumpTree(WidgetTester tester, String id, String when) {
+  for (final n in nodes(tester)) {
+    final d = n.getSemanticsData();
+    final l = '${d.label} ${d.value} ${d.tooltip} ${d.hint}';
+    final skip =
+        RegExp(r' (chosen|text|open|focus):|Before|After|probe').hasMatch(l) ||
+        l.startsWith(id);
+    final mine =
+        (!skip &&
+            (cities.any(l.contains) ||
+                l.contains('$id Destination') ||
+                l.contains('suggestions'))) ||
+        d.role != SemanticsRole.none ||
+        d.flagsCollection.isExpanded != Tristate.none ||
+        d.flagsCollection.scopesRoute ||
+        d.flagsCollection.isTextField ||
+        d.flagsCollection.isLiveRegion;
+    if (mine) log('$id $when node: ${describe(n)}');
+  }
+}
+
+String line(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  if (f.evaluate().isEmpty) return '$what: (no line)';
+  return (f.evaluate().first.widget as Text).data!;
+}
+
+int shown(WidgetTester tester) => nodes(
+  tester,
+).where((n) => n.getSemanticsData().label == 'London').length;
+
+String state(WidgetTester tester, String id) =>
+    '${line(tester, id, 'focus')} | ${line(tester, id, 'chosen')} | '
+    '${line(tester, id, 'text')} | ${line(tester, id, 'open')} | '
+    'London nodes: ${shown(tester)} | focused nodes: '
+    '${nodes(tester).where((n) => n.getSemanticsData().flagsCollection.isFocused == Tristate.isTrue).map((n) => '"${n.getSemanticsData().label}=${n.getSemanticsData().value}"').join(', ')}';
+
+void announced(WidgetTester tester, String id, String when) {
+  final a = tester.takeAnnouncements();
+  log(
+    '$id $when announcements: ${a.isEmpty ? '(none)' : a.map((x) => '"${x.message}" (${x.assertiveness.name})').join(', ')}',
+  );
+}
+
+Future<void> key(WidgetTester tester, LogicalKeyboardKey k) async {
+  if (k == LogicalKeyboardKey.enter &&
+      find.byType(EditableText).evaluate().isNotEmpty &&
+      FocusManager.instance.primaryFocus?.context?.findAncestorWidgetOfExactType<EditableText>() != null) {
+    // On a device the Enter key reaches a focused text field as the text
+    // input's action; a key event alone does not in a widget test.
+    await tester.sendKeyEvent(k);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    return;
+  }
+  await tester.sendKeyEvent(k);
+  await tester.pumpAndSettle(const Duration(milliseconds: 50));
+}
+
+Future<void> open(WidgetTester tester, String id) async {
+  tester.binding.platformDispatcher.defaultRouteNameTestValue = '/$id';
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpAndSettle();
+  await tester.pumpWidget(const ProbeApp());
+  await tester.pumpAndSettle();
+}
+
+/// Tab from the start of the screen until keyboard focus is on "Before
+/// pNN", then Tab once more.
+Future<bool> focusControl(WidgetTester tester, String id) async {
+  for (var i = 0; i < 8; i++) {
+    await key(tester, LogicalKeyboardKey.tab);
+    final onBefore = nodes(tester).any((n) {
+      final d = n.getSemanticsData();
+      return d.label == 'Before $id' &&
+          d.flagsCollection.isFocused == Tristate.isTrue;
+    });
+    if (onBefore) {
+      await key(tester, LogicalKeyboardKey.tab);
+      return true;
+    }
+  }
+  return false;
+}
+
+/// Types `text` into the focused field, as the platform's text input would.
+Future<void> type(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(EditableText).last, text);
+  await tester.pumpAndSettle();
+}
+
+const _down = LogicalKeyboardKey.arrowDown;
+const _up = LogicalKeyboardKey.arrowUp;
+const _enter = LogicalKeyboardKey.enter;
+const _esc = LogicalKeyboardKey.escape;
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final announce in [true, false]) {
+      final p = '${platform.name} announce=$announce';
+      for (final id in fixtures.keys) {
+        testWidgets('$p $id', (tester) async {
+          debugDefaultTargetPlatformOverride = platform;
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              FakeAccessibilityFeatures(supportsAnnounce: announce);
+          final semantics = tester.ensureSemantics();
+          tester.view.physicalSize = const Size(1000, 2400);
+          tester.view.devicePixelRatio = 1;
+          try {
+            await open(tester, id);
+            dumpTree(tester, id, '$p closed');
+            tester.takeAnnouncements();
+
+            // A tap on the field.
+            final field = find.byType(EditableText);
+            if (field.evaluate().isEmpty) {
+              // SearchAnchor.bar: the bar opens the view.
+              await tester.tap(find.byType(SearchBar).first);
+            } else {
+              await tester.tap(field.first);
+            }
+            await tester.pumpAndSettle();
+            log('$id $p tap: ${state(tester, id)}');
+            dumpTree(tester, id, '$p tapped');
+            announced(tester, id, '$p tap');
+
+            for (final t in ['l', 'lo', 'lx', 'l']) {
+              await type(tester, t);
+              log('$id $p typed "$t": ${state(tester, id)}');
+              announced(tester, id, '$p typed "$t"');
+              if (t == 'l') dumpTree(tester, id, '$p typed "$t"');
+            }
+            final steps = <String, List<LogicalKeyboardKey>>{
+              'Down': [_down],
+              'Down, Down': [_down, _down],
+              'Down, Down, Down, Down': [_down, _down, _down, _down],
+              'Up': [_up],
+              'Down, Enter': [_down, _enter],
+              'Escape': [_esc],
+              'Escape, Escape': [_esc, _esc],
+              'Down, Tab': [_down, LogicalKeyboardKey.tab],
+            };
+            for (final MapEntry(key: name, value: keys) in steps.entries) {
+              await open(tester, id);
+              final ok = await focusControl(tester, id);
+              if (!ok) {
+                log('$id $p $name: could not Tab to the field');
+                continue;
+              }
+              if (find.byType(EditableText).evaluate().isEmpty) {
+                await key(tester, _enter);
+              }
+              log('$id $p $name: on the field: ${state(tester, id)}');
+              tester.takeAnnouncements();
+              await type(tester, 'l');
+              final after = <String>[];
+              for (final k in keys) {
+                await key(tester, k);
+                after.add('${k.keyLabel}: ${state(tester, id)}');
+              }
+              log('$id $p typed l, $name -> ${after.join('  //  ')}');
+              announced(tester, id, '$p $name');
+              if (name == 'Down') dumpTree(tester, id, '$p after Down');
+            }
+            // Back (popRoute) with the list open.
+            await open(tester, id);
+            if (await focusControl(tester, id)) {
+              if (find.byType(EditableText).evaluate().isEmpty) {
+                await key(tester, _enter);
+              }
+              await type(tester, 'l');
+              final handled = await tester.binding.handlePopRoute();
+              await tester.pumpAndSettle();
+              log(
+                '$id $p popRoute with the list open: handled=$handled; '
+                '${find.text('$id probe').evaluate().isEmpty ? 'screen gone' : 'screen there: ${state(tester, id)}'}',
+              );
+            }
+          } finally {
+            semantics.dispose();
+            tester.view.reset();
+            debugDefaultTargetPlatformOverride = null;
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+          }
+        });
+      }
+    }
+  }
+}
