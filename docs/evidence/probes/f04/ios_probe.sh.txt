@@ -1,0 +1,12 @@
+#!/bin/sh
+# F04 iOS probe run, under the device lock.
+B=dev.fluttera11y.flutterA11yTechniques
+xcrun simctl install booted /private/tmp/claude-501/s/225006067115/scratchpad/probe_Runner.app || exit 1
+xcrun simctl launch --console-pty --terminate-running-process booted $B > /private/tmp/claude-501/s/225006067115/scratchpad/ios_probe.log 2>&1 &
+PID=$!
+sleep 135
+xcrun simctl terminate booted $B
+sleep 2
+kill $PID 2>/dev/null
+wait $PID 2>/dev/null
+echo done
