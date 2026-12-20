@@ -29,6 +29,7 @@ import 'f11_range_slider/f11_range_slider.dart';
 import 'f12_stepper_spinbutton/f12_stepper_spinbutton.dart';
 import 'f13_select_picker_listbox/f13_select_picker_listbox.dart';
 import 'f16_date_time_pickers/f16_date_time_pickers.dart';
+import 'f18_rating_control/f18_rating_control.dart';
 import 'i01_focusable_controls/i01_focusable_controls.dart';
 import 'i02_focus_order/i02_focus_order.dart';
 import 'i03_focus_management/i03_focus_management.dart';
@@ -94,6 +95,7 @@ final List<Technique> allTechniques = [
   f12StepperSpinbutton,
   f13SelectPickerListbox,
   f16DateTimePickers,
+  f18RatingControl,
   i01FocusableControls,
   i02FocusOrder,
   i03FocusManagement,

@@ -270,6 +270,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
 | [FL-677](#fl-677) | `CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen | All | Confirmed |
 | [FL-678](#fl-678) | Web VoiceOver's moves pass over the date picker's year button, which is in the tree | Web | Observed |
+| [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
+| [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
+| [FL-692](#fl-692) | On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is | Android | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -1291,6 +1294,14 @@ yet), **Fixed in x.y** (verified on that version).
   (`web_tests/f16_date_time_pickers.spec.js`, "FL-028" and the
   `bad-cupertino-wheel` tests; `docs/evidence/F16/voiceover-web.md`:
   "January slider"). The pickers have no parameter that names them.
+- The same in F18 (2026-12-18): each of F18's four sliders, a
+  `Slider` merged with the text "Rating" (but `bad-unlabelled`'s), has an
+  `<input type="range">` with an empty accessible name in Chromium
+  (`web_tests/f18_rating_control.spec.js`, "the sliders"). F18's web
+  status rests on its radio group, `good-radio`, whose name arrives. So on
+  the web F18's `bad-percent` and `bad-no-value` carry this gap beside
+  their own defect, which the widget does not let them separate; their
+  defect texts say so.
 - The same in F13 (2026-12-18): a `CupertinoPicker` on the web is a
   `flt-semantics` element with the label and an unnamed `<input
   type="range">`, whether the label is merged into the picker's node or
@@ -2104,6 +2115,10 @@ yet), **Fixed in x.y** (verified on that version).
 - An earlier draft of this entry said the group could not be named at
   all. A review pointed out that the probes had only tried labels outside
   the group; the second probe corrected it.
+- The same in F18 (2026-12-18): `good-radio` puts the text "Rating"
+  inside the `RadioGroup`, beside five `RadioListTile`s, and it names the
+  group on the web and Android (`web_tests/f18_rating_control.spec.js`,
+  `F18RatingControlTest`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-047
@@ -2270,6 +2285,12 @@ yet), **Fixed in x.y** (verified on that version).
   well. Verified in the widget tests and on the web. The same for a
   custom slider through `FocusableActionDetector` (F10 `good-custom`).
   Page Up and Page Down, which the APG makes optional, are not built.
+- The same in F18 (2026-12-18): the four F18 sliders have no Home or
+  End keys, and on the web End and Home move three of them one star (the
+  F18 widget and web tests; `bad-no-value`'s stand-in range, in FL-125,
+  lets them move nothing). F18's sources do not ask for those keys, and the
+  `CallbackShortcuts` of F10 is not added, so that the examples stay the
+  framework's own.
 - Upstream issue: not searched yet (D25).
 
 ## FL-123
@@ -2358,6 +2379,16 @@ yet), **Fixed in x.y** (verified on that version).
 - Also in F16 (Flutter 3.47.5): the time picker's hour and minute and
   Cupertino's wheels have the same stand-in values on the web
   (`docs/evidence/probes/f16/web.txt`).
+- The same in F18 (2026-12-18): each F18 slider's input has the
+  stand-ins 0, 1 and 2, and its rating only in `aria-valuetext`, "3 of 5
+  stars" (`web_tests/f18_rating_control.spec.js`). And with no value
+  (2026-12-19): `bad-no-value`'s `semanticFormatterCallback` returns the
+  empty string, so its increased and decreased values are empty too, and
+  the engine makes the stand-in range 1 to 1; Chromium, given an empty
+  `aria-valuetext`, reads the stand-in "1" as the value
+  (`docs/evidence/probes/f18/r10-empty-formatter-web.txt`). The arrow keys
+  still reach Flutter's `Slider` and move it; the browser's own End and
+  Home move nothing.
 - The same in F13 (2026-12-18): a `CupertinoPicker`'s range input on the
   web is a stand-in of the same kind; its value text is the chosen item.
 - Upstream issue: not searched yet (D25).
@@ -2437,6 +2468,22 @@ yet), **Fixed in x.y** (verified on that version).
   event is lost (measured as above). First noticed in S01
   ([FL-028](#fl-028)).
 - Workaround: none in the SDK.
+- The same in F18 (2026-12-19), with the keyboard: in F18's web
+  VoiceOver walk (Chromium) each slider's input was given DOM focus, and
+  after VoiceOver had read it and been quiet for two seconds focus had
+  left the input every time: in each of the three sliders in the
+  committed recording (`docs/evidence/F18/voiceover-web.md`, "focus had
+  left the control"), and in all nine attempts of an earlier one. In the
+  first recording, which pressed the Right arrow without giving focus
+  again, the key changed nothing in any attempt. A
+  disabled input cannot keep focus, which fits the input being disabled by
+  pointer events, but the disabling itself was not read at that moment.
+  The walk now gives focus again before the key. Without a screen reader
+  (`web_tests/f18_rating_control.spec.js`) focus stays and the key works.
+  The walk reads where focus is before the key, in one browser call, and
+  says in the change's record when it had left the slider; it gives focus
+  again only on a slider. On the radio group (`good-radio`) focus must
+  not have moved, and the change is wrong if it has.
 - Upstream issue: not searched yet (D25).
 
 ## FL-140
@@ -6731,6 +6778,14 @@ yet), **Fixed in x.y** (verified on that version).
   before "Previous", and Tab, which goes Previous then Next, went Previous,
   Next, Previous, Next, and so on, and never left the page; Shift+Tab
   left it.
+- The same in F18 (2026-12-18), inside a radio group
+  (`web_tests/f18_rating_control.spec.js`, `good-radio`, written to fail
+  when Tab leaves the group): the group is Flutter's last control on the
+  screen. After the arrow keys left "4 stars" checked, Tab went to
+  "5 stars", the next radio button in the document, not checked, where
+  the APG radio group leaves the group. In the F18 probe (fixture r04) a
+  button followed the group and Tab went to it: a control after the group
+  keeps Tab out of the other radio buttons.
 - Upstream issue: not searched yet (D25).
 
 ## FL-422
@@ -10050,6 +10105,90 @@ yet), **Fixed in x.y** (verified on that version).
   `good-date-back` require the year to be passed over and fail once it is
   read; `good-date-year` is the positive control in the same launch.
 - Workaround: none applied.
+- Upstream issue: not searched yet (D25).
+
+## FL-690
+
+**Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars.**
+
+- Status: Confirmed (source read), Flutter 3.47.5, all platforms. Found in
+  the F18 probe (`docs/evidence/probes/f18/`): no class in
+  `packages/flutter/lib/src` is a rating control, in the Material,
+  Cupertino or widgets library.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: Android's source technique (Android View: RatingBar
+  Controls) says to use the platform's `RatingBar`, a seek bar drawn as
+  stars, with `numStars`, `stepSize` and `rating`, which TalkBack reads as
+  a rating with its value. Flutter has nothing like it. A row of star
+  icons is what many apps draw, and Flutter's buttons give it no value or
+  state that says which star is the rating (F18 probe, fixture r07).
+- Effect: a rating built the way it looks, from stars, has no rating
+  semantics unless it is written by hand, which is a custom solution.
+- Workaround, in the SDK: two framework widgets carry a rating with their
+  own semantics. A Material `Slider` from 0 to the number of stars with
+  `divisions` and `semanticFormatterCallback` ("3 of 5 stars"), merged
+  with its text (F18 `good-slider`): Android and iOS read its name, role
+  and value; on the web its name is lost ([FL-028](#fl-028)). A
+  `RadioGroup` of `RadioListTile`s, one per number of stars, as the APG's
+  rating radio group (F18 `good-radio`): its group name, roles and checked
+  state reach all three platforms, with the radio caveats of
+  [FL-045](#fl-045) and [FL-047](#fl-047). Neither draws stars; the visible
+  value is text.
+- Not tried, and not a workaround here: drawing stars with hand-written
+  `Semantics` (S14 `good-rating` measured a rating that is only shown).
+- Upstream issue: not searched yet (D25).
+
+## FL-691
+
+**A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F18 probe
+  (`docs/evidence/probes/f18/`, fixture r03): the semantics value is "60%"
+  for 3 on a range of 0 to 5 in the widget test, and `aria-valuetext` is
+  "60%" on the web. Framework source read: `cupertino/slider.dart`, whose
+  render object sets `config.value` to the percentage, with no parameter
+  to change it; `Slider` has `semanticFormatterCallback` for this.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: whatever the slider's range and divisions, its value is
+  read as a percentage of the range. A rating, a count, or any value that
+  is not a proportion is announced in the wrong unit.
+- Effect: a screen reader user hears "60%" where the screen shows
+  "3 of 5 stars".
+- Workaround: none on a `CupertinoSlider` in the SDK. Use a Material
+  `Slider` with `semanticFormatterCallback` (F18 `good-slider`, F10
+  `good-value-text`). F18 has no Cupertino example for this reason and
+  for [FL-120](#fl-120).
+- Upstream issue: not searched yet (D25).
+
+## FL-692
+
+**On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is.**
+
+- Status: Observed, Flutter 3.47.5, Android 17 emulator (TalkBack off).
+  Found in F18 (`F18RatingControlTest`,
+  `tabReachesEachSliderAndTheArrowKeysMoveItAStar`).
+- WCAG: 2.4.7 Focus Visible (for an accessibility service that follows
+  keyboard focus), 4.1.2 Name, Role, Value.
+- What happens: keys sent with `input keyevent`. The first Tab puts
+  keyboard focus on the app bar's Back button, which reports `isFocused`.
+  The second Tab puts it on the slider: the Right arrow then moves the
+  slider a star, which the count of changes shows, in each of F18's four
+  sliders. But the slider's node (`android.widget.SeekBar`) does not
+  report `isFocused`, and Back still does: after every one of seven more
+  Tabs, Back was the one node that reported focus (first run, 2026-12-19).
+  In the same suite a `RadioListTile` in a `RadioGroup` reports its focus
+  (`tabReachesTheCheckedRadioButtonAndTheArrowKeysMoveTheRating`), so the
+  gap is the slider's. In the widget tests the slider's semantics node
+  has `isFocused` true with the same keys
+  (`test/techniques/f18_rating_control_test.dart`).
+- Effect: an accessibility service or a test that follows keyboard focus
+  through the accessibility tree is told focus is on Back while the keys
+  move the slider. The keys themselves work.
+- Workaround: none in the SDK found. The test shows Tab's reach by the
+  key path (Right after n Tabs changes the rating), as XCUITest must on
+  iOS.
+- Not looked into: whether TalkBack's own keyboard navigation is affected,
+  and other focusable widgets on Android.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->

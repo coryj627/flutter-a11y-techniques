@@ -1,0 +1,126 @@
+// F18 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f18/ProbeF18UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL. Each fixture shows "rNN value: N".
+//
+// testTree: every element between "Before rNN" and "After rNN"; then a tap
+// on the element named "4 stars" (or "4"), with the elements again.
+// testVoiceOver: VoiceOver's cursor on "Before rNN" (a tap), then
+// moveForward() until "After rNN", saying each utterance; on an element read
+// as adjustable, app.swipeUp() (VoiceOver's adjust gesture, as measured in
+// F11) and the speech and value line after it.
+import XCTest
+
+final class ProbeF18UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...9).map { String(format: "r%02d", $0) }
+
+  func log(_ s: String) { print("F18PROBE \(s)") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-value").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func elements(_ id: String) -> [String] {
+    let all = app.descendants(matching: .any).allElementsBoundByIndex
+    let labels = all.map { $0.label }
+    guard let start = labels.firstIndex(where: { $0.contains("Before \(id)") }),
+          let end = labels.firstIndex(where: { $0.contains("After \(id)") }), start < end else {
+      return ["(could not find Before and After)"]
+    }
+    return all[(start + 1)..<end].map { e in
+      "type=\(e.elementType.rawValue) label=\(e.label.debugDescription) value=\(String(describing: e.value)) id=\(e.identifier) selected=\(e.isSelected) enabled=\(e.isEnabled) frame=\(e.frame)"
+    }
+  }
+
+  func four(_ id: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == '4 stars' OR label == '4'")).firstMatch
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in elements(id) { log("\(id) start: \(e)") }
+      let f = four(id)
+      if f.exists {
+        f.tap()
+        sleep(2)
+        log("\(id) after tap on 4: \(line("\(id)-value"))")
+        for e in elements(id) { log("\(id) after tap on 4: \(e)") }
+      } else {
+        log("\(id) no element named 4 stars")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    defer { try? vo.disable() }
+    for id in ids {
+      open(id)
+      try vo.enable()
+      let before = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Before \(id)")).firstMatch
+      var start = ""
+      for _ in 0..<5 {
+        before.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); start = current() } while !start.contains("Before \(id)") && Date() < end
+        if start.contains("Before \(id)") { break }
+      }
+      log("VO \(id) cursor on Before: \(start)")
+      var adjusted = false
+      var pressed = false
+      for _ in 0..<12 {
+        let s = say()
+        log("VO \(id) move: \(s)")
+        if s.contains("After \(id)") { break }
+        if (s.hasPrefix("4 stars") || s.hasPrefix("4 ")) && !pressed {
+          pressed = true
+          four(id).doubleTap()
+          var heard: [String] = []
+          let end = Date().addingTimeInterval(4)
+          while Date() < end {
+            let c = current()
+            if heard.last != c { heard.append(c) }
+            usleep(200_000)
+          }
+          log("VO \(id) after double tap on 4, 4 s: \(heard.joined(separator: " / ")) | \(line("\(id)-value"))")
+        }
+        if s.lowercased().contains("adjustable") && !adjusted {
+          adjusted = true
+          app.swipeUp()
+          var heard: [String] = []
+          let end = Date().addingTimeInterval(4)
+          while Date() < end {
+            let c = current()
+            if heard.last != c { heard.append(c) }
+            usleep(200_000)
+          }
+          log("VO \(id) after swipe up (adjust), 4 s: \(heard.joined(separator: " / ")) | \(line("\(id)-value"))")
+        }
+      }
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}
