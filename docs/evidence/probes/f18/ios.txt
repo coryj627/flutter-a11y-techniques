@@ -1,0 +1,102 @@
+F18PROBE r01 start: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r01 no element named 4 stars
+F18PROBE r02 start: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r02 no element named 4 stars
+F18PROBE r03 start: type=1 label="r03 Rating" value=Optional(60%) id= selected=false enabled=true frame=(16.0, 194.0, 176.0, 64.0)
+F18PROBE r03 no element named 4 stars
+F18PROBE r04 start: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r04 after tap on 4: r04 value: 4
+F18PROBE r04 after tap on 4: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r05 start: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r05 after tap on 4: r05 value: 3
+F18PROBE r05 after tap on 4: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r06 start: type=48 label="r06 Rating" value=Optional() id= selected=false enabled=true frame=(16.0, 194.0, 71.6181640625, 20.0)
+F18PROBE r06 start: type=9 label="1 star" value=Optional() id= selected=true enabled=true frame=(16.0, 214.0, 48.0, 48.0)
+F18PROBE r06 start: type=9 label="2 stars" value=Optional() id= selected=true enabled=true frame=(64.0, 214.0, 48.0, 48.0)
+F18PROBE r06 start: type=9 label="3 stars" value=Optional() id= selected=true enabled=true frame=(112.0, 214.0, 48.0, 48.0)
+F18PROBE r06 start: type=9 label="4 stars" value=Optional() id= selected=false enabled=true frame=(160.0, 214.0, 48.0, 48.0)
+F18PROBE r06 start: type=9 label="5 stars" value=Optional() id= selected=false enabled=true frame=(208.0, 214.0, 48.0, 48.0)
+F18PROBE r06 after tap on 4: r06 value: 4
+F18PROBE r06 after tap on 4: type=48 label="r06 Rating" value=Optional() id= selected=false enabled=true frame=(16.0, 194.0, 71.6181640625, 20.0)
+F18PROBE r06 after tap on 4: type=9 label="1 star" value=Optional() id= selected=true enabled=true frame=(16.0, 214.0, 48.0, 48.0)
+F18PROBE r06 after tap on 4: type=9 label="2 stars" value=Optional() id= selected=true enabled=true frame=(64.0, 214.0, 48.0, 48.0)
+F18PROBE r06 after tap on 4: type=9 label="3 stars" value=Optional() id= selected=true enabled=true frame=(112.0, 214.0, 48.0, 48.0)
+F18PROBE r06 after tap on 4: type=9 label="4 stars" value=Optional() id= selected=true enabled=true frame=(160.0, 214.0, 48.0, 48.0)
+F18PROBE r06 after tap on 4: type=9 label="5 stars" value=Optional() id= selected=false enabled=true frame=(208.0, 214.0, 48.0, 48.0)
+F18PROBE r07 start: type=48 label="r07 Rating" value=Optional() id= selected=false enabled=true frame=(16.0, 194.0, 70.4013671875, 20.0)
+F18PROBE r07 start: type=9 label="1 star" value=Optional() id= selected=false enabled=true frame=(16.0, 214.0, 48.0, 48.0)
+F18PROBE r07 start: type=9 label="2 stars" value=Optional() id= selected=false enabled=true frame=(64.0, 214.0, 48.0, 48.0)
+F18PROBE r07 start: type=9 label="3 stars" value=Optional() id= selected=false enabled=true frame=(112.0, 214.0, 48.0, 48.0)
+F18PROBE r07 start: type=9 label="4 stars" value=Optional() id= selected=false enabled=true frame=(160.0, 214.0, 48.0, 48.0)
+F18PROBE r07 start: type=9 label="5 stars" value=Optional() id= selected=false enabled=true frame=(208.0, 214.0, 48.0, 48.0)
+F18PROBE r07 after tap on 4: r07 value: 4
+F18PROBE r07 after tap on 4: type=48 label="r07 Rating" value=Optional() id= selected=false enabled=true frame=(16.0, 194.0, 70.4013671875, 20.0)
+F18PROBE r07 after tap on 4: type=9 label="1 star" value=Optional() id= selected=false enabled=true frame=(16.0, 214.0, 48.0, 48.0)
+F18PROBE r07 after tap on 4: type=9 label="2 stars" value=Optional() id= selected=false enabled=true frame=(64.0, 214.0, 48.0, 48.0)
+F18PROBE r07 after tap on 4: type=9 label="3 stars" value=Optional() id= selected=false enabled=true frame=(112.0, 214.0, 48.0, 48.0)
+F18PROBE r07 after tap on 4: type=9 label="4 stars" value=Optional() id= selected=false enabled=true frame=(160.0, 214.0, 48.0, 48.0)
+F18PROBE r07 after tap on 4: type=9 label="5 stars" value=Optional() id= selected=false enabled=true frame=(208.0, 214.0, 48.0, 48.0)
+F18PROBE r08 start: type=48 label="r08 Rating" value=Optional() id= selected=false enabled=true frame=(16.0, 194.0, 71.6455078125, 20.0)
+F18PROBE r08 start: type=9 label="1\n1 star" value=Optional() id= selected=false enabled=true frame=(16.0, 214.0, 64.0, 48.0)
+F18PROBE r08 start: type=9 label="2\n2 stars" value=Optional() id= selected=false enabled=true frame=(80.0, 214.0, 64.0, 48.0)
+F18PROBE r08 start: type=9 label="3\n3 stars" value=Optional() id= selected=true enabled=true frame=(144.0, 214.0, 64.0, 48.0)
+F18PROBE r08 start: type=9 label="4\n4 stars" value=Optional() id= selected=false enabled=true frame=(208.0, 214.0, 64.0, 48.0)
+F18PROBE r08 start: type=9 label="5\n5 stars" value=Optional() id= selected=false enabled=true frame=(272.0, 214.0, 64.0, 48.0)
+F18PROBE r08 no element named 4 stars
+F18PROBE r09 start: type=1 label="" value=Optional() id= selected=false enabled=true frame=(0.0, 0.0, 402.0, 874.0)
+F18PROBE r09 no element named 4 stars
+F18PROBE VO r01 cursor on Before: Before r01 Button
+F18PROBE VO r01 move: r01 Rating 3 of 5 stars adjustable Swipe up or down with one finger to adjust the value.
+F18PROBE VO r01 after swipe up (adjust), 4 s: 4 of 5 stars | r01 value: 4
+F18PROBE VO r01 move: After r01 Button
+F18PROBE VO r02 cursor on Before: Before r02 Button
+F18PROBE VO r02 move: r02 Rating 60% adjustable Swipe up or down with one finger to adjust the value.
+F18PROBE VO r02 after swipe up (adjust), 4 s: 80% | r02 value: 4
+F18PROBE VO r02 move: After r02 Button
+F18PROBE VO r03 cursor on Before: Before r03 Button
+F18PROBE VO r03 move: r03 Rating 60% adjustable Swipe up or down with one finger to adjust the value.
+F18PROBE VO r03 after swipe up (adjust), 4 s: 80% | r03 value: 4
+F18PROBE VO r03 move: After r03 Button
+F18PROBE VO r04 cursor on Before: Before r04 Button
+F18PROBE VO r04 move: r04 Rating
+F18PROBE VO r04 move: 1 star Button Not selected
+F18PROBE VO r04 move: 2 stars Button Not selected
+F18PROBE VO r04 move: selected 3 stars Button
+F18PROBE VO r04 move: 4 stars Button Not selected
+F18PROBE VO r04 after double tap on 4, 4 s: 4 stars Button Not selected | r04 value: 4
+F18PROBE VO r04 move: 5 stars Button Not selected
+F18PROBE VO r04 move: After r04 Button
+F18PROBE VO r05 cursor on Before: Before r05 Button
+F18PROBE VO r05 move: r05 Rating
+F18PROBE VO r05 move: 1 star Button Not selected
+F18PROBE VO r05 move: 2 stars Button Not selected
+F18PROBE VO r05 move: selected 3 stars Button
+F18PROBE VO r05 move: 4 stars Button Not selected
+F18PROBE VO r05 after double tap on 4, 4 s: 4 stars Button Not selected | r05 value: 3
+F18PROBE VO r05 move: 5 stars Button Not selected
+F18PROBE VO r05 move: After r05 Button
+F18PROBE VO r06 cursor on Before: Before r06 Button
+F18PROBE VO r06 move: r06 Rating
+F18PROBE VO r06 move: selected 1 star Button
+F18PROBE VO r06 move: selected 2 stars Button
+F18PROBE VO r06 move: selected 3 stars Button
+F18PROBE VO r06 move: 4 stars Button
+F18PROBE VO r06 after double tap on 4, 4 s: 4 stars Button | r06 value: 4
+F18PROBE VO r06 move: 5 stars Button
+F18PROBE VO r06 move: After r06 Button
+F18PROBE VO r07 cursor on Before: Before r07 Button
+F18PROBE VO r07 move: r07 Rating
+F18PROBE VO r07 move: 1 star Button
+F18PROBE VO r07 move: 2 stars Button
+F18PROBE VO r07 move: 3 stars Button
+F18PROBE VO r07 move: 4 stars Button
+F18PROBE VO r07 after double tap on 4, 4 s: 4 stars Button | r07 value: 4
+F18PROBE VO r07 move: 5 stars Button
+F18PROBE VO r07 move: After r07 Button
+F18PROBE VO r08 cursor on Before: Before r08 Button
+F18PROBE VO r08 move: r08 Rating
+F18PROBE VO r08 move: 1 1 star Button
+F18PROBE VO r08 move: 2 2 stars Button
+F18PROBE VO r08 move: selected 3 3 stars Button
+F18PROBE VO r08 move: 4 4 stars Button
+<worktree>/ios/RunnerUITests/ProbeF18UITests.swift:97: error: -[RunnerUITests.ProbeF18UITests testVoiceOver] : Failed to double tap Any (First Match): No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate 'label == "4 stars" OR label == "4"'`, given input App element pid: 62662

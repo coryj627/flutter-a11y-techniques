@@ -1,0 +1,142 @@
+// F18 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/f18/f18_probe.spec.js.txt with f18probe.config.js.txt).
+// For each fixture of lib/probe.dart, in Chromium: every semantics element
+// between "Before rNN" and "After rNN" (every attribute), the inputs, and
+// Chromium's accessibility tree for them; then from DOM focus on
+// "Before rNN", Tab and each key, with DOM focus and the app's value line
+// after each. Two controls in plain HTML, put in the page with setContent:
+// h01 a range input with a <label> and aria-valuetext "3 of 5 stars"; h02
+// the APG rating radio group shape, a radiogroup of five radios "1 star" to
+// "5 stars".
+import { test } from '@playwright/test';
+
+const ids = ['r01', 'r02', 'r03', 'r04', 'r05', 'r06', 'r07', 'r08', 'r09'];
+
+function log(...a) {
+  console.log('F18WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const printed = {};
+
+function listen(page) {
+  page.on('console', (m) => {
+    const match = /F18PROBE (r\d\d) (value|focus): (.*)$/.exec(m.text());
+    if (match) printed[`${match[1]}-${match[2]}`] = match[3];
+  });
+}
+
+async function fresh(page, id) {
+  for (const k of Object.keys(printed)) delete printed[k];
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await page.locator(`[flt-semantics-identifier="${id}-value"]`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    const tag = e.tagName.toLowerCase();
+    const role = e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : '';
+    const type = e.getAttribute('type') ? `[type=${e.getAttribute('type')}]` : '';
+    const name = (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40);
+    return `${tag}${role}${type} "${name}"`;
+  });
+
+const value = async (page, id) => {
+  const shown = page.locator(`[flt-semantics-identifier="${id}-value"]`);
+  return `printed ${printed[`${id}-value`] ?? '-'}, shown "${((await shown.textContent()) ?? '').trim()}"`;
+};
+
+/** Every semantics element after "Before rNN" and before "After rNN", and every input. */
+const elements = (page, id) =>
+  page.evaluate((id) => {
+    const all = [...document.querySelectorAll('flt-semantics, input')];
+    const text = (e) => `${e.getAttribute('aria-label') ?? ''} ${[...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('')}`;
+    const start = all.findIndex((e) => text(e).includes(`Before ${id}`));
+    const end = all.findIndex((e) => text(e).includes(`After ${id}`));
+    return all.slice(start + 1, end).map((e) => {
+      const attrs = [...e.attributes]
+        .filter((a) => a.name !== 'style')
+        .map((a) => `${a.name}=${a.value}`)
+        .join(' ');
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      return `<${e.tagName.toLowerCase()} ${attrs}> own text "${own}" value=${e.value ?? ''} disabled=${e.disabled ?? ''}`;
+    });
+  }, id);
+
+/** Chromium's accessibility tree, every node that is not ignored and has a role other than generic or none. */
+async function axTree(page, skip) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const out = [];
+  for (const n of nodes) {
+    const name = n.name?.value ?? '';
+    const role = n.role?.value ?? '';
+    if (n.ignored || /^(generic|none|InlineTextBox|StaticText|RootWebArea|LineBreak)$/.test(role)) continue;
+    if (skip && skip.test(name)) continue;
+    const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+    out.push(`${role} "${name}" value=${JSON.stringify(n.value?.value ?? '')} ${props}`);
+  }
+  await client.detach();
+  return out;
+}
+
+async function focusBefore(page, id) {
+  await page.mouse.click(5, 600);
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(150);
+    if ((await active(page)).includes(`Before ${id}`)) return true;
+  }
+  return false;
+}
+
+const keys = ['Tab', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' ', 'Tab', 'Tab'];
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    listen(page);
+    await page.setViewportSize({ width: 800, height: 900 });
+    await fresh(page, id);
+    for (const e of await elements(page, id)) log(id, 'element', e);
+    for (const e of await axTree(page, /value:|focus:|probe|Back|Before|After/)) log(id, 'ax', e);
+    if (!(await focusBefore(page, id))) {
+      log(id, 'keys: could not Tab to Before');
+      return;
+    }
+    log(id, 'keys: start', await active(page), await value(page, id));
+    for (const k of keys) {
+      await page.keyboard.press(k);
+      await page.waitForTimeout(400);
+      log(id, `keys: ${k === ' ' ? 'Space' : k} ->`, await active(page), '|', await value(page, id));
+      if (k === 'Tab' && (await active(page)).includes(`After ${id}`)) break;
+    }
+    // After a change, the elements again.
+    for (const e of await elements(page, id)) log(id, 'element after keys', e);
+    for (const e of await axTree(page, /value:|focus:|probe|Back|Before|After/)) log(id, 'ax after keys', e);
+  });
+}
+
+const plain = {
+  h01: `<label for="r">Rating</label> <input id="r" type="range" min="0" max="5" step="1" value="3" aria-valuetext="3 of 5 stars">`,
+  h02: `<div role="radiogroup" aria-labelledby="l"><span id="l">Rating</span>
+    ${[1, 2, 3, 4, 5].map((i) => `<label><input type="radio" name="rating" value="${i}" ${i === 3 ? 'checked' : ''}>${i === 1 ? '1 star' : `${i} stars`}</label>`).join('')}</div>`,
+};
+
+for (const [id, html] of Object.entries(plain)) {
+  test(id, async ({ page }) => {
+    await page.setContent(`<!doctype html><html lang="en"><title>${id}</title><body><button>Before ${id}</button>${html}<button>After ${id}</button></body></html>`);
+    for (const e of await axTree(page, /Before|After/)) log(id, 'ax', e);
+    await page.getByRole('button', { name: `Before ${id}` }).focus();
+    for (const k of ['Tab', 'ArrowRight', 'ArrowLeft', 'Home', 'End', 'Tab']) {
+      await page.keyboard.press(k);
+      const v = await page.evaluate(() => {
+        const e = document.activeElement;
+        return `${e.tagName.toLowerCase()} ${e.type ?? ''} value=${e.value} checked=${e.checked}`;
+      });
+      log(id, `keys: ${k} ->`, v);
+    }
+  });
+}
