@@ -1,0 +1,150 @@
+// F14 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f14/ProbeF14UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL. The app writes on screen what is chosen and
+// what has Flutter's keyboard focus; this reads them.
+//
+// testTree: the elements of the list, then a tap on "pNN Banana" and the
+// elements again. testKeys: from keyboard focus on "Before pNN" (Tabs),
+// each key, with the focus and chosen lines after each. testVoiceOver:
+// VoiceOver's cursor on "Before pNN" (a tap), then each move forward until
+// "After pNN"; then a double tap on Banana and what VoiceOver says.
+import XCTest
+
+final class ProbeF14UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...15).map { String(format: "p%02d", $0) }
+
+  func log(_ s: String) { print("F14PROBE \(s)") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  let skip = ["chosen:", "focus:", "Before", "After", "CheckboxListTile", "ListTile", "FilterChip", "MenuAnchor", "Cupertino", "Semantics", "ListView", " with ", "p03 in", "p04 ("]
+
+  func elements(_ id: String) -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      let v = e.value as? String ?? ""
+      guard l.contains("\(id) ") || v.contains("\(id) ") else { return nil }
+      if skip.contains(where: { l.contains($0) }) { return nil }
+      return "type=\(e.elementType.rawValue) label=\(l.debugDescription) value=\(String(describing: e.value)) selected=\(e.isSelected) enabled=\(e.isEnabled) hittable=\(e.isHittable) frame=\(e.frame)"
+    }
+  }
+
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func state(_ id: String) -> String { "\(line("\(id)-focus")) | \(line("\(id)-chosen"))" }
+
+  func banana(_ id: String) -> XCUIElement {
+    let all = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "\(id) Banana", "\(id) Banana")).allElementsBoundByIndex
+    return all.last ?? app.descendants(matching: .any)["nothing"]
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in elements(id) { log("\(id) start: \(e)") }
+      if id == "p06" {
+        app.buttons["\(id) Fruits, choose any"].firstMatch.tap()
+        sleep(2)
+        for e in elements(id) { log("\(id) menu open: \(e)") }
+      }
+      let b = banana(id)
+      if !b.exists { log("\(id) no Banana element"); continue }
+      b.tap()
+      sleep(2)
+      log("\(id) after tap: \(state(id))")
+      for e in elements(id) { log("\(id) after tap: \(e)") }
+    }
+  }
+
+  func key(_ k: String, _ m: XCUIElement.KeyModifierFlags = []) {
+    app.typeKey(k, modifierFlags: m)
+    usleep(700_000)
+  }
+
+  func testKeys() {
+    let tab = XCUIKeyboardKey.tab.rawValue
+    let keys: [(String, String)] = [
+      ("Tab", tab), ("Space", " "), ("Down", XCUIKeyboardKey.downArrow.rawValue), ("Space", " "),
+      ("Down", XCUIKeyboardKey.downArrow.rawValue), ("Up", XCUIKeyboardKey.upArrow.rawValue),
+      ("Enter", "\n"), ("Tab", tab), ("Tab", tab),
+    ]
+    for id in ["p01", "p03", "p05", "p07", "p08", "p13", "p14"] {
+      open(id)
+      var found = false
+      for _ in 0..<10 {
+        key(tab)
+        if line("\(id)-focus").hasSuffix("Before \(id)") { found = true; break }
+      }
+      if !found { log("\(id) could not Tab to Before (\(state(id)))"); continue }
+      var after: [String] = []
+      for (name, k) in keys { key(k); after.append("\(name): \(state(id))") }
+      log("\(id) keys -> \(after.joined(separator: "  //  "))")
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    defer { try? vo.disable() }
+    for id in ["p01", "p02", "p03", "p04", "p05", "p07", "p08", "p10", "p13", "p14", "p15"] {
+      open(id)
+      try vo.enable()
+      let before = app.buttons["Before \(id)"].firstMatch
+      var start = ""
+      for _ in 0..<5 {
+        before.tap()
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); start = current() } while !start.contains("Before \(id)") && Date() < end
+        if start.contains("Before \(id)") { break }
+      }
+      log("VO \(id) cursor on Before: \(start)")
+      var walk: [String] = []
+      for _ in 0..<9 {
+        let s = say()
+        walk.append(s)
+        if s.contains("After \(id)") { break }
+      }
+      log("VO \(id) moves forward: \(walk.joined(separator: " / "))")
+      let b = banana(id)
+      if b.exists {
+        b.tap()
+        var on = ""
+        let end = Date().addingTimeInterval(4)
+        repeat { usleep(250_000); on = current() } while !on.contains("Banana") && Date() < end
+        log("VO \(id) cursor on Banana: \(on)")
+        b.doubleTap()
+        var heard: [String] = []
+        let end2 = Date().addingTimeInterval(4)
+        while Date() < end2 {
+          let s = current()
+          if heard.last != s { heard.append(s) }
+          usleep(200_000)
+        }
+        log("VO \(id) after a double tap on Banana, 4 s: \(heard.joined(separator: " / ")) | \(state(id))")
+      }
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

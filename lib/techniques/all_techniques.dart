@@ -20,6 +20,7 @@ import 'c26_progress_indicator/c26_progress_indicator.dart';
 import 'f01_text_fields/f01_text_fields.dart';
 import 'f02_input_instructions/f02_input_instructions.dart';
 import 'f03_keyboard_types/f03_keyboard_types.dart';
+import 'f04_autofill_input_purpose/f04_autofill_input_purpose.dart';
 import 'f05_redundant_entry/f05_redundant_entry.dart';
 import 'f06_error_identification/f06_error_identification.dart';
 import 'f07_checkbox/f07_checkbox.dart';
@@ -28,7 +29,12 @@ import 'f09_switch/f09_switch.dart';
 import 'f10_slider/f10_slider.dart';
 import 'f11_range_slider/f11_range_slider.dart';
 import 'f12_stepper_spinbutton/f12_stepper_spinbutton.dart';
+import 'f13_select_picker_listbox/f13_select_picker_listbox.dart';
+import 'f14_multi_selection_list/f14_multi_selection_list.dart';
+import 'f15_combobox_autocomplete/f15_combobox_autocomplete.dart';
 import 'f16_date_time_pickers/f16_date_time_pickers.dart';
+import 'f17_segmented_control/f17_segmented_control.dart';
+import 'f18_rating_control/f18_rating_control.dart';
 import 'i01_focusable_controls/i01_focusable_controls.dart';
 import 'i02_focus_order/i02_focus_order.dart';
 import 'i03_focus_management/i03_focus_management.dart';
@@ -85,6 +91,7 @@ final List<Technique> allTechniques = [
   f01TextFields,
   f02InputInstructions,
   f03KeyboardTypes,
+  f04AutofillInputPurpose,
   f05RedundantEntry,
   f06ErrorIdentification,
   f07Checkbox,
@@ -93,7 +100,12 @@ final List<Technique> allTechniques = [
   f10Slider,
   f11RangeSlider,
   f12StepperSpinbutton,
+  f13SelectPickerListbox,
+  f14MultiSelectionList,
+  f15ComboboxAutocomplete,
   f16DateTimePickers,
+  f17SegmentedControl,
+  f18RatingControl,
   i01FocusableControls,
   i02FocusOrder,
   i03FocusManagement,

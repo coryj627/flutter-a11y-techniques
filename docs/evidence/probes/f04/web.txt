@@ -1,0 +1,364 @@
+npm notice run npx
+npm notice run 'playwright' test -c probe_f04.config.js
+Running 2 tests using 1 worker
+F04PROBE AX before role=textbox name="p01 Name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p02 Street address" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p03 City" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p04 State" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p05 Postal code" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p06 Country" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p07 Address line 1" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p08 Address line 2 (two hints)" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p09 City as level 2" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p10 City, two hints" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p11 Given name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p12 Family name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p13 Family name, hint name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p14 Phone" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p15 Code" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p16 Birthday" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p17 New username" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p18 Postal code, hints null" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p19 Postal code, hints empty" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p20 New password alone" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p21 Email" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p22 New password" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p23 Username" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=textbox name="p24 Cupertino given name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX before role=button name="p25 Finish autofill (0)" focusable=true
+F04PROBE AX before role=StaticText name="p25 Finish autofill (0)" 
+F04PROBE AX before role=InlineTextBox name="p25 Finish autofill (0)" 
+F04PROBE WEB chromium p01
+  before:  input type="text" autocomplete="off" aria-label="p01 Name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="name" id="name" aria-label="p01 Name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="name" id="name" aria-label="p01 Name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="name" id="name" aria-label="p01 Name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p02
+  before:  input type="text" autocomplete="off" aria-label="p02 Street address" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="street-address" id="street-address" aria-label="p02 Street address" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="street-address" id="street-address" aria-label="p02 Street address" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="street-address" id="street-address" aria-label="p02 Street address" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p03
+  before:  input type="text" autocomplete="off" aria-label="p03 City" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p03 City" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p03 City" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p03 City" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p04
+  before:  input type="text" autocomplete="off" aria-label="p04 State" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="addressState" id="addressState" aria-label="p04 State" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="addressState" id="addressState" aria-label="p04 State" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="addressState" id="addressState" aria-label="p04 State" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p05
+  before:  input type="text" autocomplete="off" aria-label="p05 Postal code" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="postal-code" id="postal-code" aria-label="p05 Postal code" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="postal-code" id="postal-code" aria-label="p05 Postal code" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="postal-code" id="postal-code" aria-label="p05 Postal code" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p06
+  before:  input type="text" autocomplete="off" aria-label="p06 Country" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="country-name" id="country-name" aria-label="p06 Country" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="country-name" id="country-name" aria-label="p06 Country" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="country-name" id="country-name" aria-label="p06 Country" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p07
+  before:  input type="text" autocomplete="off" aria-label="p07 Address line 1" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="address-line1" id="address-line1" aria-label="p07 Address line 1" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="address-line1" id="address-line1" aria-label="p07 Address line 1" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="address-line1" id="address-line1" aria-label="p07 Address line 1" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p08
+  before:  input type="text" autocomplete="off" aria-label="p08 Address line 2 (two hints)" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="address-line2" id="address-line2" aria-label="p08 Address line 2 (two hints)" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="address-line2" id="address-line2" aria-label="p08 Address line 2 (two hints)" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="address-line2" id="address-line2" aria-label="p08 Address line 2 (two hints)" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p09
+  before:  input type="text" autocomplete="off" aria-label="p09 City as level 2" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="address-level2" id="address-level2" aria-label="p09 City as level 2" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="address-level2" id="address-level2" aria-label="p09 City as level 2" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="address-level2" id="address-level2" aria-label="p09 City as level 2" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p10
+  before:  input type="text" autocomplete="off" aria-label="p10 City, two hints" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p10 City, two hints" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p10 City, two hints" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p10 City, two hints" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p11
+  before:  input type="text" autocomplete="off" aria-label="p11 Given name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p11 Given name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p11 Given name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p11 Given name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p12
+  before:  input type="text" autocomplete="off" aria-label="p12 Family name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="family-name" id="family-name" aria-label="p12 Family name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="family-name" id="family-name" aria-label="p12 Family name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="family-name" id="family-name" aria-label="p12 Family name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p13
+  before:  input type="text" autocomplete="off" aria-label="p13 Family name, hint name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="name" id="name" aria-label="p13 Family name, hint name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="name" id="name" aria-label="p13 Family name, hint name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="name" id="name" aria-label="p13 Family name, hint name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p14
+  before:  input type="tel" autocomplete="off" aria-label="p14 Phone" inForm=false focused=false
+  focused: input type="tel" autocomplete="off" name="tel" id="tel" aria-label="p14 Phone" inForm=false focused=true
+  typed:   input type="tel" autocomplete="off" name="tel" id="tel" aria-label="p14 Phone" inForm=false focused=true
+  after:   input type="tel" autocomplete="off" name="tel" id="tel" aria-label="p14 Phone" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p15
+  before:  input type="text" autocomplete="off" aria-label="p15 Code" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="one-time-code" id="one-time-code" aria-label="p15 Code" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="one-time-code" id="one-time-code" aria-label="p15 Code" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="one-time-code" id="one-time-code" aria-label="p15 Code" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p16
+  before:  input type="text" autocomplete="off" aria-label="p16 Birthday" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="bday" id="bday" aria-label="p16 Birthday" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="bday" id="bday" aria-label="p16 Birthday" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="bday" id="bday" aria-label="p16 Birthday" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p17
+  before:  input type="text" autocomplete="off" aria-label="p17 New username" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="newUsername" id="newUsername" aria-label="p17 New username" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="newUsername" id="newUsername" aria-label="p17 New username" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="newUsername" id="newUsername" aria-label="p17 New username" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p18
+  before:  input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=false
+  focused: input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=true
+  after:   input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p19
+  before:  input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=false
+  focused: input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=true
+  after:   input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p20
+  before:  input type="password" autocomplete="off" aria-label="p20 New password alone" inForm=false focused=false
+  focused: input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p20 New password alone" inForm=false focused=true
+  typed:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p20 New password alone" inForm=false focused=true
+  after:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p20 New password alone" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p21
+  before:  input type="text" inputmode="email" autocomplete="email" aria-label="p21 Email" inForm=false focused=false
+  focused: input type="text" inputmode="email" autocomplete="email" name="email" id="email" aria-label="p21 Email" inForm=false focused=true
+  typed:   input type="text" inputmode="email" autocomplete="email" name="email" id="email" aria-label="p21 Email" inForm=false focused=true
+  after:   input type="text" inputmode="email" autocomplete="email" name="email" id="email" aria-label="p21 Email" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p22
+  before:  input type="password" autocomplete="off" aria-label="p22 New password" inForm=false focused=false
+  focused: input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p22 New password" inForm=false focused=true
+  typed:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p22 New password" inForm=false focused=true
+  after:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p22 New password" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p23
+  before:  input type="text" autocomplete="off" aria-label="p23 Username" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="username" id="username" aria-label="p23 Username" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="username" id="username" aria-label="p23 Username" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="username" id="username" aria-label="p23 Username" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB chromium p24
+  before:  input type="text" autocomplete="off" aria-label="p24 Cupertino given name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p24 Cupertino given name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p24 Cupertino given name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p24 Cupertino given name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE AX after role=textbox name="p01 Name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p02 Street address" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p03 City" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p04 State" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p05 Postal code" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p06 Country" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p07 Address line 1" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p08 Address line 2 (two hints)" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p09 City as level 2" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p10 City, two hints" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p11 Given name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p12 Family name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p13 Family name, hint name" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p14 Phone" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p15 Code" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p16 Birthday" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p17 New username" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p18 Postal code, hints null" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p19 Postal code, hints empty" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p20 New password alone" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p21 Email" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p22 New password" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p23 Username" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=textbox name="p24 Cupertino given name" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F04PROBE AX after role=button name="p25 Finish autofill (0)" focusable=true
+F04PROBE AX after role=StaticText name="p25 Finish autofill (0)" 
+F04PROBE AX after role=InlineTextBox name="p25 Finish autofill (0)" 
+F04PROBE WEB chromium end forms=[] inputsOutsideSemantics=[]
+F04PROBE HTML chromium address-level2->address-level2 email->email off->off addressCity->
+F04PROBE AX html role=StaticText name="c1 City " 
+F04PROBE AX html role=textbox name="c1 City" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false labelledby=undefined
+F04PROBE AX html role=StaticText name="c2 Email " 
+F04PROBE AX html role=textbox name="c2 Email" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false labelledby=undefined
+F04PROBE AX html role=StaticText name="c3 Off " 
+F04PROBE AX html role=textbox name="c3 Off" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false labelledby=undefined
+F04PROBE AX html role=StaticText name="c4 Bad token " 
+F04PROBE AX html role=textbox name="c4 Bad token" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false labelledby=undefined
+F04PROBE AX html role=InlineTextBox name="c1 City " 
+F04PROBE AX html role=InlineTextBox name="c2 Email " 
+F04PROBE AX html role=InlineTextBox name="c3 Off " 
+F04PROBE AX html role=InlineTextBox name="c4 Bad token " 
+  ✓  1 [chromium] › probe_f04.js:41:1 › probe (27.1s)
+F04PROBE WEB webkit p01
+  before:  input type="text" autocomplete="off" aria-label="p01 Name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="name" id="name" aria-label="p01 Name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="name" id="name" aria-label="p01 Name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="name" id="name" aria-label="p01 Name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p02
+  before:  input type="text" autocomplete="off" aria-label="p02 Street address" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="street-address" id="street-address" aria-label="p02 Street address" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="street-address" id="street-address" aria-label="p02 Street address" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="street-address" id="street-address" aria-label="p02 Street address" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p03
+  before:  input type="text" autocomplete="off" aria-label="p03 City" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p03 City" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p03 City" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p03 City" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p04
+  before:  input type="text" autocomplete="off" aria-label="p04 State" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="addressState" id="addressState" aria-label="p04 State" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="addressState" id="addressState" aria-label="p04 State" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="addressState" id="addressState" aria-label="p04 State" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p05
+  before:  input type="text" autocomplete="off" aria-label="p05 Postal code" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="postal-code" id="postal-code" aria-label="p05 Postal code" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="postal-code" id="postal-code" aria-label="p05 Postal code" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="postal-code" id="postal-code" aria-label="p05 Postal code" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p06
+  before:  input type="text" autocomplete="off" aria-label="p06 Country" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="country-name" id="country-name" aria-label="p06 Country" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="country-name" id="country-name" aria-label="p06 Country" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="country-name" id="country-name" aria-label="p06 Country" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p07
+  before:  input type="text" autocomplete="off" aria-label="p07 Address line 1" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="address-line1" id="address-line1" aria-label="p07 Address line 1" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="address-line1" id="address-line1" aria-label="p07 Address line 1" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="address-line1" id="address-line1" aria-label="p07 Address line 1" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p08
+  before:  input type="text" autocomplete="off" aria-label="p08 Address line 2 (two hints)" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="address-line2" id="address-line2" aria-label="p08 Address line 2 (two hints)" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="address-line2" id="address-line2" aria-label="p08 Address line 2 (two hints)" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="address-line2" id="address-line2" aria-label="p08 Address line 2 (two hints)" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p09
+  before:  input type="text" autocomplete="off" aria-label="p09 City as level 2" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="address-level2" id="address-level2" aria-label="p09 City as level 2" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="address-level2" id="address-level2" aria-label="p09 City as level 2" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="address-level2" id="address-level2" aria-label="p09 City as level 2" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p10
+  before:  input type="text" autocomplete="off" aria-label="p10 City, two hints" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p10 City, two hints" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p10 City, two hints" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="addressCity" id="addressCity" aria-label="p10 City, two hints" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p11
+  before:  input type="text" autocomplete="off" aria-label="p11 Given name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p11 Given name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p11 Given name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p11 Given name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p12
+  before:  input type="text" autocomplete="off" aria-label="p12 Family name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="family-name" id="family-name" aria-label="p12 Family name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="family-name" id="family-name" aria-label="p12 Family name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="family-name" id="family-name" aria-label="p12 Family name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p13
+  before:  input type="text" autocomplete="off" aria-label="p13 Family name, hint name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="name" id="name" aria-label="p13 Family name, hint name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="name" id="name" aria-label="p13 Family name, hint name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="name" id="name" aria-label="p13 Family name, hint name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p14
+  before:  input type="tel" autocomplete="off" aria-label="p14 Phone" inForm=false focused=false
+  focused: input type="tel" autocomplete="off" name="tel" id="tel" aria-label="p14 Phone" inForm=false focused=true
+  typed:   input type="tel" autocomplete="off" name="tel" id="tel" aria-label="p14 Phone" inForm=false focused=true
+  after:   input type="tel" autocomplete="off" name="tel" id="tel" aria-label="p14 Phone" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p15
+  before:  input type="text" autocomplete="off" aria-label="p15 Code" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="one-time-code" id="one-time-code" aria-label="p15 Code" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="one-time-code" id="one-time-code" aria-label="p15 Code" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="one-time-code" id="one-time-code" aria-label="p15 Code" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p16
+  before:  input type="text" autocomplete="off" aria-label="p16 Birthday" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="bday" id="bday" aria-label="p16 Birthday" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="bday" id="bday" aria-label="p16 Birthday" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="bday" id="bday" aria-label="p16 Birthday" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p17
+  before:  input type="text" autocomplete="off" aria-label="p17 New username" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="newUsername" id="newUsername" aria-label="p17 New username" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="newUsername" id="newUsername" aria-label="p17 New username" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="newUsername" id="newUsername" aria-label="p17 New username" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p18
+  before:  input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=false
+  focused: input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=true
+  after:   input type="text" autocomplete="off" aria-label="p18 Postal code, hints null" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p19
+  before:  input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=false
+  focused: input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=true
+  after:   input type="text" autocomplete="off" aria-label="p19 Postal code, hints empty" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p20
+  before:  input type="password" autocomplete="off" aria-label="p20 New password alone" inForm=false focused=false
+  focused: input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p20 New password alone" inForm=false focused=true
+  typed:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p20 New password alone" inForm=false focused=true
+  after:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p20 New password alone" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p21
+  before:  input type="text" inputmode="email" autocomplete="email" aria-label="p21 Email" inForm=false focused=false
+  focused: input type="text" inputmode="email" autocomplete="email" name="email" id="email" aria-label="p21 Email" inForm=false focused=true
+  typed:   input type="text" inputmode="email" autocomplete="email" name="email" id="email" aria-label="p21 Email" inForm=false focused=true
+  after:   input type="text" inputmode="email" autocomplete="email" name="email" id="email" aria-label="p21 Email" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p22
+  before:  input type="password" autocomplete="off" aria-label="p22 New password" inForm=false focused=false
+  focused: input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p22 New password" inForm=false focused=true
+  typed:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p22 New password" inForm=false focused=true
+  after:   input type="password" autocomplete="new-password" name="new-password" id="new-password" aria-label="p22 New password" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p23
+  before:  input type="text" autocomplete="off" aria-label="p23 Username" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="username" id="username" aria-label="p23 Username" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="username" id="username" aria-label="p23 Username" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="username" id="username" aria-label="p23 Username" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit p24
+  before:  input type="text" autocomplete="off" aria-label="p24 Cupertino given name" inForm=false focused=false
+  focused: input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p24 Cupertino given name" inForm=false focused=true
+  typed:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p24 Cupertino given name" inForm=false focused=true
+  after:   input type="text" autocomplete="off" name="given-name" id="given-name" aria-label="p24 Cupertino given name" inForm=false focused=true
+  page while focused: forms=[] inputsOutsideSemantics=[]
+F04PROBE WEB webkit end forms=[] inputsOutsideSemantics=[]
+F04PROBE HTML webkit address-level2->address-level2 email->email off->off addressCity->
+  ✓  2 [webkit] › probe_f04.js:41:1 › probe (28.5s)
+  2 passed (58.6s)

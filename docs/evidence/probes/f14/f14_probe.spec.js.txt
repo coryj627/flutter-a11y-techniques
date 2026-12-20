@@ -1,0 +1,148 @@
+// F14 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/f14/f14_probe.spec.js.txt with
+// f14probe.config.js.txt). For each fixture of lib/probe.dart, in Chromium:
+// the elements of the list (every attribute) and Chromium's accessibility
+// tree for them, before and after a click on the middle item; and where DOM
+// focus and Flutter's keyboard focus are after each key from "Before pNN".
+// Then the native controls, for comparison: a `<select multiple>`, a
+// fieldset of checkboxes, and the APG listbox's markup.
+import { test } from '@playwright/test';
+
+const ids = ['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12'];
+
+function log(...a) {
+  console.log('F14WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-focus`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    if (e === document.body) return 'body';
+    return `${e.tagName.toLowerCase()}${e.getAttribute('role') ? `[role=${e.getAttribute('role')}]` : ''} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+
+const line = async (page, id, what) => ((await byId(page, `${id}-${what}`).textContent()) ?? '?').trim();
+
+const elements = (page, id) =>
+  page.evaluate((id) => {
+    const out = [];
+    for (const e of document.querySelectorAll('flt-semantics, flt-semantics-container')) {
+      if (e.tagName.toLowerCase() !== 'flt-semantics') continue;
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const label = e.getAttribute('aria-label') ?? '';
+      const t = `${own} ${label}`;
+      const role = e.getAttribute('role') ?? '';
+      const mine = (t.includes(`${id} `) && !/chosen:|focus:|Before|After|CheckboxListTile|ListTile|FilterChip|MenuAnchor|Cupertino|Semantics|ListView|p03 with/.test(t))
+        || /list|option|checkbox|menu|group/.test(role) || e.hasAttribute('aria-selected') || e.hasAttribute('aria-current') || e.hasAttribute('aria-checked');
+      if (!mine) continue;
+      const attrs = [...e.attributes]
+        .filter((a) => !['style'].includes(a.name))
+        .map((a) => `${a.name}=${a.value}`)
+        .join(' ');
+      out.push(`<${e.tagName.toLowerCase()} ${attrs}> own text "${own}"`);
+    }
+    return out;
+  }, id);
+
+async function axTree(page, filter) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const out = [];
+  for (const n of nodes) {
+    const name = n.name?.value ?? '';
+    const role = n.role?.value ?? '';
+    if (n.ignored) continue;
+    if (!filter(name, role)) continue;
+    const props = (n.properties ?? []).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+    const desc = n.description?.value ? ` desc="${n.description.value}"` : '';
+    const value = n.value?.value ? ` value="${n.value.value}"` : '';
+    out.push(`${role} "${name}"${value}${desc} ${props} children=${(n.childIds ?? []).length}`);
+  }
+  await client.detach();
+  return out;
+}
+
+const mineAx = (id) => (name, role) =>
+  (name.includes(`${id} `) && !/chosen:|focus:|Before|After/.test(name)) || /list|option|checkbox|menu|group/i.test(role);
+
+const keys = ['Tab', 'Space', 'ArrowDown', 'Space', 'ArrowDown', 'ArrowUp', 'End', 'Home', 'Control+a', 'Shift+ArrowDown', 'Enter', 'Tab', 'Shift+Tab', 'Escape'];
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    await fresh(page, id);
+    for (const e of await elements(page, id)) log(id, 'closed el', e);
+    for (const n of await axTree(page, mineAx(id))) log(id, 'closed ax', n);
+    if (id === 'p06') {
+      await page.getByRole('button', { name: `${id} Fruits, choose any` }).click();
+      await page.waitForTimeout(800);
+      for (const e of await elements(page, id)) log(id, 'open el', e);
+      for (const n of await axTree(page, mineAx(id))) log(id, 'open ax', n);
+    }
+    const banana = page.locator('flt-semantics').filter({ hasText: new RegExp(`^${id} Banana$`) });
+    const target = (await banana.count()) ? banana.last() : page.locator(`flt-semantics[aria-label="${id} Banana"]`).last();
+    if (await target.count()) {
+      await target.click();
+      await page.waitForTimeout(600);
+      log(id, 'click Banana ->', await line(page, id, 'chosen'));
+      for (const e of await elements(page, id)) log(id, 'after click el', e);
+      for (const n of await axTree(page, mineAx(id))) log(id, 'after click ax', n);
+    } else {
+      log(id, 'no Banana element to click');
+    }
+    await fresh(page, id);
+    await page.getByRole('button', { name: `Before ${id}` }).focus();
+    await page.waitForTimeout(300);
+    log(id, 'start', await active(page), '|', await line(page, id, 'focus'));
+    for (const k of keys) {
+      await page.keyboard.press(k);
+      await page.waitForTimeout(400);
+      log(id, 'key', k, '->', await active(page), '|', await line(page, id, 'focus'), '|', await line(page, id, 'chosen'));
+    }
+  });
+}
+
+test('native controls', async ({ page }) => {
+  await page.setContent(`
+    <button>Before</button>
+    <label for="s">n01 Fruits, choose any</label>
+    <select id="s" multiple><option selected>n01 Apple</option><option>n01 Banana</option><option>n01 Cherry</option></select>
+    <fieldset><legend>n02 Fruits, choose any</legend>
+      <label><input type="checkbox" checked> n02 Apple</label>
+      <label><input type="checkbox"> n02 Banana</label>
+      <label><input type="checkbox"> n02 Cherry</label>
+    </fieldset>
+    <span id="l3">n03 Fruits, choose any</span>
+    <ul role="listbox" aria-multiselectable="true" aria-labelledby="l3" tabindex="0">
+      <li role="option" aria-selected="true">n03 Apple</li>
+      <li role="option" aria-selected="false">n03 Banana</li>
+      <li role="option" aria-selected="false">n03 Cherry</li>
+    </ul>
+    <span id="l4">n04 Fruits, choose any</span>
+    <ul role="listbox" aria-multiselectable="true" aria-labelledby="l4" tabindex="0">
+      <li role="option" aria-checked="true">n04 Apple</li>
+      <li role="option" aria-checked="false">n04 Banana</li>
+      <li role="option" aria-checked="false">n04 Cherry</li>
+    </ul>
+    <ul aria-label="n05 Fruits, choose any">
+      <li><button aria-current="true">n05 Apple</button></li>
+      <li><button aria-current="false">n05 Banana</button></li>
+    </ul>`);
+  for (const n of await axTree(page, (name, role) => /n0\d/.test(name) || /list|option|checkbox|group/i.test(role))) log('native ax', n);
+  await page.getByRole('button', { name: 'Before' }).focus();
+  for (const k of ['Tab', 'ArrowDown', 'Shift+ArrowDown', 'Space', 'Tab', 'ArrowDown', 'Space', 'Tab']) {
+    await page.keyboard.press(k);
+    const sel = await page.evaluate(() => [...document.querySelector('#s').selectedOptions].map((o) => o.text).join(', '));
+    const checks = await page.evaluate(() => [...document.querySelectorAll('fieldset input')].map((i) => (i.checked ? 'x' : '-')).join(''));
+    log('native key', k, '->', await active(page), '| select:', sel, '| boxes:', checks);
+  }
+});

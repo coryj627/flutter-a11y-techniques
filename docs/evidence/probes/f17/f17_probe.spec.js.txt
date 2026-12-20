@@ -1,0 +1,41 @@
+// Throwaway F17 web probe; not committed (kept as
+// docs/evidence/probes/f17/f17_probe.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('F17WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    return `${e.tagName.toLowerCase()} role=${e.getAttribute('role')} label=${e.getAttribute('aria-label')} text=${(e.textContent ?? '').trim()}`;
+  });
+const value = (page) => page.evaluate(() => [...document.querySelectorAll('flt-semantics')].map((e) => (e.textContent ?? '').trim()).find((t) => t.startsWith('Value:')) ?? '?');
+
+const ids = Array.from({ length: 20 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+for (const p of ids) {
+  test(p, async ({ page }) => {
+    await page.goto(`/#/${p}`);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+    await page.waitForTimeout(800);
+    const els = await page.evaluate(() =>
+      [...document.querySelectorAll('flt-semantics')].map((e) => {
+        const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|flt-semantics-identifier)/.test(x.name)).map((x) => `${x.name}=${x.value}`).join(' ');
+        const text = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+        let depth = 0;
+        for (let q = e.parentElement; q; q = q.parentElement) if (q.tagName === 'FLT-SEMANTICS') depth++;
+        return `${'  '.repeat(depth)}${a}${text ? ` text=${text}` : ''}`;
+      }),
+    );
+    for (const e of els) if (e.trim()) log(p, 'EL', e);
+    log(p, 'ARIA\n' + (await page.locator('body').ariaSnapshot()));
+    await page.getByRole('button', { name: 'Before' }).focus();
+    await page.waitForTimeout(250);
+    log(p, 'start', await active(page), await value(page));
+    for (const k of ['Tab', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Space', 'Tab', 'Space', 'Enter', 'Tab', 'Shift+Tab', 'Shift+Tab']) {
+      await page.keyboard.press(k);
+      await page.waitForTimeout(350);
+      log(p, k, await active(page), await value(page));
+    }
+  });
+}

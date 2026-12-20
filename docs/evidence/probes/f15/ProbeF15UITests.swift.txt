@@ -1,0 +1,184 @@
+// F15 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f15/ProbeF15UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL. The app writes on screen the option last
+// chosen, the field's text, whether a view is open, and what has Flutter's
+// keyboard focus; this reads them.
+//
+// testTree: the elements of the field and its suggestions, before and after
+// a tap on the field and "l" typed (typeText), then a tap on London.
+// testKeys: "l" typed, then each key sequence with typeKey, Escape as
+// Command+period (I08), and the lines after each. testVoiceOver: VoiceOver
+// on the field, what it says; a double tap, then "l", "o", Delete and "x"
+// typed, with every utterance heard for five seconds after each; the moves
+// forward from the field; a double tap on London and what is said then.
+import XCTest
+
+final class ProbeF15UITests: XCTestCase {
+  let app = XCUIApplication()
+  var ids: [String] {
+    if let only = ProcessInfo.processInfo.environment["F15_IDS"], !only.isEmpty {
+      return only.components(separatedBy: ",")
+    }
+    return (1...10).map { String(format: "p%02d", $0) }
+  }
+  let cities = ["Lisbon", "London", "Lyon", "Madrid", "Paris", "Prague", "Rome", "Vienna"]
+
+  func log(_ s: String) { print("F15PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func describe(_ e: XCUIElement) -> String {
+    "type=\(e.elementType.rawValue) label=\(e.label.debugDescription) value=\(String(describing: e.value)) placeholder=\(String(describing: e.placeholderValue)) id=\(e.identifier) selected=\(e.isSelected) enabled=\(e.isEnabled) focus=\(e.hasFocus) frame=\(e.frame)"
+  }
+
+  func elements(_ id: String) -> [String] {
+    app.descendants(matching: .any).allElementsBoundByIndex.compactMap { e in
+      let l = e.label
+      let v = e.value as? String ?? ""
+      if ["chosen:", "text:", "open:", "focus:", "Before", "After", "probe"].contains(where: { l.contains($0) }) { return nil }
+      guard l.contains("\(id) ") || cities.contains(where: { l == $0 || v == $0 }) || l.contains("suggestions")
+        || e.elementType == .textField || e.elementType == .searchField else { return nil }
+      return describe(e)
+    }
+  }
+
+  func line(_ s: String) -> String {
+    let e = el(s)
+    return e.exists ? e.label : "(no \(s))"
+  }
+
+  func state(_ id: String) -> String {
+    let field = self.field()
+    return "\(line("\(id)-chosen")) | \(line("\(id)-text")) | \(line("\(id)-open")) | \(line("\(id)-focus")) | field: \(field.exists ? describe(field) : "none") | London elements: \(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "London")).count)"
+  }
+
+  func field() -> XCUIElement {
+    let f = app.textFields.allElementsBoundByIndex + app.searchFields.allElementsBoundByIndex
+    return f.last ?? app.descendants(matching: .any)["none"]
+  }
+
+  func tapCentre(_ e: XCUIElement) {
+    e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+  }
+
+  /// A tap on the field (SearchAnchor's bar: it opens the view), then "l".
+  func typeL(_ id: String) {
+    let f = field()
+    guard f.exists else { log("\(id) no field"); return }
+    tapCentre(f)
+    sleep(2)
+    app.typeText("l")
+    sleep(2)
+  }
+
+  func london() -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "London")).allElementsBoundByIndex.last
+      ?? app.descendants(matching: .any)["none"]
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      for e in elements(id) { log("\(id) closed: \(e)") }
+      typeL(id)
+      log("\(id) typed l: \(state(id))")
+      for e in elements(id) { log("\(id) typed l: \(e)") }
+      let l = london()
+      if !l.exists { log("\(id) no London element"); continue }
+      tapCentre(l)
+      sleep(2)
+      log("\(id) after a tap on London: \(state(id))")
+    }
+  }
+
+  func key(_ k: String, _ m: XCUIElement.KeyModifierFlags = []) {
+    app.typeKey(k, modifierFlags: m)
+    usleep(800_000)
+  }
+
+  func testKeys() {
+    let down = XCUIKeyboardKey.downArrow.rawValue
+    let sequences: [(String, [(String, XCUIElement.KeyModifierFlags)])] = [
+      ("Down", [(down, [])]),
+      ("Down, Down", [(down, []), (down, [])]),
+      ("Down, Enter", [(down, []), ("\n", [])]),
+      ("Enter", [("\n", [])]),
+      ("Escape", [(".", .command)]),
+      ("Down, Tab", [(down, []), (XCUIKeyboardKey.tab.rawValue, [])]),
+    ]
+    for id in ids {
+      for (name, keys) in sequences {
+        open(id)
+        typeL(id)
+        var after: [String] = []
+        for (k, m) in keys {
+          key(k, m)
+          after.append("\(k == "\n" ? "Enter" : k): \(state(id))")
+        }
+        log("\(id) typed l, \(name) -> \(after.joined(separator: "  //  "))")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func current() -> String { ((try? vo.currentSpeech().utterance) ?? "(none)").replacingOccurrences(of: "\n", with: " ") }
+    /// Every distinct utterance heard for `seconds`.
+    func heard(_ seconds: Double) -> String {
+      var out: [String] = []
+      let end = Date().addingTimeInterval(seconds)
+      while Date() < end {
+        let s = current()
+        if out.last != s { out.append(s) }
+        usleep(150_000)
+      }
+      return out.joined(separator: " / ")
+    }
+    for id in ids {
+      open(id)
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      let f = field()
+      guard f.exists else { log("\(id) vo: no field"); continue }
+      f.tap()
+      log("\(id) vo field: \(heard(4))")
+      f.doubleTap()
+      log("\(id) vo double tap: \(heard(4))")
+      for (what, text) in [("l", "l"), ("o", "o"), ("Delete", XCUIKeyboardKey.delete.rawValue), ("x", "x"), ("Delete", XCUIKeyboardKey.delete.rawValue)] {
+        app.typeText(text)
+        log("\(id) vo typed \(what): \(heard(5)) || \(state(id))")
+      }
+      var moves: [String] = []
+      for _ in 0..<6 {
+        let u = ((try? vo.moveForward().utterance) ?? "(none)").replacingOccurrences(of: "\n", with: " ")
+        moves.append(u)
+        if u.contains("After") { break }
+      }
+      log("\(id) vo moves forward from the field: \(moves.joined(separator: " / "))")
+      let l = london()
+      if l.exists {
+        l.tap()
+        log("\(id) vo London: \(heard(3))")
+        l.doubleTap()
+        log("\(id) vo after double tap on London: \(heard(5)) || \(state(id))")
+      } else {
+        log("\(id) vo: no London element")
+      }
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

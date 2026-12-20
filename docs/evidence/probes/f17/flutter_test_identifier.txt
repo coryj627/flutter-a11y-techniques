@@ -1,0 +1,48 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+F17ID segmented-button
+      #3 label="" id= flags=scopesRoute
+        #4 label="Day" id=x-day flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+          #5 (merged) label="" id= flags=isButton,hasEnabledState,isEnabled,isFocusable
+            #6 (merged) label="Day" id=x-day flags=
+        #7 label="Week" id=x-week flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+          #8 (merged) label="" id= flags=isButton,hasEnabledState,isEnabled,isFocusable
+            #9 (merged) label="Week" id=x-week flags=
+        #10 label="Month" id=x-month flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+          #11 (merged) label="" id= flags=isButton,hasEnabledState,isEnabled,isFocusable
+            #12 (merged) label="Month" id=x-month flags=
+F17ID segmented-button-icon-tooltip
+      #3 label="" id= flags=scopesRoute
+        #4 label="" id=x-a flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+          #5 (merged) label="" id= flags=isButton,hasEnabledState,isEnabled,isFocusable
+            #6 (merged) label="" id=x-a flags=
+        #7 label="" id=x-b flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+          #8 (merged) label="" id= flags=isButton,hasEnabledState,isEnabled,isFocusable
+            #9 (merged) label="" id=x-b flags=
+F17ID cupertino
+      #3 label="" id= flags=scopesRoute
+          #5 label="" id= flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+            #6 label="Day" id=x-day flags=
+          #7 label="" id= flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+            #8 label="Week" id=x-week flags=
+          #9 label="" id= flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+            #10 label="Month" id=x-month flags=
+F17ID sliding
+      #3 label="" id= flags=scopesRoute
+          #5 label="" id= flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+            #6 label="Day" id=x-day flags=
+          #7 label="" id= flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+            #8 label="Week" id=x-week flags=
+          #9 label="" id= flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState
+            #10 label="Month" id=x-month flags=

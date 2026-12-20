@@ -1,0 +1,76 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p01 click on the field: true
+p01 typed l, Down -> DPAD_DOWN: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p01 click on the field: true
+p01 typed l, Down, Down -> DPAD_DOWN: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  DPAD_DOWN: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p01 click on the field: true
+p01 typed l, Down, Enter -> DPAD_DOWN: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  ENTER: p01 chosen: London | p01 text: l | p01 open: - | p01 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 1
+p01 click on the field: true
+p01 typed l, Enter -> ENTER: p01 chosen: Lisbon | p01 text: l | p01 open: - | p01 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 0
+p01 click on the field: true
+p01 typed l, Escape -> ESCAPE: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 0
+p01 click on the field: true
+p01 typed l, Down, Tab -> DPAD_DOWN: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  TAB: p01 chosen: (none) | p01 text: l | p01 open: - | p01 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.Button:"After p01" | London nodes: 0
+p01 click on the field: true
+p01 typed l, Back key -> screen there: p01 chosen: (none) | p01 text: l | p01 open: - | p01 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p01 typed l, Back key twice -> screen gone
+p02 click on the field: true
+p02 typed l, Down -> DPAD_DOWN: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p02 click on the field: true
+p02 typed l, Down, Down -> DPAD_DOWN: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  DPAD_DOWN: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p02 click on the field: true
+p02 typed l, Down, Enter -> DPAD_DOWN: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  ENTER: p02 chosen: London | p02 text: l | p02 open: - | p02 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 1
+p02 click on the field: true
+p02 typed l, Enter -> ENTER: p02 chosen: Lisbon | p02 text: l | p02 open: - | p02 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 0
+p02 click on the field: true
+p02 typed l, Escape -> ESCAPE: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 0
+p02 click on the field: true
+p02 typed l, Down, Tab -> DPAD_DOWN: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  TAB: p02 chosen: (none) | p02 text: l | p02 open: - | p02 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.Button:"After p02" | London nodes: 0
+p02 click on the field: true
+p02 typed l, Back key -> screen there: p02 chosen: (none) | p02 text: l | p02 open: - | p02 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p02 typed l, Back key twice -> screen gone
+p03 click on the field: true
+p03 typed l, Down -> DPAD_DOWN: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p03 click on the field: true
+p03 typed l, Down, Down -> DPAD_DOWN: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  DPAD_DOWN: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p03 click on the field: true
+p03 typed l, Down, Enter -> DPAD_DOWN: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  ENTER: p03 chosen: London | p03 text: l | p03 open: - | p03 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 1
+p03 click on the field: true
+p03 typed l, Enter -> ENTER: p03 chosen: Lisbon | p03 text: l | p03 open: - | p03 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 0
+p03 click on the field: true
+p03 typed l, Escape -> ESCAPE: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 0
+p03 click on the field: true
+p03 typed l, Down, Tab -> DPAD_DOWN: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1  //  TAB: p03 chosen: (none) | p03 text: l | p03 open: - | p03 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.Button:"After p03" | London nodes: 0
+p03 click on the field: true
+p03 typed l, Back key -> screen there: p03 chosen: (none) | p03 text: l | p03 open: - | p03 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p03 typed l, Back key twice -> screen gone
+p04 click on the field: true
+p04 typed l, Down -> DPAD_DOWN: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4
+p04 click on the field: true
+p04 typed l, Down, Down -> DPAD_DOWN: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4  //  DPAD_DOWN: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 3
+p04 click on the field: true
+p04 typed l, Down, Enter -> DPAD_DOWN: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4  //  ENTER: p04 chosen: (null) | p04 text: London | p04 open: - | p04 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 1
+p04 click on the field: true
+p04 typed l, Enter -> ENTER: p04 chosen: Lisbon | p04 text: Lisbon | p04 open: - | p04 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 0
+p04 click on the field: true
+p04 typed l, Escape -> ESCAPE: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 0
+p04 click on the field: true
+p04 typed l, Down, Tab -> DPAD_DOWN: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4  //  TAB: p04 chosen: (none) | p04 text: London | p04 open: - | p04 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.Button:"After p04" | London nodes: 2
+p04 click on the field: true
+p04 typed l, Back key -> screen there: p04 chosen: (none) | p04 text: l | p04 open: - | p04 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p04 typed l, Back key twice -> screen gone
+p05 click on the field: true
+p05 typed l, Down -> DPAD_DOWN: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4
+p05 click on the field: true
+p05 typed l, Down, Down -> DPAD_DOWN: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4  //  DPAD_DOWN: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 3
+p05 click on the field: true
+p05 typed l, Down, Enter -> DPAD_DOWN: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4  //  ENTER: p05 chosen: (null) | p05 text: London | p05 open: - | p05 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 1
+p05 click on the field: true
+p05 typed l, Enter -> ENTER: p05 chosen: Lisbon | p05 text: Lisbon | p05 open: - | p05 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"Lisbon" | London nodes: 0
+p05 click on the field: true
+p05 typed l, Escape -> ESCAPE: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 0
+p05 click on the field: true
+p05 typed l, Down, Tab -> DPAD_DOWN: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 4  //  TAB: p05 chosen: (none) | p05 text: London | p05 open: - | p05 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.Button:"After p05" | London nodes: 2
+p05 click on the field: true
+p05 typed l, Back key -> screen there: p05 chosen: (none) | p05 text: l | p05 open: - | p05 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p05 typed l, Back key twice -> screen gone

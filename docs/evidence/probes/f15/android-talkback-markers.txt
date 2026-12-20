@@ -1,0 +1,105 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-19 02:28:26.394 14343 14343 I flutter : F15PROBE p01 focus: Root Focus Scope (null)
+12-19 02:28:26.396 14343 14343 I flutter : F15PROBE p01 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p01 click on the field: true
+12-19 02:28:39.077 14343 14343 I flutter : F15PROBE p01 focus: unlabelled (Focus)
+12-19 02:28:40.581 14343 14343 I flutter : F15PROBE p01 text: l
+p01 talkBack typed l: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:28:46.137 14343 14343 I flutter : F15PROBE p01 text: lo
+12-19 02:28:51.157 14343 14343 I flutter : F15PROBE p01 text: l
+12-19 02:28:56.978 14343 14343 I flutter : F15PROBE p01 text: lx
+12-19 02:29:02.001 14343 14343 I flutter : F15PROBE p01 text: l
+p01 talkBack after typing: p01 chosen: (none) | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:29:18.378 14343 14343 I flutter : F15PROBE p01 chosen: London
+p01 click London: true
+p01 talkBack after London: p01 chosen: London | (no node p01-text) | (no node p01-open) | (no node p01-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 3
+12-19 02:29:23.725 14343 14343 I flutter : F15PROBE p01 focus: Root Focus Scope (null)
+12-19 02:29:23.727 14343 14343 I flutter : F15PROBE p01 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p01 click on the field: true
+12-19 02:29:30.003 14343 14343 I flutter : F15PROBE p01 focus: unlabelled (Focus)
+12-19 02:29:31.502 14343 14343 I flutter : F15PROBE p01 text: l
+p01 talkBack global Back -> screen there: p01 chosen: (none) | p01 text: l | p01 open: - | p01 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:29:40.332 14343 14343 I flutter : F15PROBE p02 focus: Root Focus Scope (null)
+12-19 02:29:40.335 14343 14343 I flutter : F15PROBE p02 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p02 click on the field: true
+12-19 02:29:52.638 14343 14343 I flutter : F15PROBE p02 focus: unlabelled (Focus)
+12-19 02:29:54.146 14343 14343 I flutter : F15PROBE p02 text: l
+p02 talkBack typed l: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:29:59.703 14343 14343 I flutter : F15PROBE p02 text: lo
+12-19 02:30:04.713 14343 14343 I flutter : F15PROBE p02 text: l
+12-19 02:30:10.524 14343 14343 I flutter : F15PROBE p02 text: lx
+12-19 02:30:15.541 14343 14343 I flutter : F15PROBE p02 text: l
+p02 talkBack after typing: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:30:31.942 14343 14343 I flutter : F15PROBE p02 chosen: London
+p02 click London: true
+p02 talkBack after London: (no node p02-chosen) | (no node p02-text) | (no node p02-open) | (no node p02-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 3
+12-19 02:30:37.255 14343 14343 I flutter : F15PROBE p02 focus: Root Focus Scope (null)
+12-19 02:30:37.258 14343 14343 I flutter : F15PROBE p02 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p02 click on the field: true
+12-19 02:30:43.514 14343 14343 I flutter : F15PROBE p02 focus: unlabelled (Focus)
+12-19 02:30:45.019 14343 14343 I flutter : F15PROBE p02 text: l
+p02 talkBack global Back -> screen there: p02 chosen: (none) | p02 text: l | p02 open: - | p02 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:30:53.829 14343 14343 I flutter : F15PROBE p03 focus: Root Focus Scope (null)
+12-19 02:30:53.831 14343 14343 I flutter : F15PROBE p03 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p03 click on the field: true
+12-19 02:31:06.094 14343 14343 I flutter : F15PROBE p03 focus: unlabelled (Focus)
+12-19 02:31:07.601 14343 14343 I flutter : F15PROBE p03 text: l
+p03 talkBack typed l: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:31:13.166 14343 14343 I flutter : F15PROBE p03 text: lo
+12-19 02:31:18.178 14343 14343 I flutter : F15PROBE p03 text: l
+12-19 02:31:23.987 14343 14343 I flutter : F15PROBE p03 text: lx
+12-19 02:31:28.996 14343 14343 I flutter : F15PROBE p03 text: l
+p03 talkBack after typing: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:31:45.383 14343 14343 I flutter : F15PROBE p03 chosen: London
+p03 click London: true
+p03 talkBack after London: (no node p03-chosen) | (no node p03-text) | (no node p03-open) | (no node p03-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 3
+12-19 02:31:50.693 14343 14343 I flutter : F15PROBE p03 focus: Root Focus Scope (null)
+12-19 02:31:50.695 14343 14343 I flutter : F15PROBE p03 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p03 click on the field: true
+12-19 02:31:56.961 14343 14343 I flutter : F15PROBE p03 focus: unlabelled (Focus)
+12-19 02:31:58.468 14343 14343 I flutter : F15PROBE p03 text: l
+p03 talkBack global Back -> screen there: p03 chosen: (none) | p03 text: l | p03 open: - | p03 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:32:07.283 14343 14343 I flutter : F15PROBE p04 focus: Root Focus Scope (null)
+12-19 02:32:07.286 14343 14343 I flutter : F15PROBE p04 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p04 click on the field: true
+12-19 02:32:19.583 14343 14343 I flutter : F15PROBE p04 focus: unlabelled (Focus)
+12-19 02:32:21.085 14343 14343 I flutter : F15PROBE p04 text: l
+p04 talkBack typed l: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:32:26.627 14343 14343 I flutter : F15PROBE p04 text: lo
+12-19 02:32:31.650 14343 14343 I flutter : F15PROBE p04 text: l
+12-19 02:32:37.463 14343 14343 I flutter : F15PROBE p04 text: lx
+12-19 02:32:42.483 14343 14343 I flutter : F15PROBE p04 text: l
+p04 talkBack after typing: p04 chosen: (none) | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p04 click London: true
+12-19 02:32:58.898 14343 14343 I flutter : F15PROBE p04 text: London
+12-19 02:32:58.899 14343 14343 I flutter : F15PROBE p04 chosen: London
+p04 talkBack after London: p04 chosen: London | (no node p04-text) | (no node p04-open) | (no node p04-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 3
+12-19 02:33:04.212 14343 14343 I flutter : F15PROBE p04 focus: Root Focus Scope (null)
+12-19 02:33:04.214 14343 14343 I flutter : F15PROBE p04 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p04 click on the field: true
+12-19 02:33:10.518 14343 14343 I flutter : F15PROBE p04 focus: unlabelled (Focus)
+12-19 02:33:12.020 14343 14343 I flutter : F15PROBE p04 text: l
+p04 talkBack global Back -> screen there: p04 chosen: (none) | p04 text: l | p04 open: - | p04 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:33:20.826 14343 14343 I flutter : F15PROBE p05 focus: Root Focus Scope (null)
+12-19 02:33:20.827 14343 14343 I flutter : F15PROBE p05 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p05 click on the field: true
+12-19 02:33:33.126 14343 14343 I flutter : F15PROBE p05 focus: unlabelled (Focus)
+12-19 02:33:34.630 14343 14343 I flutter : F15PROBE p05 text: l
+p05 talkBack typed l: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:33:40.195 14343 14343 I flutter : F15PROBE p05 text: lo
+12-19 02:33:45.211 14343 14343 I flutter : F15PROBE p05 text: l
+12-19 02:33:51.021 14343 14343 I flutter : F15PROBE p05 text: lx
+12-19 02:33:56.045 14343 14343 I flutter : F15PROBE p05 text: l
+p05 talkBack after typing: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+p05 click London: true
+12-19 02:34:12.430 14343 14343 I flutter : F15PROBE p05 text: London
+12-19 02:34:12.430 14343 14343 I flutter : F15PROBE p05 chosen: London
+p05 talkBack after London: (no node p05-chosen) | (no node p05-text) | (no node p05-open) | (no node p05-focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"London" | London nodes: 3
+12-19 02:34:17.717 14343 14343 I flutter : F15PROBE p05 focus: Root Focus Scope (null)
+12-19 02:34:17.719 14343 14343 I flutter : F15PROBE p05 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)
+p05 click on the field: true
+12-19 02:34:24.010 14343 14343 I flutter : F15PROBE p05 focus: unlabelled (Focus)
+12-19 02:34:25.508 14343 14343 I flutter : F15PROBE p05 text: l
+p05 talkBack global Back -> screen there: p05 chosen: (none) | p05 text: l | p05 open: - | p05 focus: unlabelled (Focus) | input focus: android.widget.FrameLayout:"", android.widget.EditText:"l" | London nodes: 1
+12-19 02:34:34.312 14343 14343 I flutter : F15PROBE p06 focus: Root Focus Scope (null)
+12-19 02:34:34.314 14343 14343 I flutter : F15PROBE p06 focus: _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode)

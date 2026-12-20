@@ -1,0 +1,26 @@
+F04PROBE WIDGET p01 inputType=TextInputType.text obscure=false autofill=["name"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p02 inputType=TextInputType.address obscure=false autofill=["fullStreetAddress"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p03 inputType=TextInputType.text obscure=false autofill=["addressCity"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p04 inputType=TextInputType.text obscure=false autofill=["addressState"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p05 inputType=TextInputType.text obscure=false autofill=["postalCode"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p06 inputType=TextInputType.text obscure=false autofill=["countryName"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p07 inputType=TextInputType.text obscure=false autofill=["streetAddressLine1"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p08 inputType=TextInputType.text obscure=false autofill=["streetAddressLine2","postalAddressExtended"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p09 inputType=TextInputType.text obscure=false autofill=["streetAddressLevel2"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p10 inputType=TextInputType.text obscure=false autofill=["addressCity","streetAddressLevel2"] fields=[[name], [fullStreetAddress], [addressCity], [addressState], [postalCode], [countryName], [streetAddressLine1], [streetAddressLine2, postalAddressExtended], [streetAddressLevel2], [addressCity, streetAddressLevel2]]
+F04PROBE WIDGET p11 inputType=TextInputType.text obscure=false autofill=["givenName"] fields=null
+F04PROBE WIDGET p12 inputType=TextInputType.text obscure=false autofill=["familyName"] fields=null
+F04PROBE WIDGET p13 inputType=TextInputType.text obscure=false autofill=["name"] fields=null
+F04PROBE WIDGET p14 inputType=TextInputType.phone obscure=false autofill=["telephoneNumber"] fields=null
+F04PROBE WIDGET p15 inputType=TextInputType.number obscure=false autofill=["oneTimeCode"] fields=null
+F04PROBE WIDGET p16 inputType=TextInputType.text obscure=false autofill=["birthday"] fields=null
+F04PROBE WIDGET p17 inputType=TextInputType.text obscure=false autofill=["newUsername"] fields=null
+F04PROBE WIDGET p18 inputType=TextInputType.text obscure=false autofill=null fields=null
+F04PROBE WIDGET p19 inputType=TextInputType.text obscure=false autofill=[] fields=null
+F04PROBE WIDGET p20 inputType=TextInputType.text obscure=true autofill=["newPassword"] fields=null
+F04PROBE WIDGET p21 inputType=TextInputType.emailAddress obscure=false autofill=["email"] fields=[[email], [newPassword], [username]]
+F04PROBE WIDGET p22 inputType=TextInputType.text obscure=true autofill=["newPassword"] fields=[[email], [newPassword], [username]]
+F04PROBE WIDGET p23 inputType=TextInputType.text obscure=false autofill=["username"] fields=[[email], [newPassword], [username]]
+F04PROBE WIDGET p24 inputType=TextInputType.text obscure=false autofill=["givenName"] fields=null
+F04PROBE WIDGET finish calls=[TextInput.finishAutofillContext true]
+00:00 +1: All tests passed!
