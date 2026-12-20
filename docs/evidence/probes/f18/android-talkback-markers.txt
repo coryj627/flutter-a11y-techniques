@@ -1,0 +1,46 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 23:51:37.335 30419 30419 I flutter : F18PROBE r01 focus: Root Focus Scope
+12-18 23:51:37.338 30419 30419 I flutter : F18PROBE r01 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:51:48.427 30419 30419 I flutter : F18PROBE r01 value: 4
+r01 node0 scroll forward: true
+r01 node0 after forward: r01 value: 4
+12-18 23:51:52.240 30419 30419 I flutter : F18PROBE r02 focus: Root Focus Scope
+12-18 23:51:52.242 30419 30419 I flutter : F18PROBE r02 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:52:02.929 30419 30419 I flutter : F18PROBE r02 value: 4
+r02 node0 scroll forward: true
+r02 node0 after forward: r02 value: 4
+12-18 23:52:06.722 30419 30419 I flutter : F18PROBE r03 focus: Root Focus Scope
+12-18 23:52:06.725 30419 30419 I flutter : F18PROBE r03 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:52:17.432 30419 30419 I flutter : F18PROBE r03 value: 4
+r03 node0 scroll forward: true
+r03 node0 after forward: r03 value: 4
+12-18 23:52:21.240 30419 30419 I flutter : F18PROBE r04 focus: Root Focus Scope
+12-18 23:52:21.243 30419 30419 I flutter : F18PROBE r04 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:52:49.490 30419 30419 I flutter : F18PROBE r04 value: 4
+r04 click 4: true
+r04 after click 4: r04 value: 4
+12-18 23:52:53.297 30419 30419 I flutter : F18PROBE r05 focus: Root Focus Scope
+12-18 23:52:53.300 30419 30419 I flutter : F18PROBE r05 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:53:21.564 30419 30419 I flutter : F18PROBE r05 value: 4
+r05 click 4: true
+r05 after click 4: r05 value: 4
+12-18 23:53:25.356 30419 30419 I flutter : F18PROBE r06 focus: Root Focus Scope
+12-18 23:53:25.359 30419 30419 I flutter : F18PROBE r06 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:53:53.630 30419 30419 I flutter : F18PROBE r06 value: 4
+r06 click 4: true
+r06 after click 4: r06 value: 4
+12-18 23:53:57.413 30419 30419 I flutter : F18PROBE r07 focus: Root Focus Scope
+12-18 23:53:57.416 30419 30419 I flutter : F18PROBE r07 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:54:25.699 30419 30419 I flutter : F18PROBE r07 value: 4
+r07 click 4: true
+r07 after click 4: r07 value: 4
+12-18 23:54:29.498 30419 30419 I flutter : F18PROBE r08 focus: Root Focus Scope
+12-18 23:54:29.500 30419 30419 I flutter : F18PROBE r08 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:54:57.764 30419 30419 I flutter : F18PROBE r08 value: 4
+r08 click 4: true
+r08 after click 4: r08 value: 4
+12-18 23:55:01.543 30419 30419 I flutter : F18PROBE r09 focus: Root Focus Scope
+12-18 23:55:01.547 30419 30419 I flutter : F18PROBE r09 focus: scope _ModalScopeState<dynamic> Focus Scope
+12-18 23:55:12.264 30419 30419 I flutter : F18PROBE r09 value: 4
+r09 node1 scroll forward: true
+r09 node1 after forward: r09 value: 4

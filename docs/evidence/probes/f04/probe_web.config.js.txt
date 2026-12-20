@@ -1,0 +1,19 @@
+// F04 probe (throwaway, not committed): `npx playwright test -c probe_f04.config.js`
+// after `fvm flutter build web -t lib/probe.dart`.
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const port = ports().app;
+export default defineConfig({
+  testDir: '.',
+  testMatch: /probe_f04\.js$/,
+  reporter: 'list',
+  workers: 1,
+  timeout: 300000,
+  use: { baseURL: `http://127.0.0.1:${port}`, actionTimeout: 5000, viewport: { width: 900, height: 1000 } },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
+  webServer: webServer('build/web', port),
+});

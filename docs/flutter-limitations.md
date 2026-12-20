@@ -244,6 +244,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-600](#fl-600) | On the web an `AutofillGroup` gives the page no form: with the semantics tree on, each field's `<input>` is in no `<form>`, and the group's other fields have no input of their own, so the browser sees each field alone | Web | Confirmed (source read; observed in Chromium and WebKit) |
 | [FL-620](#fl-620) | A `RangeSlider`'s thumbs have no name, and no parameter gives them one | All | Confirmed |
 | [FL-621](#fl-621) | A `RangeSlider`'s thumbs take keyboard focus and no key moves them | All | Confirmed |
 | [FL-622](#fl-622) | In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's | All (measured on iOS and in widget tests) | Confirmed (source read) |
@@ -253,6 +254,14 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-632](#fl-632) | On the web a text field's `<input>` has no value until the field is first focused, and keeps the value it had when it lost focus: a value set by the app is not in the page | Web | Confirmed |
 | [FL-633](#fl-633) | When the button that has keyboard focus is disabled, Flutter moves keyboard focus to the control focused before it, so the next Enter or Space presses that control: at a stepper's limit, the other step button | All | Confirmed |
 | [FL-634](#fl-634) | On iOS VoiceOver's cursor leaves an `IconButton` that is disabled while it is on it, for the screen's Back button | iOS | Observed |
+| [FL-640](#fl-640) | No widget for choosing one value has the role of a select: a `DropdownButton` is a button whose name holds the value, a `DropdownMenu` a read-only text field, a `CupertinoPicker` an adjustable node with no role; `SemanticsRole.comboBox` cannot be used | All | Confirmed |
+| [FL-641](#fl-641) | The open list of a `DropdownButton` or a `DropdownMenu` does not say which item is chosen | All | Confirmed |
+| [FL-642](#fl-642) | On the web a `DropdownMenu` with `selectOnly` is a button with no name and no value, and the keyboard focus it takes is on no element | Web | Confirmed |
+| [FL-643](#fl-643) | A `DropdownMenu` moves a highlight through its list, not keyboard focus, and nothing says which entry is highlighted; its first keyboard stop is the trailing icon, which has no node | All | Confirmed |
+| [FL-644](#fl-644) | A `CupertinoPicker` takes no keyboard focus | All | Confirmed |
+| [FL-645](#fl-645) | A letter key does nothing in a `DropdownButton`'s open menu: there is no type-ahead | All | Confirmed |
+| [FL-646](#fl-646) | A disabled `DropdownMenuItem` is not marked disabled: it is a menu item and a button with no disabled state | All | Observed |
+| [FL-647](#fl-647) | On the web, with VoiceOver on, a `CupertinoPicker`'s range input does not keep DOM focus: given focus, or reached by Tab, it leaves focus on no element, where a native range input keeps it | Web | Observed |
 | [FL-650](#fl-650) | No widget or role makes a list from which several items can be chosen: there is no listbox, no option and no multiselectable state on the web, and Android's collection information never says several can be chosen | All (a listbox on the web; Android and iOS have no such role to give) | Confirmed (source read; Chromium's tree) |
 | [FL-651](#fl-651) | A `Semantics` value that goes from text to null replaces the node it is on: TalkBack and VoiceOver on iOS leave the control for the app bar's Back | Android, iOS (the node is replaced on every platform) | Confirmed (widget test: a new node id); its effect Observed |
 | [FL-670](#fl-670) | Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree | All | Confirmed |
@@ -264,6 +273,12 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
 | [FL-677](#fl-677) | `CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen | All | Confirmed |
 | [FL-678](#fl-678) | Web VoiceOver's moves pass over the date picker's year button, which is in the tree | Web | Observed |
+| [FL-680](#fl-680) | A segmented control for one choice is a row of buttons that are selected, not radio buttons: `SegmentedButton`, `CupertinoSegmentedControl` and `CupertinoSlidingSegmentedControl` have no checked state, nothing says only one can be chosen, and on the web the state is `aria-current` | All | Confirmed |
+| [FL-681](#fl-681) | A one-choice `SegmentedButton` has no radio group's keyboard: each segment is a Tab stop, and the arrow keys move focus without choosing on Android and iOS and do nothing on the web | All | Confirmed |
+| [FL-682](#fl-682) | A segment in `disabledChildren` of a Cupertino segmented control is not reported disabled: it has no enabled state, keeps its tap action, and is announced as an ordinary segment | All | Confirmed |
+| [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
+| [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
+| [FL-692](#fl-692) | On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is | Android | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
 | [FL-701](#fl-701) | A `Dialog`'s text, unless each piece is in a node of its own, is merged into the dialog's node; on the web that text is then lost | All | Confirmed |
@@ -368,6 +383,11 @@ yet), **Fixed in x.y** (verified on that version).
   outside the widget's own parameters, and the web is a limitation for
   C14 in any case ([FL-775](#fl-775), [FL-776](#fl-776)).
 - Also in F12 (2026-12-18): Enter does nothing on `good-cupertino`'s step buttons on the web, and Space presses them; asserted by F12's web spec.
+- The same in F13 (2026-12-18): the button of `good-popup-picker`, a
+  `CupertinoButton` that opens a `CupertinoPicker` in
+  `showCupertinoModalPopup`, does not open on Enter on the web; Space
+  does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
+  Space as the positive control in the same test.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -1280,6 +1300,20 @@ yet), **Fixed in x.y** (verified on that version).
   (`web_tests/f16_date_time_pickers.spec.js`, "FL-028" and the
   `bad-cupertino-wheel` tests; `docs/evidence/F16/voiceover-web.md`:
   "January slider"). The pickers have no parameter that names them.
+- The same in F18 (2026-12-18): each of F18's four sliders, a
+  `Slider` merged with the text "Rating" (but `bad-unlabelled`'s), has an
+  `<input type="range">` with an empty accessible name in Chromium
+  (`web_tests/f18_rating_control.spec.js`, "the sliders"). F18's web
+  status rests on its radio group, `good-radio`, whose name arrives. So on
+  the web F18's `bad-percent` and `bad-no-value` carry this gap beside
+  their own defect, which the widget does not let them separate; their
+  defect texts say so.
+- The same in F13 (2026-12-18): a `CupertinoPicker` on the web is a
+  `flt-semantics` element with the label and an unnamed `<input
+  type="range">`, whether the label is merged into the picker's node or
+  not (the F13 probe's p07 and p12). Asserted by
+  `web_tests/f13_select_picker_listbox.spec.js` for `good-picker` and
+  `good-popup-picker`; part of [FL-640](#fl-640).
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -2098,6 +2132,19 @@ yet), **Fixed in x.y** (verified on that version).
 - An earlier draft of this entry said the group could not be named at
   all. A review pointed out that the probes had only tried labels outside
   the group; the second probe corrected it.
+- The same in F18 (2026-12-18): `good-radio` puts the text "Rating"
+  inside the `RadioGroup`, beside five `RadioListTile`s, and it names the
+  group on the web and Android (`web_tests/f18_rating_control.spec.js`,
+  `F18RatingControlTest`).
+- The Cupertino segmented controls (F17): `CupertinoSegmentedControl` and
+  `CupertinoSlidingSegmentedControl` build a `RadioGroup` inside, with no
+  label parameter of their own, and the only text inside is the segments'.
+  So their radio group can never be named: a label beside the control
+  names nothing, and `Semantics(container: true)` round the label and the
+  control gives a `group` (a `View` on Android) named by the label round
+  the unnamed `radiogroup` (F17 probe, fixtures p09, p10, p12, p18; F17
+  `good-cupertino`, asserted at every layer). A `SegmentedButton` has no
+  group node at all; the same container gives it a named group.
 - Upstream issue: not searched yet (D25).
 
 ## FL-047
@@ -2264,6 +2311,12 @@ yet), **Fixed in x.y** (verified on that version).
   well. Verified in the widget tests and on the web. The same for a
   custom slider through `FocusableActionDetector` (F10 `good-custom`).
   Page Up and Page Down, which the APG makes optional, are not built.
+- The same in F18 (2026-12-18): the four F18 sliders have no Home or
+  End keys, and on the web End and Home move three of them one star (the
+  F18 widget and web tests; `bad-no-value`'s stand-in range, in FL-125,
+  lets them move nothing). F18's sources do not ask for those keys, and the
+  `CallbackShortcuts` of F10 is not added, so that the examples stay the
+  framework's own.
 - Upstream issue: not searched yet (D25).
 
 ## FL-123
@@ -2352,6 +2405,18 @@ yet), **Fixed in x.y** (verified on that version).
 - Also in F16 (Flutter 3.47.5): the time picker's hour and minute and
   Cupertino's wheels have the same stand-in values on the web
   (`docs/evidence/probes/f16/web.txt`).
+- The same in F18 (2026-12-18): each F18 slider's input has the
+  stand-ins 0, 1 and 2, and its rating only in `aria-valuetext`, "3 of 5
+  stars" (`web_tests/f18_rating_control.spec.js`). And with no value
+  (2026-12-19): `bad-no-value`'s `semanticFormatterCallback` returns the
+  empty string, so its increased and decreased values are empty too, and
+  the engine makes the stand-in range 1 to 1; Chromium, given an empty
+  `aria-valuetext`, reads the stand-in "1" as the value
+  (`docs/evidence/probes/f18/r10-empty-formatter-web.txt`). The arrow keys
+  still reach Flutter's `Slider` and move it; the browser's own End and
+  Home move nothing.
+- The same in F13 (2026-12-18): a `CupertinoPicker`'s range input on the
+  web is a stand-in of the same kind; its value text is the chosen item.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -2429,6 +2494,22 @@ yet), **Fixed in x.y** (verified on that version).
   event is lost (measured as above). First noticed in S01
   ([FL-028](#fl-028)).
 - Workaround: none in the SDK.
+- The same in F18 (2026-12-19), with the keyboard: in F18's web
+  VoiceOver walk (Chromium) each slider's input was given DOM focus, and
+  after VoiceOver had read it and been quiet for two seconds focus had
+  left the input every time: in each of the three sliders in the
+  committed recording (`docs/evidence/F18/voiceover-web.md`, "focus had
+  left the control"), and in all nine attempts of an earlier one. In the
+  first recording, which pressed the Right arrow without giving focus
+  again, the key changed nothing in any attempt. A
+  disabled input cannot keep focus, which fits the input being disabled by
+  pointer events, but the disabling itself was not read at that moment.
+  The walk now gives focus again before the key. Without a screen reader
+  (`web_tests/f18_rating_control.spec.js`) focus stays and the key works.
+  The walk reads where focus is before the key, in one browser call, and
+  says in the change's record when it had left the slider; it gives focus
+  again only on a slider. On the radio group (`good-radio`) focus must
+  not have moved, and the change is wrong if it has.
 - Upstream issue: not searched yet (D25).
 
 ## FL-140
@@ -2665,6 +2746,29 @@ yet), **Fixed in x.y** (verified on that version).
   workaround kind yet, and none is built.
 - How to read this entry: Flutter has not yet kept a field's autofill
   hint on the web. Re-check when the pinned version changes.
+- F04 (`docs/evidence/probes/f04/web.txt`, asserted on every F04 field by
+  `web_tests/f04_autofill_input_purpose.spec.js`) measured the same for
+  every other hint it tried, in Chromium and WebKit: `fullStreetAddress`,
+  `postalCode`, `countryName`, `streetAddressLine1`,
+  `streetAddressLine2`, `streetAddressLevel2`, `givenName`, `familyName`,
+  `oneTimeCode`, `birthday`, and the HTML tokens
+  `address-level1` and `address-level2` given as hints, each
+  `autocomplete="off"` before, while, after typing, and after focus has
+  left, with its token as `name` and `id` from the first edit on. Inside
+  an `AutofillGroup` or outside one makes no difference (FL-600 for what
+  the group does not give the page). A field with `autofillHints: null`
+  or an empty list gets no `name` either. Since the token is also written
+  as `id`, two fields with the same hint have the same `id` once both
+  have been edited (`name` on two fields, `given-name` on a Material and a
+  Cupertino field, `new-password` on two password fields). A hint the
+  engine does not translate is written as it is: `addressCity`,
+  `addressState`, and `newUsername`, documented as having no web value,
+  give `name="addressCity"` and so on,
+  which a browser does not take as a token (a plain `<input>` with
+  `autocomplete="addressCity"` reads back ""). The `autofillHints`
+  documentation's way round that, a different hint string per platform,
+  works for `name` (F04's `good-address` gives the web `address-level2`),
+  but does not reach `autocomplete` either.
 - Upstream issue: not searched yet (D25).
 
 ## FL-162
@@ -3170,6 +3274,10 @@ yet), **Fixed in x.y** (verified on that version).
     up differently, and read the same there). The weakness is the one
     above: while off, nothing says the control is a toggle. The nearest
     native toggle buttons do say it, by their role (FL-200).
+- A one-choice `SegmentedButton` is the same, in a mutually exclusive
+  group that changes nothing, and so are the Cupertino segmented controls:
+  F17 records that as [FL-680](#fl-680), since there the model asked for is
+  a radio group, not a toggle button.
 - `ToggleButtons` is not affected: it sets `checked` (FL-200). A
   `FilterChip` sets `selected` on Android and iOS and `checked` on the
   web (`material/chip.dart`, whose comment gives the reason; probe,
@@ -6750,6 +6858,14 @@ yet), **Fixed in x.y** (verified on that version).
   before "Previous", and Tab, which goes Previous then Next, went Previous,
   Next, Previous, Next, and so on, and never left the page; Shift+Tab
   left it.
+- The same in F18 (2026-12-18), inside a radio group
+  (`web_tests/f18_rating_control.spec.js`, `good-radio`, written to fail
+  when Tab leaves the group): the group is Flutter's last control on the
+  screen. After the arrow keys left "4 stars" checked, Tab went to
+  "5 stars", the next radio button in the document, not checked, where
+  the APG radio group leaves the group. In the F18 probe (fixture r04) a
+  button followed the group and Tab went to it: a control after the group
+  keeps Tab out of the other radio buttons.
 - Upstream issue: not searched yet (D25).
 
 ## FL-422
@@ -7667,6 +7783,12 @@ yet), **Fixed in x.y** (verified on that version).
   it. Neither anchor has a parameter for Back; the workaround above,
   `PopScope` and `onDismiss`, would be hand-built in a menu, so C14 does
   not apply it.
+- The same in F13 (2026-12-18): a `DropdownMenu`'s list is a
+  `MenuAnchor` overlay, and Back (the key and the global action) leaves
+  the screen with the list open. Asserted by the F13 widget test and
+  Android test for `bad-select-only-menu`, with Escape as the positive
+  control in the same launch. A `DropdownButton`'s menu and a
+  `showCupertinoModalPopup` are routes, and Back closes them.
 - Upstream issue: not searched yet (D25).
 
 ## FL-482
@@ -9160,6 +9282,42 @@ yet), **Fixed in x.y** (verified on that version).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
 
+## FL-600
+
+**On the web an `AutofillGroup` gives the page no form: with the semantics tree on, each field's `<input>` is in no `<form>`, and the group's other fields have no input of their own, so the browser sees each field alone.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium and WebKit builds of
+  Playwright, desktop). Found in the F04 probe
+  (`docs/evidence/probes/f04`, `web.txt`) and asserted on
+  `good-address`, `good-new-account`, and `bad-no-group` by
+  `web_tests/f04_autofill_input_purpose.spec.js`, before and while each
+  field is edited, written to fail when a form appears; the same count
+  finds a plain HTML form and its inputs. Engine source read:
+  `text_editing/text_editing.dart`.
+- What happens: on the web the engine builds an autofill group as an
+  `EngineAutofillForm`: a `<form>` holding a hidden `<input>` for each of
+  the group's other fields, given their tokens, beside the one being
+  edited. Only the text editing strategies used without the semantics
+  tree place that form in the page. With the semantics tree on, which the
+  catalog's app and every screen reader user has, the strategy is
+  `SemanticsTextEditingStrategy`, whose `placeForm` does nothing: the
+  field's `<input>` is the one in Flutter's semantics tree, in no form
+  (`input.form` is null), and the page has no `<form>` and no input
+  outside that tree, before or while a field is edited, in a group or
+  not.
+- Effect: the browser is told about one field at a time. MDN's notes on
+  `autocomplete` say a browser may need a form, and its fields' names,
+  to offer to fill or save fields together; an address or a new account
+  in an `AutofillGroup` is no different on the web from the same fields
+  with no group (`/t/F04/bad-no-group`). 1.3.5 asks for each field's
+  purpose, not for a group, so this fails no criterion as written; the
+  purpose itself is lost by FL-161.
+- Workaround: none in the SDK.
+- How to read this entry: Flutter's autofill groups do not reach the
+  page while the semantics tree is on. Re-check when the pinned version
+  changes.
+- Upstream issue: not searched yet (D25).
+
 ## FL-620
 
 **A `RangeSlider`'s thumbs have no name, and no parameter gives them one.**
@@ -9548,6 +9706,244 @@ yet), **Fixed in x.y** (verified on that version).
   the limit (probe n06) keeps the cursor but reports no limit.
 - Upstream issue: not searched yet (D25).
 
+## FL-640
+
+**No widget for choosing one value has the role of a select: a `DropdownButton` is a button whose name holds the value, a `DropdownMenu` a read-only text field, a `CupertinoPicker` an adjustable node with no role; `SemanticsRole.comboBox` cannot be used.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (`docs/evidence/probes/f13/`, fixtures p01 to p13) and asserted
+  by every F13 layer: the widget test (no role on any control; a
+  `DropdownButton`'s label "Payment type\nCard" and an empty value), the
+  web spec (`role=button` with `aria-expanded`, no `combobox`, `listbox`
+  or `option` anywhere in Chromium's tree), the Android test (a
+  `DropdownButton` an `android.widget.Button` that cannot open a popup, a
+  picker an `android.widget.SeekBar`) and the iOS test (a button with no
+  value), and the TalkBack, VoiceOver on iOS and web
+  VoiceOver walks. Each is written to fail when Flutter gives a role.
+  Framework source read at the pin: `material/dropdown.dart`, where
+  `DropdownButton` wraps itself in `Semantics(button: true, expanded:)`
+  and shows the chosen item as its child, so the item's text becomes part
+  of the button's label; `material/dropdown_menu.dart`, where the field is
+  `Semantics(button: true, expanded:)` round a read-only `TextField`;
+  `cupertino/picker.dart`, where `_RenderCupertinoPickerSemantics` gives
+  the picker's node a value, an increased and a decreased value and the
+  increase and decrease actions, and nothing else. `SemanticsRole` has
+  `comboBox`, but no framework widget uses it, its debug check is
+  unimplemented (`semantics.dart`, `_DebugSemanticsRoleChecks`), and the
+  probe's p13, a `DropdownButtonFormField` in `Semantics(role:
+  SemanticsRole.comboBox)`, throws "Missing checks for role
+  SemanticsRole.comboBox" in a debug build; the web engine ignores the
+  role (`semantics.dart`, a TODO for flutter/flutter#159741). The Android
+  embedding would make it an `android.widget.Spinner`.
+- WCAG: 4.1.2 Name, Role, Value. A `select` is a combobox (MDN, the APG
+  select-only combobox example); the Android reference has a drop-down
+  announced as one ("Drop down list", a `Spinner` or an exposed drop-down
+  menu); SwiftUI's menu-style `Picker` is a pop-up button that VoiceOver
+  reads with its label and its value.
+- What happens: for `good-form-field` TalkBack says "collapsed. /
+  Payment type Card / Button", VoiceOver on iOS "Payment type Card
+  Button", and VoiceOver in Chromium "Payment type Card collapsed
+  button"; the merged `CupertinoPicker` of `good-picker` is "Card, /
+  Payment type / Slider" to TalkBack and "Payment type Card adjustable"
+  to VoiceOver on iOS. On the web a `DropdownButton` is
+  `role=button aria-expanded=false` named "Payment type Card"; a
+  `CupertinoPicker` is a `flt-semantics` element with the label and an
+  unnamed `<input type="range" role="slider">` ([FL-028](#fl-028)).
+  Because the value is part of a `DropdownButton`'s name, the name changes
+  with every choice, and nothing is said in the value.
+- Effect: a screen reader user hears a button, not a list to choose from,
+  and cannot tell the control's name from its value: "Payment type Card".
+  With no label, as in `DropdownButton`'s own sample, the value is the
+  whole name.
+- Reproduce: F13 `good-form-field`, `good-picker`.
+- Workaround: none through the widgets' parameters. A role given by hand
+  with `Semantics(role: SemanticsRole.comboBox)` fails the framework's own
+  debug check.
+- Upstream issue: not searched yet (D25).
+
+## FL-641
+
+**The open list of a `DropdownButton` or a `DropdownMenu` does not say which item is chosen.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (p01 to p06, p10, p11) and asserted by the widget test (no
+  selected, checked or toggled state and no value on any item, as Android
+  and as iOS), the web spec (no `aria-selected`, `aria-checked` or
+  `aria-current` on any item), the Android test (no item checked or
+  selected) and the iOS test (no item selected), and heard in the
+  TalkBack, VoiceOver on iOS and web VoiceOver walks. Framework source
+  read: `material/dropdown.dart`, where each item of the menu is
+  `Semantics(role: SemanticsRole.menuItem)` round an `InkWell` with
+  `autofocus` on the chosen one, and no state; `material/dropdown_menu.dart`,
+  where each entry is a `MenuItemButton`.
+- WCAG: 4.1.2 Name, Role, Value. The APG Listbox pattern and the
+  select-only combobox example mark the chosen option `aria-selected`; a
+  `Spinner`'s list on Android is checked; SwiftUI's menu shows a
+  checkmark that VoiceOver reads as selected.
+- What happens: a `DropdownButton`'s menu is a route with `role=menu`
+  ("Popup menu") and items `menuitem`; the chosen item gets keyboard focus
+  when the menu opens, and that is all that tells it apart. A
+  `DropdownMenu`'s entries are plain buttons. TalkBack reads the
+  chosen item "Card / 1 of 3. In list. 3 items", VoiceOver on iOS "Card
+  Button", and VoiceOver in Chromium "Card menu item (2 of 4) menu Popup
+  menu" (its places are wrong, [FL-776](#fl-776)); none says selected or
+  checked.
+- Effect: a screen reader user who opens the list cannot tell which value
+  is chosen without closing it again.
+- Reproduce: F13 `good-form-field`, `bad-select-only-menu`.
+- Workaround: none through the widgets' parameters. `DropdownMenuItem`
+  and `DropdownMenuEntry` take a child or a label, not a state.
+- Upstream issue: not searched yet (D25).
+
+## FL-642
+
+**On the web a `DropdownMenu` with `selectOnly` is a button with no name and no value, and the keyboard focus it takes is on no element.**
+
+- Status: Confirmed, Flutter 3.47.5, web. Found in the F13 probe (p05,
+  p06) and asserted by the web spec and the web VoiceOver walk
+  (`bad-select-only-menu`). Framework source read:
+  `material/dropdown_menu.dart`, where the `TextField` that carries the
+  label and the value is in `ExcludeSemantics(excluding: isButton &&
+  kIsWeb)`, and the trailing `IconButton` that takes keyboard focus is in
+  `ExcludeSemantics`.
+- WCAG: 4.1.2 Name, Role, Value; 2.4.7 Focus Visible is not failed (the
+  field draws its focus), but the browser's focus is not where Flutter's
+  is.
+- What happens: the field is `role=button aria-expanded=false`, with no
+  `aria-label`, no text and no `tabindex`; neither "Payment type" nor
+  "Card" is on the page. Tab moves Flutter's focus to the trailing icon,
+  which has no element, so the browser's focus stays on the control
+  before it; Enter, the arrow keys and Escape still act on the field. Its
+  open list is three `role=button` elements. Off the web the field has
+  its label and its value (FL-640 for its role).
+- Effect: VoiceOver reads an unnamed button, and a keyboard user's
+  screen reader stays on the control before it while the keys act on
+  this one.
+- Reproduce: F13 `bad-select-only-menu` on the web.
+- Workaround: none through the widget's parameters: `selectOnly: false`
+  makes it an editable combo box (F15).
+- Upstream issue: not searched yet (D25).
+
+## FL-643
+
+**A `DropdownMenu` moves a highlight through its list, not keyboard focus, and nothing says which entry is highlighted; its first keyboard stop is the trailing icon, which has no node.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms, with the widget's
+  default focus settings. Found in the F13 probe (p04 to p06, and p14)
+  and asserted by the F13 widget test as Android and as iOS ("limitations
+  FL-643", a `DropdownMenu` with `selectOnly` and its defaults: Tab from
+  Before puts focus on the `IconButton`, which no node reports; Down
+  moves the highlight while no node has focus). Framework
+  source read: `material/dropdown_menu.dart`, which keeps the highlighted
+  entry in `currentHighlight` and paints it, and puts the trailing
+  `IconButton` in `ExcludeSemantics`.
+- WCAG: 4.1.2 Name, Role, Value. The APG select-only combobox says which
+  option is current with `aria-activedescendant`; nothing in Flutter's
+  semantics does it.
+- What happens: as above.
+- Effect: a screen reader user hears nothing while the arrow keys move
+  through the list.
+- Reproduce: a `DropdownMenu` with `selectOnly: true` and its default
+  `requestFocusOnTap` and `showTrailingIcon` (the F13 widget test's
+  limitations group; probe p14).
+- Workaround, off the web, through the widget's parameters:
+  `requestFocusOnTap: true` and `showTrailingIcon: false` make the field
+  the keyboard stop, a node reported focused, whose value is the
+  highlighted entry while the list is open (probe p14, all four
+  combinations; asserted on F13 `bad-select-only-menu` by the widget test
+  and the Android test). On the web it does not help: the field has no
+  element the browser can focus ([FL-642](#fl-642), probe p15).
+- Upstream issue: not searched yet (D25).
+
+## FL-644
+
+**A `CupertinoPicker` takes no keyboard focus.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe (p07 to p09, p12) and asserted by the widget test (Tab goes from
+  Back to Pay; no focus action on the picker's node; in a popup, Down and
+  Tab leave the value as it was while Escape closes it, as Android and as
+  iOS), the Android and iOS tests, and the web spec. Framework source
+  read: neither `cupertino/picker.dart` nor
+  `widgets/list_wheel_scroll_view.dart` has a `Focus`, a shortcut or an
+  action.
+- WCAG: 2.1.1 Keyboard.
+- What happens: on a page, Tab goes past the picker on every platform.
+  In a popup with nothing else in it, on Android and iOS no key reaches
+  the picker. On the web Flutter leaves Tab to the browser there, and the
+  browser's Tab reaches the slider's range input, where the arrow keys
+  step it and the engine passes each step on; a screen reader's cursor,
+  which moves the browser's focus, reaches the input on a page too.
+  TalkBack's and VoiceOver's own gestures adjust the picker everywhere.
+- Effect: a keyboard user cannot choose a value with an inline picker,
+  and off the web cannot with a picker in a popup.
+- Reproduce: F13 `good-picker`, `good-popup-picker`.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-645
+
+**A letter key does nothing in a `DropdownButton`'s open menu: there is no type-ahead.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F13
+  probe and asserted by the widget test as Android and as iOS and the web
+  spec (`good-form-field`, `bad-no-label`: "v" and "t" leave focus on Card,
+  and Down then moves to Transfer).
+- WCAG: none failed. The APG Listbox pattern recommends type-ahead, and
+  the select-only combobox example has it; a native `select` has it.
+- What happens: as above. Home and End do nothing either
+  ([FL-782](#fl-782)).
+- Effect: small in a short list; a long one has to be walked item by item.
+- Reproduce: F13 `good-form-field`.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-646
+
+**A disabled `DropdownMenuItem` is not marked disabled: it is a menu item and a button with no disabled state.**
+
+- Status: Observed, Flutter 3.47.5, in a widget test as Android and as
+  iOS and in Chromium (the F13 probe's p10, `flutter_test.txt` and
+  `web.txt`); not asserted by an F13 example.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: the item `DropdownMenuItem(enabled: false)` has the
+  menu item role and the button flag, no enabled state and no tap or
+  focus action; on the web it is a `menuitem` with no `aria-disabled` and
+  no `tabindex`. The arrow keys skip it.
+- Effect: a screen reader user finds an item that does nothing when
+  activated, with nothing to say why.
+- Reproduce: the probe's p10.
+- Workaround: none through the widget's parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-647
+
+**On the web, with VoiceOver on, a `CupertinoPicker`'s range input does not keep DOM focus: given focus, or reached by Tab, it leaves focus on no element, where a native range input keeps it.**
+
+- Status: Observed, Flutter 3.47.5, web, Chromium with VoiceOver on
+  macOS 27.2.1. Asserted by F13's web VoiceOver walk
+  (`docs/evidence/F13/voiceover-web.md`), which reads DOM focus after
+  each row and judges it: `good-picker` after its range input is given
+  focus, and `good-popup-picker` after Tab in the open popup, read
+  "outside" (no element), while `plain-range`, a native
+  `<input type=range>` in a group named "Payment type" walked the same
+  way, reads "slider" both times. Without VoiceOver the same moves leave
+  focus on Flutter's range input (`web_tests/f13_select_picker_listbox.spec.js`).
+  Why focus leaves it was not found.
+- WCAG: 2.1.1 Keyboard, where keys are to reach the slider.
+- What happens: VoiceOver reads the slider ("Card slider Payment type
+  group"), but by the time the page is read DOM focus is on no element.
+- Effect: keys passed to the page do not reach the picker: in F13's
+  first web recording, Up passed to the page in the open popup did not
+  step it, in all three attempts
+  (`docs/evidence/probes/f13/web-voiceover-first-recording-popup.md`).
+  VoiceOver's own slider commands were not tried.
+- Reproduce: F13 `good-picker` and `good-popup-picker`, web, with
+  VoiceOver (`python3 tool/voiceover_web.py F13`), against its
+  `plain-range` control.
+- Workaround: none known.
+- Upstream issue: not searched yet (D25).
+
 ## FL-650
 
 **No widget or role makes a list from which several items can be chosen: there is no listbox, no option and no multiselectable state on the web, and Android's collection information never says several can be chosen.**
@@ -9918,6 +10314,214 @@ yet), **Fixed in x.y** (verified on that version).
   `good-date-back` require the year to be passed over and fail once it is
   read; `good-date-year` is the positive control in the same launch.
 - Workaround: none applied.
+- Upstream issue: not searched yet (D25).
+
+## FL-680
+
+**A segmented control for one choice is a row of buttons that are selected, not radio buttons: `SegmentedButton`, `CupertinoSegmentedControl` and `CupertinoSlidingSegmentedControl` have no checked state, nothing says only one can be chosen, and on the web the state is `aria-current`.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F17 probe
+  (`docs/evidence/probes/f17`, fixtures p01, p09, p12; `flutter_test.txt`,
+  `android-tree.txt`, `web.txt`, `ios.txt`). Asserted by the F17 widget
+  tests ("each segment is a named button, selected or not, in an
+  exclusive group, with no checked state"),
+  `web_tests/f17_segmented_control.spec.js`,
+  `F17SegmentedControlTest.eachSegmentIsAButtonSelectedOrNot` and
+  `F17SegmentedControlUITests.testEachSegmentHasItsRoleNameAndState`, and
+  heard in the F17 transcripts. Source read:
+  `material/segmented_button.dart` (each segment is
+  `MergeSemantics(Semantics(selected:, inMutuallyExclusiveGroup:))` round a
+  `TextButton`), `cupertino/segmented_control.dart` and
+  `cupertino/sliding_segmented_control.dart` (each segment is
+  `Semantics(button: true, inMutuallyExclusiveGroup: true, selected:)`
+  inside a `RadioGroup`), and the engines: Android makes a `RadioButton`
+  only of a node with a checked state in a mutually exclusive group; the
+  web makes `role="radio"` only of a checkable node, and writes `selected`
+  as `aria-current` on any role but row and tab (`Selectable`).
+- What happens: the chosen segment is selected and the others are not, and
+  the mutually exclusive flag, which the engines read only beside a
+  checked state, changes nothing:
+  - Android: each segment is an `android.widget.Button`, `selected` true on
+    the chosen one, not checkable.
+  - Web: `role="button"` with `aria-current="true"` or `"false"`. VoiceOver
+    reads `aria-current="true"` as "current item" (FL-201), the wording
+    for the current page of a set.
+  - iOS: a button with the selected trait on the chosen one, as for a
+    radio button ([FL-047](#fl-047)). VoiceOver reads "Day Button",
+    "selected Week Button". A native `UISegmentedControl` in the same app
+    reads "Day Button 1 of 3", "selected Week Button 2 of 3": UIKit gives
+    the position, and Flutter has nothing that does (probe, `ios.txt`).
+- What the user gets: a row of buttons, one of them selected. Nothing says
+  that the row is one choice, that choosing one clears the other, or where
+  a segment is in the row: no radio role (the APG radio group's), no
+  position ("2 of 4"), and the same speech as a multi-choice
+  `SegmentedButton`, whose segments are selected buttons too
+  ([FL-201](#fl-201)). The radio group of a Cupertino control has no name
+  ([FL-046](#fl-046)) and holds buttons, not radio buttons.
+- A change is not announced on the web: with VoiceOver's cursor on a
+  segment that is not chosen, VO-Space chose it and VoiceOver said nothing
+  more, in every `SegmentedButton` and Cupertino example (the state is
+  `aria-current`, which VoiceOver does not announce when it changes); for
+  `ToggleButtons`' checkbox in the same run it said "checked" (F17
+  `voiceover-web.md`, the `-change` rows). The user has to move away and
+  back to hear "current item".
+- No parameter changes it: `SegmentedButton`, `ButtonSegment` and the
+  Cupertino controls have nothing for the segment's role or state. A
+  `Semantics(checked:)` put inside each segment's label merges into the
+  segment and makes it a radio button on Android and the web (probe,
+  fixture p19), but that is a hand-built state beside the widget's own,
+  not a documented use of the widget, and it was not built.
+- `ToggleButtons`, the older Material row, sets `checked` on each segment,
+  in no exclusive group: a checkbox, the role of a choice of several
+  ([FL-200](#fl-200); F17 `bad-toggle-buttons`).
+- Workaround: none. F17's good examples use the widgets as they are and
+  record this as a limitation on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-681
+
+**A one-choice `SegmentedButton` has no radio group's keyboard: each segment is a Tab stop, and the arrow keys move focus without choosing on Android and iOS and do nothing on the web.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F17 probe
+  (fixtures p01, p17, p20). Asserted by the F17 widget tests ("Tab stops
+  on each segment, and the arrow keys move without choosing", as Android
+  and as iOS), `web_tests/f17_segmented_control.spec.js`,
+  `F17SegmentedControlTest.segmentedButtonTabStopsAndArrowKeys` and
+  `F17SegmentedControlUITests.testSegmentedButtonArrowKeysMoveWithoutChoosing`.
+  Source read: `material/segmented_button.dart` builds each segment as a
+  `TextButton`, with no `RadioGroup`, focus traversal group or shortcuts
+  of its own.
+- What happens: every enabled segment is a Tab stop. On Android and iOS
+  the app's default shortcuts map the arrow keys to
+  `DirectionalFocusIntent`, so they move focus from segment to segment,
+  stopping at the ends, and choose nothing; on the web the default
+  shortcuts map them to scrolling, and focus stays where it is (as in a
+  toolbar, [FL-791](#fl-791)). Space and Enter choose the segment with
+  focus.
+- What the APG radio group asks: one Tab stop, on the checked option, and
+  the arrow keys move the choice and go round at the ends. The Cupertino
+  segmented controls do exactly this, through the `RadioGroup` they build
+  on (F17 `good-cupertino`); `SegmentedButton` does it for neither single
+  nor multiple choice, and for multiple choice (toggle buttons) a Tab stop
+  per segment is what is asked.
+- No parameter changes it. A `Shortcuts` and a roving focus written round
+  the control would be a hand-built keyboard (framework widget first); not
+  built.
+- Upstream issue: not searched yet (D25).
+
+## FL-682
+
+**A segment in `disabledChildren` of a Cupertino segmented control is not reported disabled: it has no enabled state, keeps its tap action, and is announced as an ordinary segment.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F17 probe
+  (fixtures p11, p13). Asserted by the F17 widget tests ("Year is not
+  reported as disabled, and its tap does nothing"),
+  `web_tests/f17_segmented_control.spec.js`,
+  `F17SegmentedControlTest.aDisabledSegment` and
+  `F17SegmentedControlUITests.testADisabledSegment`. Source read: both
+  controls' segment `Semantics(button: true, inMutuallyExclusiveGroup:
+  true, selected:)` has no `enabled:`; a segment in `disabledChildren` is
+  only kept from focus (`canRequestFocus: false`) and its tap is ignored.
+- What happens: the segment is drawn dimmed, takes no focus, and a tap on
+  it does nothing, but nothing exposes that:
+  - Android: the `Button` is `enabled`, `clickable` and `focusable`.
+  - Web: `role="button"` with no `aria-disabled`, and no tabindex.
+  - iOS: XCUITest reports it enabled, and VoiceOver reads "Month Button",
+    as the other segments; a `SegmentedButton`'s disabled segment is
+    "Month dimmed Button", and a native `UISegmentedControl`'s "Month
+    dimmed Button 3 of 3" (probe, `ios.txt`).
+  - The semantics node has no enabled state at all, and keeps the tap
+    action, which does nothing.
+- What the user gets: a screen reader user hears a segment like the others,
+  activates it, and nothing happens, with nothing said why (4.1.2: the
+  state is not exposed). A `SegmentedButton` segment with
+  `ButtonSegment(enabled: false)` is reported disabled on every platform.
+- No parameter changes it; F17 `good-cupertino` keeps a disabled segment to
+  show it, and the limitation is recorded on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-690
+
+**Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars.**
+
+- Status: Confirmed (source read), Flutter 3.47.5, all platforms. Found in
+  the F18 probe (`docs/evidence/probes/f18/`): no class in
+  `packages/flutter/lib/src` is a rating control, in the Material,
+  Cupertino or widgets library.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: Android's source technique (Android View: RatingBar
+  Controls) says to use the platform's `RatingBar`, a seek bar drawn as
+  stars, with `numStars`, `stepSize` and `rating`, which TalkBack reads as
+  a rating with its value. Flutter has nothing like it. A row of star
+  icons is what many apps draw, and Flutter's buttons give it no value or
+  state that says which star is the rating (F18 probe, fixture r07).
+- Effect: a rating built the way it looks, from stars, has no rating
+  semantics unless it is written by hand, which is a custom solution.
+- Workaround, in the SDK: two framework widgets carry a rating with their
+  own semantics. A Material `Slider` from 0 to the number of stars with
+  `divisions` and `semanticFormatterCallback` ("3 of 5 stars"), merged
+  with its text (F18 `good-slider`): Android and iOS read its name, role
+  and value; on the web its name is lost ([FL-028](#fl-028)). A
+  `RadioGroup` of `RadioListTile`s, one per number of stars, as the APG's
+  rating radio group (F18 `good-radio`): its group name, roles and checked
+  state reach all three platforms, with the radio caveats of
+  [FL-045](#fl-045) and [FL-047](#fl-047). Neither draws stars; the visible
+  value is text.
+- Not tried, and not a workaround here: drawing stars with hand-written
+  `Semantics` (S14 `good-rating` measured a rating that is only shown).
+- Upstream issue: not searched yet (D25).
+
+## FL-691
+
+**A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F18 probe
+  (`docs/evidence/probes/f18/`, fixture r03): the semantics value is "60%"
+  for 3 on a range of 0 to 5 in the widget test, and `aria-valuetext` is
+  "60%" on the web. Framework source read: `cupertino/slider.dart`, whose
+  render object sets `config.value` to the percentage, with no parameter
+  to change it; `Slider` has `semanticFormatterCallback` for this.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: whatever the slider's range and divisions, its value is
+  read as a percentage of the range. A rating, a count, or any value that
+  is not a proportion is announced in the wrong unit.
+- Effect: a screen reader user hears "60%" where the screen shows
+  "3 of 5 stars".
+- Workaround: none on a `CupertinoSlider` in the SDK. Use a Material
+  `Slider` with `semanticFormatterCallback` (F18 `good-slider`, F10
+  `good-value-text`). F18 has no Cupertino example for this reason and
+  for [FL-120](#fl-120).
+- Upstream issue: not searched yet (D25).
+
+## FL-692
+
+**On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is.**
+
+- Status: Observed, Flutter 3.47.5, Android 17 emulator (TalkBack off).
+  Found in F18 (`F18RatingControlTest`,
+  `tabReachesEachSliderAndTheArrowKeysMoveItAStar`).
+- WCAG: 2.4.7 Focus Visible (for an accessibility service that follows
+  keyboard focus), 4.1.2 Name, Role, Value.
+- What happens: keys sent with `input keyevent`. The first Tab puts
+  keyboard focus on the app bar's Back button, which reports `isFocused`.
+  The second Tab puts it on the slider: the Right arrow then moves the
+  slider a star, which the count of changes shows, in each of F18's four
+  sliders. But the slider's node (`android.widget.SeekBar`) does not
+  report `isFocused`, and Back still does: after every one of seven more
+  Tabs, Back was the one node that reported focus (first run, 2026-12-19).
+  In the same suite a `RadioListTile` in a `RadioGroup` reports its focus
+  (`tabReachesTheCheckedRadioButtonAndTheArrowKeysMoveTheRating`), so the
+  gap is the slider's. In the widget tests the slider's semantics node
+  has `isFocused` true with the same keys
+  (`test/techniques/f18_rating_control_test.dart`).
+- Effect: an accessibility service or a test that follows keyboard focus
+  through the accessibility tree is told focus is on Back while the keys
+  move the slider. The keys themselves work.
+- Workaround: none in the SDK found. The test shows Tab's reach by the
+  key path (Right after n Tabs changes the rating), as XCUITest must on
+  iOS.
+- Not looked into: whether TalkBack's own keyboard navigation is affected,
+  and other focusable widgets on Android.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
@@ -10677,6 +11281,16 @@ yet), **Fixed in x.y** (verified on that version).
   hand-built fill would be a custom solution, and would not give the menu
   roles on iOS, whose engine maps neither role. `PopupMenuButton` has the
   roles (FL-777 for what it lacks).
+- The same in F13 (2026-12-18): a `DropdownButton`'s menu, on the web
+  `role=menu` with `menuitem` items, owned all three items in every F13
+  probe and recording on the Mac (`aria-owns` naming the three, probe
+  `web.txt`), so the menu's children are an empty group and then the
+  three: VoiceOver in Chromium read Card "menu item (2 of 4)" and Transfer
+  "(3 of 4)", not 1 and 2 of 3, in every attempt of F13's web recording
+  (`good-form-field`, `bad-no-label`). Its items do not fade in one by
+  one as `PopupMenuButton`'s do, but the places are wrong all the same.
+  Heard, not asserted by the F13 web spec; the web VoiceOver judge
+  accepts only the measured phrase, so a fix fails it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-777
@@ -10720,6 +11334,14 @@ yet), **Fixed in x.y** (verified on that version).
   APG pattern asks of the button is never true.
 - Reproduce: C14 `good-popup`.
 - Workaround: none; this is how a route works.
+- The same in F13 (2026-12-18): a `DropdownButton`'s menu is a route
+  too, and its button leaves the tree under it (F13's widget test,
+  Android test and web spec). After a choice made with TalkBack (the
+  click action on Transfer, as a double tap does), TalkBack said
+  "Dismiss / Out of list / collapsed", the screen's title, and "Back":
+  its focus went to the app bar's Back, not to the control, in
+  `good-form-field` and `bad-no-label`. Judged whole in F13's TalkBack
+  walk.
 - Upstream issue: not searched yet (D25).
 
 ## FL-778
@@ -10851,6 +11473,10 @@ yet), **Fixed in x.y** (verified on that version).
   until they press Escape or choose an item.
 - Reproduce: C14 `good-anchor`.
 - Workaround: none through the widgets' parameters.
+- The same in F13 (2026-12-18): in a `DropdownButton`'s menu (a route,
+  like `PopupMenuButton`'s) Tab moves to the next item and the menu stays
+  open. Asserted by the F13 widget test, Android test and web spec for
+  `good-form-field` and `bad-no-label`.
 - Upstream issue: not searched yet (D25).
 
 ## FL-782
@@ -10871,6 +11497,10 @@ yet), **Fixed in x.y** (verified on that version).
   by item.
 - Reproduce: C14 `good-anchor`.
 - Workaround: none through the widgets' parameters.
+- The same in F13 (2026-12-18): Home and End do nothing in a
+  `DropdownButton`'s menu either. Asserted by the F13 widget test, Android
+  test and web spec, with Down as the positive control in the same test;
+  no type-ahead either ([FL-645](#fl-645)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-783

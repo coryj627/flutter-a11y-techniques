@@ -1,0 +1,268 @@
+# F04 iOS probe, round 2: ProbeF04UITests.swift.txt, under the device lock, 2026-12-18. What is on screen 4 s after each field is tapped (app.debugDescription, the app's elements and the keyboard's, trimmed to the lines that name something). Nothing was typed or tapped in what iOS showed.
+
+F04PROBEUI BEGIN f04-good-new-account-email keyboards=1 value=Optional()
+    t =     9.88s Requesting snapshot of accessibility hierarchy for app with pid 30924
+    t =     9.96s Requesting snapshot of accessibility hierarchy for app with pid 30924
+Attributes: Application, 0x107840dc0, pid: 30924, label: 'Flutter A11Y Techniques'
+Element subtree:
+ →Application, 0x107840dc0, pid: 30924, label: 'Flutter A11Y Techniques'
+    Window (Main), 0x107841b80, {{0.0, 0.0}, {402.0, 874.0}}
+                      Button, 0x107842580, {{4.0, 66.0}, {48.0, 48.0}}, label: 'Back'
+                      Other, 0x107842300, {{72.0, 76.0}, {314.0, 28.0}}, label: 'New account: email and new password, saved together'
+                      ScrollView, 0x107842940, {{0.0, 118.0}, {402.0, 436.0}}
+                      StaticText, 0x107842a80, {{16.0, 138.0}, {370.0, 48.0}}, label: 'Good example for Autofill and input purpose. Material.'
+                      Other, 0x107842800, {{16.0, 206.0}, {370.0, 28.0}}, label: 'Example'
+                      TextField, 0x107842bc0, {{16.0, 258.0}, {370.0, 56.0}}, identifier: 'f04-good-new-account-email', label: 'Email', Keyboard Focused
+                      TextField, 0x107842d00, {{16.0, 330.0}, {370.0, 56.0}}, identifier: 'f04-good-new-account-password', label: 'New password'
+                      Button, 0x107842f80, {{16.0, 402.0}, {370.0, 48.0}}, identifier: 'f04-good-new-account-create', label: 'Create account'
+                      Other, 0x107842e40, {{16.0, 466.0}, {370.0, 20.0}}, identifier: 'f04-good-new-account-created', label: 'Accounts created: 0'
+                      Other, 0x1078430c0, {{16.0, 502.0}, {370.0, 20.0}}, identifier: 'f04-good-new-account-count', label: 'Changes: 0'
+    Window, 0x107843340, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x107843840, {{0.0, 573.0}, {402.0, 301.0}}, identifier: 'inputView'
+    Window, 0x107843980, {{0.0, 0.0}, {402.0, 874.0}}
+            Keyboard, 0x107840780, {{0.0, 590.0}, {402.0, 226.0}}
+                Other, 0x104a370c0, {{0.0, 590.0}, {402.0, 226.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x104a37340, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x104a37480, {{4.7, 597.0}, {39.3, 54.0}}, label: 'q'
+                  Key, 0x104a375c0, {{44.0, 597.0}, {39.7, 54.0}}, label: 'w'
+                  Key, 0x104a37840, {{83.7, 597.0}, {39.3, 54.0}}, label: 'e'
+                  Key, 0x104a37980, {{123.0, 597.0}, {39.7, 54.0}}, label: 'r'
+                  Key, 0x104a37700, {{162.7, 597.0}, {39.3, 54.0}}, label: 't'
+                  Key, 0x104a34f00, {{202.0, 597.0}, {39.7, 54.0}}, label: 'y'
+                  Key, 0x104a34780, {{241.7, 597.0}, {39.3, 54.0}}, label: 'u'
+                  Key, 0x1089a0000, {{281.0, 597.0}, {39.7, 54.0}}, label: 'i'
+                  Key, 0x1089a0140, {{320.7, 597.0}, {39.3, 54.0}}, label: 'o'
+                  Key, 0x1089a0280, {{360.0, 597.0}, {39.7, 54.0}}, label: 'p'
+                  Key, 0x1089a03c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1089a0500, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1089a0640, {{24.3, 651.0}, {39.3, 54.0}}, label: 'a'
+                  Key, 0x1089a0780, {{63.7, 651.0}, {39.7, 54.0}}, label: 's'
+                  Key, 0x1089a08c0, {{103.3, 651.0}, {39.3, 54.0}}, label: 'd'
+                  Key, 0x1089a0a00, {{142.7, 651.0}, {39.7, 54.0}}, label: 'f'
+                  Key, 0x1089a0b40, {{182.3, 651.0}, {39.3, 54.0}}, label: 'g'
+                  Key, 0x1089a0c80, {{221.7, 651.0}, {39.7, 54.0}}, label: 'h'
+                  Key, 0x1089a0dc0, {{261.3, 651.0}, {39.3, 54.0}}, label: 'j'
+                  Key, 0x1089a0f00, {{300.7, 651.0}, {39.7, 54.0}}, label: 'k'
+                  Key, 0x1089a1040, {{340.3, 651.0}, {39.3, 54.0}}, label: 'l'
+                  Key, 0x1089a1180, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x1089a12c0, {{4.7, 705.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x1089a1400, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1089a1540, {{63.7, 705.0}, {39.7, 54.0}}, label: 'z'
+                  Key, 0x1089a1680, {{103.3, 705.0}, {39.3, 54.0}}, label: 'x'
+                  Key, 0x1089a17c0, {{142.7, 705.0}, {39.7, 54.0}}, label: 'c'
+                  Key, 0x1089a1900, {{182.3, 705.0}, {39.3, 54.0}}, label: 'v'
+                  Key, 0x1089a1a40, {{221.7, 705.0}, {39.7, 54.0}}, label: 'b'
+                  Key, 0x1089a1b80, {{261.3, 705.0}, {39.3, 54.0}}, label: 'n'
+                  Key, 0x1089a1cc0, {{300.7, 705.0}, {39.7, 54.0}}, label: 'm'
+                  Key, 0x1089a1e00, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1089a1f40, {{348.0, 705.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x1089a2080, {{4.7, 759.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x1089a21c0, {{103.3, 759.0}, {98.7, 54.0}}, identifier: 'space', label: 'space'
+                  Key, 0x1089a2300, {{202.0, 759.0}, {49.3, 54.0}}, label: '@'
+                  Key, 0x1089a2440, {{251.3, 759.0}, {49.3, 54.0}}, label: '.'
+                  Button, 0x1089a2580, {{300.7, 759.0}, {99.0, 54.0}}, identifier: 'Next:', label: 'next'
+            Button, 0x1089a2800, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x1089a2940, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x1089a2a80, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x1089a2bc0, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x1089a2d00, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x1089a2e40, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x107840dc0, pid: 30924, label: 'Flutter A11Y Techniques'
+Query chain:
+ →Find: Target Application 'dev.fluttera11y.flutterA11yTechniques'
+  Output: {
+    Application, 0x1089a2f80, pid: 30924, label: 'Flutter A11Y Techniques'
+  }
+    t =    10.10s Added attachment named 'f04-good-new-account-email'
+    t =    10.10s Find the "f04-good-new-account-count" Any
+F04PROBEUI END f04-good-new-account-email changes=Changes: 0
+F04PROBEUI BEGIN f04-good-new-account-password keyboards=0 value=Optional()
+    t =    19.91s Requesting snapshot of accessibility hierarchy for app with pid 30960
+    t =    19.98s Requesting snapshot of accessibility hierarchy for app with pid 30960
+Attributes: Application, 0x1089a3200, pid: 30960, label: 'Flutter A11Y Techniques'
+Element subtree:
+ →Application, 0x1089a3200, pid: 30960, label: 'Flutter A11Y Techniques'
+    Window (Main), 0x1089a3340, {{0.0, 0.0}, {402.0, 874.0}}
+                      Button, 0x11111c500, {{4.0, 66.0}, {48.0, 48.0}}, label: 'Back'
+                      Other, 0x11111c640, {{72.0, 76.0}, {314.0, 28.0}}, label: 'New account: email and new password, saved together'
+                      ScrollView, 0x11111c8c0, {{0.0, 118.0}, {402.0, 341.0}}
+                      StaticText, 0x11111ca00, {{16.0, 138.0}, {370.0, 48.0}}, label: 'Good example for Autofill and input purpose. Material.'
+                      Other, 0x11111cb40, {{16.0, 206.0}, {370.0, 28.0}}, label: 'Example'
+                      TextField, 0x11111cc80, {{16.0, 258.0}, {370.0, 56.0}}, identifier: 'f04-good-new-account-email', label: 'Email'
+                      SecureTextField, 0x11111cdc0, {{16.0, 330.0}, {370.0, 56.0}}, identifier: 'f04-good-new-account-password', label: 'New password', Keyboard Focused
+                      Button, 0x11111cf00, {{16.0, 402.0}, {370.0, 48.0}}, identifier: 'f04-good-new-account-create', label: 'Create account'
+                      Other, 0x11111d040, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'f04-good-new-account-created', label: 'Accounts created: 0'
+                      Other, 0x11111d180, {{0.0, 0.0}, {0.0, 0.0}}, identifier: 'f04-good-new-account-count', label: 'Changes: 0'
+    Window, 0x11111d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11111d7c0, {{0.0, 459.0}, {402.0, 415.0}}, identifier: 'inputView'
+    Window, 0x11111d900, {{0.0, 0.0}, {402.0, 874.0}}
+                                Button, 0x11111f0c0, {{355.3, 492.0}, {30.0, 30.0}}, identifier: 'xmark', label: 'Close'
+                                ScrollView, 0x11111f200, {{0.0, 546.0}, {402.0, 270.0}}
+                                    StaticText, 0x11111f480, {{36.0, 625.3}, {231.0, 26.3}}, label: 'Use Strong Password?'
+                                    StaticText, 0x11111f5c0, {{36.0, 659.7}, {327.0, 42.3}}, label: 'Protect your account with a strong, unique password. It will be saved in “Passwords”.'
+                                    Button, 0x11111f700, {{36.0, 718.0}, {330.0, 44.0}}, identifier: 'GenerateStrongPasswordButton', label: 'Fill Strong Password'
+                                  Other, 0x11111f840, {{369.0, 546.0}, {30.0, 266.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                  Other, 0x11111fac0, {{369.0, 546.0}, {30.0, 266.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+Path to element:
+ →Application, 0x1089a3200, pid: 30960, label: 'Flutter A11Y Techniques'
+Query chain:
+ →Find: Target Application 'dev.fluttera11y.flutterA11yTechniques'
+  Output: {
+    Application, 0x111120140, pid: 30960, label: 'Flutter A11Y Techniques'
+  }
+    t =    20.05s Added attachment named 'f04-good-new-account-password'
+    t =    20.05s Find the "f04-good-new-account-count" Any
+F04PROBEUI END f04-good-new-account-password changes=Changes: 0
+F04PROBEUI BEGIN f04-bad-no-group-email keyboards=1 value=Optional()
+    t =    29.80s Requesting snapshot of accessibility hierarchy for app with pid 31016
+    t =    29.88s Requesting snapshot of accessibility hierarchy for app with pid 31016
+Attributes: Application, 0x111120140, pid: 31016, label: 'Flutter A11Y Techniques'
+Element subtree:
+ →Application, 0x111120140, pid: 31016, label: 'Flutter A11Y Techniques'
+    Window (Main), 0x111122940, {{0.0, 0.0}, {402.0, 874.0}}
+                      Button, 0x111123200, {{4.0, 66.0}, {48.0, 48.0}}, label: 'Back'
+                      Other, 0x111122bc0, {{72.0, 76.0}, {314.0, 28.0}}, label: 'New account fields with no autofill group'
+                      ScrollView, 0x111122e40, {{0.0, 118.0}, {402.0, 416.0}}
+                      StaticText, 0x1111221c0, {{16.0, 138.0}, {370.0, 48.0}}, label: 'Bad example for Autofill and input purpose. Material.'
+                      StaticText, 0x111122300, {{16.0, 194.0}, {370.0, 72.0}}, label: 'Defect: The platform is told about one field at a time, so it cannot offer to fill or save the email and the new password together.'
+                      Other, 0x111122580, {{16.0, 286.0}, {370.0, 28.0}}, label: 'Example'
+                      TextField, 0x1111226c0, {{16.0, 338.0}, {370.0, 56.0}}, identifier: 'f04-bad-no-group-email', label: 'Email', Keyboard Focused
+                      TextField, 0x111122440, {{16.0, 410.0}, {370.0, 56.0}}, identifier: 'f04-bad-no-group-password', label: 'New password'
+                      Other, 0x111120280, {{16.0, 482.0}, {370.0, 20.0}}, identifier: 'f04-bad-no-group-count', label: 'Changes: 0'
+    Window, 0x1111203c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x111120a00, {{0.0, 573.0}, {402.0, 301.0}}, identifier: 'inputView'
+    Window, 0x111120c80, {{0.0, 0.0}, {402.0, 874.0}}
+            Keyboard, 0x111121b80, {{0.0, 590.0}, {402.0, 226.0}}
+                Other, 0x111121900, {{0.0, 590.0}, {402.0, 226.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x1111217c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x111121180, {{4.7, 597.0}, {39.3, 54.0}}, label: 'q'
+                  Key, 0x111121540, {{44.0, 597.0}, {39.7, 54.0}}, label: 'w'
+                  Key, 0x111121400, {{83.7, 597.0}, {39.3, 54.0}}, label: 'e'
+                  Key, 0x1111212c0, {{123.0, 597.0}, {39.7, 54.0}}, label: 'r'
+                  Key, 0x111121040, {{162.7, 597.0}, {39.3, 54.0}}, label: 't'
+                  Key, 0x111120dc0, {{202.0, 597.0}, {39.7, 54.0}}, label: 'y'
+                  Key, 0x111120b40, {{241.7, 597.0}, {39.3, 54.0}}, label: 'u'
+                  Key, 0x1111208c0, {{281.0, 597.0}, {39.7, 54.0}}, label: 'i'
+                  Key, 0x1089a1f40, {{320.7, 597.0}, {39.3, 54.0}}, label: 'o'
+                  Key, 0x1089a2a80, {{360.0, 597.0}, {39.7, 54.0}}, label: 'p'
+                  Key, 0x1089a26c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1089a1e00, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1089a1cc0, {{24.3, 651.0}, {39.3, 54.0}}, label: 'a'
+                  Key, 0x1089a1b80, {{63.7, 651.0}, {39.7, 54.0}}, label: 's'
+                  Key, 0x1089a1a40, {{103.3, 651.0}, {39.3, 54.0}}, label: 'd'
+                  Key, 0x1089a1900, {{142.7, 651.0}, {39.7, 54.0}}, label: 'f'
+                  Key, 0x1089a1540, {{182.3, 651.0}, {39.3, 54.0}}, label: 'g'
+                  Key, 0x1089a1400, {{221.7, 651.0}, {39.7, 54.0}}, label: 'h'
+                  Key, 0x1089a12c0, {{261.3, 651.0}, {39.3, 54.0}}, label: 'j'
+                  Key, 0x1089a1180, {{300.7, 651.0}, {39.7, 54.0}}, label: 'k'
+                  Key, 0x1089a1040, {{340.3, 651.0}, {39.3, 54.0}}, label: 'l'
+                  Key, 0x1089a0f00, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x1089a0c80, {{4.7, 705.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x1089a0b40, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1089a08c0, {{63.7, 705.0}, {39.7, 54.0}}, label: 'z'
+                  Key, 0x1089a0000, {{103.3, 705.0}, {39.3, 54.0}}, label: 'x'
+                  Key, 0x1089a0280, {{142.7, 705.0}, {39.7, 54.0}}, label: 'c'
+                  Key, 0x1089a0140, {{182.3, 705.0}, {39.3, 54.0}}, label: 'v'
+                  Key, 0x1089a0780, {{221.7, 705.0}, {39.7, 54.0}}, label: 'b'
+                  Key, 0x1089a03c0, {{261.3, 705.0}, {39.3, 54.0}}, label: 'n'
+                  Key, 0x1089a0500, {{300.7, 705.0}, {39.7, 54.0}}, label: 'm'
+                  Key, 0x1089a0640, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x1089a0a00, {{348.0, 705.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x1089a0dc0, {{4.7, 759.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x1089a2080, {{103.3, 759.0}, {98.7, 54.0}}, identifier: 'space', label: 'space'
+                  Key, 0x1089a21c0, {{202.0, 759.0}, {49.3, 54.0}}, label: '@'
+                  Key, 0x1089a2d00, {{251.3, 759.0}, {49.3, 54.0}}, label: '.'
+                  Button, 0x1089a2440, {{300.7, 759.0}, {99.0, 54.0}}, identifier: 'Next:', label: 'next'
+            Button, 0x1089a2940, {{8.5, 805.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x1089a2580, {{8.5, 805.7}, {0.0, 0.0}}
+            Button, 0x1089a2e40, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x1089a2800, {{325.4, 805.4}, {0.0, 0.0}}
+            Button, 0x1089a2bc0, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x1089a1680, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x111120140, pid: 31016, label: 'Flutter A11Y Techniques'
+Query chain:
+ →Find: Target Application 'dev.fluttera11y.flutterA11yTechniques'
+  Output: {
+    Application, 0x1089a3200, pid: 31016, label: 'Flutter A11Y Techniques'
+  }
+    t =    29.95s Added attachment named 'f04-bad-no-group-email'
+    t =    29.95s Find the "f04-bad-no-group-count" Any
+F04PROBEUI END f04-bad-no-group-email changes=Changes: 0
+F04PROBEUI BEGIN f04-bad-no-group-password keyboards=1 value=Optional()
+    t =    39.74s Requesting snapshot of accessibility hierarchy for app with pid 31054
+    t =    39.83s Requesting snapshot of accessibility hierarchy for app with pid 31054
+Attributes: Application, 0x107843c00, pid: 31054, label: 'Flutter A11Y Techniques'
+Element subtree:
+ →Application, 0x107843c00, pid: 31054, label: 'Flutter A11Y Techniques'
+    Window (Main), 0x107843340, {{0.0, 0.0}, {402.0, 874.0}}
+                      Button, 0x107842a80, {{4.0, 66.0}, {48.0, 48.0}}, label: 'Back'
+                      Other, 0x107842800, {{72.0, 76.0}, {314.0, 28.0}}, label: 'New account fields with no autofill group'
+                      ScrollView, 0x107842d00, {{0.0, 118.0}, {402.0, 416.0}}
+                      StaticText, 0x107842f80, {{16.0, 138.0}, {370.0, 48.0}}, label: 'Bad example for Autofill and input purpose. Material.'
+                      StaticText, 0x107842e40, {{16.0, 194.0}, {370.0, 72.0}}, label: 'Defect: The platform is told about one field at a time, so it cannot offer to fill or save the email and the new password together.'
+                      Other, 0x1078430c0, {{16.0, 286.0}, {370.0, 28.0}}, label: 'Example'
+                      TextField, 0x1078426c0, {{16.0, 338.0}, {370.0, 56.0}}, identifier: 'f04-bad-no-group-email', label: 'Email'
+                      SecureTextField, 0x107842080, {{16.0, 410.0}, {370.0, 56.0}}, identifier: 'f04-bad-no-group-password', label: 'New password', Keyboard Focused
+                      Other, 0x107841cc0, {{16.0, 482.0}, {370.0, 20.0}}, identifier: 'f04-bad-no-group-count', label: 'Changes: 0'
+    Window, 0x1078417c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x1078435c0, {{0.0, 546.0}, {402.0, 328.0}}, identifier: 'inputView'
+    Window, 0x107843840, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x107840780, {{0.0, 546.0}, {402.0, 44.0}}, identifier: 'SystemInputAssistantView'
+              Other, 0x107840640, {{0.0, 546.0}, {402.0, 44.0}}, identifier: 'CenterPageView'
+                  ScrollView, 0x107840dc0, {{0.0, 546.0}, {402.0, 44.0}}
+                    Other, 0x104a37480, {{0.0, 546.0}, {402.0, 44.0}}, label: 'Typing Predictions'
+                          Button, 0x104a37980, {{30.0, 546.0}, {342.0, 44.0}}, label: 'Passwords'
+                            Image, 0x104a36d00, {{150.5, 560.0}, {13.0, 23.0}}, identifier: 'kb-autofill-key'
+            Keyboard, 0x1089a3200, {{0.0, 590.0}, {402.0, 226.0}}
+                Other, 0x1089a3480, {{0.0, 590.0}, {402.0, 226.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x1089a35c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x1089a3840, {{4.7, 597.0}, {39.3, 54.0}}, label: 'q'
+                  Key, 0x1089a3ac0, {{44.0, 597.0}, {39.7, 54.0}}, label: 'w'
+                  Key, 0x1089a3980, {{83.7, 597.0}, {39.3, 54.0}}, label: 'e'
+                  Key, 0x1089a3c00, {{123.0, 597.0}, {39.7, 54.0}}, label: 'r'
+                  Key, 0x1089a17c0, {{162.7, 597.0}, {39.3, 54.0}}, label: 't'
+                  Key, 0x1089a3d40, {{202.0, 597.0}, {39.7, 54.0}}, label: 'y'
+                  Key, 0x1089a3700, {{241.7, 597.0}, {39.3, 54.0}}, label: 'u'
+                  Key, 0x1089a3e80, {{281.0, 597.0}, {39.7, 54.0}}, label: 'i'
+                  Key, 0x11111c000, {{320.7, 597.0}, {39.3, 54.0}}, label: 'o'
+                  Key, 0x11111c140, {{360.0, 597.0}, {39.7, 54.0}}, label: 'p'
+                  Key, 0x11111c280, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x11111c3c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x11111c500, {{24.3, 651.0}, {39.3, 54.0}}, label: 'a'
+                  Key, 0x11111c640, {{63.7, 651.0}, {39.7, 54.0}}, label: 's'
+                  Key, 0x11111c780, {{103.3, 651.0}, {39.3, 54.0}}, label: 'd'
+                  Key, 0x11111c8c0, {{142.7, 651.0}, {39.7, 54.0}}, label: 'f'
+                  Key, 0x11111ca00, {{182.3, 651.0}, {39.3, 54.0}}, label: 'g'
+                  Key, 0x11111cb40, {{221.7, 651.0}, {39.7, 54.0}}, label: 'h'
+                  Key, 0x11111cc80, {{261.3, 651.0}, {39.3, 54.0}}, label: 'j'
+                  Key, 0x11111cdc0, {{300.7, 651.0}, {39.7, 54.0}}, label: 'k'
+                  Key, 0x11111cf00, {{340.3, 651.0}, {39.3, 54.0}}, label: 'l'
+                  Key, 0x11111d040, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x11111d180, {{4.7, 705.0}, {51.3, 54.0}}, identifier: 'shift', label: 'shift'
+                  Key, 0x11111d2c0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x11111d400, {{63.7, 705.0}, {39.7, 54.0}}, label: 'z'
+                  Key, 0x11111d540, {{103.3, 705.0}, {39.3, 54.0}}, label: 'x'
+                  Key, 0x11111d680, {{142.7, 705.0}, {39.7, 54.0}}, label: 'c'
+                  Key, 0x11111d7c0, {{182.3, 705.0}, {39.3, 54.0}}, label: 'v'
+                  Key, 0x11111d900, {{221.7, 705.0}, {39.7, 54.0}}, label: 'b'
+                  Key, 0x11111da40, {{261.3, 705.0}, {39.3, 54.0}}, label: 'n'
+                  Key, 0x11111db80, {{300.7, 705.0}, {39.7, 54.0}}, label: 'm'
+                  Key, 0x11111dcc0, {{0.0, 590.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x11111de00, {{348.0, 705.0}, {51.7, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x11111df40, {{4.7, 759.0}, {98.7, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x11111e080, {{103.3, 759.0}, {197.3, 54.0}}, identifier: 'space', label: 'space'
+                  Button, 0x11111e1c0, {{300.7, 759.0}, {99.0, 54.0}}, identifier: 'Done', label: 'done'
+            Button, 0x11111e440, {{325.4, 805.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate', Disabled
+              StaticText, 0x11111e580, {{325.4, 805.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x107843c00, pid: 31054, label: 'Flutter A11Y Techniques'
+Query chain:
+ →Find: Target Application 'dev.fluttera11y.flutterA11yTechniques'
+  Output: {
+    Application, 0x11111e6c0, pid: 31054, label: 'Flutter A11Y Techniques'
+  }
+    t =    39.90s Added attachment named 'f04-bad-no-group-password'
+    t =    39.90s Find the "f04-bad-no-group-count" Any
+F04PROBEUI END f04-bad-no-group-password changes=Changes: 0

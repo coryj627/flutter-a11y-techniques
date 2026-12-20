@@ -1,0 +1,42 @@
+// F13 probe p15: bad-select-only-menu with requestFocusOnTap: true and
+// showTrailingIcon: false, on the web. Prints F13P15 lines.
+import { test } from '@playwright/test';
+
+const SLUG = 'bad-select-only-menu';
+const desc = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+  return `${e.tagName} role=${e.getAttribute('role')} aria-label=${JSON.stringify(e.getAttribute('aria-label'))} value=${JSON.stringify(e.value ?? null)} text=${JSON.stringify(e.textContent.trim().slice(0, 40))}`;
+});
+
+test('p15', async ({ page }) => {
+  await page.goto(`/#/t/F13/${SLUG}`);
+  const control = page.locator(`[flt-semantics-identifier="f13-${SLUG}-control"]`);
+  await control.waitFor();
+  await page.waitForTimeout(800);
+  const els = await control.evaluate((root) => [...root.querySelectorAll('*')].filter((e) => e.getAttribute('role') || ['INPUT', 'TEXTAREA', 'BUTTON'].includes(e.tagName)).map((e) => `${e.tagName} role=${e.getAttribute('role')} aria-label=${JSON.stringify(e.getAttribute('aria-label'))} aria-expanded=${e.getAttribute('aria-expanded')} value=${JSON.stringify(e.value ?? null)} tabindex=${e.getAttribute('tabindex')}`));
+  console.log('F13P15 elements:', JSON.stringify(els));
+  const snap = await page.accessibility?.snapshot?.().catch(() => null);
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const ax = nodes.filter((n) => !n.ignored && ['button', 'combobox', 'textbox', 'textField', 'TextField', 'menuitem', 'listbox', 'option'].includes(n.role?.value)).map((n) => `${n.role.value} "${n.name?.value ?? ''}" value="${n.value?.value ?? ''}"`);
+  console.log('F13P15 ax:', JSON.stringify(ax));
+  await page.getByRole('heading', { name: 'Example', level: 2 }).click();
+  for (let i = 1; i <= 3; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(400);
+    console.log(`F13P15 Tab ${i}:`, await desc(page));
+  }
+  await page.keyboard.press('Shift+Tab');
+  await page.waitForTimeout(400);
+  console.log('F13P15 Shift+Tab:', await desc(page));
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(800);
+  console.log('F13P15 after Enter:', await desc(page), '| buttons named Voucher:', await page.getByRole('button', { name: 'Voucher', exact: true }).count());
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(400);
+  console.log('F13P15 after Down:', await desc(page));
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(800);
+  console.log('F13P15 after Enter:', await desc(page), '|', await page.locator(`[flt-semantics-identifier="f13-${SLUG}-status"]`).textContent());
+});

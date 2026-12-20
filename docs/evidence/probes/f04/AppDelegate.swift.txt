@@ -1,0 +1,45 @@
+import Flutter
+import UIKit
+
+// F04 probe (throwaway, never committed): every half second, log each view in
+// the app's windows that takes text input, with the text content type,
+// secure entry, keyboard type and first-responder state UIKit holds for it.
+// Kept as docs/evidence/probes/f04/AppDelegate.swift.txt.
+@main
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private var last = ""
+
+  override func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+  ) -> Bool {
+    Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.probe() }
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  private func probe() {
+    var found: [String] = []
+    func walk(_ v: UIView) {
+      if let t = v as? (UIView & UITextInput) {
+        let ct = t.textContentType.map { $0.rawValue } ?? "nil"
+        let secure = t.isSecureTextEntry ?? false
+        let kb = t.keyboardType?.rawValue ?? -1
+        found.append("\(type(of: v)) contentType=\(ct.debugDescription) secure=\(secure) keyboardType=\(kb) firstResponder=\(v.isFirstResponder) hidden=\(v.isHidden) frame=\(v.frame)")
+      }
+      for s in v.subviews { walk(s) }
+    }
+    for scene in UIApplication.shared.connectedScenes {
+      guard let ws = scene as? UIWindowScene else { continue }
+      for w in ws.windows { walk(w) }
+    }
+    let now = found.joined(separator: "\n  ")
+    if now != last {
+      last = now
+      print("F04PROBE IOS views=\(found.count)\n  \(now)")
+    }
+  }
+
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+  }
+}
