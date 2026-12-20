@@ -1,0 +1,177 @@
+// F14 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/f14/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures as Android and as iOS, and prints one line per reading, prefixed
+// F14FT: the nodes of the list, and, from keyboard focus on "Before pNN",
+// where keyboard focus is and what is chosen after each key.
+import 'dart:ui' show CheckedState, Tristate;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('F14FT $s');
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isButton) 'button',
+    if (f.isSelected != Tristate.none) 'selected=${f.isSelected.name}',
+    if (f.isChecked != CheckedState.none) 'checked=${f.isChecked.name}',
+    if (f.isToggled != Tristate.none) 'toggled=${f.isToggled.name}',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.isExpanded != Tristate.none) 'expanded=${f.isExpanded.name}',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+    if (f.isInMutuallyExclusiveGroup) 'mutex',
+    if (f.hasImplicitScrolling) 'implicitScroll',
+    if (f.scopesRoute) 'scopesRoute',
+  ].join(',');
+}
+
+String actions(SemanticsData d) => [
+  for (final a in SemanticsAction.values)
+    if (d.hasAction(a)) a.name,
+].join(',');
+
+List<SemanticsNode> nodes(WidgetTester tester) {
+  final out = <SemanticsNode>[];
+  void visit(SemanticsNode n) {
+    out.add(n);
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  return '#${n.id} role=${d.role.name} label="${d.label}" '
+      'value="${d.value}" hint="${d.hint}" tooltip="${d.tooltip}" '
+      '[${flags(d)}] {${actions(d)}} '
+      'scrollIndex=${d.scrollIndex} scrollChildren=${d.scrollChildCount} '
+      'parent=#${n.parent?.id}';
+}
+
+void dumpTree(WidgetTester tester, String id, String when) {
+  for (final n in nodes(tester)) {
+    final d = n.getSemanticsData();
+    final l = d.label + d.value;
+    final skip =
+        l.contains(' chosen:') ||
+        l.contains(' focus:') ||
+        l.contains('Before') ||
+        l.contains('After') ||
+        l.startsWith('$id Checkbox') ||
+        l.startsWith('$id ListTile') ||
+        l.startsWith('$id p0') ||
+        l.startsWith('$id FilterChip') ||
+        l.startsWith('$id MenuAnchor') ||
+        l.startsWith('$id Cupertino') ||
+        l.startsWith('$id Semantics') ||
+        l.startsWith('$id ListView');
+    final mine =
+        (!skip && l.contains('$id ')) ||
+        d.role != SemanticsRole.none ||
+        d.scrollChildCount != null;
+    if (mine) log('$id $when ${describe(n)}');
+  }
+}
+
+String lineOf(WidgetTester tester, String id, String what) {
+  final f = find.textContaining('$id $what:');
+  return f.evaluate().isEmpty
+      ? '(no $what line)'
+      : (f.evaluate().first.widget as Text).data!;
+}
+
+Future<void> key(WidgetTester tester, String id, String p, String name) async {
+  final parts = name.split('+');
+  final mods = <LogicalKeyboardKey>[
+    if (parts.contains('shift')) LogicalKeyboardKey.shiftLeft,
+    if (parts.contains('ctrl')) LogicalKeyboardKey.controlLeft,
+    if (parts.contains('meta')) LogicalKeyboardKey.metaLeft,
+  ];
+  final k = switch (parts.last) {
+    'tab' => LogicalKeyboardKey.tab,
+    'space' => LogicalKeyboardKey.space,
+    'enter' => LogicalKeyboardKey.enter,
+    'down' => LogicalKeyboardKey.arrowDown,
+    'up' => LogicalKeyboardKey.arrowUp,
+    'home' => LogicalKeyboardKey.home,
+    'end' => LogicalKeyboardKey.end,
+    'escape' => LogicalKeyboardKey.escape,
+    'a' => LogicalKeyboardKey.keyA,
+    _ => throw ArgumentError(name),
+  };
+  for (final m in mods) {
+    await tester.sendKeyDownEvent(m);
+  }
+  await tester.sendKeyEvent(k);
+  for (final m in mods.reversed) {
+    await tester.sendKeyUpEvent(m);
+  }
+  await tester.pumpAndSettle();
+  final focused = [
+    for (final n in nodes(tester))
+      if (n.getSemanticsData().flagsCollection.isFocused == Tristate.isTrue)
+        '"${n.getSemanticsData().label}"',
+  ];
+  log(
+    '$id $p key $name -> ${lineOf(tester, id, 'focus')} | '
+    '${lineOf(tester, id, 'chosen')} | focused nodes: ${focused.join(' ')}',
+  );
+}
+
+const sequence = [
+  'tab', 'space', 'down', 'space', 'down', 'up', 'end', 'home', //
+  'ctrl+a', 'shift+down', 'enter', 'tab', 'shift+tab', 'escape',
+];
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('$id ${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        tester.binding.platformDispatcher.defaultRouteNameTestValue = '/$id';
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(const ProbeApp());
+        await tester.pumpAndSettle();
+        final p = platform.name;
+        dumpTree(tester, id, '$p closed');
+        if (id == 'p06') {
+          await tester.tap(find.text('$id Fruits, choose any'));
+          await tester.pumpAndSettle();
+          dumpTree(tester, id, '$p open');
+        }
+        // A tap on the middle item: does it toggle, and what is the state.
+        await tester.tap(find.text('$id Banana').hitTestable().first);
+        await tester.pumpAndSettle();
+        log('$id $p tap Banana -> ${lineOf(tester, id, 'chosen')}');
+        dumpTree(tester, id, '$p after tap');
+        await tester.tap(find.text('$id Banana').hitTestable().first);
+        await tester.pumpAndSettle();
+        if (id == 'p06') {
+          await tester.tapAt(Offset.zero);
+          await tester.pumpAndSettle();
+        }
+        // Keys, from focus on Before.
+        Focus.of(tester.element(find.text('Before $id'))).requestFocus();
+        await tester.pumpAndSettle();
+        log('$id $p start -> ${lineOf(tester, id, 'focus')}');
+        for (final k in sequence) {
+          await key(tester, id, p, k);
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

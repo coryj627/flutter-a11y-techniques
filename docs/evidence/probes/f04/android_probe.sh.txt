@@ -1,0 +1,9 @@
+#!/bin/sh
+# F04 Android probe run, under the device lock.
+adb devices
+adb install -r /private/tmp/claude-501/s/225006067115/scratchpad/probe_apks/app-debug.apk || exit 1
+adb install -r /private/tmp/claude-501/s/225006067115/scratchpad/probe_apks/app-debug-androidTest.apk || exit 1
+adb logcat -c
+adb shell am instrument -w -e class dev.fluttera11y.flutter_a11y_techniques.ProbeF04Test dev.fluttera11y.flutter_a11y_techniques.test/androidx.test.runner.AndroidJUnitRunner > /private/tmp/claude-501/s/225006067115/scratchpad/android_probe_instrument.txt 2>&1
+adb logcat -d -s F04PROBE:* > /private/tmp/claude-501/s/225006067115/scratchpad/android_probe.log
+echo done

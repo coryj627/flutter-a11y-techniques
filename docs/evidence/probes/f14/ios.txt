@@ -1,0 +1,194 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+F14PROBE p01 start: type=48 label="p01 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 153.7373046875, 20.0)
+F14PROBE p01 start: type=40 label="p01 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p01 start: type=40 label="p01 Banana" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p01 start: type=40 label="p01 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p01 after tap: p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01) | p01 chosen: Apple, Banana
+F14PROBE p01 after tap: type=48 label="p01 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 153.7373046875, 20.0)
+F14PROBE p01 after tap: type=40 label="p01 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p01 after tap: type=40 label="p01 Banana" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p01 after tap: type=40 label="p01 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p02 start: type=1 label="p02 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 370.0, 188.0)
+F14PROBE p02 start: type=40 label="p02 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p02 start: type=40 label="p02 Banana" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p02 start: type=40 label="p02 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p02 after tap: p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02) | p02 chosen: Apple, Banana
+F14PROBE p02 after tap: type=1 label="p02 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 370.0, 188.0)
+F14PROBE p02 after tap: type=40 label="p02 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p02 after tap: type=40 label="p02 Banana" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p02 after tap: type=40 label="p02 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p03 start: type=48 label="p03 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 156.0205078125, 20.0)
+F14PROBE p03 start: type=9 label="p03 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p03 start: type=9 label="p03 Banana" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p03 start: type=9 label="p03 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p03 after tap: p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03) | p03 chosen: Apple, Banana
+F14PROBE p03 after tap: type=48 label="p03 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 156.0205078125, 20.0)
+F14PROBE p03 after tap: type=9 label="p03 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p03 after tap: type=9 label="p03 Banana" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p03 after tap: type=9 label="p03 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p04 start: type=48 label="p04 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 156.2529296875, 20.0)
+F14PROBE p04 start: type=9 label="p04 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p04 start: type=9 label="p04 Banana" value=Optional(Not selected) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p04 start: type=9 label="p04 Cherry" value=Optional(Not selected) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p04 after tap: p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04) | p04 chosen: Apple, Banana
+F14PROBE p04 after tap: type=48 label="p04 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 156.2529296875, 20.0)
+F14PROBE p04 after tap: type=9 label="p04 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p04 after tap: type=9 label="p04 Banana" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p04 after tap: type=9 label="p04 Cherry" value=Optional(Not selected) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p05 start: type=48 label="p05 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 155.8974609375, 20.0)
+F14PROBE p05 start: type=9 label="p05 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 124.39429728190106, 48.0)
+F14PROBE p05 start: type=9 label="p05 Banana" value=Optional() selected=false enabled=true hittable=true frame=(148.394287109375, 210.0, 115.30196126302081, 48.0)
+F14PROBE p05 start: type=9 label="p05 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(271.6962483723958, 210.0, 111.42940266927087, 48.0)
+F14PROBE p05 after tap: p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05) | p05 chosen: Apple, Banana
+F14PROBE p05 after tap: type=48 label="p05 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 155.8974609375, 20.0)
+F14PROBE p05 after tap: type=9 label="p05 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 124.39429728190106, 48.0)
+F14PROBE p05 after tap: type=9 label="p05 Banana" value=Optional() selected=true enabled=true hittable=true frame=(148.394287109375, 210.0, 135.30196126302087, 48.0)
+F14PROBE p05 after tap: type=9 label="p05 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 258.0, 111.42940266927083, 48.0)
+F14PROBE p06 start: type=9 label="p06 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 180.22322591145834, 48.0)
+F14PROBE p06 menu open: type=9 label="p06 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 180.22322591145834, 48.0)
+F14PROBE p06 menu open: type=40 label="p06 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 246.0, 135.5697021484375, 48.0)
+F14PROBE p06 menu open: type=40 label="p06 Banana" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 294.0, 135.5697021484375, 48.0)
+F14PROBE p06 menu open: type=40 label="p06 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 342.0, 135.5697021484375, 48.0)
+F14PROBE p06 after tap: p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06) | p06 chosen: Apple, Banana
+F14PROBE p06 after tap: type=9 label="p06 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 180.22322591145834, 48.0)
+F14PROBE p06 after tap: type=40 label="p06 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 246.0, 135.5697021484375, 48.0)
+F14PROBE p06 after tap: type=40 label="p06 Banana" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 294.0, 135.5697021484375, 48.0)
+F14PROBE p06 after tap: type=40 label="p06 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 342.0, 135.5697021484375, 48.0)
+F14PROBE p07 start: type=48 label="p07 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 206.0, 218.6557820638021, 24.0)
+F14PROBE p07 start: type=48 label="p07 Apple" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 236.0, 330.0, 44.0)
+F14PROBE p07 start: type=48 label="p07 Banana" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 280.33331298828125, 330.0, 44.0)
+F14PROBE p07 start: type=48 label="p07 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 324.66668701171875, 330.0, 43.999979654947936)
+F14PROBE p07 after tap: p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Apple, Banana
+F14PROBE p07 after tap: type=48 label="p07 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 206.0, 218.6557820638021, 24.0)
+F14PROBE p07 after tap: type=48 label="p07 Apple" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 236.0, 330.0, 44.0)
+F14PROBE p07 after tap: type=48 label="p07 Banana" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 280.33331298828125, 330.0, 44.0)
+F14PROBE p07 after tap: type=48 label="p07 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 324.66668701171875, 330.0, 43.999979654947936)
+F14PROBE p08 start: type=48 label="p08 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 206.0, 220.83351643880212, 24.0)
+F14PROBE p08 start: type=1 label="p08 Apple" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 236.0, 330.0, 44.0)
+F14PROBE p08 start: type=1 label="p08 Banana" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 280.33331298828125, 330.0, 44.0)
+F14PROBE p08 start: type=1 label="p08 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 324.66668701171875, 330.0, 43.999979654947936)
+F14PROBE p08 after tap: p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Apple, Banana
+F14PROBE p08 after tap: type=48 label="p08 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 206.0, 220.83351643880212, 24.0)
+F14PROBE p08 after tap: type=1 label="p08 Apple" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 236.0, 330.0, 44.0)
+F14PROBE p08 after tap: type=1 label="p08 Banana" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 280.33331298828125, 330.0, 44.0)
+F14PROBE p08 after tap: type=1 label="p08 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(36.0, 324.66668701171875, 330.0, 43.999979654947936)
+F14PROBE p09 start: type=48 label="p09 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 156.1572265625, 20.0)
+F14PROBE p09 start: type=40 label="p09 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p09 start: type=40 label="p09 Banana" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p09 start: type=40 label="p09 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p09 after tap: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09) | p09 chosen: Apple, Banana
+F14PROBE p09 after tap: type=48 label="p09 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 156.1572265625, 20.0)
+F14PROBE p09 after tap: type=40 label="p09 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p09 after tap: type=40 label="p09 Banana" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p09 after tap: type=40 label="p09 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p10 start: type=48 label="p10 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 153.3955078125, 20.0)
+F14PROBE p10 start: type=40 label="p10 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p10 start: type=40 label="p10 Banana" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p10 start: type=40 label="p10 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p10 after tap: p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10) | p10 chosen: Apple, Banana
+F14PROBE p10 after tap: type=48 label="p10 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 153.3955078125, 20.0)
+F14PROBE p10 after tap: type=40 label="p10 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p10 after tap: type=40 label="p10 Banana" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p10 after tap: type=40 label="p10 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p11 start: type=48 label="p11 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 151.0712890625, 20.0)
+F14PROBE p11 start: type=9 label="p11 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p11 start: type=9 label="p11 Banana" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p11 start: type=9 label="p11 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p11 after tap: p11 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p11) | p11 chosen: Apple, Banana
+F14PROBE p11 after tap: type=48 label="p11 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 151.0712890625, 20.0)
+F14PROBE p11 after tap: type=9 label="p11 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p11 after tap: type=9 label="p11 Banana" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p11 after tap: type=9 label="p11 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p12 start: type=1 label="p12 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 370.0, 188.0)
+F14PROBE p12 start: type=9 label="p12 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p12 start: type=9 label="p12 Banana" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p12 start: type=9 label="p12 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p12 after tap: p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Apple, Banana
+F14PROBE p12 after tap: type=1 label="p12 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 190.0, 370.0, 188.0)
+F14PROBE p12 after tap: type=9 label="p12 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p12 after tap: type=9 label="p12 Banana" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p12 after tap: type=9 label="p12 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p13 start: type=1 label="p13 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 168.0)
+F14PROBE p13 start: type=40 label="p13 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p13 start: type=40 label="p13 Banana" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p13 start: type=40 label="p13 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p13 after tap: p13 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p13) | p13 chosen: Apple, Banana
+F14PROBE p13 after tap: type=1 label="p13 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 168.0)
+F14PROBE p13 after tap: type=40 label="p13 Apple" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p13 after tap: type=40 label="p13 Banana" value=Optional(1) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p13 after tap: type=40 label="p13 Cherry" value=Optional(0) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p14 start: type=1 label="p14 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 168.0)
+F14PROBE p14 start: type=9 label="p14 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p14 start: type=9 label="p14 Banana" value=Optional(Not selected) selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p14 start: type=9 label="p14 Cherry" value=Optional(Not selected) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p14 after tap: p14 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p14) | p14 chosen: Apple, Banana
+F14PROBE p14 after tap: type=1 label="p14 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 168.0)
+F14PROBE p14 after tap: type=9 label="p14 Apple" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p14 after tap: type=9 label="p14 Banana" value=Optional() selected=true enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p14 after tap: type=9 label="p14 Cherry" value=Optional(Not selected) selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p15 start: type=1 label="p15 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 168.0)
+F14PROBE p15 start: type=9 label="p15 Apple" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p15 start: type=9 label="p15 Banana" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p15 start: type=9 label="p15 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+F14PROBE p15 after tap: p15 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p15) | p15 chosen: Apple, Banana
+F14PROBE p15 after tap: type=1 label="p15 Fruits, choose any" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 168.0)
+F14PROBE p15 after tap: type=9 label="p15 Apple" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 210.0, 370.0, 56.0)
+F14PROBE p15 after tap: type=9 label="p15 Banana" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 266.0, 370.0, 56.0)
+F14PROBE p15 after tap: type=9 label="p15 Cherry" value=Optional() selected=false enabled=true hittable=true frame=(16.0, 322.0, 370.0, 56.0)
+Test Case '-[RunnerUITests.ProbeF14UITests testTree]' passed (152.602 seconds).
+== testKeys
+F14PROBE p01 keys -> Tab: p01 focus: CheckboxListTile: p01 Apple | p01 chosen: Apple  //  Space: p01 focus: CheckboxListTile: p01 Apple | p01 chosen: none  //  Down: p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none  //  Space: p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana  //  Down: p01 focus: CheckboxListTile: p01 Cherry | p01 chosen: Banana  //  Up: p01 focus: CheckboxListTile: p01 Banana | p01 chosen: Banana  //  Enter: p01 focus: CheckboxListTile: p01 Banana | p01 chosen: none  //  Tab: p01 focus: CheckboxListTile: p01 Cherry | p01 chosen: none  //  Tab: p01 focus: TextButton: After p01 | p01 chosen: none
+F14PROBE p03 keys -> Tab: p03 focus: ListTile: p03 Apple | p03 chosen: Apple  //  Space: p03 focus: ListTile: p03 Apple | p03 chosen: none  //  Down: p03 focus: ListTile: p03 Banana | p03 chosen: none  //  Space: p03 focus: ListTile: p03 Banana | p03 chosen: Banana  //  Down: p03 focus: ListTile: p03 Cherry | p03 chosen: Banana  //  Up: p03 focus: ListTile: p03 Banana | p03 chosen: Banana  //  Enter: p03 focus: ListTile: p03 Banana | p03 chosen: none  //  Tab: p03 focus: ListTile: p03 Cherry | p03 chosen: none  //  Tab: p03 focus: TextButton: After p03 | p03 chosen: none
+F14PROBE p05 keys -> Tab: p05 focus: FilterChip: p05 Apple | p05 chosen: Apple  //  Space: p05 focus: FilterChip: p05 Apple | p05 chosen: none  //  Down: p05 focus: TextButton: After p05 | p05 chosen: none  //  Space: p05 focus: TextButton: After p05 | p05 chosen: none  //  Down: p05 focus: TextButton: After p05 | p05 chosen: none  //  Up: p05 focus: FilterChip: p05 Apple | p05 chosen: none  //  Enter: p05 focus: FilterChip: p05 Apple | p05 chosen: Apple  //  Tab: p05 focus: FilterChip: p05 Banana | p05 chosen: Apple  //  Tab: p05 focus: FilterChip: p05 Cherry | p05 chosen: Apple
+F14PROBE p07 keys -> Tab: p07 focus: TextButton: After p07 | p07 chosen: Apple  //  Space: p07 focus: TextButton: After p07 | p07 chosen: Apple  //  Down: p07 focus: TextButton: After p07 | p07 chosen: Apple  //  Space: p07 focus: TextButton: After p07 | p07 chosen: Apple  //  Down: p07 focus: TextButton: After p07 | p07 chosen: Apple  //  Up: p07 focus: TextButton: Before p07 | p07 chosen: Apple  //  Enter: p07 focus: TextButton: Before p07 | p07 chosen: Apple  //  Tab: p07 focus: TextButton: After p07 | p07 chosen: Apple  //  Tab: p07 focus: InkWell: p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon | p07 chosen: Apple
+F14PROBE p08 keys -> Tab: p08 focus: CupertinoListTile: p08 Apple | p08 chosen: Apple  //  Space: p08 focus: CupertinoListTile: p08 Apple | p08 chosen: none  //  Down: p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none  //  Space: p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana  //  Down: p08 focus: CupertinoListTile: p08 Cherry | p08 chosen: Banana  //  Up: p08 focus: CupertinoListTile: p08 Banana | p08 chosen: Banana  //  Enter: p08 focus: CupertinoListTile: p08 Banana | p08 chosen: none  //  Tab: p08 focus: CupertinoListTile: p08 Cherry | p08 chosen: none  //  Tab: p08 focus: TextButton: After p08 | p08 chosen: none
+F14PROBE p13 keys -> Tab: p13 focus: CheckboxListTile: p13 Apple | p13 chosen: Apple  //  Space: p13 focus: CheckboxListTile: p13 Apple | p13 chosen: none  //  Down: p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none  //  Space: p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana  //  Down: p13 focus: CheckboxListTile: p13 Cherry | p13 chosen: Banana  //  Up: p13 focus: CheckboxListTile: p13 Banana | p13 chosen: Banana  //  Enter: p13 focus: CheckboxListTile: p13 Banana | p13 chosen: none  //  Tab: p13 focus: CheckboxListTile: p13 Cherry | p13 chosen: none  //  Tab: p13 focus: TextButton: After p13 | p13 chosen: none
+F14PROBE p14 keys -> Tab: p14 focus: ListTile: p14 Apple | p14 chosen: Apple  //  Space: p14 focus: ListTile: p14 Apple | p14 chosen: none  //  Down: p14 focus: ListTile: p14 Banana | p14 chosen: none  //  Space: p14 focus: ListTile: p14 Banana | p14 chosen: Banana  //  Down: p14 focus: ListTile: p14 Cherry | p14 chosen: Banana  //  Up: p14 focus: ListTile: p14 Banana | p14 chosen: Banana  //  Enter: p14 focus: ListTile: p14 Banana | p14 chosen: none  //  Tab: p14 focus: ListTile: p14 Cherry | p14 chosen: none  //  Tab: p14 focus: TextButton: After p14 | p14 chosen: none
+Test Case '-[RunnerUITests.ProbeF14UITests testKeys]' passed (129.448 seconds).
+== testVoiceOver
+F14PROBE VO p01 cursor on Before: Before p01 Button
+F14PROBE VO p01 moves forward: p01 Fruits, choose any / p01 Apple Switch button on Double tap to toggle setting. / p01 Banana Switch button off Double tap to toggle setting. / p01 Cherry Switch button off Double tap to toggle setting. / After p01 Button
+F14PROBE VO p01 cursor on Banana: p01 Banana Switch button off Double tap to toggle setting.
+F14PROBE VO p01 after a double tap on Banana, 4 s: p01 Banana Switch button off Double tap to toggle setting. | p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01) | p01 chosen: Apple, Banana
+F14PROBE VO p02 cursor on Before: Before p02 Button
+F14PROBE VO p02 moves forward: p02 Fruits, choose any / p02 Apple Switch button on Double tap to toggle setting. / p02 Banana Switch button off Double tap to toggle setting. / p02 Cherry Switch button off Double tap to toggle setting. / After p02 Button
+F14PROBE VO p02 cursor on Banana: p02 Banana Switch button off Double tap to toggle setting.
+F14PROBE VO p02 after a double tap on Banana, 4 s: p02 Banana Switch button off Double tap to toggle setting. | p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02) | p02 chosen: Apple, Banana
+F14PROBE VO p03 cursor on Before: Before p03 Button
+F14PROBE VO p03 moves forward: p03 Fruits, choose any / selected p03 Apple Button / p03 Banana Button / p03 Cherry Button / After p03 Button
+F14PROBE VO p03 cursor on Banana: p03 Banana Button
+F14PROBE VO p03 after a double tap on Banana, 4 s: p03 Banana Button | p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03) | p03 chosen: Apple, Banana
+F14PROBE VO p04 cursor on Before: Before p04 Button
+F14PROBE VO p04 moves forward: p04 Fruits, choose any / selected p04 Apple Button / p04 Banana Not selected Button / p04 Cherry Not selected Button / After p04 Button
+F14PROBE VO p04 cursor on Banana: p04 Banana Not selected Button
+F14PROBE VO p04 after a double tap on Banana, 4 s: p04 Banana Not selected Button / Back Button | p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04) | p04 chosen: Apple, Banana
+F14PROBE VO p05 cursor on Before: Before p05 Button
+F14PROBE VO p05 moves forward: p05 Fruits, choose any / selected p05 Apple Button / p05 Banana Button / p05 Cherry Button / After p05 Button
+F14PROBE VO p05 cursor on Banana: p05 Banana Button
+F14PROBE VO p05 after a double tap on Banana, 4 s: p05 Banana Button | p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05) | p05 chosen: Apple, Banana
+F14PROBE VO p07 cursor on Before: Before p07 Button
+F14PROBE VO p07 moves forward: p07 Fruits, choose any / p07 Apple / p07 Banana / p07 Cherry / After p07 Button
+F14PROBE VO p07 cursor on Banana: p07 Banana
+F14PROBE VO p07 after a double tap on Banana, 4 s: p07 Banana | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Apple, Banana
+F14PROBE VO p08 cursor on Before: Before p08 Button
+F14PROBE VO p08 moves forward: p08 Fruits, choose any / p08 Apple / Switch button on Double tap to toggle setting. / p08 Banana / Switch button off Double tap to toggle setting. / p08 Cherry / Switch button off Double tap to toggle setting. / After p08 Button
+F14PROBE VO p08 cursor on Banana: p08 Banana
+F14PROBE VO p08 after a double tap on Banana, 4 s: p08 Banana | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Apple, Banana
+F14PROBE VO p10 cursor on Before: Before p10 Button
+F14PROBE VO p10 moves forward: p10 Fruits, choose any / p10 Apple Switch button on Double tap to toggle setting. / p10 Banana Switch button off Double tap to toggle setting. / p10 Cherry Switch button off Double tap to toggle setting. / After p10 Button
+F14PROBE VO p10 cursor on Banana: p10 Banana Switch button off Double tap to toggle setting.
+F14PROBE VO p10 after a double tap on Banana, 4 s: p10 Banana Switch button off Double tap to toggle setting. | p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10) | p10 chosen: Apple, Banana
+F14PROBE VO p13 cursor on Before: Before p13 Button
+F14PROBE VO p13 moves forward: p13 Fruits, choose any / p13 Apple Switch button on Double tap to toggle setting. / p13 Banana Switch button off Double tap to toggle setting. / p13 Cherry Switch button off Double tap to toggle setting. / After p13 Button
+F14PROBE VO p13 cursor on Banana: p13 Banana Switch button off Double tap to toggle setting.
+F14PROBE VO p13 after a double tap on Banana, 4 s: p13 Banana Switch button off Double tap to toggle setting. | p13 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p13) | p13 chosen: Apple, Banana
+F14PROBE VO p14 cursor on Before: Before p14 Button
+F14PROBE VO p14 moves forward: p14 Fruits, choose any / selected p14 Apple Button / p14 Banana Not selected Button / p14 Cherry Not selected Button / After p14 Button
+F14PROBE VO p14 cursor on Banana: p14 Banana Not selected Button
+F14PROBE VO p14 after a double tap on Banana, 4 s: p14 Banana Not selected Button / Back Button | p14 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p14) | p14 chosen: Apple, Banana
+F14PROBE VO p15 cursor on Before: Before p15 Button
+F14PROBE VO p15 moves forward: p15 Fruits, choose any / p15 Apple Button / p15 Banana Button / p15 Cherry Button / After p15 Button
+F14PROBE VO p15 cursor on Banana: p15 Banana Button
+F14PROBE VO p15 after a double tap on Banana, 4 s: p15 Banana Button | p15 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p15) | p15 chosen: Apple, Banana
+Test Case '-[RunnerUITests.ProbeF14UITests testVoiceOver]' passed (358.888 seconds).

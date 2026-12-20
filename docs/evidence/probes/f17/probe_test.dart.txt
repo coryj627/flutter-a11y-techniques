@@ -1,0 +1,109 @@
+// F17 probe (throwaway, never committed; kept as
+// docs/evidence/probes/f17/probe_test.dart.txt): the semantics tree of each
+// fixture and what the keys do, as Android and as iOS.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _node(SemanticsNode n, int depth) {
+  final d = n.getSemanticsData();
+  final flags = <String>[
+    for (final f in SemanticsFlag.values)
+      if (d.flagsCollection.toStrings().contains(f.name)) f.name,
+  ];
+  final b = StringBuffer('${'  ' * depth}#${n.id}');
+  if (d.role != SemanticsRole.none) b.write(' role=${d.role.name}');
+  if (d.label.isNotEmpty) b.write(' label="${d.label}"');
+  if (d.value.isNotEmpty) b.write(' value="${d.value}"');
+  if (d.hint.isNotEmpty) b.write(' hint="${d.hint}"');
+  if (d.tooltip.isNotEmpty) b.write(' tooltip="${d.tooltip}"');
+  if (d.identifier.isNotEmpty) b.write(' id=${d.identifier}');
+  b.write(' flags=${d.flagsCollection.toStrings().join(',')}');
+  final actions = [
+    for (final a in SemanticsAction.values)
+      if (d.hasAction(a)) a.name,
+  ];
+  if (actions.isNotEmpty) b.write(' actions=${actions.join(',')}');
+  if (flags.isEmpty) {}
+  return b.toString();
+}
+
+void _dump(SemanticsNode n, int depth, StringBuffer out) {
+  out.writeln(_node(n, depth));
+  n.visitChildren((c) {
+    _dump(c, depth + 1, out);
+    return true;
+  });
+}
+
+String _focus() {
+  final f = FocusManager.instance.primaryFocus;
+  if (f == null) return 'none';
+  final ctx = f.context;
+  String text = '';
+  if (ctx != null) {
+    final texts = <String>[];
+    void visit(Element e) {
+      final w = e.widget;
+      if (w is Text && w.data != null) texts.add(w.data!);
+      if (w is Icon && w.semanticLabel != null) texts.add('icon:${w.semanticLabel}');
+      e.visitChildren(visit);
+    }
+
+    (ctx as Element).visitChildren(visit);
+    text = texts.join('|');
+  }
+  return '${f.debugLabel ?? f.runtimeType} [$text]';
+}
+
+String _value(WidgetTester t) {
+  final w = find.textContaining('Value: ').evaluate().first.widget as Text;
+  return w.data!;
+}
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('F17PROBE ${platform.name} $id', (t) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final h = t.ensureSemantics();
+        t.platformDispatcher.defaultRouteNameTestValue = '/$id';
+        await t.pumpWidget(const ProbeApp());
+        await t.pumpAndSettle();
+        final out = StringBuffer('F17PROBE ${platform.name} $id ${fixtures[id]!.title}\n');
+        final root = t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!;
+        _dump(root, 0, out);
+        // Keys, from Before.
+        final before = find.text('Before');
+        Focus.of(t.element(before)).requestFocus();
+        await t.pump();
+        out.writeln('  start: ${_focus()} ${_value(t)}');
+        for (final k in [
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Right', LogicalKeyboardKey.arrowRight),
+          ('Right', LogicalKeyboardKey.arrowRight),
+          ('Left', LogicalKeyboardKey.arrowLeft),
+          ('Down', LogicalKeyboardKey.arrowDown),
+          ('Up', LogicalKeyboardKey.arrowUp),
+          ('Space', LogicalKeyboardKey.space),
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Space', LogicalKeyboardKey.space),
+          ('Enter', LogicalKeyboardKey.enter),
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Tab', LogicalKeyboardKey.tab),
+        ]) {
+          await t.sendKeyEvent(k.$2);
+          await t.pumpAndSettle();
+          out.writeln('  ${k.$1} -> ${_focus()} ${_value(t)}');
+        }
+        // ignore: avoid_print
+        print(out);
+        h.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

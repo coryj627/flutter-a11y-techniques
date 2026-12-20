@@ -1,0 +1,28 @@
+// Throwaway F04 probe (kept as docs/evidence/probes/f04/ProbeF04UITests.swift.txt):
+// what is on screen while good-new-account's fields, and bad-no-group's, are
+// edited. Nothing is typed and nothing is accepted.
+import XCTest
+
+final class ProbeF04UITests: XCTestCase, CountedTechniqueUITest {
+  static let technique = "F04"
+  static let countLabel = "Changes"
+  let app = XCUIApplication()
+
+  func testProbeScreens() {
+    for (slug, id) in [("good-new-account", "f04-good-new-account-email"),
+                       ("good-new-account", "f04-good-new-account-password"),
+                       ("bad-no-group", "f04-bad-no-group-email"),
+                       ("bad-no-group", "f04-bad-no-group-password")] {
+      open(slug, waitingFor: countElement(slug))
+      element(id).tap()
+      sleep(4)
+      print("F04PROBEUI BEGIN \(id) keyboards=\(app.keyboards.count) value=\(String(describing: element(id).value))")
+      print(app.debugDescription)
+      let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      shot.name = id
+      shot.lifetime = .keepAlways
+      add(shot)
+      print("F04PROBEUI END \(id) changes=\(countElement(slug).label)")
+    }
+  }
+}

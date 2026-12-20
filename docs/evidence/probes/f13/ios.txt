@@ -1,0 +1,170 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+F13PROBE p01 closed: type=9 label="p01 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 122.30160522460938, 48.0)
+F13PROBE p01 control: type=9 label="p01 Card" value=Optional()
+F13PROBE p01 after tap: p01 open: no | p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01) | p01 chosen: Card
+F13PROBE p01 open by tap: type=9 label="p01 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 122.30160522460938, 48.0)
+F13PROBE p02 closed: type=9 label="p02 Payment type\np02 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 124.49171956380206, 48.0)
+F13PROBE p02 control: type=9 label="p02 Payment type\np02 Card" value=Optional()
+F13PROBE p02 after tap: p02 open: no | p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02) | p02 chosen: Card
+F13PROBE p02 open by tap: type=9 label="p02 Payment type\np02 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 124.49171956380206, 48.0)
+F13PROBE p03 closed: type=9 label="p03 Payment type\np03 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 56.0)
+F13PROBE p03 control: type=9 label="p03 Payment type\np03 Card" value=Optional()
+F13PROBE p03 after tap: p03 open: no | p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03) | p03 chosen: Card
+F13PROBE p03 open by tap: type=9 label="p03 Payment type\np03 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 56.0)
+F13PROBE p04 closed: type=9 label="p04 Payment type" value=Optional(p04 Card) id= selected=false enabled=true frame=(16.0, 190.0, 225.8125, 56.0)
+F13PROBE p04 control: type=9 label="p04 Payment type" value=Optional(p04 Card)
+F13PROBE p04 after tap: p04 open: no | p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04) | p04 chosen: Card
+F13PROBE p04 open by tap: type=9 label="p04 Payment type" value=Optional(p04 Card) id= selected=false enabled=true frame=(16.0, 190.0, 225.8125, 56.0)
+F13PROBE p05 closed: type=9 label="p05 Payment type" value=Optional(p05 Card) id= selected=false enabled=true frame=(16.0, 190.0, 225.40625, 56.0)
+F13PROBE p05 control: type=9 label="p05 Payment type" value=Optional(p05 Card)
+F13PROBE p05 after tap: p05 open: no | p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05) | p05 chosen: Card
+F13PROBE p05 open by tap: type=9 label="p05 Payment type" value=Optional(p05 Card) id= selected=false enabled=true frame=(16.0, 190.0, 225.40625, 56.0)
+F13PROBE p06 closed: type=9 label="p06 Payment type" value=Optional(p06 Card) id= selected=false enabled=true frame=(16.0, 190.0, 225.703125, 56.0)
+F13PROBE p06 control: type=9 label="p06 Payment type" value=Optional(p06 Card)
+F13PROBE p06 after tap: p06 open: no | p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06) | p06 chosen: Card
+F13PROBE p06 open by tap: type=9 label="p06 Payment type" value=Optional(p06 Card) id= selected=false enabled=true frame=(16.0, 190.0, 225.703125, 56.0)
+F13PROBE p07 closed: type=48 label="p07 Payment type" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 123.2734375, 20.0)
+F13PROBE p07 closed: type=1 label="" value=Optional(p07 Card) id= selected=false enabled=true frame=(16.0, 210.0, 370.0, 150.0)
+F13PROBE p07 control: type=1 label="" value=Optional(p07 Card)
+F13PROBE p07 after tap: p07 open: no | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Card
+F13PROBE p07 open by tap: type=48 label="p07 Payment type" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 123.2734375, 20.0)
+F13PROBE p07 open by tap: type=1 label="" value=Optional(p07 Card) id= selected=false enabled=true frame=(16.0, 210.0, 370.0, 150.0)
+F13PROBE p08 closed: type=1 label="p08 Payment type" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 150.0)
+F13PROBE p08 closed: type=1 label="" value=Optional(p08 Card) id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 150.0)
+F13PROBE p08 control: type=1 label="" value=Optional(p08 Card)
+F13PROBE p08 after tap: p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Card
+F13PROBE p08 open by tap: type=1 label="p08 Payment type" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 150.0)
+F13PROBE p08 open by tap: type=1 label="" value=Optional(p08 Card) id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 150.0)
+F13PROBE p09 closed: type=48 label="p09 Payment type: " value=Optional() id= selected=false enabled=true frame=(16.0, 206.0, 133.083984375, 20.0)
+F13PROBE p09 closed: type=9 label="p09 Card" value=Optional() id= selected=false enabled=true frame=(149.083984375, 190.0, 111.62626139322919, 52.0)
+F13PROBE p09 control: type=9 label="p09 Card" value=Optional()
+F13PROBE p09 after tap: p09 open: no | p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09) | p09 chosen: Card
+F13PROBE p09 open by tap: type=48 label="p09 Payment type: " value=Optional() id= selected=false enabled=true frame=(16.0, 206.0, 133.083984375, 20.0)
+F13PROBE p09 open by tap: type=9 label="p09 Card" value=Optional() id= selected=false enabled=true frame=(149.083984375, 190.0, 111.62626139322919, 52.0)
+F13PROBE p10 closed: type=9 label="p10 Payment type\np10 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 56.0)
+F13PROBE p10 control: type=9 label="p10 Payment type\np10 Card" value=Optional()
+F13PROBE p10 after tap: p10 open: no | p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10) | p10 chosen: Card
+F13PROBE p10 open by tap: type=9 label="p10 Payment type\np10 Card" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 56.0)
+F13PROBE p11 closed: type=9 label="p11 Payment type\np11 Choose one" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 56.0)
+F13PROBE p11 control: type=9 label="p11 Payment type\np11 Choose one" value=Optional()
+F13PROBE p11 after tap: p11 open: no | p11 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p11) | p11 chosen: none
+F13PROBE p11 open by tap: type=9 label="p11 Payment type\np11 Choose one" value=Optional() id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 56.0)
+F13PROBE p12 closed: type=1 label="p12 Payment type" value=Optional(p12 Card) id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 150.0)
+F13PROBE p12 control: type=1 label="p12 Payment type" value=Optional(p12 Card)
+F13PROBE p12 after tap: p12 open: no | p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Card
+F13PROBE p12 open by tap: type=1 label="p12 Payment type" value=Optional(p12 Card) id= selected=false enabled=true frame=(16.0, 190.0, 370.0, 150.0)
+Test Case '-[RunnerUITests.ProbeF13UITests testTree]' passed (173.019 seconds).
+== testKeys
+F13PROBE p01 Enter -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE p01 Space -> Space: (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE p01 Down (closed) -> "↓": p01 open: no | p01 focus: TextButton: After p01 | p01 chosen: Card
+F13PROBE p01 Enter, Down, Down, Down, Down -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE p01 Enter, Up -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↑": (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE p01 Enter, Escape (Cmd+.) -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  Cmd+".": p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Card
+F13PROBE p01 Enter, Down, Escape (Cmd+.) -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  Cmd+".": p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Card
+F13PROBE p01 Enter, Down, Enter -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "\n": p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Transfer
+F13PROBE p01 Enter, Tab, Tab -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "\t": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "\t": (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE p01 Enter, Down, Space -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "↓": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  Space: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Transfer
+F13PROBE p01 Enter, v -> "\n": (no p01-open) | (no p01-focus) | (no p01-chosen)  //  "v": (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE p01 Tab (past) -> "\t": p01 open: no | p01 focus: TextButton: After p01 | p01 chosen: Card
+F13PROBE p03 Enter -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE p03 Space -> Space: (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE p03 Down (closed) -> "↓": p03 open: no | p03 focus: TextButton: After p03 | p03 chosen: Card
+F13PROBE p03 Enter, Down, Down, Down, Down -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE p03 Enter, Up -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↑": (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE p03 Enter, Escape (Cmd+.) -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  Cmd+".": p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card
+F13PROBE p03 Enter, Down, Escape (Cmd+.) -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  Cmd+".": p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card
+F13PROBE p03 Enter, Down, Enter -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "\n": p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer
+F13PROBE p03 Enter, Tab, Tab -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "\t": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "\t": (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE p03 Enter, Down, Space -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "↓": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  Space: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer
+F13PROBE p03 Enter, v -> "\n": (no p03-open) | (no p03-focus) | (no p03-chosen)  //  "v": (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE p03 Tab (past) -> "\t": p03 open: no | p03 focus: TextButton: After p03 | p03 chosen: Card
+F13PROBE p04 Enter -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Space -> Space: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Down (closed) -> "↓": p04 open: no | p04 focus: IconButton: icon 57496 | p04 chosen: Card
+F13PROBE p04 Enter, Down, Down, Down, Down -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Enter, Up -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↑": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Enter, Escape (Cmd+.) -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  Cmd+".": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Enter, Down, Escape (Cmd+.) -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  Cmd+".": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Enter, Down, Enter -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Transfer
+F13PROBE p04 Enter, Tab, Tab -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "\t": p04 open: no | p04 focus: IconButton: icon 57498 | p04 chosen: Card  //  "\t": p04 open: no | p04 focus: TextButton: After p04 | p04 chosen: Card
+F13PROBE p04 Enter, Down, Space -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "↓": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  Space: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Enter, v -> "\n": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  "v": p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+F13PROBE p04 Tab (past) -> "\t": p04 open: no | p04 focus: TextButton: After p04 | p04 chosen: Card
+F13PROBE p05 Enter -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Space -> Space: p05 open: no | p05 focus: Focus: FocusNode | p05 chosen: Card
+F13PROBE p05 Down (closed) -> "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Enter, Down, Down, Down, Down -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Enter, Up -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↑": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Enter, Escape (Cmd+.) -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  Cmd+".": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Enter, Down, Escape (Cmd+.) -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  Cmd+".": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Enter, Down, Enter -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Transfer
+F13PROBE p05 Enter, Tab, Tab -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "\t": p05 open: no | p05 focus: TextButton: After p05 | p05 chosen: Card  //  "\t": p05 open: no | p05 focus: IconButton: icon 62832 | p05 chosen: Card
+F13PROBE p05 Enter, Down, Space -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "↓": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  Space: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Enter, v -> "\n": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  "v": p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+F13PROBE p05 Tab (past) -> "\t": p05 open: no | p05 focus: TextButton: After p05 | p05 chosen: Card
+F13PROBE p06 Enter -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Space -> Space: p06 open: no | p06 focus: Focus: FocusNode | p06 chosen: Card
+F13PROBE p06 Down (closed) -> "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Enter, Down, Down, Down, Down -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Enter, Up -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↑": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Enter, Escape (Cmd+.) -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  Cmd+".": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Enter, Down, Escape (Cmd+.) -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  Cmd+".": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Enter, Down, Enter -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Transfer
+F13PROBE p06 Enter, Tab, Tab -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "\t": p06 open: no | p06 focus: TextField: FocusNode | p06 chosen: Card  //  "\t": p06 open: no | p06 focus: TextButton: After p06 | p06 chosen: Card
+F13PROBE p06 Enter, Down, Space -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "↓": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  Space: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Enter, v -> "\n": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  "v": p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+F13PROBE p06 Tab (past) -> "\t": p06 open: no | p06 focus: TextField: FocusNode | p06 chosen: Card
+F13PROBE p07 Enter -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Space -> Space: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Down (closed) -> "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Enter, Down, Down, Down, Down -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Enter, Up -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↑": p07 open: no | p07 focus: TextButton: Before p07 | p07 chosen: Card
+F13PROBE p07 Enter, Escape (Cmd+.) -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  Cmd+".": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Enter, Down, Escape (Cmd+.) -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  Cmd+".": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Enter, Down, Enter -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Enter, Tab, Tab -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "\t": p07 open: no | p07 focus: IconButton: icon 62832 | p07 chosen: Card  //  "\t": p07 open: no | p07 focus: TextButton: Before p07 | p07 chosen: Card
+F13PROBE p07 Enter, Down, Space -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "↓": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  Space: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Enter, v -> "\n": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  "v": p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+F13PROBE p07 Tab (past) -> "\t": p07 open: no | p07 focus: IconButton: icon 62832 | p07 chosen: Card
+F13PROBE p09 Enter -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Space -> Space: (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Down (closed) -> "↓": p09 open: no | p09 focus: TextButton: After p09 | p09 chosen: Card
+F13PROBE p09 Enter, Down, Down, Down, Down -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Enter, Up -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↑": (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Enter, Escape (Cmd+.) -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  Cmd+".": p09 open: no | p09 focus: CupertinoButton: p09 Card | p09 chosen: Card
+F13PROBE p09 Enter, Down, Escape (Cmd+.) -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  Cmd+".": p09 open: no | p09 focus: CupertinoButton: p09 Card | p09 chosen: Card
+F13PROBE p09 Enter, Down, Enter -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Enter, Tab, Tab -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "\t": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "\t": (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Enter, Down, Space -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "↓": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  Space: (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Enter, v -> "\n": (no p09-open) | (no p09-focus) | (no p09-chosen)  //  "v": (no p09-open) | (no p09-focus) | (no p09-chosen)
+F13PROBE p09 Tab (past) -> "\t": p09 open: no | p09 focus: TextButton: After p09 | p09 chosen: Card
+F13PROBE p12 Enter -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Space -> Space: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Down (closed) -> "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Enter, Down, Down, Down, Down -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Enter, Up -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↑": p12 open: no | p12 focus: TextButton: Before p12 | p12 chosen: Card
+F13PROBE p12 Enter, Escape (Cmd+.) -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  Cmd+".": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Enter, Down, Escape (Cmd+.) -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  Cmd+".": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Enter, Down, Enter -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Enter, Tab, Tab -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "\t": p12 open: no | p12 focus: IconButton: icon 62832 | p12 chosen: Card  //  "\t": p12 open: no | p12 focus: TextButton: Before p12 | p12 chosen: Card
+F13PROBE p12 Enter, Down, Space -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "↓": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  Space: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Enter, v -> "\n": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  "v": p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+F13PROBE p12 Tab (past) -> "\t": p12 open: no | p12 focus: IconButton: icon 62832 | p12 chosen: Card
+Test Case '-[RunnerUITests.ProbeF13UITests testKeys]' passed (1172.053 seconds).
+== testVoiceOver
+F13PROBE VO p01 cursor on the button, closed: p01 Card Button
+F13PROBE VO p01 speech after a double tap at the button, 5 s: p01 Card Button | (no p01-open) | (no p01-focus) | (no p01-chosen)
+F13PROBE VO p01 moves forward from there: p01 Transfer Button / p01 Voucher Button / Dismiss / Dismiss / Dismiss / Dismiss / Dismiss
+F13PROBE VO p03 cursor on the button, closed: p03 Payment type p03 Card Button
+F13PROBE VO p03 speech after a double tap at the button, 5 s: p03 Payment type p03 Card Button / p03 Card Button | (no p03-open) | (no p03-focus) | (no p03-chosen)
+F13PROBE VO p03 moves forward from there: p03 Transfer Button / p03 Voucher Button / Dismiss / Dismiss / Dismiss / Dismiss / Dismiss
+F13PROBE VO p05 cursor on the button, closed: p05 Payment type p05 Card Button Collapsed
+F13PROBE VO p05 speech after a double tap at the button, 5 s: p05 Payment type p05 Card Button Collapsed | p05 open: no | p05 focus: Focus: FocusNode | p05 chosen: Card
+F13PROBE VO p05 moves forward from there: p05 Card / p05 Transfer / p05 Voucher / p05 Voucher / p05 Voucher / p05 Voucher / p05 Voucher
+F13PROBE VO p07 cursor on the button, closed: p07 Card adjustable Swipe up or down with one finger to adjust the value.
+F13PROBE VO p07 swipe up at the picker (increment), 4 s: p07 Transfer | p07 open: no | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Transfer
+F13PROBE VO p07 after increment, current: p07 Transfer | p07 open: no | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Transfer
+/Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a4986a0840cf66d62/ios/RunnerUITests/ProbeF13UITests.swift:155: error: -[RunnerUITests.ProbeF13UITests testVoiceOver] : Failed to double tap "p07 Card" Other: No matches found for Element at index 1 from input {(
+Test Case '-[RunnerUITests.ProbeF13UITests testVoiceOver]' failed (130.164 seconds).

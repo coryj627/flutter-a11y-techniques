@@ -1,0 +1,675 @@
+npm notice run npx
+npm notice run 'playwright' test -c f14probe.config.js f14_probe.spec.js
+
+Running 13 tests using 3 workers
+
+F14WEB p03 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p03 closed el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=true flt-tappable=> own text "p03 Apple"
+F14WEB p03 closed el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=false flt-tappable=> own text "p03 Banana"
+F14WEB p03 closed el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "p03 Cherry"
+F14WEB p03 closed ax group ""  children=8
+F14WEB p03 closed ax heading "p03 ListTile(selected:, onTap:) x3, check icon, Text label above" level=2 children=1
+F14WEB p03 closed ax button "p03 Apple" focusable=true children=1
+F14WEB p03 closed ax button "p03 Banana" focusable=true children=1
+F14WEB p03 closed ax button "p03 Cherry" focusable=true children=1
+F14WEB p03 closed ax StaticText "p03 ListTile(selected:, onTap:) x3, check icon, Text label above"  children=1
+F14WEB p03 closed ax StaticText "p03 Fruits, choose any"  children=1
+F14WEB p03 closed ax StaticText "p03 Apple"  children=1
+F14WEB p03 closed ax StaticText "p03 Banana"  children=1
+F14WEB p03 closed ax StaticText "p03 Cherry"  children=1
+F14WEB p03 closed ax InlineTextBox "p03 ListTile(selected:, onTap:) x3, check icon, Text label above"  children=0
+F14WEB p03 closed ax InlineTextBox "p03 Fruits, choose any"  children=0
+F14WEB p03 closed ax InlineTextBox "p03 Apple"  children=0
+F14WEB p03 closed ax InlineTextBox "p03 Banana"  children=0
+F14WEB p03 closed ax InlineTextBox "p03 Cherry"  children=0
+F14WEB p01 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p02 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p02 closed el <flt-semantics id=flt-semantic-node-6 role=group aria-label=p02 Fruits, choose any> own text ""
+F14WEB p02 closed el <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=p02 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p02 closed el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p02 Banana flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p02 closed el <flt-semantics id=flt-semantic-node-11 tabindex=0 aria-label=p02 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p01 closed el <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=p01 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p01 closed el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p01 Banana flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p01 closed el <flt-semantics id=flt-semantic-node-11 tabindex=0 aria-label=p01 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p01 closed ax group ""  children=8
+F14WEB p01 closed ax heading "p01 CheckboxListTile x3, Text label above" level=2 children=1
+F14WEB p01 closed ax checkbox "p01 Apple" focusable=true checked="true" children=0
+F14WEB p01 closed ax checkbox "p01 Banana" focusable=true checked="false" children=0
+F14WEB p01 closed ax checkbox "p01 Cherry" focusable=true checked="false" children=0
+F14WEB p01 closed ax StaticText "p01 CheckboxListTile x3, Text label above"  children=1
+F14WEB p01 closed ax StaticText "p01 Fruits, choose any"  children=1
+F14WEB p01 closed ax InlineTextBox "p01 CheckboxListTile x3, Text label above"  children=0
+F14WEB p01 closed ax InlineTextBox "p01 Fruits, choose any"  children=0
+F14WEB p02 closed ax group ""  children=5
+F14WEB p02 closed ax heading "p02 CheckboxListTile x3 in a named Semantics container (F07 good-group)" level=2 children=1
+F14WEB p02 closed ax group "p02 Fruits, choose any"  children=3
+F14WEB p02 closed ax StaticText "p02 CheckboxListTile x3 in a named Semantics container (F07 good-group)"  children=1
+F14WEB p02 closed ax checkbox "p02 Apple" focusable=true checked="true" children=0
+F14WEB p02 closed ax checkbox "p02 Banana" focusable=true checked="false" children=0
+F14WEB p02 closed ax checkbox "p02 Cherry" focusable=true checked="false" children=0
+F14WEB p02 closed ax InlineTextBox "p02 CheckboxListTile x3 in a named Semantics container (F07 good-group)"  children=0
+F14WEB p03 click Banana -> p03 chosen: Apple, Banana
+F14WEB p03 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p03 after click el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=true flt-tappable=> own text "p03 Apple"
+F14WEB p03 after click el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=true flt-tappable=> own text "p03 Banana"
+F14WEB p03 after click el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "p03 Cherry"
+F14WEB p03 after click ax group ""  children=8
+F14WEB p03 after click ax heading "p03 ListTile(selected:, onTap:) x3, check icon, Text label above" level=2 children=1
+F14WEB p03 after click ax button "p03 Apple" focusable=true children=1
+F14WEB p03 after click ax button "p03 Banana" focusable=true focused=true children=1
+F14WEB p03 after click ax button "p03 Cherry" focusable=true children=1
+F14WEB p03 after click ax StaticText "p03 ListTile(selected:, onTap:) x3, check icon, Text label above"  children=1
+F14WEB p03 after click ax StaticText "p03 Fruits, choose any"  children=1
+F14WEB p03 after click ax StaticText "p03 Apple"  children=1
+F14WEB p03 after click ax StaticText "p03 Banana"  children=1
+F14WEB p03 after click ax StaticText "p03 Cherry"  children=1
+F14WEB p03 after click ax InlineTextBox "p03 ListTile(selected:, onTap:) x3, check icon, Text label above"  children=0
+F14WEB p03 after click ax InlineTextBox "p03 Fruits, choose any"  children=0
+F14WEB p03 after click ax InlineTextBox "p03 Apple"  children=0
+F14WEB p03 after click ax InlineTextBox "p03 Banana"  children=0
+F14WEB p03 after click ax InlineTextBox "p03 Cherry"  children=0
+F14WEB p02 click Banana -> p02 chosen: Apple, Banana
+F14WEB p01 click Banana -> p01 chosen: Apple, Banana
+F14WEB p01 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p01 after click el <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=p01 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p01 after click el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p01 Banana flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p02 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p02 after click el <flt-semantics id=flt-semantic-node-6 role=group aria-label=p02 Fruits, choose any> own text ""
+F14WEB p02 after click el <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=p02 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p02 after click el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p02 Banana flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p02 after click el <flt-semantics id=flt-semantic-node-11 tabindex=0 aria-label=p02 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p01 after click el <flt-semantics id=flt-semantic-node-11 tabindex=0 aria-label=p01 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p02 after click ax group ""  children=5
+F14WEB p02 after click ax heading "p02 CheckboxListTile x3 in a named Semantics container (F07 good-group)" level=2 children=1
+F14WEB p02 after click ax group "p02 Fruits, choose any"  children=3
+F14WEB p02 after click ax StaticText "p02 CheckboxListTile x3 in a named Semantics container (F07 good-group)"  children=1
+F14WEB p02 after click ax checkbox "p02 Apple" focusable=true checked="true" children=0
+F14WEB p02 after click ax checkbox "p02 Banana" focusable=true focused=true checked="true" children=0
+F14WEB p02 after click ax checkbox "p02 Cherry" focusable=true checked="false" children=0
+F14WEB p02 after click ax InlineTextBox "p02 CheckboxListTile x3 in a named Semantics container (F07 good-group)"  children=0
+F14WEB p01 after click ax group ""  children=8
+F14WEB p01 after click ax heading "p01 CheckboxListTile x3, Text label above" level=2 children=1
+F14WEB p01 after click ax checkbox "p01 Apple" focusable=true checked="true" children=0
+F14WEB p01 after click ax checkbox "p01 Banana" focusable=true focused=true checked="true" children=0
+F14WEB p01 after click ax checkbox "p01 Cherry" focusable=true checked="false" children=0
+F14WEB p01 after click ax StaticText "p01 CheckboxListTile x3, Text label above"  children=1
+F14WEB p01 after click ax StaticText "p01 Fruits, choose any"  children=1
+F14WEB p01 after click ax InlineTextBox "p01 CheckboxListTile x3, Text label above"  children=0
+F14WEB p01 after click ax InlineTextBox "p01 Fruits, choose any"  children=0
+F14WEB p03 start flt-semantics[role=button] "Before p03" | p03 focus: minified:lC: Before p03
+F14WEB p02 start flt-semantics[role=button] "Before p02" | p02 focus: minified:lC: Before p02
+F14WEB p01 start flt-semantics[role=button] "Before p01" | p01 focus: minified:lC: Before p01
+F14WEB p03 key Tab -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p02 key Tab -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p01 key Tab -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p03 key Space -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: none
+F14WEB p02 key Space -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: none
+F14WEB p01 key Space -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: none
+F14WEB p03 key ArrowDown -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: none
+F14WEB p01 key ArrowDown -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: none
+F14WEB p02 key ArrowDown -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: none
+F14WEB p03 key Space -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p02 key Space -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p01 key Space -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p03 key ArrowDown -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p02 key ArrowDown -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p01 key ArrowDown -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p03 key ArrowUp -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p02 key ArrowUp -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p01 key ArrowUp -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p03 key End -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p01 key End -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p02 key End -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p03 key Home -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p01 key Home -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p02 key Home -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p03 key Control+a -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p01 key Control+a -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p02 key Control+a -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p03 key Shift+ArrowDown -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: Apple
+F14WEB p02 key Shift+ArrowDown -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: Apple
+F14WEB p01 key Shift+ArrowDown -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: Apple
+F14WEB p03 key Enter -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: none
+F14WEB p02 key Enter -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: none
+F14WEB p01 key Enter -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: none
+F14WEB p03 key Tab -> flt-semantics[role=button] "p03 Banana" | p03 focus: minified:lC: p03 Banana | p03 chosen: none
+F14WEB p01 key Tab -> flt-semantics[role=checkbox] "p01 Banana" | p01 focus: minified:lC: p01 Banana | p01 chosen: none
+F14WEB p02 key Tab -> flt-semantics[role=checkbox] "p02 Banana" | p02 focus: minified:lC: p02 Banana | p02 chosen: none
+F14WEB p03 key Shift+Tab -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: none
+F14WEB p01 key Shift+Tab -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: none
+F14WEB p02 key Shift+Tab -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: none
+F14WEB p03 key Escape -> flt-semantics[role=button] "p03 Apple" | p03 focus: minified:lC: p03 Apple | p03 chosen: none
+  ✓   2 f14_probe.spec.js:81:3 › p03 (9.4s)
+F14WEB p01 key Escape -> flt-semantics[role=checkbox] "p01 Apple" | p01 focus: minified:lC: p01 Apple | p01 chosen: none
+F14WEB p02 key Escape -> flt-semantics[role=checkbox] "p02 Apple" | p02 focus: minified:lC: p02 Apple | p02 chosen: none
+  ✓   1 f14_probe.spec.js:81:3 › p01 (9.7s)
+  ✓   3 f14_probe.spec.js:81:3 › p02 (9.7s)
+F14WEB p04 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p04 closed el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=true flt-tappable=> own text "p04 Apple"
+F14WEB p04 closed el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=false flt-tappable=> own text "p04 Banana Not selected"
+F14WEB p04 closed el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "p04 Cherry Not selected"
+F14WEB p04 closed ax group ""  children=8
+F14WEB p04 closed ax heading "p04 p03 with Semantics(value: Not selected) on the tiles not chosen" level=2 children=1
+F14WEB p04 closed ax button "p04 Apple" focusable=true children=1
+F14WEB p04 closed ax button "p04 Banana Not selected" focusable=true children=1
+F14WEB p04 closed ax button "p04 Cherry Not selected" focusable=true children=1
+F14WEB p04 closed ax StaticText "p04 p03 with Semantics(value: Not selected) on the tiles not chosen"  children=1
+F14WEB p04 closed ax StaticText "p04 Fruits, choose any"  children=1
+F14WEB p04 closed ax StaticText "p04 Apple"  children=1
+F14WEB p04 closed ax StaticText "p04 Banana Not selected"  children=1
+F14WEB p04 closed ax StaticText "p04 Cherry Not selected"  children=1
+F14WEB p04 closed ax InlineTextBox "p04 p03 with Semantics(value: Not selected) on the tiles not chosen"  children=0
+F14WEB p04 closed ax InlineTextBox "p04 Fruits, choose any"  children=0
+F14WEB p04 closed ax InlineTextBox "p04 Apple"  children=0
+F14WEB p04 closed ax InlineTextBox "p04 Banana Not selected"  children=0
+F14WEB p04 closed ax InlineTextBox "p04 Cherry Not selected"  children=0
+F14WEB p04 no Banana element to click
+F14WEB p06 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p06 closed el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p06 Fruits, choose any"
+F14WEB p06 closed ax group ""  children=5
+F14WEB p06 closed ax heading "p06 MenuAnchor with CheckboxMenuButton x3" level=2 children=1
+F14WEB p06 closed ax StaticText "p06 MenuAnchor with CheckboxMenuButton x3"  children=1
+F14WEB p06 closed ax button "p06 Fruits, choose any" focusable=true children=1
+F14WEB p06 closed ax InlineTextBox "p06 MenuAnchor with CheckboxMenuButton x3"  children=0
+F14WEB p06 closed ax StaticText "p06 Fruits, choose any"  children=1
+F14WEB p06 closed ax InlineTextBox "p06 Fruits, choose any"  children=0
+F14WEB p05 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p05 closed el <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=p05 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p05 closed el <flt-semantics id=flt-semantic-node-8 tabindex=0 aria-label=p05 Banana flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p05 closed el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p05 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p05 closed ax group ""  children=8
+F14WEB p05 closed ax heading "p05 FilterChip x3 in a Wrap, Text label above" level=2 children=1
+F14WEB p05 closed ax checkbox "p05 Apple" focusable=true checked="true" children=0
+F14WEB p05 closed ax checkbox "p05 Banana" focusable=true checked="false" children=0
+F14WEB p05 closed ax checkbox "p05 Cherry" focusable=true checked="false" children=0
+F14WEB p05 closed ax StaticText "p05 FilterChip x3 in a Wrap, Text label above"  children=1
+F14WEB p05 closed ax StaticText "p05 Fruits, choose any"  children=1
+F14WEB p05 closed ax InlineTextBox "p05 FilterChip x3 in a Wrap, Text label above"  children=0
+F14WEB p05 closed ax InlineTextBox "p05 Fruits, choose any"  children=0
+F14WEB p05 click Banana -> p05 chosen: Apple, Banana
+F14WEB p05 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p05 after click el <flt-semantics id=flt-semantic-node-7 tabindex=0 aria-label=p05 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p05 after click el <flt-semantics id=flt-semantic-node-8 tabindex=0 aria-label=p05 Banana flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p05 after click el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p05 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p05 after click ax group ""  children=8
+F14WEB p05 after click ax heading "p05 FilterChip x3 in a Wrap, Text label above" level=2 children=1
+F14WEB p05 after click ax checkbox "p05 Apple" focusable=true checked="true" children=0
+F14WEB p05 after click ax checkbox "p05 Banana" focusable=true focused=true checked="true" children=0
+F14WEB p05 after click ax checkbox "p05 Cherry" focusable=true checked="false" children=0
+F14WEB p05 after click ax StaticText "p05 FilterChip x3 in a Wrap, Text label above"  children=1
+F14WEB p05 after click ax StaticText "p05 Fruits, choose any"  children=1
+F14WEB p05 after click ax InlineTextBox "p05 FilterChip x3 in a Wrap, Text label above"  children=0
+F14WEB p05 after click ax InlineTextBox "p05 Fruits, choose any"  children=0
+F14WEB p06 open el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p06 open el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p06 Fruits, choose any"
+F14WEB p06 open el <flt-semantics id=flt-semantic-node-18 role=group> own text ""
+F14WEB p06 open el <flt-semantics id=flt-semantic-node-19 tabindex=0 aria-label=p06 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p06 open el <flt-semantics id=flt-semantic-node-22 tabindex=0 aria-label=p06 Banana flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p06 open el <flt-semantics id=flt-semantic-node-25 tabindex=0 aria-label=p06 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p06 open ax group ""  children=5
+F14WEB p06 open ax heading "p06 MenuAnchor with CheckboxMenuButton x3" level=2 children=1
+F14WEB p06 open ax StaticText "p06 MenuAnchor with CheckboxMenuButton x3"  children=1
+F14WEB p06 open ax button "p06 Fruits, choose any" focusable=true focused=true children=1
+F14WEB p06 open ax InlineTextBox "p06 MenuAnchor with CheckboxMenuButton x3"  children=0
+F14WEB p06 open ax StaticText "p06 Fruits, choose any"  children=1
+F14WEB p06 open ax InlineTextBox "p06 Fruits, choose any"  children=0
+F14WEB p06 open ax group ""  children=3
+F14WEB p06 open ax checkbox "p06 Apple" focusable=true checked="true" children=0
+F14WEB p06 open ax checkbox "p06 Banana" focusable=true checked="false" children=0
+F14WEB p06 open ax checkbox "p06 Cherry" focusable=true checked="false" children=0
+F14WEB p04 start flt-semantics[role=button] "Before p04" | p04 focus: minified:lC: Before p04
+F14WEB p06 click Banana -> p06 chosen: Apple, Banana
+F14WEB p06 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p06 after click el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 flt-tappable=> own text "p06 Fruits, choose any"
+F14WEB p06 after click el <flt-semantics id=flt-semantic-node-18 role=group> own text ""
+F14WEB p06 after click el <flt-semantics id=flt-semantic-node-19 tabindex=0 aria-label=p06 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p06 after click el <flt-semantics id=flt-semantic-node-22 tabindex=0 aria-label=p06 Banana flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p06 after click el <flt-semantics id=flt-semantic-node-25 tabindex=0 aria-label=p06 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p06 after click ax group ""  children=5
+F14WEB p06 after click ax heading "p06 MenuAnchor with CheckboxMenuButton x3" level=2 children=1
+F14WEB p06 after click ax StaticText "p06 MenuAnchor with CheckboxMenuButton x3"  children=1
+F14WEB p06 after click ax button "p06 Fruits, choose any" focusable=true children=1
+F14WEB p06 after click ax InlineTextBox "p06 MenuAnchor with CheckboxMenuButton x3"  children=0
+F14WEB p06 after click ax StaticText "p06 Fruits, choose any"  children=1
+F14WEB p06 after click ax InlineTextBox "p06 Fruits, choose any"  children=0
+F14WEB p06 after click ax group ""  children=3
+F14WEB p06 after click ax checkbox "p06 Apple" focusable=true checked="true" children=0
+F14WEB p06 after click ax checkbox "p06 Banana" focusable=true focused=true checked="true" children=0
+F14WEB p06 after click ax checkbox "p06 Cherry" focusable=true checked="false" children=0
+F14WEB p04 key Tab -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p04 key Space -> flt-semantics[role=button] "p04 Apple Not selected" | p04 focus: minified:lC: p04 Apple | p04 chosen: none
+F14WEB p05 start flt-semantics[role=button] "Before p05" | p05 focus: minified:lC: Before p05
+F14WEB p04 key ArrowDown -> flt-semantics[role=button] "p04 Apple Not selected" | p04 focus: minified:lC: p04 Apple | p04 chosen: none
+F14WEB p04 key Space -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key Tab -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 start flt-semantics[role=button] "Before p06" | p06 focus: minified:lC: Before p06
+F14WEB p04 key ArrowDown -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key Space -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: none
+F14WEB p06 key Tab -> flt-semantics[role=button] "p06 Fruits, choose any" | p06 focus: minified:lC: p06 Fruits, choose any | p06 chosen: Apple
+F14WEB p04 key ArrowUp -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key ArrowDown -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: none
+F14WEB p06 key Space -> flt-semantics[role=button] "p06 Fruits, choose any" | p06 focus: minified:lC: p06 Fruits, choose any | p06 chosen: Apple
+F14WEB p04 key End -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key Space -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key ArrowDown -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Home -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key ArrowDown -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key Space -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Control+a -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key ArrowUp -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key ArrowDown -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Shift+ArrowDown -> flt-semantics[role=button] "p04 Apple" | p04 focus: minified:lC: p04 Apple | p04 chosen: Apple
+F14WEB p05 key End -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key ArrowUp -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Enter -> flt-semantics[role=button] "p04 Apple Not selected" | p04 focus: minified:lC: p04 Apple | p04 chosen: none
+F14WEB p05 key Home -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key End -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Tab -> flt-semantics[role=button] "p04 Banana Not selected" | p04 focus: minified:lC: p04 Banana | p04 chosen: none
+F14WEB p05 key Control+a -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key Home -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Shift+Tab -> flt-semantics[role=button] "p04 Apple Not selected" | p04 focus: minified:lC: p04 Apple | p04 chosen: none
+F14WEB p05 key Shift+ArrowDown -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: Apple
+F14WEB p06 key Control+a -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p04 key Escape -> flt-semantics[role=button] "p04 Apple Not selected" | p04 focus: minified:lC: p04 Apple | p04 chosen: none
+  ✓   4 f14_probe.spec.js:81:3 › p04 (8.4s)
+F14WEB p05 key Enter -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: none
+F14WEB p06 key Shift+ArrowDown -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p05 key Tab -> flt-semantics[role=checkbox] "p05 Banana" | p05 focus: minified:lC: p05 Banana | p05 chosen: none
+F14WEB p06 key Enter -> flt-semantics[role=button] "After p06" | p06 focus: minified:lC: After p06 | p06 chosen: Apple
+F14WEB p05 key Shift+Tab -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: none
+F14WEB p06 key Tab -> flt-semantics[role=checkbox] "p06 Apple" | p06 focus: minified:lC: p06 Apple | p06 chosen: Apple
+F14WEB p05 key Escape -> flt-semantics[role=checkbox] "p05 Apple" | p05 focus: minified:lC: p05 Apple | p05 chosen: none
+  ✓   5 f14_probe.spec.js:81:3 › p05 (9.4s)
+F14WEB p06 key Shift+Tab -> flt-semantics[role=checkbox] "p06 Cherry" | p06 focus: minified:lC: p06 Cherry | p06 chosen: Apple
+F14WEB p06 key Escape -> flutter-view "Backp06 MenuAnchor with CheckboxMenuButt" | p06 focus: scope null (minified:JO: Before p06) | p06 chosen: Apple
+  ✓   6 f14_probe.spec.js:81:3 › p06 (10.1s)
+F14WEB p07 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p07 closed el <flt-semantics id=flt-semantic-node-7 role=button flt-tappable=> own text "p07 Apple"
+F14WEB p07 closed el <flt-semantics id=flt-semantic-node-8 role=button flt-tappable=> own text "p07 Banana"
+F14WEB p07 closed el <flt-semantics id=flt-semantic-node-9 role=button flt-tappable=> own text "p07 Cherry"
+F14WEB p07 closed ax group ""  children=8
+F14WEB p07 closed ax heading "p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon" level=2 children=1
+F14WEB p07 closed ax button "p07 Apple"  children=1
+F14WEB p07 closed ax button "p07 Banana"  children=1
+F14WEB p07 closed ax button "p07 Cherry"  children=1
+F14WEB p07 closed ax StaticText "p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon"  children=1
+F14WEB p07 closed ax StaticText "p07 Fruits, choose any"  children=1
+F14WEB p07 closed ax StaticText "p07 Apple"  children=1
+F14WEB p07 closed ax StaticText "p07 Banana"  children=1
+F14WEB p07 closed ax StaticText "p07 Cherry"  children=1
+F14WEB p07 closed ax InlineTextBox "p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon"  children=0
+F14WEB p07 closed ax InlineTextBox "p07 Fruits, choose any"  children=0
+F14WEB p07 closed ax InlineTextBox "p07 Apple"  children=0
+F14WEB p07 closed ax InlineTextBox "p07 Banana"  children=0
+F14WEB p07 closed ax InlineTextBox "p07 Cherry"  children=0
+F14WEB p09 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p09 closed el <flt-semantics id=flt-semantic-node-17 role=group> own text ""
+F14WEB p09 closed el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p09 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p09 closed el <flt-semantics id=flt-semantic-node-12 tabindex=0 aria-label=p09 Banana flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p09 closed el <flt-semantics id=flt-semantic-node-15 tabindex=0 aria-label=p09 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p09 closed ax group ""  children=6
+F14WEB p09 closed ax heading "p09 ListView (scrolls) of CheckboxListTile x3" level=2 children=1
+F14WEB p09 closed ax StaticText "p09 ListView (scrolls) of CheckboxListTile x3"  children=1
+F14WEB p09 closed ax StaticText "p09 Fruits, choose any"  children=1
+F14WEB p09 closed ax group ""  children=3
+F14WEB p09 closed ax InlineTextBox "p09 ListView (scrolls) of CheckboxListTile x3"  children=0
+F14WEB p09 closed ax InlineTextBox "p09 Fruits, choose any"  children=0
+F14WEB p09 closed ax checkbox "p09 Apple" focusable=true checked="true" children=0
+F14WEB p09 closed ax checkbox "p09 Banana" focusable=true checked="false" children=0
+F14WEB p09 closed ax checkbox "p09 Cherry" focusable=true checked="false" children=0
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-7 role=group aria-label=p08 Apple flt-tappable=> own text ""
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-8 tabindex=0 flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-9 role=group aria-label=p08 Banana flt-tappable=> own text ""
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-10 tabindex=0 flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-11 role=group aria-label=p08 Cherry flt-tappable=> own text ""
+F14WEB p08 closed el <flt-semantics id=flt-semantic-node-12 tabindex=0 flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p08 closed ax group ""  children=8
+F14WEB p08 closed ax heading "p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox" level=2 children=1
+F14WEB p08 closed ax group "p08 Apple"  children=1
+F14WEB p08 closed ax group "p08 Banana"  children=1
+F14WEB p08 closed ax group "p08 Cherry"  children=1
+F14WEB p08 closed ax StaticText "p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox"  children=1
+F14WEB p08 closed ax StaticText "p08 Fruits, choose any"  children=1
+F14WEB p08 closed ax checkbox "" focusable=true checked="true" children=0
+F14WEB p08 closed ax checkbox "" focusable=true checked="false" children=0
+F14WEB p08 closed ax checkbox "" focusable=true checked="false" children=0
+F14WEB p08 closed ax InlineTextBox "p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox"  children=0
+F14WEB p08 closed ax InlineTextBox "p08 Fruits, choose any"  children=0
+F14WEB p07 click Banana -> p07 chosen: Apple, Banana
+F14WEB p07 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p07 after click el <flt-semantics id=flt-semantic-node-7 role=button flt-tappable=> own text "p07 Apple"
+F14WEB p07 after click el <flt-semantics id=flt-semantic-node-8 role=button flt-tappable=> own text "p07 Banana"
+F14WEB p07 after click el <flt-semantics id=flt-semantic-node-9 role=button flt-tappable=> own text "p07 Cherry"
+F14WEB p07 after click ax generic "Back p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon" focusable=true focused=true children=2
+F14WEB p07 after click ax group ""  children=8
+F14WEB p07 after click ax heading "p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon" level=2 children=1
+F14WEB p07 after click ax button "p07 Apple"  children=1
+F14WEB p07 after click ax button "p07 Banana"  children=1
+F14WEB p07 after click ax button "p07 Cherry"  children=1
+F14WEB p07 after click ax StaticText "p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon"  children=1
+F14WEB p07 after click ax StaticText "p07 Fruits, choose any"  children=1
+F14WEB p07 after click ax StaticText "p07 Apple"  children=1
+F14WEB p07 after click ax StaticText "p07 Banana"  children=1
+F14WEB p07 after click ax StaticText "p07 Cherry"  children=1
+F14WEB p07 after click ax InlineTextBox "p07 CupertinoListSection, CupertinoListTile(onTap:) with a check icon"  children=0
+F14WEB p07 after click ax InlineTextBox "p07 Fruits, choose any"  children=0
+F14WEB p07 after click ax InlineTextBox "p07 Apple"  children=0
+F14WEB p07 after click ax InlineTextBox "p07 Banana"  children=0
+F14WEB p07 after click ax InlineTextBox "p07 Cherry"  children=0
+F14WEB p09 click Banana -> p09 chosen: Apple, Banana
+F14WEB p09 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p09 after click el <flt-semantics id=flt-semantic-node-17 role=group> own text ""
+F14WEB p09 after click el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p09 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p09 after click el <flt-semantics id=flt-semantic-node-12 tabindex=0 aria-label=p09 Banana flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p09 after click el <flt-semantics id=flt-semantic-node-15 tabindex=0 aria-label=p09 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p09 after click ax group ""  children=6
+F14WEB p09 after click ax heading "p09 ListView (scrolls) of CheckboxListTile x3" level=2 children=1
+F14WEB p09 after click ax StaticText "p09 ListView (scrolls) of CheckboxListTile x3"  children=1
+F14WEB p09 after click ax StaticText "p09 Fruits, choose any"  children=1
+F14WEB p09 after click ax group ""  children=3
+F14WEB p09 after click ax InlineTextBox "p09 ListView (scrolls) of CheckboxListTile x3"  children=0
+F14WEB p09 after click ax InlineTextBox "p09 Fruits, choose any"  children=0
+F14WEB p09 after click ax checkbox "p09 Apple" focusable=true checked="true" children=0
+F14WEB p09 after click ax checkbox "p09 Banana" focusable=true focused=true checked="true" children=0
+F14WEB p09 after click ax checkbox "p09 Cherry" focusable=true checked="false" children=0
+F14WEB p08 click Banana -> p08 chosen: Apple, Banana
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-7 role=group aria-label=p08 Apple flt-tappable=> own text ""
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-8 tabindex=0 flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-9 role=group aria-label=p08 Banana flt-tappable=> own text ""
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-10 tabindex=0 flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-11 role=group aria-label=p08 Cherry flt-tappable=> own text ""
+F14WEB p08 after click el <flt-semantics id=flt-semantic-node-12 tabindex=0 flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p08 after click ax generic "Back p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox" focusable=true focused=true children=2
+F14WEB p08 after click ax group ""  children=8
+F14WEB p08 after click ax heading "p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox" level=2 children=1
+F14WEB p08 after click ax group "p08 Apple"  children=1
+F14WEB p08 after click ax group "p08 Banana"  children=1
+F14WEB p08 after click ax group "p08 Cherry"  children=1
+F14WEB p08 after click ax StaticText "p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox"  children=1
+F14WEB p08 after click ax StaticText "p08 Fruits, choose any"  children=1
+F14WEB p08 after click ax checkbox "" focusable=true checked="true" children=0
+F14WEB p08 after click ax checkbox "" focusable=true checked="true" children=0
+F14WEB p08 after click ax checkbox "" focusable=true checked="false" children=0
+F14WEB p08 after click ax InlineTextBox "p08 CupertinoListSection, CupertinoListTile with a CupertinoCheckbox"  children=0
+F14WEB p08 after click ax InlineTextBox "p08 Fruits, choose any"  children=0
+F14WEB p07 start flt-semantics[role=button] "Before p07" | p07 focus: minified:lC: Before p07
+F14WEB p09 start flt-semantics[role=button] "Before p09" | p09 focus: minified:lC: Before p09
+F14WEB p08 start flt-semantics[role=button] "Before p08" | p08 focus: minified:lC: Before p08
+F14WEB p07 key Tab -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p09 key Tab -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p08 key Tab -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p07 key Space -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p09 key Space -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: none
+F14WEB p07 key ArrowDown -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key Space -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: none
+F14WEB p09 key ArrowDown -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: none
+F14WEB p08 key ArrowDown -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: none
+F14WEB p07 key Space -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p09 key Space -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p07 key ArrowDown -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key Space -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key ArrowDown -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p07 key ArrowUp -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key ArrowDown -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key ArrowUp -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p07 key End -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key ArrowUp -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key End -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p07 key Home -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key End -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key Home -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p07 key Control+a -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key Home -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key Control+a -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p07 key Shift+ArrowDown -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p08 key Control+a -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key Shift+ArrowDown -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: Apple
+F14WEB p08 key Shift+ArrowDown -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p07 key Enter -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p09 key Enter -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: none
+F14WEB p08 key Enter -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p07 key Tab -> body | p07 focus: minified:hq | p07 chosen: Apple
+F14WEB p09 key Tab -> flt-semantics[role=checkbox] "p09 Banana" | p09 focus: minified:lC: p09 Banana | p09 chosen: none
+F14WEB p08 key Tab -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Banana | p08 chosen: Apple
+F14WEB p07 key Shift+Tab -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+F14WEB p09 key Shift+Tab -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: none
+F14WEB p07 key Escape -> flt-semantics[role=button] "After p07" | p07 focus: minified:lC: After p07 | p07 chosen: Apple
+  ✓   7 f14_probe.spec.js:81:3 › p07 (12.3s)
+F14WEB p08 key Shift+Tab -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+F14WEB p09 key Escape -> flt-semantics[role=checkbox] "p09 Apple" | p09 focus: minified:lC: p09 Apple | p09 chosen: none
+  ✓   9 f14_probe.spec.js:81:3 › p09 (10.4s)
+F14WEB p08 key Escape -> flt-semantics[role=checkbox] "" | p08 focus: minified:lC: p08 Apple | p08 chosen: Apple
+  ✓   8 f14_probe.spec.js:81:3 › p08 (11.4s)
+F14WEB p12 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p12 closed el <flt-semantics id=flt-semantic-node-6 role=group aria-label=p12 Fruits, choose any> own text ""
+F14WEB p12 closed el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=true flt-tappable=> own text "p12 Apple"
+F14WEB p12 closed el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=false flt-tappable=> own text "p12 Banana"
+F14WEB p12 closed el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "p12 Cherry"
+F14WEB p12 closed ax group ""  children=5
+F14WEB p12 closed ax heading "p12 p03 in a named Semantics container" level=2 children=1
+F14WEB p12 closed ax group "p12 Fruits, choose any"  children=3
+F14WEB p12 closed ax StaticText "p12 p03 in a named Semantics container"  children=1
+F14WEB p12 closed ax button "p12 Apple" focusable=true children=1
+F14WEB p12 closed ax button "p12 Banana" focusable=true children=1
+F14WEB p12 closed ax button "p12 Cherry" focusable=true children=1
+F14WEB p12 closed ax InlineTextBox "p12 p03 in a named Semantics container"  children=0
+F14WEB p12 closed ax StaticText "p12 Apple"  children=1
+F14WEB p12 closed ax StaticText "p12 Banana"  children=1
+F14WEB p12 closed ax StaticText "p12 Cherry"  children=1
+F14WEB p12 closed ax InlineTextBox "p12 Apple"  children=0
+F14WEB p12 closed ax InlineTextBox "p12 Banana"  children=0
+F14WEB p12 closed ax InlineTextBox "p12 Cherry"  children=0
+F14WEB p11 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p11 closed el <flt-semantics id=flt-semantic-node-11 role=group> own text ""
+F14WEB p11 closed el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=true flt-tappable=> own text "p11 Apple"
+F14WEB p11 closed el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "p11 Banana"
+F14WEB p11 closed el <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 aria-current=false flt-tappable=> own text "p11 Cherry"
+F14WEB p11 closed ax group ""  children=6
+F14WEB p11 closed ax heading "p11 ListView (scrolls) of ListTile(selected:)" level=2 children=1
+F14WEB p11 closed ax StaticText "p11 ListView (scrolls) of ListTile(selected:)"  children=1
+F14WEB p11 closed ax StaticText "p11 Fruits, choose any"  children=1
+F14WEB p11 closed ax group ""  children=3
+F14WEB p11 closed ax InlineTextBox "p11 ListView (scrolls) of ListTile(selected:)"  children=0
+F14WEB p11 closed ax InlineTextBox "p11 Fruits, choose any"  children=0
+F14WEB p11 closed ax button "p11 Apple" focusable=true children=1
+F14WEB p11 closed ax button "p11 Banana" focusable=true children=1
+F14WEB p11 closed ax button "p11 Cherry" focusable=true children=1
+F14WEB p11 closed ax StaticText "p11 Apple"  children=1
+F14WEB p11 closed ax StaticText "p11 Banana"  children=1
+F14WEB p11 closed ax StaticText "p11 Cherry"  children=1
+F14WEB p11 closed ax InlineTextBox "p11 Apple"  children=0
+F14WEB p11 closed ax InlineTextBox "p11 Banana"  children=0
+F14WEB p11 closed ax InlineTextBox "p11 Cherry"  children=0
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-7 role=list> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-8 role=listitem> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p10 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-11 role=listitem> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-12 tabindex=0 aria-label=p10 Banana flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-14 role=listitem> own text ""
+F14WEB p10 closed el <flt-semantics id=flt-semantic-node-15 tabindex=0 aria-label=p10 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p10 closed ax group ""  children=6
+F14WEB p10 closed ax heading "p10 Semantics(role: list) of Semantics(role: listItem, CheckboxListTile)" level=2 children=1
+F14WEB p10 closed ax list ""  children=3
+F14WEB p10 closed ax StaticText "p10 Semantics(role: list) of Semantics(role: listItem, CheckboxListTile)"  children=1
+F14WEB p10 closed ax StaticText "p10 Fruits, choose any"  children=1
+F14WEB p10 closed ax listitem "" level=1 children=1
+F14WEB p10 closed ax listitem "" level=1 children=1
+F14WEB p10 closed ax listitem "" level=1 children=1
+F14WEB p10 closed ax InlineTextBox "p10 Semantics(role: list) of Semantics(role: listItem, CheckboxListTile)"  children=0
+F14WEB p10 closed ax InlineTextBox "p10 Fruits, choose any"  children=0
+F14WEB p10 closed ax checkbox "p10 Apple" focusable=true checked="true" children=0
+F14WEB p10 closed ax checkbox "p10 Banana" focusable=true checked="false" children=0
+F14WEB p10 closed ax checkbox "p10 Cherry" focusable=true checked="false" children=0
+F14WEB p12 click Banana -> p12 chosen: Apple, Banana
+F14WEB p12 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p12 after click el <flt-semantics id=flt-semantic-node-6 role=group aria-label=p12 Fruits, choose any> own text ""
+F14WEB p12 after click el <flt-semantics id=flt-semantic-node-7 role=button tabindex=0 aria-current=true flt-tappable=> own text "p12 Apple"
+F14WEB p12 after click el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=true flt-tappable=> own text "p12 Banana"
+F14WEB p12 after click el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=false flt-tappable=> own text "p12 Cherry"
+F14WEB p12 after click ax group ""  children=5
+F14WEB p12 after click ax heading "p12 p03 in a named Semantics container" level=2 children=1
+F14WEB p12 after click ax group "p12 Fruits, choose any"  children=3
+F14WEB p12 after click ax StaticText "p12 p03 in a named Semantics container"  children=1
+F14WEB p12 after click ax button "p12 Apple" focusable=true children=1
+F14WEB p12 after click ax button "p12 Banana" focusable=true focused=true children=1
+F14WEB p12 after click ax button "p12 Cherry" focusable=true children=1
+F14WEB p12 after click ax InlineTextBox "p12 p03 in a named Semantics container"  children=0
+F14WEB p12 after click ax StaticText "p12 Apple"  children=1
+F14WEB p12 after click ax StaticText "p12 Banana"  children=1
+F14WEB p12 after click ax StaticText "p12 Cherry"  children=1
+F14WEB p12 after click ax InlineTextBox "p12 Apple"  children=0
+F14WEB p12 after click ax InlineTextBox "p12 Banana"  children=0
+F14WEB p12 after click ax InlineTextBox "p12 Cherry"  children=0
+F14WEB p11 click Banana -> p11 chosen: Apple, Banana
+F14WEB p11 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p11 after click el <flt-semantics id=flt-semantic-node-11 role=group> own text ""
+F14WEB p11 after click el <flt-semantics id=flt-semantic-node-8 role=button tabindex=0 aria-current=true flt-tappable=> own text "p11 Apple"
+F14WEB p11 after click el <flt-semantics id=flt-semantic-node-9 role=button tabindex=0 aria-current=true flt-tappable=> own text "p11 Banana"
+F14WEB p11 after click el <flt-semantics id=flt-semantic-node-10 role=button tabindex=0 aria-current=false flt-tappable=> own text "p11 Cherry"
+F14WEB p11 after click ax group ""  children=6
+F14WEB p11 after click ax heading "p11 ListView (scrolls) of ListTile(selected:)" level=2 children=1
+F14WEB p11 after click ax StaticText "p11 ListView (scrolls) of ListTile(selected:)"  children=1
+F14WEB p11 after click ax StaticText "p11 Fruits, choose any"  children=1
+F14WEB p11 after click ax group ""  children=3
+F14WEB p11 after click ax InlineTextBox "p11 ListView (scrolls) of ListTile(selected:)"  children=0
+F14WEB p11 after click ax InlineTextBox "p11 Fruits, choose any"  children=0
+F14WEB p11 after click ax button "p11 Apple" focusable=true children=1
+F14WEB p11 after click ax button "p11 Banana" focusable=true focused=true children=1
+F14WEB p11 after click ax button "p11 Cherry" focusable=true children=1
+F14WEB p11 after click ax StaticText "p11 Apple"  children=1
+F14WEB p11 after click ax StaticText "p11 Banana"  children=1
+F14WEB p11 after click ax StaticText "p11 Cherry"  children=1
+F14WEB p11 after click ax InlineTextBox "p11 Apple"  children=0
+F14WEB p11 after click ax InlineTextBox "p11 Banana"  children=0
+F14WEB p11 after click ax InlineTextBox "p11 Cherry"  children=0
+F14WEB p10 click Banana -> p10 chosen: Apple, Banana
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-4 role=group> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-7 role=list> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-8 role=listitem> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-9 tabindex=0 aria-label=p10 Apple flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-11 role=listitem> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-12 tabindex=0 aria-label=p10 Banana flt-tappable= role=checkbox aria-checked=true> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-14 role=listitem> own text ""
+F14WEB p10 after click el <flt-semantics id=flt-semantic-node-15 tabindex=0 aria-label=p10 Cherry flt-tappable= role=checkbox aria-checked=false> own text ""
+F14WEB p10 after click ax group ""  children=6
+F14WEB p10 after click ax heading "p10 Semantics(role: list) of Semantics(role: listItem, CheckboxListTile)" level=2 children=1
+F14WEB p10 after click ax list ""  children=3
+F14WEB p10 after click ax StaticText "p10 Semantics(role: list) of Semantics(role: listItem, CheckboxListTile)"  children=1
+F14WEB p10 after click ax StaticText "p10 Fruits, choose any"  children=1
+F14WEB p10 after click ax listitem "" level=1 children=1
+F14WEB p10 after click ax listitem "" level=1 children=1
+F14WEB p10 after click ax listitem "" level=1 children=1
+F14WEB p10 after click ax InlineTextBox "p10 Semantics(role: list) of Semantics(role: listItem, CheckboxListTile)"  children=0
+F14WEB p10 after click ax InlineTextBox "p10 Fruits, choose any"  children=0
+F14WEB p10 after click ax checkbox "p10 Apple" focusable=true checked="true" children=0
+F14WEB p10 after click ax checkbox "p10 Banana" focusable=true focused=true checked="true" children=0
+F14WEB p10 after click ax checkbox "p10 Cherry" focusable=true checked="false" children=0
+F14WEB p12 start flt-semantics[role=button] "Before p12" | p12 focus: minified:lC: Before p12
+F14WEB p11 start flt-semantics[role=button] "Before p11" | p11 focus: minified:lC: Before p11
+F14WEB p10 start flt-semantics[role=button] "Before p10" | p10 focus: minified:lC: Before p10
+F14WEB p12 key Tab -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key Tab -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key Tab -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key Space -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: none
+F14WEB p11 key Space -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: none
+F14WEB p10 key Space -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: none
+F14WEB p12 key ArrowDown -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: none
+F14WEB p11 key ArrowDown -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: none
+F14WEB p10 key ArrowDown -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: none
+F14WEB p12 key Space -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key Space -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key Space -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key ArrowDown -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key ArrowDown -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key ArrowDown -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key ArrowUp -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key ArrowUp -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key ArrowUp -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key End -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key End -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key End -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key Home -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key Home -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key Home -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key Control+a -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key Control+a -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key Control+a -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key Shift+ArrowDown -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: Apple
+F14WEB p11 key Shift+ArrowDown -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: Apple
+F14WEB p10 key Shift+ArrowDown -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: Apple
+F14WEB p12 key Enter -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: none
+F14WEB p11 key Enter -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: none
+F14WEB p10 key Enter -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: none
+F14WEB p12 key Tab -> flt-semantics[role=button] "p12 Banana" | p12 focus: minified:lC: p12 Banana | p12 chosen: none
+F14WEB p11 key Tab -> flt-semantics[role=button] "p11 Banana" | p11 focus: minified:lC: p11 Banana | p11 chosen: none
+F14WEB p10 key Tab -> flt-semantics[role=checkbox] "p10 Banana" | p10 focus: minified:lC: p10 Banana | p10 chosen: none
+F14WEB p12 key Shift+Tab -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: none
+F14WEB p11 key Shift+Tab -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: none
+F14WEB p10 key Shift+Tab -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: none
+F14WEB p12 key Escape -> flt-semantics[role=button] "p12 Apple" | p12 focus: minified:lC: p12 Apple | p12 chosen: none
+  ✓  12 f14_probe.spec.js:81:3 › p12 (10.0s)
+F14WEB p11 key Escape -> flt-semantics[role=button] "p11 Apple" | p11 focus: minified:lC: p11 Apple | p11 chosen: none
+  ✓  11 f14_probe.spec.js:81:3 › p11 (10.3s)
+F14WEB p10 key Escape -> flt-semantics[role=checkbox] "p10 Apple" | p10 focus: minified:lC: p10 Apple | p10 chosen: none
+  ✓  10 f14_probe.spec.js:81:3 › p10 (10.7s)
+F14WEB native ax listbox "n01 Fruits, choose any" invalid="false" focusable=true multiselectable=true orientation="vertical" required=false activedescendant=undefined labelledby=undefined children=1
+F14WEB native ax group "n02 Fruits, choose any" invalid="false" labelledby=undefined children=4
+F14WEB native ax listbox "n03 Fruits, choose any" focusable=true multiselectable=true orientation="vertical" required=false labelledby=undefined children=3
+F14WEB native ax listbox "n04 Fruits, choose any" focusable=true multiselectable=true orientation="vertical" required=false labelledby=undefined children=3
+F14WEB native ax list "n05 Fruits, choose any"  children=2
+F14WEB native ax StaticText "n01 Fruits, choose any"  children=1
+F14WEB native ax option "n01 Apple" focusable=true selected=true children=0
+F14WEB native ax option "n01 Banana" focusable=true selected=false children=0
+F14WEB native ax option "n01 Cherry" focusable=true selected=false children=0
+F14WEB native ax checkbox "n02 Apple" invalid="false" focusable=true checked="true" labelledby=undefined children=0
+F14WEB native ax checkbox "n02 Banana" invalid="false" focusable=true checked="false" labelledby=undefined children=0
+F14WEB native ax checkbox "n02 Cherry" invalid="false" focusable=true checked="false" labelledby=undefined children=0
+F14WEB native ax StaticText "n03 Fruits, choose any"  children=1
+F14WEB native ax option "n03 Apple" selected=true children=2
+F14WEB native ax option "n03 Banana" selected=false children=2
+F14WEB native ax option "n03 Cherry" selected=false children=2
+F14WEB native ax StaticText "n04 Fruits, choose any"  children=1
+F14WEB native ax option "n04 Apple" checked="true" children=2
+F14WEB native ax option "n04 Banana" checked="false" children=2
+F14WEB native ax option "n04 Cherry" checked="false" children=2
+F14WEB native ax listitem "" level=1 children=2
+F14WEB native ax listitem "" level=1 children=2
+F14WEB native ax InlineTextBox "n01 Fruits, choose any"  children=0
+F14WEB native ax StaticText "n02 Fruits, choose any"  children=1
+F14WEB native ax InlineTextBox "n03 Fruits, choose any"  children=0
+F14WEB native ax StaticText "n03 Apple"  children=1
+F14WEB native ax StaticText "n03 Banana"  children=1
+F14WEB native ax StaticText "n03 Cherry"  children=1
+F14WEB native ax InlineTextBox "n04 Fruits, choose any"  children=0
+F14WEB native ax StaticText "n04 Apple"  children=1
+F14WEB native ax StaticText "n04 Banana"  children=1
+F14WEB native ax StaticText "n04 Cherry"  children=1
+F14WEB native ax ListMarker "• "  children=1
+F14WEB native ax button "n05 Apple" invalid="false" focusable=true children=1
+F14WEB native ax ListMarker "• "  children=1
+F14WEB native ax button "n05 Banana" invalid="false" focusable=true children=1
+F14WEB native ax InlineTextBox "n02 Fruits, choose any"  children=0
+F14WEB native ax InlineTextBox "n03 Apple"  children=0
+F14WEB native ax InlineTextBox "n03 Banana"  children=0
+F14WEB native ax InlineTextBox "n03 Cherry"  children=0
+F14WEB native ax InlineTextBox "n04 Apple"  children=0
+F14WEB native ax InlineTextBox "n04 Banana"  children=0
+F14WEB native ax InlineTextBox "n04 Cherry"  children=0
+F14WEB native ax StaticText "n05 Apple"  children=1
+F14WEB native ax StaticText "n05 Banana"  children=1
+F14WEB native ax InlineTextBox "n05 Apple"  children=0
+F14WEB native ax InlineTextBox "n05 Banana"  children=0
+F14WEB native key Tab -> select "n01 Applen01 Bananan01 Cherry" | select: n01 Apple | boxes: x--
+F14WEB native key ArrowDown -> select "n01 Applen01 Bananan01 Cherry" | select: n01 Banana | boxes: x--
+F14WEB native key Shift+ArrowDown -> select "n01 Applen01 Bananan01 Cherry" | select: n01 Banana, n01 Cherry | boxes: x--
+F14WEB native key Space -> select "n01 Applen01 Bananan01 Cherry" | select: n01 Banana, n01 Cherry | boxes: x--
+F14WEB native key Tab -> input "" | select: n01 Banana, n01 Cherry | boxes: x--
+F14WEB native key ArrowDown -> input "" | select: n01 Banana, n01 Cherry | boxes: x--
+F14WEB native key Space -> input "" | select: n01 Banana, n01 Cherry | boxes: ---
+F14WEB native key Tab -> input "" | select: n01 Banana, n01 Cherry | boxes: ---
+  ✓  13 f14_probe.spec.js:114:1 › native controls (1.6s)
+
+  13 passed (42.6s)

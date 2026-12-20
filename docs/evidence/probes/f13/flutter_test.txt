@@ -1,0 +1,935 @@
+F13FT p01 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p01 android closed node: #6 role=none label="p01 Card" tooltip="" value="" inc="" dec="" hint="" [button,expanded=isFalse,focused=isFalse] {tap,focus} controls=null id="" parent=#4
+F13FT p01 android tap: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p01 android open by tap node: #21 role=menuItem label="p01 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#24
+F13FT p01 android open by tap node: #22 role=menuItem label="p01 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p01 android open by tap node: #23 role=menuItem label="p01 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p01 android tap Transfer: p01 focus: InkWell: p01 Card | p01 chosen: Transfer | Transfer nodes: 1
+F13FT p01 android on the control: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Enter -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p01 android open by Enter node: #45 role=menuItem label="p01 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#48
+F13FT p01 android open by Enter node: #46 role=menuItem label="p01 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p01 android open by Enter node: #47 role=menuItem label="p01 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p01 android Space ->  : p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Down (closed) -> Arrow Down: p01 focus: TextButton: After p01 | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Up (closed) -> Arrow Up: p01 focus: TextButton: Before p01 | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Alt+Down (closed) -> Alt+Arrow Down: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android v (closed) -> V: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Enter, Down -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, Down, Down, Down -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Voucher | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Voucher | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, Up -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Up: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, End -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  End: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, Down, Home -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Home: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, v -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  V: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, Escape -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Escape: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Enter, Down, Escape -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Escape: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Enter, Down, Enter (choose) -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Enter: p01 focus: InkWell: p01 Card | p01 chosen: Transfer | Transfer nodes: 1
+F13FT p01 android Enter, Down, Space (choose) -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //   : p01 focus: InkWell: p01 Card | p01 chosen: Transfer | Transfer nodes: 1
+F13FT p01 android Enter, Tab -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Tab: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Enter, Down, Tab -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Tab: p01 focus: InkWell: p01 Voucher | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 android Tab (past the control) -> Tab: p01 focus: TextButton: After p01 | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 android Enter (Transfer nodes 1), popRoute -> screen still there: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p02 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p02 android closed node: #6 role=none label="p02 Payment type
+F13FT p02 android tap: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p02 android open by tap node: #21 role=menuItem label="p02 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#24
+F13FT p02 android open by tap node: #22 role=menuItem label="p02 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p02 android open by tap node: #23 role=menuItem label="p02 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p02 android tap Transfer: p02 focus: InkWell: p02 Card | p02 chosen: Transfer | Transfer nodes: 1
+F13FT p02 android on the control: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Enter -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p02 android open by Enter node: #45 role=menuItem label="p02 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#48
+F13FT p02 android open by Enter node: #46 role=menuItem label="p02 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p02 android open by Enter node: #47 role=menuItem label="p02 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p02 android Space ->  : p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Down (closed) -> Arrow Down: p02 focus: TextButton: After p02 | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Up (closed) -> Arrow Up: p02 focus: TextButton: Before p02 | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Alt+Down (closed) -> Alt+Arrow Down: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android v (closed) -> V: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Enter, Down -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, Down, Down, Down -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Voucher | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Voucher | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, Up -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Up: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, End -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  End: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, Down, Home -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Home: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, v -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  V: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, Escape -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Escape: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Enter, Down, Escape -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Escape: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Enter, Down, Enter (choose) -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Enter: p02 focus: InkWell: p02 Card | p02 chosen: Transfer | Transfer nodes: 1
+F13FT p02 android Enter, Down, Space (choose) -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //   : p02 focus: InkWell: p02 Card | p02 chosen: Transfer | Transfer nodes: 1
+F13FT p02 android Enter, Tab -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Tab: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Enter, Down, Tab -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Tab: p02 focus: InkWell: p02 Voucher | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 android Tab (past the control) -> Tab: p02 focus: TextButton: After p02 | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 android Enter (Transfer nodes 1), popRoute -> screen still there: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p03 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p03 android closed node: #6 role=none label="p03 Payment type
+F13FT p03 android tap: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p03 android open by tap node: #21 role=menuItem label="p03 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#24
+F13FT p03 android open by tap node: #22 role=menuItem label="p03 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p03 android open by tap node: #23 role=menuItem label="p03 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p03 android tap Transfer: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer | Transfer nodes: 1
+F13FT p03 android on the control: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Enter -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p03 android open by Enter node: #45 role=menuItem label="p03 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#48
+F13FT p03 android open by Enter node: #46 role=menuItem label="p03 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p03 android open by Enter node: #47 role=menuItem label="p03 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p03 android Space ->  : p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Down (closed) -> Arrow Down: p03 focus: TextButton: After p03 | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Up (closed) -> Arrow Up: p03 focus: TextButton: Before p03 | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Alt+Down (closed) -> Alt+Arrow Down: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android v (closed) -> V: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Enter, Down -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, Down, Down, Down -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Voucher | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Voucher | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, Up -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Up: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, End -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  End: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, Down, Home -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Home: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, v -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  V: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, Escape -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Escape: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Enter, Down, Escape -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Escape: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Enter, Down, Enter (choose) -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Enter: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer | Transfer nodes: 1
+F13FT p03 android Enter, Down, Space (choose) -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //   : p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer | Transfer nodes: 1
+F13FT p03 android Enter, Tab -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Tab: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Enter, Down, Tab -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Tab: p03 focus: InkWell: p03 Voucher | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 android Tab (past the control) -> Tab: p03 focus: TextButton: After p03 | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 android Enter (Transfer nodes 1), popRoute -> screen still there: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p04 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p04 android closed node: #7 role=none label="p04 Payment type" tooltip="" value="p04 Card" inc="" dec="" hint="" [button,expanded=isFalse,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,expand} controls=null id="" parent=#4
+F13FT p04 android tap: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p04 android open by tap node: #7 role=none label="p04 Payment type" tooltip="" value="p04 Card" inc="" dec="" hint="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#4
+F13FT p04 android open by tap node: #21 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p04 android open by tap node: #22 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#21
+F13FT p04 android open by tap node: #23 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p04 android open by tap node: #24 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#23
+F13FT p04 android open by tap node: #25 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p04 android open by tap node: #26 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#25
+F13FT p04 android tap Transfer: p04 focus: Focus: FocusNode | p04 chosen: Transfer | Transfer nodes: 0
+F13FT p04 android on the control: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Enter -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android open by Enter node: #29 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#28
+F13FT p04 android open by Enter node: #33 role=none label="p04 Payment type" tooltip="" value="p04 Card" inc="" dec="" hint="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#30
+F13FT p04 android open by Enter node: #47 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p04 android open by Enter node: #48 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#47
+F13FT p04 android open by Enter node: #49 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p04 android open by Enter node: #50 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#49
+F13FT p04 android open by Enter node: #51 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p04 android open by Enter node: #52 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#51
+F13FT p04 android Space ->  : p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Down (closed) -> Arrow Down: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Up (closed) -> Arrow Up: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Alt+Down (closed) -> Alt+Arrow Down: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android v (closed) -> V: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Enter, Down -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, Down, Down, Down -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, Up -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Up: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, End -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  End: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, Down, Home -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Home: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, v -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  V: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, Escape -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Escape: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Enter, Down, Escape -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Escape: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Enter, Down, Enter (choose) -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Enter: p04 focus: Focus: FocusNode | p04 chosen: Transfer | Transfer nodes: 0
+F13FT p04 android Enter, Down, Space (choose) -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //   : p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, Tab -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Tab: p04 focus: IconButton: icon 57498 | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Enter, Down, Tab -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Tab: p04 focus: IconButton: icon 57498 | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 android Tab (past the control) -> Tab: p04 focus: TextButton: After p04 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 android Enter (Transfer nodes 2), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p05 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p05 android closed node: #7 role=none label="p05 Payment type" tooltip="" value="p05 Card" inc="" dec="" hint="" [button,expanded=isFalse,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,expand} controls=null id="" parent=#4
+F13FT p05 android tap: p05 focus: Focus: FocusNode | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p05 android open by tap node: #7 role=none label="p05 Payment type" tooltip="" value="p05 Card" inc="" dec="" hint="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#4
+F13FT p05 android open by tap node: #21 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p05 android open by tap node: #22 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#21
+F13FT p05 android open by tap node: #23 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p05 android open by tap node: #24 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#23
+F13FT p05 android open by tap node: #25 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p05 android open by tap node: #26 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#25
+F13FT p05 android tap Transfer: p05 focus: Focus: FocusNode | p05 chosen: Transfer | Transfer nodes: 0
+F13FT p05 android on the control: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Enter -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android open by Enter node: #29 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#28
+F13FT p05 android open by Enter node: #33 role=none label="p05 Payment type" tooltip="" value="p05 Card" inc="" dec="" hint="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#30
+F13FT p05 android open by Enter node: #47 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p05 android open by Enter node: #48 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#47
+F13FT p05 android open by Enter node: #49 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p05 android open by Enter node: #50 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#49
+F13FT p05 android open by Enter node: #51 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p05 android open by Enter node: #52 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#51
+F13FT p05 android Space ->  : p05 focus: Focus: FocusNode | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Down (closed) -> Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Up (closed) -> Arrow Up: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Alt+Down (closed) -> Alt+Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android v (closed) -> V: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Enter, Down -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, Down, Down, Down -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, Up -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Up: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, End -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  End: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, Down, Home -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Home: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, v -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  V: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, Escape -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Escape: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Enter, Down, Escape -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Escape: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Enter, Down, Enter (choose) -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Transfer | Transfer nodes: 0
+F13FT p05 android Enter, Down, Space (choose) -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //   : p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Enter, Tab -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Tab: p05 focus: TextButton: After p05 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Enter, Down, Tab -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Tab: p05 focus: TextButton: After p05 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 android Tab (past the control) -> Tab: p05 focus: TextButton: After p05 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 android Enter (Transfer nodes 2), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p06 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p06 android closed node: #7 role=none label="p06 Payment type" tooltip="" value="p06 Card" inc="" dec="" hint="" [button,expanded=isFalse,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,expand} controls=null id="" parent=#4
+F13FT p06 android tap: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p06 android open by tap node: #7 role=none label="p06 Payment type" tooltip="" value="p06 Card" inc="" dec="" hint="" [button,expanded=isTrue,focused=isTrue,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#4
+F13FT p06 android open by tap node: #21 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p06 android open by tap node: #22 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#21
+F13FT p06 android open by tap node: #23 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p06 android open by tap node: #24 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#23
+F13FT p06 android open by tap node: #25 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#20
+F13FT p06 android open by tap node: #26 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#25
+F13FT p06 android tap Transfer: p06 focus: TextField: FocusNode | p06 chosen: Transfer | Transfer nodes: 0
+F13FT p06 android on the control: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Enter -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android open by Enter node: #29 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#28
+F13FT p06 android open by Enter node: #33 role=none label="p06 Payment type" tooltip="" value="p06 Card" inc="" dec="" hint="" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#30
+F13FT p06 android open by Enter node: #47 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p06 android open by Enter node: #48 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#47
+F13FT p06 android open by Enter node: #49 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p06 android open by Enter node: #50 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#49
+F13FT p06 android open by Enter node: #51 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#46
+F13FT p06 android open by Enter node: #52 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap,focus} controls=null id="" parent=#51
+F13FT p06 android Space ->  : p06 focus: Focus: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Down (closed) -> Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Up (closed) -> Arrow Up: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Alt+Down (closed) -> Alt+Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android v (closed) -> V: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Enter, Down -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, Down, Down, Down -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, Up -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Up: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, End -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  End: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, Down, Home -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Home: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, v -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  V: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, Escape -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Escape: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Enter, Down, Escape -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Escape: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Enter, Down, Enter (choose) -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Transfer | Transfer nodes: 0
+F13FT p06 android Enter, Down, Space (choose) -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //   : p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Enter, Tab -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Tab: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Enter, Down, Tab -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Tab: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 android Tab (past the control) -> Tab: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 android Enter (Transfer nodes 2), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p07 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p07 android closed node: #6 role=none label="p07 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p07 android closed node: #7 role=none label="" tooltip="" value="p07 Card" inc="p07 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p07 android tap: p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p07 android open by tap node: #6 role=none label="p07 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p07 android open by tap node: #7 role=none label="" tooltip="" value="p07 Card" inc="p07 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p07 android tap Transfer: p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Transfer | Transfer nodes: 0
+F13FT p07 android on the control: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android open by Enter node: #24 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#23
+F13FT p07 android open by Enter node: #27 role=none label="p07 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#25
+F13FT p07 android open by Enter node: #28 role=none label="" tooltip="" value="p07 Card" inc="p07 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#25
+F13FT p07 android Space ->  : p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Down (closed) -> Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Up (closed) -> Arrow Up: p07 focus: TextButton: Before p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Alt+Down (closed) -> Alt+Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android v (closed) -> V: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down, Down, Down -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Up -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Up: p07 focus: TextButton: Before p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, End -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  End: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down, Home -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Home: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, v -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  V: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Escape -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Escape: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down, Escape -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Escape: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down, Enter (choose) -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down, Space (choose) -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //   : p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Tab -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Tab: p07 focus: IconButton: icon 57490 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter, Down, Tab -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Tab: p07 focus: IconButton: icon 57490 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Tab (past the control) -> Tab: p07 focus: IconButton: icon 57490 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 android Enter (Transfer nodes 0), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p08 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p08 android closed node: #6 role=none label="p08 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p08 android closed node: #7 role=none label="" tooltip="" value="p08 Card" inc="p08 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p08 android tap: p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p08 android open by tap node: #6 role=none label="p08 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p08 android open by tap node: #7 role=none label="" tooltip="" value="p08 Card" inc="p08 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p08 android tap Transfer: p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Transfer | Transfer nodes: 0
+F13FT p08 android on the control: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android open by Enter node: #24 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#23
+F13FT p08 android open by Enter node: #27 role=none label="p08 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#25
+F13FT p08 android open by Enter node: #28 role=none label="" tooltip="" value="p08 Card" inc="p08 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#27
+F13FT p08 android Space ->  : p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Down (closed) -> Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Up (closed) -> Arrow Up: p08 focus: TextButton: Before p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Alt+Down (closed) -> Alt+Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android v (closed) -> V: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down, Down, Down -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Up -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Up: p08 focus: TextButton: Before p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, End -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  End: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down, Home -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Home: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, v -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  V: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Escape -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Escape: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down, Escape -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Escape: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down, Enter (choose) -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down, Space (choose) -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //   : p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Tab -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Tab: p08 focus: IconButton: icon 57490 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter, Down, Tab -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Tab: p08 focus: IconButton: icon 57490 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Tab (past the control) -> Tab: p08 focus: IconButton: icon 57490 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 android Enter (Transfer nodes 0), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p09 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p09 android closed node: #6 role=none label="p09 Payment type: " tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p09 android closed node: #7 role=none label="p09 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#4
+F13FT p09 android tap: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android open by tap node: #19 role=none label="" tooltip="" value="p09 Card" inc="p09 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#18
+F13FT p09 android tap Transfer: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Transfer | Transfer nodes: 0
+F13FT p09 android on the control: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android open by Enter node: #42 role=none label="" tooltip="" value="p09 Card" inc="p09 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#41
+F13FT p09 android Space ->  : p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Down (closed) -> Arrow Down: p09 focus: TextButton: After p09 | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Up (closed) -> Arrow Up: p09 focus: TextButton: Before p09 | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Alt+Down (closed) -> Alt+Arrow Down: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android v (closed) -> V: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, Down -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, Down, Down, Down -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dy
+F13FT p09 android Enter, Up -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Up: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, End -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  End: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, Down, Home -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Home: p09 focus: scope _ModalScopeState<dynamic> Focus
+F13FT p09 android Enter, v -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  V: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, Escape -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Escape: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, Down, Escape -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Escape: p09 focus: CupertinoButton: p09 Card | p09 c
+F13FT p09 android Enter, Down, Enter (choose) -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Enter: p09 focus: scope _ModalScopeState<dyn
+F13FT p09 android Enter, Down, Space (choose) -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //   : p09 focus: scope _ModalScopeState<dynamic
+F13FT p09 android Enter, Tab -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Tab: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter, Down, Tab -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Tab: p09 focus: scope _ModalScopeState<dynamic> Focus S
+F13FT p09 android Tab (past the control) -> Tab: p09 focus: TextButton: After p09 | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 android Enter (Transfer nodes 0), popRoute -> screen still there: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p10 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p10 android closed node: #6 role=none label="p10 Payment type
+F13FT p10 android tap: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p10 android open by tap node: #21 role=menuItem label="p10 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#24
+F13FT p10 android open by tap node: #22 role=menuItem label="p10 Transfer" tooltip="" value="" inc="" dec="" hint="" [button] {} controls=null id="" parent=#24
+F13FT p10 android open by tap node: #23 role=menuItem label="p10 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p10 android tap Transfer: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android on the control: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Enter -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p10 android open by Enter node: #45 role=menuItem label="p10 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#48
+F13FT p10 android open by Enter node: #46 role=menuItem label="p10 Transfer" tooltip="" value="" inc="" dec="" hint="" [button] {} controls=null id="" parent=#48
+F13FT p10 android open by Enter node: #47 role=menuItem label="p10 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p10 android Space ->  : p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Down (closed) -> Arrow Down: p10 focus: TextButton: After p10 | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Up (closed) -> Arrow Up: p10 focus: TextButton: Before p10 | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Alt+Down (closed) -> Alt+Arrow Down: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android v (closed) -> V: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Enter, Down -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, Down, Down, Down -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, Up -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Up: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, End -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  End: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, Down, Home -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Home: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, v -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  V: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, Escape -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Escape: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Enter, Down, Escape -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Escape: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Enter, Down, Enter (choose) -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Enter: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Voucher | Transfer nodes: 0
+F13FT p10 android Enter, Down, Space (choose) -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //   : p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Voucher | Transfer nodes: 0
+F13FT p10 android Enter, Tab -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Tab: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Enter, Down, Tab -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Tab: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 android Tab (past the control) -> Tab: p10 focus: TextButton: After p10 | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 android Enter (Transfer nodes 1), popRoute -> screen still there: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p11 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p11 android closed node: #6 role=none label="p11 Payment type
+F13FT p11 android on the control: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Enter -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android open by Enter node: #35 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#34
+F13FT p11 android open by Enter node: #37 role=menuItem label="p11 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#40
+F13FT p11 android open by Enter node: #38 role=menuItem label="p11 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#40
+F13FT p11 android open by Enter node: #39 role=menuItem label="p11 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#40
+F13FT p11 android Space ->  : p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Down (closed) -> Arrow Down: p11 focus: TextButton: After p11 | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Up (closed) -> Arrow Up: p11 focus: TextButton: Before p11 | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Alt+Down (closed) -> Alt+Arrow Down: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android v (closed) -> V: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Enter, Down -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, Down, Down, Down -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Voucher | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Voucher | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, Up -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Up: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, End -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  End: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, Down, Home -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Home: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, v -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  V: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, Escape -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Escape: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Enter, Down, Escape -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Escape: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Enter, Down, Enter (choose) -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Enter: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: Transfer | Transfer nodes: 1
+F13FT p11 android Enter, Down, Space (choose) -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //   : p11 focus: DropdownButton<String>: p11 Card | p11 chosen: Transfer | Transfer nodes: 1
+F13FT p11 android Enter, Tab -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Tab: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Enter, Down, Tab -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Tab: p11 focus: InkWell: p11 Voucher | p11 chosen: none | Transfer nodes: 1
+F13FT p11 android Tab (past the control) -> Tab: p11 focus: TextButton: After p11 | p11 chosen: none | Transfer nodes: 0
+F13FT p11 android Enter (Transfer nodes 1), popRoute -> screen still there: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p12 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p12 android closed node: #6 role=none label="p12 Payment type" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p12 android closed node: #7 role=none label="" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p12 android tap: p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p12 android open by tap node: #6 role=none label="p12 Payment type" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p12 android open by tap node: #7 role=none label="" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p12 android tap Transfer: p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Transfer | Transfer nodes: 0
+F13FT p12 android on the control: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android open by Enter node: #24 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#23
+F13FT p12 android open by Enter node: #27 role=none label="p12 Payment type" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#25
+F13FT p12 android open by Enter node: #28 role=none label="" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#27
+F13FT p12 android Space ->  : p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Down (closed) -> Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Up (closed) -> Arrow Up: p12 focus: TextButton: Before p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Alt+Down (closed) -> Alt+Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android v (closed) -> V: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down, Down, Down -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Up -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Up: p12 focus: TextButton: Before p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, End -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  End: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down, Home -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Home: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, v -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  V: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Escape -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Escape: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down, Escape -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Escape: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down, Enter (choose) -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down, Space (choose) -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //   : p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Tab -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Tab: p12 focus: IconButton: icon 57490 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter, Down, Tab -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Tab: p12 focus: IconButton: icon 57490 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Tab (past the control) -> Tab: p12 focus: IconButton: icon 57490 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 android Enter (Transfer nodes 0), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p13 android closed node: #6 role=comboBox label="p13 Payment type
+F13FT p13 android tap: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+F13FT p13 android open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p13 android open by tap node: #21 role=menuItem label="p13 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#24
+F13FT p13 android open by tap node: #22 role=menuItem label="p13 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+F13FT p13 android open by tap node: #23 role=menuItem label="p13 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#24
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android tap Transfer: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Transfer | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android on the control: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+F13FT p13 android Enter -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+F13FT p13 android open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p13 android open by Enter node: #45 role=menuItem label="p13 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap,focus} controls=null id="" parent=#48
+F13FT p13 android open by Enter node: #46 role=menuItem label="p13 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+F13FT p13 android open by Enter node: #47 role=menuItem label="p13 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap,focus} controls=null id="" parent=#48
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Space ->  : p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Down (closed) -> Arrow Down: p13 focus: TextButton: After p13 | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Up (closed) -> Arrow Up: p13 focus: TextButton: Before p13 | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Alt+Down (closed) -> Alt+Arrow Down: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android v (closed) -> V: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down, Down, Down -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Voucher | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Voucher | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Up -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Up: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, End -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  End: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down, Home -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Home: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, v -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  V: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Escape -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Escape: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down, Escape -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Escape: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down, Enter (choose) -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Enter: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Transfer | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down, Space (choose) -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //   : p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Transfer | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Tab -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Tab: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter, Down, Tab -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Tab: p13 focus: InkWell: p13 Voucher | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Tab (past the control) -> Tab: p13 focus: TextButton: After p13 | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 android Enter (Transfer nodes 1), popRoute -> screen still there: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+00:08 +12 -1: android p13 [E]
+F13FT p01 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p01 iOS closed node: #6 role=none label="p01 Card" tooltip="" value="" inc="" dec="" hint="" [button,expanded=isFalse,focused=isFalse] {tap} controls=null id="" parent=#4
+F13FT p01 iOS tap: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p01 iOS open by tap node: #21 role=menuItem label="p01 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#24
+F13FT p01 iOS open by tap node: #22 role=menuItem label="p01 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p01 iOS open by tap node: #23 role=menuItem label="p01 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p01 iOS tap Transfer: p01 focus: InkWell: p01 Card | p01 chosen: Transfer | Transfer nodes: 1
+F13FT p01 iOS on the control: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Enter -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p01 iOS open by Enter node: #45 role=menuItem label="p01 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#48
+F13FT p01 iOS open by Enter node: #46 role=menuItem label="p01 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p01 iOS open by Enter node: #47 role=menuItem label="p01 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p01 iOS Space ->  : p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Down (closed) -> Arrow Down: p01 focus: TextButton: After p01 | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Up (closed) -> Arrow Up: p01 focus: TextButton: Before p01 | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Alt+Down (closed) -> Alt+Arrow Down: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS v (closed) -> V: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Enter, Down -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, Down, Down, Down -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Voucher | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Voucher | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, Up -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Up: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, End -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  End: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, Down, Home -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Home: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, v -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  V: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, Escape -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Escape: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Enter, Down, Escape -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Escape: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Enter, Down, Enter (choose) -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Enter: p01 focus: InkWell: p01 Card | p01 chosen: Transfer | Transfer nodes: 1
+F13FT p01 iOS Enter, Down, Space (choose) -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //   : p01 focus: InkWell: p01 Card | p01 chosen: Transfer | Transfer nodes: 1
+F13FT p01 iOS Enter, Tab -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Tab: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Enter, Down, Tab -> Enter: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 1  //  Arrow Down: p01 focus: InkWell: p01 Transfer | p01 chosen: Card | Transfer nodes: 1  //  Tab: p01 focus: InkWell: p01 Voucher | p01 chosen: Card | Transfer nodes: 1
+F13FT p01 iOS Tab (past the control) -> Tab: p01 focus: TextButton: After p01 | p01 chosen: Card | Transfer nodes: 0
+F13FT p01 iOS Enter (Transfer nodes 1), popRoute -> screen still there: p01 focus: InkWell: p01 Card | p01 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p02 iOS closed node: #6 role=none label="p02 Payment type
+F13FT p02 iOS tap: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p02 iOS open by tap node: #21 role=menuItem label="p02 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#24
+F13FT p02 iOS open by tap node: #22 role=menuItem label="p02 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p02 iOS open by tap node: #23 role=menuItem label="p02 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p02 iOS tap Transfer: p02 focus: InkWell: p02 Card | p02 chosen: Transfer | Transfer nodes: 1
+F13FT p02 iOS on the control: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Enter -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p02 iOS open by Enter node: #45 role=menuItem label="p02 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#48
+F13FT p02 iOS open by Enter node: #46 role=menuItem label="p02 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p02 iOS open by Enter node: #47 role=menuItem label="p02 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p02 iOS Space ->  : p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Down (closed) -> Arrow Down: p02 focus: TextButton: After p02 | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Up (closed) -> Arrow Up: p02 focus: TextButton: Before p02 | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Alt+Down (closed) -> Alt+Arrow Down: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS v (closed) -> V: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Enter, Down -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, Down, Down, Down -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Voucher | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Voucher | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, Up -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Up: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, End -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  End: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, Down, Home -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Home: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, v -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  V: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, Escape -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Escape: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Enter, Down, Escape -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Escape: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Enter, Down, Enter (choose) -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Enter: p02 focus: InkWell: p02 Card | p02 chosen: Transfer | Transfer nodes: 1
+F13FT p02 iOS Enter, Down, Space (choose) -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //   : p02 focus: InkWell: p02 Card | p02 chosen: Transfer | Transfer nodes: 1
+F13FT p02 iOS Enter, Tab -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Tab: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Enter, Down, Tab -> Enter: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 1  //  Arrow Down: p02 focus: InkWell: p02 Transfer | p02 chosen: Card | Transfer nodes: 1  //  Tab: p02 focus: InkWell: p02 Voucher | p02 chosen: Card | Transfer nodes: 1
+F13FT p02 iOS Tab (past the control) -> Tab: p02 focus: TextButton: After p02 | p02 chosen: Card | Transfer nodes: 0
+F13FT p02 iOS Enter (Transfer nodes 1), popRoute -> screen still there: p02 focus: InkWell: p02 Card | p02 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p03 iOS closed node: #6 role=none label="p03 Payment type
+F13FT p03 iOS tap: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p03 iOS open by tap node: #21 role=menuItem label="p03 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#24
+F13FT p03 iOS open by tap node: #22 role=menuItem label="p03 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p03 iOS open by tap node: #23 role=menuItem label="p03 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p03 iOS tap Transfer: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer | Transfer nodes: 1
+F13FT p03 iOS on the control: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Enter -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p03 iOS open by Enter node: #45 role=menuItem label="p03 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#48
+F13FT p03 iOS open by Enter node: #46 role=menuItem label="p03 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p03 iOS open by Enter node: #47 role=menuItem label="p03 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p03 iOS Space ->  : p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Down (closed) -> Arrow Down: p03 focus: TextButton: After p03 | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Up (closed) -> Arrow Up: p03 focus: TextButton: Before p03 | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Alt+Down (closed) -> Alt+Arrow Down: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS v (closed) -> V: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Enter, Down -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, Down, Down, Down -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Voucher | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Voucher | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, Up -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Up: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, End -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  End: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, Down, Home -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Home: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, v -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  V: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, Escape -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Escape: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Enter, Down, Escape -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Escape: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Enter, Down, Enter (choose) -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Enter: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer | Transfer nodes: 1
+F13FT p03 iOS Enter, Down, Space (choose) -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //   : p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer | Transfer nodes: 1
+F13FT p03 iOS Enter, Tab -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Tab: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Enter, Down, Tab -> Enter: p03 focus: InkWell: p03 Card | p03 chosen: Card | Transfer nodes: 1  //  Arrow Down: p03 focus: InkWell: p03 Transfer | p03 chosen: Card | Transfer nodes: 1  //  Tab: p03 focus: InkWell: p03 Voucher | p03 chosen: Card | Transfer nodes: 1
+F13FT p03 iOS Tab (past the control) -> Tab: p03 focus: TextButton: After p03 | p03 chosen: Card | Transfer nodes: 0
+F13FT p03 iOS Enter (Transfer nodes 1), popRoute -> screen still there: p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p04 iOS closed node: #7 role=none label="p04 Payment type" tooltip="" value="p04 Card" inc="" dec="" hint="Collapsed" [button,expanded=isFalse,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,expand} controls=null id="" parent=#4
+F13FT p04 iOS tap: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p04 iOS open by tap node: #7 role=none label="p04 Payment type" tooltip="" value="p04 Card" inc="" dec="" hint="Expanded" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#4
+F13FT p04 iOS open by tap node: #21 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p04 iOS open by tap node: #22 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#21
+F13FT p04 iOS open by tap node: #23 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p04 iOS open by tap node: #24 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#23
+F13FT p04 iOS open by tap node: #25 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p04 iOS open by tap node: #26 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#25
+F13FT p04 iOS tap Transfer: p04 focus: Focus: FocusNode | p04 chosen: Transfer | Transfer nodes: 0
+F13FT p04 iOS on the control: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Enter -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS open by Enter node: #29 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#28
+F13FT p04 iOS open by Enter node: #33 role=none label="p04 Payment type" tooltip="" value="p04 Card" inc="" dec="" hint="Expanded" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#30
+F13FT p04 iOS open by Enter node: #47 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p04 iOS open by Enter node: #48 role=none label="p04 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#47
+F13FT p04 iOS open by Enter node: #49 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p04 iOS open by Enter node: #50 role=none label="p04 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#49
+F13FT p04 iOS open by Enter node: #51 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p04 iOS open by Enter node: #52 role=none label="p04 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#51
+F13FT p04 iOS Space ->  : p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Down (closed) -> Arrow Down: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Up (closed) -> Arrow Up: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Alt+Down (closed) -> Alt+Arrow Down: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS v (closed) -> V: p04 focus: IconButton: icon 57496 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Enter, Down -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, Down, Down, Down -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, Up -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Up: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, End -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  End: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, Down, Home -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Home: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, v -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  V: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, Escape -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Escape: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Enter, Down, Escape -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Escape: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Enter, Down, Enter (choose) -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Enter: p04 focus: Focus: FocusNode | p04 chosen: Transfer | Transfer nodes: 0
+F13FT p04 iOS Enter, Down, Space (choose) -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //   : p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, Tab -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Tab: p04 focus: IconButton: icon 57498 | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Enter, Down, Tab -> Enter: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Arrow Down: p04 focus: Focus: FocusNode | p04 chosen: Card | Transfer nodes: 2  //  Tab: p04 focus: IconButton: icon 57498 | p04 chosen: Card | Transfer nodes: 2
+F13FT p04 iOS Tab (past the control) -> Tab: p04 focus: TextButton: After p04 | p04 chosen: Card | Transfer nodes: 0
+F13FT p04 iOS Enter (Transfer nodes 2), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p05 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p05 iOS closed node: #7 role=none label="p05 Payment type" tooltip="" value="p05 Card" inc="" dec="" hint="Collapsed" [button,expanded=isFalse,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,expand} controls=null id="" parent=#4
+F13FT p05 iOS tap: p05 focus: Focus: FocusNode | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p05 iOS open by tap node: #7 role=none label="p05 Payment type" tooltip="" value="p05 Card" inc="" dec="" hint="Expanded" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#4
+F13FT p05 iOS open by tap node: #21 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p05 iOS open by tap node: #22 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#21
+F13FT p05 iOS open by tap node: #23 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p05 iOS open by tap node: #24 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#23
+F13FT p05 iOS open by tap node: #25 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p05 iOS open by tap node: #26 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#25
+F13FT p05 iOS tap Transfer: p05 focus: Focus: FocusNode | p05 chosen: Transfer | Transfer nodes: 0
+F13FT p05 iOS on the control: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Enter -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS open by Enter node: #29 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#28
+F13FT p05 iOS open by Enter node: #33 role=none label="p05 Payment type" tooltip="" value="p05 Card" inc="" dec="" hint="Expanded" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#30
+F13FT p05 iOS open by Enter node: #47 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p05 iOS open by Enter node: #48 role=none label="p05 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#47
+F13FT p05 iOS open by Enter node: #49 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p05 iOS open by Enter node: #50 role=none label="p05 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#49
+F13FT p05 iOS open by Enter node: #51 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p05 iOS open by Enter node: #52 role=none label="p05 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#51
+F13FT p05 iOS Space ->  : p05 focus: Focus: FocusNode | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Down (closed) -> Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Up (closed) -> Arrow Up: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Alt+Down (closed) -> Alt+Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS v (closed) -> V: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Enter, Down -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, Down, Down, Down -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, Up -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Up: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, End -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  End: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, Down, Home -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Home: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, v -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  V: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, Escape -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Escape: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Enter, Down, Escape -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Escape: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Enter, Down, Enter (choose) -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Transfer | Transfer nodes: 0
+F13FT p05 iOS Enter, Down, Space (choose) -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //   : p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Enter, Tab -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Tab: p05 focus: TextButton: After p05 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Enter, Down, Tab -> Enter: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Arrow Down: p05 focus: IconButton: icon 57496 | p05 chosen: Card | Transfer nodes: 2  //  Tab: p05 focus: TextButton: After p05 | p05 chosen: Card | Transfer nodes: 2
+F13FT p05 iOS Tab (past the control) -> Tab: p05 focus: TextButton: After p05 | p05 chosen: Card | Transfer nodes: 0
+F13FT p05 iOS Enter (Transfer nodes 2), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p06 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p06 iOS closed node: #7 role=none label="p06 Payment type" tooltip="" value="p06 Card" inc="" dec="" hint="Collapsed" [button,expanded=isFalse,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,expand} controls=null id="" parent=#4
+F13FT p06 iOS tap: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p06 iOS open by tap node: #7 role=none label="p06 Payment type" tooltip="" value="p06 Card" inc="" dec="" hint="Expanded" [button,expanded=isTrue,focused=isTrue,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#4
+F13FT p06 iOS open by tap node: #21 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p06 iOS open by tap node: #22 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#21
+F13FT p06 iOS open by tap node: #23 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p06 iOS open by tap node: #24 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#23
+F13FT p06 iOS open by tap node: #25 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#20
+F13FT p06 iOS open by tap node: #26 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#25
+F13FT p06 iOS tap Transfer: p06 focus: TextField: FocusNode | p06 chosen: Transfer | Transfer nodes: 0
+F13FT p06 iOS on the control: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Enter -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS open by Enter node: #29 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#28
+F13FT p06 iOS open by Enter node: #33 role=none label="p06 Payment type" tooltip="" value="p06 Card" inc="" dec="" hint="Expanded" [button,expanded=isTrue,focused=isFalse,enabled=isTrue,textField,readOnly] {focus,collapse} controls=null id="" parent=#30
+F13FT p06 iOS open by Enter node: #47 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p06 iOS open by Enter node: #48 role=none label="p06 Card" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#47
+F13FT p06 iOS open by Enter node: #49 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p06 iOS open by Enter node: #50 role=none label="p06 Transfer" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#49
+F13FT p06 iOS open by Enter node: #51 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#46
+F13FT p06 iOS open by Enter node: #52 role=none label="p06 Voucher" tooltip="" value="" inc="" dec="" hint="" [focused=isFalse,enabled=isTrue] {tap} controls=null id="" parent=#51
+F13FT p06 iOS Space ->  : p06 focus: Focus: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Down (closed) -> Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Up (closed) -> Arrow Up: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Alt+Down (closed) -> Alt+Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS v (closed) -> V: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Enter, Down -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, Down, Down, Down -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, Up -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Up: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, End -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  End: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, Down, Home -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Home: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, v -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  V: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, Escape -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Escape: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Enter, Down, Escape -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Escape: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Enter, Down, Enter (choose) -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Transfer | Transfer nodes: 0
+F13FT p06 iOS Enter, Down, Space (choose) -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //   : p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Enter, Tab -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Tab: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Enter, Down, Tab -> Enter: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Arrow Down: p06 focus: IconButton: icon 57496 | p06 chosen: Card | Transfer nodes: 2  //  Tab: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 2
+F13FT p06 iOS Tab (past the control) -> Tab: p06 focus: TextField: FocusNode | p06 chosen: Card | Transfer nodes: 0
+F13FT p06 iOS Enter (Transfer nodes 2), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p07 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p07 iOS closed node: #6 role=none label="p07 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p07 iOS closed node: #7 role=none label="" tooltip="" value="p07 Card" inc="p07 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p07 iOS tap: p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p07 iOS open by tap node: #6 role=none label="p07 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p07 iOS open by tap node: #7 role=none label="" tooltip="" value="p07 Card" inc="p07 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p07 iOS tap Transfer: p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Transfer | Transfer nodes: 0
+F13FT p07 iOS on the control: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS open by Enter node: #24 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#23
+F13FT p07 iOS open by Enter node: #27 role=none label="p07 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#25
+F13FT p07 iOS open by Enter node: #28 role=none label="" tooltip="" value="p07 Card" inc="p07 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#25
+F13FT p07 iOS Space ->  : p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Down (closed) -> Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Up (closed) -> Arrow Up: p07 focus: TextButton: Before p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Alt+Down (closed) -> Alt+Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS v (closed) -> V: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down, Down, Down -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Up -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Up: p07 focus: TextButton: Before p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, End -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  End: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down, Home -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Home: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, v -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  V: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Escape -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Escape: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down, Escape -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Escape: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down, Enter (choose) -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down, Space (choose) -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //   : p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Tab -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Tab: p07 focus: IconButton: icon 62832 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter, Down, Tab -> Enter: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Arrow Down: p07 focus: TextButton: After p07 | p07 chosen: Card | Transfer nodes: 0  //  Tab: p07 focus: IconButton: icon 62832 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Tab (past the control) -> Tab: p07 focus: IconButton: icon 62832 | p07 chosen: Card | Transfer nodes: 0
+F13FT p07 iOS Enter (Transfer nodes 0), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p08 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p08 iOS closed node: #6 role=none label="p08 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p08 iOS closed node: #7 role=none label="" tooltip="" value="p08 Card" inc="p08 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p08 iOS tap: p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p08 iOS open by tap node: #6 role=none label="p08 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p08 iOS open by tap node: #7 role=none label="" tooltip="" value="p08 Card" inc="p08 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p08 iOS tap Transfer: p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Transfer | Transfer nodes: 0
+F13FT p08 iOS on the control: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS open by Enter node: #24 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#23
+F13FT p08 iOS open by Enter node: #27 role=none label="p08 Payment type" tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#25
+F13FT p08 iOS open by Enter node: #28 role=none label="" tooltip="" value="p08 Card" inc="p08 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#27
+F13FT p08 iOS Space ->  : p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Down (closed) -> Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Up (closed) -> Arrow Up: p08 focus: TextButton: Before p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Alt+Down (closed) -> Alt+Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS v (closed) -> V: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down, Down, Down -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Up -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Up: p08 focus: TextButton: Before p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, End -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  End: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down, Home -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Home: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, v -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  V: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Escape -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Escape: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down, Escape -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Escape: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down, Enter (choose) -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down, Space (choose) -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //   : p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Tab -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Tab: p08 focus: IconButton: icon 62832 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter, Down, Tab -> Enter: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Arrow Down: p08 focus: TextButton: After p08 | p08 chosen: Card | Transfer nodes: 0  //  Tab: p08 focus: IconButton: icon 62832 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Tab (past the control) -> Tab: p08 focus: IconButton: icon 62832 | p08 chosen: Card | Transfer nodes: 0
+F13FT p08 iOS Enter (Transfer nodes 0), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+F13FT p09 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p09 iOS closed node: #6 role=none label="p09 Payment type: " tooltip="" value="" inc="" dec="" hint="" [] {} controls=null id="" parent=#4
+F13FT p09 iOS closed node: #7 role=none label="p09 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#4
+F13FT p09 iOS tap: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS open by tap node: #19 role=none label="" tooltip="" value="p09 Card" inc="p09 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#18
+F13FT p09 iOS tap Transfer: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Transfer | Transfer nodes: 0
+F13FT p09 iOS on the control: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS open by Enter node: #42 role=none label="" tooltip="" value="p09 Card" inc="p09 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#41
+F13FT p09 iOS Space ->  : p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Down (closed) -> Arrow Down: p09 focus: TextButton: After p09 | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Up (closed) -> Arrow Up: p09 focus: TextButton: Before p09 | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Alt+Down (closed) -> Alt+Arrow Down: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS v (closed) -> V: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, Down -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, Down, Down, Down -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynami
+F13FT p09 iOS Enter, Up -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Up: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, End -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  End: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, Down, Home -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Home: p09 focus: scope _ModalScopeState<dynamic> Focus Sco
+F13FT p09 iOS Enter, v -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  V: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, Escape -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Escape: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, Down, Escape -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Escape: p09 focus: CupertinoButton: p09 Card | p09 chose
+F13FT p09 iOS Enter, Down, Enter (choose) -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Enter: p09 focus: scope _ModalScopeState<dynamic
+F13FT p09 iOS Enter, Down, Space (choose) -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //   : p09 focus: scope _ModalScopeState<dynamic> Fo
+F13FT p09 iOS Enter, Tab -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Tab: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter, Down, Tab -> Enter: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Arrow Down: p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card) | p09 chosen: Card | Transfer nodes: 0  //  Tab: p09 focus: scope _ModalScopeState<dynamic> Focus Scope
+F13FT p09 iOS Tab (past the control) -> Tab: p09 focus: TextButton: After p09 | p09 chosen: Card | Transfer nodes: 0
+F13FT p09 iOS Enter (Transfer nodes 0), popRoute -> screen still there: p09 focus: CupertinoButton: p09 Card | p09 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p10 iOS closed node: #6 role=none label="p10 Payment type
+F13FT p10 iOS tap: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p10 iOS open by tap node: #21 role=menuItem label="p10 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#24
+F13FT p10 iOS open by tap node: #22 role=menuItem label="p10 Transfer" tooltip="" value="" inc="" dec="" hint="" [button] {} controls=null id="" parent=#24
+F13FT p10 iOS open by tap node: #23 role=menuItem label="p10 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p10 iOS tap Transfer: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS on the control: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Enter -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p10 iOS open by Enter node: #45 role=menuItem label="p10 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#48
+F13FT p10 iOS open by Enter node: #46 role=menuItem label="p10 Transfer" tooltip="" value="" inc="" dec="" hint="" [button] {} controls=null id="" parent=#48
+F13FT p10 iOS open by Enter node: #47 role=menuItem label="p10 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p10 iOS Space ->  : p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Down (closed) -> Arrow Down: p10 focus: TextButton: After p10 | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Up (closed) -> Arrow Up: p10 focus: TextButton: Before p10 | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Alt+Down (closed) -> Alt+Arrow Down: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS v (closed) -> V: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Enter, Down -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, Down, Down, Down -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, Up -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Up: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, End -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  End: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, Down, Home -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Home: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, v -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  V: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, Escape -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Escape: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Enter, Down, Escape -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Escape: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Enter, Down, Enter (choose) -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Enter: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Voucher | Transfer nodes: 0
+F13FT p10 iOS Enter, Down, Space (choose) -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //   : p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Voucher | Transfer nodes: 0
+F13FT p10 iOS Enter, Tab -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Tab: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Enter, Down, Tab -> Enter: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1  //  Arrow Down: p10 focus: InkWell: p10 Voucher | p10 chosen: Card | Transfer nodes: 1  //  Tab: p10 focus: InkWell: p10 Card | p10 chosen: Card | Transfer nodes: 1
+F13FT p10 iOS Tab (past the control) -> Tab: p10 focus: TextButton: After p10 | p10 chosen: Card | Transfer nodes: 0
+F13FT p10 iOS Enter (Transfer nodes 1), popRoute -> screen still there: p10 focus: DropdownButton<String>: p10 Card | p10 chosen: Card | Transfer nodes: 0
+F13FT p11 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p11 iOS closed node: #6 role=none label="p11 Payment type
+F13FT p11 iOS on the control: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Enter -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS open by Enter node: #35 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#34
+F13FT p11 iOS open by Enter node: #37 role=menuItem label="p11 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#40
+F13FT p11 iOS open by Enter node: #38 role=menuItem label="p11 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#40
+F13FT p11 iOS open by Enter node: #39 role=menuItem label="p11 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#40
+F13FT p11 iOS Space ->  : p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Down (closed) -> Arrow Down: p11 focus: TextButton: After p11 | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Up (closed) -> Arrow Up: p11 focus: TextButton: Before p11 | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Alt+Down (closed) -> Alt+Arrow Down: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS v (closed) -> V: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Enter, Down -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, Down, Down, Down -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Voucher | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Voucher | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, Up -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Up: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, End -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  End: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, Down, Home -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Home: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, v -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  V: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, Escape -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Escape: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Enter, Down, Escape -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Escape: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Enter, Down, Enter (choose) -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Enter: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: Transfer | Transfer nodes: 1
+F13FT p11 iOS Enter, Down, Space (choose) -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //   : p11 focus: DropdownButton<String>: p11 Card | p11 chosen: Transfer | Transfer nodes: 1
+F13FT p11 iOS Enter, Tab -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Tab: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Enter, Down, Tab -> Enter: p11 focus: InkWell: p11 Card | p11 chosen: none | Transfer nodes: 1  //  Arrow Down: p11 focus: InkWell: p11 Transfer | p11 chosen: none | Transfer nodes: 1  //  Tab: p11 focus: InkWell: p11 Voucher | p11 chosen: none | Transfer nodes: 1
+F13FT p11 iOS Tab (past the control) -> Tab: p11 focus: TextButton: After p11 | p11 chosen: none | Transfer nodes: 0
+F13FT p11 iOS Enter (Transfer nodes 1), popRoute -> screen still there: p11 focus: DropdownButton<String>: p11 Card | p11 chosen: none | Transfer nodes: 0
+F13FT p12 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p12 iOS closed node: #6 role=none label="p12 Payment type" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p12 iOS closed node: #7 role=none label="" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p12 iOS tap: p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS open by tap node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p12 iOS open by tap node: #6 role=none label="p12 Payment type" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#4
+F13FT p12 iOS open by tap node: #7 role=none label="" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#6
+F13FT p12 iOS tap Transfer: p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Transfer | Transfer nodes: 0
+F13FT p12 iOS on the control: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS open by Enter node: #24 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#23
+F13FT p12 iOS open by Enter node: #27 role=none label="p12 Payment type" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#25
+F13FT p12 iOS open by Enter node: #28 role=none label="" tooltip="" value="p12 Card" inc="p12 Transfer" dec="" hint="" [] {increase} controls=null id="" parent=#27
+F13FT p12 iOS Space ->  : p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Down (closed) -> Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Up (closed) -> Arrow Up: p12 focus: TextButton: Before p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Alt+Down (closed) -> Alt+Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS v (closed) -> V: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down, Down, Down -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Up -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Up: p12 focus: TextButton: Before p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, End -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  End: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down, Home -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Home: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, v -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  V: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Escape -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Escape: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down, Escape -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Escape: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down, Enter (choose) -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down, Space (choose) -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //   : p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Tab -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Tab: p12 focus: IconButton: icon 62832 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter, Down, Tab -> Enter: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Arrow Down: p12 focus: TextButton: After p12 | p12 chosen: Card | Transfer nodes: 0  //  Tab: p12 focus: IconButton: icon 62832 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Tab (past the control) -> Tab: p12 focus: IconButton: icon 62832 | p12 chosen: Card | Transfer nodes: 0
+F13FT p12 iOS Enter (Transfer nodes 0), popRoute -> screen gone: focus: (no line) | chosen: (no line) | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS closed node: #3 role=none label="" tooltip="" value="" inc="" dec="" hint="" [scopesRoute] {} controls=null id="" parent=#2
+F13FT p13 iOS closed node: #6 role=comboBox label="p13 Payment type
+F13FT p13 iOS tap: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+F13FT p13 iOS open by tap node: #19 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#18
+F13FT p13 iOS open by tap node: #21 role=menuItem label="p13 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#24
+F13FT p13 iOS open by tap node: #22 role=menuItem label="p13 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+F13FT p13 iOS open by tap node: #23 role=menuItem label="p13 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#24
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS tap Transfer: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Transfer | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS on the control: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+F13FT p13 iOS Enter -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+F13FT p13 iOS open by Enter node: #43 role=menu label="Popup menu" tooltip="" value="" inc="" dec="" hint="" [scopesRoute,namesRoute] {} controls=null id="" parent=#42
+F13FT p13 iOS open by Enter node: #45 role=menuItem label="p13 Card" tooltip="" value="" inc="" dec="" hint="" [button,focused=isTrue] {tap} controls=null id="" parent=#48
+F13FT p13 iOS open by Enter node: #46 role=menuItem label="p13 Transfer" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+F13FT p13 iOS open by Enter node: #47 role=menuItem label="p13 Voucher" tooltip="" value="" inc="" dec="" hint="" [button,focused=isFalse] {tap} controls=null id="" parent=#48
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Space ->  : p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Down (closed) -> Arrow Down: p13 focus: TextButton: After p13 | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Up (closed) -> Arrow Up: p13 focus: TextButton: Before p13 | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Alt+Down (closed) -> Alt+Arrow Down: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS v (closed) -> V: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down, Down, Down -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Voucher | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Voucher | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Up -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Up: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, End -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  End: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down, Home -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Home: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, v -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  V: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Escape -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Escape: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down, Escape -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Escape: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down, Enter (choose) -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Enter: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Transfer | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down, Space (choose) -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //   : p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Transfer | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Tab -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Tab: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter, Down, Tab -> Enter: p13 focus: InkWell: p13 Card | p13 chosen: Card | Transfer nodes: 1  //  Arrow Down: p13 focus: InkWell: p13 Transfer | p13 chosen: Card | Transfer nodes: 1  //  Tab: p13 focus: InkWell: p13 Voucher | p13 chosen: Card | Transfer nodes: 1
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Tab (past the control) -> Tab: p13 focus: TextButton: After p13 | p13 chosen: Card | Transfer nodes: 0
+Missing checks for role SemanticsRole.comboBox
+Missing checks for role SemanticsRole.comboBox
+F13FT p13 iOS Enter (Transfer nodes 1), popRoute -> screen still there: p13 focus: DropdownButton<String>: p13 Card | p13 chosen: Card | Transfer nodes: 0
+00:13 +24 -2: iOS p13 [E]
+00:13 +24 -2: Some tests failed.
