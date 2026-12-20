@@ -1,0 +1,983 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 13:09:18.120 13055 13055 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:09:18.123 13055 13055 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+p01 closed node:  | android.widget.Button | desc="p01 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 348, 604) [a11yfocus,click]
+p01 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:20.347 13055 13055 I flutter : F13PROBE p01 open: yes (onTap)
+p01 click action: true
+12-18 13:09:20.348 13055 13055 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:09:20.387 13055 13055 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 after click: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+p01 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 457 - 411, 877) [a11yfocus]
+p01 open by click node:  | android.view.MenuItem | desc="p01 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 478 - 411, 604) [a11yfocus,click]
+p01 open by click node:  | android.view.MenuItem | desc="p01 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 604 - 411, 730) [a11yfocus,click]
+p01 open by click node:  | android.view.MenuItem | desc="p01 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 730 - 411, 856) [a11yfocus,click]
+p01 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:22.143 13055 13055 I flutter : F13PROBE p02 focus: Root Focus Scope
+12-18 13:09:22.146 13055 13055 I flutter : F13PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02)
+p02 closed node:  | android.widget.Button | desc="p02 Payment type\np02 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 348, 604) [a11yfocus,click]
+p02 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:24.350 13055 13055 I flutter : F13PROBE p02 open: yes (onTap)
+p02 click action: true
+12-18 13:09:24.352 13055 13055 I flutter : F13PROBE p02 focus: InkWell: p02 Card
+12-18 13:09:24.387 13055 13055 I flutter : F13PROBE p02 focus: InkWell: p02 Card
+p02 after click: (no node p02-open) | (no node p02-focus) | (no node p02-chosen)
+p02 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 457 - 411, 877) [a11yfocus]
+p02 open by click node:  | android.view.MenuItem | desc="p02 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 478 - 411, 604) [a11yfocus,click]
+p02 open by click node:  | android.view.MenuItem | desc="p02 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 604 - 411, 730) [a11yfocus,click]
+p02 open by click node:  | android.view.MenuItem | desc="p02 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 730 - 411, 856) [a11yfocus,click]
+p02 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:26.165 13055 13055 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:09:26.169 13055 13055 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+p03 closed node:  | android.widget.Button | desc="p03 Payment type\np03 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 625) [a11yfocus,click]
+p03 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:28.363 13055 13055 I flutter : F13PROBE p03 open: yes (onTap)
+p03 click action: true
+12-18 13:09:28.364 13055 13055 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:09:28.403 13055 13055 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 after click: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+p03 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 468 - 1080, 888) [a11yfocus]
+p03 open by click node:  | android.view.MenuItem | desc="p03 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 489 - 1080, 615) [a11yfocus,click]
+p03 open by click node:  | android.view.MenuItem | desc="p03 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 615 - 1080, 741) [a11yfocus,click]
+p03 open by click node:  | android.view.MenuItem | desc="p03 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 741 - 1080, 867) [a11yfocus,click]
+p03 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:30.199 13055 13055 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:09:30.201 13055 13055 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+p04 closed node:  | android.widget.Button | desc="" text="p04 Card" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="p04 Payment type" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 609, 625) [a11yfocus,expand]
+p04 closed windows: 3:null, 1:Flutter A11Y Techniques
+p04 no clickable Sort node
+12-18 13:09:32.755 13055 13055 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:09:32.758 13055 13055 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+p05 closed node:  | android.widget.Button | desc="" text="p05 Card" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="p05 Payment type" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 609, 625) [a11yfocus,expand]
+p05 closed windows: 3:null, 1:Flutter A11Y Techniques
+p05 no clickable Sort node
+12-18 13:09:35.325 13055 13055 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:09:35.327 13055 13055 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+p06 closed node:  | android.widget.Button | desc="" text="p06 Card" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="p06 Payment type" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 609, 625) [a11yfocus,expand]
+p06 closed windows: 3:null, 1:Flutter A11Y Techniques
+p06 no clickable Sort node
+12-18 13:09:37.839 13055 13055 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:09:37.842 13055 13055 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+p07 closed node:  | android.view.View | desc="p07 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 346, 531) [a11yfocus]
+p07 closed node:  | android.widget.SeekBar | desc="p07 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 531 - 1038, 924) [a11yfocus,scrollFwd]
+p07 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:40.081 13055 13055 I flutter : F13PROBE p07 chosen: Transfer
+p07 scroll forward action: true
+p07 after click: p07 open: no | p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Transfer
+p07 open by click node:  | android.view.View | desc="p07 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 346, 531) [a11yfocus]
+p07 open by click node:  | android.widget.SeekBar | desc="p07 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 531 - 1038, 924) [a11yfocus,scrollFwd,scrollBack]
+p07 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:41.877 13055 13055 I flutter : F13PROBE p08 focus: Root Focus Scope
+12-18 13:09:41.880 13055 13055 I flutter : F13PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08)
+p08 closed node:  | android.view.View | desc="p08 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus]
+p08 closed node:  | android.widget.SeekBar | desc="p08 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus,scrollFwd]
+p08 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:44.096 13055 13055 I flutter : F13PROBE p08 chosen: Transfer
+p08 scroll forward action: true
+p08 after click: p08 open: no | p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Transfer
+p08 open by click node:  | android.view.View | desc="p08 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus]
+p08 open by click node:  | android.widget.SeekBar | desc="p08 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus,scrollFwd,scrollBack]
+p08 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:45.906 13055 13055 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:09:45.910 13055 13055 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+p09 closed node:  | android.view.View | desc="p09 Payment type: " text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 520 - 366, 573) [a11yfocus]
+p09 closed node:  | android.widget.Button | desc="p09 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(366, 478 - 642, 615) [a11yfocus,click]
+p09 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:48.137 13055 13055 I flutter : F13PROBE p09 open: yes
+p09 click action: true
+12-18 13:09:48.186 13055 13055 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 after click: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+p09 open by click node:  | android.widget.SeekBar | desc="p09 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 1873 - 1080, 2361) [a11yfocus,scrollFwd]
+p09 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:49.957 13055 13055 I flutter : F13PROBE p10 focus: Root Focus Scope
+12-18 13:09:49.960 13055 13055 I flutter : F13PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10)
+p10 closed node:  | android.widget.Button | desc="p10 Payment type\np10 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 625) [a11yfocus,click]
+p10 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:52.190 13055 13055 I flutter : F13PROBE p10 open: yes (onTap)
+p10 click action: true
+12-18 13:09:52.192 13055 13055 I flutter : F13PROBE p10 focus: DropdownButton<String>: p10 Card
+12-18 13:09:52.250 13055 13055 I flutter : F13PROBE p10 focus: InkWell: p10 Card
+p10 after click: (no node p10-open) | (no node p10-focus) | (no node p10-chosen)
+p10 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 468 - 1080, 888) [a11yfocus]
+p10 open by click node:  | android.view.MenuItem | desc="p10 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 489 - 1080, 615) [a11yfocus,click]
+p10 open by click node:  | android.view.MenuItem | desc="p10 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 615 - 1080, 741) [a11yfocus]
+p10 open by click node:  | android.view.MenuItem | desc="p10 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 741 - 1080, 867) [a11yfocus,click]
+p10 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:53.999 13055 13055 I flutter : F13PROBE p11 focus: Root Focus Scope
+12-18 13:09:54.001 13055 13055 I flutter : F13PROBE p11 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p11)
+p11 closed node:  | android.widget.Button | desc="p11 Payment type\np11 Choose one" text="" tooltip="" state="" roleDesc="" pane="" expanded=collapsed canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 625) [a11yfocus,click]
+p11 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:55.914 13055 13055 I flutter : F13PROBE p11 open: yes (onTap)
+p11 click action: true
+12-18 13:09:55.915 13055 13055 I flutter : F13PROBE p11 focus: DropdownButton<String>: p11 Card
+12-18 13:09:55.968 13055 13055 I flutter : F13PROBE p11 focus: InkWell: p11 Card
+p11 after click: (no node p11-open) | (no node p11-focus) | (no node p11-chosen)
+p11 open by click node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 468 - 1080, 888) [a11yfocus]
+p11 open by click node:  | android.view.MenuItem | desc="p11 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 489 - 1080, 615) [a11yfocus,click]
+p11 open by click node:  | android.view.MenuItem | desc="p11 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 615 - 1080, 741) [a11yfocus,click]
+p11 open by click node:  | android.view.MenuItem | desc="p11 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 741 - 1080, 867) [a11yfocus,click]
+p11 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:09:57.905 13055 13055 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:09:57.911 13055 13055 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+p12 closed node:  | android.widget.SeekBar | desc="p12 Card, p12 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus,scrollFwd]
+p12 closed windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:10:00.304 13055 13055 I flutter : F13PROBE p12 chosen: Transfer
+p12 scroll forward action: true
+p12 after click: p12 open: no | p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12) | p12 chosen: Transfer
+p12 open by click node:  | android.widget.SeekBar | desc="p12 Transfer, p12 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus,scrollFwd,scrollBack]
+p12 open by click windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:10:06.692 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:06.697 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:09.914 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:10.541 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:11.162 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:11.796 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:11.869 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+p01 open by Enter node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 457 - 411, 877) [a11yfocus]
+p01 open by Enter node:  | android.view.MenuItem | desc="p01 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 478 - 411, 604) [a11yfocus,click]
+p01 open by Enter node:  | android.view.MenuItem | desc="p01 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 604 - 411, 730) [a11yfocus,click]
+p01 open by Enter node:  | android.view.MenuItem | desc="p01 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 730 - 411, 856) [a11yfocus,click]
+p01 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:10:12.961 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:12.966 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:15.528 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:16.155 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:16.780 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:17.404 13730 13730 I flutter : F13PROBE p01 focus: TextButton: After p01
+p01 Down (closed) -> DPAD_DOWN: p01 open: no | p01 focus: TextButton: After p01 | p01 chosen: Card
+12-18 13:10:18.551 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:18.561 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:19.320 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:19.953 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:20.579 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:21.206 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:21.284 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:21.856 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Transfer
+12-18 13:10:22.496 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Voucher
+p01 Enter, Down, Down, Down, Down -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+12-18 13:10:24.845 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:24.849 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:27.315 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:27.942 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:28.564 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:29.191 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:29.267 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, Up -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_UP: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+12-18 13:10:30.910 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:30.915 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:33.285 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:33.904 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:34.518 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:35.137 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:35.196 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:35.760 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, Escape -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  ESCAPE: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Card
+12-18 13:10:36.672 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:36.676 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:37.618 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:38.247 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:38.877 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:39.506 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:39.564 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:40.130 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Transfer
+12-18 13:10:40.754 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, Down, Escape -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  ESCAPE: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Card
+12-18 13:10:41.673 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:41.677 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:42.603 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:43.230 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:43.851 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:44.473 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:44.537 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:45.102 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Transfer
+12-18 13:10:45.728 13730 13730 I flutter : F13PROBE p01 chosen: Transfer
+12-18 13:10:45.729 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, Down, Enter -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  ENTER: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Transfer
+12-18 13:10:46.822 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:46.827 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:47.590 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:48.219 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:48.843 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:49.466 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:49.528 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:50.096 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Transfer
+12-18 13:10:50.717 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Voucher
+p01 Enter, Tab, Tab -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  TAB: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  TAB: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+12-18 13:10:51.756 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:51.761 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:54.120 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:54.744 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:55.363 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:55.986 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:10:56.045 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:10:56.627 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, Back -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  BACK: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Card
+12-18 13:10:57.671 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:10:57.677 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:10:58.479 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:10:59.113 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:10:59.737 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:11:00.358 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:11:00.425 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Space -> SPACE: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+12-18 13:11:01.423 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:11:01.428 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:11:03.785 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:11:04.408 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:11:05.029 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:11:05.654 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:11:05.735 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:11:06.292 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Transfer
+12-18 13:11:06.939 13730 13730 I flutter : F13PROBE p01 chosen: Transfer
+12-18 13:11:06.940 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, Down, Space -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  DPAD_DOWN: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  SPACE: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Transfer
+12-18 13:11:08.001 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:11:08.006 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:11:08.814 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:11:09.437 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:11:10.060 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:11:10.684 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:11:10.741 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, End -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  MOVE_END: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+12-18 13:11:12.342 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:11:12.346 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:11:14.717 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:11:15.340 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:11:15.959 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:11:16.575 13730 13730 I flutter : F13PROBE p01 open: yes (onTap)
+12-18 13:11:16.627 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 Enter, V -> ENTER: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)  //  V: (no node p01-open) | (no node p01-focus) | (no node p01-chosen)
+12-18 13:11:18.111 13730 13730 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:11:18.114 13730 13730 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:11:20.368 13730 13730 I flutter : F13PROBE p01 focus: IconButton: icon 57490
+12-18 13:11:20.986 13730 13730 I flutter : F13PROBE p01 focus: TextButton: Before p01
+12-18 13:11:21.620 13730 13730 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:11:22.240 13730 13730 I flutter : F13PROBE p01 focus: TextButton: After p01
+p01 Tab (past) -> TAB: p01 open: no | p01 focus: TextButton: After p01 | p01 chosen: Card
+12-18 13:11:23.172 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:23.176 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:25.380 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:26.022 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:26.639 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:27.265 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:11:27.313 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 Enter -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+p03 open by Enter node:  | android.widget.Spinner | desc="" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=true dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=false focused=false a11yFocused=false window=1 Rect(0, 468 - 1080, 888) [a11yfocus]
+p03 open by Enter node:  | android.view.MenuItem | desc="p03 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=false window=1 Rect(0, 489 - 1080, 615) [a11yfocus,click]
+p03 open by Enter node:  | android.view.MenuItem | desc="p03 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 615 - 1080, 741) [a11yfocus,click]
+p03 open by Enter node:  | android.view.MenuItem | desc="p03 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 741 - 1080, 867) [a11yfocus,click]
+p03 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:11:28.186 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:28.195 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:30.395 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:31.035 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:31.662 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:32.287 13730 13730 I flutter : F13PROBE p03 focus: TextButton: After p03
+p03 Down (closed) -> DPAD_DOWN: p03 open: no | p03 focus: TextButton: After p03 | p03 chosen: Card
+12-18 13:11:33.204 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:33.210 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:33.933 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:34.552 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:35.164 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:35.791 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:11:35.846 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:11:36.421 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Transfer
+12-18 13:11:37.055 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Voucher
+p03 Enter, Down, Down, Down, Down -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+12-18 13:11:39.200 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:39.203 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:41.442 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:42.059 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:42.698 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:43.323 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:11:43.382 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 Enter, Up -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_UP: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+12-18 13:11:44.895 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:44.898 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:46.813 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:47.433 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:48.061 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:48.690 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:11:48.747 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:11:49.318 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+p03 Enter, Escape -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  ESCAPE: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card
+12-18 13:11:50.261 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:50.267 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:51.179 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:51.797 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:52.428 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:53.053 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:11:53.095 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:11:53.697 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Transfer
+12-18 13:11:54.317 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+p03 Enter, Down, Escape -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  ESCAPE: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card
+12-18 13:11:55.220 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:11:55.224 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:11:56.163 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:11:56.786 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:11:57.413 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:11:58.031 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:11:58.076 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:11:58.663 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Transfer
+12-18 13:11:59.304 13730 13730 I flutter : F13PROBE p03 chosen: Transfer
+12-18 13:11:59.304 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+p03 Enter, Down, Enter -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  ENTER: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer
+12-18 13:12:00.223 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:00.226 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:01.169 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:01.800 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:02.433 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:03.060 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:12:03.114 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:12:03.698 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Transfer
+12-18 13:12:04.324 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Voucher
+p03 Enter, Tab, Tab -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  TAB: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  TAB: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+12-18 13:12:05.231 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:05.234 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:07.450 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:08.085 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:08.707 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:09.319 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:12:09.350 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:12:09.960 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+p03 Enter, Back -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  BACK: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card
+12-18 13:12:10.877 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:10.881 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:11.823 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:12.466 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:13.089 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:13.704 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:12:13.753 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 Space -> SPACE: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+12-18 13:12:14.614 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:14.618 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:16.864 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:17.496 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:18.110 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:18.739 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:12:18.796 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+12-18 13:12:19.356 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Transfer
+12-18 13:12:19.991 13730 13730 I flutter : F13PROBE p03 chosen: Transfer
+12-18 13:12:19.992 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+p03 Enter, Down, Space -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  DPAD_DOWN: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  SPACE: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Transfer
+12-18 13:12:20.882 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:20.884 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:21.863 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:22.490 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:23.123 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:23.748 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:12:23.795 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 Enter, End -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  MOVE_END: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+12-18 13:12:25.278 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:25.283 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:27.505 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:28.133 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:28.757 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:29.370 13730 13730 I flutter : F13PROBE p03 open: yes (onTap)
+12-18 13:12:29.400 13730 13730 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 Enter, V -> ENTER: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)  //  V: (no node p03-open) | (no node p03-focus) | (no node p03-chosen)
+12-18 13:12:30.893 13730 13730 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:12:30.896 13730 13730 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:12:33.129 13730 13730 I flutter : F13PROBE p03 focus: IconButton: icon 57490
+12-18 13:12:33.744 13730 13730 I flutter : F13PROBE p03 focus: TextButton: Before p03
+12-18 13:12:34.367 13730 13730 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:12:34.989 13730 13730 I flutter : F13PROBE p03 focus: TextButton: After p03
+p03 Tab (past) -> TAB: p03 open: no | p03 focus: TextButton: After p03 | p03 chosen: Card
+12-18 13:12:35.953 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:12:35.955 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:12:38.214 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:12:38.833 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:12:39.458 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:12:40.082 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+p04 open by Enter node:  | android.widget.Button | desc="" text="p04 Card" tooltip="" state="" roleDesc="" pane="" expanded=full canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="p04 Payment type" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 609, 625) [a11yfocus,collapse]
+p04 open by Enter node:  | android.view.View | desc="p04 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 646 - 609, 772) [a11yfocus,click]
+p04 open by Enter node:  | android.view.View | desc="p04 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 772 - 609, 898) [a11yfocus,click]
+p04 open by Enter node:  | android.view.View | desc="p04 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 898 - 609, 1024) [a11yfocus,click]
+p04 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:12:41.020 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:12:41.022 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:12:41.734 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:12:42.363 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:12:42.988 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+p04 Down (closed) -> DPAD_DOWN: p04 open: no | p04 focus: IconButton: icon 57496 | p04 chosen: Card
+12-18 13:12:44.571 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:12:44.574 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:12:45.266 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:12:45.899 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:12:46.525 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:12:47.155 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, Down, Down, Down, Down -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:12:50.594 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:12:50.596 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:12:51.286 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:12:51.916 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:12:52.542 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:12:53.182 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, Up -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_UP: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:12:54.762 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:12:54.764 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:12:55.450 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:12:56.088 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:12:56.715 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:12:57.343 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, Escape -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  ESCAPE: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:12:58.911 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:12:58.913 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:12:59.597 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:00.212 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:00.838 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:01.469 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, Down, Escape -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  ESCAPE: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:13:03.683 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:03.686 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:04.371 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:04.990 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:05.629 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:06.250 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+12-18 13:13:07.505 13730 13730 I flutter : F13PROBE p04 chosen: Transfer
+p04 Enter, Down, Enter -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Transfer
+12-18 13:13:08.463 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:08.466 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:09.140 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:09.772 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:10.411 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:11.032 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+12-18 13:13:11.660 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57498
+12-18 13:13:12.287 13730 13730 I flutter : F13PROBE p04 focus: TextButton: After p04
+p04 Enter, Tab, Tab -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  TAB: p04 open: no | p04 focus: IconButton: icon 57498 | p04 chosen: Card  //  TAB: p04 open: no | p04 focus: TextButton: After p04 | p04 chosen: Card
+12-18 13:13:13.246 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:13.248 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:13.929 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:14.567 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:15.182 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:15.807 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+12-18 13:13:16.437 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: F13 probe home)
+p04 Enter, Back -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  BACK: (no node p04-open) | (no node p04-focus) | (no node p04-chosen)
+12-18 13:13:17.383 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:17.386 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:19.679 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:20.304 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:20.934 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:21.578 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Space -> SPACE: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:13:22.509 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:22.512 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:23.220 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:23.854 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:24.465 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:25.106 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, Down, Space -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  DPAD_DOWN: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  SPACE: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:13:27.329 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:27.331 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:28.006 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:28.637 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:29.261 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:29.904 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, End -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  MOVE_END: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:13:31.465 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:31.468 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:32.178 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:32.811 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:33.427 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:34.060 13730 13730 I flutter : F13PROBE p04 focus: Focus: FocusNode
+p04 Enter, V -> ENTER: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card  //  V: p04 open: no | p04 focus: Focus: FocusNode | p04 chosen: Card
+12-18 13:13:35.645 13730 13730 I flutter : F13PROBE p04 focus: Root Focus Scope
+12-18 13:13:35.648 13730 13730 I flutter : F13PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+12-18 13:13:36.328 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57490
+12-18 13:13:36.957 13730 13730 I flutter : F13PROBE p04 focus: TextButton: Before p04
+12-18 13:13:37.590 13730 13730 I flutter : F13PROBE p04 focus: IconButton: icon 57496
+12-18 13:13:38.212 13730 13730 I flutter : F13PROBE p04 focus: TextButton: After p04
+p04 Tab (past) -> TAB: p04 open: no | p04 focus: TextButton: After p04 | p04 chosen: Card
+12-18 13:13:39.170 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:13:39.174 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:13:41.412 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:13:42.028 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:13:42.649 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+p05 open by Enter node:  | android.widget.Button | desc="" text="p05 Card" tooltip="" state="" roleDesc="" pane="" expanded=full canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="p05 Payment type" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 609, 625) [a11yfocus,collapse]
+p05 open by Enter node:  | android.view.View | desc="p05 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 646 - 609, 772) [a11yfocus,click]
+p05 open by Enter node:  | android.view.View | desc="p05 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 772 - 609, 898) [a11yfocus,click]
+p05 open by Enter node:  | android.view.View | desc="p05 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 898 - 609, 1024) [a11yfocus,click]
+p05 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:13:44.223 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:13:44.226 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:13:44.920 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:13:45.560 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:13:46.176 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Down (closed) -> DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:13:47.744 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:13:47.746 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:13:48.439 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:13:49.071 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:13:49.697 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, Down, Down, Down, Down -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:13:53.746 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:13:53.749 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:13:54.448 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:13:55.082 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:13:55.712 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, Up -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_UP: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:13:57.887 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:13:57.890 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:13:58.600 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:13:59.232 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:13:59.850 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, Escape -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  ESCAPE: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:14:02.070 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:02.073 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:02.754 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:03.385 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:04.000 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, Down, Escape -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  ESCAPE: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:14:06.793 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:06.795 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:07.504 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:08.141 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:08.777 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+12-18 13:14:10.644 13730 13730 I flutter : F13PROBE p05 chosen: Transfer
+p05 Enter, Down, Enter -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Transfer
+12-18 13:14:11.590 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:11.593 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:12.291 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:12.906 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:13.542 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+12-18 13:14:14.795 13730 13730 I flutter : F13PROBE p05 focus: TextButton: After p05
+12-18 13:14:15.418 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+p05 Enter, Tab, Tab -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  TAB: p05 open: no | p05 focus: TextButton: After p05 | p05 chosen: Card  //  TAB: p05 open: no | p05 focus: IconButton: icon 57490 | p05 chosen: Card
+12-18 13:14:16.364 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:16.366 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:17.060 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:17.699 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:18.325 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+12-18 13:14:19.568 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: F13 probe home)
+p05 Enter, Back -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  BACK: (no node p05-open) | (no node p05-focus) | (no node p05-chosen)
+12-18 13:14:20.504 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:20.508 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:22.768 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:23.395 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:24.009 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+12-18 13:14:24.640 13730 13730 I flutter : F13PROBE p05 focus: Focus: FocusNode
+p05 Space -> SPACE: p05 open: no | p05 focus: Focus: FocusNode | p05 chosen: Card
+12-18 13:14:25.584 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:25.587 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:26.282 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:26.913 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:27.524 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, Down, Space -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  DPAD_DOWN: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  SPACE: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:14:30.323 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:30.326 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:31.017 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:31.646 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:32.271 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, End -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  MOVE_END: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:14:34.469 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:34.472 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:35.165 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:35.797 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:36.431 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+p05 Enter, V -> ENTER: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card  //  V: p05 open: no | p05 focus: IconButton: icon 57496 | p05 chosen: Card
+12-18 13:14:38.622 13730 13730 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:14:38.626 13730 13730 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+12-18 13:14:39.309 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57490
+12-18 13:14:39.936 13730 13730 I flutter : F13PROBE p05 focus: TextButton: Before p05
+12-18 13:14:40.565 13730 13730 I flutter : F13PROBE p05 focus: IconButton: icon 57496
+12-18 13:14:41.183 13730 13730 I flutter : F13PROBE p05 focus: TextButton: After p05
+p05 Tab (past) -> TAB: p05 open: no | p05 focus: TextButton: After p05 | p05 chosen: Card
+12-18 13:14:42.143 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:14:42.145 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:14:44.415 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:14:45.048 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:14:45.675 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+p06 open by Enter node:  | android.widget.Button | desc="" text="p06 Card" tooltip="" state="" roleDesc="" pane="" expanded=full canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="p06 Payment type" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 609, 625) [a11yfocus,collapse]
+p06 open by Enter node:  | android.view.View | desc="p06 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 646 - 609, 772) [a11yfocus,click]
+p06 open by Enter node:  | android.view.View | desc="p06 Transfer" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 772 - 609, 898) [a11yfocus,click]
+p06 open by Enter node:  | android.view.View | desc="p06 Voucher" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 898 - 609, 1024) [a11yfocus,click]
+p06 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:14:47.243 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:14:47.246 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:14:47.950 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:14:48.569 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:14:49.179 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Down (closed) -> DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:14:50.771 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:14:50.775 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:14:51.426 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:14:52.044 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:14:52.660 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, Down, Down, Down, Down -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:14:56.708 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:14:56.710 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:14:57.380 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:14:58.000 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:14:58.613 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, Up -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_UP: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:15:00.785 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:00.787 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:01.492 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:02.121 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:02.750 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, Escape -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  ESCAPE: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:15:04.976 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:04.978 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:05.648 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:06.269 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:06.898 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, Down, Escape -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  ESCAPE: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:15:09.743 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:09.745 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:10.396 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:11.029 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:11.660 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+12-18 13:15:13.534 13730 13730 I flutter : F13PROBE p06 chosen: Transfer
+p06 Enter, Down, Enter -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Transfer
+12-18 13:15:14.500 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:14.502 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:15.189 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:15.824 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:16.469 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+12-18 13:15:17.712 13730 13730 I flutter : F13PROBE p06 focus: TextField: FocusNode
+12-18 13:15:18.340 13730 13730 I flutter : F13PROBE p06 focus: TextButton: After p06
+p06 Enter, Tab, Tab -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  TAB: p06 open: no | p06 focus: TextField: FocusNode | p06 chosen: Card  //  TAB: p06 open: no | p06 focus: TextButton: After p06 | p06 chosen: Card
+12-18 13:15:19.276 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:19.279 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:19.977 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:20.610 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:21.241 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+12-18 13:15:22.474 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: F13 probe home)
+p06 Enter, Back -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  BACK: (no node p06-open) | (no node p06-focus) | (no node p06-chosen)
+12-18 13:15:23.425 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:23.428 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:25.689 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:26.306 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:26.918 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+12-18 13:15:27.535 13730 13730 I flutter : F13PROBE p06 focus: Focus: FocusNode
+p06 Space -> SPACE: p06 open: no | p06 focus: Focus: FocusNode | p06 chosen: Card
+12-18 13:15:28.509 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:28.512 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:29.178 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:29.798 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:30.410 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, Down, Space -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  DPAD_DOWN: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  SPACE: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:15:33.235 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:33.238 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:33.902 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:34.518 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:35.128 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, End -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  MOVE_END: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:15:37.339 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:37.343 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:38.009 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:38.638 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:39.280 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+p06 Enter, V -> ENTER: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card  //  V: p06 open: no | p06 focus: IconButton: icon 57496 | p06 chosen: Card
+12-18 13:15:41.459 13730 13730 I flutter : F13PROBE p06 focus: Root Focus Scope
+12-18 13:15:41.462 13730 13730 I flutter : F13PROBE p06 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p06)
+12-18 13:15:42.171 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57490
+12-18 13:15:42.817 13730 13730 I flutter : F13PROBE p06 focus: TextButton: Before p06
+12-18 13:15:43.438 13730 13730 I flutter : F13PROBE p06 focus: IconButton: icon 57496
+12-18 13:15:44.054 13730 13730 I flutter : F13PROBE p06 focus: TextField: FocusNode
+p06 Tab (past) -> TAB: p06 open: no | p06 focus: TextField: FocusNode | p06 chosen: Card
+12-18 13:15:44.952 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:15:44.954 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:15:47.199 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:15:47.816 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:15:48.432 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+p07 open by Enter node:  | android.view.View | desc="p07 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 346, 531) [a11yfocus]
+p07 open by Enter node:  | android.widget.SeekBar | desc="p07 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 531 - 1038, 924) [a11yfocus,scrollFwd]
+p07 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:15:49.954 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:15:49.958 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:15:50.698 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:15:51.313 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:15:51.937 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Down (closed) -> DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:15:53.466 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:15:53.469 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:15:54.210 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:15:54.837 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:15:55.450 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, Down, Down, Down, Down -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:15:59.439 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:15:59.442 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:00.194 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:00.819 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:01.445 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+12-18 13:16:02.689 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+p07 Enter, Up -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_UP: p07 open: no | p07 focus: TextButton: Before p07 | p07 chosen: Card
+12-18 13:16:03.575 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:03.578 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:04.333 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:04.966 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:05.579 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, Escape -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  ESCAPE: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:07.729 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:07.731 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:08.464 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:09.095 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:09.723 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, Down, Escape -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  ESCAPE: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:12.451 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:12.454 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:13.217 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:13.838 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:14.465 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, Down, Enter -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:17.207 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:17.210 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:17.965 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:18.587 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:19.217 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+12-18 13:16:20.451 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:21.066 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+p07 Enter, Tab, Tab -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  TAB: p07 open: no | p07 focus: IconButton: icon 57490 | p07 chosen: Card  //  TAB: p07 open: no | p07 focus: TextButton: Before p07 | p07 chosen: Card
+12-18 13:16:21.984 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:21.987 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:22.721 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:23.346 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:23.986 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+12-18 13:16:25.229 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: F13 probe home)
+p07 Enter, Back -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  BACK: (no node p07-open) | (no node p07-focus) | (no node p07-chosen)
+12-18 13:16:26.127 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:26.129 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:28.378 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:28.993 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:29.610 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Space -> SPACE: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:31.137 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:31.142 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:31.875 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:32.506 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:33.136 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, Down, Space -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  DPAD_DOWN: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  SPACE: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:35.900 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:35.904 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:36.637 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:37.268 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:37.884 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, End -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  MOVE_END: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:40.021 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:40.024 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:40.761 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:41.384 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:42.016 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+p07 Enter, V -> ENTER: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card  //  V: p07 open: no | p07 focus: TextButton: After p07 | p07 chosen: Card
+12-18 13:16:44.159 13730 13730 I flutter : F13PROBE p07 focus: Root Focus Scope
+12-18 13:16:44.163 13730 13730 I flutter : F13PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+12-18 13:16:44.898 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+12-18 13:16:45.526 13730 13730 I flutter : F13PROBE p07 focus: TextButton: Before p07
+12-18 13:16:46.151 13730 13730 I flutter : F13PROBE p07 focus: TextButton: After p07
+12-18 13:16:46.775 13730 13730 I flutter : F13PROBE p07 focus: IconButton: icon 57490
+p07 Tab (past) -> TAB: p07 open: no | p07 focus: IconButton: icon 57490 | p07 chosen: Card
+12-18 13:16:47.658 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:16:47.661 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:16:49.891 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:16:50.520 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:16:51.137 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:16:51.752 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:16:51.799 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+p09 open by Enter node:  | android.widget.SeekBar | desc="p09 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(0, 1873 - 1080, 2361) [a11yfocus,scrollFwd]
+p09 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:16:52.664 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:16:52.667 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:16:54.895 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:16:55.520 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:16:56.133 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:16:56.756 13730 13730 I flutter : F13PROBE p09 focus: TextButton: After p09
+p09 Down (closed) -> DPAD_DOWN: p09 open: no | p09 focus: TextButton: After p09 | p09 chosen: Card
+12-18 13:16:57.666 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:16:57.669 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:16:58.410 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:16:59.042 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:16:59.677 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:00.291 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:00.338 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, Down, Down, Down, Down -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:03.677 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:03.680 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:05.916 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:06.547 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:07.175 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:07.794 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:07.842 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, Up -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_UP: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:09.325 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:09.328 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:11.230 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:11.847 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:12.465 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:13.088 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:13.142 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+12-18 13:17:13.724 13730 13730 I flutter : F13PROBE p09 open: no
+12-18 13:17:13.724 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+p09 Enter, Escape -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  ESCAPE: p09 open: no | p09 focus: CupertinoButton: p09 Card | p09 chosen: Card
+12-18 13:17:14.602 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:14.605 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:15.703 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:16.329 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:16.949 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:17.571 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:17.627 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+12-18 13:17:18.828 13730 13730 I flutter : F13PROBE p09 open: no
+12-18 13:17:18.829 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+p09 Enter, Down, Escape -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  ESCAPE: p09 open: no | p09 focus: CupertinoButton: p09 Card | p09 chosen: Card
+12-18 13:17:19.734 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:19.736 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:20.785 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:21.415 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:22.041 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:22.652 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:22.700 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, Down, Enter -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:24.804 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:24.807 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:27.031 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:27.665 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:28.303 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:28.917 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:28.949 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, Tab, Tab -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  TAB: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  TAB: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:31.065 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:31.068 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:33.293 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:33.911 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:34.530 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:35.143 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:35.182 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+12-18 13:17:35.768 13730 13730 I flutter : F13PROBE p09 open: no
+12-18 13:17:35.768 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+p09 Enter, Back -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  BACK: p09 open: no | p09 focus: CupertinoButton: p09 Card | p09 chosen: Card
+12-18 13:17:36.652 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:36.655 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:37.717 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:38.334 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:38.965 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:39.587 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:39.646 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Space -> SPACE: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:40.505 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:40.509 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:42.713 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:43.329 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:43.942 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:44.554 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:44.599 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, Down, Space -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  DPAD_DOWN: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  SPACE: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:46.682 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:46.685 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:48.895 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:49.513 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:50.125 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:50.736 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:50.792 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, End -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  MOVE_END: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:52.250 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:52.253 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:17:54.463 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:17:55.077 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:17:55.695 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:17:56.305 13730 13730 I flutter : F13PROBE p09 open: yes
+12-18 13:17:56.349 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: p09 Card)
+p09 Enter, V -> ENTER: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)  //  V: (no node p09-open) | (no node p09-focus) | (no node p09-chosen)
+12-18 13:17:57.823 13730 13730 I flutter : F13PROBE p09 focus: Root Focus Scope
+12-18 13:17:57.827 13730 13730 I flutter : F13PROBE p09 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p09)
+12-18 13:18:00.067 13730 13730 I flutter : F13PROBE p09 focus: IconButton: icon 57490
+12-18 13:18:00.681 13730 13730 I flutter : F13PROBE p09 focus: TextButton: Before p09
+12-18 13:18:01.293 13730 13730 I flutter : F13PROBE p09 focus: CupertinoButton: p09 Card
+12-18 13:18:01.902 13730 13730 I flutter : F13PROBE p09 focus: TextButton: After p09
+p09 Tab (past) -> TAB: p09 open: no | p09 focus: TextButton: After p09 | p09 chosen: Card
+12-18 13:18:02.801 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:02.804 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:05.034 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:05.649 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:06.265 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+p12 open by Enter node:  | android.widget.SeekBar | desc="p12 Card, p12 Payment type" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=false window=1 Rect(42, 478 - 1038, 872) [a11yfocus,scrollFwd]
+p12 open by Enter windows: 3:null, 1:Flutter A11Y Techniques
+12-18 13:18:07.769 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:07.772 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:08.522 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:09.145 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:09.756 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Down (closed) -> DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:11.256 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:11.260 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:12.004 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:12.631 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:13.241 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, Down, Down, Down, Down -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:17.250 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:17.252 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:17.985 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:18.600 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:19.219 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+12-18 13:18:20.451 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+p12 Enter, Up -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_UP: p12 open: no | p12 focus: TextButton: Before p12 | p12 chosen: Card
+12-18 13:18:21.336 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:21.339 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:22.083 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:22.698 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:23.327 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, Escape -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  ESCAPE: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:25.443 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:25.446 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:26.190 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:26.805 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:27.423 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, Down, Escape -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  ESCAPE: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:30.162 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:30.165 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:30.900 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:31.531 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:32.160 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, Down, Enter -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:34.920 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:34.922 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:35.649 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:36.276 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:36.897 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+12-18 13:18:38.131 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:38.744 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+p12 Enter, Tab, Tab -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  TAB: p12 open: no | p12 focus: IconButton: icon 57490 | p12 chosen: Card  //  TAB: p12 open: no | p12 focus: TextButton: Before p12 | p12 chosen: Card
+12-18 13:18:39.642 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:39.645 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:40.380 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:41.000 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:41.611 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+12-18 13:18:42.850 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: F13 probe home)
+p12 Enter, Back -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  BACK: (no node p12-open) | (no node p12-focus) | (no node p12-chosen)
+12-18 13:18:43.748 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:43.750 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:45.993 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:46.607 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:47.220 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Space -> SPACE: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:48.732 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:48.735 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:49.469 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:50.084 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:50.694 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, Down, Space -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  DPAD_DOWN: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  SPACE: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:53.432 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:53.434 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:54.180 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:54.814 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:55.427 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, End -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  MOVE_END: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:18:57.561 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:18:57.564 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:18:58.302 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:18:58.918 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:18:59.533 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+p12 Enter, V -> ENTER: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card  //  V: p12 open: no | p12 focus: TextButton: After p12 | p12 chosen: Card
+12-18 13:19:01.679 13730 13730 I flutter : F13PROBE p12 focus: Root Focus Scope
+12-18 13:19:01.682 13730 13730 I flutter : F13PROBE p12 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p12)
+12-18 13:19:02.406 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+12-18 13:19:03.028 13730 13730 I flutter : F13PROBE p12 focus: TextButton: Before p12
+12-18 13:19:03.656 13730 13730 I flutter : F13PROBE p12 focus: TextButton: After p12
+12-18 13:19:04.267 13730 13730 I flutter : F13PROBE p12 focus: IconButton: icon 57490
+p12 Tab (past) -> TAB: p12 open: no | p12 focus: IconButton: icon 57490 | p12 chosen: Card

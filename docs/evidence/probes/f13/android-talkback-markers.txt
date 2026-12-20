@@ -1,0 +1,21 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-18 13:19:42.921 24010 24010 I flutter : F13PROBE p01 focus: Root Focus Scope
+12-18 13:19:42.927 24010 24010 I flutter : F13PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+12-18 13:19:54.621 24010 24010 I flutter : F13PROBE p01 open: yes (onTap)
+p01 action 16: true
+12-18 13:19:54.622 24010 24010 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+12-18 13:19:54.672 24010 24010 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 after click: (no node p01-open) | (no node p01-focus) | (no node p01-chosen); a11y focus on:  | android.view.MenuItem | desc="p01 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=true window=1 Rect(0, 478 - 411, 604) [clra11y,click]
+12-18 13:20:10.680 24010 24010 I flutter : F13PROBE p01 focus: InkWell: p01 Card
+p01 after Back: p01 open: yes (onTap) | p01 focus: InkWell: p01 Card | p01 chosen: Card; a11y focus on:  | android.widget.Button | desc="Back" text="" tooltip="Back" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=true window=1 Rect(11, 153 - 137, 279) [clra11y,click]
+12-18 13:20:14.980 24010 24010 I flutter : F13PROBE p03 focus: Root Focus Scope
+12-18 13:20:14.983 24010 24010 I flutter : F13PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+12-18 13:20:26.180 24010 24010 I flutter : F13PROBE p03 open: yes (onTap)
+p03 action 16: true
+12-18 13:20:26.182 24010 24010 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+12-18 13:20:26.222 24010 24010 I flutter : F13PROBE p03 focus: InkWell: p03 Card
+p03 after click: (no node p03-open) | (no node p03-focus) | (no node p03-chosen); a11y focus on:  | android.view.MenuItem | desc="p03 Card" text="" tooltip="" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=true a11yFocused=true window=1 Rect(0, 489 - 1080, 615) [clra11y,click]
+12-18 13:20:42.217 24010 24010 I flutter : F13PROBE p03 focus: DropdownButton<String>: p03 Card
+p03 after Back: p03 open: yes (onTap) | p03 focus: DropdownButton<String>: p03 Card | p03 chosen: Card; a11y focus on:  | android.widget.Button | desc="Back" text="" tooltip="Back" state="" roleDesc="" pane="" expanded=- canOpenPopup=false dismissable=false checked=false selected=false enabled=true editable=false hint="" rangeInfo=null focusable=true focused=false a11yFocused=true window=1 Rect(11, 153 - 137, 279) [clra11y,click]
+12-18 13:20:46.568 24010 24010 I flutter : F13PROBE p05 focus: Root Focus Scope
+12-18 13:20:46.570 24010 24010 I flutter : F13PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)

@@ -89,6 +89,7 @@ example is added without a decision.
 | [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
+| [F18 Rating control](#f18-rating-control) | 2 | 0 | 0 | 2 |
 | [I01 Focusable and clickable controls](#i01-focusable-and-clickable-controls) | 3 | 2 | 0 | 1 |
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
@@ -122,7 +123,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 179 | 52 | 14 | 113 |
+| All | 181 | 52 | 14 | 115 |
 
 ## C01 Button
 
@@ -395,6 +396,16 @@ not filled ([FL-631](flutter-limitations.md#fl-631)).
 | `good-cupertino` | Nothing is built: `Semantics(label:)` on the `CupertinoTextField`, its visible label in `ExcludeSemantics`, as F01; `CupertinoButton`s whose `Icon` has a `semanticLabel` | none (FL-630); the nearest is a `CupertinoTextField` and two `CupertinoButton`s | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R6: APG Spinbutton, MDN input type=number | not custom |
 | `good-live-value` | Nothing: a `Text` in `Semantics(liveRegion: true)`, a documented property applied as its API documentation describes, between `IconButton`s with `tooltip` | none (FL-630) | none (FL-631, FL-633) | R4, R7: APG Spinbutton | not custom |
 
+## F13 Select, picker, and listbox
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-form-field` | Nothing: `DropdownButtonFormField` named by `InputDecoration(labelText:)` | `DropdownButtonFormField` | none: what it lacks is not filled ([FL-640](flutter-limitations.md#fl-640), [FL-641](flutter-limitations.md#fl-641)) | R1, R4, R6, R7: iOS Pickers, Android Views Dropdown selection menus, APG select-only combobox, MDN: select | not custom |
+| `good-picker` | The picker merged with the text above it (`MergeSemantics`), so that its node takes the text as its name; `itemExtent` from the text scaler so that rows grow with the text | `CupertinoPicker`, which has no label parameter | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644)) | R1, R3: iOS Pickers | borderline: as F08 `good-cupertino`: the merge is documented and the picker keeps its own value and adjust actions, but the labelled control is assembled by hand. |
+| `good-popup-picker` | The label as text in the sample's `CupertinoButton`, before the value, so that the button is named by it (the button's own child); the picker in the popup is `good-picker`'s; the popup sized to the picker instead of the sample's 216 pixels, and given the Cupertino text style for its label | `CupertinoPicker` in `showCupertinoModalPopup`, as `CupertinoPicker`'s own sample | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644), on the web [FL-002](flutter-limitations.md#fl-002)) | R1, R3, R7: iOS Pickers | not custom |
+
 ## F16 Date and time pickers
 
 Flagged: none.
@@ -403,6 +414,15 @@ Flagged: none.
 | --- | --- | --- | --- | --- | --- |
 | `good-date` | Nothing: `showDatePicker` through its documented parameters (`currentDate`, `selectableDayPredicate`, `helpText`, `fieldLabelText`, `errorFormatText`, `errorInvalidText`), opened from an `OutlinedButton.icon`; the dialog named by its title with `Semantics(namesRoute: true, label:)` given by the picker's `builder`, as C08's `good-material` names its dialog | `showDatePicker`, `OutlinedButton` | No parameter of the picker names its dialog on the web ([FL-700](flutter-limitations.md#fl-700)), filled with the documented property; no grid ([FL-670](flutter-limitations.md#fl-670)) and only the arrow keys ([FL-671](flutter-limitations.md#fl-671)) are left as they are | R1, R2, R3, R5, R6, R7: APG Date Picker Dialog, MDN input type=date, F02, F06, 4.1.2, 2.1.1 | not custom |
 | `good-time` | Nothing: `showTimePicker` with `helpText` and the same `builder`, its keyboard button left in, opened from an `OutlinedButton.icon` | `showTimePicker`, `OutlinedButton` | The dialog's name on the web ([FL-700](flutter-limitations.md#fl-700)); the dial's lack of keys ([FL-672](flutter-limitations.md#fl-672)) is met by the picker's own typed mode, not filled | R1, R2, R7, R8: MDN input type=time, iOS Date & Time Pickers, 4.1.2, 2.1.1 | not custom |
+
+## F18 Rating control
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-slider` | Nothing: a `Slider` with `divisions` and `semanticFormatterCallback`, merged with its text (`MergeSemantics`, through `TestId`), the visible value in `ExcludeSemantics` | `Slider`; Flutter has no rating widget ([FL-690](flutter-limitations.md#fl-690)) | none | R1, R2, R3, R4, R5: Android View: RatingBar Controls, APG Rating Radio Group, APG Slider | not custom |
+| `good-radio` | Nothing: `RadioGroup` round a `Text` and five `RadioListTile`s, as F08 `good-group` | `RadioGroup`, `RadioListTile`; no rating widget ([FL-690](flutter-limitations.md#fl-690)) | None filled (`RadioGroup` has no label parameter, [FL-046](flutter-limitations.md#fl-046); the text inside names it) | R1, R2, R3, R4, R5: Android View: RatingBar Controls, APG Rating Radio Group, APG Slider | not custom |
 
 ## I01 Focusable and clickable controls
 

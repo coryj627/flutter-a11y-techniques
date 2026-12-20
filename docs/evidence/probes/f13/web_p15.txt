@@ -1,0 +1,9 @@
+F13P15 elements: ["FLT-SEMANTICS role=button aria-label=null aria-expanded=false value=null tabindex=null"]
+F13P15 ax: ["button \"Back\" value=\"\"","button \"Pay\" value=\"\"","button \"\" value=\"\""]
+F13P15 Tab 1: FLT-SEMANTICS role=button aria-label=null value=null text="Back"
+F13P15 Tab 2: FLT-SEMANTICS role=button aria-label=null value=null text="Back"
+F13P15 Tab 3: FLT-SEMANTICS role=button aria-label=null value=null text="Pay"
+F13P15 Shift+Tab: FLT-SEMANTICS role=button aria-label=null value=null text="Pay"
+F13P15 after Enter: FLT-SEMANTICS role=button aria-label=null value=null text="Pay" | buttons named Voucher: 1
+F13P15 after Down: FLT-SEMANTICS role=button aria-label=null value=null text="Pay"
+F13P15 after Enter: FLT-SEMANTICS role=button aria-label=null value=null text="Pay" | Paying by: Transfer
