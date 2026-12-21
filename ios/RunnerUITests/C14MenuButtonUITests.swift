@@ -120,42 +120,39 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     XCTFail("\(context): Command+period did not arrive as Escape in three launches", file: file, line: line)
   }
 
-  /// PROBE (throwaway): how often Command+period arrives as Escape, by the
-  /// way it is sent. Five launches a way, six presses a launch.
+  /// PROBE 2 (throwaway): does a Command+period seen to arrive as Escape
+  /// make later Shift keys keep their Shift? Shift+period is ">" in the
+  /// key log with its Shift and "." without.
   func testProbeModifierDelivery() {
-    let ways: [(String, () -> Void)] = [
-      ("A typeKey(., command)", { self.app.typeKey(".", modifierFlags: .command) }),
-      ("B perform(command){typeKey(., [])}", {
-        XCUIElement.perform(withKeyModifiers: .command) { self.app.typeKey(".", modifierFlags: []) }
-      }),
-      ("C perform(command){typeKey(., command)}", {
-        XCUIElement.perform(withKeyModifiers: .command) { self.app.typeKey(".", modifierFlags: .command) }
-      }),
-      ("D typeKey(command) then typeKey(., command)", {
-        self.app.typeKey(XCUIKeyboardKey.command.rawValue, modifierFlags: [])
-        usleep(300_000)
-        self.app.typeKey(".", modifierFlags: .command)
-      }),
-    ]
-    for (name, send) in ways {
-      var arrived = 0, sent = 0
-      for launch in 1...5 {
-        open("good-anchor", keyLog: true)
-        var marks = ""
-        for _ in 1...6 {
-          guard let before = escapesLogged else { marks += "?"; continue }
-          send()
-          sent += 1
-          let deadline = Date().addingTimeInterval(2.5)
-          while (escapesLogged ?? before) <= before && Date() < deadline { usleep(150_000) }
-          let ok = (escapesLogged ?? before) > before
-          if ok { arrived += 1 }
-          marks += ok ? "E" : "x"
-          usleep(500_000)
-        }
-        print("C14MODPROBE \(name) | launch \(launch): \(marks) | log: \(keyLog) | status shown: \(status("good-anchor").exists)")
+    func lastKey() -> String {
+      guard let r = keyLog.range(of: #"Last key: (.*), Escapes"#, options: .regularExpression) else { return "?" }
+      return String(keyLog[r].dropFirst("Last key: ".count).dropLast(", Escapes".count))
+    }
+    func shiftPeriods(_ n: Int) -> String {
+      var marks = ""
+      for _ in 1...n {
+        app.typeKey("a", modifierFlags: [])
+        usleep(500_000)
+        app.typeKey(".", modifierFlags: .shift)
+        usleep(900_000)
+        marks += "[" + lastKey() + "]"
       }
-      print("C14MODPROBE \(name) | TOTAL \(arrived)/\(sent)")
+      return marks
+    }
+    for launch in 1...8 {
+      open("good-anchor", keyLog: true)
+      print("C14MODPROBE E no warm-up | launch \(launch): \(shiftPeriods(5))")
+    }
+    for launch in 1...8 {
+      open("good-anchor", keyLog: true)
+      var sent = 0
+      while (escapesLogged ?? 0) == 0 && sent < 6 {
+        app.typeKey(".", modifierFlags: .command)
+        sent += 1
+        let deadline = Date().addingTimeInterval(2.5)
+        while (escapesLogged ?? 0) == 0 && Date() < deadline { usleep(150_000) }
+      }
+      print("C14MODPROBE F warmed by Command+period (\(sent) sent, log: \(keyLog)) | launch \(launch): \(shiftPeriods(5)) | status shown: \(status("good-anchor").exists)")
     }
   }
 
