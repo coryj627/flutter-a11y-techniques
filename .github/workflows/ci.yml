@@ -250,10 +250,14 @@ jobs:
           fi
           exit "$status"
 
-  # L3 on iOS: XCUITest on a simulator. The VoiceOver test needs Xcode 27 and
-  # an iOS 27 simulator; with anything older it compiles to a skip, so speech
-  # is only checked locally (python3 tool/voiceover_ios.py <ID>) until the hosted image
-  # has them.
+  # L3 on iOS: XCUITest on an iOS 27 simulator, on GitHub's xcode-27 image
+  # with the Xcode the evidence is recorded with (27.2). On macos-latest
+  # (Xcode 26.6, iOS 26.5) typeKey lost key modifiers: Command+period
+  # arrived as a plain "." and Shift+Tab as Tab, in C10, C14 and F15 on
+  # seven of wave 6's ten pull requests (docs/waves/wave-6.md), and I08 and
+  # I04 skipped their modifier tests there. On iOS 27 they arrive (I08's
+  # ios_suite_x3.txt). The VoiceOver test needs Xcode 27 and an iOS 27
+  # simulator, and with anything older compiles to a skip.
   #
   # The test classes are split into four shards, each a job with a
   # simulator of its own. In one job the tests took 3 hours 46 minutes
@@ -283,7 +287,7 @@ jobs:
 
   ios-shard:
     needs: [ios-plan]
-    runs-on: macos-latest
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
@@ -299,6 +303,11 @@ jobs:
       UI: ${{ github.workspace }}/build/ios_ui
     steps:
       - uses: actions/checkout@v4
+      # The image's default Xcode is older; a missing 27.2 fails here.
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
