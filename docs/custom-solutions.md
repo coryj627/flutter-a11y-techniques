@@ -81,6 +81,7 @@ example is added without a decision.
 | [F02 Input instructions](#f02-input-instructions) | 3 | 0 | 0 | 3 |
 | [F03 Keyboard types](#f03-keyboard-types) | 4 | 0 | 0 | 4 |
 | [F04 Autofill and input purpose](#f04-autofill-and-input-purpose) | 4 | 0 | 0 | 4 |
+| [F05 Redundant entry](#f05-redundant-entry) | 3 | 0 | 0 | 3 |
 | [F06 Error identification and announcement](#f06-error-identification-and-announcement) | 2 | 2 | 0 | 0 |
 | [F07 Checkbox](#f07-checkbox) | 5 | 1 | 2 | 2 |
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
@@ -126,7 +127,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 186 | 52 | 14 | 120 |
+| All | 189 | 52 | 14 | 123 |
 
 ## C01 Button
 
@@ -324,6 +325,16 @@ Nothing flagged.
 | `good-new-account` | Nothing: `AutofillGroup`, two `TextField`s (`AutofillHints.email`, and `AutofillHints.newPassword` with `obscureText: true`), and `TextInput.finishAutofillContext()` on a `FilledButton` | `AutofillGroup`, `TextField`, `TextInput.finishAutofillContext` | none | R1, R4: Android View Autofill Input Fields, Android Compose Autofill Controls, MDN: autocomplete | not custom |
 | `good-one-time-code` | Nothing: `TextField(autofillHints: [AutofillHints.oneTimeCode])` | `TextField` | none | R1: MDN: autocomplete | not custom |
 | `good-cupertino` | Nothing is built: `Semantics(label:)` on each field, the visible label in `ExcludeSemantics`, in an `AutofillGroup` | `CupertinoTextField`, `AutofillGroup` | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R1, R4: Android View Autofill Input Fields, Android Compose Autofill Controls, MDN: autocomplete | not custom |
+
+## F05 Redundant entry
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-same-as-shipping` | Nothing: a `CheckboxListTile` whose `onChanged` sets the billing fields' `TextEditingController.text` from the shipping fields' | `CheckboxListTile`, `TextFormField` | none | R1, R2, R3: iOS Redundant Entry, Android View and Compose Autofill (Supply known application data), Understanding 3.3.7, G221 | not custom |
+| `good-steps` | Nothing: the second step is a `MaterialPageRoute` pushed with the first step's text, which its field takes as `initialValue` | `Navigator.push`, `TextFormField` | none | R1, R2, R3: iOS Redundant Entry, Android View and Compose Autofill (Supply known application data), Understanding 3.3.7, G221 | not custom |
+| `good-cupertino` | Nothing is built: `MergeSemantics` round a `CupertinoListTile` with a trailing `CupertinoSwitch` and `onTap`, as the `CupertinoSwitch` documentation shows (as F09's `good-cupertino`); each field a `CupertinoTextField` with `Semantics(label:)` and its visible label in `ExcludeSemantics` | `CupertinoSwitch` in a `CupertinoListTile`, `CupertinoTextField` | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R1, R2, R3: iOS Redundant Entry, Android View and Compose Autofill (Supply known application data), Understanding 3.3.7, G221 | not custom |
 
 ## F06 Error identification and announcement
 

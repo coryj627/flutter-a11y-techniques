@@ -1,0 +1,188 @@
+F05PROBE chromium start focus=H2
+F05PROBE chromium start {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"false","text":"","input":null}
+F05PROBE chromium start {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"false","text":"","input":null}
+F05PROBE chromium start {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE chromium start {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium start AX heading name="F05 probe" value="" focusable=true,focused=true,level=2
+F05PROBE chromium start AX checkbox name="06 Copy typed order" value="" focusable=true,checked=false
+F05PROBE chromium start AX switch name="10 Cupertino copy" value="" focusable=true,checked=false
+F05PROBE chromium start AX button name="08 Open step two" value="" focusable=true
+F05PROBE chromium start AX textbox name="03 Typed order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX StaticText name="08 Open step two" value="" 
+F05PROBE chromium start AX textbox name="07 Copied order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX textbox name="11 Cupertino copied" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX textbox name="01 Prefilled order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX textbox name="02 Controller order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX textbox name="04 Empty order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX textbox name="05 Cupertino order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium start AX StaticText name="12 End" value="" 
+F05PROBE chromium typed focus=INPUT 03 Typed order p03
+F05PROBE chromium typed {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"ORD-7","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium typed {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"false","text":"","input":null}
+F05PROBE chromium typed {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"false","text":"","input":null}
+F05PROBE chromium typed {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE chromium typed {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium typed {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium typed {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium typed {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium typed {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium typed {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked focus=FLT-SEMANTICS 06 Copy typed order p06
+F05PROBE chromium ticked {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"ORD-7","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"true","text":"","input":null}
+F05PROBE chromium ticked {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"false","text":"","input":null}
+F05PROBE chromium ticked {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE chromium ticked {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium ticked AX heading name="F05 probe" value="" focusable=true,level=2
+F05PROBE chromium ticked AX checkbox name="06 Copy typed order" value="" focusable=true,focused=true,checked=true
+F05PROBE chromium ticked AX switch name="10 Cupertino copy" value="" focusable=true,checked=false
+F05PROBE chromium ticked AX button name="08 Open step two" value="" focusable=true
+F05PROBE chromium ticked AX textbox name="03 Typed order" value="ORD-7" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX StaticText name="08 Open step two" value="" 
+F05PROBE chromium ticked AX textbox name="07 Copied order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX textbox name="11 Cupertino copied" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX textbox name="01 Prefilled order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX textbox name="02 Controller order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX textbox name="04 Empty order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX textbox name="05 Cupertino order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium ticked AX StaticText name="12 End" value="" 
+F05PROBE chromium switched focus=FLT-SEMANTICS 10 Cupertino copy p10
+F05PROBE chromium switched {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"ORD-7","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium switched {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"true","text":"","input":null}
+F05PROBE chromium switched {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"true","text":"","input":null}
+F05PROBE chromium switched {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE chromium switched {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium switched {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium switched {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium switched {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium switched {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium switched {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two focus=FLT-SEMANTICS
+F05PROBE chromium step-two {"id":"p09","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"09 Carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two {"id":"p13","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"13 Not carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two AX button name="Back" value="" focusable=true,focused=true
+F05PROBE chromium step-two AX heading name="Step two" value="" level=2
+F05PROBE chromium step-two AX textbox name="09 Carried order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium step-two AX textbox name="13 Not carried order" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium step-two AX StaticText name="14 End of step two" value="" 
+F05PROBE chromium back focus=FLT-SEMANTICS  p08
+F05PROBE chromium back {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium back {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"true","text":"","input":null}
+F05PROBE chromium back {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"true","text":"","input":null}
+F05PROBE chromium back {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE chromium back {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium back {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium back {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium back {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium back {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium back {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two-by-enter focus=FLT-SEMANTICS
+F05PROBE chromium step-two-by-enter {"id":"p09","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"09 Carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two-by-enter {"id":"p13","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"13 Not carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two-tab focus=FLT-SEMANTICS
+F05PROBE chromium step-two-tab {"id":"p09","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"09 Carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE chromium step-two-tab {"id":"p13","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"13 Not carried order","valueAttr":null,"readonly":false,"type":"text"}}
+  ✓  1 [chromium] › probe_f05.js:45:1 › probe (8.5s)
+F05PROBE chromium focus-p01 0ms="ORD-0042" 50ms="ORD-0042" 100ms="ORD-0042" 200ms="ORD-0042" 500ms="ORD-0042" 1000ms="ORD-0042"
+F05PROBE chromium after-leaving-p01 p01="ORD-0042" p02="ORD-0042"
+F05PROBE chromium after-tab p01="ORD-0042" p02="ORD-0042" p03=""
+F05PROBE chromium copied p07=""
+F05PROBE chromium copied-focused p07=""
+F05PROBE chromium copied-focused AX "03 Typed order" value=""
+F05PROBE chromium copied-focused AX "07 Copied order" value=""
+F05PROBE chromium copied-focused AX "11 Cupertino copied" value=""
+F05PROBE chromium copied-focused AX "01 Prefilled order" value="ORD-0042"
+F05PROBE chromium copied-focused AX "02 Controller order" value="ORD-0042"
+F05PROBE chromium copied-focused AX "04 Empty order" value="ORD-9"
+F05PROBE chromium copied-focused AX "05 Cupertino order" value=""
+  ✓  2 [chromium] › probe_f05.js:89:1 › focus fills the value (5.2s)
+F05PROBE chromium plain [{"id":"a","value":"ORD-0042"},{"id":"b","value":"ORD-0042"},{"id":"c","value":""}]
+F05PROBE chromium plain AX textbox name="P2 order" value="ORD-0042" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium plain AX textbox name="P3 empty" value="" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false
+F05PROBE chromium plain AX textbox name="P1" value="ORD-0042" invalid=false,focusable=true,editable=plaintext,settable=true,multiline=false,readonly=false,required=false,labelledby=undefined
+  ✓  3 [chromium] › probe_f05.js:128:1 › plain html (37ms)
+F05PROBE webkit start focus=H2
+F05PROBE webkit start {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit start {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"false","text":"","input":null}
+F05PROBE webkit start {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"false","text":"","input":null}
+F05PROBE webkit start {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE webkit start {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit start {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit start {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit start {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit start {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit start {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed focus=INPUT 03 Typed order p03
+F05PROBE webkit typed {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"ORD-7","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"false","text":"","input":null}
+F05PROBE webkit typed {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"false","text":"","input":null}
+F05PROBE webkit typed {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE webkit typed {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit typed {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked focus=FLT-SEMANTICS 06 Copy typed order p06
+F05PROBE webkit ticked {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"ORD-7","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"true","text":"","input":null}
+F05PROBE webkit ticked {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"false","text":"","input":null}
+F05PROBE webkit ticked {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE webkit ticked {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit ticked {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched focus=FLT-SEMANTICS 10 Cupertino copy p10
+F05PROBE webkit switched {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"ORD-7","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"true","text":"","input":null}
+F05PROBE webkit switched {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"true","text":"","input":null}
+F05PROBE webkit switched {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE webkit switched {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit switched {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit step-two focus=FLT-SEMANTICS
+F05PROBE webkit step-two {"id":"p09","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"09 Carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit step-two {"id":"p13","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"13 Not carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back focus=FLT-SEMANTICS  p08
+F05PROBE webkit back {"id":"p03","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"03 Typed order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back {"id":"p06","role":"checkbox","label":"06 Copy typed order","checked":"true","text":"","input":null}
+F05PROBE webkit back {"id":"p10","role":"switch","label":"10 Cupertino copy","checked":"true","text":"","input":null}
+F05PROBE webkit back {"id":"p08","role":"button","label":null,"checked":null,"text":"08 Open step two","input":null}
+F05PROBE webkit back {"id":"p07","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"07 Copied order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back {"id":"p11","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"11 Cupertino copied","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back {"id":"p01","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"01 Prefilled order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back {"id":"p02","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"02 Controller order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back {"id":"p04","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"04 Empty order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit back {"id":"p05","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"05 Cupertino order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit step-two-by-enter focus=FLT-SEMANTICS
+F05PROBE webkit step-two-by-enter {"id":"p09","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"09 Carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit step-two-by-enter {"id":"p13","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"13 Not carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit step-two-tab focus=FLT-SEMANTICS
+F05PROBE webkit step-two-tab {"id":"p09","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"09 Carried order","valueAttr":null,"readonly":false,"type":"text"}}
+F05PROBE webkit step-two-tab {"id":"p13","role":null,"label":null,"checked":null,"text":"","input":{"tag":"INPUT","value":"","aria":"13 Not carried order","valueAttr":null,"readonly":false,"type":"text"}}
+  ✓  4 [webkit] › probe_f05.js:45:1 › probe (13.1s)
+F05PROBE webkit focus-p01 0ms="" 50ms="ORD-0042" 100ms="ORD-0042" 200ms="ORD-0042" 500ms="ORD-0042" 1000ms="ORD-0042"
+F05PROBE webkit after-leaving-p01 p01="ORD-0042" p02="ORD-0042"
+F05PROBE webkit after-tab p01="ORD-0042" p02="ORD-0042" p03=""
+F05PROBE webkit copied p07=""
+F05PROBE webkit copied-focused p07=""
+  ✓  5 [webkit] › probe_f05.js:89:1 › focus fills the value (5.0s)
+F05PROBE webkit plain [{"id":"a","value":"ORD-0042"},{"id":"b","value":"ORD-0042"},{"id":"c","value":""}]
+  ✓  6 [webkit] › probe_f05.js:128:1 › plain html (124ms)
+  6 passed (32.8s)

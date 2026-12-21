@@ -21,6 +21,7 @@ import 'f01_text_fields/f01_text_fields.dart';
 import 'f02_input_instructions/f02_input_instructions.dart';
 import 'f03_keyboard_types/f03_keyboard_types.dart';
 import 'f04_autofill_input_purpose/f04_autofill_input_purpose.dart';
+import 'f05_redundant_entry/f05_redundant_entry.dart';
 import 'f06_error_identification/f06_error_identification.dart';
 import 'f07_checkbox/f07_checkbox.dart';
 import 'f08_radio_group/f08_radio_group.dart';
@@ -91,6 +92,7 @@ final List<Technique> allTechniques = [
   f02InputInstructions,
   f03KeyboardTypes,
   f04AutofillInputPurpose,
+  f05RedundantEntry,
   f06ErrorIdentification,
   f07Checkbox,
   f08RadioGroup,

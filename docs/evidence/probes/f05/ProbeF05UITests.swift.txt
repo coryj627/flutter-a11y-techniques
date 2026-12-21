@@ -1,0 +1,93 @@
+// F05 probe (throwaway, never committed; kept as
+// docs/evidence/probes/f05/ProbeF05UITests.swift.txt). Run against the probe
+// app (lib/probe.dart). Prints each probe element's type, label and value
+// at each stage, then what VoiceOver says walking the screen.
+import XCTest
+
+final class ProbeF05UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = ["p01", "p02", "p03", "p04", "p05", "p06", "p07", "p08", "p10", "p11", "p09", "p13"]
+
+  private func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  private func dump(_ stage: String) {
+    for id in ids {
+      let e = el(id)
+      if !e.exists { print("F05PROBE \(stage) \(id) (not on screen)"); continue }
+      print("F05PROBE \(stage) \(id) type=\(e.elementType.rawValue) label=\(e.label) value=\(String(describing: e.value)) placeholder=\(String(describing: e.placeholderValue)) selected=\(e.isSelected)")
+    }
+  }
+
+  /// A tap at the centre of the element's own frame.
+  private func tapCentre(_ id: String) {
+    let f = el(id).frame
+    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY)).tap()
+  }
+
+  func testTree() {
+    app.launch()
+    XCTAssertTrue(el("p01").waitForExistence(timeout: 30))
+    sleep(1)
+    dump("start")
+    tapCentre("p03")
+    sleep(1)
+    el("p03").typeText("ORD-7")
+    sleep(1)
+    dump("typed")
+    tapCentre("p06")
+    sleep(1)
+    dump("ticked")
+    tapCentre("p10")
+    sleep(1)
+    dump("switched")
+    tapCentre("p08")
+    sleep(2)
+    dump("step-two")
+  }
+
+  #if compiler(>=6.4)
+  @available(iOS 27.0, *)
+  private func walk(_ voiceOver: XCUIVoiceOverService, _ stage: String, moves: Int) throws {
+    try voiceOver.enable()
+    defer { try? voiceOver.disable() }
+    for i in 0..<moves {
+      do {
+        let u = try voiceOver.moveForward().utterance
+        print("F05PROBEVO \(stage) \(i) \(u.replacingOccurrences(of: "\n", with: " / "))")
+      } catch {
+        print("F05PROBEVO \(stage) \(i) (error \(error))")
+      }
+    }
+    try voiceOver.disable()
+  }
+  #endif
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let voiceOver = XCUIDevice.shared.voiceOverService
+    app.launch()
+    XCTAssertTrue(el("p01").waitForExistence(timeout: 30))
+    sleep(1)
+    // Nothing typed: the prefilled fields, never focused.
+    try walk(voiceOver, "start", moves: 16)
+    // Typed, ticked and switched with VoiceOver off.
+    tapCentre("p03")
+    sleep(1)
+    el("p03").typeText("ORD-7")
+    sleep(1)
+    tapCentre("p06")
+    sleep(1)
+    tapCentre("p10")
+    sleep(1)
+    dump("before-walk-2")
+    try walk(voiceOver, "copied", moves: 16)
+    tapCentre("p08")
+    sleep(2)
+    dump("step-two")
+    try walk(voiceOver, "step-two", moves: 6)
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

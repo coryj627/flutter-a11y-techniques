@@ -1,0 +1,36 @@
+"""F05 Android probe run, under the device lock (tool/with_devices.py).
+Kept as docs/evidence/probes/f05/android_probe.py.txt."""
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tool"))
+import talkback  # noqa: E402
+
+LOGS = os.path.join(ROOT, "build", "f05_logs")
+PKG = "dev.fluttera11y.flutter_a11y_techniques"
+RUNNER = f"{PKG}.test/androidx.test.runner.AndroidJUnitRunner"
+
+
+def adb(*args):
+    return subprocess.run([talkback.ADB, *args], capture_output=True, text=True, errors="replace", timeout=900)
+
+
+def instrument(method):
+    return adb("shell", "am", "instrument", "-w", "-e", "class", f"{PKG}.ProbeF05Test#{method}", RUNNER)
+
+
+print(adb("install", "-r", os.path.join(ROOT, "build/app/outputs/flutter-apk/app-debug.apk")).stdout)
+print(adb("install", "-r", os.path.join(ROOT, "build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk")).stdout)
+adb("logcat", "-c")
+run = instrument("tree")
+open(os.path.join(LOGS, "android_tree_instrument.txt"), "w").write(run.stdout + run.stderr)
+open(os.path.join(LOGS, "android_tree.log"), "w").write(adb("logcat", "-d", "-s", "F05PROBE:*").stdout)
+adb("logcat", "-c")
+run = talkback.run_with_talkback(lambda: instrument("talkBackProbe"))
+open(os.path.join(LOGS, "android_talkback_instrument.txt"), "w").write(run.stdout + run.stderr)
+open(os.path.join(LOGS, "android_talkback.log"), "w").write(adb("logcat", "-d").stdout)
+print(adb("uninstall", f"{PKG}.test").stdout)
+print(adb("uninstall", PKG).stdout)
+print("done")
