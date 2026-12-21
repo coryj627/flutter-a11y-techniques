@@ -49,7 +49,9 @@ each before its merge.
   focused before (FL-633); the owner chose that over leaving them enabled.
 - F13 on Android, iOS and the web: no widget has the role of a select
   (FL-640), the open list does not say which item is chosen (FL-641), and a
-  `CupertinoPicker` takes no keyboard focus (FL-644).
+  `CupertinoPicker` takes no keyboard focus (FL-644). The one exception is
+  a picker in a popup on the web, where Tab reaches its slider and the
+  arrow keys change it.
 - F14 on Android, iOS and the web: no widget or role makes a list from
   which several items can be chosen (FL-650), and no parameter makes the
   list one keyboard stop (FL-791).
@@ -121,8 +123,18 @@ No dependency changed, and CI did not change.
   without a fresh CI run. F16 and F18 had been merged the same way earlier.
   The cost: until the earlier ones merged, a later pull request's diff also
   showed the techniques beneath it, and GitHub reported a conflict.
-- **A push to a merged branch still starts a CI run.** Each was cancelled
-  by hand, to free the iOS runners that four pull requests were queued for.
+- **The push that brings a branch level with `main` starts a CI run of its
+  own**, seconds before the pull request merges on the files an earlier
+  run passed. Those of F04, F17, F14, F15 and F05 were cancelled by hand,
+  to free the iOS runners that four pull requests were queued for. F16's
+  and F18's ran to the end and failed, each on C14's
+  `testEscapeClosesTheMenu` in the first iOS shard.
+- **`main`'s own runs were mostly cancelled.** Each merge to `main` cancels
+  the run of the merge before it. Of the runs that finished, F11's passed;
+  F16's failed on C10's and C14's keyboard tests in the first iOS shard;
+  F18's failed in an Android shard whose build could not download the NDK.
+  The run for the last merge, F05's, was still going when these notes were
+  written.
 - **A notification can be read into a web VoiceOver recording.** A
   transcript that caught one was deleted and recorded again. Do Not Disturb
   on the recording Mac would avoid the reruns.
