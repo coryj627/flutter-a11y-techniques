@@ -136,8 +136,8 @@ No dependency changed, and CI did not change.
 ## Failures on CI that passed on a re-run
 
 Each of these failed in one attempt and passed when the failed job was run
-again, with no change in between. That does not show a change did not
-cause them. All but one were in older techniques, not the one under
+again, with no change in between, except where marked. That does not show
+a change did not cause them. All but one were in older techniques, not the one under
 review; the one is F15's, the last of the list.
 
 - C10 on iOS: `testFocusGoesIntoTheSheetAndTabStaysInIt` (on 263, 259 and
@@ -146,6 +146,10 @@ review; the one is F15's, the last of the list.
   Escape in three launches"; `testEveryExampleExposesItsButtonAndItems`, a
   tap that left the menu open; and `testEnterAndTheArrowKeysChooseAnItem`
   (on 262, 263, 259 and 265).
+- For C10 and C14 on 259 and 265 there was no rerun of the same commit:
+  the reruns were cancelled when the branches were stacked, and the tests
+  passed on the next run, whose tree held the other techniques too. On 262
+  and 263 they passed on a rerun of the same commit.
 - C08 on iOS: `testEveryExampleHasItsButtonsAndDialog` (on 257).
 - C16 on iOS: `testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt`, the
   pressed button was not found (on 262).
