@@ -264,6 +264,16 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-647](#fl-647) | On the web, with VoiceOver on, a `CupertinoPicker`'s range input does not keep DOM focus: given focus, or reached by Tab, it leaves focus on no element, where a native range input keeps it | Web | Observed |
 | [FL-650](#fl-650) | No widget or role makes a list from which several items can be chosen: there is no listbox, no option and no multiselectable state on the web, and Android's collection information never says several can be chosen | All (a listbox on the web; Android and iOS have no such role to give) | Confirmed (source read; Chromium's tree) |
 | [FL-651](#fl-651) | A `Semantics` value that goes from text to null replaces the node it is on: TalkBack and VoiceOver on iOS leave the control for the app bar's Back | Android, iOS (the node is replaced on every platform) | Confirmed (widget test: a new node id); its effect Observed |
+| [FL-660](#fl-660) | No widget for a text field with suggestions has the role of a combo box: `Autocomplete`'s and an editable `DropdownMenu`'s field is a plain text field that says it opens nothing | All | Confirmed |
+| [FL-661](#fl-661) | `Autocomplete` says nothing about whether its list of suggestions is open: its field has no expanded state on any platform | All | Confirmed |
+| [FL-662](#fl-662) | The suggestion the arrow keys reach is conveyed to no assistive technology: `Autocomplete` moves a highlight only the eye sees, and an editable `DropdownMenu` writes the entry's label into the field | All | Confirmed |
+| [FL-663](#fl-663) | No widget says how many suggestions there are: `Autocomplete` announces only "Search results found" or "No results found", when its list goes from empty to not or back, and not on Android; `DropdownMenu` sends no announcement, and only TalkBack, as its list opens, says "fully expanded" and reads the suggestions | All | Confirmed |
+| [FL-664](#fl-664) | On the web, Enter in a text field moves the browser's focus off the field even when Flutter keeps its keyboard focus there: typing then goes nowhere, and a screen reader is left on no element | Web | Observed |
+| [FL-665](#fl-665) | On the web a text field never has an expanded state: a `DropdownMenu`'s field, open or closed, has no `aria-expanded` | Web | Confirmed |
+| [FL-666](#fl-666) | On the web, `MergeSemantics` round a `DropdownMenu` adds a keyboard stop on no element before its field, and a second stop on the field | Web | Observed |
+| [FL-667](#fl-667) | A `DropdownMenu` given a new list of entries when it rebuilds forgets the entry the arrow keys reached: Enter then chooses nothing | All | Confirmed |
+| [FL-668](#fl-668) | After a suggestion is chosen with a screen reader, the suggestion leaves the tree and the screen reader's focus goes to the app bar's Back, not to the field that now holds the choice | Android, iOS | Observed |
+| [FL-669](#fl-669) | Off the web, `MergeSemantics` round a widget whose list is an overlay, such as `Autocomplete`, hides the list's nodes from TalkBack and VoiceOver | Android, iOS | Confirmed |
 | [FL-670](#fl-670) | Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree | All | Confirmed |
 | [FL-671](#fl-671) | In Material's calendar only the arrow keys move between days: Home, End, Page Up, Page Down and Shift with Page Up or Page Down do nothing | All | Confirmed |
 | [FL-672](#fl-672) | The time picker's dial is out of the tree and takes no keys: its hour and minute take keyboard focus, but no key changes them | All | Confirmed |
@@ -884,6 +894,12 @@ yet), **Fixed in x.y** (verified on that version).
   a live region instead. Asserted in
   `test/techniques/i12_announcements_test.dart` (both branches),
   `I12AnnouncementsTest.kt`, and the TalkBack transcript ("Link copied").
+- The same in F15 (2026-12-19): `Autocomplete` (`RawAutocomplete`)
+  announces "Search results found" and "No results found" only where
+  `MediaQuery.supportsAnnounceOf` is true, so never on Android: F15's
+  widget test sends them with `supportsAnnounce` true and not with it
+  false, and F15's TalkBack walk hears only the letters typed in its
+  `Autocomplete` examples (FL-663).
 - Upstream issue: not searched yet.
 
 ## FL-019
@@ -7517,6 +7533,18 @@ yet), **Fixed in x.y** (verified on that version).
   default and its documented on-screen keyboard behaviour; where focus
   should go after an action is I03's subject.
 - Also in F12 (2026-12-18): at a stepper's limit keyboard focus is handed to its field (FL-633), so a keyboard user's next Enter is this done action and takes focus off every control.
+- The same in F15 (2026-12-19): an editable `DropdownMenu` chooses on
+  Enter through its field's `onSubmitted`, and its field keeps the
+  default `onEditingComplete`, for which `DropdownMenu` has no
+  parameter: after Enter focus is on no control and the next Tab goes to
+  Back (F15's widget test, Android test and web spec; on iOS a letter
+  typed after Enter lands nowhere, F15's iOS test), in
+  `good-dropdown-menu`. `Autocomplete` chooses on Enter through the
+  field its `fieldViewBuilder` builds, so the workaround above applies:
+  F15 `good-autocomplete` gives its `TextFormField`
+  `onEditingComplete: () {}`, and focus stays in the field (the same
+  tests, each with the `DropdownMenu` as its control). On the web the
+  browser's focus still leaves the field (FL-664).
 - Upstream issue: not searched yet (D25).
 
 ## FL-463
@@ -7789,6 +7817,15 @@ yet), **Fixed in x.y** (verified on that version).
   Android test for `bad-select-only-menu`, with Escape as the positive
   control in the same launch. A `DropdownButton`'s menu and a
   `showCupertinoModalPopup` are routes, and Back closes them.
+- The same in F15 (2026-12-19), for a text field's suggestions:
+  `Autocomplete`'s list and an editable `DropdownMenu`'s are overlays,
+  not routes. With the list open, the Android Back key and TalkBack's
+  Back gesture first hide the soft keyboard, with the list still open,
+  and then leave the screen; the browser's Back and the widget test's
+  `popRoute` leave it at once. Escape closes the list. Asserted by F15's
+  widget test, Android test (both Backs, in every example) and web spec,
+  with Escape as the positive control. Neither widget has a parameter
+  for Back.
 - Upstream issue: not searched yet (D25).
 
 ## FL-482
@@ -10037,6 +10074,315 @@ yet), **Fixed in x.y** (verified on that version).
   asserts that every item keeps its node across a choice.
 - Upstream issue: not searched yet (D25).
 
+## FL-660
+
+**No widget for a text field with suggestions has the role of a combo box: `Autocomplete`'s and an editable `DropdownMenu`'s field is a plain text field that says it opens nothing.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F15
+  probe (`docs/evidence/probes/f15/`, fixtures `p01` to `p07`) and
+  asserted by every F15 layer, each written to fail when Flutter gives
+  the role: the widget test (the field's node is a text field with
+  `SemanticsRole.none`); the Android test (an `EditText` with
+  `canOpenPopup()` false and no role description); the iOS test (a text
+  field); the web spec (an `<input>` with no `role`, `aria-haspopup`,
+  `aria-autocomplete` or `aria-controls`, and no element with the role
+  `combobox`, `listbox` or `option` on the page); the TalkBack, VoiceOver
+  on iOS and web VoiceOver walks, where the field is read as a text field
+  ("Edit box", "Text field", "edit text"). Engine source read:
+  `SemanticsRole.comboBox` exists, but the framework's role check throws
+  for it in a debug build, as F13 found for a select (FL-640, recorded in
+  F13); `SemanticsProperties` has nothing that writes `aria-autocomplete`
+  or `aria-controls`.
+- WCAG: 4.1.2 Name, Role, Value. The APG Combobox pattern gives the
+  field `role=combobox`; a native `<input list>` with a `<datalist>`, the
+  probe's control, is a `combobox` with `autocomplete=list` and
+  `hasPopup=listbox` in Chromium's tree; Android's `AutoCompleteTextView`
+  and Compose's exposed drop-down menu say they open a list; on iOS
+  UIKit's search suggestions are a list of their own under the search
+  field.
+- What happens: the field is a text field and nothing more. Its role
+  says nothing to tell the user that typing offers suggestions; only the
+  `DropdownMenu`'s field hints at a list, by its state ("collapsed" from
+  TalkBack, the hint "Collapsed" from VoiceOver on iOS, FL-661).
+- Effect: a screen reader user learns of the suggestions only by finding
+  them, from the announcement that some were found where it is sent, or,
+  for a `DropdownMenu` with TalkBack, from the suggestions read as the
+  list opens (FL-663).
+- Reproduce: F15's examples.
+- Workaround: none through the widgets' parameters. This is part of why
+  F15 is a limitation on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-661
+
+**`Autocomplete` says nothing about whether its list of suggestions is open: its field has no expanded state on any platform.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Framework source
+  read: `widgets/autocomplete.dart`, where `RawAutocomplete` builds its
+  options in an `OverlayPortal` and gives its field no `Semantics` of its
+  own. Asserted by the widget test (no expanded state, closed or open),
+  the Android test (`getExpandedState()` undefined, closed and open, on
+  Android 16), the web spec (no `aria-expanded`), and heard in the
+  TalkBack and VoiceOver walks, where nothing like "expanded" is said as
+  the list opens. The control in the same tests: an editable
+  `DropdownMenu`'s field has the state off the web (expanded false, then
+  true: TalkBack "collapsed", then "fully expanded"; VoiceOver on iOS
+  "Collapsed"), and not on the web (FL-665).
+- WCAG: 4.1.2 Name, Role, Value (the APG pattern's `aria-expanded`).
+- What happens: the list opens and closes under the field with nothing
+  in the field's semantics changing.
+- Effect: a screen reader user is not told the list opened, beyond the
+  announcement that suggestions were found where it is sent (FL-663),
+  nor that Escape closed it.
+- Workaround: none in the widget's parameters. A `Semantics(expanded:)`
+  round the field, driven by the options' count, would be state the
+  widget does not report, kept in step by hand; not built (D25, the
+  owner's rule on invented mechanisms).
+- Upstream issue: not searched yet (D25).
+
+## FL-662
+
+**The suggestion the arrow keys reach is conveyed to no assistive technology: `Autocomplete` moves a highlight only the eye sees, and an editable `DropdownMenu` writes the entry's label into the field.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Framework source
+  read: `widgets/autocomplete.dart`, where Down and Up change
+  `AutocompleteHighlightedOption`, which the options view reads to paint
+  the highlight; keyboard focus stays on the field and no semantics
+  change. Asserted, each with a positive control in the same test (Enter
+  then chooses London, the suggestion Down reached), by the widget test
+  (focus stays on the field, no suggestion focused or selected, a second
+  later too), the Android test (the same, from the device's tree), the
+  iOS test (the field still holds "l") and the web spec (focus stays on
+  the `<input>`, which has no `aria-activedescendant`; no suggestion has
+  `aria-selected`). For `DropdownMenu`, F13 recorded the highlight
+  (FL-643, recorded in F13); in F15 Down puts "London" into the field
+  (every layer), which a screen reader reads as the field's new text,
+  not as a suggestion reached.
+- WCAG: 4.1.2 Name, Role, Value; 2.1.1 Keyboard where a user must know
+  what Enter will choose. The APG pattern moves `aria-activedescendant`
+  to the option reached, which is `aria-selected`; the probe's APG
+  control did so in Chromium.
+- What happens: with Autocomplete, a screen reader user who presses Down
+  hears nothing, and Enter then chooses a suggestion they were not told
+  of.
+- Effect: the keyboard path through the list is usable by sight only.
+- Workaround: none in the widgets' parameters.
+- Upstream issue: not searched yet (D25).
+
+## FL-663
+
+**No widget says how many suggestions there are: `Autocomplete` announces only "Search results found" or "No results found", when its list goes from empty to not or back, and not on Android; `DropdownMenu` sends no announcement, and only TalkBack, as its list opens, says "fully expanded" and reads the suggestions.**
+
+- Status: Confirmed, Flutter 3.47.5. Framework source read:
+  `widgets/autocomplete.dart`, `RawAutocomplete._announceSemantics`,
+  which sends `WidgetsLocalizations.searchResultsFound` or
+  `noResultsFound` only when the options go from none to some or back,
+  and only where `MediaQuery.supportsAnnounceOf` is true, which it is not
+  on Android (FL-018). Asserted by the widget test (the announcements
+  sent, with `supportsAnnounce` true and false) and the web spec (what
+  Flutter writes to its live region), and heard on iOS: VoiceOver says
+  "Search results found" as the list appears and "No results found" as
+  it empties, and nothing as it narrows from three suggestions to one.
+  On Android TalkBack says only the letters typed in `Autocomplete`
+  ("l", "o", "x", "x deleted", F15's TalkBack walk). On the web,
+  VoiceOver in Chromium read none of them in F15's walks: not after "l"
+  was typed (it said nothing at all), nor after "x" emptied the list (it
+  read the text, "lox", in the first recording and nothing in the
+  second) or Backspace brought it back (it read "x"), in all three
+  attempts of each example, though the web spec, without VoiceOver,
+  finds them written to the live region. Observed; the cause was not
+  looked for. No announcement is sent for a `DropdownMenu` on any
+  platform (the widget test). What is heard of its list differs: on
+  Android, as "l" opens it, TalkBack says "fully expanded. Editing.",
+  the letter, "Edit box." and the three suggestions, "Lisbon",
+  "London", "Lyon", with focus still in the field (its expanded state
+  changing and the new nodes read, not an announcement); as the list
+  narrows to one, empties and comes back it says only the letters. On
+  iOS VoiceOver says only the letters; on the web, the same as for
+  `Autocomplete` (F15's TalkBack and VoiceOver walks).
+- WCAG: 4.1.3 Status Messages. The APG combobox examples announce the
+  number of results ("3 results available.", the probe's control);
+  UIKit's search suggestions and Android's `AutoCompleteTextView` say
+  the list appeared.
+- What happens: the count is never said, and no change after the list
+  first opens is said (narrowing to one, emptying, coming back) except
+  `Autocomplete`'s two announcements on iOS. That suggestions exist is
+  not said at all for `Autocomplete` on Android, for a `DropdownMenu` on
+  iOS, or for either in the web walk; for a `DropdownMenu` on Android
+  TalkBack reads them once, as the list opens.
+- Effect: a screen reader user does not learn how many suggestions
+  there are, or, where nothing is said, that there are any, without
+  moving through them; a `DropdownMenu`'s list that narrows or empties
+  is silent everywhere.
+- Workaround: none in the widgets' parameters. A count line in a live
+  region, which the probe measured (fixture `p09`), is a status message
+  the widget does not give, written by hand; not built.
+- Upstream issue: not searched yet (D25).
+
+## FL-664
+
+**On the web, Enter in a text field moves the browser's focus off the field even when Flutter keeps its keyboard focus there: typing then goes nowhere, and a screen reader is left on no element.**
+
+- Status: Observed, Flutter 3.47.5, in Chromium, in the F15 probe
+  (`docs/evidence/probes/f15/`, fixtures `p02` and `p10`,
+  `web.txt` and `web_enter.txt`), and asserted by F15's web spec for
+  `good-autocomplete`. `p10` is an `Autocomplete` whose field is a
+  `TextFormField` with `onEditingComplete: () {}`, the workaround of
+  FL-461; `p02` the same field without it.
+- WCAG: 2.4.3 Focus Order. A keyboard user, and a screen reader user,
+  loses their place.
+- What happens: after Enter, `document.activeElement` is `flutter-view`,
+  the element that holds the whole app, in both fixtures. In `p10`
+  Flutter's focus stays on the field (the probe prints the same focus
+  node before and after Enter), so the next Tab goes on to the control
+  after the field; in `p02` it goes to the screen's scope (FL-461), and
+  Tab starts again from the top. In both, a letter typed after Enter
+  reaches no field: the browser's focus is not on its `<input>`.
+- Effect: `onEditingComplete`, the workaround of FL-461, keeps the
+  user's place for Tab on the web but not for typing or for a screen
+  reader: VoiceOver's cursor is on no element of the page after a choice.
+- Workaround: none found in the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-665
+
+**On the web a text field never has an expanded state: a `DropdownMenu`'s field, open or closed, has no `aria-expanded`.**
+
+- Status: Confirmed, Flutter 3.47.5. Engine source read:
+  `lib/web_ui/lib/src/engine/semantics/text_field.dart`, where
+  `SemanticTextField` is made with `SemanticRole.blank`, which, unlike
+  the other roles (`withBasics`), adds no `Expandable` behaviour, the one
+  that writes `aria-expanded` (`semantics/expandable.dart`). Observed in
+  the F15 probe (fixtures `p04` to `p06`, `web.txt`) and asserted by
+  F15's web spec and web VoiceOver walk for `good-dropdown-menu`: the
+  framework gives the field `expanded` false and true (F15's widget
+  test), and the field's `<input>` has no `aria-expanded` either way.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: an editable `DropdownMenu` says whether its list is open
+  on Android and iOS (where its field has the expanded state), and not
+  on the web.
+- Effect: a screen reader user on the web is not told that the list
+  opened or closed.
+- Workaround: none in the SDK.
+- Upstream issue: not searched yet (D25).
+
+## FL-666
+
+**On the web, `MergeSemantics` round a `DropdownMenu` adds a keyboard stop on no element before its field, and a second stop on the field.**
+
+- Status: Observed, Flutter 3.47.5, in Chromium, in the F15 probe
+  (fixtures `p11`, an editable `DropdownMenu` with
+  `requestFocusOnTap: true` and `showTrailingIcon: false`, and `p12`,
+  the same in `MergeSemantics(Semantics(identifier:))` as this project's
+  `TestId` builds it; `web_tab.txt`). Found when F15's web spec tabbed
+  through `good-dropdown-menu` with `TestId` round it.
+- WCAG: 2.4.3 Focus Order.
+- What happens: in `p11`, Tab goes from the button before the menu to
+  its field, then to the button after it. In `p12`, the first Tab after
+  the button before it gives Flutter's focus to the field (the probe's
+  focus line) while the browser's focus is on `flutter-view`; the second
+  Tab puts the browser's focus on the field's `<input>`, with Flutter's
+  focus where it was; the third leaves the browser's focus on the
+  `<input>` again; only the fourth goes on.
+- Effect: a keyboard user on the web presses Tab three times on one
+  field, and the first stop is on nothing a screen reader can read.
+- Workaround, in the SDK: no `MergeSemantics` round a `DropdownMenu`.
+  F15 `good-dropdown-menu` puts its test identifier on a semantics
+  container round the menu instead, as F13 does for its `DropdownMenu`.
+- Upstream issue: not searched yet (D25).
+
+## FL-667
+
+**A `DropdownMenu` given a new list of entries when it rebuilds forgets the entry the arrow keys reached: Enter then chooses nothing.**
+
+- Status: Confirmed, Flutter 3.47.5. Framework source read:
+  `material/dropdown_menu.dart`, `didUpdateWidget`, where entries that
+  are not the same list as before set the highlighted entry to null; with
+  none highlighted, Enter in an open menu calls `onSelected(null)`
+  (`_handleSubmitted`). Observed in the F15 probe (fixtures `p04` and
+  `p05`, whose entries are built in `build` and whose screen rebuilds
+  on each change of the field's text): in the widget test and in
+  Chromium, "l" then Down then Enter called `onSelected` with null, the
+  field showing London (`flutter_test.txt`, `web_enter.txt`), and on
+  the Android emulator with `input keyevent` (`android-keys.txt`). F15
+  `good-dropdown-menu`, whose entries are one list made once, chose
+  London with the same keys (F15's widget test and web spec).
+- WCAG: 2.1.1 Keyboard, where nothing else chooses.
+- What happens: Down puts the next entry's label in the field; a rebuild
+  of the widget that builds the menu, with its entries made again in
+  `build` (as the `DropdownMenu` sample makes them), drops the
+  highlight; Enter then closes the menu and reports no choice, while the
+  field shows the label.
+- Effect: a keyboard user's choice is shown and not made.
+- Workaround, in the SDK: give `dropdownMenuEntries` the same list on
+  every build (a constant or a field), as F15 `good-dropdown-menu` does.
+- Upstream issue: not searched yet (D25).
+
+## FL-668
+
+**After a suggestion is chosen with a screen reader, the suggestion leaves the tree and the screen reader's focus goes to the app bar's Back, not to the field that now holds the choice.**
+
+- Status: Observed, Flutter 3.47.5, Android and iOS. Found in the F15
+  probe (`docs/evidence/probes/f15/`, fixtures `p02` to `p05`,
+  `android-talkback.md` and `ios.txt`) and asserted by F15's TalkBack
+  walk (the Android test checks that TalkBack's focus is on Back after
+  the choice) and VoiceOver walk on iOS, for every example. The cause
+  was not looked for beyond what is seen: the list closes as the choice
+  is made, so the node the screen reader was on is removed, and the
+  screen reader starts again from the top of the screen.
+- WCAG: 2.4.3 Focus Order.
+- What happens: TalkBack, after the click action on London, as a double
+  tap makes, says "London replaced l. London" (the field's new text),
+  then "Back", "Button"; VoiceOver on iOS, after a double tap on London,
+  reads the field's new text ("ondon") and then "Back Button". Keyboard
+  focus stays in the field (F15's Android test, where the field reports
+  it), but the screen reader's focus does not.
+- Effect: a screen reader user must find the field again from the top
+  of the screen to check the choice or go on to the next field.
+- Reproduce: any F15 example: type "l", move to London, double tap.
+- Workaround: none through the widgets' parameters. F13 saw the same
+  after a choice in a `DropdownButton`'s menu, a route, recorded there
+  under FL-777.
+- Upstream issue: not searched yet (D25).
+
+## FL-669
+
+**Off the web, `MergeSemantics` round a widget whose list is an overlay, such as `Autocomplete`, hides the list's nodes from TalkBack and VoiceOver.**
+
+- Status: Confirmed, Flutter 3.47.5. Framework source read:
+  `widgets/overlay.dart` (`OverlayPortal` wraps its child in
+  `Semantics(traversalParentIdentifier:)` and marks the overlay's root
+  with the same object as `traversalChildIdentifier`) and
+  `semantics/semantics.dart` (`SemanticsNode._addToUpdate`: off the web
+  the overlay's nodes are sent as children, in traversal order, of the
+  node that carries the traversal parent identifier, and a node that
+  merges its descendants lists none of them as children, so a node merged
+  into it is never sent). F15's widget test "the test identifier
+  round the field (FL-669)" shows the node merged under
+  `MergeSemantics` and not under a semantics container. Observed on the
+  Android emulator and the iOS simulator in F15's second device run, with
+  this project's `TestId` round an `Autocomplete`
+  (`docs/evidence/probes/f15/device-testid.txt`): its suggestions were in
+  neither tree, while its own "Search results found" said the list was
+  open; the same `Autocomplete` with no `MergeSemantics` round it had its
+  suggestions in both (the probe's `p02`). Found in F15.
+- WCAG: 4.1.2 Name, Role, Value; 1.3.1 Info and Relationships.
+- What happens: `MergeSemantics` folds the field and the node the
+  overlay hangs from into one node. On the web the tree is built from the
+  hit-test order, which still holds the overlay's nodes, and the
+  suggestions are there; on Android and iOS they are not sent under any
+  node, so TalkBack and VoiceOver cannot reach them.
+- Effect: a screen reader user hears that suggestions were found and
+  cannot move to one.
+- Reproduce: `MergeSemantics(child: Autocomplete<String>(...))`, type a
+  letter that has suggestions, read the tree with TalkBack or
+  VoiceOver.
+- Workaround, in the SDK: no `MergeSemantics` round a widget that shows
+  an overlay. F15 puts the test identifier on a semantics container
+  round each field (`Semantics(container: true, explicitChildNodes:
+  true, identifier:)`) instead of `TestId`.
+- Upstream issue: not searched yet (D25).
+
 ## FL-670
 
 **Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree.**
@@ -11291,6 +11637,10 @@ yet), **Fixed in x.y** (verified on that version).
   one as `PopupMenuButton`'s do, but the places are wrong all the same.
   Heard, not asserted by the F13 web spec; the web VoiceOver judge
   accepts only the measured phrase, so a fix fails it.
+- The same in F15 (2026-12-19): an editable `DropdownMenu`'s entries are
+  `MenuItemButton`s with no role: on Android plain `View`s with the click
+  action, not buttons; on iOS static text; on the web buttons (F15's
+  Android, iOS and web tests). `Autocomplete`'s are buttons everywhere.
 - Upstream issue: not searched yet (D25).
 
 ## FL-777

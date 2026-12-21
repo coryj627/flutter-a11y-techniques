@@ -1,0 +1,827 @@
+npm notice run npx
+npm notice run 'playwright' test -c probe_f15.config.js
+
+Running 12 tests using 4 workers
+
+F15WEB p04 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-label=p04 Destination type=text> own text ""
+F15WEB p03 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p03 Destination type=text> own text ""
+F15WEB p01 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-invalid=false type=text> own text ""
+F15WEB p02 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p02 Destination type=text> own text ""
+F15WEB p04 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p04"
+F15WEB p04 closed ax button "Back" focusable=true focused=true
+F15WEB p04 closed ax InlineTextBox "Back" 
+F15WEB p04 closed ax InlineTextBox "p04 probe" 
+F15WEB p04 closed ax InlineTextBox "DropdownMenu, label, enableFilter, requestFocusOnTap" 
+F15WEB p04 closed ax textbox "p04 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p03 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p03"
+F15WEB p03 closed ax button "Back" focusable=true focused=true
+F15WEB p03 closed ax InlineTextBox "Back" 
+F15WEB p03 closed ax InlineTextBox "p03 probe" 
+F15WEB p03 closed ax textbox "p03 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p03 closed ax InlineTextBox "RawAutocomplete, as its sample, with a labelled TextFormField" 
+F15WEB p01 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p01"
+F15WEB p01 closed ax button "Back" focusable=true focused=true
+F15WEB p01 closed ax InlineTextBox "Back" 
+F15WEB p01 closed ax InlineTextBox "p01 probe" 
+F15WEB p01 closed ax textbox "" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p01 closed ax InlineTextBox "Autocomplete, as its sample (no label)" 
+F15WEB p02 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p02"
+F15WEB p02 closed ax button "Back" focusable=true focused=true
+F15WEB p02 closed ax InlineTextBox "Back" 
+F15WEB p02 closed ax InlineTextBox "p02 probe" 
+F15WEB p02 closed ax textbox "p02 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p02 closed ax InlineTextBox "Autocomplete, fieldViewBuilder with InputDecoration(labelText:)" 
+F15WEB p02 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p02"  ->  input [aria-label=p02 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p02"  ->  body  ->  flutter-view [] value="" text="Backp02 probeAutocomplete, fie"  ->  flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p02"
+F15WEB p01 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p01"  ->  input [] value="" text=""  ->  flt-semantics [role=button] value="" text="After p01"  ->  body  ->  flutter-view [] value="" text="Backp01 probeAutocomplete, as "  ->  flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p01"
+F15WEB p03 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p03"  ->  input [aria-label=p03 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p03"  ->  body  ->  flutter-view [] value="" text="Backp03 probeRawAutocomplete, "  ->  flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p03"
+F15WEB p04 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p04"  ->  flt-semantics [role=button] value="" text=""  ->  input [aria-label=p04 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p04"  ->  body  ->  flutter-view [] value="" text="Backp04 probeDropdownMenu, lab"  ->  flt-semantics [role=button] value="" text="Back"
+F15WEB p01 on the field: true DOM: input [] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p03 on the field: true DOM: input [aria-label=p03 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p02 on the field: true DOM: input [aria-label=p02 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p04 on the field: true DOM: input [aria-label=p04 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 1
+F15WEB p03 key l: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p03 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p03 Destination type=text> own text ""
+F15WEB p03 typed l <flt-semantics id=flt-semantic-node-28 role=button aria-current=false flt-tappable=> own text "Lisbon"
+F15WEB p03 typed l <flt-semantics id=flt-semantic-node-29 role=button aria-current=false flt-tappable=> own text "London"
+F15WEB p03 typed l <flt-semantics id=flt-semantic-node-30 role=button aria-current=false flt-tappable=> own text "Lyon"
+F15WEB p01 key l: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p01 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false type=text> own text ""
+F15WEB p01 typed l <flt-semantics id=flt-semantic-node-28 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p01 typed l <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p01 typed l <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p02 key l: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p02 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p02 Destination type=text> own text ""
+F15WEB p02 typed l <flt-semantics id=flt-semantic-node-28 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p02 typed l <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p02 typed l <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p01 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p01"
+F15WEB p01 typed l ax InlineTextBox "Back" 
+F15WEB p01 typed l ax InlineTextBox "p01 probe" 
+F15WEB p01 typed l ax textbox "" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p01 typed l ax InlineTextBox "Autocomplete, as its sample (no label)" 
+F15WEB p01 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p01 typed l ax button "Lisbon" focusable=true
+F15WEB p01 typed l ax button "London" focusable=true
+F15WEB p01 typed l ax button "Lyon" focusable=true
+F15WEB p01 typed l ax StaticText "Lisbon" 
+F15WEB p01 typed l ax StaticText "London" 
+F15WEB p01 typed l ax StaticText "Lyon" 
+F15WEB p01 typed l ax InlineTextBox "Lisbon" 
+F15WEB p01 typed l ax InlineTextBox "London" 
+F15WEB p01 typed l ax InlineTextBox "Lyon" 
+F15WEB p03 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p03"
+F15WEB p03 typed l ax InlineTextBox "Back" 
+F15WEB p03 typed l ax InlineTextBox "p03 probe" 
+F15WEB p02 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p02"
+F15WEB p02 typed l ax InlineTextBox "Back" 
+F15WEB p02 typed l ax InlineTextBox "p02 probe" 
+F15WEB p02 typed l ax textbox "p02 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p02 typed l ax InlineTextBox "Autocomplete, fieldViewBuilder with InputDecoration(labelText:)" 
+F15WEB p02 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p02 typed l ax button "Lisbon" focusable=true
+F15WEB p02 typed l ax button "London" focusable=true
+F15WEB p02 typed l ax button "Lyon" focusable=true
+F15WEB p03 typed l ax textbox "p03 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p03 typed l ax InlineTextBox "RawAutocomplete, as its sample, with a labelled TextFormField" 
+F15WEB p03 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p03 typed l ax button "Lisbon" 
+F15WEB p03 typed l ax button "London" 
+F15WEB p03 typed l ax button "Lyon" 
+F15WEB p03 typed l ax StaticText "Lisbon" 
+F15WEB p03 typed l ax StaticText "London" 
+F15WEB p03 typed l ax StaticText "Lyon" 
+F15WEB p03 typed l ax InlineTextBox "Lisbon" 
+F15WEB p03 typed l ax InlineTextBox "London" 
+F15WEB p03 typed l ax InlineTextBox "Lyon" 
+F15WEB p02 typed l ax StaticText "Lisbon" 
+F15WEB p02 typed l ax StaticText "London" 
+F15WEB p02 typed l ax StaticText "Lyon" 
+F15WEB p02 typed l ax InlineTextBox "Lisbon" 
+F15WEB p02 typed l ax InlineTextBox "London" 
+F15WEB p02 typed l ax InlineTextBox "Lyon" 
+F15WEB p04 key l: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p04 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-label=p04 Destination type=text> own text ""
+F15WEB p04 typed l <flt-semantics id=flt-semantic-node-48 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p04 typed l <flt-semantics id=flt-semantic-node-50 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p04 typed l <flt-semantics id=flt-semantic-node-52 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p04 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p04"
+F15WEB p04 typed l ax InlineTextBox "Back" 
+F15WEB p04 typed l ax InlineTextBox "p04 probe" 
+F15WEB p04 typed l ax InlineTextBox "DropdownMenu, label, enableFilter, requestFocusOnTap" 
+F15WEB p04 typed l ax textbox "p04 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p04 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p04 typed l ax button "Lisbon" focusable=true
+F15WEB p04 typed l ax button "London" focusable=true
+F15WEB p04 typed l ax button "Lyon" focusable=true
+F15WEB p04 typed l ax StaticText "Lisbon" 
+F15WEB p04 typed l ax StaticText "London" 
+F15WEB p04 typed l ax StaticText "Lyon" 
+F15WEB p04 typed l ax InlineTextBox "Lisbon" 
+F15WEB p04 typed l ax InlineTextBox "London" 
+F15WEB p04 typed l ax InlineTextBox "Lyon" 
+F15WEB p01 key o: DOM: input [] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 4 heard: (nothing)
+F15WEB p03 key o: DOM: input [aria-label=p03 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 4 heard: (nothing)
+F15WEB p02 key o: DOM: input [aria-label=p02 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 4 heard: (nothing)
+F15WEB p04 key o: DOM: input [aria-label=p04 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 4 heard: (nothing)
+F15WEB p03 key Backspace: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 key Backspace: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p01 key Backspace: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p04 key Backspace: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 key x: DOM: input [aria-label=p02 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 0 heard: flt-announcement-polite[aria-live=polite]: No results found
+F15WEB p01 key x: DOM: input [] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 0 heard: flt-announcement-polite[aria-live=polite]: No results found
+F15WEB p03 key x: DOM: input [aria-label=p03 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 0 heard: flt-announcement-polite[aria-live=polite]: No results found
+F15WEB p04 key x: DOM: input [aria-label=p04 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 0 heard: (nothing)
+F15WEB p02 key Backspace: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p01 key Backspace: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p03 key Backspace: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p04 key Backspace: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 typed l, Down -> ArrowDown: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p03 typed l, Down -> ArrowDown: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p01 typed l, Down -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p03 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p03 Destination type=text> own text ""
+F15WEB p02 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p02 Destination type=text> own text ""
+F15WEB p02 after Down <flt-semantics id=flt-semantic-node-28 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p02 after Down <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p02 after Down <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p03 after Down <flt-semantics id=flt-semantic-node-28 role=button aria-current=false flt-tappable=> own text "Lisbon"
+F15WEB p03 after Down <flt-semantics id=flt-semantic-node-29 role=button aria-current=false flt-tappable=> own text "London"
+F15WEB p03 after Down <flt-semantics id=flt-semantic-node-30 role=button aria-current=false flt-tappable=> own text "Lyon"
+F15WEB p01 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false type=text> own text ""
+F15WEB p01 after Down <flt-semantics id=flt-semantic-node-28 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p01 after Down <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p01 after Down <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p01 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p01"
+F15WEB p01 after Down ax InlineTextBox "Back" 
+F15WEB p01 after Down ax InlineTextBox "p01 probe" 
+F15WEB p01 after Down ax textbox "" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p01 after Down ax InlineTextBox "Autocomplete, as its sample (no label)" 
+F15WEB p01 after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB p01 after Down ax button "Lisbon" focusable=true
+F15WEB p01 after Down ax button "London" focusable=true
+F15WEB p01 after Down ax button "Lyon" focusable=true
+F15WEB p01 after Down ax StaticText "Lisbon" 
+F15WEB p01 after Down ax StaticText "London" 
+F15WEB p01 after Down ax StaticText "Lyon" 
+F15WEB p01 after Down ax InlineTextBox "Lisbon" 
+F15WEB p01 after Down ax InlineTextBox "London" 
+F15WEB p01 after Down ax InlineTextBox "Lyon" 
+F15WEB p02 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p02"
+F15WEB p02 after Down ax InlineTextBox "Back" 
+F15WEB p02 after Down ax InlineTextBox "p02 probe" 
+F15WEB p02 after Down ax textbox "p02 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p02 after Down ax InlineTextBox "Autocomplete, fieldViewBuilder with InputDecoration(labelText:)" 
+F15WEB p02 after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB p02 after Down ax button "Lisbon" focusable=true
+F15WEB p02 after Down ax button "London" focusable=true
+F15WEB p02 after Down ax button "Lyon" focusable=true
+F15WEB p02 after Down ax StaticText "Lisbon" 
+F15WEB p02 after Down ax StaticText "London" 
+F15WEB p02 after Down ax StaticText "Lyon" 
+F15WEB p02 after Down ax InlineTextBox "Lisbon" 
+F15WEB p02 after Down ax InlineTextBox "London" 
+F15WEB p02 after Down ax InlineTextBox "Lyon" 
+F15WEB p03 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p03"
+F15WEB p03 after Down ax InlineTextBox "Back" 
+F15WEB p03 after Down ax InlineTextBox "p03 probe" 
+F15WEB p03 after Down ax textbox "p03 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p03 after Down ax InlineTextBox "RawAutocomplete, as its sample, with a labelled TextFormField" 
+F15WEB p03 after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB p03 after Down ax button "Lisbon" 
+F15WEB p03 after Down ax button "London" 
+F15WEB p03 after Down ax button "Lyon" 
+F15WEB p03 after Down ax StaticText "Lisbon" 
+F15WEB p03 after Down ax StaticText "London" 
+F15WEB p03 after Down ax StaticText "Lyon" 
+F15WEB p03 after Down ax InlineTextBox "Lisbon" 
+F15WEB p03 after Down ax InlineTextBox "London" 
+F15WEB p03 after Down ax InlineTextBox "Lyon" 
+F15WEB p04 typed l, Down -> ArrowDown: DOM: input [aria-label=p04 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)
+F15WEB p04 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-label=p04 Destination type=text> own text ""
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-54 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-56 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-58 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-60 role=button tabindex=0 flt-tappable=> own text "Madrid"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-62 role=button tabindex=0 flt-tappable=> own text "Paris"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-64 role=button tabindex=0 flt-tappable=> own text "Prague"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-66 role=button tabindex=0 flt-tappable=> own text "Rome"
+F15WEB p04 after Down <flt-semantics id=flt-semantic-node-68 role=button tabindex=0 flt-tappable=> own text "Vienna"
+F15WEB p04 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p04"
+F15WEB p04 after Down ax InlineTextBox "Back" 
+F15WEB p04 after Down ax InlineTextBox "p04 probe" 
+F15WEB p04 after Down ax InlineTextBox "DropdownMenu, label, enableFilter, requestFocusOnTap" 
+F15WEB p04 after Down ax textbox "p04 Destination" value="London" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p04 after Down ax StaticText "London" editable="plaintext"
+F15WEB p04 after Down ax InlineTextBox "London" editable="plaintext"
+F15WEB p04 after Down ax button "Lisbon" focusable=true
+F15WEB p04 after Down ax button "London" focusable=true
+F15WEB p04 after Down ax button "Lyon" focusable=true
+F15WEB p04 after Down ax button "Madrid" focusable=true
+F15WEB p04 after Down ax button "Paris" focusable=true
+F15WEB p04 after Down ax button "Prague" focusable=true
+F15WEB p04 after Down ax button "Rome" focusable=true
+F15WEB p04 after Down ax button "Vienna" focusable=true
+F15WEB p04 after Down ax StaticText "Lisbon" 
+F15WEB p04 after Down ax StaticText "London" 
+F15WEB p04 after Down ax StaticText "Lyon" 
+F15WEB p04 after Down ax StaticText "Madrid" 
+F15WEB p04 after Down ax StaticText "Paris" 
+F15WEB p04 after Down ax StaticText "Prague" 
+F15WEB p04 after Down ax StaticText "Rome" 
+F15WEB p04 after Down ax StaticText "Vienna" 
+F15WEB p04 after Down ax InlineTextBox "Lisbon" 
+F15WEB p04 after Down ax InlineTextBox "London" 
+F15WEB p04 after Down ax InlineTextBox "Lyon" 
+F15WEB p04 after Down ax InlineTextBox "Madrid" 
+F15WEB p04 after Down ax InlineTextBox "Paris" 
+F15WEB p04 after Down ax InlineTextBox "Prague" 
+F15WEB p04 after Down ax InlineTextBox "Rome" 
+F15WEB p04 after Down ax InlineTextBox "Vienna" 
+F15WEB p02 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p03 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p01 typed l, Down, Down -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p04 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p04 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p04 Destination] value="Lisbon" text="" | chosen: - | text: Lisbon | open: - | London elements: 1 heard: (nothing)
+F15WEB p03 typed l, Up -> ArrowUp: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 typed l, Up -> ArrowUp: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p01 typed l, Up -> ArrowUp: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p04 typed l, Up -> ArrowUp: DOM: input [aria-label=p04 Destination] value="Lyon" text="" | chosen: - | text: Lyon | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp02 probeAutocomplete, fie" | chosen: London | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p03 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp03 probeRawAutocomplete, " | chosen: London | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p01 typed l, Down, Enter -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp01 probeAutocomplete, as " | chosen: London | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p04 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p04 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp04 probeDropdownMenu, lab" | chosen: (null) | text: London | open: - | London elements: 0 heard: (nothing)
+F15WEB p02 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp02 probeAutocomplete, fie" | chosen: Lisbon | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p01 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp01 probeAutocomplete, as " | chosen: Lisbon | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p03 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp03 probeRawAutocomplete, " | chosen: Lisbon | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p04 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp04 probeDropdownMenu, lab" | chosen: Lisbon | text: Lisbon | open: - | London elements: 0 heard: (nothing)
+F15WEB p02 typed l, Escape -> Escape: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p01 typed l, Escape -> Escape: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p03 typed l, Escape -> Escape: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p04 typed l, Escape -> Escape: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p01 typed l, Escape, Escape -> Escape: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p02 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p03 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p04 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p02 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p02" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p01 typed l, Down, Tab -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p01" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p03 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p03" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p01 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p03 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p03 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p02 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p04 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p04 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p04" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)
+F15WEB p02 typed l, click London -> DOM: flutter-view [] value="" text="Backp02 probeAutocomplete, fie" | chosen: London | text: l | open: - | London elements: 0
+F15WEB p03 typed l, click London -> DOM: flutter-view [] value="" text="Backp03 probeRawAutocomplete, " | chosen: London | text: l | open: - | London elements: 0
+F15WEB p01 typed l, click London -> DOM: flutter-view [] value="" text="Backp01 probeAutocomplete, as " | chosen: London | text: l | open: - | London elements: 0
+F15WEB p04 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p04 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p03 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+F15WEB p02 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+F15WEB p01 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+  ✓   3 probe_f15.spec.js:164:3 › p03 (47.6s)
+  ✓   4 probe_f15.spec.js:164:3 › p01 (47.6s)
+  ✓   2 probe_f15.spec.js:164:3 › p02 (47.6s)
+F15WEB p04 typed l, click London -> DOM: flutter-view [] value="" text="Backp04 probeDropdownMenu, lab" | chosen: London | text: London | open: - | London elements: 0
+F15WEB p06 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-label=p06 Destination type=text> own text ""
+F15WEB p06 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p06"
+F15WEB p06 closed ax button "Back" focusable=true focused=true
+F15WEB p06 closed ax InlineTextBox "Back" 
+F15WEB p06 closed ax InlineTextBox "p06 probe" 
+F15WEB p06 closed ax InlineTextBox "DropdownMenu, label, defaults" 
+F15WEB p06 closed ax textbox "p06 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p07 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-label=p07 Destination type=search> own text ""
+F15WEB p07 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p07"
+F15WEB p07 closed ax button "Back" focusable=true focused=true
+F15WEB p07 closed ax InlineTextBox "Back" 
+F15WEB p07 closed ax InlineTextBox "p07 probe" 
+F15WEB p07 closed ax InlineTextBox "SearchAnchor.bar with suggestionsBuilder" 
+F15WEB p07 closed ax searchbox "p07 Destination" invalid="false" focusable=true editable="plaintext" settable=true
+F15WEB p05 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-label=p05 Destination type=text> own text ""
+F15WEB p05 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p05"
+F15WEB p05 closed ax button "Back" focusable=true focused=true
+F15WEB p05 closed ax InlineTextBox "Back" 
+F15WEB p05 closed ax InlineTextBox "p05 probe" 
+F15WEB p05 closed ax InlineTextBox "DropdownMenu, label, requestFocusOnTap (enableSearch, its default)" 
+F15WEB p05 closed ax textbox "p05 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p07 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p07"  ->  flt-semantics [] value="" text=""  ->  input [aria-label=p07 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p07"  ->  body  ->  flutter-view [] value="" text="Backp07 probeSearchAnchor.bar "  ->  flt-semantics [role=button] value="" text="Back"
+F15WEB p06 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p06"  ->  flt-semantics [role=button] value="" text=""  ->  input [aria-label=p06 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p06"  ->  body  ->  flutter-view [] value="" text="Backp06 probeDropdownMenu, lab"  ->  flt-semantics [role=button] value="" text="Back"
+F15WEB p05 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p05"  ->  flt-semantics [role=button] value="" text=""  ->  input [aria-label=p05 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p05"  ->  body  ->  flutter-view [] value="" text="Backp05 probeDropdownMenu, lab"  ->  flt-semantics [role=button] value="" text="Back"
+F15WEB p07 on the field: true DOM: flt-semantics [] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p04 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+  ✓   1 probe_f15.spec.js:164:3 › p04 (53.0s)
+F15WEB p06 on the field: true DOM: input [aria-label=p06 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 1
+F15WEB p05 on the field: true DOM: input [aria-label=p05 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 1
+F15WEB p07 Enter on the bar: DOM: input [aria-label=p07 Destination] value="" text="" | chosen: - | text: - | open: open | London elements: 0 heard: (nothing)
+F15WEB p07 view open <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field placeholder=p07 Destination aria-label=p07 Destination type=search> own text ""
+F15WEB p06 key l: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-label=p06 Destination type=text> own text ""
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-48 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-50 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-52 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-54 role=button tabindex=0 flt-tappable=> own text "Madrid"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-56 role=button tabindex=0 flt-tappable=> own text "Paris"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-58 role=button tabindex=0 flt-tappable=> own text "Prague"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-60 role=button tabindex=0 flt-tappable=> own text "Rome"
+F15WEB p06 typed l <flt-semantics id=flt-semantic-node-62 role=button tabindex=0 flt-tappable=> own text "Vienna"
+F15WEB p06 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p06"
+F15WEB p06 typed l ax InlineTextBox "Back" 
+F15WEB p06 typed l ax InlineTextBox "p06 probe" 
+F15WEB p06 typed l ax InlineTextBox "DropdownMenu, label, defaults" 
+F15WEB p06 typed l ax textbox "p06 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p06 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p06 typed l ax button "Lisbon" focusable=true
+F15WEB p06 typed l ax button "London" focusable=true
+F15WEB p06 typed l ax button "Lyon" focusable=true
+F15WEB p06 typed l ax button "Madrid" focusable=true
+F15WEB p06 typed l ax button "Paris" focusable=true
+F15WEB p06 typed l ax button "Prague" focusable=true
+F15WEB p06 typed l ax button "Rome" focusable=true
+F15WEB p06 typed l ax button "Vienna" focusable=true
+F15WEB p06 typed l ax StaticText "Lisbon" 
+F15WEB p06 typed l ax StaticText "London" 
+F15WEB p06 typed l ax StaticText "Lyon" 
+F15WEB p06 typed l ax StaticText "Madrid" 
+F15WEB p06 typed l ax StaticText "Paris" 
+F15WEB p06 typed l ax StaticText "Prague" 
+F15WEB p06 typed l ax StaticText "Rome" 
+F15WEB p06 typed l ax StaticText "Vienna" 
+F15WEB p06 typed l ax InlineTextBox "Lisbon" 
+F15WEB p06 typed l ax InlineTextBox "London" 
+F15WEB p06 typed l ax InlineTextBox "Lyon" 
+F15WEB p06 typed l ax InlineTextBox "Madrid" 
+F15WEB p06 typed l ax InlineTextBox "Paris" 
+F15WEB p06 typed l ax InlineTextBox "Prague" 
+F15WEB p06 typed l ax InlineTextBox "Rome" 
+F15WEB p06 typed l ax InlineTextBox "Vienna" 
+F15WEB p05 key l: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-label=p05 Destination type=text> own text ""
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-48 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-50 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-52 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-54 role=button tabindex=0 flt-tappable=> own text "Madrid"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-56 role=button tabindex=0 flt-tappable=> own text "Paris"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-58 role=button tabindex=0 flt-tappable=> own text "Prague"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-60 role=button tabindex=0 flt-tappable=> own text "Rome"
+F15WEB p05 typed l <flt-semantics id=flt-semantic-node-62 role=button tabindex=0 flt-tappable=> own text "Vienna"
+F15WEB p05 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p05"
+F15WEB p05 typed l ax InlineTextBox "Back" 
+F15WEB p05 typed l ax InlineTextBox "p05 probe" 
+F15WEB p05 typed l ax InlineTextBox "DropdownMenu, label, requestFocusOnTap (enableSearch, its default)" 
+F15WEB p05 typed l ax textbox "p05 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p05 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p05 typed l ax button "Lisbon" focusable=true
+F15WEB p05 typed l ax button "London" focusable=true
+F15WEB p05 typed l ax button "Lyon" focusable=true
+F15WEB p05 typed l ax button "Madrid" focusable=true
+F15WEB p05 typed l ax button "Paris" focusable=true
+F15WEB p05 typed l ax button "Prague" focusable=true
+F15WEB p05 typed l ax button "Rome" focusable=true
+F15WEB p05 typed l ax button "Vienna" focusable=true
+F15WEB p05 typed l ax StaticText "Lisbon" 
+F15WEB p05 typed l ax StaticText "London" 
+F15WEB p05 typed l ax StaticText "Lyon" 
+F15WEB p05 typed l ax StaticText "Madrid" 
+F15WEB p05 typed l ax StaticText "Paris" 
+F15WEB p05 typed l ax StaticText "Prague" 
+F15WEB p05 typed l ax StaticText "Rome" 
+F15WEB p05 typed l ax StaticText "Vienna" 
+F15WEB p05 typed l ax InlineTextBox "Lisbon" 
+F15WEB p05 typed l ax InlineTextBox "London" 
+F15WEB p05 typed l ax InlineTextBox "Lyon" 
+F15WEB p05 typed l ax InlineTextBox "Madrid" 
+F15WEB p05 typed l ax InlineTextBox "Paris" 
+F15WEB p05 typed l ax InlineTextBox "Prague" 
+F15WEB p05 typed l ax InlineTextBox "Rome" 
+F15WEB p05 typed l ax InlineTextBox "Vienna" 
+F15WEB p07 key l: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p07 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field placeholder=p07 Destination type=search> own text ""
+F15WEB p07 typed l <flt-semantics id=flt-semantic-node-34 role=button tabindex=0 aria-current=false flt-tappable=> own text "Lisbon"
+F15WEB p07 typed l <flt-semantics id=flt-semantic-node-35 role=button tabindex=0 aria-current=false flt-tappable=> own text "London"
+F15WEB p07 typed l <flt-semantics id=flt-semantic-node-36 role=button tabindex=0 aria-current=false flt-tappable=> own text "Lyon"
+F15WEB p07 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p07"
+F15WEB p07 typed l ax InlineTextBox "Dismiss" 
+F15WEB p07 typed l ax searchbox "p07 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true
+F15WEB p07 typed l ax button "Lisbon" focusable=true
+F15WEB p07 typed l ax button "London" focusable=true
+F15WEB p07 typed l ax button "Lyon" focusable=true
+F15WEB p07 typed l ax InlineTextBox "Back" 
+F15WEB p07 typed l ax InlineTextBox "Clear " 
+F15WEB p07 typed l ax InlineTextBox "text" 
+F15WEB p07 typed l ax StaticText "Lisbon" 
+F15WEB p07 typed l ax StaticText "London" 
+F15WEB p07 typed l ax StaticText "Lyon" 
+F15WEB p07 typed l ax InlineTextBox "Lisbon" 
+F15WEB p07 typed l ax InlineTextBox "London" 
+F15WEB p07 typed l ax InlineTextBox "Lyon" 
+F15WEB p07 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p08 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-label=p08 Destination type=text> own text ""
+F15WEB p08 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p08"
+F15WEB p08 closed ax button "Back" focusable=true focused=true
+F15WEB p08 closed ax InlineTextBox "Back" 
+F15WEB p08 closed ax InlineTextBox "p08 probe" 
+F15WEB p08 closed ax textbox "p08 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p08 closed ax InlineTextBox "CupertinoSearchTextField with a filtered list below it" 
+F15WEB p06 key o: DOM: input [aria-label=p06 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 key o: DOM: input [aria-label=p05 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 key o: DOM: input [] value="lo" text="" | chosen: - | text: lo | open: open | London elements: 3 heard: (nothing)
+F15WEB p06 key Backspace: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 key Backspace: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 key Backspace: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p06 key x: DOM: input [aria-label=p06 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 key x: DOM: input [aria-label=p05 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 1 heard: (nothing)
+F15WEB p08 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p08"  ->  input [aria-label=p08 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p08"  ->  body  ->  flutter-view [] value="" text="Backp08 probeCupertinoSearchTe"  ->  flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p08"
+F15WEB p07 key x: DOM: input [] value="lx" text="" | chosen: - | text: lx | open: open | London elements: 0 heard: (nothing)
+F15WEB p06 key Backspace: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 key Backspace: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 key Backspace: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 on the field: true DOM: input [aria-label=p08 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p08 key l: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p08 typed l <input disabled= spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field placeholder=p08 Destination type=text> own text ""
+F15WEB p08 typed l <flt-semantics id=flt-semantic-node-29 role=button flt-tappable=> own text "Lisbon"
+F15WEB p08 typed l <flt-semantics id=flt-semantic-node-30 role=button flt-tappable=> own text "London"
+F15WEB p08 typed l <flt-semantics id=flt-semantic-node-31 role=button flt-tappable=> own text "Lyon"
+F15WEB p08 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p08"
+F15WEB p08 typed l ax InlineTextBox "Back" 
+F15WEB p08 typed l ax InlineTextBox "p08 probe" 
+F15WEB p08 typed l ax button "Lisbon" 
+F15WEB p08 typed l ax button "London" 
+F15WEB p08 typed l ax button "Lyon" 
+F15WEB p08 typed l ax InlineTextBox "CupertinoSearchTextField with a filtered list below it" 
+F15WEB p08 typed l ax StaticText "Lisbon" 
+F15WEB p08 typed l ax StaticText "London" 
+F15WEB p08 typed l ax StaticText "Lyon" 
+F15WEB p08 typed l ax textbox "p08 Destination" disabled=true invalid="false" editable="plaintext" multiline=false readonly=false required=false
+F15WEB p08 typed l ax InlineTextBox "Lisbon" 
+F15WEB p08 typed l ax InlineTextBox "London" 
+F15WEB p08 typed l ax InlineTextBox "Lyon" 
+F15WEB p08 key o: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p08 key Backspace: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 typed l, Down -> ArrowDown: DOM: input [aria-label=p06 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-label=p06 Destination type=text> own text ""
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-64 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-66 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-68 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-70 role=button tabindex=0 flt-tappable=> own text "Madrid"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-72 role=button tabindex=0 flt-tappable=> own text "Paris"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-74 role=button tabindex=0 flt-tappable=> own text "Prague"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-76 role=button tabindex=0 flt-tappable=> own text "Rome"
+F15WEB p06 after Down <flt-semantics id=flt-semantic-node-78 role=button tabindex=0 flt-tappable=> own text "Vienna"
+F15WEB p06 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p06"
+F15WEB p06 after Down ax InlineTextBox "Back" 
+F15WEB p06 after Down ax InlineTextBox "p06 probe" 
+F15WEB p06 after Down ax InlineTextBox "DropdownMenu, label, defaults" 
+F15WEB p06 after Down ax textbox "p06 Destination" value="London" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p06 after Down ax StaticText "London" editable="plaintext"
+F15WEB p06 after Down ax InlineTextBox "London" editable="plaintext"
+F15WEB p06 after Down ax button "Lisbon" focusable=true
+F15WEB p06 after Down ax button "London" focusable=true
+F15WEB p06 after Down ax button "Lyon" focusable=true
+F15WEB p06 after Down ax button "Madrid" focusable=true
+F15WEB p06 after Down ax button "Paris" focusable=true
+F15WEB p06 after Down ax button "Prague" focusable=true
+F15WEB p06 after Down ax button "Rome" focusable=true
+F15WEB p06 after Down ax button "Vienna" focusable=true
+F15WEB p06 after Down ax StaticText "Lisbon" 
+F15WEB p06 after Down ax StaticText "London" 
+F15WEB p06 after Down ax StaticText "Lyon" 
+F15WEB p06 after Down ax StaticText "Madrid" 
+F15WEB p06 after Down ax StaticText "Paris" 
+F15WEB p06 after Down ax StaticText "Prague" 
+F15WEB p06 after Down ax StaticText "Rome" 
+F15WEB p06 after Down ax StaticText "Vienna" 
+F15WEB p06 after Down ax InlineTextBox "Lisbon" 
+F15WEB p06 after Down ax InlineTextBox "London" 
+F15WEB p06 after Down ax InlineTextBox "Lyon" 
+F15WEB p06 after Down ax InlineTextBox "Madrid" 
+F15WEB p06 after Down ax InlineTextBox "Paris" 
+F15WEB p06 after Down ax InlineTextBox "Prague" 
+F15WEB p06 after Down ax InlineTextBox "Rome" 
+F15WEB p06 after Down ax InlineTextBox "Vienna" 
+F15WEB p05 typed l, Down -> ArrowDown: DOM: input [aria-label=p05 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-label=p05 Destination type=text> own text ""
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-64 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-66 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-68 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-70 role=button tabindex=0 flt-tappable=> own text "Madrid"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-72 role=button tabindex=0 flt-tappable=> own text "Paris"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-74 role=button tabindex=0 flt-tappable=> own text "Prague"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-76 role=button tabindex=0 flt-tappable=> own text "Rome"
+F15WEB p05 after Down <flt-semantics id=flt-semantic-node-78 role=button tabindex=0 flt-tappable=> own text "Vienna"
+F15WEB p05 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p05"
+F15WEB p05 after Down ax InlineTextBox "Back" 
+F15WEB p05 after Down ax InlineTextBox "p05 probe" 
+F15WEB p05 after Down ax InlineTextBox "DropdownMenu, label, requestFocusOnTap (enableSearch, its default)" 
+F15WEB p05 after Down ax textbox "p05 Destination" value="London" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p05 after Down ax StaticText "London" editable="plaintext"
+F15WEB p05 after Down ax InlineTextBox "London" editable="plaintext"
+F15WEB p05 after Down ax button "Lisbon" focusable=true
+F15WEB p05 after Down ax button "London" focusable=true
+F15WEB p05 after Down ax button "Lyon" focusable=true
+F15WEB p05 after Down ax button "Madrid" focusable=true
+F15WEB p05 after Down ax button "Paris" focusable=true
+F15WEB p05 after Down ax button "Prague" focusable=true
+F15WEB p05 after Down ax button "Rome" focusable=true
+F15WEB p05 after Down ax button "Vienna" focusable=true
+F15WEB p05 after Down ax StaticText "Lisbon" 
+F15WEB p05 after Down ax StaticText "London" 
+F15WEB p05 after Down ax StaticText "Lyon" 
+F15WEB p05 after Down ax StaticText "Madrid" 
+F15WEB p05 after Down ax StaticText "Paris" 
+F15WEB p05 after Down ax StaticText "Prague" 
+F15WEB p05 after Down ax StaticText "Rome" 
+F15WEB p05 after Down ax StaticText "Vienna" 
+F15WEB p05 after Down ax InlineTextBox "Lisbon" 
+F15WEB p05 after Down ax InlineTextBox "London" 
+F15WEB p05 after Down ax InlineTextBox "Lyon" 
+F15WEB p05 after Down ax InlineTextBox "Madrid" 
+F15WEB p05 after Down ax InlineTextBox "Paris" 
+F15WEB p05 after Down ax InlineTextBox "Prague" 
+F15WEB p05 after Down ax InlineTextBox "Rome" 
+F15WEB p05 after Down ax InlineTextBox "Vienna" 
+F15WEB p08 key x: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Down -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p07 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field placeholder=p07 Destination type=search> own text ""
+F15WEB p07 after Down <flt-semantics id=flt-semantic-node-34 role=button tabindex=0 aria-current=false flt-tappable=> own text "Lisbon"
+F15WEB p07 after Down <flt-semantics id=flt-semantic-node-35 role=button tabindex=0 aria-current=false flt-tappable=> own text "London"
+F15WEB p07 after Down <flt-semantics id=flt-semantic-node-36 role=button tabindex=0 aria-current=false flt-tappable=> own text "Lyon"
+F15WEB p07 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p07"
+F15WEB p07 after Down ax InlineTextBox "Dismiss" 
+F15WEB p07 after Down ax searchbox "p07 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true
+F15WEB p07 after Down ax button "Lisbon" focusable=true
+F15WEB p07 after Down ax button "London" focusable=true
+F15WEB p07 after Down ax button "Lyon" focusable=true
+F15WEB p07 after Down ax InlineTextBox "Back" 
+F15WEB p07 after Down ax InlineTextBox "Clear " 
+F15WEB p07 after Down ax InlineTextBox "text" 
+F15WEB p07 after Down ax StaticText "Lisbon" 
+F15WEB p07 after Down ax StaticText "London" 
+F15WEB p07 after Down ax StaticText "Lyon" 
+F15WEB p07 after Down ax InlineTextBox "Lisbon" 
+F15WEB p07 after Down ax InlineTextBox "London" 
+F15WEB p07 after Down ax InlineTextBox "Lyon" 
+F15WEB p07 after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB p08 key Backspace: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Down -> ArrowDown: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p08 after Down <input disabled= spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field placeholder=p08 Destination type=text> own text ""
+F15WEB p08 after Down <flt-semantics id=flt-semantic-node-29 role=button flt-tappable=> own text "Lisbon"
+F15WEB p08 after Down <flt-semantics id=flt-semantic-node-30 role=button flt-tappable=> own text "London"
+F15WEB p08 after Down <flt-semantics id=flt-semantic-node-31 role=button flt-tappable=> own text "Lyon"
+F15WEB p08 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p08"
+F15WEB p08 after Down ax InlineTextBox "Back" 
+F15WEB p08 after Down ax InlineTextBox "p08 probe" 
+F15WEB p08 after Down ax button "Lisbon" 
+F15WEB p08 after Down ax button "London" 
+F15WEB p08 after Down ax button "Lyon" 
+F15WEB p08 after Down ax InlineTextBox "CupertinoSearchTextField with a filtered list below it" 
+F15WEB p08 after Down ax StaticText "Lisbon" 
+F15WEB p08 after Down ax StaticText "London" 
+F15WEB p08 after Down ax StaticText "Lyon" 
+F15WEB p08 after Down ax textbox "p08 Destination" disabled=true invalid="false" editable="plaintext" multiline=false readonly=false required=false
+F15WEB p08 after Down ax InlineTextBox "Lisbon" 
+F15WEB p08 after Down ax InlineTextBox "London" 
+F15WEB p08 after Down ax InlineTextBox "Lyon" 
+F15WEB p06 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p06 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p06 Destination] value="Lisbon" text="" | chosen: - | text: Lisbon | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p05 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p05 Destination] value="Lisbon" text="" | chosen: - | text: Lisbon | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Down, Down -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Down, Down -> ArrowDown: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 typed l, Up -> ArrowUp: DOM: input [aria-label=p05 Destination] value="Vienna" text="" | chosen: - | text: Vienna | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 typed l, Up -> ArrowUp: DOM: input [aria-label=p06 Destination] value="Vienna" text="" | chosen: - | text: Vienna | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Up -> ArrowUp: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Up -> ArrowUp: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p05 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp05 probeDropdownMenu, lab" | chosen: (null) | text: London | open: - | London elements: 0 heard: (nothing)
+F15WEB p06 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p06 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp06 probeDropdownMenu, lab" | chosen: (null) | text: London | open: - | London elements: 0 heard: (nothing)
+F15WEB p07 typed l, Down, Enter -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="BackClear textLisbonLondonLyon" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Down, Enter -> ArrowDown: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp05 probeDropdownMenu, lab" | chosen: Lisbon | text: Lisbon | open: - | London elements: 0 heard: (nothing)
+F15WEB p06 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp06 probeDropdownMenu, lab" | chosen: Lisbon | text: Lisbon | open: - | London elements: 0 heard: (nothing)
+F15WEB p07 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="BackClear textLisbonLondonLyon" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Enter -> Enter: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 typed l, Escape -> Escape: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p05 typed l, Escape -> Escape: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p08 typed l, Escape -> Escape: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Escape -> Escape: DOM: flt-semantics [role=button] value="" text="Back" | chosen: - | text: l | open: closed | London elements: 0 heard: (nothing)
+F15WEB p05 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p06 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p08 typed l, Escape, Escape -> Escape: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Escape: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Escape, Escape -> Escape: DOM: flt-semantics [role=button] value="" text="Back" | chosen: - | text: l | open: closed | London elements: 0 heard: (nothing)  //  Escape: DOM: flt-semantics [role=button] value="" text="Back" | chosen: - | text: l | open: closed | London elements: 0 heard: (nothing)
+F15WEB p05 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p05 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p05" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p06 Destination] value="London" text="" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p06" | chosen: - | text: London | open: - | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Down, Tab -> ArrowDown: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p08" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Down, Tab -> ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="Clear text" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, Alt+Down -> Alt+ArrowDown: DOM: body | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p05 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p05 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p06 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p06 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p07 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [] value="l" text="" | chosen: - | text: l | open: open | London elements: 1 heard: (nothing)
+F15WEB p08 typed l, click London -> DOM: flutter-view [] value="" text="Backp08 probeCupertinoSearchTe" | chosen: London | text: l | open: - | London elements: 1
+F15WEB p06 typed l, click London -> DOM: flutter-view [] value="" text="Backp06 probeDropdownMenu, lab" | chosen: London | text: London | open: - | London elements: 0
+F15WEB p05 typed l, click London -> DOM: flutter-view [] value="" text="Backp05 probeDropdownMenu, lab" | chosen: London | text: London | open: - | London elements: 0
+F15WEB p08 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+  ✓   8 probe_f15.spec.js:164:3 › p08 (46.2s)
+F15WEB p07 typed l, click London -> DOM: flt-semantics [role=button] value="" text="Back" | chosen: London | text: l | open: closed | London elements: 0
+F15WEB p06 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+F15WEB p05 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+  ✓   5 probe_f15.spec.js:164:3 › p05 (52.9s)
+  ✓   6 probe_f15.spec.js:164:3 › p06 (52.9s)
+F15WEB datalist closed ax RootWebArea "" focusable=true focused=true url="about:blank"
+F15WEB datalist closed ax combobox "Destination" invalid="false" focusable=true editable="plaintext" settable=true autocomplete="list" hasPopup="listbox" required=false labelledby=[11]
+F15WEB datalist closed ax StaticText "Destination" 
+F15WEB datalist closed ax InlineTextBox "Destination" 
+F15WEB p09 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p09 Destination type=text> own text ""
+F15WEB p09 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p09"
+F15WEB p09 closed ax button "Back" focusable=true focused=true
+F15WEB p09 closed ax InlineTextBox "Back" 
+F15WEB p09 closed ax InlineTextBox "p09 probe" 
+F15WEB p09 closed ax textbox "p09 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p09 closed ax InlineTextBox "p02 with a count line in Semantics(container: true, liveRegion: true)" 
+F15WEB datalist typed l: input [] value="l" text="" heard: (nothing)
+F15WEB datalist typed l ax RootWebArea "" focusable=true focused=true url="about:blank"
+F15WEB datalist typed l ax combobox "Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true autocomplete="list" hasPopup="listbox" required=false labelledby=[11]
+F15WEB datalist typed l ax StaticText "Destination" 
+F15WEB datalist typed l ax InlineTextBox "Destination" 
+F15WEB datalist typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB datalist Down: input [] value="l" text=""
+F15WEB datalist after Down ax RootWebArea "" focusable=true focused=true url="about:blank"
+F15WEB datalist after Down ax combobox "Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true autocomplete="list" hasPopup="listbox" required=false labelledby=[11]
+F15WEB datalist after Down ax StaticText "Destination" 
+F15WEB datalist after Down ax InlineTextBox "Destination" 
+F15WEB datalist after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB datalist Escape: input [] value="l" text=""
+  ✓  11 probe_f15.spec.js:289:3 › control datalist (1.4s)
+F15WEB p10 closed <input spellcheck=false autocorrect=off autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p10 Destination type=text> own text ""
+F15WEB p10 closed ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p10"
+F15WEB p10 closed ax button "Back" focusable=true focused=true
+F15WEB p10 closed ax InlineTextBox "Back" 
+F15WEB p10 closed ax InlineTextBox "p10 probe" 
+F15WEB p10 closed ax textbox "p10 Destination" invalid="false" focusable=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p10 closed ax InlineTextBox "p02 with TextFormField(onEditingComplete: () {}), focus kept on Enter" 
+F15WEB apg closed ax RootWebArea "" focusable=true focused=true url="about:blank"
+F15WEB apg closed ax combobox "Destination" invalid="false" focusable=true editable="plaintext" settable=true autocomplete="list" hasPopup="listbox" required=false expanded=false labelledby=[2]
+F15WEB apg closed ax status "" live="polite" atomic=true relevant="additions text"
+F15WEB apg closed ax StaticText "Destination" 
+F15WEB apg closed ax InlineTextBox "Destination" 
+F15WEB p09 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p09"  ->  input [aria-label=p09 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p09"  ->  body  ->  flutter-view [] value="" text="Backp09 probep02 with a count "  ->  flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p09"
+F15WEB apg typed l: input [role=combobox aria-expanded=true aria-controls=lb aria-autocomplete=list] value="l" text="" heard: (nothing)
+F15WEB apg typed l ax RootWebArea "" focusable=true focused=true url="about:blank"
+F15WEB apg typed l ax combobox "Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true autocomplete="list" hasPopup="listbox" required=false expanded=true controls="lb" labelledby=[2]
+F15WEB apg typed l ax listbox "Destinations" multiselectable=false orientation="vertical" required=false
+F15WEB apg typed l ax status "" live="polite" atomic=true relevant="additions text"
+F15WEB apg typed l ax StaticText "Destination" 
+F15WEB apg typed l ax option "Lisbon" selected=false
+F15WEB apg typed l ax option "London" selected=false
+F15WEB apg typed l ax option "Lyon" selected=false
+F15WEB apg typed l ax InlineTextBox "Destination" 
+F15WEB apg typed l ax InlineTextBox "• " 
+F15WEB apg typed l ax StaticText "Lisbon" 
+F15WEB apg typed l ax InlineTextBox "• " 
+F15WEB apg typed l ax StaticText "London" 
+F15WEB apg typed l ax InlineTextBox "• " 
+F15WEB apg typed l ax StaticText "Lyon" 
+F15WEB apg typed l ax InlineTextBox "3 results available." 
+F15WEB apg typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB apg typed l ax InlineTextBox "• " 
+F15WEB apg typed l ax InlineTextBox "Lisbon" 
+F15WEB apg typed l ax InlineTextBox "• " 
+F15WEB apg typed l ax InlineTextBox "London" 
+F15WEB apg typed l ax InlineTextBox "• " 
+F15WEB apg typed l ax InlineTextBox "Lyon" 
+F15WEB apg Down: input [role=combobox aria-expanded=true aria-activedescendant=o0 aria-controls=lb aria-autocomplete=list] value="l" text=""
+F15WEB apg after Down ax RootWebArea "" focusable=true focused=true url="about:blank"
+F15WEB apg after Down ax combobox "Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true autocomplete="list" hasPopup="listbox" required=false expanded=true activedescendant=[25] controls="lb" labelledby=[2]
+F15WEB apg after Down ax listbox "Destinations" multiselectable=false orientation="vertical" required=false
+F15WEB apg after Down ax status "" live="polite" atomic=true relevant="additions text"
+F15WEB apg after Down ax StaticText "Destination" 
+F15WEB apg after Down ax option "Lisbon" selected=true
+F15WEB apg after Down ax option "London" selected=false
+F15WEB apg after Down ax option "Lyon" selected=false
+F15WEB apg after Down ax InlineTextBox "Destination" 
+F15WEB apg after Down ax InlineTextBox "• " 
+F15WEB apg after Down ax StaticText "Lisbon" 
+F15WEB apg after Down ax InlineTextBox "• " 
+F15WEB apg after Down ax StaticText "London" 
+F15WEB apg after Down ax InlineTextBox "• " 
+F15WEB apg after Down ax StaticText "Lyon" 
+F15WEB apg after Down ax InlineTextBox "3 results available." 
+F15WEB apg after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB apg after Down ax InlineTextBox "• " 
+F15WEB apg after Down ax InlineTextBox "Lisbon" 
+F15WEB apg after Down ax InlineTextBox "• " 
+F15WEB apg after Down ax InlineTextBox "London" 
+F15WEB apg after Down ax InlineTextBox "• " 
+F15WEB apg after Down ax InlineTextBox "Lyon" 
+F15WEB apg Escape: input [role=combobox aria-expanded=false aria-controls=lb aria-autocomplete=list] value="l" text=""
+  ✓  12 probe_f15.spec.js:289:3 › control apg (1.4s)
+F15WEB p10 Tab order: flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p10"  ->  input [aria-label=p10 Destination] value="" text=""  ->  flt-semantics [role=button] value="" text="After p10"  ->  body  ->  flutter-view [] value="" text="Backp10 probep02 with TextForm"  ->  flt-semantics [role=button] value="" text="Back"  ->  flt-semantics [role=button] value="" text="Before p10"
+F15WEB p07 typed l, browser Back -> screen still there: DOM: flt-semantics [role=button] value="" text="Back" | chosen: - | text: l | open: closed | London elements: 0
+  ✓   7 probe_f15.spec.js:164:3 › p07 (56.3s)
+F15WEB p09 on the field: true DOM: input [aria-label=p09 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p09 key l: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found || flt-announcement-polite[aria-live=polite]: p09 3 suggestions
+F15WEB p09 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p09 Destination type=text> own text ""
+F15WEB p09 typed l <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p09 typed l <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p09 typed l <flt-semantics id=flt-semantic-node-31 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p09 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p09"
+F15WEB p09 typed l ax InlineTextBox "Back" 
+F15WEB p09 typed l ax InlineTextBox "p09 probe" 
+F15WEB p09 typed l ax textbox "p09 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p09 typed l ax InlineTextBox "p02 with a count line in Semantics(container: true, liveRegion: true)" 
+F15WEB p09 typed l ax InlineTextBox "p09 3 suggestions" 
+F15WEB p09 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p09 typed l ax button "Lisbon" focusable=true
+F15WEB p09 typed l ax button "London" focusable=true
+F15WEB p09 typed l ax button "Lyon" focusable=true
+F15WEB p09 typed l ax StaticText "Lisbon" 
+F15WEB p09 typed l ax StaticText "London" 
+F15WEB p09 typed l ax StaticText "Lyon" 
+F15WEB p09 typed l ax InlineTextBox "Lisbon" 
+F15WEB p09 typed l ax InlineTextBox "London" 
+F15WEB p09 typed l ax InlineTextBox "Lyon" 
+F15WEB p10 on the field: true DOM: input [aria-label=p10 Destination] value="" text="" | chosen: - | text: - | open: - | London elements: 0
+F15WEB p09 key o: DOM: input [aria-label=p09 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 4 heard: flt-announcement-polite[aria-live=polite]: p09 1 suggestions
+F15WEB p10 key l: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p10 typed l <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p10 Destination type=text> own text ""
+F15WEB p10 typed l <flt-semantics id=flt-semantic-node-28 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p10 typed l <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p10 typed l <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p10 typed l ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p10"
+F15WEB p10 typed l ax InlineTextBox "Back" 
+F15WEB p10 typed l ax InlineTextBox "p10 probe" 
+F15WEB p10 typed l ax textbox "p10 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p10 typed l ax InlineTextBox "p02 with TextFormField(onEditingComplete: () {}), focus kept on Enter" 
+F15WEB p10 typed l ax InlineTextBox "l" editable="plaintext"
+F15WEB p10 typed l ax button "Lisbon" focusable=true
+F15WEB p10 typed l ax button "London" focusable=true
+F15WEB p10 typed l ax button "Lyon" focusable=true
+F15WEB p10 typed l ax StaticText "Lisbon" 
+F15WEB p10 typed l ax StaticText "London" 
+F15WEB p10 typed l ax StaticText "Lyon" 
+F15WEB p10 typed l ax InlineTextBox "Lisbon" 
+F15WEB p10 typed l ax InlineTextBox "London" 
+F15WEB p10 typed l ax InlineTextBox "Lyon" 
+F15WEB p09 key Backspace: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: p09 3 suggestions
+F15WEB p10 key o: DOM: input [aria-label=p10 Destination] value="lo" text="" | chosen: - | text: lo | open: - | London elements: 4 heard: (nothing)
+F15WEB p09 key x: DOM: input [aria-label=p09 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 0 heard: flt-announcement-polite[aria-live=polite]: No results found || flt-announcement-polite[aria-live=polite]: p09 0 suggestions
+F15WEB p10 key Backspace: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p09 key Backspace: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found || flt-announcement-polite[aria-live=polite]: p09 3 suggestions
+F15WEB p10 key x: DOM: input [aria-label=p10 Destination] value="lx" text="" | chosen: - | text: lx | open: - | London elements: 0 heard: flt-announcement-polite[aria-live=polite]: No results found
+F15WEB p10 key Backspace: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: flt-announcement-polite[aria-live=polite]: Search results found
+F15WEB p09 typed l, Down -> ArrowDown: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p09 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p09 Destination type=text> own text ""
+F15WEB p09 after Down <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p09 after Down <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p09 after Down <flt-semantics id=flt-semantic-node-31 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p09 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p09"
+F15WEB p09 after Down ax InlineTextBox "Back" 
+F15WEB p09 after Down ax InlineTextBox "p09 probe" 
+F15WEB p09 after Down ax textbox "p09 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p09 after Down ax InlineTextBox "p02 with a count line in Semantics(container: true, liveRegion: true)" 
+F15WEB p09 after Down ax InlineTextBox "p09 3 suggestions" 
+F15WEB p09 after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB p09 after Down ax button "Lisbon" focusable=true
+F15WEB p09 after Down ax button "London" focusable=true
+F15WEB p09 after Down ax button "Lyon" focusable=true
+F15WEB p09 after Down ax StaticText "Lisbon" 
+F15WEB p09 after Down ax StaticText "London" 
+F15WEB p09 after Down ax StaticText "Lyon" 
+F15WEB p09 after Down ax InlineTextBox "Lisbon" 
+F15WEB p09 after Down ax InlineTextBox "London" 
+F15WEB p09 after Down ax InlineTextBox "Lyon" 
+F15WEB p10 typed l, Down -> ArrowDown: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p10 after Down <input spellcheck=false autocorrect=on autocomplete=off data-semantics-role=text-field aria-invalid=false aria-label=p10 Destination type=text> own text ""
+F15WEB p10 after Down <flt-semantics id=flt-semantic-node-28 role=button tabindex=0 flt-tappable=> own text "Lisbon"
+F15WEB p10 after Down <flt-semantics id=flt-semantic-node-29 role=button tabindex=0 flt-tappable=> own text "London"
+F15WEB p10 after Down <flt-semantics id=flt-semantic-node-30 role=button tabindex=0 flt-tappable=> own text "Lyon"
+F15WEB p10 after Down ax RootWebArea "" focusable=true focused=true url="http://127.0.0.1:26698/#/p10"
+F15WEB p10 after Down ax InlineTextBox "Back" 
+F15WEB p10 after Down ax InlineTextBox "p10 probe" 
+F15WEB p10 after Down ax textbox "p10 Destination" value="l" invalid="false" focusable=true focused=true editable="plaintext" settable=true multiline=false readonly=false required=false
+F15WEB p10 after Down ax InlineTextBox "p02 with TextFormField(onEditingComplete: () {}), focus kept on Enter" 
+F15WEB p10 after Down ax InlineTextBox "l" editable="plaintext"
+F15WEB p10 after Down ax button "Lisbon" focusable=true
+F15WEB p10 after Down ax button "London" focusable=true
+F15WEB p10 after Down ax button "Lyon" focusable=true
+F15WEB p10 after Down ax StaticText "Lisbon" 
+F15WEB p10 after Down ax StaticText "London" 
+F15WEB p10 after Down ax StaticText "Lyon" 
+F15WEB p10 after Down ax InlineTextBox "Lisbon" 
+F15WEB p10 after Down ax InlineTextBox "London" 
+F15WEB p10 after Down ax InlineTextBox "Lyon" 
+F15WEB p09 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p10 typed l, Down, Down -> ArrowDown: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  ArrowDown: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p09 typed l, Up -> ArrowUp: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p10 typed l, Up -> ArrowUp: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p09 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp09 probep02 with a count " | chosen: London | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p10 typed l, Down, Enter -> ArrowDown: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Enter: DOM: flutter-view [] value="" text="Backp10 probep02 with TextForm" | chosen: London | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p09 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp09 probep02 with a count " | chosen: Lisbon | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p10 typed l, Enter -> Enter: DOM: flutter-view [] value="" text="Backp10 probep02 with TextForm" | chosen: Lisbon | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p09 typed l, Escape -> Escape: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p10 typed l, Escape -> Escape: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p09 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p10 typed l, Escape, Escape -> Escape: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)  //  Escape: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p09 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p09" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p10 typed l, Down, Tab -> ArrowDown: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)  //  Tab: DOM: flt-semantics [role=button] value="" text="After p10" | chosen: - | text: l | open: - | London elements: 0 heard: (nothing)
+F15WEB p09 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p09 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p10 typed l, Alt+Down -> Alt+ArrowDown: DOM: input [aria-label=p10 Destination] value="l" text="" | chosen: - | text: l | open: - | London elements: 1 heard: (nothing)
+F15WEB p09 typed l, click London -> DOM: flutter-view [] value="" text="Backp09 probep02 with a count " | chosen: London | text: l | open: - | London elements: 0
+F15WEB p10 typed l, click London -> DOM: flutter-view [] value="" text="Backp10 probep02 with TextForm" | chosen: London | text: l | open: - | London elements: 0
+F15WEB p09 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+  ✓   9 probe_f15.spec.js:164:3 › p09 (47.2s)
+F15WEB p10 typed l, browser Back -> screen gone, URL http://127.0.0.1:26698/
+  ✓  10 probe_f15.spec.js:164:3 › p10 (47.2s)
+
+  12 passed (2.5m)

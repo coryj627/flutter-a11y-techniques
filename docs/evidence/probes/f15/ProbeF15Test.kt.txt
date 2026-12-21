@@ -1,0 +1,253 @@
+// F15 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f15/ProbeF15Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). The app writes on screen the option last
+// chosen ("pNN chosen: …"), the field's text ("pNN text: …"), whether a
+// search view is open ("pNN open: …") and what has Flutter's keyboard focus
+// ("pNN focus: …"); this reads them from the tree.
+//
+// tree(): every node of the field and its suggestions, before and after
+// typing "l" (a click on the field, then sendStringSync), in every window;
+// then the click action on London and the lines after it. keys(): typing
+// "l", then each key sequence with `input keyevent`, and the lines after
+// each key; then the Back key with the list open. talkBack(): with TalkBack
+// on, TalkBack focus on the field, then typing "l", "o", Delete and "x"
+// (what TalkBack says after each, so whether the suggestions are announced),
+// TalkBack focus on each suggestion, the click action on London, and the
+// global Back with the list open.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.graphics.Rect
+import android.os.Build
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF15Test : TechniqueTest("F15") {
+    private val tag = "F15PROBE"
+    private val ids = (androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("ids") ?: "").ifEmpty { null }?.split(",")
+        ?: (1..10).map { "p%02d".format(it) }
+    private val cities = listOf("Lisbon", "London", "Lyon", "Madrid", "Paris", "Prague", "Rome", "Vienna")
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) collect(w.root, out)
+        return out
+    }
+
+    private fun byId(id: String): AccessibilityNodeInfo? = appNodes().firstOrNull { it.viewIdResourceName == id }
+
+    private fun textOf(id: String): String = byId(id)?.let { "${it.name()}${it.text ?: ""}" } ?: "(no node $id)"
+
+    private fun state(id: String): String {
+        val focused = appNodes().filter { it.isFocused }.joinToString { "${it.type()}:\"${label(it)}\"" }
+        val shown = appNodes().count { label(it).trim() == "London" }
+        return "${textOf("$id-chosen")} | ${textOf("$id-text")} | ${textOf("$id-open")} | ${textOf("$id-focus")} | input focus: $focused | London nodes: $shown"
+    }
+
+    private fun label(n: AccessibilityNodeInfo) = "${n.contentDescription ?: ""} ${n.text ?: ""} ${n.tooltipText ?: ""}".trim()
+
+    private fun mine(id: String, n: AccessibilityNodeInfo): Boolean {
+        val l = label(n)
+        if (Regex("chosen:|text:|open:|focus:|Before|After|probe").containsMatchIn(l)) return false
+        return l.contains("$id Destination") || cities.any { l == it || l.startsWith("$it\n") } || l.contains("suggestions") ||
+            n.isEditable || n.canOpenPopup() || n.liveRegion != 0 ||
+            (Build.VERSION.SDK_INT >= 36 && n.expandedState != AccessibilityNodeInfo.EXPANDED_STATE_UNDEFINED) ||
+            n.className?.contains("Spinner") == true || n.className?.contains("MultiAutoComplete") == true
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                AccessibilityNodeInfo.ACTION_EXPAND -> "expand"
+                AccessibilityNodeInfo.ACTION_COLLAPSE -> "collapse"
+                AccessibilityNodeInfo.ACTION_SET_TEXT -> "setText"
+                AccessibilityNodeInfo.ACTION_SET_SELECTION -> "setSel"
+                AccessibilityNodeInfo.ACTION_NEXT_AT_MOVEMENT_GRANULARITY -> "nextGran"
+                AccessibilityNodeInfo.ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY -> "prevGran"
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> "scrollFwd"
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> "scrollBack"
+                else -> a.id.toString()
+            }
+        }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val expanded = if (Build.VERSION.SDK_INT >= 36) when (n.expandedState) {
+            AccessibilityNodeInfo.EXPANDED_STATE_UNDEFINED -> "-"
+            AccessibilityNodeInfo.EXPANDED_STATE_COLLAPSED -> "collapsed"
+            AccessibilityNodeInfo.EXPANDED_STATE_PARTIAL -> "partial"
+            AccessibilityNodeInfo.EXPANDED_STATE_FULL -> "full"
+            else -> "${n.expandedState}"
+        } else "n/a"
+        val role = n.extras?.getCharSequence("AccessibilityNodeInfo.roleDescription")
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "hint=\"${q(n.hintText)}\" showingHint=${n.isShowingHintText} tooltip=\"${q(n.tooltipText)}\" state=\"${q(n.stateDescription)}\" " +
+            "roleDesc=\"${q(role)}\" pane=\"${q(n.paneTitle)}\" expanded=$expanded canOpenPopup=${n.canOpenPopup()} " +
+            "live=${n.liveRegion} multiLine=${n.isMultiLine} inputType=${n.inputType} " +
+            "checked=${n.isChecked} selected=${n.isSelected} enabled=${n.isEnabled} editable=${n.isEditable} " +
+            "focusable=${n.isFocusable} focused=${n.isFocused} a11yFocused=${n.isAccessibilityFocused} " +
+            "window=${n.window?.type} $r [$actions]"
+    }
+
+    private fun dump(id: String, when_: String) {
+        for (n in appNodes()) if (mine(id, n)) log("$id $when_ node: ${describe(n)}")
+        log("$id $when_ windows: ${automation.windows.joinToString { "${it.type}:${it.title}" }}")
+    }
+
+    private fun field(): AccessibilityNodeInfo? = appNodes().lastOrNull { it.isEditable }
+
+    private fun option(name: String): AccessibilityNodeInfo? =
+        appNodes().lastOrNull { label(it) == name && (it.hasClickAction() || it.isFocusable) }
+            ?: appNodes().lastOrNull { label(it) == name }
+
+    /** A click on the field (SearchAnchor's bar: it opens the view), then "l" typed into it. */
+    private fun typeL(id: String) {
+        val f = field() ?: throw AssertionError("$id no editable node")
+        log("$id click on the field: ${f.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+        Thread.sleep(1_500)
+        inst.sendStringSync("l")
+        Thread.sleep(1_500)
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(800)
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            dump(id, "closed")
+            typeL(id)
+            log("$id typed l: ${state(id)}")
+            dump(id, "typed l")
+            val london = option("London")
+            if (london == null) {
+                log("$id no London node")
+                continue
+            }
+            log("$id click on London: ${london.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            Thread.sleep(1_500)
+            log("$id after click on London: ${state(id)}")
+            dump(id, "after London")
+        }
+    }
+
+    @Test
+    fun keys() {
+        val sequences = linkedMapOf(
+            "Down" to listOf("DPAD_DOWN"),
+            "Down, Down" to listOf("DPAD_DOWN", "DPAD_DOWN"),
+            "Down, Enter" to listOf("DPAD_DOWN", "ENTER"),
+            "Enter" to listOf("ENTER"),
+            "Escape" to listOf("ESCAPE"),
+            "Down, Tab" to listOf("DPAD_DOWN", "TAB"),
+        )
+        for (id in ids) {
+            for ((name, keys) in sequences) {
+                launch(id)
+                typeL(id)
+                val after = keys.map { k -> key(k); "$k: ${state(id)}" }
+                log("$id typed l, $name -> ${after.joinToString("  //  ")}")
+            }
+            launch(id)
+            typeL(id)
+            key("BACK")
+            Thread.sleep(1_000)
+            val there = anyWindowHas { it.viewIdResourceName == "$id-focus" }
+            log("$id typed l, Back key -> ${if (there) "screen there: ${state(id)}" else "screen gone"}")
+            if (there) {
+                key("BACK")
+                Thread.sleep(1_000)
+                log("$id typed l, Back key twice -> ${if (anyWindowHas { it.viewIdResourceName == "$id-focus" }) "screen there: ${state(id)}" else "screen gone"}")
+            }
+        }
+    }
+
+    private fun marker(m: String) {
+        Log.i(talkBackTag, "FOCUS $m")
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in ids) {
+            launch(id)
+            Thread.sleep(6_000)
+            marker("$id-field")
+            talkBackFocus("$id field") { field()!! }
+            Thread.sleep(4_000)
+            marker("$id-typed-l")
+            typeL(id)
+            Thread.sleep(4_000)
+            log("$id talkBack typed l: ${state(id)}")
+            marker("$id-typed-o")
+            inst.sendStringSync("o")
+            Thread.sleep(5_000)
+            marker("$id-deleted-o")
+            key("DEL")
+            Thread.sleep(5_000)
+            marker("$id-typed-x")
+            inst.sendStringSync("x")
+            Thread.sleep(5_000)
+            marker("$id-deleted-x")
+            key("DEL")
+            Thread.sleep(5_000)
+            log("$id talkBack after typing: ${state(id)}")
+            for (c in listOf("Lisbon", "London", "Lyon")) {
+                if (option(c) == null) {
+                    log("$id talkBack no $c node")
+                    continue
+                }
+                marker("$id-option-$c")
+                runCatching { talkBackFocus("$id $c") { option(c)!! } }.onFailure { log("$id focus $c failed: ${it.message}") }
+                Thread.sleep(3_500)
+            }
+            marker("$id-click-London")
+            log("$id click London: ${option("London")?.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            Thread.sleep(5_000)
+            log("$id talkBack after London: ${state(id)}")
+            marker("$id-retyped")
+            launch(id)
+            Thread.sleep(4_000)
+            typeL(id)
+            Thread.sleep(3_000)
+            marker("$id-global-back")
+            automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+            Thread.sleep(4_000)
+            log("$id talkBack global Back -> ${if (anyWindowHas { it.viewIdResourceName == "$id-focus" }) "screen there: ${state(id)}" else "screen gone"}")
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}

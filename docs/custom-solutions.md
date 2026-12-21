@@ -89,6 +89,7 @@ example is added without a decision.
 | [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
 | [F14 Multi-selection list](#f14-multi-selection-list) | 1 | 0 | 0 | 1 |
+| [F15 Combobox and autocomplete](#f15-combobox-and-autocomplete) | 2 | 0 | 0 | 2 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
 | [F17 Segmented control](#f17-segmented-control) | 3 | 0 | 0 | 3 |
 | [F18 Rating control](#f18-rating-control) | 2 | 0 | 0 | 2 |
@@ -125,7 +126,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 184 | 52 | 14 | 118 |
+| All | 186 | 52 | 14 | 120 |
 
 ## C01 Button
 
@@ -419,6 +420,15 @@ listbox, and none is built ([FL-650](flutter-limitations.md#fl-650)).
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-checkbox-list` | Nothing: `Semantics(role: SemanticsRole.list, label:, explicitChildNodes: true)` round a `Column`, `Semantics(role: SemanticsRole.listItem, explicitChildNodes: true)` round each `CheckboxListTile`, the visible label in `ExcludeSemantics` | `CheckboxListTile`, `SemanticsRole.list`, `SemanticsRole.listItem`; none for a listbox | None filled (no listbox, [FL-650](flutter-limitations.md#fl-650); not one Tab stop, [FL-791](flutter-limitations.md#fl-791)) | R1, R3, R4, R6: iOS Multi-selection lists, APG Listbox, MDN: select | not custom |
+
+## F15 Combobox and autocomplete
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-autocomplete` | Nothing: `Autocomplete` with its field built by `fieldViewBuilder`, a `TextFormField` with `InputDecoration(labelText:)` and `onEditingComplete`, as their documentation describes | `Autocomplete` | None filled (no combo box role, open state or active option, [FL-660](flutter-limitations.md#fl-660), [FL-661](flutter-limitations.md#fl-661), [FL-662](flutter-limitations.md#fl-662); left as they are) | R1 to R8: APG Combobox, iOS Search Suggestions, Android View Autocomplete input controls, Android Compose Exposed dropdown menus, MDN: datalist | not custom |
+| `good-dropdown-menu` | Nothing: `DropdownMenu(label:, requestFocusOnTap: true, enableFilter: true, showTrailingIcon: false)` | `DropdownMenu` | None filled ([FL-660](flutter-limitations.md#fl-660), [FL-662](flutter-limitations.md#fl-662), [FL-665](flutter-limitations.md#fl-665) left as they are) | R1 to R8: APG Combobox, iOS Search Suggestions, Android View Autocomplete input controls, Android Compose Exposed dropdown menus, MDN: datalist | not custom |
 
 ## F16 Date and time pickers
 

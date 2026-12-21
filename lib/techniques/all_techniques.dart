@@ -30,6 +30,7 @@ import 'f11_range_slider/f11_range_slider.dart';
 import 'f12_stepper_spinbutton/f12_stepper_spinbutton.dart';
 import 'f13_select_picker_listbox/f13_select_picker_listbox.dart';
 import 'f14_multi_selection_list/f14_multi_selection_list.dart';
+import 'f15_combobox_autocomplete/f15_combobox_autocomplete.dart';
 import 'f16_date_time_pickers/f16_date_time_pickers.dart';
 import 'f17_segmented_control/f17_segmented_control.dart';
 import 'f18_rating_control/f18_rating_control.dart';
@@ -99,6 +100,7 @@ final List<Technique> allTechniques = [
   f12StepperSpinbutton,
   f13SelectPickerListbox,
   f14MultiSelectionList,
+  f15ComboboxAutocomplete,
   f16DateTimePickers,
   f17SegmentedControl,
   f18RatingControl,
