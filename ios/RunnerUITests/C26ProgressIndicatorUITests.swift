@@ -269,7 +269,6 @@ final class C26ProgressIndicatorUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     let voiceOver = XCUIDevice.shared.voiceOverService
     // Every read of currentSpeech() is a Poll: an error is never taken for
     // silence. With VoiceOver on it gives the last utterance, still there

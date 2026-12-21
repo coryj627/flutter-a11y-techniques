@@ -146,7 +146,6 @@ final class S03DecorativeImagesUITests: XCTestCase, TechniqueUITest {
     // where the SDK has it.
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     let voiceOver = XCUIDevice.shared.voiceOverService
     let endRun = 4
     for example in speech {

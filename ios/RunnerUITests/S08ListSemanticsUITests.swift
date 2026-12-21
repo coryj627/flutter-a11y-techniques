@@ -194,7 +194,6 @@ final class S08ListSemanticsUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     for example in Self.speech {
       for utterance in example.content where utterance.count >= 64 {
         XCTFail("\(example.slug): \"\(utterance)\" is 64 characters or more, which the service cannot return whole")

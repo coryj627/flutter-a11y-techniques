@@ -146,7 +146,6 @@ final class F09SwitchUITests: XCTestCase, CountedTechniqueUITest {
     // would not compile; the body is compiled only where the SDK has it.
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     let voiceOver = XCUIDevice.shared.voiceOverService
     for example in speech {
       open(example.slug)

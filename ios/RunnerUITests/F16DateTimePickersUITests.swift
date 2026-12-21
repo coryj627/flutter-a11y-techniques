@@ -378,7 +378,6 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     // Every example's rows are printed even when an earlier check fails,
     // so that one run records the whole transcript.
     continueAfterFailure = true

@@ -210,7 +210,6 @@ final class V12AccessibilitySettingsUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverTurnedOnReachesGoodMediaQueryAndNotBadReadOnce() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     let voiceOver = XCUIDevice.shared.voiceOverService
     try voiceOverOffBaseline(voiceOver)
     open("good-media-query")
@@ -244,7 +243,6 @@ final class V12AccessibilitySettingsUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverFoundOnIsPutBackOn() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     let voiceOver = XCUIDevice.shared.voiceOverService
     try voiceOverOffBaseline(voiceOver)
     try VoiceOverState.set(voiceOver, on: true)
@@ -492,7 +490,6 @@ final class V12AccessibilitySettingsUITests: XCTestCase, TechniqueUITest {
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
-    try skipWhereVoiceOverTestsAreOff()
     for example in Self.speech {
       for utterance in example.heardScreen + example.content where utterance.count > 64 {
         XCTFail("\(example.slug): \"\(utterance)\" is more than 64 characters, which the service cannot return")

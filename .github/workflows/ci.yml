@@ -256,12 +256,8 @@ jobs:
   # arrived as a plain "." and Shift+Tab as Tab, in C10, C14 and F15 on
   # seven of wave 6's ten pull requests (docs/waves/wave-6.md), and I08 and
   # I04 skipped their modifier tests there. On iOS 27 they arrive (I08's
-  # ios_suite_x3.txt).
-  #
-  # The tests that drive VoiceOver are skipped here, by
-  # TEST_RUNNER_VOICEOVER_TESTS=off (skipWhereVoiceOverTestsAreOff in
-  # TechniqueUITest.swift): on this image their speech came back cut short
-  # or empty. Speech is checked locally (python3 tool/voiceover_ios.py <ID>).
+  # ios_suite_x3.txt). The VoiceOver test needs Xcode 27 and an iOS 27
+  # simulator, and with anything older compiles to a skip.
   #
   # The test classes are split into four shards, each a job with a
   # simulator of its own. In one job the tests took 3 hours 46 minutes
@@ -393,7 +389,6 @@ jobs:
           only=()
           while IFS= read -r class; do only+=("-only-testing:RunnerUITests/$class"); done < "$UI/classes.txt"
           status=0
-          TEST_RUNNER_VOICEOVER_TESTS=off \
           xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
             -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
             -resultBundlePath "$UI/tests.xcresult" "${only[@]}" 2>&1 | tee "$UI/xcodebuild.log" || status=1
