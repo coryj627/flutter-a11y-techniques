@@ -135,9 +135,12 @@ No dependency changed, and CI did not change.
   and in its web job, where `v09_reduced_motion.spec.js:377` found
   `bad-fast-flash` not moving enough before any Pause was pressed ("4
   different of 10, 3 changes"); neither was run again;
-  F18's and F15's each failed in an Android shard before any test result:
-  F18's build could not download the NDK, and F15's could not load the
-  emulator's test results.
+  F18's failed in an Android shard before any test ran, because the build
+  could not download the NDK. F15's failed in an Android shard that ran in
+  part: Gradle could not load C06's test results, the classes after it
+  ran, and the watchdog ended the job with "no test of C06DisclosureTest
+  finished (the log shows 205 finished tests in all)". Neither was run
+  again.
   The run for the last merge, F05's, was still going when these notes were
   written.
 - **A notification can be read into a web VoiceOver recording.** A
@@ -266,6 +269,8 @@ test failed on three pull requests. Neither is a rare flake: see
   catalog list on CI's small emulator plays a part was not looked into.
 - The NO_WINDOW_FOCUS failures of V05, V12 and V14 on CI's emulator, and
   V09's black frames in the same job as V05's, were not looked into.
+- C06's Android tests finished no test in one run on `main`, after
+  F15's merge. It was not looked into.
 - V09's web test of `bad-fast-flash` failed its motion check once on
   `main` and was not run again or looked into.
 - FL-669: no earlier technique was checked for an overlay hidden by
