@@ -39,7 +39,9 @@ each before its merge.
   (FL-015). On the web: a value the app fills in is not in the page until
   the field is focused (FL-632). iOS applies.
 - F11 on Android, iOS and the web: a `RangeSlider`'s thumbs have no names
-  (FL-620) and no key moves a thumb (FL-621).
+  (FL-620), and the keyboard cannot set them (FL-621). On Android and iOS
+  no key moves a thumb. On the web the arrow keys do nothing, and Home and
+  End move a thumb one step, not to its limit.
 - F12 on Android, iOS and the web: Flutter has no stepper or spin button
   widget (FL-630). The good examples are step buttons round a text field,
   which the doc says near its top is no spin button (FL-631). The step
@@ -135,7 +137,8 @@ No dependency changed, and CI did not change.
 
 Each of these failed in one attempt and passed when the failed job was run
 again, with no change in between. That does not show a change did not
-cause them. None was in the technique under review.
+cause them. All but one were in older techniques, not the one under
+review; the one is F15's, the last of the list.
 
 - C10 on iOS: `testFocusGoesIntoTheSheetAndTabStaysInIt` (on 263, 259 and
   265).
@@ -154,10 +157,15 @@ cause them. None was in the technique under review.
   259 and 264).
 - I01 on the web: `i01_focusable_controls.spec.js:114` timed out after 30
   seconds (on 264).
+- F15 on iOS, the technique under review: `testEscapeClosesTheList`,
+  Command+period did not arrive as Escape in three launches (on 264). The
+  rerun passed on the same commit. The principal merged on the rerun
+  without reading this failure first; the review of these notes found it.
 
 C10 and C14 are both in the first iOS shard. One or the other failed on
-five pull requests in two days, which is more than a rare flake: see
-"Follow-ups not done".
+five pull requests in two days, which is more than a rare flake, and
+F15's Escape failed the same way in another shard: see "Follow-ups not
+done".
 
 ## Wave 7 follow-ups resolved
 
@@ -200,8 +208,9 @@ five pull requests in two days, which is more than a rare flake: see
 
 ## Follow-ups not done
 
-- The first iOS shard's keyboard tests for C10 and C14 lose key presses on
-  CI often enough to hold merges. They need a fix, not reruns.
+- The iOS keyboard tests of C10 and C14, and F15's
+  `testEscapeClosesTheList`, lose key presses on CI often enough to hold
+  merges. They need a fix, not reruns.
 - V14's `goodNoticeBelowKeepsEveryFocusedTrailInSight` failed to open its
   example on three pull requests and passed each rerun. Whether the longer
   catalog list on CI's small emulator plays a part was not looked into.
