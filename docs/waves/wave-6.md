@@ -1,0 +1,217 @@
+# Wave 6: the remaining forms
+
+Run from 2026-12-18 to 2026-12-21, after wave 7, by a principal and up to
+five engineers building at a time, each in a worktree of its own. It built
+the ten techniques of batch 8 (epic 45). Its limitation entries are FL-600
+to FL-699, ten ids for each technique.
+
+## What was built
+
+| Technique | Pull request | Limitations added |
+| --- | --- | --- |
+| F11 Multi-thumb (range) slider | 256 | FL-620 to FL-623 |
+| F12 Stepper / spinbutton | 258 | FL-630 to FL-634 |
+| F16 Date and time pickers | 260 | FL-670 to FL-678 |
+| F18 Rating control | 263 | FL-690 to FL-692 |
+| F13 Select, picker, and listbox | 257 | FL-640 to FL-647 |
+| F04 Autofill and input purpose | 261 | FL-600 |
+| F17 Segmented control | 259 | FL-680 to FL-682 |
+| F14 Multi-selection list | 262 | FL-650, FL-651 |
+| F15 Combobox and autocomplete | 264 | FL-660 to FL-669 |
+| F05 Redundant entry | 265 | none |
+
+The rows are in the order the pull requests merged. F05 opened no entry of
+its own: its limitations are FL-015 and F12's FL-632.
+
+Each technique also added what it measured to entries that earlier
+techniques had opened, among them FL-002, FL-015, FL-028, FL-046, FL-125,
+FL-201, FL-461, FL-481 and FL-776.
+
+Twenty-four platform statuses are "limitation", each because a requirement
+is not met and no documented parameter fills the gap. The owner confirmed
+each before its merge.
+
+- F04 on the web: the autofill hints do not reach the page (FL-161), and an
+  `AutofillGroup` gives the page no form (FL-600). Android applies. iOS
+  applies with a note: a probe with a temporary native hook read every
+  content type, but no test in the suite can.
+- F05 on Android: TalkBack reads a filled field without its label
+  (FL-015). On the web: a value the app fills in is not in the page until
+  the field is focused (FL-632). iOS applies.
+- F11 on Android, iOS and the web: a `RangeSlider`'s thumbs have no names
+  (FL-620) and no key moves a thumb (FL-621).
+- F12 on Android, iOS and the web: Flutter has no stepper or spin button
+  widget (FL-630). The good examples are step buttons round a text field,
+  which the doc says near its top is no spin button (FL-631). The step
+  buttons are disabled at the limits, which moves focus to the control
+  focused before (FL-633); the owner chose that over leaving them enabled.
+- F13 on Android, iOS and the web: no widget has the role of a select
+  (FL-640), the open list does not say which item is chosen (FL-641), and a
+  `CupertinoPicker` takes no keyboard focus (FL-644).
+- F14 on Android, iOS and the web: no widget or role makes a list from
+  which several items can be chosen (FL-650), and no parameter makes the
+  list one keyboard stop (FL-791).
+- F15 on Android, iOS and the web: the field is a plain text field with no
+  combo box role (FL-660), `Autocomplete` has no expanded state (FL-661),
+  the suggestion the arrow keys reach is not conveyed (FL-662), and nothing
+  says how many suggestions there are (FL-663).
+- F16 on Android, iOS and the web: Material's calendar is no grid (FL-670),
+  only the arrow keys move between days (FL-671), the time picker's dial
+  takes no keys (FL-672), and Cupertino's wheels take no keyboard focus and
+  have no names (FL-673). A date range picker is not built; FL-675 records
+  what `showDateRangePicker` lacks. There is no good Cupertino example.
+- F17 on Android, iOS and the web: a one-choice segmented control is a row
+  of selected buttons, not radio buttons (FL-680), and a Cupertino segment
+  in `disabledChildren` is not reported disabled (FL-682). On the web a
+  `SegmentedButton`'s arrow keys also do nothing (FL-681).
+
+F18 applies on all three platforms; on the web with a note that the
+slider has no name there (FL-028), which the radio group example does not
+share.
+
+No good example of this wave is a custom solution. F13's `good-picker` is
+borderline, as F08's `good-cupertino` is.
+
+## Changes outside the techniques
+
+- **The summary table of `docs/custom-solutions.md` was corrected** in the
+  pull request that added these notes. F13 had no row, and the "All" row
+  did not equal the sum of the rows, before this wave or after it. The row
+  was added and "All" recounted from the technique sections: 206 good
+  examples, 56 custom, 15 borderline, 135 not custom.
+
+No dependency changed, and CI did not change.
+
+## Review findings that recurred
+
+- **A failed capture can hide wrong speech.** Where a web VoiceOver spec
+  judged its moves only after the whole walk, wrong speech followed by a
+  capture failure was recorded as aborted, and a passing retry reported
+  PASS. Codex found this in F12 and again in F11, so F13, F04 and F17 were
+  checked for it at hand-off, before their reviews.
+- **A judge that stops at the first incomplete move checks nothing after
+  it.** F11's judge returned "incomplete" as soon as it heard only
+  VoiceOver's hint, so a wrong announcement later in the walk went
+  unjudged.
+- **A doc must not claim what was not measured.** F11's doc and spec said
+  each thumb answers VoiceOver's swipe up and down on iOS, while its tests
+  changed values with taps.
+
+## Test-tool findings
+
+- **Rerunning a run for an old head cancels the run on the new head.** Both
+  are in one concurrency group. A watcher of the principal's reran a stale
+  run on F04 and cancelled its current one. Later watchers rerun only when
+  the pull request's head is still the run's head.
+- **`gh run watch` returns at once for a run that is only queued.** Waits
+  were done with `gh event listen` on the pull request's check suites.
+- **A merge of `main` can interleave two new test classes.** Git merged
+  F04's and F12's new classes in `tool/test_talkback.py` line by line. The
+  file was rebuilt from `main`'s copy and the branch's new classes.
+- **An entry edited on both sides needs both sides' notes.** Each merge
+  that met one (FL-002, FL-028, FL-046, FL-125, FL-201, FL-461, FL-481,
+  FL-776, FL-015, FL-632) kept both.
+- **Stacking the last branches saved CI runs.** With six pull requests
+  left, each branch was merged into the next in merge order, so that all
+  six ran CI at once. After each squash merge, `main`'s tree equalled the
+  merged head, and the next branch took `main` with a merge that left its
+  files unchanged. The owner approved merging on those unchanged files
+  without a fresh CI run. F16 and F18 had been merged the same way earlier.
+  The cost: until the earlier ones merged, a later pull request's diff also
+  showed the techniques beneath it, and GitHub reported a conflict.
+- **A push to a merged branch still starts a CI run.** Each was cancelled
+  by hand, to free the iOS runners that four pull requests were queued for.
+- **A notification can be read into a web VoiceOver recording.** A
+  transcript that caught one was deleted and recorded again. Do Not Disturb
+  on the recording Mac would avoid the reruns.
+- **`MergeSemantics` round a widget whose list is an overlay hides the list
+  from TalkBack and VoiceOver** (FL-669). Earlier techniques were not
+  checked for it.
+- **CI's devices are not the local ones.** CI's emulator is a 320 by 640
+  Android 15, the local one a 1080 by 2424 Android 17; CI's Xcode has no
+  iOS 27 SDK, so code for it is behind `#if compiler(>=6.4)`.
+
+## Failures on CI that passed on a re-run
+
+Each of these failed in one attempt and passed when the failed job was run
+again, with no change in between. That does not show a change did not
+cause them. None was in the technique under review.
+
+- C10 on iOS: `testFocusGoesIntoTheSheetAndTabStaysInIt` (on 263, 259 and
+  265).
+- C14 on iOS: `testEscapeClosesTheMenu`, "Command+period did not arrive as
+  Escape in three launches"; `testEveryExampleExposesItsButtonAndItems`, a
+  tap that left the menu open; and `testEnterAndTheArrowKeysChooseAnItem`
+  (on 262, 263, 259 and 265).
+- C08 on iOS: `testEveryExampleHasItsButtonsAndDialog` (on 257).
+- C16 on iOS: `testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt`, the
+  pressed button was not found (on 262).
+- An iOS shard whose test runner was killed while it listed the tests, so
+  that none ran (on 265).
+- V14 on Android: `goodNoticeBelowKeepsEveryFocusedTrailInSight`, "example
+  good-notice-below did not open" (on 265, 259 and 264).
+- V12 on Android: six tests, and V05 on Android, with NO_WINDOW_FOCUS (on
+  259 and 264).
+- I01 on the web: `i01_focusable_controls.spec.js:114` timed out after 30
+  seconds (on 264).
+
+C10 and C14 are both in the first iOS shard. One or the other failed on
+five pull requests in two days, which is more than a rare flake: see
+"Follow-ups not done".
+
+## Wave 7 follow-ups resolved
+
+- C08's `good-material` counted "not custom": the owner said on 2026-12-11
+  that it is acceptable as built. It has no label, and Android and iOS stay
+  "applies".
+- FL-100's missing "Upstream issue" line: added in 248.
+- C06's iOS Shift+Tab checks: merged in 249.
+- The attempt labels and the 50 ms readers: merged in 250 for C08, C09,
+  C11, C14 and C16, without C10 by the owner's choice. C08's committed web
+  VoiceOver run was its first whole run under the single interact, so no
+  run was discarded. A retry of the interact by the cursor's bounds was
+  tried and reverted, because the bounds stay on the whole web area.
+- V03's transcript held a private notification: redacted in 251, and the
+  owner approved removing it from git history on 2026-12-14. GitHub Support
+  must still purge the cached views of pull requests 225 and 251; the owner
+  was told.
+- C10's web VoiceOver follow-up: resolved in 252. The missed interact was
+  VoiceOver trapped on `bad-unnamed`'s scrim, in 25 of 35 probe walks, now
+  FL-743. The owner chose that the judge accepts the trap as a correct
+  capture. "By length" did not reproduce in 25 walks, and each move now
+  records VoiceOver's cursor. The first run was committed: no run was
+  discarded and none retried.
+- `main` green and the iOS Tab-key tests: 253. The shared `heardAfter`
+  reader and C14's judge: 254.
+- A final "end of group" on C04, C05, C06, C13, C26, S06, S11 and S12: 255,
+  as wave 7's notes describe. C04, C13 and S06's first runs failed and are
+  kept as probes.
+
+## For later waves
+
+- Give each technique of a wave a block of limitation ids before it starts.
+  No two engineers took one id.
+- Check every web VoiceOver spec at hand-off for the two judge faults under
+  "Review findings that recurred", before the review finds them.
+- Each worktree's builds take about 3.5 GB. Clear the build output of
+  merged worktrees before a wave of five engineers.
+- When several pull requests are left and each merge would put the others
+  in conflict, stack them in merge order and run CI once.
+
+## Follow-ups not done
+
+- The first iOS shard's keyboard tests for C10 and C14 lose key presses on
+  CI often enough to hold merges. They need a fix, not reruns.
+- V14's `goodNoticeBelowKeepsEveryFocusedTrailInSight` failed to open its
+  example on three pull requests and passed each rerun. Whether the longer
+  catalog list on CI's small emulator plays a part was not looked into.
+- The NO_WINDOW_FOCUS failures of V05 and V12 on CI's emulator were not
+  looked into.
+- FL-669: no earlier technique was checked for an overlay hidden by
+  `MergeSemantics` or `TestId`.
+- F05's doc names FL-632 and FL-600 as text. It could link them now that
+  F12 and F04 are merged.
+- F03's doc says F04 is not built yet and F02 is not on `main`, and F02's
+  spec calls error messages F04 and required fields F05.
+- The shared `assertCaptureIsLive` in `vo_helpers.js`, and the retries in
+  the shared readers that can mask a wrong first capture, are as they were.

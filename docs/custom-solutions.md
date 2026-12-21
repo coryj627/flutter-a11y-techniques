@@ -89,6 +89,7 @@ example is added without a decision.
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
 | [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
+| [F13 Select, picker, and listbox](#f13-select-picker-and-listbox) | 3 | 0 | 1 | 2 |
 | [F14 Multi-selection list](#f14-multi-selection-list) | 1 | 0 | 0 | 1 |
 | [F15 Combobox and autocomplete](#f15-combobox-and-autocomplete) | 2 | 0 | 0 | 2 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
@@ -127,7 +128,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 189 | 52 | 14 | 123 |
+| All | 206 | 56 | 15 | 135 |
 
 ## C01 Button
 
