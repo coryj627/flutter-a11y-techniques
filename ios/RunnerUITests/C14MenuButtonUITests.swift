@@ -130,10 +130,12 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     }
     func shiftPeriods(_ n: Int) -> String {
       var marks = ""
+      for _ in 1...3 {
+        app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: [])
+        usleep(700_000)
+      }
       for _ in 1...n {
-        app.typeKey("a", modifierFlags: [])
-        usleep(500_000)
-        app.typeKey(".", modifierFlags: .shift)
+        app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: .shift)
         usleep(900_000)
         marks += "[" + lastKey() + "]"
       }
@@ -141,7 +143,7 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     }
     for launch in 1...8 {
       open("good-anchor", keyLog: true)
-      print("C14MODPROBE E no warm-up | launch \(launch): \(shiftPeriods(5))")
+      print("C14MODPROBE E no warm-up | launch \(launch): \(shiftPeriods(3))")
     }
     for launch in 1...8 {
       open("good-anchor", keyLog: true)
@@ -152,7 +154,7 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
         let deadline = Date().addingTimeInterval(2.5)
         while (escapesLogged ?? 0) == 0 && Date() < deadline { usleep(150_000) }
       }
-      print("C14MODPROBE F warmed by Command+period (\(sent) sent, log: \(keyLog)) | launch \(launch): \(shiftPeriods(5)) | status shown: \(status("good-anchor").exists)")
+      print("C14MODPROBE F warmed by Command+period (\(sent) sent, log: \(keyLog)) | launch \(launch): \(shiftPeriods(3)) | status shown: \(status("good-anchor").exists)")
     }
   }
 
