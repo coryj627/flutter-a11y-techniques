@@ -1,0 +1,24 @@
+F13P14 default android | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 default android | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 default android | popRoute handled by the app: false; list still built: true
+F13P14 default iOS | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 default iOS | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 default iOS | popRoute handled by the app: false; list still built: true
+F13P14 requestFocusOnTap: true android | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 requestFocusOnTap: true android | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 requestFocusOnTap: true android | popRoute handled by the app: false; list still built: true
+F13P14 requestFocusOnTap: true iOS | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 requestFocusOnTap: true iOS | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: none
+F13P14 requestFocusOnTap: true iOS | popRoute handled by the app: false; list still built: true
+F13P14 showTrailingIcon: false android | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: "Before" button
+F13P14 showTrailingIcon: false android | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: "Before" button
+F13P14 showTrailingIcon: false android | popRoute handled by the app: false; list still built: false
+F13P14 showTrailingIcon: false iOS | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: "Before" button
+F13P14 showTrailingIcon: false iOS | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: "Before" button
+F13P14 showTrailingIcon: false iOS | popRoute handled by the app: false; list still built: false
+F13P14 requestFocusOnTap: true, showTrailingIcon: false android | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: "Payment type = Card" buttontextField
+F13P14 requestFocusOnTap: true, showTrailingIcon: false android | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: "Payment type = Transfer" buttontextField
+F13P14 requestFocusOnTap: true, showTrailingIcon: false android | popRoute handled by the app: false; list still built: true
+F13P14 requestFocusOnTap: true, showTrailingIcon: false iOS | stop after Before: focus node FocusNode (Focus); semantics nodes marked focused: "Payment type = Card" buttontextField
+F13P14 requestFocusOnTap: true, showTrailingIcon: false iOS | open, after Down: focus node FocusNode (Focus); semantics nodes marked focused: "Payment type = Transfer" buttontextField
+F13P14 requestFocusOnTap: true, showTrailingIcon: false iOS | popRoute handled by the app: false; list still built: true

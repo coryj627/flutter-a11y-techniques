@@ -384,6 +384,16 @@ not filled ([FL-631](flutter-limitations.md#fl-631)).
 | `good-cupertino` | Nothing is built: `Semantics(label:)` on the `CupertinoTextField`, its visible label in `ExcludeSemantics`, as F01; `CupertinoButton`s whose `Icon` has a `semanticLabel` | none (FL-630); the nearest is a `CupertinoTextField` and two `CupertinoButton`s | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R6: APG Spinbutton, MDN input type=number | not custom |
 | `good-live-value` | Nothing: a `Text` in `Semantics(liveRegion: true)`, a documented property applied as its API documentation describes, between `IconButton`s with `tooltip` | none (FL-630) | none (FL-631, FL-633) | R4, R7: APG Spinbutton | not custom |
 
+## F13 Select, picker, and listbox
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-form-field` | Nothing: `DropdownButtonFormField` named by `InputDecoration(labelText:)` | `DropdownButtonFormField` | none: what it lacks is not filled ([FL-640](flutter-limitations.md#fl-640), [FL-641](flutter-limitations.md#fl-641)) | R1, R4, R6, R7: iOS Pickers, Android Views Dropdown selection menus, APG select-only combobox, MDN: select | not custom |
+| `good-picker` | The picker merged with the text above it (`MergeSemantics`), so that its node takes the text as its name; `itemExtent` from the text scaler so that rows grow with the text | `CupertinoPicker`, which has no label parameter | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644)) | R1, R3: iOS Pickers | borderline: as F08 `good-cupertino`: the merge is documented and the picker keeps its own value and adjust actions, but the labelled control is assembled by hand. |
+| `good-popup-picker` | The label as text in the sample's `CupertinoButton`, before the value, so that the button is named by it (the button's own child); the picker in the popup is `good-picker`'s; the popup sized to the picker instead of the sample's 216 pixels, and given the Cupertino text style for its label | `CupertinoPicker` in `showCupertinoModalPopup`, as `CupertinoPicker`'s own sample | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644), on the web [FL-002](flutter-limitations.md#fl-002)) | R1, R3, R7: iOS Pickers | not custom |
+
 ## F16 Date and time pickers
 
 Flagged: none.
