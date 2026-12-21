@@ -1,0 +1,37 @@
+run: completed success
+== job 157091228423
+C14MODPROBE E no warm-up | launch 1: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 2: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 3: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 4: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 5: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 6: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 7: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 8: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 1: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 2: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 3: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 4: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 5: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 6: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 7: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 8: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (533.315 seconds).
+== job 157091229122
+C14MODPROBE E no warm-up | launch 1: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 2: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 3: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 4: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 5: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 6: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 7: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE E no warm-up | launch 8: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift]
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 1: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 2: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 3: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 4: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 5: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 6: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 7: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 8: [.+Shift][.+Shift][.+Shift][.+Shift][.+Shift] | status shown: true
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (371.216 seconds).

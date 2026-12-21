@@ -1,0 +1,38 @@
+  /// PROBE 2 (throwaway): does a Command+period seen to arrive as Escape
+  /// make later Shift keys keep their Shift? Shift+period is ">" in the
+  /// key log with its Shift and "." without.
+  func testProbeModifierDelivery() {
+    func lastKey() -> String {
+      guard let r = keyLog.range(of: #"Last key: (.*), Escapes"#, options: .regularExpression) else { return "?" }
+      return String(keyLog[r].dropFirst("Last key: ".count).dropLast(", Escapes".count))
+    }
+    func shiftPeriods(_ n: Int) -> String {
+      var marks = ""
+      for _ in 1...3 {
+        app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: [])
+        usleep(700_000)
+      }
+      for _ in 1...n {
+        app.typeKey(XCUIKeyboardKey.tab.rawValue, modifierFlags: .shift)
+        usleep(900_000)
+        marks += "[" + lastKey() + "]"
+      }
+      return marks
+    }
+    for launch in 1...8 {
+      open("good-anchor", keyLog: true)
+      print("C14MODPROBE E no warm-up | launch \(launch): \(shiftPeriods(3))")
+    }
+    for launch in 1...8 {
+      open("good-anchor", keyLog: true)
+      var sent = 0
+      while (escapesLogged ?? 0) == 0 && sent < 6 {
+        app.typeKey(".", modifierFlags: .command)
+        sent += 1
+        let deadline = Date().addingTimeInterval(2.5)
+        while (escapesLogged ?? 0) == 0 && Date() < deadline { usleep(150_000) }
+      }
+      print("C14MODPROBE F warmed by Command+period (\(sent) sent, log: \(keyLog)) | launch \(launch): \(shiftPeriods(3)) | status shown: \(status("good-anchor").exists)")
+    }
+  }
+

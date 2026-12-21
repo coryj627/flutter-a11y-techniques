@@ -1,0 +1,39 @@
+  /// PROBE (throwaway): how often Command+period arrives as Escape, by the
+  /// way it is sent. Five launches a way, six presses a launch.
+  func testProbeModifierDelivery() {
+    let ways: [(String, () -> Void)] = [
+      ("A typeKey(., command)", { self.app.typeKey(".", modifierFlags: .command) }),
+      ("B perform(command){typeKey(., [])}", {
+        XCUIElement.perform(withKeyModifiers: .command) { self.app.typeKey(".", modifierFlags: []) }
+      }),
+      ("C perform(command){typeKey(., command)}", {
+        XCUIElement.perform(withKeyModifiers: .command) { self.app.typeKey(".", modifierFlags: .command) }
+      }),
+      ("D typeKey(command) then typeKey(., command)", {
+        self.app.typeKey(XCUIKeyboardKey.command.rawValue, modifierFlags: [])
+        usleep(300_000)
+        self.app.typeKey(".", modifierFlags: .command)
+      }),
+    ]
+    for (name, send) in ways {
+      var arrived = 0, sent = 0
+      for launch in 1...5 {
+        open("good-anchor", keyLog: true)
+        var marks = ""
+        for _ in 1...6 {
+          guard let before = escapesLogged else { marks += "?"; continue }
+          send()
+          sent += 1
+          let deadline = Date().addingTimeInterval(2.5)
+          while (escapesLogged ?? before) <= before && Date() < deadline { usleep(150_000) }
+          let ok = (escapesLogged ?? before) > before
+          if ok { arrived += 1 }
+          marks += ok ? "E" : "x"
+          usleep(500_000)
+        }
+        print("C14MODPROBE \(name) | launch \(launch): \(marks) | log: \(keyLog) | status shown: \(status("good-anchor").exists)")
+      }
+      print("C14MODPROBE \(name) | TOTAL \(arrived)/\(sent)")
+    }
+  }
+

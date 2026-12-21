@@ -1,0 +1,37 @@
+run: completed success
+== job 157074701737
+C14MODPROBE E no warm-up | launch 1: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 2: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 3: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 4: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 5: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 6: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 7: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 8: [.][.][.][.][.]
+C14MODPROBE F warmed by Command+period (4 sent, log: Last key: Escape, Escapes: 1) | launch 1: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 2: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 3: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 4: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 5: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 6: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 7: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 8: [.][.][.][.][.] | status shown: true
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (419.666 seconds).
+== job 157074702336
+C14MODPROBE E no warm-up | launch 1: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 2: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 3: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 4: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 5: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 6: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 7: [.][.][.][.][.]
+C14MODPROBE E no warm-up | launch 8: [.][.][.][.][.]
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 1: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 2: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 3: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 4: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (3 sent, log: Last key: Escape, Escapes: 1) | launch 5: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 6: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 7: [.][.][.][.][.] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 8: [.][.][.][.][.] | status shown: true
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (415.886 seconds).

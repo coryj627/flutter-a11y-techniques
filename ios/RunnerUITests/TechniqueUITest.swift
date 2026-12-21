@@ -57,15 +57,16 @@ extension TechniqueUITest {
   /// open, where neither Escape nor a plain "." does anything.
   ///
   /// On CI's iOS 26.5 simulator a key sent with a modifier loses it only
-  /// at the start of a launch. In the probe (docs/evidence/probes/
-  /// ios-modifiers/README.md) the first modified key of a launch lost its
-  /// modifier in 45 of 60 launches and the second in 9; after the first
-  /// one that arrived with its modifier, none of the 247 that followed
-  /// lost it, with Command or with Shift. A test that set such a launch
+  /// at the start of a launch (docs/evidence/probes/ios-modifiers/
+  /// README.md). The first Command+period of a launch arrived as a plain
+  /// "." in 72 of 78 launches and the second in a few of those; none of
+  /// the 122 sent after the first that arrived lost its modifier. Shift+Tab
+  /// lost its Shift the same way, in 6 of 16 launches, and in none of 16
+  /// after a Command+period had arrived. A test that set such a launch
   /// aside and opened the example again was back at the start, which is
-  /// why three launches could each lose the key (C14 and F15 on wave 6's
-  /// pull requests). After this, the keys a test judges are sent in the
-  /// part of the launch where modifiers arrive. On iOS 27 the first
+  /// why three launches could each lose the key (C10, C14 and F15 on wave
+  /// 6's pull requests). After this, the keys a test judges are sent in
+  /// the part of the launch where modifiers arrive. On iOS 27 the first
   /// Command+period arrives.
   ///
   /// The Escapes sent here are in the log's count, so a test compares the
