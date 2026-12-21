@@ -1,0 +1,192 @@
+// F14 probe (throwaway, not committed; kept as
+// docs/evidence/probes/f14/ProbeF14Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). The app writes on screen what is chosen
+// ("pNN chosen: …") and what has Flutter's keyboard focus ("pNN focus: …");
+// this reads them from the tree.
+//
+// tree(): every node of the list, then the click action on "pNN Banana" and
+// the nodes again. keys(): from keyboard focus on "Before pNN", each key
+// with `input keyevent`, and the focus and chosen lines after each.
+// talkBack(): with TalkBack on, TalkBack focus on "Before pNN", then on each
+// node of the list in tree order, then the click action on Banana with
+// TalkBack focus on it, then "After pNN".
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.os.Build
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeF14Test : TechniqueTest("F14") {
+    private val tag = "F14PROBE"
+    private val ids = (1..15).map { "p%02d".format(it) }
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) collect(w.root, out)
+        return out
+    }
+
+    private fun byId(id: String): AccessibilityNodeInfo? = appNodes().firstOrNull { it.viewIdResourceName == id }
+
+    private fun textOf(id: String): String = byId(id)?.name() ?: "(no node $id)"
+
+    private fun state(id: String) = "${textOf("$id-focus")} | ${textOf("$id-chosen")}"
+
+    private fun label(n: AccessibilityNodeInfo) = "${n.contentDescription ?: ""} ${n.text ?: ""}"
+
+    private val skip = Regex("chosen:|focus:|Before|After|CheckboxListTile|ListTile|FilterChip|MenuAnchor|Cupertino|Semantics|ListView|p0\\d with|p1\\d with|p03 in|p04 \\(|p10 with|F14 probe")
+
+    private fun mine(id: String, n: AccessibilityNodeInfo): Boolean {
+        val l = label(n)
+        if (skip.containsMatchIn(l)) return false
+        return l.contains("$id ") || n.collectionInfo != null || n.collectionItemInfo != null || n.isCheckable
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                AccessibilityNodeInfo.ACTION_SELECT -> "select"
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> "scrollFwd"
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> "scrollBack"
+                else -> a.id.toString()
+            }
+        }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val ci = n.collectionInfo?.let { "rows=${it.rowCount} cols=${it.columnCount} selMode=${it.selectionMode}" } ?: "-"
+        val cii = n.collectionItemInfo?.let { "row=${it.rowIndex} col=${it.columnIndex} selected=${it.isSelected}" } ?: "-"
+        val checkedState = if (Build.VERSION.SDK_INT >= 36) n.checked.toString() else "n/a"
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "state=\"${q(n.stateDescription)}\" checkable=${n.isCheckable} checked=${n.isChecked} checkedState=$checkedState " +
+            "selected=${n.isSelected} enabled=${n.isEnabled} collection=[$ci] item=[$cii] " +
+            "focusable=${n.isFocusable} focused=${n.isFocused} children=${n.childCount} $r [$actions]"
+    }
+
+    private fun dump(id: String, when_: String) {
+        for (n in appNodes()) if (mine(id, n)) log("$id $when_ node: ${describe(n)}")
+    }
+
+    private fun item(id: String, name: String): AccessibilityNodeInfo? =
+        appNodes().firstOrNull { label(it).trim() == "$id $name" && it.hasClickAction() }
+            ?: appNodes().firstOrNull { label(it).contains("$id $name") && it.hasClickAction() && !skip.containsMatchIn(label(it)) }
+
+    private fun AccessibilityNodeInfo.hasClickAction() =
+        actionList.any { it.id == AccessibilityNodeInfo.ACTION_CLICK }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            dump(id, "start")
+            if (id == "p06") {
+                val menu = appNodes().firstOrNull { label(it).contains("$id Fruits") && it.hasClickAction() }
+                log("$id menu button click: ${menu?.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+                Thread.sleep(1_500)
+                dump(id, "menu open")
+            }
+            val banana = item(id, "Banana")
+            if (banana == null) {
+                log("$id no clickable Banana node")
+                continue
+            }
+            log("$id click Banana: ${banana.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            Thread.sleep(1_500)
+            log("$id after click: ${state(id)}")
+            dump(id, "after click")
+        }
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(600)
+    }
+
+    /** Tab until Flutter's focus is on "Before pNN". */
+    private fun focusBefore(id: String): Boolean {
+        for (i in 0 until 10) {
+            key("TAB")
+            if (textOf("$id-focus").endsWith("Before $id")) return true
+        }
+        return false
+    }
+
+    @Test
+    fun keys() {
+        val keys = listOf("TAB", "SPACE", "DPAD_DOWN", "SPACE", "DPAD_DOWN", "DPAD_UP", "MOVE_END", "MOVE_HOME", "ENTER", "TAB", "TAB")
+        for (id in listOf("p01", "p03", "p05", "p07", "p08", "p13", "p14")) {
+            launch(id)
+            if (!focusBefore(id)) {
+                log("$id could not Tab to Before (${state(id)})")
+                continue
+            }
+            val after = keys.map { k -> key(k); "$k: ${state(id)}" }
+            log("$id keys -> ${after.joinToString("  //  ")}")
+        }
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in listOf("p01", "p02", "p03", "p04", "p05", "p07", "p08", "p10", "p13", "p14", "p15")) {
+            launch(id)
+            Thread.sleep(6_000)
+            Log.i("F14TB", "FOCUS $id-before")
+            talkBackFocus("Before $id") { appNodes().first { label(it).trim() == "Before $id" } }
+            Thread.sleep(2_500)
+            val order = appNodes().filter { mine(id, it) && (it.hasClickAction() || label(it).isNotBlank() || it.collectionInfo != null) }
+            for ((i, n) in order.withIndex()) {
+                val l = label(n).trim().ifEmpty { "node$i" }.replace(" ", "_").replace(",", "")
+                Log.i("F14TB", "FOCUS $id-$i-$l")
+                val ok = n.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+                log("$id talkback focus $i ($l): $ok ${describe(n)}")
+                Thread.sleep(2_500)
+            }
+            val banana = item(id, "Banana")
+            if (banana != null) {
+                Log.i("F14TB", "FOCUS $id-banana-again")
+                talkBackFocus("$id Banana") { item(id, "Banana")!! }
+                Thread.sleep(2_500)
+                Log.i("F14TB", "FOCUS $id-click-banana")
+                log("$id click Banana: ${item(id, "Banana")!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+                Thread.sleep(3_000)
+                log("$id after click: ${state(id)}")
+            }
+            Log.i("F14TB", "FOCUS $id-after")
+            talkBackFocus("After $id") { appNodes().first { label(it).trim() == "After $id" } }
+            Thread.sleep(2_500)
+            Log.i("F14TB", "END $id")
+        }
+    }
+}

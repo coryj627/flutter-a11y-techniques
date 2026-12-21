@@ -88,6 +88,7 @@ example is added without a decision.
 | [F10 Slider](#f10-slider) | 4 | 4 | 0 | 0 |
 | [F11 Multi-thumb (range) slider](#f11-multi-thumb-range-slider) | 1 | 0 | 0 | 1 |
 | [F12 Stepper / spinbutton](#f12-stepper--spinbutton) | 3 | 0 | 0 | 3 |
+| [F14 Multi-selection list](#f14-multi-selection-list) | 1 | 0 | 0 | 1 |
 | [F16 Date and time pickers](#f16-date-and-time-pickers) | 2 | 0 | 0 | 2 |
 | [F17 Segmented control](#f17-segmented-control) | 3 | 0 | 0 | 3 |
 | [F18 Rating control](#f18-rating-control) | 2 | 0 | 0 | 2 |
@@ -406,6 +407,18 @@ Nothing flagged.
 | `good-form-field` | Nothing: `DropdownButtonFormField` named by `InputDecoration(labelText:)` | `DropdownButtonFormField` | none: what it lacks is not filled ([FL-640](flutter-limitations.md#fl-640), [FL-641](flutter-limitations.md#fl-641)) | R1, R4, R6, R7: iOS Pickers, Android Views Dropdown selection menus, APG select-only combobox, MDN: select | not custom |
 | `good-picker` | The picker merged with the text above it (`MergeSemantics`), so that its node takes the text as its name; `itemExtent` from the text scaler so that rows grow with the text | `CupertinoPicker`, which has no label parameter | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644)) | R1, R3: iOS Pickers | borderline: as F08 `good-cupertino`: the merge is documented and the picker keeps its own value and adjust actions, but the labelled control is assembled by hand. |
 | `good-popup-picker` | The label as text in the sample's `CupertinoButton`, before the value, so that the button is named by it (the button's own child); the picker in the popup is `good-picker`'s; the popup sized to the picker instead of the sample's 216 pixels, and given the Cupertino text style for its label | `CupertinoPicker` in `showCupertinoModalPopup`, as `CupertinoPicker`'s own sample | none ([FL-640](flutter-limitations.md#fl-640), [FL-644](flutter-limitations.md#fl-644), on the web [FL-002](flutter-limitations.md#fl-002)) | R1, R3, R7: iOS Pickers | not custom |
+
+## F14 Multi-selection list
+
+Nothing flagged. The list is S08's: the roles that `SemanticsRole.list` and
+`SemanticsRole.listItem` document, through `Semantics(role:)`, named with
+`Semantics(label:)` and the visible label in `ExcludeSemantics`; each item is
+a `CheckboxListTile` used through its own parameters. No widget makes a
+listbox, and none is built ([FL-650](flutter-limitations.md#fl-650)).
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-checkbox-list` | Nothing: `Semantics(role: SemanticsRole.list, label:, explicitChildNodes: true)` round a `Column`, `Semantics(role: SemanticsRole.listItem, explicitChildNodes: true)` round each `CheckboxListTile`, the visible label in `ExcludeSemantics` | `CheckboxListTile`, `SemanticsRole.list`, `SemanticsRole.listItem`; none for a listbox | None filled (no listbox, [FL-650](flutter-limitations.md#fl-650); not one Tab stop, [FL-791](flutter-limitations.md#fl-791)) | R1, R3, R4, R6: iOS Multi-selection lists, APG Listbox, MDN: select | not custom |
 
 ## F16 Date and time pickers
 

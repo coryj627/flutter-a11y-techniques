@@ -1,0 +1,103 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-19 01:31:15.303  5833  5833 I flutter : F14PROBE p01 focus: Root Focus Scope
+12-19 01:31:15.305  5833  5833 I flutter : F14PROBE p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01)
+p01 talkback focus 0 (p01_Fruits_choose_any): true  | android.view.View | desc="p01 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 478 - 423, 531) [a11yfocus]
+p01 talkback focus 1 (p01_Apple): true  | android.widget.CheckBox | desc="p01 Apple" text="" state="" checkable=true checked=true checkedState=1 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p01 talkback focus 2 (p01_Banana): true  | android.widget.CheckBox | desc="p01 Banana" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p01 talkback focus 3 (p01_Cherry): true  | android.widget.CheckBox | desc="p01 Cherry" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:31:38.917  5833  5833 I flutter : F14PROBE p01 chosen: Apple, Banana
+p01 click Banana: true
+p01 after click: p01 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p01) | p01 chosen: Apple, Banana
+12-19 01:31:44.757  5833  5833 I flutter : F14PROBE p02 focus: Root Focus Scope
+12-19 01:31:44.760  5833  5833 I flutter : F14PROBE p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02)
+p02 talkback focus 0 (p02_Fruits_choose_any): true  | android.view.View | desc="p02 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=3 Rect(42, 478 - 1038, 972) [a11yfocus]
+p02 talkback focus 1 (p02_Apple): true  | android.widget.CheckBox | desc="p02 Apple" text="" state="" checkable=true checked=true checkedState=1 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p02 talkback focus 2 (p02_Banana): true  | android.widget.CheckBox | desc="p02 Banana" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p02 talkback focus 3 (p02_Cherry): true  | android.widget.CheckBox | desc="p02 Cherry" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:32:08.033  5833  5833 I flutter : F14PROBE p02 chosen: Apple, Banana
+p02 click Banana: true
+p02 after click: p02 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p02) | p02 chosen: Apple, Banana
+12-19 01:32:13.861  5833  5833 I flutter : F14PROBE p03 focus: Root Focus Scope
+12-19 01:32:13.864  5833  5833 I flutter : F14PROBE p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03)
+p03 talkback focus 0 (p03_Fruits_choose_any): true  | android.view.View | desc="p03 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 478 - 423, 531) [a11yfocus]
+p03 talkback focus 1 (p03_Apple): true  | android.widget.Button | desc="p03 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=true enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p03 talkback focus 2 (p03_Banana): true  | android.widget.Button | desc="p03 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p03 talkback focus 3 (p03_Cherry): true  | android.widget.Button | desc="p03 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:32:37.113  5833  5833 I flutter : F14PROBE p03 chosen: Apple, Banana
+p03 click Banana: true
+p03 after click: p03 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p03) | p03 chosen: Apple, Banana
+12-19 01:32:42.941  5833  5833 I flutter : F14PROBE p04 focus: Root Focus Scope
+12-19 01:32:42.944  5833  5833 I flutter : F14PROBE p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04)
+p04 talkback focus 0 (p04_Fruits_choose_any): true  | android.view.View | desc="p04 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 478 - 423, 531) [a11yfocus]
+p04 talkback focus 1 (p04_Apple): true  | android.widget.Button | desc="p04 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=true enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p04 talkback focus 2 (Not_selected_p04_Banana): true  | android.widget.Button | desc="Not selected, p04 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p04 talkback focus 3 (Not_selected_p04_Cherry): true  | android.widget.Button | desc="Not selected, p04 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:33:06.180  5833  5833 I flutter : F14PROBE p04 chosen: Apple, Banana
+p04 click Banana: true
+p04 after click: p04 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p04) | p04 chosen: Apple, Banana
+12-19 01:33:12.081  5833  5833 I flutter : F14PROBE p05 focus: Root Focus Scope
+12-19 01:33:12.087  5833  5833 I flutter : F14PROBE p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05)
+p05 talkback focus 0 (p05_Fruits_choose_any): true  | android.view.View | desc="p05 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 478 - 423, 531) [a11yfocus]
+p05 talkback focus 1 (p05_Apple): true  | android.widget.Button | desc="p05 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=true enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 352, 657) [a11yfocus,click]
+p05 talkback focus 2 (p05_Banana): true  | android.widget.Button | desc="p05 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(373, 531 - 660, 657) [a11yfocus,click]
+p05 talkback focus 3 (p05_Cherry): true  | android.widget.Button | desc="p05 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(681, 531 - 953, 657) [a11yfocus,click]
+12-19 01:33:35.405  5833  5833 I flutter : F14PROBE p05 chosen: Apple, Banana
+p05 click Banana: true
+p05 after click: p05 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p05) | p05 chosen: Apple, Banana
+12-19 01:33:41.265  5833  5833 I flutter : F14PROBE p07 focus: Root Focus Scope
+12-19 01:33:41.268  5833  5833 I flutter : F14PROBE p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07)
+p07 talkback focus 0 (p07_Fruits_choose_any): true  | android.view.View | desc="p07 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(95, 520 - 603, 580) [a11yfocus]
+p07 talkback focus 1 (p07_Apple): true  | android.view.View | desc="p07 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(95, 596 - 985, 712) [a11yfocus,click]
+p07 talkback focus 2 (p07_Banana): true  | android.view.View | desc="p07 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(95, 713 - 985, 828) [a11yfocus,click]
+p07 talkback focus 3 (p07_Cherry): true  | android.view.View | desc="p07 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(95, 829 - 985, 945) [a11yfocus,click]
+12-19 01:34:04.543  5833  5833 I flutter : F14PROBE p07 chosen: Apple, Banana
+p07 click Banana: true
+p07 after click: p07 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p07) | p07 chosen: Apple, Banana
+12-19 01:34:10.346  5833  5833 I flutter : F14PROBE p08 focus: Root Focus Scope
+12-19 01:34:10.348  5833  5833 I flutter : F14PROBE p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08)
+p08 talkback focus 0 (p08_Fruits_choose_any): true  | android.view.View | desc="p08 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(95, 520 - 603, 580) [a11yfocus]
+p08 talkback focus 1 (p08_Apple): true  | android.view.View | desc="p08 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=1 Rect(95, 596 - 985, 712) [a11yfocus,click]
+p08 talkback focus 2 (node2): true  | android.widget.CheckBox | desc="" text="" state="" checkable=true checked=true checkedState=1 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(147, 617 - 221, 691) [a11yfocus,click]
+p08 talkback focus 3 (p08_Banana): true  | android.view.View | desc="p08 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=1 Rect(95, 713 - 985, 828) [a11yfocus,click]
+p08 talkback focus 4 (node4): true  | android.widget.CheckBox | desc="" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(147, 734 - 221, 807) [a11yfocus,click]
+p08 talkback focus 5 (p08_Cherry): true  | android.view.View | desc="p08 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=1 Rect(95, 829 - 985, 945) [a11yfocus,click]
+p08 talkback focus 6 (node6): true  | android.widget.CheckBox | desc="" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(147, 850 - 221, 924) [a11yfocus,click]
+12-19 01:34:40.799  5833  5833 I flutter : F14PROBE p08 chosen: Apple, Banana
+p08 click Banana: true
+p08 after click: p08 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p08) | p08 chosen: Apple, Banana
+12-19 01:34:46.604  5833  5833 I flutter : F14PROBE p10 focus: Root Focus Scope
+12-19 01:34:46.607  5833  5833 I flutter : F14PROBE p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10)
+p10 talkback focus 0 (p10_Fruits_choose_any): true  | android.view.View | desc="p10 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 478 - 423, 531) [a11yfocus]
+p10 talkback focus 1 (p10_Apple): true  | android.widget.CheckBox | desc="p10 Apple" text="" state="" checkable=true checked=true checkedState=1 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p10 talkback focus 2 (p10_Banana): true  | android.widget.CheckBox | desc="p10 Banana" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p10 talkback focus 3 (p10_Cherry): true  | android.widget.CheckBox | desc="p10 Cherry" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:35:09.862  5833  5833 I flutter : F14PROBE p10 chosen: Apple, Banana
+p10 click Banana: true
+p10 after click: p10 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p10) | p10 chosen: Apple, Banana
+12-19 01:35:15.694  5833  5833 I flutter : F14PROBE p13 focus: Root Focus Scope
+12-19 01:35:15.696  5833  5833 I flutter : F14PROBE p13 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p13)
+p13 talkback focus 0 (p13_Fruits_choose_any): true  | android.widget.ListView | desc="p13 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=3 Rect(42, 531 - 1038, 972) [a11yfocus]
+p13 talkback focus 1 (p13_Apple): true  | android.widget.CheckBox | desc="p13 Apple" text="" state="" checkable=true checked=true checkedState=1 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p13 talkback focus 2 (p13_Banana): true  | android.widget.CheckBox | desc="p13 Banana" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p13 talkback focus 3 (p13_Cherry): true  | android.widget.CheckBox | desc="p13 Cherry" text="" state="" checkable=true checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:35:38.922  5833  5833 I flutter : F14PROBE p13 chosen: Apple, Banana
+p13 click Banana: true
+p13 after click: p13 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p13) | p13 chosen: Apple, Banana
+12-19 01:35:44.758  5833  5833 I flutter : F14PROBE p14 focus: Root Focus Scope
+12-19 01:35:44.762  5833  5833 I flutter : F14PROBE p14 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p14)
+p14 talkback focus 0 (p14_Fruits_choose_any): true  | android.widget.ListView | desc="p14 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=3 Rect(42, 531 - 1038, 972) [a11yfocus]
+p14 talkback focus 1 (p14_Apple): true  | android.widget.Button | desc="p14 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=true enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p14 talkback focus 2 (Not_selected_p14_Banana): true  | android.widget.Button | desc="Not selected, p14 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p14 talkback focus 3 (Not_selected_p14_Cherry): true  | android.widget.Button | desc="Not selected, p14 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:36:08.042  5833  5833 I flutter : F14PROBE p14 chosen: Apple, Banana
+p14 click Banana: true
+p14 after click: p14 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p14) | p14 chosen: Apple, Banana
+12-19 01:36:13.900  5833  5833 I flutter : F14PROBE p15 focus: Root Focus Scope
+12-19 01:36:13.903  5833  5833 I flutter : F14PROBE p15 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p15)
+p15 talkback focus 0 (p15_Fruits_choose_any): true  | android.widget.ListView | desc="p15 Fruits, choose any" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=3 Rect(42, 531 - 1038, 972) [a11yfocus]
+p15 talkback focus 1 (p15_Apple): true  | android.widget.Button | desc="p15 Apple" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 531 - 1038, 678) [a11yfocus,click]
+p15 talkback focus 2 (p15_Banana): true  | android.widget.Button | desc="p15 Banana" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 678 - 1038, 825) [a11yfocus,click]
+p15 talkback focus 3 (p15_Cherry): true  | android.widget.Button | desc="p15 Cherry" text="" state="" checkable=false checked=false checkedState=0 selected=false enabled=true collection=[-] item=[-] focusable=true focused=false children=0 Rect(42, 825 - 1038, 972) [a11yfocus,click]
+12-19 01:36:37.193  5833  5833 I flutter : F14PROBE p15 chosen: Apple, Banana
+p15 click Banana: true
+p15 after click: p15 focus: scope _ModalScopeState<dynamic> Focus Scope (_FocusScopeWithExternalFocusNode: Before p15) | p15 chosen: Apple, Banana

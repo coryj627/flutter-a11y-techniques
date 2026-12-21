@@ -262,6 +262,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-645](#fl-645) | A letter key does nothing in a `DropdownButton`'s open menu: there is no type-ahead | All | Confirmed |
 | [FL-646](#fl-646) | A disabled `DropdownMenuItem` is not marked disabled: it is a menu item and a button with no disabled state | All | Observed |
 | [FL-647](#fl-647) | On the web, with VoiceOver on, a `CupertinoPicker`'s range input does not keep DOM focus: given focus, or reached by Tab, it leaves focus on no element, where a native range input keeps it | Web | Observed |
+| [FL-650](#fl-650) | No widget or role makes a list from which several items can be chosen: there is no listbox, no option and no multiselectable state on the web, and Android's collection information never says several can be chosen | All (a listbox on the web; Android and iOS have no such role to give) | Confirmed (source read; Chromium's tree) |
+| [FL-651](#fl-651) | A `Semantics` value that goes from text to null replaces the node it is on: TalkBack and VoiceOver on iOS leave the control for the app bar's Back | Android, iOS (the node is replaced on every platform) | Confirmed (widget test: a new node id); its effect Observed |
 | [FL-670](#fl-670) | Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree | All | Confirmed |
 | [FL-671](#fl-671) | In Material's calendar only the arrow keys move between days: Home, End, Page Up, Page Down and Shift with Page Up or Page Down do nothing | All | Confirmed |
 | [FL-672](#fl-672) | The time picker's dial is out of the tree and takes no keys: its hour and minute take keyboard focus, but no key changes them | All | Confirmed |
@@ -1665,6 +1667,11 @@ yet), **Fixed in x.y** (verified on that version).
   null)` is read as "off". F07 probed and confirmed it; see
   [FL-044](#fl-044).
 - Workaround: none within the SDK.
+- The same in F14 (2026-12-19), in a list of `CheckboxListTile`s
+  (`good-checkbox-list`): each topping is "Cheese Switch button on Double
+  tap to toggle setting." or "Olives Switch button off …"
+  (`docs/evidence/F14/voiceover-ios.md`, compared whole); the iOS tree
+  test asserts switches with the value 1 or 0.
 - Upstream issue: not searched yet (D25).
 
 ## FL-036
@@ -2070,6 +2077,12 @@ yet), **Fixed in x.y** (verified on that version).
   checkbox only.
 - Workaround: none within the SDK. There is no state description to set
   ([FL-036](#fl-036)).
+- The same in F14 (2026-12-19), in a list of `CheckboxListTile`s
+  (`good-checkbox-list`): an unchecked topping is read "Olives / Check box
+  / Double-tap to toggle", a checked one "checked. / Cheese / Check box.
+  In list Toppings, choose any / Double-tap to toggle"
+  (`docs/evidence/F14/talkback-android.md`, asserted whole by F14's
+  TalkBack rows).
 - Upstream issue: not searched yet (D25).
 
 ## FL-046
@@ -3280,6 +3293,16 @@ yet), **Fixed in x.y** (verified on that version).
   (`web_tests/f16_date_time_pickers.spec.js`); VoiceOver says "15, Friday,
   January 15, 2027 current item button" (`docs/evidence/F16/voiceover-web.md`).
   On Android TalkBack says "selected" and on iOS the day is selected.
+- The same in F14 (2026-12-19), for `ListTile(selected:)`, the widget for
+  an item chosen in a list (`bad-selected-tiles`): on the web each item is
+  `role="button"` with `aria-current` true or false and no
+  `aria-selected`, and VoiceOver says "Cheese current item button list
+  Toppings, choose any 3 items" for a chosen item (F14's web test and
+  `docs/evidence/F14/voiceover-web.md`). On Android and iOS it is selected
+  or not ("selected. / Cheese / Button", "selected Cheese Button"), and an
+  item that is not chosen says so only through a `Semantics` value, "Not
+  selected", as the iOS source does for its own list (and see
+  [FL-651](#fl-651) for clearing that value).
 - Upstream issue: not searched yet (D25).
 
 ## FL-202
@@ -5453,6 +5476,13 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none in the SDK. `SemanticsRole.list` and `listItem` have no
   effect on iOS, and no documented parameter gives an element a table or
   collection type.
+- The same in F14 (2026-12-19), for a list named by its visible label
+  (`Semantics(role: SemanticsRole.list, label:)`): an element of type
+  other with the label, its frame round the items, then the items; F14's
+  iOS tree test asserts no table and no collection view. VoiceOver read
+  the label, then each item by its name and its own role, with no word of
+  a list or of choosing several ([FL-650](#fl-650); the F14 probe's
+  `ios.txt`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-311
@@ -5497,6 +5527,16 @@ yet), **Fixed in x.y** (verified on that version).
   on Android but no list on the web, and the two cannot be put together:
   a list item inside a `ListView` fails the framework's check (FL-312,
   FL-314).
+- The same in F14 (2026-12-19), for a list named by its visible label
+  (`Semantics(role: SemanticsRole.list, label:)`): the list is read
+  "Toppings, choose any / List", the first item adds "In list Toppings,
+  choose any", and the elements before and after it "Out of list Toppings,
+  choose any"; no count and no place (`docs/evidence/F14/talkback-android.md`,
+  asserted whole). The Android tree test asserts that the named list has
+  no collection information. A `ListView` gives collection information,
+  but its selection mode is always none, and an item's
+  `CollectionItemInfo` is not selected even on a selected tile
+  ([FL-650](#fl-650), F14 probe p09 and p11).
 - Upstream issue: not searched yet (D25).
 
 ## FL-312
@@ -9904,6 +9944,99 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none known.
 - Upstream issue: not searched yet (D25).
 
+## FL-650
+
+**No widget or role makes a list from which several items can be chosen: there is no listbox, no option and no multiselectable state on the web, and Android's collection information never says several can be chosen.**
+
+- Status: Confirmed, Flutter 3.47.5. Found in F14.
+  - SDK source read: `SemanticsRole` (`dart:ui`) has `list` and
+    `listItem`, and roles for menus, tabs, a table and a radio group, but
+    no listbox, option, grid or grid cell; no semantics property or flag
+    says that several children can be selected. The web engine gives the
+    list roles `role="list"` and `role="listitem"`, writes `selected` as
+    `aria-selected` only for the row and tab roles and as `aria-current`
+    for every other role (`Selectable` in `semantics/checkable.dart`;
+    FL-201), and a checkable node `aria-checked`. The Android engine sets
+    `CollectionInfo` only on a scrolling node, from its child count, with
+    the three-argument constructor, so its selection mode is always none
+    (`configureCollection` in `BaseRoleConfigurator.java`); a list made
+    with the role gets none at all (FL-311). The iOS engine reads no role
+    (FL-310).
+  - Measured in the F14 probe (`docs/evidence/probes/f14/`): fifteen
+    fixtures of Flutter widgets that can each be chosen (`probe.dart.txt`).
+    In Chromium's tree (`web.txt`) none is a listbox or an option, and
+    nothing is multiselectable: `CheckboxListTile`, `FilterChip` and
+    `CheckboxMenuButton` items are checkboxes; `ListTile(selected:)` items
+    are buttons with `aria-current`; the list roles give a list of list
+    items. The plain HTML controls in the same run are: `select multiple`
+    a listbox, multiselectable, with options selected or not (n01); APG's
+    listbox markup the same, with `aria-selected` (n03) or `aria-checked`
+    (n04); a `fieldset` of checkboxes a group (n02). On Android
+    (`android-tree.txt`) the list roles give an `android.widget.ListView`
+    with no collection information (p13 to p15).
+  - Asserted by F14's tests: the widget test that `SemanticsRole` has no
+    listbox, option, grid or grid cell; the web tree spec that no element
+    is a listbox, an option, a grid or multiselectable, and that the list
+    is a list of three list items (`web_tests/f14_multi_selection_list.spec.js`);
+    the Android tree test that the list has no collection information and
+    its items no collection item information.
+- What the user gets: a list of items that can each be chosen is heard as
+  a list (on the web and Android) of checkboxes or buttons. What the
+  sources ask for, a listbox that says it allows several choices, with
+  options that are selected or not (APG Listbox, MDN `select multiple`),
+  is not given; nothing but the list's visible label ("Toppings, choose
+  any" in F14) says several can be chosen. On iOS the platform has no
+  such role to give, and its source's pattern (a list of buttons, each
+  selected or "Not selected") can be built (F14 `bad-selected-tiles`),
+  but its list is a container of no kind (FL-310).
+- WCAG: 4.1.2 Name, Role, Value and 1.3.1 Info and Relationships, on the
+  web: the listbox's role and its multiple selection cannot be exposed. A
+  group of checkboxes, which F14 builds, is the HTML alternative MDN and
+  APG name for the same choice, and each checkbox's name, role and state
+  are right.
+- Workaround: none with the widgets' own parameters. A listbox would take
+  hand-written roles and its own key handling, which this project does not
+  build (framework widget first). The nearest is F14 `good-checkbox-list`:
+  `CheckboxListTile`s in a list made with the list roles, named by its
+  label.
+- Not measured: whether TalkBack would say anything for a collection whose
+  selection mode is multiple; no native Android list was compared.
+- Upstream issue: not searched yet (D25).
+
+## FL-651
+
+**A `Semantics` value that goes from text to null replaces the node it is on: TalkBack and VoiceOver on iOS leave the control for the app bar's Back.**
+
+- Status: Confirmed, Flutter 3.47.5, that the node is replaced; its effect
+  Observed on Android 17 and the iOS 27 simulator. Found in F14. Cause not
+  read in the source.
+- What happens: a `ListTile(selected:)` wrapped in
+  `Semantics(value: chosen ? null : 'Not selected')`, the iOS source's
+  "Not Selected" value for an item that is not chosen. The tile's node is
+  one node, with the value merged into it, before and after.
+  - In a widget test the tile's semantics node has a new id after a tap
+    that chooses it, where the value went from "Not selected" to null; with
+    the empty string in place of null, or with no value at all, the id
+    stays (asserted by F14's widget test, "a value that goes from text to
+    null replaces the node").
+  - TalkBack, with its focus on the item and the click action made, as a
+    double tap does, went to the app bar's Back and said "Back / Button"
+    (`docs/evidence/probes/f14/android-talkback.md`, p04 and p14, rows
+    `click-banana`). With `selected` alone (p03) it stayed on the item and
+    said "p03 Banana / selected".
+  - VoiceOver on iOS, its cursor on the item and a double tap, said the
+    item, then "Back Button" (`ios.txt`, p04 and p14). With `selected`
+    alone (p03) it stayed.
+- What the user gets: after choosing an item the screen reader is at the
+  top of the screen, and the user has to find their place in the list
+  again for every choice.
+- WCAG: none claimed (the choice is made and exposed); the focus loss is a
+  usability failure, close to 2.4.3 Focus Order.
+- Workaround, with the same parameter: give the empty string, not null,
+  for "no value". F14 `bad-selected-tiles` does, and F14's widget test
+  asserts that every item keeps its node across a choice.
+- Upstream issue: not searched yet (D25).
+
 ## FL-670
 
 **Material's calendar is no grid: no grid, row or column header roles, and the weekday letters over its columns are out of the tree.**
@@ -11502,6 +11635,15 @@ yet), **Fixed in x.y** (verified on that version).
   focus, switching `canRequestFocus` or `skipTraversal` on each button,
   which this project does not build (framework widget first).
 - Flutter has not added a roving focus for a group of controls yet.
+- The same in F14 (2026-12-19), for a list from which several items can be
+  chosen, where APG's listbox is one Tab stop with Up and Down between its
+  options: each item, a `CheckboxListTile` or a `ListTile`, is a Tab stop
+  of its own, and on the web the arrow keys do nothing (F14's web test:
+  Tab stops on each item then Order; ArrowDown, ArrowUp, Home and End move
+  nothing and choose nothing, Tab and Space being the control). Off the
+  web Up and Down move between the items, as F14's widget tests and the
+  Android and iOS key tests drive them. A roving focus for the list would
+  be hand-built, which F14 does not build.
 - Upstream issue: not searched yet (D25).
 
 ## FL-792
