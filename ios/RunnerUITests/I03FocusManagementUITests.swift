@@ -342,6 +342,7 @@ final class I03FocusManagementUITests: XCTestCase, CountedTechniqueUITest {
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
+    try skipWhereVoiceOverTestsAreOff()
     let voiceOver = XCUIDevice.shared.voiceOverService
     for slug in Self.pressToAsk {
       open(slug)

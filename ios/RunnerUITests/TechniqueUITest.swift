@@ -136,6 +136,21 @@ enum VoiceOverWalk {
   }
 }
 
+/// Skips a test that drives VoiceOver where the run has turned those tests
+/// off: CI does, with TEST_RUNNER_VOICEOVER_TESTS=off on xcodebuild, which
+/// the test runner sees as VOICEOVER_TESTS. On GitHub's hosted Xcode 27
+/// image the speech came back cut short or empty and moves failed to send
+/// (run 50829628155: 13 of the 39 speech tests that ran failed, and they
+/// took 163 of the run's 417 test minutes), so speech is checked on a
+/// local simulator (python3 tool/voiceover_ios.py <ID>), where nothing sets
+/// the variable and every such test runs. Called after the availability
+/// guard of each test that uses XCUIVoiceOverService.
+func skipWhereVoiceOverTestsAreOff() throws {
+  if ProcessInfo.processInfo.environment["VOICEOVER_TESTS"] == "off" {
+    throw XCTSkip("VoiceOver tests are off in this run (VOICEOVER_TESTS=off)")
+  }
+}
+
 // XCUIVoiceOverService is in the iOS 27 SDK (Xcode 27, Swift 6.4). With an
 // older Xcode the symbol does not exist, so an availability check alone
 // would not compile; this is compiled only where the SDK has it.
