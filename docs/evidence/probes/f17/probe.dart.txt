@@ -1,0 +1,147 @@
+// F17 probe (throwaway, never committed; kept as
+// docs/evidence/probes/f17/probe.dart.txt). Every fixture is a route of its
+// own, /p01 to /p20, and shows "Before", the fixture, "After", and a line
+// with the value, so that a test can tell what a key or a tap chose.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const ProbeApp());
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final f = fixtures[name] ?? fixtures['p01']!;
+      return MaterialPageRoute(
+        settings: s,
+        builder: (_) => _Page(id: fixtures.containsKey(name) ? name : 'p01', f: f),
+      );
+    },
+  );
+}
+
+typedef Build = Widget Function(Set<String> value, ValueChanged<Set<String>> set);
+
+class Fixture {
+  const Fixture(this.title, this.initial, this.build);
+  final String title;
+  final Set<String> initial;
+  final Build build;
+}
+
+class _Page extends StatefulWidget {
+  const _Page({required this.id, required this.f});
+  final String id;
+  final Fixture f;
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  late Set<String> value = {...widget.f.initial};
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('${widget.id} ${widget.f.title}')),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Semantics(identifier: '${widget.id}-before', child: TextButton(onPressed: () {}, child: const Text('Before'))),
+          widget.f.build(value, (v) => setState(() => value = v)),
+          Semantics(identifier: '${widget.id}-after', child: TextButton(onPressed: () {}, child: const Text('After'))),
+          Semantics(identifier: '${widget.id}-value', child: Text('Value: ${value.isEmpty ? 'none' : (value.toList()..sort()).join(', ')}')),
+        ],
+      ),
+    ),
+  );
+}
+
+const _view = [('day', 'Day'), ('week', 'Week'), ('month', 'Month')];
+
+Widget _label() => const Text('View');
+
+SegmentedButton<String> _sb(
+  Set<String> v,
+  ValueChanged<Set<String>> set, {
+  bool multi = false,
+  bool empty = false,
+  Set<String> disabled = const {},
+  Widget Function(String id, String name)? label,
+  Widget Function(String id, String name)? icon,
+  String? Function(String id, String name)? tooltip,
+  List<(String, String)> segments = _view,
+}) => SegmentedButton<String>(
+  multiSelectionEnabled: multi,
+  emptySelectionAllowed: empty,
+  selected: v,
+  onSelectionChanged: set,
+  segments: [
+    for (final (id, name) in segments)
+      ButtonSegment(
+        value: id,
+        enabled: !disabled.contains(id),
+        label: label != null ? label(id, name) : (icon == null ? Text(name) : null),
+        icon: icon?.call(id, name),
+        tooltip: tooltip?.call(id, name),
+      ),
+  ],
+);
+
+Map<String, Widget> _cupertinoChildren() => {
+  for (final (id, name) in _view)
+    id: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Text(name)),
+};
+
+const _align = [('left', 'Align left', Icons.format_align_left), ('center', 'Align centre', Icons.format_align_center), ('right', 'Align right', Icons.format_align_right)];
+
+final fixtures = <String, Fixture>{
+  // p01: SegmentedButton, one choice, the label above it, outside.
+  'p01': Fixture('SegmentedButton single', {'week'}, (v, set) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label(), _sb(v, set)])),
+  // p02: p01 in Semantics(container: true, label: 'View'), the visible text kept.
+  'p02': Fixture('SegmentedButton single, named container', {'week'}, (v, set) => Semantics(container: true, label: 'View', child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [ExcludeSemantics(child: _label()), _sb(v, set)]))),
+  // p03: Semantics(container: true) round the label and the control: does the text name it?
+  'p03': Fixture('SegmentedButton single, text inside a container', {'week'}, (v, set) => Semantics(container: true, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label(), _sb(v, set)]))),
+  // p04: several at once, none needed.
+  'p04': Fixture('SegmentedButton multi', {'i'}, (v, set) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Style'), _sb(v, set, multi: true, empty: true, segments: const [('b', 'Bold'), ('i', 'Italic'), ('u', 'Underline')])])),
+  // p05: icon only, named by ButtonSegment.tooltip.
+  'p05': Fixture('SegmentedButton icons, tooltip', {'left'}, (v, set) => _sb(v, set, segments: [for (final (id, n, _) in _align) (id, n)], icon: (id, n) => Icon(_align.firstWhere((a) => a.$1 == id).$3), tooltip: (id, n) => n)),
+  // p06: icon only, named by Icon.semanticLabel.
+  'p06': Fixture('SegmentedButton icons, semanticLabel', {'left'}, (v, set) => _sb(v, set, segments: [for (final (id, n, _) in _align) (id, n)], icon: (id, n) => Icon(_align.firstWhere((a) => a.$1 == id).$3, semanticLabel: n))),
+  // p07: icon only, no name.
+  'p07': Fixture('SegmentedButton icons, unnamed', {'left'}, (v, set) => _sb(v, set, segments: [for (final (id, n, _) in _align) (id, n)], icon: (id, n) => Icon(_align.firstWhere((a) => a.$1 == id).$3))),
+  // p08: Month disabled.
+  'p08': Fixture('SegmentedButton, Month disabled', {'week'}, (v, set) => _sb(v, set, disabled: {'month'})),
+  // p09: CupertinoSegmentedControl, label outside.
+  'p09': Fixture('CupertinoSegmentedControl', {'week'}, (v, set) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label(), CupertinoSegmentedControl<String>(groupValue: v.first, onValueChanged: (x) => set({x}), children: _cupertinoChildren())])),
+  // p10: CupertinoSegmentedControl in Semantics(container: true, label: 'View').
+  'p10': Fixture('CupertinoSegmentedControl, named container', {'week'}, (v, set) => Semantics(container: true, label: 'View', child: CupertinoSegmentedControl<String>(groupValue: v.first, onValueChanged: (x) => set({x}), children: _cupertinoChildren()))),
+  // p11: CupertinoSegmentedControl, Month disabled.
+  'p11': Fixture('CupertinoSegmentedControl, Month disabled', {'week'}, (v, set) => CupertinoSegmentedControl<String>(groupValue: v.first, disabledChildren: const {'month'}, onValueChanged: (x) => set({x}), children: _cupertinoChildren())),
+  // p12: CupertinoSlidingSegmentedControl, label outside.
+  'p12': Fixture('CupertinoSlidingSegmentedControl', {'week'}, (v, set) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_label(), CupertinoSlidingSegmentedControl<String>(groupValue: v.first, onValueChanged: (x) => x == null ? null : set({x}), children: _cupertinoChildren())])),
+  // p13: sliding, Month disabled.
+  'p13': Fixture('CupertinoSlidingSegmentedControl, Month disabled', {'week'}, (v, set) => CupertinoSlidingSegmentedControl<String>(groupValue: v.first, disabledChildren: const {'month'}, onValueChanged: (x) => x == null ? null : set({x}), children: _cupertinoChildren())),
+  // p14: sliding, icons with semanticLabel.
+  'p14': Fixture('CupertinoSlidingSegmentedControl icons', {'left'}, (v, set) => CupertinoSlidingSegmentedControl<String>(groupValue: v.first, onValueChanged: (x) => x == null ? null : set({x}), children: {for (final (id, n, ic) in _align) id: Icon(ic, semanticLabel: n)})),
+  // p15: ToggleButtons used for one choice.
+  'p15': Fixture('ToggleButtons single', {'week'}, (v, set) => ToggleButtons(isSelected: [for (final (id, _) in _view) v.contains(id)], onPressed: (i) => set({_view[i].$1}), children: [for (final (_, n) in _view) Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(n))])),
+  // p16: ToggleButtons, several at once.
+  'p16': Fixture('ToggleButtons multi', {'i'}, (v, set) {
+    const s = [('b', 'Bold'), ('i', 'Italic'), ('u', 'Underline')];
+    return ToggleButtons(isSelected: [for (final (id, _) in s) v.contains(id)], onPressed: (i) => set(v.contains(s[i].$1) ? ({...v}..remove(s[i].$1)) : {...v, s[i].$1}), children: [for (final (_, n) in s) Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(n))]);
+  }),
+  // p17: SegmentedButton, one choice, none chosen at the start.
+  'p17': Fixture('SegmentedButton single, none chosen', {}, (v, set) => _sb(v, set, empty: true)),
+  // p18: sliding in Semantics(container: true, label: 'View').
+  'p18': Fixture('CupertinoSlidingSegmentedControl, named container', {'week'}, (v, set) => Semantics(container: true, label: 'View', child: CupertinoSlidingSegmentedControl<String>(groupValue: v.first, onValueChanged: (x) => x == null ? null : set({x}), children: _cupertinoChildren()))),
+  // p19: SegmentedButton with Semantics(checked:) inside each label, merged
+  // into the segment's node by its MergeSemantics (tried, not a mechanism).
+  'p19': Fixture('SegmentedButton single, checked in label', {'week'}, (v, set) => _sb(v, set, label: (id, n) => Semantics(checked: v.contains(id), child: Text(n)))),
+  // p20: the value line as a live region, a SegmentedButton single.
+  'p20': Fixture('SegmentedButton single, plain', {'week'}, (v, set) => _sb(v, set)),
+};

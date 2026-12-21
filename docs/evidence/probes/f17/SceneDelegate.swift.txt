@@ -1,0 +1,55 @@
+import Flutter
+import UIKit
+
+class SceneDelegate: FlutterSceneDelegate {
+  // Throwaway, F17 probe: not committed. With the launch argument
+  // -f17native the window shows native UIKit segmented controls instead of
+  // Flutter, for comparison.
+  override func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    if ProcessInfo.processInfo.arguments.contains("-f17native") {
+      window?.rootViewController = F17NativeProbeViewController()
+    }
+  }
+}
+
+final class F17NativeProbeViewController: UIViewController {
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    let stack = UIStackView()
+    stack.axis = .vertical
+    stack.alignment = .leading
+    stack.spacing = 12
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(stack)
+    NSLayoutConstraint.activate([
+      stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 40),
+      stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+    ])
+    let before = UIButton(type: .system)
+    before.setTitle("n00 Before", for: .normal)
+    stack.addArrangedSubview(before)
+    // n01: a UISegmentedControl, Week chosen, Month disabled.
+    let seg = UISegmentedControl(items: ["Day", "Week", "Month"])
+    seg.selectedSegmentIndex = 1
+    seg.setEnabled(false, forSegmentAt: 2)
+    seg.accessibilityIdentifier = "n01"
+    stack.addArrangedSubview(seg)
+    // n02: icons only, each image given an accessibilityLabel.
+    let images = ["text.alignleft", "text.aligncenter", "text.alignright"].map { UIImage(systemName: $0)! }
+    for (image, name) in zip(images, ["n02 Align left", "n02 Align centre", "n02 Align right"]) {
+      image.accessibilityLabel = name
+    }
+    let icons = UISegmentedControl(items: images)
+    icons.selectedSegmentIndex = 0
+    icons.accessibilityIdentifier = "n02"
+    stack.addArrangedSubview(icons)
+    let after = UIButton(type: .system)
+    after.setTitle("n03 After", for: .normal)
+    stack.addArrangedSubview(after)
+  }
+}

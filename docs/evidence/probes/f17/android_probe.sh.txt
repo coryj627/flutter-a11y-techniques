@@ -1,0 +1,9 @@
+set -e
+adb install -r build/app/outputs/flutter-apk/app-debug.apk >/dev/null
+for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19; do
+  adb shell am start -S -n dev.fluttera11y.flutter_a11y_techniques/.MainActivity --es route /p$n >/dev/null
+  sleep 5
+  echo "=== p$n"
+  adb exec-out uiautomator dump /dev/tty
+  echo
+done

@@ -271,6 +271,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-676](#fl-676) | On the web the time picker gives the browser's focus to no element of it as it opens, nor while Flutter's focus is on its hour or minute: VoiceOver is not moved into it nor told its name | Web | Confirmed |
 | [FL-677](#fl-677) | `CupertinoDatePicker`'s `selectableDayPredicate` does nothing in date mode: a day it refuses can be chosen | All | Confirmed |
 | [FL-678](#fl-678) | Web VoiceOver's moves pass over the date picker's year button, which is in the tree | Web | Observed |
+| [FL-680](#fl-680) | A segmented control for one choice is a row of buttons that are selected, not radio buttons: `SegmentedButton`, `CupertinoSegmentedControl` and `CupertinoSlidingSegmentedControl` have no checked state, nothing says only one can be chosen, and on the web the state is `aria-current` | All | Confirmed |
+| [FL-681](#fl-681) | A one-choice `SegmentedButton` has no radio group's keyboard: each segment is a Tab stop, and the arrow keys move focus without choosing on Android and iOS and do nothing on the web | All | Confirmed |
+| [FL-682](#fl-682) | A segment in `disabledChildren` of a Cupertino segmented control is not reported disabled: it has no enabled state, keeps its tap action, and is announced as an ordinary segment | All | Confirmed |
 | [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
 | [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
 | [FL-692](#fl-692) | On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is | Android | Observed |
@@ -2120,6 +2123,15 @@ yet), **Fixed in x.y** (verified on that version).
   inside the `RadioGroup`, beside five `RadioListTile`s, and it names the
   group on the web and Android (`web_tests/f18_rating_control.spec.js`,
   `F18RatingControlTest`).
+- The Cupertino segmented controls (F17): `CupertinoSegmentedControl` and
+  `CupertinoSlidingSegmentedControl` build a `RadioGroup` inside, with no
+  label parameter of their own, and the only text inside is the segments'.
+  So their radio group can never be named: a label beside the control
+  names nothing, and `Semantics(container: true)` round the label and the
+  control gives a `group` (a `View` on Android) named by the label round
+  the unnamed `radiogroup` (F17 probe, fixtures p09, p10, p12, p18; F17
+  `good-cupertino`, asserted at every layer). A `SegmentedButton` has no
+  group node at all; the same container gives it a named group.
 - Upstream issue: not searched yet (D25).
 
 ## FL-047
@@ -3249,6 +3261,10 @@ yet), **Fixed in x.y** (verified on that version).
     up differently, and read the same there). The weakness is the one
     above: while off, nothing says the control is a toggle. The nearest
     native toggle buttons do say it, by their role (FL-200).
+- A one-choice `SegmentedButton` is the same, in a mutually exclusive
+  group that changes nothing, and so are the Cupertino segmented controls:
+  F17 records that as [FL-680](#fl-680), since there the model asked for is
+  a radio group, not a toggle button.
 - `ToggleButtons` is not affected: it sets `checked` (FL-200). A
   `FilterChip` sets `selected` on Android and iOS and `checked` on the
   web (`material/chip.dart`, whose comment gives the reason; probe,
@@ -10165,6 +10181,130 @@ yet), **Fixed in x.y** (verified on that version).
   `good-date-back` require the year to be passed over and fail once it is
   read; `good-date-year` is the positive control in the same launch.
 - Workaround: none applied.
+- Upstream issue: not searched yet (D25).
+
+## FL-680
+
+**A segmented control for one choice is a row of buttons that are selected, not radio buttons: `SegmentedButton`, `CupertinoSegmentedControl` and `CupertinoSlidingSegmentedControl` have no checked state, nothing says only one can be chosen, and on the web the state is `aria-current`.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F17 probe
+  (`docs/evidence/probes/f17`, fixtures p01, p09, p12; `flutter_test.txt`,
+  `android-tree.txt`, `web.txt`, `ios.txt`). Asserted by the F17 widget
+  tests ("each segment is a named button, selected or not, in an
+  exclusive group, with no checked state"),
+  `web_tests/f17_segmented_control.spec.js`,
+  `F17SegmentedControlTest.eachSegmentIsAButtonSelectedOrNot` and
+  `F17SegmentedControlUITests.testEachSegmentHasItsRoleNameAndState`, and
+  heard in the F17 transcripts. Source read:
+  `material/segmented_button.dart` (each segment is
+  `MergeSemantics(Semantics(selected:, inMutuallyExclusiveGroup:))` round a
+  `TextButton`), `cupertino/segmented_control.dart` and
+  `cupertino/sliding_segmented_control.dart` (each segment is
+  `Semantics(button: true, inMutuallyExclusiveGroup: true, selected:)`
+  inside a `RadioGroup`), and the engines: Android makes a `RadioButton`
+  only of a node with a checked state in a mutually exclusive group; the
+  web makes `role="radio"` only of a checkable node, and writes `selected`
+  as `aria-current` on any role but row and tab (`Selectable`).
+- What happens: the chosen segment is selected and the others are not, and
+  the mutually exclusive flag, which the engines read only beside a
+  checked state, changes nothing:
+  - Android: each segment is an `android.widget.Button`, `selected` true on
+    the chosen one, not checkable.
+  - Web: `role="button"` with `aria-current="true"` or `"false"`. VoiceOver
+    reads `aria-current="true"` as "current item" (FL-201), the wording
+    for the current page of a set.
+  - iOS: a button with the selected trait on the chosen one, as for a
+    radio button ([FL-047](#fl-047)). VoiceOver reads "Day Button",
+    "selected Week Button". A native `UISegmentedControl` in the same app
+    reads "Day Button 1 of 3", "selected Week Button 2 of 3": UIKit gives
+    the position, and Flutter has nothing that does (probe, `ios.txt`).
+- What the user gets: a row of buttons, one of them selected. Nothing says
+  that the row is one choice, that choosing one clears the other, or where
+  a segment is in the row: no radio role (the APG radio group's), no
+  position ("2 of 4"), and the same speech as a multi-choice
+  `SegmentedButton`, whose segments are selected buttons too
+  ([FL-201](#fl-201)). The radio group of a Cupertino control has no name
+  ([FL-046](#fl-046)) and holds buttons, not radio buttons.
+- A change is not announced on the web: with VoiceOver's cursor on a
+  segment that is not chosen, VO-Space chose it and VoiceOver said nothing
+  more, in every `SegmentedButton` and Cupertino example (the state is
+  `aria-current`, which VoiceOver does not announce when it changes); for
+  `ToggleButtons`' checkbox in the same run it said "checked" (F17
+  `voiceover-web.md`, the `-change` rows). The user has to move away and
+  back to hear "current item".
+- No parameter changes it: `SegmentedButton`, `ButtonSegment` and the
+  Cupertino controls have nothing for the segment's role or state. A
+  `Semantics(checked:)` put inside each segment's label merges into the
+  segment and makes it a radio button on Android and the web (probe,
+  fixture p19), but that is a hand-built state beside the widget's own,
+  not a documented use of the widget, and it was not built.
+- `ToggleButtons`, the older Material row, sets `checked` on each segment,
+  in no exclusive group: a checkbox, the role of a choice of several
+  ([FL-200](#fl-200); F17 `bad-toggle-buttons`).
+- Workaround: none. F17's good examples use the widgets as they are and
+  record this as a limitation on every platform.
+- Upstream issue: not searched yet (D25).
+
+## FL-681
+
+**A one-choice `SegmentedButton` has no radio group's keyboard: each segment is a Tab stop, and the arrow keys move focus without choosing on Android and iOS and do nothing on the web.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F17 probe
+  (fixtures p01, p17, p20). Asserted by the F17 widget tests ("Tab stops
+  on each segment, and the arrow keys move without choosing", as Android
+  and as iOS), `web_tests/f17_segmented_control.spec.js`,
+  `F17SegmentedControlTest.segmentedButtonTabStopsAndArrowKeys` and
+  `F17SegmentedControlUITests.testSegmentedButtonArrowKeysMoveWithoutChoosing`.
+  Source read: `material/segmented_button.dart` builds each segment as a
+  `TextButton`, with no `RadioGroup`, focus traversal group or shortcuts
+  of its own.
+- What happens: every enabled segment is a Tab stop. On Android and iOS
+  the app's default shortcuts map the arrow keys to
+  `DirectionalFocusIntent`, so they move focus from segment to segment,
+  stopping at the ends, and choose nothing; on the web the default
+  shortcuts map them to scrolling, and focus stays where it is (as in a
+  toolbar, [FL-791](#fl-791)). Space and Enter choose the segment with
+  focus.
+- What the APG radio group asks: one Tab stop, on the checked option, and
+  the arrow keys move the choice and go round at the ends. The Cupertino
+  segmented controls do exactly this, through the `RadioGroup` they build
+  on (F17 `good-cupertino`); `SegmentedButton` does it for neither single
+  nor multiple choice, and for multiple choice (toggle buttons) a Tab stop
+  per segment is what is asked.
+- No parameter changes it. A `Shortcuts` and a roving focus written round
+  the control would be a hand-built keyboard (framework widget first); not
+  built.
+- Upstream issue: not searched yet (D25).
+
+## FL-682
+
+**A segment in `disabledChildren` of a Cupertino segmented control is not reported disabled: it has no enabled state, keeps its tap action, and is announced as an ordinary segment.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F17 probe
+  (fixtures p11, p13). Asserted by the F17 widget tests ("Year is not
+  reported as disabled, and its tap does nothing"),
+  `web_tests/f17_segmented_control.spec.js`,
+  `F17SegmentedControlTest.aDisabledSegment` and
+  `F17SegmentedControlUITests.testADisabledSegment`. Source read: both
+  controls' segment `Semantics(button: true, inMutuallyExclusiveGroup:
+  true, selected:)` has no `enabled:`; a segment in `disabledChildren` is
+  only kept from focus (`canRequestFocus: false`) and its tap is ignored.
+- What happens: the segment is drawn dimmed, takes no focus, and a tap on
+  it does nothing, but nothing exposes that:
+  - Android: the `Button` is `enabled`, `clickable` and `focusable`.
+  - Web: `role="button"` with no `aria-disabled`, and no tabindex.
+  - iOS: XCUITest reports it enabled, and VoiceOver reads "Month Button",
+    as the other segments; a `SegmentedButton`'s disabled segment is
+    "Month dimmed Button", and a native `UISegmentedControl`'s "Month
+    dimmed Button 3 of 3" (probe, `ios.txt`).
+  - The semantics node has no enabled state at all, and keeps the tap
+    action, which does nothing.
+- What the user gets: a screen reader user hears a segment like the others,
+  activates it, and nothing happens, with nothing said why (4.1.2: the
+  state is not exposed). A `SegmentedButton` segment with
+  `ButtonSegment(enabled: false)` is reported disabled on every platform.
+- No parameter changes it; F17 `good-cupertino` keeps a disabled segment to
+  show it, and the limitation is recorded on every platform.
 - Upstream issue: not searched yet (D25).
 
 ## FL-690

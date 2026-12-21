@@ -1,0 +1,1293 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+F17PROBE android p01 SegmentedButton single
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p01-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+        #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #9 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #10 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #12 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 id=p01-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #15 label="Value: week" id=p01-value flags=
+        #16 flags=
+          #17 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #18 label="p01 SegmentedButton single" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+F17PROBE android p02 SegmentedButton single, named container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p02-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #9 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #10 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #12 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 id=p02-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #15 label="Value: week" id=p02-value flags=
+        #16 flags=
+          #17 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #18 label="p02 SegmentedButton single, named container" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+F17PROBE android p03 SegmentedButton single, text inside a container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p03-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #9 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #10 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #12 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 id=p03-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #15 label="Value: week" id=p03-value flags=
+        #16 flags=
+          #17 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #18 label="p03 SegmentedButton single, text inside a container" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+F17PROBE android p04 SegmentedButton multi
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p04-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Style" flags=
+        #7 label="Bold" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          #8 label="Bold" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #9 label="Italic" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          #10 label="Italic" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #11 label="Underline" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          #12 label="Underline" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 id=p04-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #15 label="Value: i" id=p04-value flags=
+        #16 flags=
+          #17 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #18 label="p04 SegmentedButton multi" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: i
+  Tab -> FocusNode [Bold] Value: i
+  Right -> FocusNode [Italic] Value: i
+  Right -> FocusNode [Underline] Value: i
+  Left -> FocusNode [Italic] Value: i
+  Down -> FocusNode [After] Value: i
+  Up -> FocusNode [Italic] Value: i
+  Space -> FocusNode [Italic] Value: none
+  Tab -> FocusNode [Underline] Value: none
+  Space -> FocusNode [Underline] Value: u
+  Enter -> FocusNode [Underline] Value: none
+  Tab -> FocusNode [After] Value: none
+  Tab -> FocusNode [icon:Back] Value: none
+F17PROBE android p05 SegmentedButton icons, tooltip
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p05-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 tooltip="Align left" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 tooltip="Align centre" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 tooltip="Align right" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #11 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 id=p05-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: left" id=p05-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p05 SegmentedButton icons, tooltip" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: left
+  Tab -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Left -> FocusNode [] Value: left
+  Down -> FocusNode [After] Value: left
+  Up -> FocusNode [] Value: left
+  Space -> FocusNode [] Value: center
+  Tab -> FocusNode [] Value: center
+  Space -> FocusNode [] Value: right
+  Enter -> FocusNode [] Value: right
+  Tab -> FocusNode [After] Value: right
+  Tab -> FocusNode [icon:Back] Value: right
+F17PROBE android p06 SegmentedButton icons, semanticLabel
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p06-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Align left" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 label="Align left" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 label="Align centre" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Align centre" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 label="Align right" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #11 label="Align right" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 id=p06-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: left" id=p06-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p06 SegmentedButton icons, semanticLabel" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: left
+  Tab -> FocusNode [icon:Align left] Value: left
+  Right -> FocusNode [icon:Align centre] Value: left
+  Right -> FocusNode [icon:Align right] Value: left
+  Left -> FocusNode [icon:Align centre] Value: left
+  Down -> FocusNode [After] Value: left
+  Up -> FocusNode [icon:Align centre] Value: left
+  Space -> FocusNode [icon:Align centre] Value: center
+  Tab -> FocusNode [icon:Align right] Value: center
+  Space -> FocusNode [icon:Align right] Value: right
+  Enter -> FocusNode [icon:Align right] Value: right
+  Tab -> FocusNode [After] Value: right
+  Tab -> FocusNode [icon:Back] Value: right
+F17PROBE android p07 SegmentedButton icons, unnamed
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p07-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #11 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 id=p07-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: left" id=p07-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p07 SegmentedButton icons, unnamed" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: left
+  Tab -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Left -> FocusNode [] Value: left
+  Down -> FocusNode [After] Value: left
+  Up -> FocusNode [] Value: left
+  Space -> FocusNode [] Value: center
+  Tab -> FocusNode [] Value: center
+  Space -> FocusNode [] Value: right
+  Enter -> FocusNode [] Value: right
+  Tab -> FocusNode [After] Value: right
+  Tab -> FocusNode [icon:Back] Value: right
+F17PROBE android p08 SegmentedButton, Month disabled
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p08-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 label="Month" flags=isButton,hasEnabledState,isInMutuallyExclusiveGroup,hasSelectedState
+          #11 label="Month" flags=isButton,hasEnabledState
+        #12 id=p08-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: week" id=p08-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p08 SegmentedButton, Month disabled" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Week] Value: week
+  Left -> FocusNode [Day] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Day] Value: week
+  Space -> FocusNode [Day] Value: day
+  Tab -> FocusNode [Week] Value: day
+  Space -> FocusNode [Week] Value: week
+  Enter -> FocusNode [Week] Value: week
+  Tab -> FocusNode [After] Value: week
+  Tab -> FocusNode [icon:Back] Value: week
+F17PROBE android p09 CupertinoSegmentedControl
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p09-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+        #7 role=radioGroup flags=
+          #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+        #11 id=p09-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 label="Value: week" id=p09-value flags=
+        #14 flags=
+          #15 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #16 label="p09 CupertinoSegmentedControl" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Right -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Right -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Left -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Down -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Up -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Space -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE android p10 CupertinoSegmentedControl, named container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p10-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+          #7 role=radioGroup flags=
+            #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+        #11 id=p10-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 label="Value: week" id=p10-value flags=
+        #14 flags=
+          #15 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #16 label="p10 CupertinoSegmentedControl, named container" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Right -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Right -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Left -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Down -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Up -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Space -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE android p11 CupertinoSegmentedControl, Month disabled
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p11-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 role=radioGroup flags=
+          #7 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #8 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Month" flags=isButton,isInMutuallyExclusiveGroup,hasSelectedState actions=tap
+        #10 id=p11-after flags=
+          #11 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 label="Value: week" id=p11-value flags=
+        #13 flags=
+          #14 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #15 label="p11 CupertinoSegmentedControl, Month disabled" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Right -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Right -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Left -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Down -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Up -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Space -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Tab -> FocusNode [After] Value: day
+  Space -> FocusNode [After] Value: day
+  Enter -> FocusNode [After] Value: day
+  Tab -> FocusNode [icon:Back] Value: day
+  Tab -> FocusNode [Before] Value: day
+F17PROBE android p12 CupertinoSlidingSegmentedControl
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p12-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+        #7 role=radioGroup flags=
+          #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+        #11 id=p12-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 label="Value: week" id=p12-value flags=
+        #14 flags=
+          #15 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #16 label="p12 CupertinoSlidingSegmentedControl" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Right -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Right -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Left -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Down -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Up -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Space -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE android p13 CupertinoSlidingSegmentedControl, Month disabled
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p13-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 role=radioGroup flags=
+          #7 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #8 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Month" flags=isButton,isInMutuallyExclusiveGroup,hasSelectedState actions=tap
+        #10 id=p13-after flags=
+          #11 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 label="Value: week" id=p13-value flags=
+        #13 flags=
+          #14 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #15 label="p13 CupertinoSlidingSegmentedControl, Month disabled" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Right -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Right -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Left -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Down -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Up -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Space -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Tab -> FocusNode [After] Value: day
+  Space -> FocusNode [After] Value: day
+  Enter -> FocusNode [After] Value: day
+  Tab -> FocusNode [icon:Back] Value: day
+  Tab -> FocusNode [Before] Value: day
+F17PROBE android p14 CupertinoSlidingSegmentedControl icons
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p14-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 role=radioGroup flags=
+          #7 label="Align left" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #8 label="Align centre" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Align right" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+        #10 id=p14-after flags=
+          #11 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 label="Value: left" id=p14-value flags=
+        #13 flags=
+          #14 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #15 label="p14 CupertinoSlidingSegmentedControl icons" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: left
+  Tab -> CupertinoSlidingSegmentedControl<String>[left] [icon:Align left|icon:Align left] Value: left
+  Right -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Right -> CupertinoSlidingSegmentedControl<String>[right] [icon:Align right|icon:Align right] Value: right
+  Left -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Down -> CupertinoSlidingSegmentedControl<String>[right] [icon:Align right|icon:Align right] Value: right
+  Up -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Space -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Tab -> FocusNode [After] Value: center
+  Space -> FocusNode [After] Value: center
+  Enter -> FocusNode [After] Value: center
+  Tab -> FocusNode [icon:Back] Value: center
+  Tab -> FocusNode [Before] Value: center
+F17PROBE android p15 ToggleButtons single
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p15-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Day" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #7 flags=hasCheckedState,hasEnabledState,isEnabled
+            #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #9 label="Week" flags=hasCheckedState,isChecked,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #10 flags=hasCheckedState,isChecked,hasEnabledState,isEnabled
+            #11 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 label="Month" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #13 flags=hasCheckedState,hasEnabledState,isEnabled
+            #14 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #15 id=p15-after flags=
+          #16 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #17 label="Value: week" id=p15-value flags=
+        #18 flags=
+          #19 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #20 label="p15 ToggleButtons single" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+F17PROBE android p16 ToggleButtons multi
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p16-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Bold" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #7 flags=hasCheckedState,hasEnabledState,isEnabled
+            #8 label="Bold" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #9 label="Italic" flags=hasCheckedState,isChecked,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #10 flags=hasCheckedState,isChecked,hasEnabledState,isEnabled
+            #11 label="Italic" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 label="Underline" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #13 flags=hasCheckedState,hasEnabledState,isEnabled
+            #14 label="Underline" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #15 id=p16-after flags=
+          #16 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #17 label="Value: i" id=p16-value flags=
+        #18 flags=
+          #19 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #20 label="p16 ToggleButtons multi" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: i
+  Tab -> FocusNode [Bold] Value: i
+  Right -> FocusNode [Italic] Value: i
+  Right -> FocusNode [Underline] Value: i
+  Left -> FocusNode [Italic] Value: i
+  Down -> FocusNode [After] Value: i
+  Up -> FocusNode [Italic] Value: i
+  Space -> FocusNode [Italic] Value: none
+  Tab -> FocusNode [Underline] Value: none
+  Space -> FocusNode [Underline] Value: u
+  Enter -> FocusNode [Underline] Value: none
+  Tab -> FocusNode [After] Value: none
+  Tab -> FocusNode [icon:Back] Value: none
+F17PROBE android p17 SegmentedButton single, none chosen
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p17-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 label="Week" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 id=p17-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: none" id=p17-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p17 SegmentedButton single, none chosen" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: none
+  Tab -> FocusNode [Day] Value: none
+  Right -> FocusNode [Week] Value: none
+  Right -> FocusNode [Month] Value: none
+  Left -> FocusNode [Week] Value: none
+  Down -> FocusNode [After] Value: none
+  Up -> FocusNode [Week] Value: none
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: none
+  Tab -> FocusNode [After] Value: none
+  Tab -> FocusNode [icon:Back] Value: none
+F17PROBE android p18 CupertinoSlidingSegmentedControl, named container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p18-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="View" flags=
+          #7 role=radioGroup flags=
+            #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+            #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+        #11 id=p18-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #13 label="Value: week" id=p18-value flags=
+        #14 flags=
+          #15 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #16 label="p18 CupertinoSlidingSegmentedControl, named container" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Right -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Right -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Left -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Down -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Up -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Space -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE android p19 SegmentedButton single, checked in label
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p19-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Day" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 label="Day" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 label="Week" flags=hasCheckedState,isChecked,isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Week" flags=hasCheckedState,isChecked,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 label="Month" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #11 label="Month" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 id=p19-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: week" id=p19-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p19 SegmentedButton single, checked in label" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+F17PROBE android p20 SegmentedButton single, plain
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p20-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #6 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #8 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #9 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #10 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap,focus
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #12 id=p20-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        #14 label="Value: week" id=p20-value flags=
+        #15 flags=
+          #16 label="Back" tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          #17 label="p20 SegmentedButton single, plain" flags=isHeader,namesRoute
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [icon:Back] Value: month
+F17PROBE iOS p01 SegmentedButton single
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p01-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+        #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #9 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #10 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #12 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 id=p01-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #15 label="Value: week" id=p01-value flags=
+        #16 flags=
+          #17 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #18 label="p01 SegmentedButton single" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+F17PROBE iOS p02 SegmentedButton single, named container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p02-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #9 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #10 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #12 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 id=p02-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #15 label="Value: week" id=p02-value flags=
+        #16 flags=
+          #17 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #18 label="p02 SegmentedButton single, named container" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+F17PROBE iOS p03 SegmentedButton single, text inside a container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p03-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #9 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #10 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #12 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 id=p03-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #15 label="Value: week" id=p03-value flags=
+        #16 flags=
+          #17 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #18 label="p03 SegmentedButton single, text inside a container" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+F17PROBE iOS p04 SegmentedButton multi
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p04-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Style" flags=
+        #7 label="Bold" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          #8 label="Bold" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #9 label="Italic" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          #10 label="Italic" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #11 label="Underline" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          #12 label="Underline" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 id=p04-after flags=
+          #14 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #15 label="Value: i" id=p04-value flags=
+        #16 flags=
+          #17 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #18 label="p04 SegmentedButton multi" flags=isHeader
+  start: FocusNode [Before] Value: i
+  Tab -> FocusNode [Bold] Value: i
+  Right -> FocusNode [Italic] Value: i
+  Right -> FocusNode [Underline] Value: i
+  Left -> FocusNode [Italic] Value: i
+  Down -> FocusNode [After] Value: i
+  Up -> FocusNode [Italic] Value: i
+  Space -> FocusNode [Italic] Value: none
+  Tab -> FocusNode [Underline] Value: none
+  Space -> FocusNode [Underline] Value: u
+  Enter -> FocusNode [Underline] Value: none
+  Tab -> FocusNode [After] Value: none
+  Tab -> FocusNode [] Value: none
+F17PROBE iOS p05 SegmentedButton icons, tooltip
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p05-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 tooltip="Align left" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 tooltip="Align centre" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 tooltip="Align right" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #11 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 id=p05-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: left" id=p05-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p05 SegmentedButton icons, tooltip" flags=isHeader
+  start: FocusNode [Before] Value: left
+  Tab -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Left -> FocusNode [] Value: left
+  Down -> FocusNode [After] Value: left
+  Up -> FocusNode [] Value: left
+  Space -> FocusNode [] Value: center
+  Tab -> FocusNode [] Value: center
+  Space -> FocusNode [] Value: right
+  Enter -> FocusNode [] Value: right
+  Tab -> FocusNode [After] Value: right
+  Tab -> FocusNode [] Value: right
+F17PROBE iOS p06 SegmentedButton icons, semanticLabel
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p06-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Align left" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 label="Align left" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 label="Align centre" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Align centre" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 label="Align right" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #11 label="Align right" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 id=p06-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: left" id=p06-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p06 SegmentedButton icons, semanticLabel" flags=isHeader
+  start: FocusNode [Before] Value: left
+  Tab -> FocusNode [icon:Align left] Value: left
+  Right -> FocusNode [icon:Align centre] Value: left
+  Right -> FocusNode [icon:Align right] Value: left
+  Left -> FocusNode [icon:Align centre] Value: left
+  Down -> FocusNode [After] Value: left
+  Up -> FocusNode [icon:Align centre] Value: left
+  Space -> FocusNode [icon:Align centre] Value: center
+  Tab -> FocusNode [icon:Align right] Value: center
+  Space -> FocusNode [icon:Align right] Value: right
+  Enter -> FocusNode [icon:Align right] Value: right
+  Tab -> FocusNode [After] Value: right
+  Tab -> FocusNode [] Value: right
+F17PROBE iOS p07 SegmentedButton icons, unnamed
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p07-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #11 flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 id=p07-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: left" id=p07-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p07 SegmentedButton icons, unnamed" flags=isHeader
+  start: FocusNode [Before] Value: left
+  Tab -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Right -> FocusNode [] Value: left
+  Left -> FocusNode [] Value: left
+  Down -> FocusNode [After] Value: left
+  Up -> FocusNode [] Value: left
+  Space -> FocusNode [] Value: center
+  Tab -> FocusNode [] Value: center
+  Space -> FocusNode [] Value: right
+  Enter -> FocusNode [] Value: right
+  Tab -> FocusNode [After] Value: right
+  Tab -> FocusNode [] Value: right
+F17PROBE iOS p08 SegmentedButton, Month disabled
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p08-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 label="Month" flags=isButton,hasEnabledState,isInMutuallyExclusiveGroup,hasSelectedState
+          #11 label="Month" flags=isButton,hasEnabledState
+        #12 id=p08-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: week" id=p08-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p08 SegmentedButton, Month disabled" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Week] Value: week
+  Left -> FocusNode [Day] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Day] Value: week
+  Space -> FocusNode [Day] Value: day
+  Tab -> FocusNode [Week] Value: day
+  Space -> FocusNode [Week] Value: week
+  Enter -> FocusNode [Week] Value: week
+  Tab -> FocusNode [After] Value: week
+  Tab -> FocusNode [] Value: week
+F17PROBE iOS p09 CupertinoSegmentedControl
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p09-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+        #7 role=radioGroup flags=
+          #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+        #11 id=p09-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 label="Value: week" id=p09-value flags=
+        #14 flags=
+          #15 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #16 label="p09 CupertinoSegmentedControl" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Right -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Right -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Left -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Down -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Up -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Space -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE iOS p10 CupertinoSegmentedControl, named container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p10-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+          #7 role=radioGroup flags=
+            #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+        #11 id=p10-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 label="Value: week" id=p10-value flags=
+        #14 flags=
+          #15 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #16 label="p10 CupertinoSegmentedControl, named container" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Right -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Right -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Left -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Down -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Up -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Space -> CupertinoSegmentedControl<String>[month] [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE iOS p11 CupertinoSegmentedControl, Month disabled
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p11-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 role=radioGroup flags=
+          #7 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #8 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Month" flags=isButton,isInMutuallyExclusiveGroup,hasSelectedState actions=tap
+        #10 id=p11-after flags=
+          #11 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 label="Value: week" id=p11-value flags=
+        #13 flags=
+          #14 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #15 label="p11 CupertinoSegmentedControl, Month disabled" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Right -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Right -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Left -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Down -> CupertinoSegmentedControl<String>[week] [Week] Value: week
+  Up -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Space -> CupertinoSegmentedControl<String>[day] [Day] Value: day
+  Tab -> FocusNode [After] Value: day
+  Space -> FocusNode [After] Value: day
+  Enter -> FocusNode [After] Value: day
+  Tab -> FocusNode [] Value: day
+  Tab -> FocusNode [Before] Value: day
+F17PROBE iOS p12 CupertinoSlidingSegmentedControl
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p12-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+        #7 role=radioGroup flags=
+          #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+        #11 id=p12-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 label="Value: week" id=p12-value flags=
+        #14 flags=
+          #15 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #16 label="p12 CupertinoSlidingSegmentedControl" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Right -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Right -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Left -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Down -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Up -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Space -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE iOS p13 CupertinoSlidingSegmentedControl, Month disabled
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p13-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 role=radioGroup flags=
+          #7 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #8 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Month" flags=isButton,isInMutuallyExclusiveGroup,hasSelectedState actions=tap
+        #10 id=p13-after flags=
+          #11 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 label="Value: week" id=p13-value flags=
+        #13 flags=
+          #14 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #15 label="p13 CupertinoSlidingSegmentedControl, Month disabled" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Right -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Right -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Left -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Down -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Up -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Space -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Tab -> FocusNode [After] Value: day
+  Space -> FocusNode [After] Value: day
+  Enter -> FocusNode [After] Value: day
+  Tab -> FocusNode [] Value: day
+  Tab -> FocusNode [Before] Value: day
+F17PROBE iOS p14 CupertinoSlidingSegmentedControl icons
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p14-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 role=radioGroup flags=
+          #7 label="Align left" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #8 label="Align centre" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Align right" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+        #10 id=p14-after flags=
+          #11 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 label="Value: left" id=p14-value flags=
+        #13 flags=
+          #14 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #15 label="p14 CupertinoSlidingSegmentedControl icons" flags=isHeader
+  start: FocusNode [Before] Value: left
+  Tab -> CupertinoSlidingSegmentedControl<String>[left] [icon:Align left|icon:Align left] Value: left
+  Right -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Right -> CupertinoSlidingSegmentedControl<String>[right] [icon:Align right|icon:Align right] Value: right
+  Left -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Down -> CupertinoSlidingSegmentedControl<String>[right] [icon:Align right|icon:Align right] Value: right
+  Up -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Space -> CupertinoSlidingSegmentedControl<String>[center] [icon:Align centre|icon:Align centre] Value: center
+  Tab -> FocusNode [After] Value: center
+  Space -> FocusNode [After] Value: center
+  Enter -> FocusNode [After] Value: center
+  Tab -> FocusNode [] Value: center
+  Tab -> FocusNode [Before] Value: center
+F17PROBE iOS p15 ToggleButtons single
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p15-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Day" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #7 flags=hasCheckedState,hasEnabledState,isEnabled
+            #8 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #9 label="Week" flags=hasCheckedState,isChecked,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #10 flags=hasCheckedState,isChecked,hasEnabledState,isEnabled
+            #11 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 label="Month" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #13 flags=hasCheckedState,hasEnabledState,isEnabled
+            #14 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #15 id=p15-after flags=
+          #16 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #17 label="Value: week" id=p15-value flags=
+        #18 flags=
+          #19 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #20 label="p15 ToggleButtons single" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+F17PROBE iOS p16 ToggleButtons multi
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p16-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Bold" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #7 flags=hasCheckedState,hasEnabledState,isEnabled
+            #8 label="Bold" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #9 label="Italic" flags=hasCheckedState,isChecked,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #10 flags=hasCheckedState,isChecked,hasEnabledState,isEnabled
+            #11 label="Italic" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 label="Underline" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #13 flags=hasCheckedState,hasEnabledState,isEnabled
+            #14 label="Underline" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #15 id=p16-after flags=
+          #16 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #17 label="Value: i" id=p16-value flags=
+        #18 flags=
+          #19 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #20 label="p16 ToggleButtons multi" flags=isHeader
+  start: FocusNode [Before] Value: i
+  Tab -> FocusNode [Bold] Value: i
+  Right -> FocusNode [Italic] Value: i
+  Right -> FocusNode [Underline] Value: i
+  Left -> FocusNode [Italic] Value: i
+  Down -> FocusNode [After] Value: i
+  Up -> FocusNode [Italic] Value: i
+  Space -> FocusNode [Italic] Value: none
+  Tab -> FocusNode [Underline] Value: none
+  Space -> FocusNode [Underline] Value: u
+  Enter -> FocusNode [Underline] Value: none
+  Tab -> FocusNode [After] Value: none
+  Tab -> FocusNode [] Value: none
+F17PROBE iOS p17 SegmentedButton single, none chosen
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p17-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 label="Week" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 id=p17-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: none" id=p17-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p17 SegmentedButton single, none chosen" flags=isHeader
+  start: FocusNode [Before] Value: none
+  Tab -> FocusNode [Day] Value: none
+  Right -> FocusNode [Week] Value: none
+  Right -> FocusNode [Month] Value: none
+  Left -> FocusNode [Week] Value: none
+  Down -> FocusNode [After] Value: none
+  Up -> FocusNode [Week] Value: none
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: none
+  Tab -> FocusNode [After] Value: none
+  Tab -> FocusNode [] Value: none
+F17PROBE iOS p18 CupertinoSlidingSegmentedControl, named container
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p18-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="View" flags=
+          #7 role=radioGroup flags=
+            #8 label="Day" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #9 label="Week" flags=isSelected,isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+            #10 label="Month" flags=isButton,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+        #11 id=p18-after flags=
+          #12 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #13 label="Value: week" id=p18-value flags=
+        #14 flags=
+          #15 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #16 label="p18 CupertinoSlidingSegmentedControl, named container" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> CupertinoSlidingSegmentedControl<String>[week] [Week|Week] Value: week
+  Right -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Right -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Left -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Down -> CupertinoSlidingSegmentedControl<String>[day] [Day|Day] Value: day
+  Up -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Space -> CupertinoSlidingSegmentedControl<String>[month] [Month|Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Space -> FocusNode [After] Value: month
+  Enter -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+  Tab -> FocusNode [Before] Value: month
+F17PROBE iOS p19 SegmentedButton single, checked in label
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p19-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Day" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 label="Day" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 label="Week" flags=hasCheckedState,isChecked,isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Week" flags=hasCheckedState,isChecked,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 label="Month" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #11 label="Month" flags=hasCheckedState,isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 id=p19-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: week" id=p19-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p19 SegmentedButton single, checked in label" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month
+F17PROBE iOS p20 SegmentedButton single, plain
+#0 flags=
+  #1 flags=
+    #2 flags=
+      #3 flags=scopesRoute
+        #4 id=p20-before flags=
+          #5 label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #6 label="Day" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #7 label="Day" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #8 label="Week" flags=isSelected,isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #9 label="Week" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #10 label="Month" flags=isButton,hasEnabledState,isEnabled,isInMutuallyExclusiveGroup,isFocusable,hasSelectedState actions=tap
+          #11 label="Month" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #12 id=p20-after flags=
+          #13 label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        #14 label="Value: week" id=p20-value flags=
+        #15 flags=
+          #16 tooltip="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          #17 label="p20 SegmentedButton single, plain" flags=isHeader
+  start: FocusNode [Before] Value: week
+  Tab -> FocusNode [Day] Value: week
+  Right -> FocusNode [Week] Value: week
+  Right -> FocusNode [Month] Value: week
+  Left -> FocusNode [Week] Value: week
+  Down -> FocusNode [After] Value: week
+  Up -> FocusNode [Week] Value: week
+  Space -> FocusNode [Week] Value: week
+  Tab -> FocusNode [Month] Value: week
+  Space -> FocusNode [Month] Value: month
+  Enter -> FocusNode [Month] Value: month
+  Tab -> FocusNode [After] Value: month
+  Tab -> FocusNode [] Value: month

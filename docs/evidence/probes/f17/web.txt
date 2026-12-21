@@ -1,0 +1,492 @@
+p01 EL           role=button tabindex=0 text=Back
+p01 EL         flt-semantics-identifier=p01-before
+p01 EL           role=button tabindex=0 text=Before
+p01 EL         role=button tabindex=0 aria-current=false text=Day
+p01 EL         role=button tabindex=0 aria-current=true text=Week
+p01 EL         role=button tabindex=0 aria-current=false text=Month
+p01 EL         flt-semantics-identifier=p01-after
+p01 EL           role=button tabindex=0 text=After
+p01 EL         flt-semantics-identifier=p01-value
+p01 ARIA
+p01 start flt-semantics role=button label=null text=Before Value: week
+p01 Tab flt-semantics role=button label=null text=Day Value: week
+p01 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p01 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p01 ArrowLeft flt-semantics role=button label=null text=Day Value: week
+p01 ArrowDown flt-semantics role=button label=null text=Day Value: week
+p01 ArrowUp flt-semantics role=button label=null text=Day Value: week
+p01 Space flt-semantics role=button label=null text=Day Value: day
+p01 Tab flt-semantics role=button label=null text=Week Value: day
+p01 Space flt-semantics role=button label=null text=Week Value: week
+p01 Enter flt-semantics role=button label=null text=Week Value: week
+p01 Tab flt-semantics role=button label=null text=Month Value: week
+p01 Shift+Tab flt-semantics role=button label=null text=Week Value: week
+p01 Shift+Tab flt-semantics role=button label=null text=Day Value: week
+p02 EL           role=button tabindex=0 text=Back
+p02 EL         flt-semantics-identifier=p02-before
+p02 EL           role=button tabindex=0 text=Before
+p02 EL         role=group aria-label=View
+p02 EL           role=button tabindex=0 aria-current=false text=Day
+p02 EL           role=button tabindex=0 aria-current=true text=Week
+p02 EL           role=button tabindex=0 aria-current=false text=Month
+p02 EL         flt-semantics-identifier=p02-after
+p02 EL           role=button tabindex=0 text=After
+p02 EL         flt-semantics-identifier=p02-value
+p02 ARIA
+p02 start flt-semantics role=button label=null text=Before Value: week
+p02 Tab flt-semantics role=button label=null text=Day Value: week
+p02 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p02 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p02 ArrowLeft flt-semantics role=button label=null text=Day Value: week
+p02 ArrowDown flt-semantics role=button label=null text=Day Value: week
+p02 ArrowUp flt-semantics role=button label=null text=Day Value: week
+p02 Space flt-semantics role=button label=null text=Day Value: day
+p02 Tab flt-semantics role=button label=null text=Week Value: day
+p02 Space flt-semantics role=button label=null text=Week Value: week
+p02 Enter flt-semantics role=button label=null text=Week Value: week
+p02 Tab flt-semantics role=button label=null text=Month Value: week
+p02 Shift+Tab flt-semantics role=button label=null text=Week Value: week
+p02 Shift+Tab flt-semantics role=button label=null text=Day Value: week
+p03 EL           role=button tabindex=0 text=Back
+p03 EL         flt-semantics-identifier=p03-before
+p03 EL           role=button tabindex=0 text=Before
+p03 EL         role=group aria-label=View
+p03 EL           role=button tabindex=0 aria-current=false text=Day
+p03 EL           role=button tabindex=0 aria-current=true text=Week
+p03 EL           role=button tabindex=0 aria-current=false text=Month
+p03 EL         flt-semantics-identifier=p03-after
+p03 EL           role=button tabindex=0 text=After
+p03 EL         flt-semantics-identifier=p03-value
+p03 ARIA
+p03 start flt-semantics role=button label=null text=Before Value: week
+p03 Tab flt-semantics role=button label=null text=Day Value: week
+p03 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p03 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p03 ArrowLeft flt-semantics role=button label=null text=Day Value: week
+p03 ArrowDown flt-semantics role=button label=null text=Day Value: week
+p03 ArrowUp flt-semantics role=button label=null text=Day Value: week
+p03 Space flt-semantics role=button label=null text=Day Value: day
+p03 Tab flt-semantics role=button label=null text=Week Value: day
+p03 Space flt-semantics role=button label=null text=Week Value: week
+p03 Enter flt-semantics role=button label=null text=Week Value: week
+p03 Tab flt-semantics role=button label=null text=Month Value: week
+p03 Shift+Tab flt-semantics role=button label=null text=Week Value: week
+p03 Shift+Tab flt-semantics role=button label=null text=Day Value: week
+p04 EL           role=button tabindex=0 text=Back
+p04 EL         flt-semantics-identifier=p04-before
+p04 EL           role=button tabindex=0 text=Before
+p04 EL         role=button tabindex=0 aria-current=false text=Bold
+p04 EL         role=button tabindex=0 aria-current=true text=Italic
+p04 EL         role=button tabindex=0 aria-current=false text=Underline
+p04 EL         flt-semantics-identifier=p04-after
+p04 EL           role=button tabindex=0 text=After
+p04 EL         flt-semantics-identifier=p04-value
+p04 ARIA
+p04 start flt-semantics role=button label=null text=Before Value: i
+p04 Tab flt-semantics role=button label=null text=Bold Value: i
+p04 ArrowRight flt-semantics role=button label=null text=Bold Value: i
+p04 ArrowRight flt-semantics role=button label=null text=Bold Value: i
+p04 ArrowLeft flt-semantics role=button label=null text=Bold Value: i
+p04 ArrowDown flt-semantics role=button label=null text=Bold Value: i
+p04 ArrowUp flt-semantics role=button label=null text=Bold Value: i
+p04 Space flt-semantics role=button label=null text=Bold Value: b, i
+p04 Tab flt-semantics role=button label=null text=Italic Value: b, i
+p04 Space flt-semantics role=button label=null text=Italic Value: b
+p04 Enter flt-semantics role=button label=null text=Italic Value: b, i
+p04 Tab flt-semantics role=button label=null text=Underline Value: b, i
+p04 Shift+Tab flt-semantics role=button label=null text=Italic Value: b, i
+p04 Shift+Tab flt-semantics role=button label=null text=Bold Value: b, i
+p05 EL           role=button tabindex=0 text=Back
+p05 EL         flt-semantics-identifier=p05-before
+p05 EL           role=button tabindex=0 text=Before
+p05 EL         role=button tabindex=0 aria-current=true text=Align left
+p05 EL         role=button tabindex=0 aria-current=false text=Align centre
+p05 EL         role=button tabindex=0 aria-current=false text=Align right
+p05 EL         flt-semantics-identifier=p05-after
+p05 EL           role=button tabindex=0 text=After
+p05 EL         flt-semantics-identifier=p05-value
+p05 ARIA
+p05 start flt-semantics role=button label=null text=Before Value: left
+p05 Tab flt-semantics role=button label=null text=Align left Value: left
+p05 ArrowRight flt-semantics role=button label=null text=Align left Value: left
+p05 ArrowRight flt-semantics role=button label=null text=Align left Value: left
+p05 ArrowLeft flt-semantics role=button label=null text=Align left Value: left
+p05 ArrowDown flt-semantics role=button label=null text=Align left Value: left
+p05 ArrowUp flt-semantics role=button label=null text=Align left Value: left
+p05 Space flt-semantics role=button label=null text=Align left Value: left
+p05 Tab flt-semantics role=button label=null text=Align centre Value: left
+p05 Space flt-semantics role=button label=null text=Align centre Value: center
+p05 Enter flt-semantics role=button label=null text=Align centre Value: center
+p05 Tab flt-semantics role=button label=null text=Align right Value: center
+p05 Shift+Tab flt-semantics role=button label=null text=Align centre Value: center
+p05 Shift+Tab flt-semantics role=button label=null text=Align left Value: center
+p06 EL           role=button tabindex=0 text=Back
+p06 EL         flt-semantics-identifier=p06-before
+p06 EL           role=button tabindex=0 text=Before
+p06 EL         role=button tabindex=0 aria-current=true text=Align left
+p06 EL         role=button tabindex=0 aria-current=false text=Align centre
+p06 EL         role=button tabindex=0 aria-current=false text=Align right
+p06 EL         flt-semantics-identifier=p06-after
+p06 EL           role=button tabindex=0 text=After
+p06 EL         flt-semantics-identifier=p06-value
+p06 ARIA
+p06 start flt-semantics role=button label=null text=Before Value: left
+p06 Tab flt-semantics role=button label=null text=Align left Value: left
+p06 ArrowRight flt-semantics role=button label=null text=Align left Value: left
+p06 ArrowRight flt-semantics role=button label=null text=Align left Value: left
+p06 ArrowLeft flt-semantics role=button label=null text=Align left Value: left
+p06 ArrowDown flt-semantics role=button label=null text=Align left Value: left
+p06 ArrowUp flt-semantics role=button label=null text=Align left Value: left
+p06 Space flt-semantics role=button label=null text=Align left Value: left
+p06 Tab flt-semantics role=button label=null text=Align centre Value: left
+p06 Space flt-semantics role=button label=null text=Align centre Value: center
+p06 Enter flt-semantics role=button label=null text=Align centre Value: center
+p06 Tab flt-semantics role=button label=null text=Align right Value: center
+p06 Shift+Tab flt-semantics role=button label=null text=Align centre Value: center
+p06 Shift+Tab flt-semantics role=button label=null text=Align left Value: center
+p07 EL           role=button tabindex=0 text=Back
+p07 EL         flt-semantics-identifier=p07-before
+p07 EL           role=button tabindex=0 text=Before
+p07 EL         role=button tabindex=0 aria-current=true
+p07 EL         role=button tabindex=0 aria-current=false
+p07 EL         role=button tabindex=0 aria-current=false
+p07 EL         flt-semantics-identifier=p07-after
+p07 EL           role=button tabindex=0 text=After
+p07 EL         flt-semantics-identifier=p07-value
+p07 ARIA
+p07 start flt-semantics role=button label=null text=Before Value: left
+p07 Tab flt-semantics role=button label=null text= Value: left
+p07 ArrowRight flt-semantics role=button label=null text= Value: left
+p07 ArrowRight flt-semantics role=button label=null text= Value: left
+p07 ArrowLeft flt-semantics role=button label=null text= Value: left
+p07 ArrowDown flt-semantics role=button label=null text= Value: left
+p07 ArrowUp flt-semantics role=button label=null text= Value: left
+p07 Space flt-semantics role=button label=null text= Value: left
+p07 Tab flt-semantics role=button label=null text= Value: left
+p07 Space flt-semantics role=button label=null text= Value: center
+p07 Enter flt-semantics role=button label=null text= Value: center
+p07 Tab flt-semantics role=button label=null text= Value: center
+p07 Shift+Tab flt-semantics role=button label=null text= Value: center
+p07 Shift+Tab flt-semantics role=button label=null text= Value: center
+p08 EL           role=button tabindex=0 text=Back
+p08 EL         flt-semantics-identifier=p08-before
+p08 EL           role=button tabindex=0 text=Before
+p08 EL         role=button tabindex=0 aria-current=false text=Day
+p08 EL         role=button tabindex=0 aria-current=true text=Week
+p08 EL         role=button aria-current=false aria-disabled=true text=Month
+p08 EL         flt-semantics-identifier=p08-after
+p08 EL           role=button tabindex=0 text=After
+p08 EL         flt-semantics-identifier=p08-value
+p08 ARIA
+p08 start flt-semantics role=button label=null text=Before Value: week
+p08 Tab flt-semantics role=button label=null text=Day Value: week
+p08 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p08 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p08 ArrowLeft flt-semantics role=button label=null text=Day Value: week
+p08 ArrowDown flt-semantics role=button label=null text=Day Value: week
+p08 ArrowUp flt-semantics role=button label=null text=Day Value: week
+p08 Space flt-semantics role=button label=null text=Day Value: day
+p08 Tab flt-semantics role=button label=null text=Week Value: day
+p08 Space flt-semantics role=button label=null text=Week Value: week
+p08 Enter flt-semantics role=button label=null text=Week Value: week
+p08 Tab flt-semantics role=button label=null text=After Value: week
+p08 Shift+Tab flt-semantics role=button label=null text=Week Value: week
+p08 Shift+Tab flt-semantics role=button label=null text=Day Value: week
+p09 EL           role=button tabindex=0 text=Back
+p09 EL         flt-semantics-identifier=p09-before
+p09 EL           role=button tabindex=0 text=Before
+p09 EL         role=radiogroup
+p09 EL           role=button tabindex=0 aria-current=false text=Day
+p09 EL           role=button tabindex=0 aria-current=true text=Week
+p09 EL           role=button tabindex=0 aria-current=false text=Month
+p09 EL         flt-semantics-identifier=p09-after
+p09 EL           role=button tabindex=0 text=After
+p09 EL         flt-semantics-identifier=p09-value
+p09 ARIA
+p09 start flt-semantics role=button label=null text=Before Value: week
+p09 Tab flt-semantics role=button label=null text=Week Value: week
+p09 ArrowRight flt-semantics role=button label=null text=Month Value: month
+p09 ArrowRight flt-semantics role=button label=null text=Day Value: day
+p09 ArrowLeft flt-semantics role=button label=null text=Month Value: month
+p09 ArrowDown flt-semantics role=button label=null text=Day Value: day
+p09 ArrowUp flt-semantics role=button label=null text=Month Value: month
+p09 Space flt-semantics role=button label=null text=Month Value: month
+p09 Tab flt-semantics role=button label=null text=After Value: month
+p09 Space flt-semantics role=button label=null text=After Value: month
+p09 Enter flt-semantics role=button label=null text=After Value: month
+p09 Tab body role=null label=null text=flutter typography measurementBackp09 CupertinoSegmentedControlBeforeViewDayWeekMonthAfterValue: monthflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: month
+p09 Shift+Tab flt-semantics role=button label=null text=After Value: month
+p09 Shift+Tab flt-semantics role=button label=null text=Month Value: month
+p10 EL           role=button tabindex=0 text=Back
+p10 EL         flt-semantics-identifier=p10-before
+p10 EL           role=button tabindex=0 text=Before
+p10 EL         role=group aria-label=View
+p10 EL           role=radiogroup
+p10 EL             role=button tabindex=0 aria-current=false text=Day
+p10 EL             role=button tabindex=0 aria-current=true text=Week
+p10 EL             role=button tabindex=0 aria-current=false text=Month
+p10 EL         flt-semantics-identifier=p10-after
+p10 EL           role=button tabindex=0 text=After
+p10 EL         flt-semantics-identifier=p10-value
+p10 ARIA
+p10 start flt-semantics role=button label=null text=Before Value: week
+p10 Tab flt-semantics role=button label=null text=Week Value: week
+p10 ArrowRight flt-semantics role=button label=null text=Month Value: month
+p10 ArrowRight flt-semantics role=button label=null text=Day Value: day
+p10 ArrowLeft flt-semantics role=button label=null text=Month Value: month
+p10 ArrowDown flt-semantics role=button label=null text=Day Value: day
+p10 ArrowUp flt-semantics role=button label=null text=Month Value: month
+p10 Space flt-semantics role=button label=null text=Month Value: month
+p10 Tab flt-semantics role=button label=null text=After Value: month
+p10 Space flt-semantics role=button label=null text=After Value: month
+p10 Enter flt-semantics role=button label=null text=After Value: month
+p10 Tab body role=null label=null text=flutter typography measurementBackp10 CupertinoSegmentedControl, named containerBeforeDayWeekMonthAfterValue: monthflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: month
+p10 Shift+Tab flt-semantics role=button label=null text=After Value: month
+p10 Shift+Tab flt-semantics role=button label=null text=Month Value: month
+p11 EL           role=button tabindex=0 text=Back
+p11 EL         flt-semantics-identifier=p11-before
+p11 EL           role=button tabindex=0 text=Before
+p11 EL         role=radiogroup
+p11 EL           role=button tabindex=0 aria-current=false text=Day
+p11 EL           role=button tabindex=0 aria-current=true text=Week
+p11 EL           role=button aria-current=false text=Month
+p11 EL         flt-semantics-identifier=p11-after
+p11 EL           role=button tabindex=0 text=After
+p11 EL         flt-semantics-identifier=p11-value
+p11 ARIA
+p11 start flt-semantics role=button label=null text=Before Value: week
+p11 Tab flt-semantics role=button label=null text=Week Value: week
+p11 ArrowRight flt-semantics role=button label=null text=Day Value: day
+p11 ArrowRight flt-semantics role=button label=null text=Week Value: week
+p11 ArrowLeft flt-semantics role=button label=null text=Day Value: day
+p11 ArrowDown flt-semantics role=button label=null text=Week Value: week
+p11 ArrowUp flt-semantics role=button label=null text=Day Value: day
+p11 Space flt-semantics role=button label=null text=Day Value: day
+p11 Tab flt-semantics role=button label=null text=After Value: day
+p11 Space flt-semantics role=button label=null text=After Value: day
+p11 Enter flt-semantics role=button label=null text=After Value: day
+p11 Tab body role=null label=null text=flutter typography measurementBackp11 CupertinoSegmentedControl, Month disabledBeforeDayWeekMonthAfterValue: dayflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: day
+p11 Shift+Tab flt-semantics role=button label=null text=After Value: day
+p11 Shift+Tab flt-semantics role=button label=null text=Day Value: day
+p12 EL           role=button tabindex=0 text=Back
+p12 EL         flt-semantics-identifier=p12-before
+p12 EL           role=button tabindex=0 text=Before
+p12 EL         role=radiogroup
+p12 EL           role=button tabindex=0 aria-current=false text=Day
+p12 EL           role=button tabindex=0 aria-current=true text=Week
+p12 EL           role=button tabindex=0 aria-current=false text=Month
+p12 EL         flt-semantics-identifier=p12-after
+p12 EL           role=button tabindex=0 text=After
+p12 EL         flt-semantics-identifier=p12-value
+p12 ARIA
+p12 start flt-semantics role=button label=null text=Before Value: week
+p12 Tab flt-semantics role=button label=null text=Week Value: week
+p12 ArrowRight flt-semantics role=button label=null text=Month Value: month
+p12 ArrowRight flt-semantics role=button label=null text=Day Value: day
+p12 ArrowLeft flt-semantics role=button label=null text=Month Value: month
+p12 ArrowDown flt-semantics role=button label=null text=Day Value: day
+p12 ArrowUp flt-semantics role=button label=null text=Month Value: month
+p12 Space flt-semantics role=button label=null text=Month Value: month
+p12 Tab flt-semantics role=button label=null text=After Value: month
+p12 Space flt-semantics role=button label=null text=After Value: month
+p12 Enter flt-semantics role=button label=null text=After Value: month
+p12 Tab body role=null label=null text=flutter typography measurementBackp12 CupertinoSlidingSegmentedControlBeforeViewDayWeekMonthAfterValue: monthflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: month
+p12 Shift+Tab flt-semantics role=button label=null text=After Value: month
+p12 Shift+Tab flt-semantics role=button label=null text=Month Value: month
+p13 EL           role=button tabindex=0 text=Back
+p13 EL         flt-semantics-identifier=p13-before
+p13 EL           role=button tabindex=0 text=Before
+p13 EL         role=radiogroup
+p13 EL           role=button tabindex=0 aria-current=false text=Day
+p13 EL           role=button tabindex=0 aria-current=true text=Week
+p13 EL           role=button aria-current=false text=Month
+p13 EL         flt-semantics-identifier=p13-after
+p13 EL           role=button tabindex=0 text=After
+p13 EL         flt-semantics-identifier=p13-value
+p13 ARIA
+p13 start flt-semantics role=button label=null text=Before Value: week
+p13 Tab flt-semantics role=button label=null text=Week Value: week
+p13 ArrowRight flt-semantics role=button label=null text=Day Value: day
+p13 ArrowRight flt-semantics role=button label=null text=Week Value: week
+p13 ArrowLeft flt-semantics role=button label=null text=Day Value: day
+p13 ArrowDown flt-semantics role=button label=null text=Week Value: week
+p13 ArrowUp flt-semantics role=button label=null text=Day Value: day
+p13 Space flt-semantics role=button label=null text=Day Value: day
+p13 Tab flt-semantics role=button label=null text=After Value: day
+p13 Space flt-semantics role=button label=null text=After Value: day
+p13 Enter flt-semantics role=button label=null text=After Value: day
+p13 Tab body role=null label=null text=flutter typography measurementBackp13 CupertinoSlidingSegmentedControl, Month disabledBeforeDayWeekMonthAfterValue: dayflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: day
+p13 Shift+Tab flt-semantics role=button label=null text=After Value: day
+p13 Shift+Tab flt-semantics role=button label=null text=Day Value: day
+p14 EL           role=button tabindex=0 text=Back
+p14 EL         flt-semantics-identifier=p14-before
+p14 EL           role=button tabindex=0 text=Before
+p14 EL         role=radiogroup
+p14 EL           role=button tabindex=0 aria-current=true text=Align left
+p14 EL           role=button tabindex=0 aria-current=false text=Align centre
+p14 EL           role=button tabindex=0 aria-current=false text=Align right
+p14 EL         flt-semantics-identifier=p14-after
+p14 EL           role=button tabindex=0 text=After
+p14 EL         flt-semantics-identifier=p14-value
+p14 ARIA
+p14 start flt-semantics role=button label=null text=Before Value: left
+p14 Tab flt-semantics role=button label=null text=Align left Value: left
+p14 ArrowRight flt-semantics role=button label=null text=Align centre Value: center
+p14 ArrowRight flt-semantics role=button label=null text=Align right Value: right
+p14 ArrowLeft flt-semantics role=button label=null text=Align centre Value: center
+p14 ArrowDown flt-semantics role=button label=null text=Align right Value: right
+p14 ArrowUp flt-semantics role=button label=null text=Align centre Value: center
+p14 Space flt-semantics role=button label=null text=Align centre Value: center
+p14 Tab flt-semantics role=button label=null text=After Value: center
+p14 Space flt-semantics role=button label=null text=After Value: center
+p14 Enter flt-semantics role=button label=null text=After Value: center
+p14 Tab body role=null label=null text=flutter typography measurementBackp14 CupertinoSlidingSegmentedControl iconsBeforeAlign leftAlign centreAlign rightAfterValue: centerflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: center
+p14 Shift+Tab flt-semantics role=button label=null text=After Value: center
+p14 Shift+Tab flt-semantics role=button label=null text=Align centre Value: center
+p15 EL           role=button tabindex=0 text=Back
+p15 EL         flt-semantics-identifier=p15-before
+p15 EL           role=button tabindex=0 text=Before
+p15 EL         tabindex=0 aria-label=Day role=checkbox aria-checked=false
+p15 EL         tabindex=0 aria-label=Week role=checkbox aria-checked=true
+p15 EL         tabindex=0 aria-label=Month role=checkbox aria-checked=false
+p15 EL         flt-semantics-identifier=p15-after
+p15 EL           role=button tabindex=0 text=After
+p15 EL         flt-semantics-identifier=p15-value
+p15 ARIA
+p15 start flt-semantics role=button label=null text=Before Value: week
+p15 Tab flt-semantics role=checkbox label=Day text= Value: week
+p15 ArrowRight flt-semantics role=checkbox label=Day text= Value: week
+p15 ArrowRight flt-semantics role=checkbox label=Day text= Value: week
+p15 ArrowLeft flt-semantics role=checkbox label=Day text= Value: week
+p15 ArrowDown flt-semantics role=checkbox label=Day text= Value: week
+p15 ArrowUp flt-semantics role=checkbox label=Day text= Value: week
+p15 Space flt-semantics role=checkbox label=Day text= Value: day
+p15 Tab flt-semantics role=checkbox label=Week text= Value: day
+p15 Space flt-semantics role=checkbox label=Week text= Value: week
+p15 Enter flt-semantics role=checkbox label=Week text= Value: week
+p15 Tab flt-semantics role=checkbox label=Month text= Value: week
+p15 Shift+Tab flt-semantics role=checkbox label=Week text= Value: week
+p15 Shift+Tab flt-semantics role=checkbox label=Day text= Value: week
+p16 EL           role=button tabindex=0 text=Back
+p16 EL         flt-semantics-identifier=p16-before
+p16 EL           role=button tabindex=0 text=Before
+p16 EL         tabindex=0 aria-label=Bold role=checkbox aria-checked=false
+p16 EL         tabindex=0 aria-label=Italic role=checkbox aria-checked=true
+p16 EL         tabindex=0 aria-label=Underline role=checkbox aria-checked=false
+p16 EL         flt-semantics-identifier=p16-after
+p16 EL           role=button tabindex=0 text=After
+p16 EL         flt-semantics-identifier=p16-value
+p16 ARIA
+p16 start flt-semantics role=button label=null text=Before Value: i
+p16 Tab flt-semantics role=checkbox label=Bold text= Value: i
+p16 ArrowRight flt-semantics role=checkbox label=Bold text= Value: i
+p16 ArrowRight flt-semantics role=checkbox label=Bold text= Value: i
+p16 ArrowLeft flt-semantics role=checkbox label=Bold text= Value: i
+p16 ArrowDown flt-semantics role=checkbox label=Bold text= Value: i
+p16 ArrowUp flt-semantics role=checkbox label=Bold text= Value: i
+p16 Space flt-semantics role=checkbox label=Bold text= Value: b, i
+p16 Tab flt-semantics role=checkbox label=Italic text= Value: b, i
+p16 Space flt-semantics role=checkbox label=Italic text= Value: b
+p16 Enter flt-semantics role=checkbox label=Italic text= Value: b, i
+p16 Tab flt-semantics role=checkbox label=Underline text= Value: b, i
+p16 Shift+Tab flt-semantics role=checkbox label=Italic text= Value: b, i
+p16 Shift+Tab flt-semantics role=checkbox label=Bold text= Value: b, i
+p17 EL           role=button tabindex=0 text=Back
+p17 EL         flt-semantics-identifier=p17-before
+p17 EL           role=button tabindex=0 text=Before
+p17 EL         role=button tabindex=0 aria-current=false text=Day
+p17 EL         role=button tabindex=0 aria-current=false text=Week
+p17 EL         role=button tabindex=0 aria-current=false text=Month
+p17 EL         flt-semantics-identifier=p17-after
+p17 EL           role=button tabindex=0 text=After
+p17 EL         flt-semantics-identifier=p17-value
+p17 ARIA
+p17 start flt-semantics role=button label=null text=Before Value: none
+p17 Tab flt-semantics role=button label=null text=Day Value: none
+p17 ArrowRight flt-semantics role=button label=null text=Day Value: none
+p17 ArrowRight flt-semantics role=button label=null text=Day Value: none
+p17 ArrowLeft flt-semantics role=button label=null text=Day Value: none
+p17 ArrowDown flt-semantics role=button label=null text=Day Value: none
+p17 ArrowUp flt-semantics role=button label=null text=Day Value: none
+p17 Space flt-semantics role=button label=null text=Day Value: day
+p17 Tab flt-semantics role=button label=null text=Week Value: day
+p17 Space flt-semantics role=button label=null text=Week Value: week
+p17 Enter flt-semantics role=button label=null text=Week Value: none
+p17 Tab flt-semantics role=button label=null text=Month Value: none
+p17 Shift+Tab flt-semantics role=button label=null text=Week Value: none
+p17 Shift+Tab flt-semantics role=button label=null text=Day Value: none
+p18 EL           role=button tabindex=0 text=Back
+p18 EL         flt-semantics-identifier=p18-before
+p18 EL           role=button tabindex=0 text=Before
+p18 EL         role=group aria-label=View
+p18 EL           role=radiogroup
+p18 EL             role=button tabindex=0 aria-current=false text=Day
+p18 EL             role=button tabindex=0 aria-current=true text=Week
+p18 EL             role=button tabindex=0 aria-current=false text=Month
+p18 EL         flt-semantics-identifier=p18-after
+p18 EL           role=button tabindex=0 text=After
+p18 EL         flt-semantics-identifier=p18-value
+p18 ARIA
+p18 start flt-semantics role=button label=null text=Before Value: week
+p18 Tab flt-semantics role=button label=null text=Week Value: week
+p18 ArrowRight flt-semantics role=button label=null text=Month Value: month
+p18 ArrowRight flt-semantics role=button label=null text=Day Value: day
+p18 ArrowLeft flt-semantics role=button label=null text=Month Value: month
+p18 ArrowDown flt-semantics role=button label=null text=Day Value: day
+p18 ArrowUp flt-semantics role=button label=null text=Month Value: month
+p18 Space flt-semantics role=button label=null text=Month Value: month
+p18 Tab flt-semantics role=button label=null text=After Value: month
+p18 Space flt-semantics role=button label=null text=After Value: month
+p18 Enter flt-semantics role=button label=null text=After Value: month
+p18 Tab body role=null label=null text=flutter typography measurementBackp18 CupertinoSlidingSegmentedControl, named containerBeforeDayWeekMonthAfterValue: monthflutter-view flt-scene-host {  font: normal normal 14px sans-serif;}flutter-view flt-semantics input[type=range] {  appearance: none;  -webkit-appearance: none;  width: 100%;  position: absolute;  border: none;  top: 0;  right: 0;  bottom: 0;  left: 0;}flutter-view input::selection {  background-color: transparent;}flutter-view textarea::selection {  background-color: transparent;}flutter-view flt-semantics input,flutter-view flt-semantics textarea,flutter-view flt-semantics [contentEditable="true"] {  caret-color: transparent;}flutter-view .flt-text-editing::placeholder {  opacity: 0;}flutter-view:focus { outline: rgb(0, 0, 0) none 0px;}flutter-view .transparentTextEditing:-webkit-autofill,flutter-view .transparentTextEditing:-webkit-autofill:hover,flutter-view .transparentTextEditing:-webkit-autofill:focus,flutter-view .transparentTextEditing:-webkit-autofill:active {  opacity: 0 !important;} Value: month
+p18 Shift+Tab flt-semantics role=button label=null text=After Value: month
+p18 Shift+Tab flt-semantics role=button label=null text=Month Value: month
+p19 EL           role=button tabindex=0 text=Back
+p19 EL         flt-semantics-identifier=p19-before
+p19 EL           role=button tabindex=0 text=Before
+p19 EL         tabindex=0 aria-label=Day role=radio aria-checked=false
+p19 EL         tabindex=0 aria-label=Week role=radio aria-checked=true
+p19 EL         tabindex=0 aria-label=Month role=radio aria-checked=false
+p19 EL         flt-semantics-identifier=p19-after
+p19 EL           role=button tabindex=0 text=After
+p19 EL         flt-semantics-identifier=p19-value
+p19 ARIA
+p19 start flt-semantics role=button label=null text=Before Value: week
+p19 Tab flt-semantics role=radio label=Day text= Value: week
+p19 ArrowRight flt-semantics role=radio label=Day text= Value: week
+p19 ArrowRight flt-semantics role=radio label=Day text= Value: week
+p19 ArrowLeft flt-semantics role=radio label=Day text= Value: week
+p19 ArrowDown flt-semantics role=radio label=Day text= Value: week
+p19 ArrowUp flt-semantics role=radio label=Day text= Value: week
+p19 Space flt-semantics role=radio label=Day text= Value: day
+p19 Tab flt-semantics role=radio label=Week text= Value: day
+p19 Space flt-semantics role=radio label=Week text= Value: week
+p19 Enter flt-semantics role=radio label=Week text= Value: week
+p19 Tab flt-semantics role=radio label=Month text= Value: week
+p19 Shift+Tab flt-semantics role=radio label=Week text= Value: week
+p19 Shift+Tab flt-semantics role=radio label=Day text= Value: week
+p20 EL           role=button tabindex=0 text=Back
+p20 EL         flt-semantics-identifier=p20-before
+p20 EL           role=button tabindex=0 text=Before
+p20 EL         role=button tabindex=0 aria-current=false text=Day
+p20 EL         role=button tabindex=0 aria-current=true text=Week
+p20 EL         role=button tabindex=0 aria-current=false text=Month
+p20 EL         flt-semantics-identifier=p20-after
+p20 EL           role=button tabindex=0 text=After
+p20 EL         flt-semantics-identifier=p20-value
+p20 ARIA
+p20 start flt-semantics role=button label=null text=Before Value: week
+p20 Tab flt-semantics role=button label=null text=Day Value: week
+p20 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p20 ArrowRight flt-semantics role=button label=null text=Day Value: week
+p20 ArrowLeft flt-semantics role=button label=null text=Day Value: week
+p20 ArrowDown flt-semantics role=button label=null text=Day Value: week
+p20 ArrowUp flt-semantics role=button label=null text=Day Value: week
+p20 Space flt-semantics role=button label=null text=Day Value: day
+p20 Tab flt-semantics role=button label=null text=Week Value: day
+p20 Space flt-semantics role=button label=null text=Week Value: week
+p20 Enter flt-semantics role=button label=null text=Week Value: week
+p20 Tab flt-semantics role=button label=null text=Month Value: week
+p20 Shift+Tab flt-semantics role=button label=null text=Week Value: week
+p20 Shift+Tab flt-semantics role=button label=null text=Day Value: week
+  20 passed (2.4m)
