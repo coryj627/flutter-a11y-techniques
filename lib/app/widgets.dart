@@ -287,7 +287,8 @@ class _KeyLogState extends State<KeyLog> {
   bool _onKey(KeyEvent event) {
     if (event is KeyDownEvent) {
       setState(() {
-        _last = _name(event.logicalKey);
+        _last = _name(event.logicalKey) +
+            (HardwareKeyboard.instance.isShiftPressed ? '+Shift' : '');
         if (event.logicalKey == LogicalKeyboardKey.escape) _escapes++;
       });
     }
