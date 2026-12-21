@@ -131,7 +131,10 @@ No dependency changed, and CI did not change.
   `testEscapeClosesTheMenu` in the first iOS shard.
 - **`main`'s own runs were mostly cancelled.** Each merge to `main` cancels
   the run of the merge before it. Of the runs that finished, F11's passed;
-  F16's failed on C10's and C14's keyboard tests in the first iOS shard;
+  F16's failed on C10's and C14's keyboard tests in the first iOS shard,
+  and in its web job, where `v09_reduced_motion.spec.js:377` found
+  `bad-fast-flash` moving ("4 different of 10, 3 changes"); neither was
+  rerun;
   F18's failed in an Android shard whose build could not download the NDK.
   The run for the last merge, F05's, was still going when these notes were
   written.
@@ -169,8 +172,11 @@ review; the one is F15's, the last of the list.
   that none ran (on 265).
 - V14 on Android: `goodNoticeBelowKeepsEveryFocusedTrailInSight`, "example
   good-notice-below did not open" (on 265, 259 and 264).
-- V12 on Android: six tests, and V05 on Android, with NO_WINDOW_FOCUS (on
-  259 and 264).
+- V12 on Android: six tests with NO_WINDOW_FOCUS (on 259).
+- V05 on Android, with NO_WINDOW_FOCUS (on 264). There was no rerun of the
+  same commit: the run was cancelled, and V05 passed on the next run, after
+  a merge of `main` that brought F12 and F16 and moved V05 to another
+  shard.
 - I01 on the web: `i01_focusable_controls.spec.js:114` timed out after 30
   seconds (on 264).
 - F15 on iOS, the technique under review: `testEscapeClosesTheList`,
@@ -232,6 +238,8 @@ done".
   catalog list on CI's small emulator plays a part was not looked into.
 - The NO_WINDOW_FOCUS failures of V05 and V12 on CI's emulator were not
   looked into.
+- V09's web test of `bad-fast-flash` failed once on `main` and was not
+  rerun or looked into.
 - FL-669: no earlier technique was checked for an overlay hidden by
   `MergeSemantics` or `TestId`.
 - F05's doc names FL-632 and FL-600 as text. It could link them now that
