@@ -161,16 +161,19 @@ Left out are failures of the technique under review that a later commit of
 its own fixed: F15's Android tests on its first three runs, F16's iOS
 build on its first run, and F05's analysis on its first run.
 
-Failed, then passed when the failed job was run again on the same commit:
+Failed, then passed when the failed job was run again on the same commit.
+The test passed; on 257 the job or the run it was in did not always:
 
 - C14 on iOS, `testEscapeClosesTheMenu`, "Command+period did not arrive as
   Escape in three launches": on 256, 257 and 263.
 - C14 on iOS, `testEveryExampleExposesItsButtonAndItems`, a tap that left
   the menu open: on 262.
 - C10 on iOS, `testFocusGoesIntoTheSheetAndTabStaysInIt`: on 263.
-- C08 on iOS, `testEveryExampleHasItsButtonsAndDialog`: on 257.
+- C08 on iOS, `testEveryExampleHasItsButtonsAndDialog` and
+  `testFocusGoesIntoTheDialogAndTabStaysInIt`: on 257.
+- F09 on iOS, `testBadNoStateIsAButtonWithNoValue`: on 257.
 - C16 on iOS, `testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt`, the
-  pressed button was not found: on 259 and 262.
+  pressed button was not found: on 257, 259 and 262.
 - C04 on iOS, `testBadTextSpanPageIsOpenedByNoKey`: on 260.
 - C05 on iOS, `testGoodHeadersOpenByATapStraightAfterTheHeader`: on 265.
 - F15 on iOS, the technique under review, `testEscapeClosesTheList`,
@@ -188,16 +191,16 @@ Failed, then passed when the failed job was run again on the same commit:
 Failed, with no pass on the same commit: a later push cancelled the run,
 and the test passed on a later commit whose files differed.
 
-- C14 on iOS, `testEscapeClosesTheMenu`: on 257, 259 and 265; and
+- C14 on iOS, `testEscapeClosesTheMenu`: on 259 and 265; and
   `testEnterAndTheArrowKeysChooseAnItem`: on 265.
 - C10 on iOS, `testFocusGoesIntoTheSheetAndTabStaysInIt`: on 259 and 265.
-- C16 on iOS, the same test as above: on 257.
-- C08 on iOS, `testFocusGoesIntoTheDialogAndTabStaysInIt`: on 257.
-- F09 on iOS, `testBadNoStateIsAButtonWithNoValue`: on 257.
-- C02 on iOS, `testBadNoStateIsAButtonWithNoState`: on 257; and
+- C02 on iOS, `testBadNoStateIsAButtonWithNoState`: on 257, in the re-run
+  that the tests above passed in; and
   `testBadLabelChangesHasALabelThatChangesWithTheState`: on 261.
-- V05 on Android, with NO_WINDOW_FOCUS: on 264. It passed after a merge of
-  `main` that brought F12 and F16 and moved V05 to another shard.
+- One Android job on 264: four V05 tests and eight V14 tests with
+  NO_WINDOW_FOCUS, and seven V09 tests with "no frame with the light page
+  #FBF8FF … in ten seconds; last read #000000". They passed after a merge
+  of `main` that brought F12 and F16 and changed the shards.
 - On the web, on 258's first run: `c06_disclosure.spec.js:373`,
   `c08_modal_dialog.spec.js:194`, `c09_alert_dialog.spec.js:196` and
   `:275`, and `c11_popover.spec.js:118`, beside F12's own
@@ -261,8 +264,8 @@ test failed on three pull requests. Neither is a rare flake: see
 - V14's `goodNoticeBelowKeepsEveryFocusedTrailInSight` failed to open its
   example on three pull requests and passed each rerun. Whether the longer
   catalog list on CI's small emulator plays a part was not looked into.
-- The NO_WINDOW_FOCUS failures of V05 and V12 on CI's emulator were not
-  looked into.
+- The NO_WINDOW_FOCUS failures of V05, V12 and V14 on CI's emulator, and
+  V09's black frames in the same job as V05's, were not looked into.
 - V09's web test of `bad-fast-flash` failed its motion check once on
   `main` and was not run again or looked into.
 - FL-669: no earlier technique was checked for an overlay hidden by
