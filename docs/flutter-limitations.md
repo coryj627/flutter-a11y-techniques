@@ -244,6 +244,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
 | **FL-600 to FL-699** | Wave 6, remaining forms | | |
+| [FL-600](#fl-600) | On the web an `AutofillGroup` gives the page no form: with the semantics tree on, each field's `<input>` is in no `<form>`, and the group's other fields have no input of their own, so the browser sees each field alone | Web | Confirmed (source read; observed in Chromium and WebKit) |
 | [FL-620](#fl-620) | A `RangeSlider`'s thumbs have no name, and no parameter gives them one | All | Confirmed |
 | [FL-621](#fl-621) | A `RangeSlider`'s thumbs take keyboard focus and no key moves them | All | Confirmed |
 | [FL-622](#fl-622) | In a right-to-left layout each `RangeSlider` thumb's semantics rectangle is the other thumb's | All (measured on iOS and in widget tests) | Confirmed (source read) |
@@ -2720,6 +2721,29 @@ yet), **Fixed in x.y** (verified on that version).
   workaround kind yet, and none is built.
 - How to read this entry: Flutter has not yet kept a field's autofill
   hint on the web. Re-check when the pinned version changes.
+- F04 (`docs/evidence/probes/f04/web.txt`, asserted on every F04 field by
+  `web_tests/f04_autofill_input_purpose.spec.js`) measured the same for
+  every other hint it tried, in Chromium and WebKit: `fullStreetAddress`,
+  `postalCode`, `countryName`, `streetAddressLine1`,
+  `streetAddressLine2`, `streetAddressLevel2`, `givenName`, `familyName`,
+  `oneTimeCode`, `birthday`, and the HTML tokens
+  `address-level1` and `address-level2` given as hints, each
+  `autocomplete="off"` before, while, after typing, and after focus has
+  left, with its token as `name` and `id` from the first edit on. Inside
+  an `AutofillGroup` or outside one makes no difference (FL-600 for what
+  the group does not give the page). A field with `autofillHints: null`
+  or an empty list gets no `name` either. Since the token is also written
+  as `id`, two fields with the same hint have the same `id` once both
+  have been edited (`name` on two fields, `given-name` on a Material and a
+  Cupertino field, `new-password` on two password fields). A hint the
+  engine does not translate is written as it is: `addressCity`,
+  `addressState`, and `newUsername`, documented as having no web value,
+  give `name="addressCity"` and so on,
+  which a browser does not take as a token (a plain `<input>` with
+  `autocomplete="addressCity"` reads back ""). The `autofillHints`
+  documentation's way round that, a different hint string per platform,
+  works for `name` (F04's `good-address` gives the web `address-level2`),
+  but does not reach `autocomplete` either.
 - Upstream issue: not searched yet (D25).
 
 ## FL-162
@@ -9201,6 +9225,42 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-600 to FL-699: Wave 6, remaining forms. Entries in this range go below, in id order. -->
+
+## FL-600
+
+**On the web an `AutofillGroup` gives the page no form: with the semantics tree on, each field's `<input>` is in no `<form>`, and the group's other fields have no input of their own, so the browser sees each field alone.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium and WebKit builds of
+  Playwright, desktop). Found in the F04 probe
+  (`docs/evidence/probes/f04`, `web.txt`) and asserted on
+  `good-address`, `good-new-account`, and `bad-no-group` by
+  `web_tests/f04_autofill_input_purpose.spec.js`, before and while each
+  field is edited, written to fail when a form appears; the same count
+  finds a plain HTML form and its inputs. Engine source read:
+  `text_editing/text_editing.dart`.
+- What happens: on the web the engine builds an autofill group as an
+  `EngineAutofillForm`: a `<form>` holding a hidden `<input>` for each of
+  the group's other fields, given their tokens, beside the one being
+  edited. Only the text editing strategies used without the semantics
+  tree place that form in the page. With the semantics tree on, which the
+  catalog's app and every screen reader user has, the strategy is
+  `SemanticsTextEditingStrategy`, whose `placeForm` does nothing: the
+  field's `<input>` is the one in Flutter's semantics tree, in no form
+  (`input.form` is null), and the page has no `<form>` and no input
+  outside that tree, before or while a field is edited, in a group or
+  not.
+- Effect: the browser is told about one field at a time. MDN's notes on
+  `autocomplete` say a browser may need a form, and its fields' names,
+  to offer to fill or save fields together; an address or a new account
+  in an `AutofillGroup` is no different on the web from the same fields
+  with no group (`/t/F04/bad-no-group`). 1.3.5 asks for each field's
+  purpose, not for a group, so this fails no criterion as written; the
+  purpose itself is lost by FL-161.
+- Workaround: none in the SDK.
+- How to read this entry: Flutter's autofill groups do not reach the
+  page while the semantics tree is on. Re-check when the pinned version
+  changes.
+- Upstream issue: not searched yet (D25).
 
 ## FL-620
 

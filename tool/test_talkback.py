@@ -555,7 +555,7 @@ class StrictWalks(unittest.TestCase):
         self.assertEqual(failures, ["c05-good-custom-panel: never focused"])
 
     def test_the_strict_techniques(self):
-        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "F12", "F16", "F18", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
+        self.assertEqual(tb.STRICT, {"C05", "C06", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C18", "C26", "F04", "F12", "F16", "F18", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"})
 
     def test_c05_has_no_silent_rows(self):
         self.assertEqual([i for i in self.expected if tb.is_silent(i)], [])
@@ -4437,6 +4437,61 @@ class C14BackRows(unittest.TestCase):
             ["collapsed", "PopupMenuButton with a child", "collapsed. ", "Sort", "Show menu", "Name"],
         ):
             self.assertTrue(tb.problems("c14-bad-popup-child-back", row), row)
+
+
+class F04WholeUtterances(unittest.TestCase):
+    """F04's rows are whole-utterance forms: a word match would let a field
+    read with another field's name, a merged name and role, a password read
+    without its flag, or a field followed by more speech pass. The cases are
+    those, and the committed transcript, which must still be right."""
+    TRANSCRIPT = os.path.join(tb.ROOT, "docs", "evidence", "F04", "talkback-android.md")
+    HINT = "Double-tap to edit text. Actions available, use Tap with 3 fingers to view"
+
+    def transcript(self):
+        """The decided walk of the committed transcript: element -> fragments."""
+        rows = {}
+        with open(self.TRANSCRIPT) as f:
+            for line in f:
+                m = re.match(r"^\| `(f04-[^`]+)` \| (.*) \|$", line.rstrip("\n"))
+                if m and m.group(1) not in rows:
+                    rows[m.group(1)] = [] if m.group(2) == "(nothing)" else m.group(2).split(" / ")
+        return rows
+
+    def test_f04_is_judged_whole(self):
+        self.assertIn("F04", tb.STRICT)
+
+    def test_the_committed_transcript_is_still_right(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("f04-")]
+        self.assertEqual(sorted(rows), sorted(expected))
+        for ident in expected:
+            self.assertEqual(tb.problems(ident, rows[ident]), [], ident)
+
+    def test_a_field_is_its_name_role_and_hint_alone(self):
+        row = "f04-good-address-city"
+        self.assertEqual(tb.problems(row, ["City", "Edit box", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["City Edit box", self.HINT]))
+        self.assertTrue(tb.problems(row, ["Town", "Edit box", self.HINT]))
+        self.assertTrue(tb.problems(row, ["City", "Edit box", self.HINT, "State or region"]))
+        self.assertTrue(tb.problems(row, ["City", "Edit box"]))
+        self.assertTrue(tb.problems(row, ["Edit box", self.HINT]))
+
+    def test_a_password_says_its_flag(self):
+        row = "f04-good-new-account-password"
+        self.assertEqual(tb.problems(row, ["New password", "password. Edit box", self.HINT]), [])
+        self.assertTrue(tb.problems(row, ["New password", "Edit box", self.HINT]))
+        self.assertTrue(tb.problems(row, ["New password", "password", "Edit box", self.HINT]))
+        # A field that is not a password must not say the flag.
+        self.assertTrue(tb.problems("f04-good-new-account-email", ["Email", "password. Edit box", self.HINT]))
+
+    def test_a_wrong_field_makes_the_walk_wrong(self):
+        rows = self.transcript()
+        expected = [i for i in tb.EXPECT if i.startswith("f04-")]
+        self.assertEqual(tb.judge_walk(rows, expected)[0], "right")
+        rows["f04-bad-wrong-hint-family"] = ["Full name", "Edit box", self.HINT]
+        verdict, reasons = tb.judge_walk(rows, expected)
+        self.assertEqual(verdict, "wrong")
+        self.assertTrue(any(r.startswith("f04-bad-wrong-hint-family:") for r in reasons), reasons)
 
 
 if __name__ == "__main__":

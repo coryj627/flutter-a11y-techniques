@@ -80,6 +80,7 @@ example is added without a decision.
 | [F01 Text fields and labels](#f01-text-fields-and-labels) | 3 | 0 | 0 | 3 |
 | [F02 Input instructions](#f02-input-instructions) | 3 | 0 | 0 | 3 |
 | [F03 Keyboard types](#f03-keyboard-types) | 4 | 0 | 0 | 4 |
+| [F04 Autofill and input purpose](#f04-autofill-and-input-purpose) | 4 | 0 | 0 | 4 |
 | [F06 Error identification and announcement](#f06-error-identification-and-announcement) | 2 | 2 | 0 | 0 |
 | [F07 Checkbox](#f07-checkbox) | 5 | 1 | 2 | 2 |
 | [F08 Radio group](#f08-radio-group) | 4 | 0 | 2 | 2 |
@@ -309,6 +310,17 @@ Nothing flagged.
 | `good-amount` | Nothing: `TextField(keyboardType: TextInputType.numberWithOptions(decimal: true))` | `TextField` | none | R1, R5: Android View Keyboard Types, Android Compose Keyboard Types and Options, MDN: inputmode, MDN: enterkeyhint | not custom |
 | `good-cupertino` | Nothing is built: `Semantics(label:)` on the field, the visible label in `ExcludeSemantics` | `CupertinoTextField` | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R1, R2, R3, R5: Android View Keyboard Types, Android Compose Keyboard Types and Options, MDN: inputmode, Understanding 1.3.5, H98, MDN: autocomplete, MDN: enterkeyhint | not custom |
 | `good-sign-in` | Nothing: `AutofillGroup` and two `TextField`s, one with `obscureText: true` | `AutofillGroup`, `TextField` | none | R2, R4, R5: Android View Keyboard Types, Understanding 1.3.5, H98, MDN: autocomplete, Android Compose Keyboard Types and Options, MDN: input type=password, MDN: enterkeyhint | not custom |
+
+## F04 Autofill and input purpose
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-address` | Nothing: `AutofillGroup` round five `TextField(autofillHints:)`; on the web the city and the state are given the HTML tokens as their hints (`kIsWeb ? 'address-level2' : AutofillHints.addressCity`), the different string per platform the `autofillHints` documentation advises for a hint with no platform value | `AutofillGroup`, `TextField` | none | R1, R3, R4: Android View Autofill Input Fields, Android Compose Autofill Controls, MDN: autocomplete, H98 | not custom |
+| `good-new-account` | Nothing: `AutofillGroup`, two `TextField`s (`AutofillHints.email`, and `AutofillHints.newPassword` with `obscureText: true`), and `TextInput.finishAutofillContext()` on a `FilledButton` | `AutofillGroup`, `TextField`, `TextInput.finishAutofillContext` | none | R1, R4: Android View Autofill Input Fields, Android Compose Autofill Controls, MDN: autocomplete | not custom |
+| `good-one-time-code` | Nothing: `TextField(autofillHints: [AutofillHints.oneTimeCode])` | `TextField` | none | R1: MDN: autocomplete | not custom |
+| `good-cupertino` | Nothing is built: `Semantics(label:)` on each field, the visible label in `ExcludeSemantics`, in an `AutofillGroup` | `CupertinoTextField`, `AutofillGroup` | The field has no label ([FL-016](flutter-limitations.md#fl-016)), filled with a name only | R1, R4: Android View Autofill Input Fields, Android Compose Autofill Controls, MDN: autocomplete | not custom |
 
 ## F06 Error identification and announcement
 
