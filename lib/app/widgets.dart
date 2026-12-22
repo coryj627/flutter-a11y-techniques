@@ -284,7 +284,20 @@ class _KeyLogState extends State<KeyLog> {
         : key.keyLabel;
   }
 
+  final List<String> _events = [];
+  final Stopwatch _clock = Stopwatch()..start();
+
   bool _onKey(KeyEvent event) {
+    final h = HardwareKeyboard.instance;
+    setState(() {
+      _events.add(
+        '${_clock.elapsedMilliseconds}:'
+        '${event is KeyDownEvent ? 'd' : event is KeyUpEvent ? 'u' : 'r'}'
+        '${event.synthesized ? '*' : ''}:${_name(event.logicalKey).replaceAll(' ', '')}'
+        '${h.isShiftPressed ? '+S' : ''}${h.isMetaPressed ? '+M' : ''}',
+      );
+      if (_events.length > 14) _events.removeAt(0);
+    });
     if (event is KeyDownEvent) {
       setState(() {
         _last = _name(event.logicalKey);
@@ -310,7 +323,7 @@ class _KeyLogState extends State<KeyLog> {
   Widget build(BuildContext context) {
     return Semantics(
       identifier: 'key-log',
-      child: Text('Last key: $_last, Escapes: $_escapes'),
+      child: Text('${_events.join(' ')} | Last key: $_last, Escapes: $_escapes', maxLines: 1),
     );
   }
 }
