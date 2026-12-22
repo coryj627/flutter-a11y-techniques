@@ -66,8 +66,18 @@ final class I08DismissAndEscapeUITests: XCTestCase, CountedTechniqueUITest {
     }
   }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: countElement(slug), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (warmUpKeyModifiers), which is asserted to have
+  /// opened nothing and left the example on screen. Every test that sends a
+  /// key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: countElement(slug), file: file, line: line)
+    if keyLog {
+      warmUpKeyModifiers(slug, file: file, line: line)
+      XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertEqual(countElement(slug).label, "\(Self.countLabel): 0", "\(slug): the warm-up closed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    }
   }
 
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("i08-\(slug)-\(part)") }
@@ -114,8 +124,8 @@ final class I08DismissAndEscapeUITests: XCTestCase, CountedTechniqueUITest {
 
   /// Opens `slug`, tabs to Map layers (Back first), presses Enter, and
   /// tabs on to the first switch where Enter left focus on a route's scope.
-  private func showByKeyboard(_ slug: String) {
-    open(slug)
+  private func showByKeyboard(_ slug: String, keyLog: Bool = false) {
+    open(slug, keyLog: keyLog)
     tabToLayers(slug)
   }
 
@@ -184,7 +194,7 @@ final class I08DismissAndEscapeUITests: XCTestCase, CountedTechniqueUITest {
   // two, each stop named by what Space turns.
   func testTabAndShiftTabGoRoundTheSwitches() {
     for slug in Self.all {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       var stops = [stopBySpace(slug)]
       for _ in 0..<3 {
         press(Self.tab)
@@ -202,7 +212,7 @@ final class I08DismissAndEscapeUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeClosesTheLayers() throws {
     try requireEscapeKey()
     for slug in Self.escapeCloses {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       expectFocusOnContours(slug)
       escape()
       expectClosed(slug, 1, "\(slug): Escape")
@@ -221,7 +231,7 @@ final class I08DismissAndEscapeUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeDoesNothingInTheBadExamples() throws {
     try requireEscapeKey()
     for slug in ["bad-not-dismissible", "bad-no-escape"] {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       expectFocusOnContours(slug)
       for part in ["contours", "campsites"] {
         if part == "campsites" { press(Self.tab) }
@@ -248,7 +258,7 @@ final class I08DismissAndEscapeUITests: XCTestCase, CountedTechniqueUITest {
   // each, every stop named. (Escape is not sent: see the top of the file.)
   func testBadNoEscapeNoKeyLeavesTheLayers() {
     let slug = "bad-no-escape"
-    showByKeyboard(slug)
+    showByKeyboard(slug, keyLog: true)
     var stops: [String] = []
     for flags in [XCUIElement.KeyModifierFlags(), .shift] {
       for _ in 0..<6 {

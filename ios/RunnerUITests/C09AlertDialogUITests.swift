@@ -47,8 +47,18 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
 
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c09-\(slug)-\(part)") }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: countElement(slug), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (warmUpKeyModifiers), which is asserted to have
+  /// pressed nothing, opened nothing and left the example on screen. Every
+  /// test that sends a key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: countElement(slug), file: file, line: line)
+    if keyLog {
+      warmUpKeyModifiers(slug, file: file, line: line)
+      XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertTrue(counts(slug) == (0, 0), "\(slug): the warm-up pressed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    }
   }
 
   private func press(_ key: String, _ flags: XCUIElement.KeyModifierFlags = [], times: Int = 1) {
@@ -96,8 +106,10 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   /// Opens `slug`, tabs to Delete photos (Back first), and presses Enter.
-  private func showByKeyboard(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, file: file, line: line)
+  private func showByKeyboard(
+    _ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    open(slug, keyLog: keyLog, file: file, line: line)
     press(Self.tab, times: 2)
     press(Self.enter)
     expectShown(slug, true, "\(slug): Enter on Delete photos", file: file, line: line)
@@ -191,7 +203,7 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
   /// the keyboard, by what Space does there: "Cancel", "Delete" or "none".
   /// Closes the alert after.
   private func stopAfter(_ slug: String, tabs: Int, shift: Bool = false) -> String {
-    showByKeyboard(slug)
+    showByKeyboard(slug, keyLog: shift)
     if tabs > 0 { press(Self.tab, shift ? .shift : [], times: tabs) }
     press(Self.space)
     sleep(1)
@@ -246,7 +258,7 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeClosesTheAlertAsCancel() throws {
     try requireEscapeKey()
     for slug in Self.material {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       escape()
       expectClosed(slug, deleted: 0, cancelled: 1, "\(slug): Escape")
     }
@@ -258,7 +270,7 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeDoesNothingInTheCupertinoAlert() throws {
     try requireEscapeKey()
     let slug = "bad-cupertino"
-    showByKeyboard(slug)
+    showByKeyboard(slug, keyLog: true)
     escape()
     sleep(1)
     expectShown(slug, true, "\(slug): Escape")

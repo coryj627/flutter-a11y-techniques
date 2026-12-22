@@ -11,8 +11,9 @@
 // "\n", and Escape is sent as Command+period, which arrives in Flutter as
 // Escape on iOS 27 (I08, docs/evidence/probes/i08/README.md). On CI's iOS
 // 26.5 the first key with a modifier sent after a launch can lose it (C08's
-// showByShiftTab), so every launch that will send one sends Shift+Enter
-// first, while nothing has keyboard focus, and checks it did nothing.
+// showByShiftTab), so every launch that will send one is opened with
+// the key log and warmed up (warmUpKeyModifiers), then sends Shift+Enter,
+// while nothing has keyboard focus, and checks it did nothing.
 //
 // XCUITest does not see where Flutter's keyboard focus is, so a stop is
 // named by what Space does there: on a day it chooses the day, and the
@@ -65,8 +66,17 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: control(slug, firstId(slug)), settle: 500_000, file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (warmUpKeyModifiers), which is asserted to have
+  /// opened nothing and left the example on screen. Every test that sends a
+  /// key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: control(slug, firstId(slug)), settle: 500_000, file: file, line: line)
+    if keyLog {
+      warmUpKeyModifiers(slug, file: file, line: line)
+      XCTAssertTrue(control(slug, firstId(slug)).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertFalse(pickerShown, "\(slug): the warm-up opened nothing", file: file, line: line)
+    }
   }
 
   private func press(_ key: String, _ flags: XCUIElement.KeyModifierFlags = [], times: Int = 1) {
@@ -131,7 +141,7 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
   /// Opens `slug`, warms up the modifiers, tabs to its button (Back
   /// first) and presses Enter: the picker shows.
   private func showByKeyboard(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, file: file, line: line)
+    open(slug, keyLog: true, file: file, line: line)
     warmUpModifiers(slug, file: file, line: line)
     press(Self.tab, times: 2)
     press(Self.enter)
@@ -319,7 +329,7 @@ final class F16DateTimePickersUITests: XCTestCase, TechniqueUITest {
   func testNoKeyOpensThePickerFromTheReadOnlyField() {
     let slug = "bad-read-only-field"
     for (what, key) in [("Enter", Self.enter), ("Space", Self.space)] {
-      open(slug)
+      open(slug, keyLog: true)
       warmUpModifiers(slug)
       press(Self.tab, times: 2)
       press(key)
