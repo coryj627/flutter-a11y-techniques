@@ -34,10 +34,11 @@ final class F13SelectPickerListboxUITests: XCTestCase, TechniqueUITest {
   private func status(_ slug: String) -> XCUIElement { control(slug, "status") }
 
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
-    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: status(slug), file: file, line: line)
     if keyLog {
-      warmUpKeyModifiers(slug, file: file, line: line)
+      openWarmedUp(slug, waitingFor: status(slug), shift: false, file: file, line: line)
       XCTAssertTrue(status(slug).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+    } else {
+      open(slug, waitingFor: status(slug), file: file, line: line)
     }
   }
 

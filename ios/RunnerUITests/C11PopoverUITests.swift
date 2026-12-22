@@ -48,16 +48,17 @@ final class C11PopoverUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
-  /// modifiers warmed up (warmUpKeyModifiers), which is asserted to have
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
   /// opened nothing and left the example on screen. Every test that sends a
   /// key with a modifier opens its example so.
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
-    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: countElement(slug), file: file, line: line)
     if keyLog {
-      warmUpKeyModifiers(slug, file: file, line: line)
+      openWarmedUp(slug, waitingFor: countElement(slug), shift: false, file: file, line: line)
       XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
       XCTAssertEqual(countElement(slug).label, "\(Self.countLabel): 0", "\(slug): the warm-up closed nothing", file: file, line: line)
       XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), file: file, line: line)
     }
   }
 

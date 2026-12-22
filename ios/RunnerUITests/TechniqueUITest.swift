@@ -51,94 +51,82 @@ extension TechniqueUITest {
     XCTFail("\(slug) did not open after three attempts", file: file, line: line)
   }
 
-  /// Sends Command+period, right after an example opened with the app's
-  /// key log (`?keylog=1`), until the log counts one as Escape: at most six,
-  /// then the test fails. Call it before anything has keyboard focus or is
-  /// open, where neither Escape nor a plain "." does anything.
+  /// Opens `slug` with the app's key log (`?keylog=1`) and warms up the
+  /// modifiers a test sends, before anything has keyboard focus or is open:
+  /// Command, by Command+period until the log counts one as Escape, and
+  /// then, unless `shift` is false, Shift, by Shift+period until the log
+  /// counts a key that arrived with its Shift. There neither key, with its
+  /// modifier or without, does anything. Every test that sends a key with
+  /// Command or Shift opens its example with this.
   ///
-  /// This is for tests whose only modifier is Command. It does not keep
-  /// Shift: a test that sends Shift opens its example with openWarmedUp.
+  /// A key sent with a modifier can lose it for the first part of a launch
+  /// (docs/evidence/probes/ios-modifiers/README.md). In the probes, a
+  /// modifier once seen to arrive was not lost again in that launch, and
+  /// each had to be seen to arrive itself:
+  /// - On CI's iOS 26.5 the first Command+period arrived as a plain "." in
+  ///   72 of 78 launches; none of the 122 sent after the first that arrived
+  ///   did.
+  /// - On the local iOS 27.2, with Command+period seen to arrive, the first
+  ///   Shift+Tab still lost its Shift in 12 of 24 launches; in the 41 where
+  ///   a Shift+period or Shift+Enter had been seen to arrive, none of the
+  ///   164 Shift+Tabs after it did.
   ///
-  /// On CI's iOS 26.5 simulator a Command+period lost its modifier only
-  /// at the start of a launch (docs/evidence/probes/ios-modifiers/
-  /// README.md). The first Command+period of a launch arrived as a plain
-  /// "." in 72 of 78 launches and the second in a few of those; none of
-  /// the 122 sent after the first that arrived lost its modifier. A test that set such a launch
-  /// aside and opened the example again was back at the start, which is
-  /// why three launches could each lose the key (C10, C14 and F15 on wave
-  /// 6's pull requests). After this, the keys a test judges are sent in
-  /// the part of the launch where modifiers arrive. On iOS 27 the first
-  /// Command+period arrives.
+  /// Now and then a modifier does not arrive for a long time: no
+  /// Command+period of six did in 4 of 144 launches on iOS 26.5, and
+  /// Shift took 15 presses in one launch on iOS 27.2. So a launch in which
+  /// none of six, or for Shift none of 20, arrives is given up and the
+  /// example opened again, up to three launches; then the test fails. That
+  /// is decided before any key a test judges is sent, so it hides nothing.
+  /// A test that instead judged first and opened the example again when a
+  /// modifier had been lost was back at the start each time, which is why
+  /// three launches could each lose the key (C10, C14 and F15 on wave 6's
+  /// pull requests).
   ///
   /// The Escapes sent here are in the log's count, so a test compares the
   /// count before and after its own Escape, never with a fixed number.
-  func warmUpKeyModifiers(_ context: String, file: StaticString = #filePath, line: UInt = #line) {
-    func escapes() -> Int? {
-      let log = element("key-log")
-      let text = log.exists ? log.label : ""
-      guard let range = text.range(of: #"Escapes: (\d+)$"#, options: .regularExpression) else { return nil }
-      return Int(text[range].dropFirst("Escapes: ".count))
-    }
-    guard let before = escapes() else {
-      XCTFail("\(context): the key log cannot be read before the warm-up", file: file, line: line)
-      return
-    }
-    for sent in 1...6 {
-      app.typeKey(".", modifierFlags: .command)
-      let deadline = Date().addingTimeInterval(2.5)
-      while (escapes() ?? before) <= before && Date() < deadline { usleep(150_000) }
-      if (escapes() ?? before) > before {
-        if sent > 1 {
-          print("\(Self.technique)KEYS \(context): warm-up, Command+period arrived as Escape on press \(sent)")
-        }
-        usleep(500_000)
-        return
-      }
-    }
-    XCTFail("\(context): no Command+period of six arrived as Escape in the warm-up", file: file, line: line)
-  }
-
-  /// Opens `slug` with the app's key log and warms up both modifiers the
-  /// tests send: Command (warmUpKeyModifiers), then Shift, by Shift+period
-  /// until the log counts one that arrived with its Shift. For a test that
-  /// sends a key with Shift.
-  ///
-  /// Each modifier has to be seen to arrive itself. On the local iOS 27.2
-  /// simulator, with Command+period seen to arrive, the first Shift+Tab
-  /// still lost its Shift in 12 of 24 launches; in the 41 of 48 launches
-  /// where a Shift+period or Shift+Enter had been seen to arrive, none of
-  /// the 164 Shift+Tabs after it did
-  /// (docs/evidence/probes/ios-modifiers/README.md). Like Command+period,
-  /// Shift+period does nothing before anything has keyboard focus. It took
-  /// up to eight presses, and in 7 launches more, so 20 are sent; a launch
-  /// in which none arrives is given up before any key a test judges, and
-  /// the example opened again, up to three launches.
   func openWarmedUp(
     _ slug: String, waitingFor marker: @autoclosure () -> XCUIElement, settle: useconds_t = 0,
-    file: StaticString = #filePath, line: UInt = #line
+    shift: Bool = true, file: StaticString = #filePath, line: UInt = #line
   ) {
-    func shifted() -> Int {
-      let log = element("key-log")
-      let text = log.exists ? log.label : ""
-      guard let range = text.range(of: #"Shifted: \d+"#, options: .regularExpression) else { return 0 }
-      return Int(text[range].dropFirst("Shifted: ".count)) ?? 0
-    }
     for launch in 1...3 {
       open("\(slug)?keylog=1", waitingFor: marker(), settle: settle, file: file, line: line)
-      warmUpKeyModifiers(slug, file: file, line: line)
-      for sent in 1...20 {
-        app.typeKey(".", modifierFlags: .shift)
-        let deadline = Date().addingTimeInterval(0.7)
-        while shifted() == 0 && Date() < deadline { usleep(100_000) }
-        if shifted() > 0 {
-          if sent > 1 { print("\(Self.technique)KEYS \(slug): warm-up, Shift arrived on press \(sent)") }
-          usleep(500_000)
-          return
-        }
+      if arrives(slug, "Command", .command, counted: "Escapes", within: 6, wait: 2.5)
+        && (!shift || arrives(slug, "Shift", .shift, counted: "Shifted", within: 20, wait: 0.7)) {
+        return
       }
-      print("\(Self.technique)KEYS \(slug): warm-up, no Shift of 20 arrived in launch \(launch)")
+      print("\(Self.technique)KEYS \(slug): warm-up given up in launch \(launch)")
     }
-    XCTFail("\(slug): no Shift arrived in the warm-up in three launches", file: file, line: line)
+    XCTFail("\(slug): a modifier did not arrive in the warm-up in three launches", file: file, line: line)
+  }
+
+  /// Sends "." with `flags`, `within` times at most, waiting `wait` seconds
+  /// after each, until the key log's count `counted` goes up; whether it did.
+  private func arrives(
+    _ slug: String, _ name: String, _ flags: XCUIElement.KeyModifierFlags, counted: String,
+    within: Int, wait: TimeInterval
+  ) -> Bool {
+    func count() -> Int? {
+      let log = element("key-log")
+      let text = log.exists ? log.label : ""
+      guard let range = text.range(of: "\(counted): \\d+", options: .regularExpression) else { return nil }
+      return Int(text[range].dropFirst("\(counted): ".count))
+    }
+    guard let before = count() else {
+      print("\(Self.technique)KEYS \(slug): the key log cannot be read before the \(name) warm-up")
+      return false
+    }
+    for sent in 1...within {
+      app.typeKey(".", modifierFlags: flags)
+      let deadline = Date().addingTimeInterval(wait)
+      while (count() ?? before) <= before && Date() < deadline { usleep(100_000) }
+      if (count() ?? before) > before {
+        if sent > 1 { print("\(Self.technique)KEYS \(slug): warm-up, \(name) arrived on press \(sent)") }
+        usleep(500_000)
+        return true
+      }
+    }
+    print("\(Self.technique)KEYS \(slug): warm-up, no \(name) of \(within) arrived")
+    return false
   }
 
   /// Scrolls the screen to its end, with VoiceOver off, as a person scrolls

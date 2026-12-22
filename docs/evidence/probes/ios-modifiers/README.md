@@ -110,17 +110,26 @@ after them were still lost in 4. So the state is kept per modifier, or
 something that has not been identified; the probes show only that a
 modifier seen to arrive goes on arriving.
 
+## The same probe on iOS 26.5 (2026-12-22)
+
+The Shift probe also ran on CI (`ci_ios_26_5_shift_warm_up.txt`, two jobs,
+144 launches). There no Shift+Tab lost its Shift, with Command+period only
+(48 launches) or with a Shift warm-up (96), and the Shift warm-up arrived
+on the first press in 95 of the 96. So the loss after a Command+period was
+seen on iOS 27.2 only.
+
+It showed a fault in the first warm-up, though: in 4 of the 144 launches
+none of its six Command+periods arrived, which failed the test. In those
+launches Shift arrived.
+
 ## What the tests do with it
 
-`warmUpKeyModifiers` (ios/RunnerUITests/TechniqueUITest.swift) sends
-Command+period after an example opens with the key log, until the log
-counts an Escape, before the keys a test judges. C11, C14, F13 and F15,
-whose only modifier is Command, call it.
-
-`openWarmedUp`, in the same file, does that and then sends Shift+period
-until the log counts a key that arrived with its Shift, 20 at most, and
-opens the example again if none did, up to three launches. The tests in
-C06, C08, C09, C10, C16, F16, I02, I04 and I08 that send a key with a modifier
-open their example with it. The key log counts shifted keys for this
-("Shifted: 1"). Control, which only I04 sends, is not warmed up: that test
-runs on iOS 27 and later only.
+`openWarmedUp` (ios/RunnerUITests/TechniqueUITest.swift) opens an example
+with the key log and, before the keys a test judges, sends Command+period
+until the log counts an Escape, six at most, and then Shift+period until
+the log counts a key that arrived with its Shift ("Shifted: 1"), 20 at
+most. When one does not arrive the example is opened again, up to three
+launches. Every UI test that sends a key with Command or Shift opens its
+example with it; C11, C14, F13 and F15, whose only modifier is Command,
+leave out the Shift. Control, which only I04 sends, is not warmed up: that
+test runs on iOS 27 and later only.
