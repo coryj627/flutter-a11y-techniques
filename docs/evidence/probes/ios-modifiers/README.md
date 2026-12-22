@@ -52,11 +52,12 @@ that arrived lost it. In the three later runs the warm-up's first
 Command+period was lost in all 48 launches, and the first Escape arrived
 on press 2 in 45, press 3 in 2 and press 4 in 1.
 
-**Shift+Tab loses its Shift the same way, and a Command+period that
-arrived stops it** (`ci_ios_26_5_shift_tab.txt`). With no warm-up, the
+**Shift+Tab loses its Shift the same way**
+(`ci_ios_26_5_shift_tab.txt`). With no warm-up, the
 first Shift+Tab after three Tabs arrived as Tab in 6 of 16 launches; in 2
 of those a later one did too. After the warm-up, all 48 Shift+Tabs in 16
-launches arrived with Shift.
+launches arrived with Shift. This was first read as the warm-up keeping
+Shift too; it does not (see "Each modifier has to arrive itself").
 
 **Not explained:** Shift+period sent after a plain letter kept its Shift
 in all 160 presses, with and without the warm-up
@@ -77,9 +78,48 @@ three of four shards passed the two-hour limit even with the VoiceOver
 tests skipped, and F03's keyboard check and I04's Command+V paste failed
 in both runs. The image was not adopted.
 
+## Each modifier has to arrive itself (2026-12-22, iOS 27.2)
+
+After the warm-up was merged (pull request 267) and extended to more
+suites, a local run on iOS 27.2 still lost Shift, after a Command+period
+had arrived: C06's Shift+Enter acted as Enter in each of three launches.
+Two more probes ran on the same C14 example, with the key log on the probe
+branch showing each key event and the modifiers held.
+
+**A lost Shift never reaches the app** (`ios_27_2_shift_after_command.txt`,
+30 launches of ten Shift+Tabs, each after a plain Tab). A Shift+Tab that
+arrived is four events, Shift down, Tab down, Tab up, Shift up; one that
+lost its Shift is Tab down and Tab up only. The losses were always the
+first Shift+Tabs of a launch, up to six in a row: after the first that
+arrived, none lost its Shift. With no warm-up 3 of 6 launches lost at
+least one, and with a Command+period seen to arrive first, 5 of 24.
+
+**A key seen to arrive with its Shift keeps Shift for the launch**
+(`ios_27_2_shift_warm_up.txt`, `probe_shift_warm_up.swift.txt`). Every
+launch first waited for a Command+period to arrive, then sent up to eight
+of the warm-up key, then four Shift+Tabs, each after a plain Tab:
+
+| Shift warm-up | Launches in which it arrived | Launches after it that lost a Shift+Tab |
+| --- | --- | --- |
+| None, Command+period only | - | 12 of 24 |
+| Shift+period | 21 of 24 | 0 of 21 |
+| Shift+Enter | 20 of 24 | 0 of 20 |
+
+In the 7 launches where eight presses did not arrive, the Shift+Tabs
+after them were still lost in 4. So the state is kept per modifier, or
+something that has not been identified; the probes show only that a
+modifier seen to arrive goes on arriving.
+
 ## What the tests do with it
 
 `warmUpKeyModifiers` (ios/RunnerUITests/TechniqueUITest.swift) sends
 Command+period after an example opens with the key log, until the log
-counts an Escape, before the keys a test judges. C10's Shift+Tab check,
-C14, F13 and F15 call it.
+counts an Escape, before the keys a test judges. C11, C14, F13 and F15,
+whose only modifier is Command, call it.
+
+`openWarmedUp`, in the same file, does that and then sends Shift+period
+until the log counts a key that arrived with its Shift, 20 at most, and
+opens the example again if none did, up to three launches. The tests in
+C06, C08, C09, C10, F16, I02, I04 and I08 that send a key with a modifier
+open their example with it. The key log counts shifted keys for this
+("Shifted: 1").
