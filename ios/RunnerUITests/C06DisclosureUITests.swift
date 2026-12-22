@@ -21,8 +21,19 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
     continueAfterFailure = true
   }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: countElement(slug), settle: 300_000, file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
+  /// pressed nothing, opened nothing and left the example on screen. Every
+  /// test that sends a key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    if keyLog {
+      openWarmedUp(slug, waitingFor: countElement(slug), settle: 300_000, file: file, line: line)
+      XCTAssertTrue(countElement(slug).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertEqual(countElement(slug).label, "\(Self.countLabel): 0", "\(slug): the warm-up pressed nothing", file: file, line: line)
+      XCTAssertFalse(shown(Self.panelText), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), settle: 300_000, file: file, line: line)
+    }
   }
 
   /// The control, closed: the element labelled with the title.
@@ -203,6 +214,10 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
   /// later Shift+Tab in a launch lost it; with a Shift press alone sent
   /// first, 23 of 24 checks kept it on the first launch (docs/waves/wave-7.md).
   /// So each launch starts with Shift alone, asserted to change nothing.
+  /// That did not stop it: on main's CI run 50986061307 three launches each
+  /// lost the Shift. So the example is opened with the key log and warmed
+  /// up first, until a key is seen to arrive with its Shift
+  /// (openWarmedUp); the Shift alone and the set-aside are kept.
   ///
   /// A lost Shift cannot be seen on a Shift+Tab here: Back is the screen's
   /// only stop, so Tab and Shift+Tab both land on it. Nor may it be read
@@ -254,7 +269,7 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
     }
     launches: for attempt in 1...3 {
       let launch = "C06KEYS \(slug) | \(presses) Shift+Tab(s), launch \(attempt)"
-      open(slug, file: file, line: line)
+      open(slug, keyLog: true, file: file, line: line)
       app.typeKey(XCUIKeyboardKey.shift.rawValue, modifierFlags: [])
       usleep(700_000)
       XCTAssertTrue(countElement(slug).exists, "\(slug): Shift alone kept the example on screen", file: file, line: line)
@@ -289,8 +304,8 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
   ///
   /// The warm-up and the set-aside are there for CI's iOS 26.5, which drops
   /// the modifier from the first key with a modifier after a launch (see
-  /// the test above). Each launch sends Shift alone, asserted to change
-  /// nothing, and, with focus on the panel's button, Shift+Enter, the first
+  /// the test above). Each launch is warmed up, then sends Shift alone,
+  /// asserted to change nothing, and, with focus on the panel's button, Shift+Enter, the first
   /// key with a modifier: Flutter's Enter shortcut takes Enter with no
   /// modifier, so Shift+Enter presses nothing, and only a lost Shift makes
   /// it an Enter that presses the button (the count goes to 1). A launch in
@@ -311,7 +326,7 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
     var kept = false
     for attempt in 1...3 {
       let launch = "C06KEYS \(slug) | Shift+Tab from the panel's button, launch \(attempt)"
-      open(slug)
+      open(slug, keyLog: true)
       app.typeKey(XCUIKeyboardKey.shift.rawValue, modifierFlags: [])
       usleep(700_000)
       XCTAssertTrue(countElement(slug).exists, "Shift alone kept the example on screen")

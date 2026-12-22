@@ -47,8 +47,19 @@ final class C11PopoverUITests: XCTestCase, CountedTechniqueUITest {
     }
   }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: countElement(slug), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
+  /// opened nothing and left the example on screen. Every test that sends a
+  /// key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    if keyLog {
+      openWarmedUp(slug, waitingFor: countElement(slug), shift: false, file: file, line: line)
+      XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertEqual(countElement(slug).label, "\(Self.countLabel): 0", "\(slug): the warm-up closed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), file: file, line: line)
+    }
   }
 
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c11-\(slug)-\(part)") }
@@ -104,8 +115,8 @@ final class C11PopoverUITests: XCTestCase, CountedTechniqueUITest {
 
   /// Opens `slug`, tabs to Difficulty (Back and Directions first), and
   /// presses Enter.
-  private func showByKeyboard(_ slug: String) {
-    open(slug)
+  private func showByKeyboard(_ slug: String, keyLog: Bool = false) {
+    open(slug, keyLog: keyLog)
     press(Self.tab, times: 3)
     press(Self.enter)
     expectShown(slug, true, "\(slug): Enter on Difficulty")
@@ -169,7 +180,7 @@ final class C11PopoverUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeClosesThePopover() throws {
     try requireEscapeKey()
     for slug in Self.all {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       escape()
       expectClosed(slug, 1, "\(slug): Escape")
     }

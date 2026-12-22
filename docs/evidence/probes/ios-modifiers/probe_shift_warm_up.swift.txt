@@ -1,0 +1,38 @@
+  func testProbeAfterPlainKeys() {
+    continueAfterFailure = true
+    let tab = XCUIKeyboardKey.tab.rawValue
+    func log() -> String { element("key-log").label }
+    /// Sends `key` with Shift; whether the log then has it down with Shift.
+    func shifted(_ key: String) -> (Bool, String) {
+      let old = Set(log().components(separatedBy: " "))
+      app.typeKey(key, modifierFlags: .shift)
+      usleep(700_000)
+      let new = log().components(separatedBy: " |")[0].components(separatedBy: " ").filter { !old.contains($0) }
+      let kept = new.contains { $0.contains(":d") && $0.contains("+S") && !$0.contains(":Shift") }
+      return (kept, new.joined(separator: " "))
+    }
+    for round in 1...24 {
+      for way in ["command", "shiftPeriod", "shiftEnter"] {
+        open("good-anchor?keylog=1", waitingFor: element("key-log"))
+        warmUpKeyModifiers(way)
+        var warm = ""
+        if way != "command" {
+          for _ in 1...8 {
+            let (kept, _) = shifted(way == "shiftPeriod" ? "." : "\n")
+            warm += kept ? "S" : "x"
+            if kept { break }
+          }
+        }
+        XCTAssertTrue(status("good-anchor").exists, "the warm-up left the example")
+        var line = ""
+        for n in 1...4 {
+          app.typeKey(tab, modifierFlags: [])
+          usleep(700_000)
+          let (kept, new) = shifted(tab)
+          line += kept ? "S" : "x"
+          if !kept { print("PROBE3EV \(way) \(round).\(n) \(new)") }
+        }
+        print("PROBE3 \(way) \(round) warm-up:\(warm.isEmpty ? "-" : warm) \(line)")
+      }
+    }
+  }

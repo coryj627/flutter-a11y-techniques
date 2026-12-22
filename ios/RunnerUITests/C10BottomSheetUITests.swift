@@ -44,15 +44,16 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c10-\(slug)-\(part)") }
 
   /// Opens `slug`; with `keyLog`, with the app's key log shown and the
-  /// key modifiers warmed up (warmUpKeyModifiers), which is asserted to
+  /// key modifiers warmed up (openWarmedUp), which is asserted to
   /// have pressed nothing, opened nothing and left the example on screen.
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
-    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: countElement(slug), file: file, line: line)
     if keyLog {
-      warmUpKeyModifiers(slug, file: file, line: line)
+      openWarmedUp(slug, waitingFor: countElement(slug), file: file, line: line)
       XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
       XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): the warm-up pressed nothing", file: file, line: line)
       XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), file: file, line: line)
     }
   }
 
@@ -95,8 +96,10 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   private func pressedLine(_ slug: String) -> String { control(slug, "pressed").label }
 
   /// Opens `slug`, tabs to Change order (Back first), and presses Enter.
-  private func showByKeyboard(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, file: file, line: line)
+  private func showByKeyboard(
+    _ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    open(slug, keyLog: keyLog, file: file, line: line)
     press(Self.tab, times: 2)
     press(Self.enter)
     expectShown(slug, true, "\(slug): Enter on Change order", file: file, line: line)
@@ -132,10 +135,10 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   /// Neither stopped it: on wave 6's pull requests three launches each
   /// lost the Shift (docs/waves/wave-6.md). In the probe
   /// (docs/evidence/probes/ios-modifiers/README.md) the first Shift+Tab
-  /// after three Tabs lost its Shift in 6 of 16 launches, and in none of
-  /// 16 once a Command+period had been seen to arrive as Escape. So the
-  /// example is opened with the key log and warmed up that way first
-  /// (warmUpKeyModifiers); the Shift alone and the Shift+Enter are kept.
+  /// after three Tabs lost its Shift in 6 of 16 launches, and in none
+  /// of the 41 in which another key had been seen to arrive with its Shift.
+  /// So the example is opened with the key log and warmed up that way first
+  /// (openWarmedUp); the Shift alone and the Shift+Enter are kept.
   /// A launch where Enter does not open the sheet is
   /// set aside and the example opened again, up to three times. Each
   /// launch prints a C10KEYS line, so the loss rate on CI can be read from
@@ -325,7 +328,7 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeClosesTheSheet() throws {
     try requireEscapeKey()
     for slug in Self.escapes {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       press(Self.tab)
       escape()
       expectClosed(slug, 1, pressed: "none", "\(slug): Escape")
@@ -341,7 +344,7 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeDoesNothingInTheBadExamples() throws {
     try requireEscapeKey()
     for slug in ["bad-not-dismissible", "bad-persistent"] {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       escape()
       sleep(1)
       expectShown(slug, true, "\(slug): Escape")

@@ -48,8 +48,17 @@ final class I04KeyboardActionsUITests: XCTestCase, CountedTechniqueUITest {
   private static let left = XCUIKeyboardKey.leftArrow.rawValue
   private static let enter = "\n"
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: part(slug, "trailhead"), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
+  /// left the example on screen. Every test that sends a key with a
+  /// modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    if keyLog {
+      openWarmedUp(slug, waitingFor: part(slug, "trailhead"), file: file, line: line)
+      XCTAssertTrue(part(slug, "trailhead").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+    } else {
+      open(slug, waitingFor: part(slug, "trailhead"), file: file, line: line)
+    }
   }
 
   private func part(_ slug: String, _ name: String) -> XCUIElement { element("i04-\(slug)-\(name)") }
@@ -366,12 +375,16 @@ final class I04KeyboardActionsUITests: XCTestCase, CountedTechniqueUITest {
   /// the test tool or by the system there is not established, so the test
   /// runs on iOS 27 and later only
   /// (docs/evidence/probes/i04/ci_ios_26_5_control_f.txt; spec, section 7).
+  ///
+  /// The example is warmed up for Command and Shift (openWarmedUp), not for
+  /// Control: whether a Control seen to arrive goes on arriving has not been
+  /// measured, so this is no reason yet to run the test before iOS 27.
   func testGoodRemapTheSwitchMovesFToControlF() throws {
     if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 {
       throw XCTSkip("Control+F did not arrive with its modifier every time before iOS 27")
     }
     let slug = "good-remap"
-    open(slug)
+    open(slug, keyLog: true)
     tabToStrip()
     press(Self.tab)
     press(Self.tab)
@@ -407,8 +420,8 @@ final class I04KeyboardActionsUITests: XCTestCase, CountedTechniqueUITest {
   // match; an f pasted with Command+V goes in through the text field's own
   // paste; and typeText, the way an on-screen keyboard's text arrives,
   // never meets the shortcut at all (docs/evidence/probes/i04/README.md).
-  private func badPageNoteLosesItsF(_ slug: String) {
-    open(slug)
+  private func badPageNoteLosesItsF(_ slug: String, keyLog: Bool = false) {
+    open(slug, keyLog: keyLog)
     tabToStrip()
     press(Self.tab)
     press(Self.tab)
@@ -420,7 +433,7 @@ final class I04KeyboardActionsUITests: XCTestCase, CountedTechniqueUITest {
 
   func testBadPageShortcutShiftFTypesACapitalF() {
     let slug = "bad-page-shortcut"
-    badPageNoteLosesItsF(slug)
+    badPageNoteLosesItsF(slug, keyLog: true)
     press("f", .shift)
     waitFor("\(slug) note after Shift+F", "leaF", { self.note(slug) })
     expectFavourites(slug, "Trailhead")
@@ -429,7 +442,7 @@ final class I04KeyboardActionsUITests: XCTestCase, CountedTechniqueUITest {
   func testBadPageShortcutAnFPastedWithCommandVGoesIn() {
     let slug = "bad-page-shortcut"
     UIPasteboard.general.string = "f"
-    badPageNoteLosesItsF(slug)
+    badPageNoteLosesItsF(slug, keyLog: true)
     press("v", .command)
     // iOS may ask whether the app may paste what another app copied.
     let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow Paste"]

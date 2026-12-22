@@ -40,8 +40,19 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
 
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c08-\(slug)-\(part)") }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: countElement(slug), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
+  /// pressed nothing, opened nothing and left the example on screen. Every
+  /// test that sends a key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    if keyLog {
+      openWarmedUp(slug, waitingFor: countElement(slug), file: file, line: line)
+      XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): the warm-up pressed nothing", file: file, line: line)
+      XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), file: file, line: line)
+    }
   }
 
   private func press(_ key: String, _ flags: XCUIElement.KeyModifierFlags = [], times: Int = 1) {
@@ -83,8 +94,10 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
   private func pressedLine(_ slug: String) -> String { control(slug, "pressed").label }
 
   /// Opens `slug`, tabs to Share trip (Back first), and presses Enter.
-  private func showByKeyboard(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, file: file, line: line)
+  private func showByKeyboard(
+    _ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    open(slug, keyLog: keyLog, file: file, line: line)
     press(Self.tab, times: 2)
     press(Self.enter)
     expectShown(slug, true, "\(slug): Enter on Share trip", file: file, line: line)
@@ -120,13 +133,16 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
   /// arrives or not, and the check asserts it pressed nothing, opened
   /// nothing and left the example on screen. The counted Shift+Tab is then
   /// the second key with a modifier.
+  /// C10's copy of this check lost the Shift all the same, so the example
+  /// is opened with the key log and warmed up first (openWarmedUp);
+  /// the Shift alone and the Shift+Enter are kept.
   /// A launch where Enter does not open the dialog is
   /// set aside and the example opened again, up to three times. Each
   /// launch prints a C08KEYS line, so the loss rate on CI can be read from
   /// the log.
   private func showByShiftTab(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     for attempt in 1...3 {
-      open(slug, file: file, line: line)
+      open(slug, keyLog: true, file: file, line: line)
       app.typeKey(XCUIKeyboardKey.shift.rawValue, modifierFlags: [])
       usleep(700_000)
       XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): Shift alone pressed nothing", file: file, line: line)
@@ -272,7 +288,7 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeClosesTheDialog() throws {
     try requireEscapeKey()
     for slug in Self.focusIn {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       press(Self.tab)
       escape()
       expectClosed(slug, 1, pressed: "none", "\(slug): Escape")
@@ -286,7 +302,7 @@ final class C08ModalDialogUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeDoesNothingInTheBadExamples() throws {
     try requireEscapeKey()
     for slug in ["bad-focus-left-behind", "bad-overlay"] {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       escape()
       sleep(1)
       expectShown(slug, true, "\(slug): Escape")

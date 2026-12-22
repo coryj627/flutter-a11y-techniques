@@ -40,8 +40,18 @@ final class I02FocusOrderUITests: XCTestCase, CountedTechniqueUITest {
     "bad-order-missing": ["map", "water", "weather", "closures", "save", "aid"],
   ]
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: countElement(slug), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
+  /// checked nothing and left the example on screen. Every test that sends
+  /// a key with a modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    if keyLog {
+      openWarmedUp(slug, waitingFor: countElement(slug), file: file, line: line)
+      XCTAssertTrue(countElement(slug).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertTrue(Self.boxes.allSatisfy { value(slug, $0) == "0" }, "\(slug): the warm-up checked nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), file: file, line: line)
+    }
   }
 
   private func control(_ slug: String, _ c: String) -> XCUIElement { element("i02-\(slug)-\(c)") }
@@ -163,7 +173,7 @@ final class I02FocusOrderUITests: XCTestCase, CountedTechniqueUITest {
     }
     for slug in Self.all {
       let order = Self.tabOrder[slug]!
-      open(slug)
+      open(slug, keyLog: true)
       // Forward to the last stop, checking each box on the way.
       press(Self.tab)  // Back
       var on = Set<String>()

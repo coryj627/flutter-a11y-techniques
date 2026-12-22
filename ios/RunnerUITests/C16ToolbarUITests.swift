@@ -32,8 +32,18 @@ final class C16ToolbarUITests: XCTestCase, TechniqueUITest {
 
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c16-\(slug)-\(part)") }
 
-  private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, waitingFor: control(slug, "pressed"), file: file, line: line)
+  /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
+  /// modifiers warmed up (openWarmedUp), which is asserted to have pressed
+  /// nothing and left the example on screen. A test that sends a key with a
+  /// modifier opens its example so.
+  private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+    if keyLog {
+      openWarmedUp(slug, waitingFor: control(slug, "pressed"), file: file, line: line)
+      XCTAssertTrue(control(slug, "pressed").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+      XCTAssertEqual(pressedLine(slug), "Pressed: none", "\(slug): the warm-up pressed nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: control(slug, "pressed"), file: file, line: line)
+    }
   }
 
   private func press(_ key: String, times: Int = 1, modifiers: XCUIElement.KeyModifierFlags = []) {
@@ -104,7 +114,7 @@ final class C16ToolbarUITests: XCTestCase, TechniqueUITest {
   // toolbar or wraps, or when Tab is kept in it.
   func testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt() {
     let slug = "good-widgets"
-    open(slug)
+    open(slug, keyLog: true)
     press(Self.tab, times: 2)
     press(Self.left, times: 2)
     press(Self.space)
