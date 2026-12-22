@@ -1,0 +1,37 @@
+run: completed success
+== job 157107084592
+C14MODPROBE E no warm-up | launch 1: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 2: [Tab][Tab][Tab+Shift]
+C14MODPROBE E no warm-up | launch 3: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 4: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 5: [Tab][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 6: [Tab][Tab][Tab]
+C14MODPROBE E no warm-up | launch 7: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 8: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 1: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 2: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 3: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (3 sent, log: Last key: Escape, Escapes: 1) | launch 4: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 5: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 6: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 7: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 8: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (354.095 seconds).
+== job 157107085205
+C14MODPROBE E no warm-up | launch 1: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 2: [Tab][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 3: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 4: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 5: [Tab][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 6: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 7: [Tab+Shift][Tab+Shift][Tab+Shift]
+C14MODPROBE E no warm-up | launch 8: [Tab][Tab+Shift][Tab+Shift]
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 1: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 2: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 3: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 4: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 5: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 6: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 7: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+C14MODPROBE F warmed by Command+period (2 sent, log: Last key: Escape, Escapes: 1) | launch 8: [Tab+Shift][Tab+Shift][Tab+Shift] | status shown: true
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (316.617 seconds).

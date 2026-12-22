@@ -35,6 +35,10 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
 
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
     open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: status(slug), file: file, line: line)
+    if keyLog {
+      warmUpKeyModifiers(slug, file: file, line: line)
+      XCTAssertTrue(status(slug).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+    }
   }
 
   /// The example's one text field.

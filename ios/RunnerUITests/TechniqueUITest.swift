@@ -51,6 +51,52 @@ extension TechniqueUITest {
     XCTFail("\(slug) did not open after three attempts", file: file, line: line)
   }
 
+  /// Sends Command+period, right after an example opened with the app's
+  /// key log (`?keylog=1`), until the log counts one as Escape: at most six,
+  /// then the test fails. Call it before anything has keyboard focus or is
+  /// open, where neither Escape nor a plain "." does anything.
+  ///
+  /// On CI's iOS 26.5 simulator a key sent with a modifier loses it only
+  /// at the start of a launch (docs/evidence/probes/ios-modifiers/
+  /// README.md). The first Command+period of a launch arrived as a plain
+  /// "." in 72 of 78 launches and the second in a few of those; none of
+  /// the 122 sent after the first that arrived lost its modifier. Shift+Tab
+  /// lost its Shift the same way, in 6 of 16 launches, and in none of 16
+  /// after a Command+period had arrived. A test that set such a launch
+  /// aside and opened the example again was back at the start, which is
+  /// why three launches could each lose the key (C10, C14 and F15 on wave
+  /// 6's pull requests). After this, the keys a test judges are sent in
+  /// the part of the launch where modifiers arrive. On iOS 27 the first
+  /// Command+period arrives.
+  ///
+  /// The Escapes sent here are in the log's count, so a test compares the
+  /// count before and after its own Escape, never with a fixed number.
+  func warmUpKeyModifiers(_ context: String, file: StaticString = #filePath, line: UInt = #line) {
+    func escapes() -> Int? {
+      let log = element("key-log")
+      let text = log.exists ? log.label : ""
+      guard let range = text.range(of: #"Escapes: (\d+)$"#, options: .regularExpression) else { return nil }
+      return Int(text[range].dropFirst("Escapes: ".count))
+    }
+    guard let before = escapes() else {
+      XCTFail("\(context): the key log cannot be read before the warm-up", file: file, line: line)
+      return
+    }
+    for sent in 1...6 {
+      app.typeKey(".", modifierFlags: .command)
+      let deadline = Date().addingTimeInterval(2.5)
+      while (escapes() ?? before) <= before && Date() < deadline { usleep(150_000) }
+      if (escapes() ?? before) > before {
+        if sent > 1 {
+          print("\(Self.technique)KEYS \(context): warm-up, Command+period arrived as Escape on press \(sent)")
+        }
+        usleep(500_000)
+        return
+      }
+    }
+    XCTFail("\(context): no Command+period of six arrived as Escape in the warm-up", file: file, line: line)
+  }
+
   /// Scrolls the screen to its end, with VoiceOver off, as a person scrolls
   /// down to an example whose lines above it push its end below the view:
   /// for a custom solution, its note (docs/custom-solutions.md). VoiceOver's

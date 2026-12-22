@@ -51,6 +51,10 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
   /// Opens `slug`; with `keyLog`, with the app's key log shown.
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
     open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: status(slug), file: file, line: line)
+    if keyLog {
+      warmUpKeyModifiers(slug, file: file, line: line)
+      XCTAssertTrue(status(slug).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
+    }
   }
 
   private func press(_ key: String, times: Int = 1) {

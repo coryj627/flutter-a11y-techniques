@@ -1,0 +1,55 @@
+run: completed success
+== job 157052522828
+Xcode 26.6
+C14MODPROBE A typeKey(., command) | launch 1: EEEEEE | log: Last key: Escape, Escapes: 6 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 2: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 3: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 4: xxEEEE | log: Last key: Escape, Escapes: 4 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 5: xxEEEE | log: Last key: Escape, Escapes: 4 | status shown: true
+C14MODPROBE A typeKey(., command) | TOTAL 24/30
+C14MODPROBE B perform(command){typeKey(., [])} | launch 1: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 2: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 3: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 4: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 5: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | TOTAL 25/30
+C14MODPROBE C perform(command){typeKey(., command)} | launch 1: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 2: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 3: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 4: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 5: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | TOTAL 0/30
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 1: xxEEEE | log: Last key: Escape, Escapes: 4 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 2: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 3: EEEEEE | log: Last key: Escape, Escapes: 6 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 4: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 5: EEEEEE | log: Last key: Escape, Escapes: 6 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | TOTAL 26/30
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (1088.480 seconds).
+== job 157052523520
+Xcode 26.6
+C14MODPROBE A typeKey(., command) | launch 1: EEEEEE | log: Last key: Escape, Escapes: 6 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 2: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 3: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 4: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE A typeKey(., command) | launch 5: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE A typeKey(., command) | TOTAL 26/30
+C14MODPROBE B perform(command){typeKey(., [])} | launch 1: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 2: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 3: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 4: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | launch 5: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE B perform(command){typeKey(., [])} | TOTAL 25/30
+C14MODPROBE C perform(command){typeKey(., command)} | launch 1: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 2: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 3: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 4: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | launch 5: xxxxxx | log: Last key: ., Escapes: 0 | status shown: true
+C14MODPROBE C perform(command){typeKey(., command)} | TOTAL 0/30
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 1: EEEEEE | log: Last key: Escape, Escapes: 6 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 2: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 3: xxEEEE | log: Last key: Escape, Escapes: 4 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 4: xEEEEE | log: Last key: Escape, Escapes: 5 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | launch 5: EEEEEE | log: Last key: Escape, Escapes: 6 | status shown: true
+C14MODPROBE D typeKey(command) then typeKey(., command) | TOTAL 26/30
+Test Case '-[RunnerUITests.C14MenuButtonUITests testProbeModifierDelivery]' passed (1088.592 seconds).
