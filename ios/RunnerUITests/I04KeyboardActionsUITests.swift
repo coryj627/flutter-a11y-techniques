@@ -375,6 +375,10 @@ final class I04KeyboardActionsUITests: XCTestCase, CountedTechniqueUITest {
   /// the test tool or by the system there is not established, so the test
   /// runs on iOS 27 and later only
   /// (docs/evidence/probes/i04/ci_ios_26_5_control_f.txt; spec, section 7).
+  ///
+  /// The example is warmed up for Command and Shift (openWarmedUp), not for
+  /// Control: whether a Control seen to arrive goes on arriving has not been
+  /// measured, so this is no reason yet to run the test before iOS 27.
   func testGoodRemapTheSwitchMovesFToControlF() throws {
     if ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 {
       throw XCTSkip("Control+F did not arrive with its modifier every time before iOS 27")

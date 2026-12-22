@@ -120,6 +120,7 @@ whose only modifier is Command, call it.
 `openWarmedUp`, in the same file, does that and then sends Shift+period
 until the log counts a key that arrived with its Shift, 20 at most, and
 opens the example again if none did, up to three launches. The tests in
-C06, C08, C09, C10, F16, I02, I04 and I08 that send a key with a modifier
+C06, C08, C09, C10, C16, F16, I02, I04 and I08 that send a key with a modifier
 open their example with it. The key log counts shifted keys for this
-("Shifted: 1").
+("Shifted: 1"). Control, which only I04 sends, is not warmed up: that test
+runs on iOS 27 and later only.

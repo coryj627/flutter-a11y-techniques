@@ -96,8 +96,10 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   private func pressedLine(_ slug: String) -> String { control(slug, "pressed").label }
 
   /// Opens `slug`, tabs to Change order (Back first), and presses Enter.
-  private func showByKeyboard(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
-    open(slug, file: file, line: line)
+  private func showByKeyboard(
+    _ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    open(slug, keyLog: keyLog, file: file, line: line)
     press(Self.tab, times: 2)
     press(Self.enter)
     expectShown(slug, true, "\(slug): Enter on Change order", file: file, line: line)
@@ -326,7 +328,7 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeClosesTheSheet() throws {
     try requireEscapeKey()
     for slug in Self.escapes {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       press(Self.tab)
       escape()
       expectClosed(slug, 1, pressed: "none", "\(slug): Escape")
@@ -342,7 +344,7 @@ final class C10BottomSheetUITests: XCTestCase, CountedTechniqueUITest {
   func testEscapeDoesNothingInTheBadExamples() throws {
     try requireEscapeKey()
     for slug in ["bad-not-dismissible", "bad-persistent"] {
-      showByKeyboard(slug)
+      showByKeyboard(slug, keyLog: true)
       escape()
       sleep(1)
       expectShown(slug, true, "\(slug): Escape")
