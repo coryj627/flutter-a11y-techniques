@@ -48,16 +48,17 @@ final class C09AlertDialogUITests: XCTestCase, CountedTechniqueUITest {
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c09-\(slug)-\(part)") }
 
   /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
-  /// modifiers warmed up (warmUpKeyModifiers), which is asserted to have
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
   /// pressed nothing, opened nothing and left the example on screen. Every
   /// test that sends a key with a modifier opens its example so.
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
-    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: countElement(slug), file: file, line: line)
     if keyLog {
-      warmUpKeyModifiers(slug, file: file, line: line)
+      openWarmedUp(slug, waitingFor: countElement(slug), file: file, line: line)
       XCTAssertTrue(control(slug, "open").exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
       XCTAssertTrue(counts(slug) == (0, 0), "\(slug): the warm-up pressed nothing", file: file, line: line)
       XCTAssertFalse(shown(slug), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), file: file, line: line)
     }
   }
 

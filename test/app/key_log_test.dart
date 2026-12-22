@@ -71,7 +71,7 @@ void main() {
     final plainCount = _count(plainNodes);
     await pump(tester, '/t/C01/good-text?keylog=1');
     expect(find.byType(KeyLog), findsOneWidget);
-    expect(texts(), [...plain, 'Last key: none, Escapes: 0']);
+    expect(texts(), [...plain, 'Last key: none, Shifted: 0, Escapes: 0']);
     // One node more: the log's.
     expect(
       _count(tester.getSemantics(find.byType(MaterialApp))),
@@ -103,7 +103,10 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Over the page'), findsNothing);
-    expect(tester.getSemantics(log).label, 'Last key: Escape, Escapes: 1');
+    expect(
+      tester.getSemantics(log).label,
+      'Last key: Escape, Shifted: 0, Escapes: 1',
+    );
   });
 
   testWidgets(
@@ -131,25 +134,55 @@ void main() {
       );
       await tester.pump();
       final log = find.bySemanticsIdentifier('key-log');
-      expect(tester.getSemantics(log).label, 'Last key: none, Escapes: 0');
+      expect(
+        tester.getSemantics(log).label,
+        'Last key: none, Shifted: 0, Escapes: 0',
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
-      expect(tester.getSemantics(log).label, 'Last key: Escape, Escapes: 1');
+      expect(
+        tester.getSemantics(log).label,
+        'Last key: Escape, Shifted: 0, Escapes: 1',
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.period);
       await tester.pump();
-      expect(tester.getSemantics(log).label, 'Last key: ., Escapes: 1');
+      expect(
+        tester.getSemantics(log).label,
+        'Last key: ., Shifted: 0, Escapes: 1',
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
-      expect(tester.getSemantics(log).label, 'Last key: Escape, Escapes: 2');
+      expect(
+        tester.getSemantics(log).label,
+        'Last key: Escape, Shifted: 0, Escapes: 2',
+      );
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
-      expect(tester.getSemantics(log).label, 'Last key: Space, Escapes: 2');
+      expect(
+        tester.getSemantics(log).label,
+        'Last key: Space, Shifted: 0, Escapes: 2',
+      );
+      // A key pressed while Shift is held counts; Shift alone does not.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pump();
+      expect(tester.getSemantics(log).label, contains('Shifted: 0,'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.period);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.period);
+      await tester.pump();
+      expect(
+        tester.getSemantics(log).label,
+        'Last key: ., Shifted: 1, Escapes: 2',
+      );
       // The log handled none of them: the focused widget had each.
       expect(reached, [
         LogicalKeyboardKey.escape,
         LogicalKeyboardKey.period,
         LogicalKeyboardKey.escape,
         LogicalKeyboardKey.space,
+        LogicalKeyboardKey.shiftLeft,
+        LogicalKeyboardKey.period,
+        LogicalKeyboardKey.period,
       ]);
     },
   );

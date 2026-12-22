@@ -252,8 +252,9 @@ class _FollowLinkIntent extends Intent {
 }
 
 /// The key log, for UI tests only: the last key that reached the app, and
-/// how many Escapes have, as one line of text, "Last key: Escape,
-/// Escapes: 1", identified `key-log`. The app shows it ([KeyLogHost]) only
+/// how many keys pressed with Shift held and how many Escapes have, as one
+/// line of text, "Last key: Escape, Shifted: 0, Escapes: 1", identified
+/// `key-log`. The app shows it ([KeyLogHost]) only
 /// once an example is opened with the test-only flag `?keylog=1`
 /// (`ExampleRoute.keyLog`), so no normal run or screen reader walk has it.
 ///
@@ -261,7 +262,9 @@ class _FollowLinkIntent extends Intent {
 /// ignored. XCUITest sends Escape as Command+period, which before iOS 27
 /// does not arrive as Escape every time (I08): after sending it, a test
 /// reads the count of Escapes, and judges what the example did only once
-/// it has gone up. The log reads every key down from [HardwareKeyboard]
+/// it has gone up. A key sent with Shift can lose it in the same way; the
+/// count of shifted keys shows whether one arrived
+/// (docs/evidence/probes/ios-modifiers/README.md). The log reads every key down from [HardwareKeyboard]
 /// and handles none, so the keys still go where they would.
 class KeyLog extends StatefulWidget {
   const KeyLog({super.key});
@@ -273,6 +276,13 @@ class KeyLog extends StatefulWidget {
 class _KeyLogState extends State<KeyLog> {
   String _last = 'none';
   int _escapes = 0;
+  int _shifted = 0;
+
+  static final _shiftKeys = {
+    LogicalKeyboardKey.shift,
+    LogicalKeyboardKey.shiftLeft,
+    LogicalKeyboardKey.shiftRight,
+  };
 
   /// The key's label, or for a key whose label is blank, as Space's is, a
   /// name (debugName is null outside debug builds).
@@ -289,6 +299,10 @@ class _KeyLogState extends State<KeyLog> {
       setState(() {
         _last = _name(event.logicalKey);
         if (event.logicalKey == LogicalKeyboardKey.escape) _escapes++;
+        if (HardwareKeyboard.instance.isShiftPressed &&
+            !_shiftKeys.contains(event.logicalKey)) {
+          _shifted++;
+        }
       });
     }
     return false;
@@ -310,7 +324,7 @@ class _KeyLogState extends State<KeyLog> {
   Widget build(BuildContext context) {
     return Semantics(
       identifier: 'key-log',
-      child: Text('Last key: $_last, Escapes: $_escapes'),
+      child: Text('Last key: $_last, Shifted: $_shifted, Escapes: $_escapes'),
     );
   }
 }

@@ -22,16 +22,17 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
   }
 
   /// Opens `slug`; with `keyLog`, with the app's key log shown and the key
-  /// modifiers warmed up (warmUpKeyModifiers), which is asserted to have
+  /// modifiers warmed up (openWarmedUp), which is asserted to have
   /// pressed nothing, opened nothing and left the example on screen. Every
   /// test that sends a key with a modifier opens its example so.
   private func open(_ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
-    open(keyLog ? "\(slug)?keylog=1" : slug, waitingFor: countElement(slug), settle: 300_000, file: file, line: line)
     if keyLog {
-      warmUpKeyModifiers(slug, file: file, line: line)
+      openWarmedUp(slug, waitingFor: countElement(slug), settle: 300_000, file: file, line: line)
       XCTAssertTrue(countElement(slug).exists, "\(slug): the warm-up left the example on screen", file: file, line: line)
       XCTAssertEqual(countElement(slug).label, "\(Self.countLabel): 0", "\(slug): the warm-up pressed nothing", file: file, line: line)
       XCTAssertFalse(shown(Self.panelText), "\(slug): the warm-up opened nothing", file: file, line: line)
+    } else {
+      open(slug, waitingFor: countElement(slug), settle: 300_000, file: file, line: line)
     }
   }
 
@@ -215,8 +216,8 @@ final class C06DisclosureUITests: XCTestCase, CountedTechniqueUITest {
   /// So each launch starts with Shift alone, asserted to change nothing.
   /// That did not stop it: on main's CI run 50986061307 three launches each
   /// lost the Shift. So the example is opened with the key log and warmed
-  /// up first, until a Command+period is seen to arrive
-  /// (warmUpKeyModifiers); the Shift alone and the set-aside are kept.
+  /// up first, until a key is seen to arrive with its Shift
+  /// (openWarmedUp); the Shift alone and the set-aside are kept.
   ///
   /// A lost Shift cannot be seen on a Shift+Tab here: Back is the screen's
   /// only stop, so Tab and Shift+Tab both land on it. Nor may it be read

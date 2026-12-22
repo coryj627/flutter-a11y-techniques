@@ -56,13 +56,14 @@ extension TechniqueUITest {
   /// then the test fails. Call it before anything has keyboard focus or is
   /// open, where neither Escape nor a plain "." does anything.
   ///
-  /// On CI's iOS 26.5 simulator a key sent with a modifier loses it only
+  /// This is for tests whose only modifier is Command. It does not keep
+  /// Shift: a test that sends Shift opens its example with openWarmedUp.
+  ///
+  /// On CI's iOS 26.5 simulator a Command+period lost its modifier only
   /// at the start of a launch (docs/evidence/probes/ios-modifiers/
   /// README.md). The first Command+period of a launch arrived as a plain
   /// "." in 72 of 78 launches and the second in a few of those; none of
-  /// the 122 sent after the first that arrived lost its modifier. Shift+Tab
-  /// lost its Shift the same way, in 6 of 16 launches, and in none of 16
-  /// after a Command+period had arrived. A test that set such a launch
+  /// the 122 sent after the first that arrived lost its modifier. A test that set such a launch
   /// aside and opened the example again was back at the start, which is
   /// why three launches could each lose the key (C10, C14 and F15 on wave
   /// 6's pull requests). After this, the keys a test judges are sent in
@@ -95,6 +96,49 @@ extension TechniqueUITest {
       }
     }
     XCTFail("\(context): no Command+period of six arrived as Escape in the warm-up", file: file, line: line)
+  }
+
+  /// Opens `slug` with the app's key log and warms up both modifiers the
+  /// tests send: Command (warmUpKeyModifiers), then Shift, by Shift+period
+  /// until the log counts one that arrived with its Shift. For a test that
+  /// sends a key with Shift.
+  ///
+  /// Each modifier has to be seen to arrive itself. On the local iOS 27.2
+  /// simulator, with Command+period seen to arrive, the first Shift+Tab
+  /// still lost its Shift in 12 of 24 launches; in the 41 of 48 launches
+  /// where a Shift+period or Shift+Enter had been seen to arrive, none of
+  /// the 164 Shift+Tabs after it did
+  /// (docs/evidence/probes/ios-modifiers/README.md). Like Command+period,
+  /// Shift+period does nothing before anything has keyboard focus. It took
+  /// up to eight presses, and in 7 launches more, so 20 are sent; a launch
+  /// in which none arrives is given up before any key a test judges, and
+  /// the example opened again, up to three launches.
+  func openWarmedUp(
+    _ slug: String, waitingFor marker: @autoclosure () -> XCUIElement, settle: useconds_t = 0,
+    file: StaticString = #filePath, line: UInt = #line
+  ) {
+    func shifted() -> Int {
+      let log = element("key-log")
+      let text = log.exists ? log.label : ""
+      guard let range = text.range(of: #"Shifted: \d+"#, options: .regularExpression) else { return 0 }
+      return Int(text[range].dropFirst("Shifted: ".count)) ?? 0
+    }
+    for launch in 1...3 {
+      open("\(slug)?keylog=1", waitingFor: marker(), settle: settle, file: file, line: line)
+      warmUpKeyModifiers(slug, file: file, line: line)
+      for sent in 1...20 {
+        app.typeKey(".", modifierFlags: .shift)
+        let deadline = Date().addingTimeInterval(0.7)
+        while shifted() == 0 && Date() < deadline { usleep(100_000) }
+        if shifted() > 0 {
+          if sent > 1 { print("\(Self.technique)KEYS \(slug): warm-up, Shift arrived on press \(sent)") }
+          usleep(500_000)
+          return
+        }
+      }
+      print("\(Self.technique)KEYS \(slug): warm-up, no Shift of 20 arrived in launch \(launch)")
+    }
+    XCTFail("\(slug): no Shift arrived in the warm-up in three launches", file: file, line: line)
   }
 
   /// Scrolls the screen to its end, with VoiceOver off, as a person scrolls
