@@ -70,7 +70,7 @@ abstract class TechniqueTest(private val technique: String) {
      */
     protected fun openExample(slug: String, waitFor: BySelector, idle: Boolean = true, settleMillis: Long = 0) {
         launch(slug)
-        assertTrue("example $slug did not open", waitScrollingDown(waitFor, 20_000))
+        assertTrue("example $slug did not open", waitScrolling(waitFor, 20_000))
         assertWindowFocus(slug)
         if (idle) device.waitForIdle()
         if (settleMillis > 0) Thread.sleep(settleMillis)
@@ -122,15 +122,25 @@ abstract class TechniqueTest(private val technique: String) {
      * 320 by 640 screen and leaves the count below the view. So once the
      * screen is up and the node is not there, the screen is scrolled down a
      * step at a time, as a person scrolls to it. Where the node is in view
-     * from the start, as on a large screen, nothing is scrolled.
+     * from the start, as on a large screen, nothing is scrolled. At the end
+     * the scrolling turns round, and again at the top: a screen that came up
+     * more than a second after the launch may have been scrolled past a node
+     * that was in view at its top.
      */
-    private fun waitScrollingDown(selector: BySelector, timeoutMillis: Long): Boolean {
+    private fun waitScrolling(selector: BySelector, timeoutMillis: Long): Boolean {
         val end = System.currentTimeMillis() + timeoutMillis
+        var action = AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
         while (System.currentTimeMillis() < end) {
             if (device.wait(Until.hasObject(selector), 1_000)) return true
-            val view = first(automation.rootInActiveWindow) { it.isScrollable }
-            if (view != null && view.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) {
+            val view = first(automation.rootInActiveWindow) { it.isScrollable } ?: continue
+            if (view.performAction(action)) {
                 device.waitForIdle()
+            } else {
+                action = if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
+                    AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                } else {
+                    AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                }
             }
         }
         return device.hasObject(selector)
