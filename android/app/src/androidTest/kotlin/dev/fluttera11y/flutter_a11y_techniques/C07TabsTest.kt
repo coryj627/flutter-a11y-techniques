@@ -25,6 +25,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val BUTTON = "android.widget.Button"
+/** The class of a node Flutter gives no role: it gives Android most roles by class name. */
+private const val PLAIN = "android.view.View"
+/** The class of a bar whose tabs do not fit: that it scrolls, not that it is a tab bar. */
+private const val SCROLLS = "android.widget.HorizontalScrollView"
 
 private const val CUPERTINO = "bad-cupertino-tab-bar"
 private const val NO_STATE = "bad-no-selected-state"
@@ -184,9 +188,11 @@ class C07TabsTest : TechniqueTest("C07") {
         extras.getCharSequence("AccessibilityNodeInfo.roleDescription")?.toString()
 
     // A tab of a TabBar or a CupertinoTabBar has its name, "Tab 1 of 3" and
-    // its selected state, and no role: no role description and no button
-    // class (FL-850, FL-854). No ancestor is a list (FL-850). Written to
-    // fail when Flutter gives a role or a list.
+    // its selected state, and no role: no role description, and the class of
+    // a node with none (FL-850, FL-854). No ancestor is a list, and what is
+    // between a TabBar's tab and the group "Project Fern", the bar and its
+    // scroll view, has no role either (FL-850). Written to fail when Flutter
+    // gives a role or a list.
     @Test
     fun eachTabHasItsNameAndStateButNoRole() {
         for (slug in TAB_BARS + CUPERTINO) {
@@ -203,12 +209,24 @@ class C07TabsTest : TechniqueTest("C07") {
                     assertEquals("$slug ${s.id}", if (slug == CUPERTINO) "${s.tab}, $place" else "${s.tab}\n$place", n!!.name())
                     assertEquals("$slug ${s.id} selected", s == on, n.isSelected)
                     assertNull("$slug ${s.id} role description", n.roleDescription())
-                    assertFalse("$slug ${s.id} is a button", n.type() == BUTTON)
+                    assertEquals("$slug ${s.id} class", PLAIN, n.type())
                     assertTrue("$slug ${s.id} clickable", n.hasClickAction())
                     var up = n.parent
+                    var bar = 0
+                    var inGroup = slug != CUPERTINO
                     while (up != null) {
+                        if (up.says() == "Project Fern") inGroup = false
                         assertNull("$slug ${s.id}: an ancestor is a list: ${describe(up)}", up.collectionInfo)
+                        assertNull("$slug ${s.id}: an ancestor has a role: ${describe(up)}", up.roleDescription())
+                        if (inGroup) {
+                            bar++
+                            assertTrue("$slug ${s.id}: the bar has a class of its own: ${describe(up)}", up.type() in listOf(PLAIN, SCROLLS))
+                        }
                         up = up.parent
+                    }
+                    if (slug != CUPERTINO) {
+                        assertFalse("$slug ${s.id}: not in the group", inGroup)
+                        assertTrue("$slug ${s.id}: no bar between it and the group", bar > 0)
                     }
                 }
             }
@@ -245,8 +263,15 @@ class C07TabsTest : TechniqueTest("C07") {
         }
     }
 
+    /** Neither a role description nor a class that says what the panel is (FL-850). */
+    private fun assertNoRole(what: String, n: AccessibilityNodeInfo) {
+        assertNull("$what: a role: ${describe(n)}", n.roleDescription())
+        assertEquals("$what: the class: ${describe(n)}", PLAIN, n.type())
+    }
+
     // A panel is named by its tab, and its heading, texts and button are
-    // nodes of their own, the heading a heading.
+    // nodes of their own, the heading a heading. The panel has no role
+    // (FL-850). Written to fail when Flutter gives it one.
     @Test
     fun aPanelIsNamedAndKeepsItsStructure() {
         for (slug in ALL - MERGED) {
@@ -254,6 +279,7 @@ class C07TabsTest : TechniqueTest("C07") {
             for (s in sections(slug).take(2)) {
                 choose(slug, s)
                 val panel = find(slug, "panel ${s.id}") { it.says() == s.name && it.childCount > 0 && !it.hasClickAction() }
+                assertNoRole("$slug ${s.id} panel", panel)
                 val inside = nodesOf(panel).drop(1).filter { it.says().isNotEmpty() }
                 val expected = listOf(s.heading, s.first, s.second, s.action)
                 assertEquals("$slug ${s.id}", expected, inside.map { it.says() }.filter { it in expected })
@@ -272,6 +298,7 @@ class C07TabsTest : TechniqueTest("C07") {
             val all = "${s.heading}\n${s.first}\n${s.second}"
             val merged = find(MERGED, "merged panel") { it.says() == all }
             assertTrue(s.id, merged.isHeading)
+            assertNoRole("${s.id} panel", merged)
             for (alone in listOf(s.heading, s.first, s.second)) {
                 assertTrue("${s.id}: $alone on its own", screen(MERGED).none { it.says() == alone })
             }
@@ -292,9 +319,11 @@ class C07TabsTest : TechniqueTest("C07") {
         }
     }
 
-    // Each tab is a Tab stop; the arrow keys move focus, open nothing and
-    // stop at the ends; Home and End do nothing (FL-852). Then Space and
-    // Enter open the tab with focus, and Tab goes on into the panel.
+    // Each tab is a Tab stop; the arrow keys move focus and open nothing;
+    // Right on the last tab and Left on the first stay there, since on a
+    // phone no control lies further that way (the widget tests drive a
+    // window where one does); Home and End do nothing (FL-852). Then Space
+    // and Enter open the tab with focus, and Tab goes on into the panel.
     @Test
     fun tabStopsAndArrowKeys() {
         for (slug in TAB_BARS + NO_STATE) {
@@ -305,7 +334,8 @@ class C07TabsTest : TechniqueTest("C07") {
             // MOVE_HOME and MOVE_END are the Home and End keys; HOME is Android's own.
             key("MOVE_HOME")
             assertEquals("$slug Home", ids.last(), stop(slug))
-            val back = ids.reversed().drop(1)
+            assertEquals("$slug: Right on the last tab", listOf(ids.last()), moves(slug, "DPAD_RIGHT", listOf(ids.last())))
+            val back = ids.reversed().drop(1) + ids.first()
             assertEquals("$slug Left", back, moves(slug, "DPAD_LEFT", back))
             key("MOVE_END")
             assertEquals("$slug End", ids.first(), stop(slug))
@@ -330,12 +360,8 @@ class C07TabsTest : TechniqueTest("C07") {
     fun badCupertinoTabBarIsNeverReachedByTab() {
         openForKeys(CUPERTINO)
         assertTrue("Tab reaches the panel's button", tabTo(CUPERTINO, "action"))
-        val stops = mutableListOf<String>()
-        repeat(5) { key("TAB"); stops.add(stop(CUPERTINO)) }
-        val tabs = sections(CUPERTINO).map { it.id }
-        assertTrue("Tab stops: $stops", stops.none { it in tabs })
-        assertTrue("Tab came round to the button: $stops", "action" in stops)
-        for (s in sections(CUPERTINO)) assertFalse("${s.id} focusable", tab(CUPERTINO, s).actionList.any { it.id == AccessibilityNodeInfo.ACTION_FOCUS })
+        val round = listOf("back", "action", "back", "action", "back")
+        assertEquals("Tab stops", round, moves(CUPERTINO, "TAB", round))
         assertEquals("Showing: Overview", showing(CUPERTINO))
     }
 

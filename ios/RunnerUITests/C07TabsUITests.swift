@@ -183,8 +183,10 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
     }
   }
 
-  // Each tab is a Tab stop; the arrow keys move focus, open nothing and
-  // stop at the ends; Home and End do nothing (FL-852). Space opens the tab
+  // Each tab is a Tab stop; the arrow keys move focus and open nothing;
+  // Right on the last tab and Left on the first stay there, since on a
+  // phone no control lies further that way (the widget tests drive a window
+  // where one does); Home and End do nothing (FL-852). Space opens the tab
   // with focus, and Tab goes on into the panel.
   func testTabStopsAndArrowKeys() {
     for slug in Self.tabBars + [Self.noState] {
@@ -216,6 +218,14 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
         press(Self.space)
         waitForShowing(slug, s)
       }
+      // From the last tab, Left to the first and once more, then Right:
+      // the second tab, if that Left stayed on the first. Had it gone to
+      // Back, Right would end on the first, and Space opens that: Space is
+      // not pressed on Back either way.
+      press(Self.left, times: n)
+      press(Self.right)
+      press(Self.space)
+      waitForShowing(slug, sections[1])
     }
   }
 
@@ -274,12 +284,16 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
   // reads; a move back reads what comes before it; then a move forward to
   // each tab and on into the panel. Then the cursor is put on the second
   // tab, which is not open, and XCUITest's doubleTap() opens it: what
-  // VoiceOver says in the next three seconds is recorded. XCUITest's double
-  // tap is a tap at the element, not VoiceOver's own gesture (C05), so
-  // whether the change is announced is not judged. Where VoiceOver's cursor
-  // is after it is: on the tab, but in bad-cupertino-tab-bar, whose tab's
-  // node is replaced, on the screen's Back (FL-854). A move that captures no
-  // speech is taken back and made again, by the shared walk's rule
+  // VoiceOver says in the next three seconds is recorded and judged, all of
+  // it: nothing but the words it said last, on the tab. XCUITest's double
+  // tap is a tap at the element, not VoiceOver's own gesture (C05), so this
+  // is no evidence of what a user's own double tap says. currentSpeech()
+  // gives the last utterance however old, so it does not show where the
+  // cursor is: one move forward, to the third tab, and one back, to the
+  // second, now open, do. In bad-cupertino-tab-bar the tab's node is
+  // replaced, and VoiceOver reads the screen's Back (FL-854), new speech
+  // that shows where the cursor went. A move that captures no speech is
+  // taken back and made again, by the shared walk's rule
   // (VoiceOverWalk.afterNoSpeech).
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
@@ -328,19 +342,26 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
         let s = current()
         if heard.last != s { heard.append(s) }
       }
+      var after: [String] = []
+      if slug != Self.cupertino {
+        after.append(try move(goForward, back: goBack, from: heard.last))
+        after.append(try move(goBack, back: goForward, from: after.last))
+      }
       try voiceOver.disable()
       let line = showing(slug)
-      print("C07VO \(slug) | first: \(first) / back: \(back.joined(separator: " / ")) / forward: \(forward.joined(separator: " / ")) / second: \(refocus) / opened, heard: \(heard.joined(separator: " | ")) / \(line)")
+      print("C07VO \(slug) | first: \(first) / back: \(back.joined(separator: " / ")) / forward: \(forward.joined(separator: " / ")) / second: \(refocus) / opened, heard: \(heard.joined(separator: " | "))\(after.isEmpty ? "" : " / then forward: \(after[0]) / back: \(after[1])") / \(line)")
       XCTAssertEqual(first, Self.spoken(slug, 0, open: true), slug)
       XCTAssertEqual(back, before, slug)
       XCTAssertEqual(forward, expected, slug)
       XCTAssertEqual(refocus, Self.spoken(slug, 1, open: false), slug)
       XCTAssertEqual(line, "Showing: \(sections[1].name)", slug)
-      // The cursor stays on the tab; a CupertinoTabBar's goes to Back.
+      // The cursor stays on the tab; a CupertinoTabBar's goes to Back, and
+      // nothing else is said on the way.
       if slug == Self.cupertino {
-        XCTAssertEqual(heard.last, "Back Button", "\(slug): \(heard)")
+        XCTAssertTrue(heard == [refocus, "Back Button"] || heard == ["Back Button"], "\(slug): \(heard)")
       } else {
         XCTAssertEqual(heard, [refocus], slug)
+        XCTAssertEqual(after, [Self.spoken(slug, 2, open: false), Self.spoken(slug, 1, open: true)], slug)
       }
     }
     #else

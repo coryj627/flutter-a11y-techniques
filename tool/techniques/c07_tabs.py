@@ -79,18 +79,28 @@ TALKBACK_METHOD = (
 # transcript column).
 VOICEOVER_IOS_METHOD = (
     "with VoiceOver on, `tap()` moves its cursor to the open tab, which it reads; `moveBackward()` "
-    "once, to what comes before the tabs; then `moveForward()` to each tab in turn, the first "
-    "included, and on through the panel (in bad-cupertino-tab-bar the panel is before the tabs). "
+    "once, to what comes before the tabs (twice in good-scrollable-icons, whose bar is a stop with "
+    "no speech, passed again on the way forward); then `moveForward()` to each tab in turn, the "
+    "first included, and on through the panel (in bad-cupertino-tab-bar the panel is before the "
+    "tabs). A move at which VoiceOver said nothing is shown as \"(no speech)\" only when one move "
+    "back read the element before it and the move made again was silent too, which shows the "
+    "cursor was on an element of its own. "
     "Then `tap()` on the second tab, and XCUITest's `doubleTap()` on it, which opens it: what "
     "VoiceOver says in the next three seconds is recorded (XCUITest's double tap is a tap at the "
-    "element, not VoiceOver's own gesture)",
-    "Spoken: first / back / forward / second / after the double tap, then the Showing line",
+    "element, not VoiceOver's own gesture). The last phrase is read there however old it is, so "
+    "one `moveForward()` and one `moveBackward()` then show that the cursor was still on the "
+    "second tab; not in bad-cupertino-tab-bar, where \"Back Button\", new speech, shows where it "
+    "went",
+    "Spoken: first / back / forward / second / after the double tap / then one move forward and "
+    "one back, then the Showing line",
 )
 VOICEOVER_WEB_METHOD = (
     "the open tab is given DOM focus, which VoiceOver's cursor follows (start; in "
     "bad-cupertino-tab-bar, whose tabs take none, the panel's button before them); VO-Left once "
-    "(back); from there VO-Right to each tab in turn (tabs); VO-Space on the last, the line "
-    "\"Showing:\" is read, and one VO-Left, judged, shows the capture was live (change); then "
-    "VO-Right to the last tab, now open, its panel and its parts (panel). VoiceOver's last phrase "
-    "is read every 50 ms, and each phrase is judged whole (web_tests/vo/c07_vo_walks.js)"
+    "(back); from there VO-Right to each tab in turn (tabs), and a wait for VoiceOver's own hint on "
+    "the last; VO-Space on it, the line \"Showing:\" is read, and one VO-Left, judged, shows the "
+    "capture was live (change); then VO-Right to the last tab, now open, out of the tabs' group, "
+    "to the panel and its parts (panel). VoiceOver's last phrase is read every 50 ms, and each "
+    "phrase is judged whole; one said after its capture ended (later:) is judged with it, and "
+    "never supplies what it missed (web_tests/vo/c07_vo_walks.js)"
 )
