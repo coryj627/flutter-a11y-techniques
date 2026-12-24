@@ -1,0 +1,81 @@
+// C27 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c27/ProbeC27UITests.swift.txt): for each fixture of
+// lib/probe.dart, opened by URL: the XCUITest tree, and for the fixtures
+// with a button the tree again after a tap on it; and with VoiceOver on, a
+// walk from the fixture's "Before" text to its taps line, for the fixtures
+// with a button after a tap made before VoiceOver was turned on as well.
+import XCTest
+
+final class ProbeC27UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...25).map { String(format: "p%02d", $0) }
+  let withButton = ["p05", "p06", "p07", "p08", "p23", "p24"]
+
+  func log(_ s: String) { print("C27PROBE \(s)") }
+
+  func tapsElement(_ id: String) -> XCUIElement { app.descendants(matching: .any)["\(id)-taps"] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if tapsElement(id).waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func dump(_ id: String) {
+    for e in app.descendants(matching: .any).allElementsBoundByIndex {
+      let t = e.elementType
+      if t == .window || t == .application { continue }
+      if t == .other && e.label.isEmpty && e.identifier.isEmpty { continue }
+      log("\(id) type=\(t.rawValue) id=\(e.identifier) label=\(e.label.debugDescription) value=\(String(describing: e.value)) frame=\(e.frame)")
+    }
+  }
+
+  func testTree() {
+    for id in ids {
+      open(id)
+      log("==== \(id)")
+      dump(id)
+      guard withButton.contains(id) else { continue }
+      app.buttons["Switch"].tap()
+      sleep(2)
+      log("\(id) after a tap: \(tapsElement(id).label)")
+      dump("\(id) after")
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func say() -> String {
+      do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" }
+    }
+    func walk(_ id: String, _ when: String) throws {
+      try vo.enable()
+      var heard: [String] = []
+      for _ in 0..<16 {
+        let s = say()
+        heard.append(s)
+        if s.hasPrefix("\(id) taps") { break }
+      }
+      log("VO \(id) \(when): \(heard.joined(separator: " / "))")
+      try vo.disable()
+    }
+    for id in ids {
+      open(id)
+      try walk(id, "walk")
+      guard withButton.contains(id) else { continue }
+      open(id)
+      app.buttons["Switch"].tap()
+      sleep(2)
+      try walk(id, "walk after a tap")
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

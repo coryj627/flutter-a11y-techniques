@@ -1,0 +1,98 @@
+# C27 probe: what a painted chart exposes
+
+Run on 2026-12-24, Flutter 3.47.5, before the C27 examples took their
+final form; they were settled from what it found. The fixture is
+`probe.dart.txt`, a second entry point and not part of the app:
+twenty-five fixtures, `p01` to `p25`, one per route (`/p01` …). Each sits
+between a "Before pNN" text and a "pNN taps: N" text that counts the
+presses that reached its handler.
+
+The chart is four bars drawn by a `CustomPainter`, 280 by 100, with made-up
+orders for Q1 to Q4: 20, 35, 50 and 80 (rising) or the reverse (falling).
+Unless the table says otherwise each bar is a `CustomPainterSemantics` with
+the label "Q1" and the value "20 orders, below target", a quarter of the
+chart wide and its full height.
+
+| # | Fixture |
+| --- | --- |
+| p01 | A label and a value on each point |
+| p02 | One label on each point: "Q1, 20 orders, below target" |
+| p03 | Control: `Text` with p02's words |
+| p04 | Control: `Semantics(label:, value:)` widgets in a row, p01's words |
+| p05 | `CustomPainter(repaint:)`, one painter kept; "Switch" changes the data |
+| p06 | p05 with a text above the chart that changes in the same frame |
+| p07 | p06 where the text also grows |
+| p08 | Control: `setState` and a new painter |
+| p09, p10 | Points 12 by 12 at the top of each bar, rising and falling |
+| p11 | Full-height points, falling |
+| p12, p13 | The points in `Semantics(container: true, label:)`; the same with `image: true` |
+| p14 | Control: `Semantics(image: true, label:)` and no points (S02 `good-chart`) |
+| p15 | No `semanticsBuilder` |
+| p16, p17 | `attributedLabel` only; a label with `attributedValue` only |
+| p18 | Control: `Semantics(attributedLabel:)` |
+| p19, p20 | A right-to-left locale; the same with a `sortKey` on each point |
+| p21 | p09 with a `sortKey` on each point |
+| p22 | Points with a custom semantics action |
+| p23 | p06 with the chart in `Semantics(container: true)` |
+| p24 | Control for p23: `setState` and a new painter in the same container |
+| p25 | Two series in one point's value |
+
+How each platform was looked at, and the raw output:
+
+- Widget tests: `probe_test.dart.txt` (every fixture's nodes in traversal
+  order, and after a press of "Switch", with a check that the chart's
+  pixels changed) and `probe2_test.dart.txt` (what beside a `repaint:`
+  chart brings its points up to date: five neighbours by three wrappers).
+  Output: `flutter_test.txt`.
+- Web: Chromium, Playwright, `c27_probe.spec.js.txt` with
+  `c27probe.config.js.txt`: the elements, Chromium's accessibility tree and
+  the ARIA snapshot, before and after a click, with a check that the screen
+  changed. Output: `web.txt`. VoiceOver was not run on the web.
+- Android: Pixel emulator, Android 17, 1080 by 2424 at 420 dpi.
+  `ProbeC27Test.kt.txt`, run by `probe_android.py.txt`: every node of each
+  fixture, before and after a click action (`android-tree.txt`), and with
+  TalkBack on, focus moved by action to each node of p01 to p04, p12 to
+  p14 and p25 (`android-talkback.md`, `android-talkback-markers.txt`).
+- iOS: iPhone 17 simulator, iOS 27.2, `ProbeC27UITests.swift.txt` run by
+  `ios_probe.sh.txt`: the XCUITest elements of each fixture, before and
+  after a tap, and a VoiceOver walk forward from the top of each fixture.
+  Output: `ios.txt`. XCUITest element types: 1 other, 9 button, 43 image,
+  46 scroll view, 48 static text. VoiceOver said its own role words in
+  Arabic in this run ("زر", button; "صورة", image): the simulator's
+  VoiceOver was not in English. The app's texts were read in English, and
+  no finding below rests on a role word.
+
+## What was found
+
+- **Name and value** (p01 to p04). Web: one text, "Q1 20 orders, below
+  target". Android: one `View` described "20 orders, below target, Q1";
+  TalkBack said the value, then "Q1", as separate utterances, for the
+  painted point and the widget alike. With one label it said "Q1, 20
+  orders, below target", as it did for a `Text`.
+  iOS: a static text with the label "Q1" and the value apart; VoiceOver
+  said them together, name first, "Q1 20 orders, below target".
+- **Redrawing** (p05 to p08, p23, p24). The chart's pixels changed in every
+  one on the web and in the widget tests (on Android and iOS the pixels
+  were not read). p05, p06 and p07 had the new numbers on all four,
+  because a text beside the chart changed in the
+  same frame (in p05, the count of presses). p23, in a node of its own,
+  kept the old numbers; p24, the same with a new painter, had the new ones.
+  `probe2_test.dart.txt` separates the cases: with nothing else changing,
+  or a text that changes inside a fixed `SizedBox`, `semanticsBuilder` was
+  not called and the points stayed old; with a text laid out again under
+  the same semantics node it was called once; in a `Semantics(container:
+  true)` it never was; a `RepaintBoundary` made no difference.
+- **Order** (p09 to p11, p19 to p21), widget tests, Chromium's tree,
+  Android's, and VoiceOver's walk on iOS. Small points on a rising line: Q4, Q3, Q2, Q1. On a falling
+  one: Q1 to Q4. Full height: Q1 to Q4 either way. A `sortKey` on each
+  small point: Q1 to Q4. Right to left: Q4 to Q1, though the chart is drawn
+  left to right; with a `sortKey`, Q1 to Q4.
+- **A wrapper** (p12 to p14). Web: p12 is a `role="group"` named "Orders by
+  quarter" round the points; p13 is a `role="img"` with that name before
+  them. Android: TalkBack read "Orders by quarter" (p12), or "Orders by
+  quarter, Image" (p13), as a stop of its own, then the points without it. VoiceOver on iOS
+  did the same.
+- **Nothing exposed** (p15): no node on any platform.
+- **What a painted node drops** (p16 to p18, p22). `attributedLabel` alone:
+  four nodes with no name. `attributedValue`: the label only. The custom
+  action is on no node. The `Semantics` widget kept its `attributedLabel`.

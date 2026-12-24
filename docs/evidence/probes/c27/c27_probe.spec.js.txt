@@ -1,0 +1,74 @@
+// C27 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/c27/c27_probe.spec.js.txt with
+// c27probe.config.js.txt). For each fixture of lib/probe.dart: the semantics
+// DOM between its "Before" text and its taps line, Chromium's accessibility
+// tree over the same span, and the ARIA snapshot; for the fixtures with a
+// button, the tree again after a click on it, and whether the chart's
+// pixels changed.
+import { test } from '@playwright/test';
+
+const ids = Array.from({ length: 25 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+const withButton = ['p05', 'p06', 'p07', 'p08', 'p23', 'p24'];
+
+function log(...a) {
+  console.log('C27WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+}
+
+function clean(html) {
+  return html.replace(/ style="[^"]*"/g, '').replace(/ id="flt-semantic-node-\d+"/g, '');
+}
+
+async function axSpan(page, context, id) {
+  const cdp = await context.newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  let on = false;
+  const visit = (n, depth) => {
+    if (!n) return;
+    const name = n.name?.value ?? '';
+    if (!n.ignored && n.role?.value !== 'InlineTextBox') {
+      if (name === `Before ${id}`) on = true;
+      else if (name.startsWith(`${id} taps`)) on = false;
+      else if (on) out.push(`${'  '.repeat(depth)}role=${n.role?.value} name="${name}"`);
+    }
+    for (const c of n.childIds ?? []) visit(byId.get(c), depth + (n.ignored ? 0 : 1));
+  };
+  visit(nodes.find((n) => !n.parentId), 0);
+  return out;
+}
+
+async function read(page, context, id, when) {
+  const html = await page.evaluate((id) => {
+    const host = document.querySelector('flt-semantics-host');
+    const before = [...host.querySelectorAll('*')].find(
+      (e) => e.textContent.trim() === `Before ${id}` && e.children.length === 0,
+    );
+    const after = host.querySelector(`[flt-semantics-identifier="${id}-taps"]`);
+    let a = before;
+    while (a.parentElement && !a.parentElement.contains(after)) a = a.parentElement;
+    const out = [];
+    for (let s = a.nextElementSibling; s && !s.contains(after); s = s.nextElementSibling) out.push(s.outerHTML);
+    return out;
+  }, id);
+  for (const h of html) log(id, when, 'element', clean(h));
+  for (const l of await axSpan(page, context, id)) log(id, when, 'ax', l);
+}
+
+for (const id of ids) {
+  test(`probe ${id}`, async ({ page, context }) => {
+    await page.goto(`/#/${id}`);
+    const taps = page.locator(`[flt-semantics-identifier="${id}-taps"]`);
+    await taps.waitFor();
+    await page.waitForTimeout(800);
+    await read(page, context, id, 'at first');
+    log(id, 'aria', JSON.stringify(await page.locator('flt-semantics-host').ariaSnapshot()));
+    if (!withButton.includes(id)) return;
+    const before = await page.screenshot();
+    await page.getByRole('button', { name: 'Switch' }).click();
+    await page.waitForTimeout(1000);
+    const after = await page.screenshot();
+    log(id, 'after the click:', await taps.textContent(), 'screen changed:', !before.equals(after));
+    await read(page, context, id, 'after');
+  });
+}
