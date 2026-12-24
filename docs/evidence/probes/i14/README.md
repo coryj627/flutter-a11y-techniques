@@ -1,0 +1,53 @@
+# I14 probe: scrolling regions
+
+Run on 2026-12-24, Flutter 3.47.5, before the I14 examples were settled.
+The fixture is `probe.dart.txt`, a second entry point and not part of the
+app. A line above the whole app, outside every scroll view, shows the
+route, what has Flutter's focus (`f=`), the nearest scroll view round it
+(`up=` V, H or none), how many views are on the route's primary controller
+(`prim=`), the last key that reached Flutter and how many have (`key=`),
+and the offset and extent of every scroll view (`V0` the outermost
+vertical one, `V1` one inside it, `H1` a sideways one). It can run any
+route of the real app under the same line, which is how V06's
+`good-scrolling-table` was looked at as merged.
+
+| Fixture | What it is |
+| --- | --- |
+| `a1`, `a2`, `a3` | A screen of text alone: the default; `primary: true`; a controller of its own |
+| `a4`, `a6` | The same in Cupertino: `primary: true`; a controller of its own |
+| `a7`, `a8`, `a9` | With a button under the text: own controller; `primary: true`; Cupertino, `primary: true` |
+| `b1`, `l1` | A box of text on a page that scrolls, between two buttons; the same as a `ListView` |
+| `b9` | The same box as the last thing on the page |
+| `b2`, `b2g` | The box with a button after each part; in a `FocusTraversalGroup` |
+| `b3` | Buttons in a sideways row |
+| `b4` | The box of text in a `SelectionArea` |
+| `b5`, `b5n` | A lazy list whose next button is item 20; the same, all of it built |
+| `b6` | V06's table |
+| `b7` | The same parts in a column, not in a box |
+| `b8` | The box of text in a `Focus` with a ring drawn by hand |
+| `d1`, `d2` | A sideways row of cards; the same in a right-to-left layout |
+| `t1` to `t4` | A sideways row in a `RawScrollbar` with everything on; a `Scrollbar` always shown; a `Scrollbar` with `interactive` and a track; a `CupertinoScrollbar` |
+| `t5` | Cards that are `ListTile`s, in a `RawScrollbar` |
+
+| File | What |
+| --- | --- |
+| `probe.dart.txt` | The fixtures |
+| `i14_probe.spec.js.txt`, `i14probe.config.js.txt` | The web probe (Playwright, Chromium; rounds 3 and 4 also WebKit) |
+| `web1.txt` | Web, round 1: the keys at each stop, V06's table, the order of Tab, a key at the end of a box, and a plain HTML scroller |
+| `web2.txt` | Web, round 2: `a7` to `a9`, `b9`, `b2g`, the app's own technique page, clicks on the track, and the wheel followed by `scrollIntoView` |
+| `web3.txt` | Web, round 3, Chromium and WebKit: does the browser stop on the scroller itself |
+| `web4.txt` | Web, round 4, Chromium and WebKit: a card cut by the edge of its view (FL-825, FL-564) |
+| `ProbeI14Test.kt.txt`, `android_probe.sh.txt`, `ProbeNativeActivity.kt.txt` | The Android probe, and a native screen to compare with |
+| `android.txt` | Android: the keys (a hardware keyboard made with `uinput`), the order of Tab, native views, scroll actions, taps on the track, and V06's table at 320 by 640 |
+| `I14ProbeUITests.swift.txt`, `ios_probe.sh.txt`, `Native.swift.txt`, `build_native_ios.sh.txt` | The iOS probe, and a native app to compare with |
+| `ios.txt` | iOS: the keys, the order of Tab, taps on the track, and VoiceOver's moves through Flutter's and UIKit's boxes |
+
+| `ios2.txt`, `ios_probe2.sh.txt` | iOS, second run: taps down the whole height of the track (`testTrackScan`), and the parts a VoiceOver move leaves out, with their frames, before and after a drag, in a `SingleChildScrollView`, a `ListView` (`l1`) and a UIKit scroll view (`testSkippedParts`) |
+| `hidden_test.dart.txt`, `hidden.txt` | Every example laid out at 402 by 874 with Roboto as the font: the named elements hidden when it opens. Used to look for a committed iOS VoiceOver transcript that reads one (FL-823) |
+
+`ios.txt` has taps on the track that moved nothing in any of the four
+bars. They missed: the bar is only the last few points above the next
+button, and `ios2.txt` has the taps that hit it.
+
+What was seen is in the spec, section 7, and in the limitations log
+(FL-820 to FL-825).

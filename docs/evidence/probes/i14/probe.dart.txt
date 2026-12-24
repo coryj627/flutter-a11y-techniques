@@ -1,0 +1,537 @@
+// Throwaway: I14 probe. Never committed as code; kept as
+// docs/evidence/probes/i14/probe.dart.txt with what was seen. A second entry
+// point: `flutter build ... -t lib/probe.dart`.
+//
+// A status line sits above the whole app, outside every Navigator and every
+// scroll view, so it can be read from any platform's tree:
+//   S <route> f=<what has Flutter's focus> up=<the nearest scroll view above
+//   it: V, H, or none> prim=<views on the route's primary controller>
+//   key=<last key>/<how many keys> | V0=<offset>/<max> H1=...
+// V0 is a vertical scroll view with none above it, H1 a sideways one inside
+// one other, and so on (ViewportNotificationMixin.depth). Routes: /<fixture>,
+// or any route of the real app (/t/V06/good-scrolling-table), which is then
+// run as it is under the same line.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+import 'app/app.dart';
+import 'app/widgets.dart';
+import 'catalog/registry.dart';
+import 'catalog/test_id.dart';
+import 'techniques/all_techniques.dart';
+import 'techniques/v06_reflow_adaptive_layout/examples.dart' as v06;
+
+void main() {
+  runApp(const Host());
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
+}
+
+const screens = {
+  'a1': 'default',
+  'a2': 'primary: true',
+  'a3': 'own controller',
+  'a4': 'Cupertino, primary: true',
+  'a6': 'Cupertino, own controller',
+  // With a button under the scroll view, outside it.
+  'a7': 'own controller, footer button',
+  'a8': 'primary: true, footer button',
+  'a9': 'Cupertino, primary: true, footer button',
+};
+
+String para(String id, int i) =>
+    '$id part $i. The fictional Larkspur Ferry carries cars and people '
+    'between two islands. Boats leave on the hour. Tickets are sold at the '
+    'pier until ten minutes before a boat leaves.';
+
+List<Widget> paras(String id, int n) => [
+  for (var i = 1; i <= n; i++)
+    Padding(padding: const EdgeInsets.all(12), child: Text(para(id, i))),
+];
+
+class Host extends StatefulWidget {
+  const Host({super.key});
+  @override
+  State<Host> createState() => _HostState();
+}
+
+class _HostState extends State<Host> with WidgetsBindingObserver {
+  final _offsets = <String, String>{};
+  final _line = ValueNotifier<String>('S');
+  String _route = '/';
+  String _key = 'none';
+  int _keys = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _route = PlatformDispatcher.instance.defaultRouteName;
+    HardwareKeyboard.instance.addHandler(_onKey);
+    FocusManager.instance.addListener(_later);
+    _later();
+  }
+
+  // iOS delivers the URL after the launch.
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation info) async {
+    setState(() {
+      _route = info.uri.path;
+      _offsets.clear();
+    });
+    _later();
+    return true;
+  }
+
+  bool _onKey(KeyEvent e) {
+    if (e is KeyDownEvent) {
+      _keys++;
+      final h = HardwareKeyboard.instance;
+      _key = [
+        if (h.isControlPressed) 'Ctrl',
+        if (h.isMetaPressed) 'Meta',
+        if (h.isShiftPressed) 'Shift',
+        e.logicalKey.keyLabel.trim().isEmpty ? 'Space' : e.logicalKey.keyLabel,
+      ].join('+').replaceAll(' ', '');
+      _later();
+    }
+    return false;
+  }
+
+  bool _note(ScrollMetrics m, int depth) {
+    final k = '${m.axis == Axis.vertical ? 'V' : 'H'}$depth';
+    _offsets[k] =
+        '${m.pixels.toStringAsFixed(0)}/${m.maxScrollExtent.toStringAsFixed(0)}';
+    _later();
+    return false;
+  }
+
+  void _later() => WidgetsBinding.instance
+    ..addPostFrameCallback((_) => _update())
+    ..ensureVisualUpdate();
+
+  void _update() {
+    final node = FocusManager.instance.primaryFocus;
+    final ctx = node?.context;
+    var name = 'none', up = '-', prim = '-';
+    if (ctx != null && ctx.mounted) {
+      name = node is FocusScopeNode ? 'scope' : '${ctx.widget.runtimeType}';
+      String? id;
+      String? tip;
+      ctx.visitAncestorElements((e) {
+        final w = e.widget;
+        if (id == null && w is TestId) id = w.id;
+        if (tip == null && w is Tooltip) tip = w.message;
+        if (w is Navigator) return false;
+        return true;
+      });
+      name = id ?? tip ?? name;
+      if (node!.debugLabel case final l? when id == null && tip == null) {
+        name = '$name($l)'.replaceAll(' ', '_');
+      }
+      final s = Scrollable.maybeOf(ctx);
+      up = s == null
+          ? 'none'
+          : axisDirectionToAxis(s.axisDirection) == Axis.vertical
+          ? 'V'
+          : 'H';
+      final p = PrimaryScrollController.maybeOf(ctx);
+      prim = p == null ? 'null' : '${p.positions.length}';
+    }
+    final keys = _offsets.keys.toList()..sort();
+    final line =
+        'S $_route f=$name up=$up prim=$prim key=$_key/$_keys | '
+        '${keys.map((k) => '$k=${_offsets[k]}').join(' ')}';
+    if (line != _line.value) {
+      _line.value = line;
+      if (!kIsWeb) debugPrint('I14S $line');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final real = _route.startsWith('/t/');
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: Colors.white,
+        child: Column(
+          verticalDirection: VerticalDirection.up,
+          children: [
+            Expanded(
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (n) => _note(n.metrics, n.depth),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) => _note(n.metrics, n.depth),
+                  child: MediaQuery.fromView(
+                    view: View.of(context),
+                    child: Builder(
+                      builder: (context) => MediaQuery.removePadding(
+                        context: context,
+                        removeTop: true,
+                        child: real
+                            ? A11yTechniquesApp(
+                                key: ValueKey(_route),
+                                registry: TechniqueRegistry(allTechniques),
+                                initialRoute: _route,
+                              )
+                            : ProbeApp(
+                                key: ValueKey(_route),
+                                id: _route.replaceAll('/', ''),
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Last, so painted last: the Navigator's modal barrier drops the
+            // semantics of what is painted before it.
+            SizedBox(
+              height: 96,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 52, 4, 0),
+                child: ValueListenableBuilder(
+                  valueListenable: _line,
+                  builder: (_, v, _) => Semantics(
+                    container: true,
+                    identifier: 'i14-status',
+                    child: Text(
+                      v,
+                      style: const TextStyle(color: Colors.black, fontSize: 9),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key, required this.id});
+  final String id;
+
+  Route<void> _route(Widget child) =>
+      MaterialPageRoute<void>(builder: (_) => child);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      initialRoute: '/x',
+      onGenerateRoute: (_) => _route(const SizedBox()),
+      onGenerateInitialRoutes: (_) => [
+        // A screen under it, so that the fixture's bar has a Back button.
+        _route(const Scaffold(body: Text('home'))),
+        _route(Fixture(id: id)),
+      ],
+    );
+  }
+}
+
+class Fixture extends StatefulWidget {
+  const Fixture({super.key, required this.id});
+  final String id;
+  @override
+  State<Fixture> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<Fixture> {
+  final _own = ScrollController();
+  final _side = ScrollController();
+  final _ring = FocusNode(debugLabel: 'hand-built');
+
+  String get id => widget.id;
+
+  @override
+  void dispose() {
+    _own.dispose();
+    _side.dispose();
+    _ring.dispose();
+    super.dispose();
+  }
+
+  Widget _button(String name) => TestId(
+    'i14-$name',
+    child: TextButton(onPressed: () {}, child: Text(name)),
+  );
+
+  Widget _box(Widget child) => Container(
+    height: 160,
+    margin: const EdgeInsets.all(16),
+    decoration: BoxDecoration(border: Border.all()),
+    child: child,
+  );
+
+  Widget _cards({TextDirection dir = TextDirection.ltr, ScrollController? c}) =>
+      Directionality(
+        textDirection: dir,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          controller: c,
+          child: Row(
+            children: [
+              for (var i = 1; i <= 6; i++)
+                SizedBox(
+                  width: 200,
+                  height: 90,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text('$id Card $i'),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+
+  /// The fixture's own part, inside the app's page.
+  Widget _part() {
+    Widget text(int n) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: paras(id, n),
+    );
+    switch (id) {
+      case 'b1': // a box of text
+        return _box(SingleChildScrollView(child: text(8)));
+      case 'l1': // the box of text as a ListView
+        return _box(ListView(children: paras(id, 8)));
+      case 'b9': // the box of text again, the last thing on the screen
+        return _box(SingleChildScrollView(child: text(8)));
+      case 'b2': // a box with a button after each part
+      case 'b2g': // the same in a FocusTraversalGroup
+        final view = SingleChildScrollView(
+          child: Column(
+            children: [
+              for (var i = 1; i <= 8; i++) ...[
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(para(id, i)),
+                ),
+                _button('$id-in$i'),
+              ],
+            ],
+          ),
+        );
+        return _box(id == 'b2' ? view : FocusTraversalGroup(child: view));
+      case 't5': // cards that are buttons, in a RawScrollbar
+        return FocusTraversalGroup(
+          child: RawScrollbar(
+            controller: _side,
+            thumbVisibility: true,
+            trackVisibility: true,
+            interactive: true,
+            thickness: 12,
+            thumbColor: const Color(0xFF505A8C),
+            trackColor: const Color(0xFFE3E1EC),
+            trackBorderColor: const Color(0xFF6E6E7A),
+            child: SingleChildScrollView(
+              controller: _side,
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Row(
+                children: [
+                  for (var i = 1; i <= 6; i++)
+                    SizedBox(
+                      width: 200,
+                      child: Card(
+                        child: TestId(
+                          'i14-t5-card$i',
+                          child: ListTile(
+                            title: Text('t5 Card $i'),
+                            subtitle: const Text('Two lines of text'),
+                            onTap: () {},
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      case 'b3': // buttons in a sideways row
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [for (var i = 1; i <= 10; i++) _button('b3-in$i')],
+          ),
+        );
+      case 'b4': // the box of text in a SelectionArea
+        return _box(
+          SingleChildScrollView(child: SelectionArea(child: text(8))),
+        );
+      case 'b5': // a lazy list whose next button is far below
+        return _box(
+          ListView.builder(
+            itemCount: 40,
+            itemBuilder: (_, i) => i % 20 == 0
+                ? _button('b5-in$i')
+                : SizedBox(height: 40, child: Text('b5 row $i')),
+          ),
+        );
+      case 'b5n': // the same, all of it laid out
+        return _box(
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                for (var i = 0; i < 40; i++)
+                  i % 20 == 0
+                      ? _button('b5n-in$i')
+                      : SizedBox(height: 40, child: Text('b5n row $i')),
+              ],
+            ),
+          ),
+        );
+      case 'b6': // V06's table as merged
+        return const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: v06.GoodScrollingTable(),
+        );
+      case 'b7': // the same column of parts, not in a box
+        return text(8);
+      case 'b8': // a hand-built Focus and ring
+        return _box(
+          SingleChildScrollView(
+            child: Focus(
+              focusNode: _ring,
+              child: ListenableBuilder(
+                listenable: _ring,
+                builder: (_, child) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      width: 3,
+                      color: _ring.hasFocus ? Colors.red : Colors.transparent,
+                    ),
+                  ),
+                  child: child,
+                ),
+                child: text(8),
+              ),
+            ),
+          ),
+        );
+      case 'd1':
+        return _cards();
+      case 'd2':
+        return _cards(dir: TextDirection.rtl);
+      case 't1': // RawScrollbar, everything on
+        return RawScrollbar(
+          controller: _side,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          thickness: 12,
+          minThumbLength: 48,
+          thumbColor: const Color(0xFF505A8C),
+          trackColor: const Color(0xFFE3E1EC),
+          trackBorderColor: const Color(0xFF6E6E7A),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _cards(c: _side),
+          ),
+        );
+      case 't2': // Scrollbar as it comes, always shown
+        return Scrollbar(
+          controller: _side,
+          thumbVisibility: true,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _cards(c: _side),
+          ),
+        );
+      case 't3': // Scrollbar, interactive and with a track
+        return Scrollbar(
+          controller: _side,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _cards(c: _side),
+          ),
+        );
+      case 't4':
+        return CupertinoScrollbar(
+          controller: _side,
+          thumbVisibility: true,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: _cards(c: _side),
+          ),
+        );
+    }
+    return Text('unknown fixture $id');
+  }
+
+  Widget _screen() {
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [...paras(id, 14), Text('$id last line')],
+    );
+    final own = id == 'a3' || id == 'a6' || id == 'a7';
+    final view = SingleChildScrollView(
+      primary: const {'a2', 'a4', 'a8', 'a9'}.contains(id) ? true : null,
+      controller: own ? _own : null,
+      child: body,
+    );
+    if (id == 'a9') {
+      return CupertinoPageScaffold(
+        navigationBar: CupertinoNavigationBar(middle: Text('$id title')),
+        child: SafeArea(
+          child: Material(
+            child: Column(
+              children: [
+                Expanded(child: view),
+                TestId(
+                  'i14-a9-done',
+                  child: CupertinoButton(
+                    onPressed: () {},
+                    child: const Text('Done'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    if (id == 'a4' || id == 'a6') {
+      return CupertinoPageScaffold(
+        navigationBar: CupertinoNavigationBar(middle: Text('$id title')),
+        child: SafeArea(child: Material(child: view)),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text('$id title')),
+      persistentFooterButtons: id == 'a7' || id == 'a8'
+          ? [_button('$id-done')]
+          : null,
+      body: view,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (screens.containsKey(id)) return _screen();
+    return PageScaffold(
+      title: '$id title',
+      children: [
+        _button('$id-before'),
+        _part(),
+        if (id != 'b9') ...[
+          _button('$id-after'),
+          for (final p in paras('$id-page', 8)) p,
+        ],
+      ],
+    );
+  }
+}

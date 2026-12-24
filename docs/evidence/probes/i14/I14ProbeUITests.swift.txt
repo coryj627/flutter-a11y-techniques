@@ -1,0 +1,222 @@
+// Throwaway: I14 probe on iOS. Not committed (kept as
+// docs/evidence/probes/i14/I14ProbeUITests.swift.txt). The probe's status
+// line says what has Flutter's focus, the last key, and every scroll offset.
+import XCTest
+
+final class I14ProbeUITests: XCTestCase {
+  let app = XCUIApplication()
+  func say(_ s: String) { print("I14PROBE \(s)") }
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+  func status() -> String { el("i14-status").exists ? el("i14-status").label : "(no status)" }
+
+  func open(_ route: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y://\(route)")!)
+      let end = Date().addingTimeInterval(20)
+      while Date() < end {
+        if status().hasPrefix("S \(route) ") { usleep(1_500_000); return }
+        usleep(250_000)
+      }
+    }
+    say("\(route) did not open: \(status())")
+  }
+
+  func press(_ key: String, _ f: XCUIElement.KeyModifierFlags = []) { app.typeKey(key, modifierFlags: f); usleep(700_000) }
+  let tab = XCUIKeyboardKey.tab.rawValue
+
+  /// Command, seen to arrive (docs/evidence/probes/ios-modifiers): "." with
+  /// Command until the line shows Meta or Escape.
+  func warm() {
+    for _ in 0..<8 {
+      press(".", .command)
+      if status().contains("key=Meta") || status().contains("key=Escape") { return }
+    }
+    say("Command did not arrive in the warm-up: \(status())")
+  }
+
+  func matrix(_ route: String, _ tabs: Int, sideways: Bool = false) {
+    open(route)
+    warm()
+    say("\(route) opened || \(status())")
+    for _ in 0..<tabs { press(tab) }
+    say("\(route) after \(tabs) Tab || \(status())")
+    typealias K = (String, String, XCUIElement.KeyModifierFlags)
+    let d = XCUIKeyboardKey.downArrow.rawValue, u = XCUIKeyboardKey.upArrow.rawValue
+    let r = XCUIKeyboardKey.rightArrow.rawValue, l = XCUIKeyboardKey.leftArrow.rawValue
+    let set: [K] = sideways
+      ? [("Cmd+Down", d, .command), ("Cmd+Right", r, .command), ("Cmd+Right", r, .command), ("Cmd+Left", l, .command), ("Right", r, [])]
+      : [("Cmd+Down", d, .command), ("Cmd+Down", d, .command), ("Cmd+Up", u, .command), ("PageDown", XCUIKeyboardKey.pageDown.rawValue, []), ("Down", d, [])]
+    for (name, key, f) in set {
+      press(key, f)
+      say("\(route) after \(tabs) Tab: \(name) || \(status())")
+    }
+  }
+
+  func testKeyMatrix() {
+    for id in ["a1", "a2", "a3", "a4", "a6"] { for t in [0, 1] { matrix("/\(id)", t) } }
+    for t in [0, 1, 2, 3] { matrix("/b1", t) }
+    for t in [1, 3] { matrix("/b2", t) }
+    for t in [1, 3] { matrix("/b3", t, sideways: true) }
+    for t in [1, 3] { matrix("/b4", t) }
+    matrix("/b8", 3)
+    for t in [1, 2] { matrix("/b6", t, sideways: true) }
+  }
+
+  func testTabOrder() {
+    for id in ["a2", "b1", "b2", "b4", "b5", "b5n", "b8"] {
+      open("/\(id)")
+      for i in 1...(id == "b2" ? 12 : 6) { press(tab); say("\(id) Tab \(i) || \(status())") }
+    }
+  }
+
+  /// Probe 6: a tap in the track, near its right end and near its left.
+  func testTrackTap() {
+    for id in ["t1", "t2", "t3", "t4"] {
+      open("/\(id)")
+      let after = el("i14-\(id)-after").frame
+      for up in [6.0, 10.0] {
+        for i in 1...4 {
+          app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.windows.firstMatch.frame.width - 60, dy: after.minY - up)).tap()
+          usleep(900_000)
+          say("\(id) tap right end \(up) above the next button, \(i) || \(status())")
+        }
+      }
+      app.windows.firstMatch.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 20, dy: after.minY - 8)).tap()
+      usleep(900_000)
+      say("\(id) tap left end || \(status())")
+    }
+  }
+
+  #if compiler(>=6.4)
+  @available(iOS 27.0, *)
+  func walk(_ app: XCUIApplication, _ name: String, stop: String, max: Int = 26) throws {
+    let vo = XCUIDevice.shared.voiceOverService
+    try vo.enable()
+    defer { try? vo.disable() }
+    var last = "", same = 0
+    for i in 1...max {
+      var s = "(no speech)"
+      do { s = try vo.moveForward().utterance.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") } catch {}
+      let offsets = app === self.app ? (status().components(separatedBy: "| ").last ?? "") : ""
+      say("VO \(name) \(i): \(s.prefix(60)) || \(offsets)")
+      if s.contains(stop) { return }
+      same = s == last ? same + 1 : 0
+      if same == 3 { say("VO \(name): the same three times, stopped"); return }
+      last = s
+    }
+  }
+  #endif
+
+  /// Probe 3: VoiceOver's moves through a box laid out whole, the same text
+  /// at the page's level, and native controls.
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("iOS 27") }
+    for id in ["b7", "b1", "b2", "d1", "a2"] { open("/\(id)"); try walk(app, id, stop: id == "a2" ? "last line" : "\(id)-after") }
+    #endif
+  }
+
+  func testVoiceOverNative() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("iOS 27") }
+    let native = XCUIApplication(bundleIdentifier: "dev.fluttera11y.i14native")
+    for arg in ["box", "page"] {
+      native.terminate()
+      native.launchArguments = [arg]
+      native.launch()
+      _ = native.staticTexts["before"].waitForExistence(timeout: 20)
+      sleep(1)
+      try walk(native, "native-\(arg)", stop: "after")
+    }
+    #endif
+  }
+
+  /// Which heights above the next button page the row (t1 to t4).
+  func testTrackScan() {
+    for id in ["t1", "t2", "t3", "t4"] {
+      open("/\(id)")
+      let w = app.windows.firstMatch
+      say("\(id) window \(w.frame) after \(el("i14-\(id)-after").frame) before \(el("i14-\(id)-before").frame)")
+      for up in stride(from: 1.0, through: 41.0, by: 4.0) {
+        w.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: w.frame.width - 60, dy: el("i14-\(id)-after").frame.minY - up)).tap()
+        usleep(700_000)
+        say("\(id) tap \(up) above || \(status().components(separatedBy: "| ").last ?? "")")
+      }
+    }
+  }
+
+  #if compiler(>=6.4)
+  /// FL-823: the parts a move forward skips. Before, at, and after the skip:
+  /// is each part in the tree, and with what frame; then a drag in the box;
+  /// then backward from the button after it.
+  @available(iOS 27.0, *)
+  func skipped(_ app: XCUIApplication, _ name: String, _ label: String, before: String, after: String) throws {
+    let vo = XCUIDevice.shared.voiceOverService
+    func part(_ i: Int) -> XCUIElement {
+      app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "\(label) part \(i).")).firstMatch
+    }
+    func frames(_ when: String) {
+      let all = (1...8).map { i -> String in
+        let e = part(i)
+        guard e.exists else { return "\(i) not in the tree" }
+        let f = e.frame
+        return "\(i) \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height))"
+      }
+      say("SKIP \(name) \(when): \(all.joined(separator: "; "))")
+    }
+    func move(_ forward: Bool) -> String {
+      do {
+        let u = try forward ? vo.moveForward().utterance : vo.moveBackward().utterance
+        return String(u.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").prefix(40))
+      } catch { return "(no speech)" }
+    }
+    func pass(_ when: String) {
+      for i in 1...14 {
+        let s = move(true)
+        say("SKIP \(name) \(when) forward \(i): \(s)")
+        if s.hasPrefix(after) { break }
+      }
+      frames("\(when), on the button after the box")
+      for i in 1...4 {
+        let s = move(false)
+        say("SKIP \(name) \(when) backward \(i): \(s)")
+        if s.hasPrefix(before) { break }
+      }
+      frames("\(when), after moving backward")
+    }
+    frames("opened, VoiceOver off")
+    try vo.enable()
+    frames("opened, VoiceOver on")
+    pass("opened")
+    try vo.disable()
+    usleep(1_000_000)
+    let from = part(1).exists && part(1).frame.height > 10 ? part(1) : part(2)
+    say("SKIP \(name) drag from \(from.frame)")
+    let at = from.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 60))
+    at.press(forDuration: 0.05, thenDragTo: at.withOffset(CGVector(dx: 0, dy: -200)), withVelocity: .slow, thenHoldForDuration: 0.3)
+    usleep(1_500_000)
+    frames("dragged, VoiceOver off")
+    try vo.enable()
+    defer { try? vo.disable() }
+    pass("dragged")
+  }
+  #endif
+
+  func testSkippedParts() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("iOS 27") }
+    for id in ["b1", "l1"] {
+      open("/\(id)")
+      try skipped(app, id == "b1" ? "SingleChildScrollView" : "ListView", id, before: "\(id)-before", after: "\(id)-after")
+    }
+    let native = XCUIApplication(bundleIdentifier: "dev.fluttera11y.i14native")
+    native.launchArguments = ["box"]
+    native.launch()
+    _ = native.staticTexts["before"].waitForExistence(timeout: 20)
+    sleep(1)
+    try skipped(native, "UIScrollView", "n1", before: "before", after: "after")
+    #endif
+  }
+}

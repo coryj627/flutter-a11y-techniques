@@ -1,0 +1,8 @@
+HIDDEN I04 good-turn-off: Favourites: none / Notes saved: 0
+HIDDEN I04 good-remap: Favourites: none / Notes saved: 0
+HIDDEN I14 good-controls-inside: Save Boarding / Luggage Each person may bring two bags, and the cr / Save Luggage / Animals Dogs travel free on the open deck, and ass / Save Animals / Weather In high wind the boat may leave late or no / Save Weather / Refunds If we cancel a crossing you get your money / Save Refunds
+HIDDEN I14 good-sideways-cards: Cedar / Elm / Fern / Hazel
+HIDDEN I14 bad-text-box: Animals Dogs travel free on the open deck, and ass / Weather In high wind the boat may leave late or no / Refunds If we cancel a crossing you get your money
+HIDDEN S08 bad-lazy-list: Order 7 / Order 8 / Order 9 / Order 10 / Order 11 / Order 12 / Order 13
+HIDDEN V14 good-notice-below: Forest walk / River run / Canyon climb
+HIDDEN V14 bad-notice-over-list: Canyon climb
