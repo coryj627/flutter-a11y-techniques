@@ -35,6 +35,9 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
 - **Android.** The Compose reference asks for list semantics and for items
   announced as "Tab" (R3). A `NavigationBar`'s destination is a button, and
   its place is words in its name: "Orders Tab 2 of 3", "Button" (FL-850).
+  V06's transcript has the same for its bar: "selected. / Home Tab 1 of 3 /
+  Button / Double-tap to activate"
+  ([talkback-android.md](../evidence/V06/talkback-android.md)).
   TalkBack says the same of a `BottomNavigationBar`, and of a
   `NavigationRail` without "Button". No parameter of any of them changes it.
 - **iOS.** VoiceOver says each destination's name, its place, whether it is
