@@ -262,11 +262,16 @@ test failed on three pull requests. Neither is a rare flake: see
 - The iOS keyboard tests of C10 and C14, and F15's
   `testEscapeClosesTheList`, lose key presses on CI often enough to hold
   merges. They need a fix, not reruns.
+  Resolved after the wave: the lost modifiers in 267 and 270 (probe
+  `ios-modifiers`), and F15's emptied tree and C14's lost tap on Date by
+  the tests' own second try (probe `ios-lost-input`).
 - C16's `testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt` did not
   find its pressed button on three pull requests. It was not looked into.
 - V14's `goodNoticeBelowKeepsEveryFocusedTrailInSight` failed to open its
   example on three pull requests and passed each rerun. Whether the longer
   catalog list on CI's small emulator plays a part was not looked into.
+  Resolved after the wave: the shared helper scrolled past the example's
+  first control and never back; it now goes both ways.
 - The NO_WINDOW_FOCUS failures of V05, V12 and V14 on CI's emulator, and
   V09's black frames in the same job as V05's, were not looked into.
 - C06's Android tests finished no test in one run on `main`, after

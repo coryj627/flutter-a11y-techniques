@@ -168,6 +168,26 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(status(slug).label, expected, context, file: file, line: line)
   }
 
+  /// Taps Date in the open menu, and once more if the first tap did
+  /// nothing: after four seconds the menu is still shown and, where the
+  /// page under it can be read, the list still sorted by Name.
+  ///
+  /// On CI's iOS 26.5 a tap is now and then cancelled between its press and
+  /// its release: in run 51143428069's recording Date is drawn pressed and
+  /// then not, and nothing is chosen. In a probe 1 of 600 taps on Date was
+  /// lost, and the second tap chose it
+  /// (docs/evidence/probes/ios-lost-input/README.md). A tap that chose
+  /// anything, or a second one that does nothing, still fails. Each second
+  /// tap prints a C14TAP line, so that it can be counted.
+  private func chooseDate(_ slug: String) {
+    control(slug, "date").tap()
+    let deadline = Date().addingTimeInterval(4)
+    while !gone(slug) && Date() < deadline { usleep(200_000) }
+    if gone(slug) || (status(slug).exists && status(slug).label != "Sorted by: Name") { return }
+    print("C14TAP \(slug): the tap on Date did nothing; tapping once more")
+    control(slug, "date").tap()
+  }
+
   /// After the menu closed with the list sorted by `sortedBy`: Space opens
   /// it again, so keyboard focus is back on Sort, and Escape closes it, the
   /// list still sorted by `sortedBy`. False, with nothing judged after it,
@@ -214,7 +234,7 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
       }
       XCTAssertEqual(status(slug).exists, !popup, "\(slug): the page under the menu")
       XCTAssertEqual(sort.exists, !popup, "\(slug): Sort under the menu")
-      control(slug, "date").tap()
+      chooseDate(slug)
       expectClosed(slug, "Date", "\(slug): a tap on Date")
     }
   }
