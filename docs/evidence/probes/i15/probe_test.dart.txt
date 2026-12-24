@@ -1,0 +1,84 @@
+// I15 probe (throwaway; kept as docs/evidence/probes/i15/probe_test.dart.txt):
+// each fixture's semantics tree and what the keys do, as Android and as iOS.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _node(SemanticsNode n, int depth) {
+  final d = n.getSemanticsData();
+  final b = StringBuffer('${'  ' * depth}#');
+  String q(String s) => s.replaceAll('\n', r'\n');
+  if (d.role != SemanticsRole.none) b.write(' role=${d.role.name}');
+  if (d.label.isNotEmpty) b.write(' label="${q(d.label)}"');
+  if (d.headingLevel != 0) b.write(' headingLevel=${d.headingLevel}');
+  if (d.identifier.isNotEmpty) b.write(' id=${d.identifier}');
+  b.write(' flags=${d.flagsCollection.toStrings().join(',')}');
+  final actions = [
+    for (final a in SemanticsAction.values)
+      if (d.hasAction(a)) a.name,
+  ];
+  if (actions.isNotEmpty) b.write(' actions=${actions.join(',')}');
+  return b.toString();
+}
+
+void _dump(SemanticsNode n, int depth, StringBuffer out) {
+  out.writeln(_node(n, depth));
+  n.visitChildren((c) {
+    _dump(c, depth + 1, out);
+    return true;
+  });
+}
+
+String _line(String start) =>
+    (find.textContaining(start).evaluate().first.widget as Text).data!;
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('I15PROBE ${platform.name} $id', (t) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final h = t.ensureSemantics();
+        t.platformDispatcher.defaultRouteNameTestValue = '/$id';
+        await t.pumpWidget(const ProbeApp());
+        await t.pumpAndSettle();
+        final out = StringBuffer(
+          'I15PROBE ${platform.name} $id ${fixtures[id]!.title}\n',
+        );
+        void tree() => _dump(
+          t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+          0,
+          out,
+        );
+        tree();
+        String state() =>
+            '${_line('Focus: ')} | ${_line(' screen text.')} | ${_line('Presses: ')}';
+        for (final k in [
+          for (var i = 0; i < 7; i++) ('Tab', LogicalKeyboardKey.tab),
+        ]) {
+          await t.sendKeyEvent(k.$2);
+          await t.pumpAndSettle();
+          out.writeln('  ${k.$1} -> ${state()}');
+        }
+        if (fixtures[id]!.long) {
+          // The page scrolled down, then Tab from a row.
+          await t.ensureVisible(find.text('Row 20'));
+          await t.pumpAndSettle();
+          Focus.of(t.element(find.text('Row 20'))).requestFocus();
+          await t.pumpAndSettle();
+          for (var i = 0; i < 18; i++) {
+            await t.sendKeyEvent(LogicalKeyboardKey.tab);
+            await t.pumpAndSettle();
+            out.writeln('  from Row 20, Tab ${i + 1} -> ${state()}');
+          }
+        }
+        // ignore: avoid_print
+        print(out);
+        h.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

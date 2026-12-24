@@ -1,0 +1,64 @@
+# I15 probe: what Flutter's navigation widgets give assistive technology
+
+Run on 2026-12-24, Flutter 3.47.5, before the I15 examples were final. The
+fixture is `probe.dart.txt`, a second entry point and not part of the app:
+twenty-six fixtures, `p01` to `p26`, one per route. Each is a screen of an
+app with three destinations, Home, Orders and Account. Choosing one changes
+the screen's title, its text ("Orders screen text."), its button and the
+document's title. "Presses" and "Focus" on the screen report the button's
+count and the keyboard focus. Unless the table says otherwise the title is
+a level 1 heading, the bar is under the page, and the page changes in
+place, inside one route.
+
+| # | The navigation |
+| --- | --- |
+| p01 | `NavigationBar`, no landmark |
+| p02 | p01 in a navigation landmark with no label |
+| p03 | p01 in a navigation landmark labelled "Main" |
+| p04 | `NavigationRail` beside the page |
+| p05 | p04 with `Semantics(button: true)` round each label, a measurement only |
+| p06, p07 | p04 in a landmark with no label; labelled "Main" |
+| p08, p09, p10 | p05 with `labelType` none; with `labelType` selected; extended |
+| p11 | `NavigationDrawer` beside the page |
+| p12 | p11 with `Semantics(button: true)` round each label |
+| p13, p14 | `BottomNavigationBar`; the same in a landmark with no label |
+| p15 | Three `TextButton`s in a `BottomAppBar`; only the icon shows the current one |
+| p16 | `NavigationBar` before the page, no landmark, no heading |
+| p17 | p16 with the heading only |
+| p18 | p16 with the landmark only |
+| p19 | p01 with each destination a route of its own (`pushReplacement`) |
+| p20 | p01 with the current destination moved to the front |
+| p21, p22 | p01 with a page that scrolls; the same with a `FocusTraversalGroup` round the page |
+| p23, p24 | p04 with a page that scrolls; the same with a group round the rail and one round the page |
+| p25 | p04 with no heading |
+| p26 | p13 with each destination a route of its own |
+
+Two plain HTML pages were read beside it: `nav_control.html`, a `nav` of
+links, and `tabs_control.html`, APG's tabs with panels.
+
+How each platform was looked at, and the raw output:
+
+- **Widget tests**: `probe_test.dart.txt` under `flutter test`, as Android
+  and as iOS (`flutter_test.txt`): the semantics tree, and where Tab goes.
+- **Web**: Chromium on macOS, the probe's release build, with a throwaway
+  Playwright spec (`i15_probe.spec.js.txt`, `i15probe.config.js.txt`):
+  the elements with their roles and `aria-` attributes, Chromium's
+  accessibility tree, and the keys, each with the element that has DOM
+  focus after it. Output: `web.txt`.
+- **Android**: Pixel_10a emulator, Android 17, a throwaway instrumented test
+  (`ProbeI15Test.kt.txt`, run by `probe_android.py.txt` under the device
+  lock). Without TalkBack: the nodes, pane titles and keys
+  (`android-tree.txt`). With TalkBack: a click on Orders, and TalkBack's
+  "next" from Home (`android-talkback.md`; `android-talkback-markers.txt`
+  has where its focus was).
+- **iOS**: iPhone 17 simulator, a throwaway XCUITest
+  (`ProbeI15UITests.swift.txt`, run by `ios_probe.sh.txt`): the elements,
+  the keys, and VoiceOver's speech. Output: `ios.txt`.
+
+What was not measured: VoiceOver on the web. TalkBack's command for the next
+heading: Meta+H, Alt+H and Meta+Alt+H did not move by heading (Meta+H opened
+the launcher). A screen reader on the drawer (p11, p12).
+
+The results are in FL-019, FL-305, FL-420, FL-422, FL-563, FL-830 and FL-831
+of the [limitations log](../../../flutter-limitations.md), and in the
+[spec](../../../specs/I15-navigation-structure.md), sections 2 and 7.

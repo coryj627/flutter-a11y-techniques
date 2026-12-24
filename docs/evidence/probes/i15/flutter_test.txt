@@ -1,0 +1,1775 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a94a4476638e495f9/test/zz_probe_test.dart
+00:00 +0: I15PROBE android p01
+I15PROBE android p01 NavigationBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p01-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p01-presses flags=
+          # label="Focus: scope" id=p01-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:00 +1: I15PROBE android p02
+I15PROBE android p02 NavigationBar, landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p02-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p02-presses flags=
+          # label="Focus: scope" id=p02-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=navigation flags=
+          # role=tabBar flags=
+            # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:00 +2: I15PROBE android p03
+I15PROBE android p03 NavigationBar, landmark "Main"
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p03-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p03-presses flags=
+          # label="Focus: scope" id=p03-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=navigation label="Main" flags=
+          # role=tabBar flags=
+            # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:00 +3: I15PROBE android p04
+I15PROBE android p04 Rail
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p04-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p04-presses flags=
+          # label="Focus: scope" id=p04-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +4: I15PROBE android p05
+I15PROBE android p05 Rail, button: true in the label
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p05-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p05-presses flags=
+          # label="Focus: scope" id=p05-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +5: I15PROBE android p06
+I15PROBE android p06 Rail, landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=navigation flags=
+          # flags=
+            # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+            # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p06-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p06-presses flags=
+          # label="Focus: scope" id=p06-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +6: I15PROBE android p07
+I15PROBE android p07 Rail, landmark "Main"
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=navigation label="Main" flags=
+          # flags=
+            # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+            # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p07-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p07-presses flags=
+          # label="Focus: scope" id=p07-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +7: I15PROBE android p08
+I15PROBE android p08 Rail, labelType none, button: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p08-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p08-presses flags=
+          # label="Focus: scope" id=p08-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +8: I15PROBE android p09
+I15PROBE android p09 Rail, labelType selected, button: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p09-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p09-presses flags=
+          # label="Focus: scope" id=p09-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +9: I15PROBE android p10
+I15PROBE android p10 Rail, extended, button: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p10-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p10-presses flags=
+          # label="Focus: scope" id=p10-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +10: I15PROBE android p11
+I15PROBE android p11 Drawer
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # label="Navigation menu" flags=scopesRoute,namesRoute
+          # flags=
+            # flags=hasImplicitScrolling
+              # flags=
+                # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+              # flags=
+                # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+              # flags=
+                # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p11-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p11-presses flags=
+          # label="Focus: scope" id=p11-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +11: I15PROBE android p12
+I15PROBE android p12 Drawer, button: true in the label
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # label="Navigation menu" flags=scopesRoute,namesRoute
+          # flags=
+            # flags=hasImplicitScrolling
+              # flags=
+                # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+              # flags=
+                # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+              # flags=
+                # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p12-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p12-presses flags=
+          # label="Focus: scope" id=p12-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:00 +12: I15PROBE android p13
+I15PROBE android p13 BottomNavigationBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p13-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p13-presses flags=
+          # label="Focus: scope" id=p13-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+        # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:01 +13: I15PROBE android p14
+I15PROBE android p14 BottomNavigationBar, landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p14-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p14-presses flags=
+          # label="Focus: scope" id=p14-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=navigation flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:01 +14: I15PROBE android p15
+I15PROBE android p15 Text buttons in a BottomAppBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p15-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p15-presses flags=
+          # label="Focus: scope" id=p15-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # label="Home" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Orders" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Account" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:01 +15: I15PROBE android p16
+I15PROBE android p16 NavigationBar first, no heading, no landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" flags=
+          # label="Home screen text." id=p16-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p16-presses flags=
+          # label="Focus: scope" id=p16-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:01 +16: I15PROBE android p17
+I15PROBE android p17 NavigationBar first, heading only
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p17-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p17-presses flags=
+          # label="Focus: scope" id=p17-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:01 +17: I15PROBE android p18
+I15PROBE android p18 NavigationBar first, landmark only
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=navigation flags=
+          # role=tabBar flags=
+            # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" flags=
+          # label="Home screen text." id=p18-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p18-presses flags=
+          # label="Focus: scope" id=p18-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:01 +18: I15PROBE android p19
+I15PROBE android p19 NavigationBar, each a route
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p19-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p19-presses flags=
+          # label="Focus: scope" id=p19-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:01 +19: I15PROBE android p20
+I15PROBE android p20 NavigationBar, the current one first
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p20-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p20-presses flags=
+          # label="Focus: scope" id=p20-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:01 +20: I15PROBE android p21
+I15PROBE android p21 NavigationBar, long page
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home screen text." id=p21-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p21-presses flags=
+          # label="Focus: scope" id=p21-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 3 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 4 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 5 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 3 | Home screen text. | Presses: 0
+
+00:01 +21: I15PROBE android p22
+I15PROBE android p22 NavigationBar, long page, groups
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home screen text." id=p22-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p22-presses flags=
+          # label="Focus: scope" id=p22-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 3 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 4 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 5 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: (no text) | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 3 | Home screen text. | Presses: 0
+
+00:01 +22: I15PROBE android p23
+I15PROBE android p23 Rail, long page
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p23-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p23-presses flags=
+          # label="Focus: scope" id=p23-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 3 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 4 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 5 | Home screen text. | Presses: 0
+
+00:02 +23: I15PROBE android p24
+I15PROBE android p24 Rail, long page, groups
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p24-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p24-presses flags=
+          # label="Focus: scope" id=p24-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap,focus
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: (no text) | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 3 | Home screen text. | Presses: 0
+
+00:02 +24: I15PROBE android p25
+I15PROBE android p25 Rail as p01: no landmark, no heading
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Home" flags=
+          # label="Home screen text." id=p25-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p25-presses flags=
+          # label="Focus: scope" id=p25-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +25: I15PROBE android p26
+I15PROBE android p26 BottomNavigationBar, each a route
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p26-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Presses: 0" id=p26-presses flags=
+          # label="Focus: scope" id=p26-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="Home" headingLevel=1 flags=isHeader,namesRoute
+        # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+        # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +26: I15PROBE iOS p01
+I15PROBE iOS p01 NavigationBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p01-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p01-presses flags=
+          # label="Focus: scope" id=p01-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +27: I15PROBE iOS p02
+I15PROBE iOS p02 NavigationBar, landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p02-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p02-presses flags=
+          # label="Focus: scope" id=p02-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=navigation flags=
+          # role=tabBar flags=
+            # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +28: I15PROBE iOS p03
+I15PROBE iOS p03 NavigationBar, landmark "Main"
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p03-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p03-presses flags=
+          # label="Focus: scope" id=p03-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=navigation label="Main" flags=
+          # role=tabBar flags=
+            # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +29: I15PROBE iOS p04
+I15PROBE iOS p04 Rail
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p04-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p04-presses flags=
+          # label="Focus: scope" id=p04-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +30: I15PROBE iOS p05
+I15PROBE iOS p05 Rail, button: true in the label
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p05-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p05-presses flags=
+          # label="Focus: scope" id=p05-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +31: I15PROBE iOS p06
+I15PROBE iOS p06 Rail, landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=navigation flags=
+          # flags=
+            # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+            # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p06-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p06-presses flags=
+          # label="Focus: scope" id=p06-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +32: I15PROBE iOS p07
+I15PROBE iOS p07 Rail, landmark "Main"
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=navigation label="Main" flags=
+          # flags=
+            # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+            # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p07-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p07-presses flags=
+          # label="Focus: scope" id=p07-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +33: I15PROBE iOS p08
+I15PROBE iOS p08 Rail, labelType none, button: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p08-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p08-presses flags=
+          # label="Focus: scope" id=p08-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +34: I15PROBE iOS p09
+I15PROBE iOS p09 Rail, labelType selected, button: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p09-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p09-presses flags=
+          # label="Focus: scope" id=p09-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +35: I15PROBE iOS p10
+I15PROBE iOS p10 Rail, extended, button: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p10-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p10-presses flags=
+          # label="Focus: scope" id=p10-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +36: I15PROBE iOS p11
+I15PROBE iOS p11 Drawer
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=scopesRoute,namesRoute
+          # flags=
+            # flags=hasImplicitScrolling
+              # flags=
+                # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+              # flags=
+                # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+              # flags=
+                # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p11-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p11-presses flags=
+          # label="Focus: scope" id=p11-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +37: I15PROBE iOS p12
+I15PROBE iOS p12 Drawer, button: true in the label
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=scopesRoute,namesRoute
+          # flags=
+            # flags=hasImplicitScrolling
+              # flags=
+                # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+              # flags=
+                # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+              # flags=
+                # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p12-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p12-presses flags=
+          # label="Focus: scope" id=p12-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +38: I15PROBE iOS p13
+I15PROBE iOS p13 BottomNavigationBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p13-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p13-presses flags=
+          # label="Focus: scope" id=p13-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+        # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +39: I15PROBE iOS p14
+I15PROBE iOS p14 BottomNavigationBar, landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p14-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p14-presses flags=
+          # label="Focus: scope" id=p14-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=navigation flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +40: I15PROBE iOS p15
+I15PROBE iOS p15 Text buttons in a BottomAppBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p15-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p15-presses flags=
+          # label="Focus: scope" id=p15-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # label="Home" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Orders" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Account" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +41: I15PROBE iOS p16
+I15PROBE iOS p16 NavigationBar first, no heading, no landmark
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" flags=
+          # label="Home screen text." id=p16-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p16-presses flags=
+          # label="Focus: scope" id=p16-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +42: I15PROBE iOS p17
+I15PROBE iOS p17 NavigationBar first, heading only
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p17-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p17-presses flags=
+          # label="Focus: scope" id=p17-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +43: I15PROBE iOS p18
+I15PROBE iOS p18 NavigationBar first, landmark only
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # role=navigation flags=
+          # role=tabBar flags=
+            # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" flags=
+          # label="Home screen text." id=p18-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p18-presses flags=
+          # label="Focus: scope" id=p18-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:02 +44: I15PROBE iOS p19
+I15PROBE iOS p19 NavigationBar, each a route
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p19-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p19-presses flags=
+          # label="Focus: scope" id=p19-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +45: I15PROBE iOS p20
+I15PROBE iOS p20 NavigationBar, the current one first
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p20-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p20-presses flags=
+          # label="Focus: scope" id=p20-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:02 +46: I15PROBE iOS p21
+I15PROBE iOS p21 NavigationBar, long page
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home screen text." id=p21-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p21-presses flags=
+          # label="Focus: scope" id=p21-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 3 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 4 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 5 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 3 | Home screen text. | Presses: 0
+
+00:03 +47: I15PROBE iOS p22
+I15PROBE iOS p22 NavigationBar, long page, groups
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home screen text." id=p22-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p22-presses flags=
+          # label="Focus: scope" id=p22-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # role=tabBar flags=
+          # role=tab label="Home\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Orders\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Account\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 3 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 4 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 5 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: (no text) | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 3 | Home screen text. | Presses: 0
+
+00:03 +48: I15PROBE iOS p23
+I15PROBE iOS p23 Rail, long page
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p23-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p23-presses flags=
+          # label="Focus: scope" id=p23-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 3 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 4 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 5 | Home screen text. | Presses: 0
+
+00:03 +49: I15PROBE iOS p24
+I15PROBE iOS p24 Rail, long page, groups
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling actions=scrollUp,scrollToOffset
+          # label="Home" headingLevel=1 flags=
+          # label="Home screen text." id=p24-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p24-presses flags=
+          # label="Focus: scope" id=p24-focus flags=
+          # label="Row 1" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 2" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 3" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 4" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 5" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 6" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 7" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 8" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 9" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Row 10" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 11" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 12" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 13" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 14" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 15" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 16" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 17" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 18" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 19" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 20" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 21" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 22" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 23" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 24" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 25" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 26" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 27" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 28" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 29" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+          # label="Row 30" flags=isButton,hasEnabledState,isEnabled,isHidden,isFocusable actions=tap
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Row 1 | Home screen text. | Presses: 0
+  Tab -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 1 -> Focus: Row 21 | Home screen text. | Presses: 0
+  from Row 20, Tab 2 -> Focus: Row 22 | Home screen text. | Presses: 0
+  from Row 20, Tab 3 -> Focus: Row 23 | Home screen text. | Presses: 0
+  from Row 20, Tab 4 -> Focus: Row 24 | Home screen text. | Presses: 0
+  from Row 20, Tab 5 -> Focus: Row 25 | Home screen text. | Presses: 0
+  from Row 20, Tab 6 -> Focus: Row 26 | Home screen text. | Presses: 0
+  from Row 20, Tab 7 -> Focus: Row 27 | Home screen text. | Presses: 0
+  from Row 20, Tab 8 -> Focus: Row 28 | Home screen text. | Presses: 0
+  from Row 20, Tab 9 -> Focus: Row 29 | Home screen text. | Presses: 0
+  from Row 20, Tab 10 -> Focus: Row 30 | Home screen text. | Presses: 0
+  from Row 20, Tab 11 -> Focus: (no text) | Home screen text. | Presses: 0
+  from Row 20, Tab 12 -> Focus: Home | Home screen text. | Presses: 0
+  from Row 20, Tab 13 -> Focus: Orders | Home screen text. | Presses: 0
+  from Row 20, Tab 14 -> Focus: Account | Home screen text. | Presses: 0
+  from Row 20, Tab 15 -> Focus: Home button | Home screen text. | Presses: 0
+  from Row 20, Tab 16 -> Focus: Row 1 | Home screen text. | Presses: 0
+  from Row 20, Tab 17 -> Focus: Row 2 | Home screen text. | Presses: 0
+  from Row 20, Tab 18 -> Focus: Row 3 | Home screen text. | Presses: 0
+
+00:03 +50: I15PROBE iOS p25
+I15PROBE iOS p25 Rail as p01: no landmark, no heading
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=
+          # label="Home\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # label="Orders\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # label="Account\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=hasImplicitScrolling
+          # label="Home" flags=
+          # label="Home screen text." id=p25-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p25-presses flags=
+          # label="Focus: scope" id=p25-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+
+00:03 +51: I15PROBE iOS p26
+I15PROBE iOS p26 BottomNavigationBar, each a route
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # flags=hasImplicitScrolling
+          # label="Home screen text." id=p26-text flags=
+          # label="Home button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Presses: 0" id=p26-presses flags=
+          # label="Focus: scope" id=p26-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="Home" headingLevel=1 flags=isHeader
+        # label="Home\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+        # label="Orders\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # label="Account\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+  Tab -> Focus: Home | Home screen text. | Presses: 0
+  Tab -> Focus: Orders | Home screen text. | Presses: 0
+  Tab -> Focus: Account | Home screen text. | Presses: 0
+  Tab -> Focus: (no text) | Home screen text. | Presses: 0
+  Tab -> Focus: Home button | Home screen text. | Presses: 0
+
+00:03 +52: All tests passed!

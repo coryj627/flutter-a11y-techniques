@@ -1,0 +1,61 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p01 click: true
+p01 after the click: Orders screen text., TalkBack focus on Orders\nTab 2 of 3, panes [Home]
+p02 click: true
+p02 after the click: Orders screen text., TalkBack focus on Orders\nTab 2 of 3, panes [Home]
+p04 click: true
+p04 after the click: Orders screen text., TalkBack focus on Orders\nTab 2 of 3, panes [ ]
+p05 click: true
+p05 after the click: Orders screen text., TalkBack focus on Orders\nTab 2 of 3, panes [ ]
+p13 click: true
+p13 after the click: Orders screen text., TalkBack focus on Orders\nTab 2 of 3, panes [Home]
+p14 click: true
+p14 after the click: Orders screen text., TalkBack focus on Orders\nTab 2 of 3, panes [Home]
+p15 click: true
+p15 after the click: Orders screen text., TalkBack focus on Orders, panes [Home]
+p19 click: true
+p19 after the click: Orders screen text., TalkBack focus on Back, panes [Orders]
+p26 click: true
+p26 after the click: Orders screen text., TalkBack focus on Back, panes [Orders]
+p01 next 1: TalkBack focus on Home\nTab 1 of 3
+p01 next 2: TalkBack focus on Orders\nTab 2 of 3
+p01 next 3: TalkBack focus on Account\nTab 3 of 3
+p01 next 4: TalkBack focus on Account\nTab 3 of 3
+p01 next 5: TalkBack focus on Back
+p02 next 1: TalkBack focus on Home\nTab 1 of 3
+p02 next 2: TalkBack focus on Orders\nTab 2 of 3
+p02 next 3: TalkBack focus on Account\nTab 3 of 3
+p02 next 4: TalkBack focus on Account\nTab 3 of 3
+p02 next 5: TalkBack focus on Back
+p03 next 1: TalkBack focus on Main
+p03 next 2: TalkBack focus on Home\nTab 1 of 3
+p03 next 3: TalkBack focus on Orders\nTab 2 of 3
+p03 next 4: TalkBack focus on Account\nTab 3 of 3
+p03 next 5: TalkBack focus on Account\nTab 3 of 3
+p06 next 1: TalkBack focus on Home\nTab 1 of 3
+p06 next 2: TalkBack focus on Orders\nTab 2 of 3
+p06 next 3: TalkBack focus on Account\nTab 3 of 3
+p06 next 4: TalkBack focus on Home
+p06 next 5: TalkBack focus on Home screen text.
+p07 next 1: TalkBack focus on Main
+p07 next 2: TalkBack focus on Home\nTab 1 of 3
+p07 next 3: TalkBack focus on Orders\nTab 2 of 3
+p07 next 4: TalkBack focus on Account\nTab 3 of 3
+p07 next 5: TalkBack focus on Home
+p14 next 1: TalkBack focus on Home\nTab 1 of 3
+p14 next 2: TalkBack focus on Orders\nTab 2 of 3
+p14 next 3: TalkBack focus on Account\nTab 3 of 3
+p14 next 4: TalkBack focus on Account\nTab 3 of 3
+p14 next 5: TalkBack focus on Back
+p17 next heading (meta-h): TalkBack focus on Thu, Dec 24
+p17 next heading (alt-h): TalkBack focus on (none)
+p17 next heading (meta-alt-h): TalkBack focus on (none)
+p18 next heading (meta-h): TalkBack focus on (none)
+p18 next heading (alt-h): TalkBack focus on (none)
+p18 next heading (meta-alt-h): TalkBack focus on (none)
+p16 next heading (meta-h): TalkBack focus on (none)
+p16 next heading (alt-h): TalkBack focus on (none)
+p16 next heading (meta-alt-h): TalkBack focus on (none)
+p01 next heading (meta-h): TalkBack focus on (none)
+p01 next heading (alt-h): TalkBack focus on (none)
+p01 next heading (meta-alt-h): TalkBack focus on (none)
