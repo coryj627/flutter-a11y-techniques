@@ -338,4 +338,42 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")
     #endif
   }
+
+  // PROBE, NOT FOR MERGE: how often a tap on Date does nothing, in the
+  // Cupertino menu and the Material one, and whether a second tap works.
+  func testProbeTap() {
+    let budget = Double(ProcessInfo.processInfo.environment["PROBE_SECONDS"] ?? "") ?? 1500
+    let end = Date().addingTimeInterval(budget)
+    var taps: [String: Int] = [:], lost: [String: Int] = [:]
+    func gone(_ slug: String, within seconds: Double) -> Bool {
+      let start = Date()
+      repeat {
+        if !control(slug, "name").exists { return true }
+        usleep(100_000)
+      } while Date().timeIntervalSince(start) < seconds
+      return false
+    }
+    var launches = 0
+    while Date() < end {
+      let slug = launches % 2 == 0 ? "good-cupertino" : "good-anchor"
+      launches += 1
+      open(slug)
+      for n in 1...4 {
+        sleep(1)
+        control(slug, "open").tap()
+        guard control(slug, "date").waitForExistence(timeout: 5) else {
+          print("C14PROBE LOST-OPEN \(slug) launch \(launches) menu \(n)")
+          continue
+        }
+        control(slug, "date").tap()
+        taps[slug, default: 0] += 1
+        if gone(slug, within: 4) { continue }
+        lost[slug, default: 0] += 1
+        let before = status(slug).exists ? status(slug).label : "(no status)"
+        control(slug, "date").tap()
+        print("C14PROBE LOST \(slug) launch \(launches) menu \(n) status \(before); second tap closed it: \(gone(slug, within: 4))")
+      }
+      print("C14PROBE total launches \(launches) taps \(taps) lost \(lost)")
+    }
+  }
 }
