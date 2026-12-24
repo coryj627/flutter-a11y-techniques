@@ -36,7 +36,11 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1);
  *
  * - `opened`: VoiceOver's activation (VO-Space) on "Open ferry terms",
  *   which has DOM focus: the screen opens and VoiceOver goes to its Back
- *   button.
+ *   button. Chromium has read the first stop of a screen that opened in
+ *   more than one form (docs/evidence/S06/voiceover-web.md, the `-opening`
+ *   rows, and docs/evidence/F05/voiceover-web.md, `good-steps-opened`):
+ *   each is allowed, and "Back button, group" only for Cupertino's Back,
+ *   which is a button in a button (FL-303).
  * - every other row: one VO-Right from the row before it, or, for the first
  *   row of a box or of the cards, from the button that has DOM focus: Back
  *   for bad-text-box, the box's first button for good-controls-inside, the
@@ -51,12 +55,14 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1);
  */
 const both = (...lists) => ({ chromium: lists, webkit: lists });
 const texts = (parts) => Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, both([v])]));
-const opening = { opened: both(['Back button']), title: both(['heading level 1 Ferry terms']) };
+const BACKS = [['Back button'], ['Back button group'], ['group', 'Back button']];
+const openingOf = (backs) => ({ opened: { chromium: backs, webkit: [['Back button']] }, title: both(['heading level 1 Ferry terms']) });
+const opening = openingOf(BACKS);
 const first = ({ booking, boarding }) => ({ booking, boarding });
 const save = (part) => both([`Save ${capital(part)} button`]);
 export const EXPECTED = {
   'good-material': { ...opening, ...first(texts(TERMS)) },
-  'good-cupertino': { ...opening, ...first(texts(TERMS)) },
+  'good-cupertino': { ...openingOf([...BACKS, ['Back button, group']]), ...first(texts(TERMS)) },
   'good-controls-inside': {
     boarding: both([TERMS.boarding]),
     'save-boarding': save('boarding'),
@@ -116,7 +122,9 @@ function inScroller(slug, row) {
 }
 
 // From here to isHint: copied whole from web_tests/vo/c14_vo_walks.js
-// (through F13's and F05's copies); keep them the same.
+// (through F13's and F05's copies); keep them the same, but for two roles
+// of the help that committed recordings hold: "button, group", for
+// Cupertino's Back (S06), and "selectable text", for text.
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
@@ -132,7 +140,7 @@ const HINT_SENTENCES = [
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|selectable text|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
@@ -345,13 +353,32 @@ function helpAt(entry) {
  * is one read of VoiceOver's last phrase, 50 ms after the action (F05's
  * walk and tool/test_voiceover_web_f05.py, GuidepupLogsOneRead), so it is
  * one phrase here and never split: speech() takes its help out where it is
- * judged. It is left out only when it is exactly the phrase from before the
- * action, `before`: VoiceOver had not spoken yet.
+ * judged. One that is exactly the phrase from before the action is not in
+ * this list but kept apart (staleLogged).
  */
 export function loggedPhrases(logged, before) {
   const entry = tidy(logged ?? '');
   return !entry || (before && entry === tidy(before)) ? [] : [entry];
 }
+
+/**
+ * Whether `logged` is exactly the phrase from before the action: VoiceOver
+ * had not spoken yet, or it said the same again for the action, and which
+ * of the two cannot be told. It is shown (STALE), and a row with one is
+ * never right (staleJudged).
+ */
+export const staleLogged = (logged, before) => {
+  const entry = tidy(logged ?? '');
+  return entry !== '' && entry === tidy(before ?? '');
+};
+
+/** How a logged phrase equal to the one before the action is shown. */
+export const STALE = '[as before] ';
+
+/** `judged`, but never right when the action's logged phrase was the one before it. */
+export const staleJudged = (judged, stale) => (stale && judged.verdict === 'right'
+  ? { verdict: 'incomplete', reason: 'as expected, after a logged phrase that is the one before: said again or not cannot be told, record again' }
+  : judged);
 
 /**
  * The forms VoiceOver's last phrase can take when the polling starts after
@@ -387,7 +414,7 @@ export function lateFault(slug, row, late) {
 
 /**
  * One row of a walk: `action`, then at once Guidepup's log of it
- * (`readLogged`), whose phrases (loggedPhrases) are judged so far and held
+ * (`readLogged`), whose phrases (loggedPhrases, staleLogged) are judged so far and held
  * before anything else is awaited, so that a wrong phrase VoiceOver said
  * while the action was awaited is held even if the polling then throws;
  * then the capture (capture) from `before`, the row's verdict so far, over
@@ -405,6 +432,7 @@ export async function walkRow({
 }) {
   let logged = [];
   let entry = '';
+  let stale = [];
   // A wrong record, once held, is the row's for good (Wrong is final): no
   // later hold or print replaces it.
   let wrongRecord = null;
@@ -414,7 +442,7 @@ export async function walkRow({
   };
   const held = (phrases) => {
     const verdict = judgeSoFar(slug, row, phrases, browser);
-    keep(rowRecord(browser, slug, row, shownLogged(logged, phrases), '', verdict), verdict);
+    keep(rowRecord(browser, slug, row, [...stale, ...shownLogged(logged, phrases)], '', verdict), verdict);
   };
   const { phrases: polled, last } = await capture({
     readPhrase,
@@ -423,7 +451,8 @@ export async function walkRow({
       await action();
       entry = tidy((await readLogged()) ?? '');
       logged = loggedPhrases(entry, before);
-      if (logged.length) held(logged);
+      if (staleLogged(entry, before)) stale = [STALE + entry];
+      if (logged.length || stale.length) held(logged);
     },
     tails: () => logTails(logged),
     ms,
@@ -432,9 +461,9 @@ export async function walkRow({
     onPhrase: (sofar) => held([...logged, ...sofar]),
   });
   const heard = [...logged, ...polled];
-  const judged = judge(slug, row, heard, browser);
+  const judged = staleJudged(judge(slug, row, heard, browser), stale.length > 0);
   const seen = {};
-  const shown = shownLogged(logged, heard);
+  const shown = [...stale, ...shownLogged(logged, heard)];
   const hold = (done) => {
     const verdict = rowVerdict(slug, row, judged, seen, done);
     keep(rowRecord(browser, slug, row, shown, stateText(seen), verdict), verdict);

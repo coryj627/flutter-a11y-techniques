@@ -120,6 +120,25 @@ test.describe('a screen of text (R1)', () => {
     });
   }
 
+  for (const [slug, enterCloses] of [['good-material', true], ['good-cupertino', false]]) {
+    test(`${slug}: Space on Done closes the screen, and Enter ${enterCloses ? 'does too' : 'does not (FL-002)'}`, async ({ page }) => {
+      await open(page, slug);
+      const done = byId(page, id(slug, 'done'));
+      for (const key of ['Enter', 'Space']) {
+        await openScreen(page, slug);
+        expect(await tabTo(page, done)).toBe(true);
+        await press(page, key);
+        if (key === 'Enter' && !enterCloses) {
+          await page.waitForTimeout(1000);
+          await expect(done).toBeVisible();
+          // The control: the same button, the same focus, and Space.
+          await press(page, 'Space');
+        }
+        await expect(done).toHaveCount(0);
+      }
+    });
+  }
+
   test('bad-own-controller: no key moves the text at any stop of Tab; the wheel does', async ({ page }) => {
     const slug = 'bad-own-controller';
     await open(page, slug);

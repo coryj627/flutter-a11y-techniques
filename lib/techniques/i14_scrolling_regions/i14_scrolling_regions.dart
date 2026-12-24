@@ -30,7 +30,9 @@ final i14ScrollingRegions = Technique(
       'The good examples work for a hardware keyboard with Full Keyboard '
       'Access off; with it on they are not verified (limitation FL-824). '
       'In the simulator VoiceOver\'s move forward, sent through XCTest, '
-      'also left out what was out of view (limitation FL-823).',
+      'also left out what was out of view (limitation FL-823). In '
+      'good-cupertino the navigation bar\'s own Back button takes the tap '
+      'in an element with no name (limitation FL-303).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'No scroll view takes keyboard focus, and none has a parameter for '
@@ -38,7 +40,8 @@ final i14ScrollingRegions = Technique(
       'a keyboard (limitation FL-820). A scroll key goes only to the '
       'nearest scroll view round the focused control, and is used up there '
       'when that one scrolls the other way or is at its end (limitation '
-      'FL-821).',
+      'FL-821). In good-cupertino Space presses Done and Enter does not '
+      '(limitation FL-002).',
     ),
   },
   wcag: const [

@@ -318,7 +318,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-820](#fl-820) | No scroll view takes keyboard focus, and none has a parameter for it: a box of text on a page cannot be scrolled with a keyboard | Android, iOS, Web | Confirmed |
 | [FL-821](#fl-821) | A scroll key goes only to the nearest scroll view round the focused control, whichever way that one scrolls, and is used up there even when it moves nothing | Android, iOS, Web | Confirmed |
 | [FL-822](#fl-822) | On iOS a tap on the track of a `Scrollbar` or a `CupertinoScrollbar` moves nothing | iOS | Observed |
-| [FL-823](#fl-823) | On iOS, VoiceOver's move forward through XCTest leaves out what is out of view in a Flutter scroll view | iOS | Observed |
+| [FL-823](#fl-823) | On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view | iOS | Observed |
 | [FL-824](#fl-824) | Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text | iOS | Not verified |
 | [FL-825](#fl-825) | On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it | Web | Observed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
@@ -404,6 +404,11 @@ yet), **Fixed in x.y** (verified on that version).
   `showCupertinoModalPopup`, does not open on Enter on the web; Space
   does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
   Space as the positive control in the same test.
+- The same in I14 (2026-12-24): Enter on Done, the `CupertinoButton.filled`
+  that closes `good-cupertino`'s screen, does nothing on the web; Space
+  closes it. Asserted by `web_tests/i14_scrolling_regions.spec.js`, with
+  Space as the control in the same test and Enter on `good-material`'s
+  Done, which closes the screen.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -5398,6 +5403,9 @@ yet), **Fixed in x.y** (verified on that version).
   button, so that good example has this framework defect on iOS, and its
   spec, doc, and code say so; its widget test skips the labelled tap
   target guideline on the opened screen and asserts this instead.
+- Also in I14 (2026-12-24): `good-cupertino` has the same bar. On Android
+  its unnamed outer button is the one that takes keyboard focus: I14's
+  Android key test has to look inside it for the name.
 - Upstream issue: not searched yet (D25).
 
 ## FL-304
@@ -12258,7 +12266,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-823
 
-**On iOS, VoiceOver's move forward through XCTest leaves out what is out of view in a Flutter scroll view.**
+**On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view.**
 
 - Status: Observed: moving forward through `XCUIVoiceOverService` in the
   iOS 27.2 simulator, Flutter 3.47.5. A person's own swipe on a device was
@@ -12291,6 +12299,17 @@ yet), **Fixed in x.y** (verified on that version).
   the superclass's, not its place on the page, which fits the empty frame
   seen. Whether the empty frame is why the move leaves it out was not
   tested.
+- The boundary: what is partly in view is read. C07
+  `good-scrollable-icons`, a `TabBar(isScrollable: true)` wider than the
+  screen, had its fifth and last tab read
+  (`docs/evidence/C07/voiceover-ios.md`). Laid out in a widget test at the
+  size of that simulator's screen, 18 of the tab's 88 points are inside
+  the bar at the start, and its node is not marked hidden. I14's own walks
+  read cards and parts that the edge cuts.
+- Not the same as FL-855 (C07): there VoiceOver makes one stop with no
+  speech on the scroll view itself, and nothing is left out. Both are met
+  in one walk: in every I14 example VoiceOver stops with no speech before
+  the first part, reads the parts in view, and leaves out the rest.
 - Seen before: S08 `bad-lazy-list` (FL-011) and V14 `good-notice-below`
   and `bad-notice-over-list`, whose iOS transcripts end at the last item
   in view. No committed iOS VoiceOver transcript was found that reads an
@@ -12302,8 +12321,10 @@ yet), **Fixed in x.y** (verified on that version).
   native `ScrollView` (`android-talkback-markers.txt`).
 - Effect: a VoiceOver transcript made this way proves what is in view and
   says nothing about the rest.
-- Workaround: none known. I14's VoiceOver test asserts the parts in view,
-  and that the walk stops short, so that a change is noticed.
+- Workaround: none looked for in the app, since a person's swipe was not
+  shown to need one. Not tried: `cacheExtent`, or keeping the frames of
+  hidden nodes. I14's VoiceOver test asserts the parts in view, and that
+  the walk stops short, so that a change is noticed.
 - Upstream issue: not searched yet (D25).
 
 ## FL-824
@@ -12325,8 +12346,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: not measured. If the reference holds for Flutter, someone with
   Full Keyboard Access on can use the Done button after the text, and not
   scroll the text from the keyboard.
-- Workaround: none known. A control after the text, as in I14
-  `good-material`, is what the reference asks for.
+- Workaround: none tried, as nothing was run with it on. A control after
+  the text, as in I14 `good-material`, is what the reference asks for.
 - Upstream issue: not searched yet (D25).
 
 ## FL-825

@@ -52,6 +52,13 @@ with a single tap as well as a swipe.
   In the simulator VoiceOver's move forward, sent through XCTest, left out
   what was out of view ([FL-823](../flutter-limitations.md#fl-823)); a
   person's swipe on a device was not checked.
+  In `good-cupertino` the navigation bar's own Back is two buttons, and
+  the one that takes the tap has no name
+  ([FL-303](../flutter-limitations.md#fl-303)).
+- **Web.** In `good-cupertino` Enter does not press Done, a
+  `CupertinoButton`; Space does
+  ([FL-002](../flutter-limitations.md#fl-002)). C01's workaround is not
+  added here, as in C14: it is a fill outside the widget's own parameters.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -158,7 +165,7 @@ Not built:
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. The three limitations, each written to fail when the framework changes: six scroll widgets passed by Tab (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
-| L3 web | The same with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. |
+| L3 web | The same with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
 | L3 Android | The same with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. |
 | L3 iOS | The same with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control. |
 | L4 TalkBack | The opened screens' first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
@@ -182,7 +189,7 @@ when the row's capture ends.
 
 | Example | Row | Required (whole), both browsers | Allowed besides |
 | --- | --- | --- | --- |
-| `good-material`, `good-cupertino`, `bad-own-controller` | `opened` | "Back button" | Hints with a Control-Option command |
+| `good-material`, `good-cupertino`, `bad-own-controller` | `opened` | "Back button"; in Chromium also "Back button group", or "group" then "Back button"; in Chromium for `good-cupertino` also "Back button, group" | Hints: where the cursor is, with or without "inside of web content", and how to act |
 | the same | `title` | "heading level 1 Ferry terms" | the same |
 | the same | `booking`, `boarding` | the part's name and text in one phrase ("Booking Book at least one hour before the boat leaves, …") | the same |
 | `good-controls-inside` | from Save Booking: `boarding`, `save-boarding`, `luggage`, `save-luggage` | each part, then "Save Boarding button" and "Save Luggage button" | the same |
@@ -194,10 +201,13 @@ scroll a view on the web varied between recordings in S08 (FL-011), and
 nothing here claims it. `luggage` comes after a button whose focus scrolled
 the box, and whether it is in view is not judged.
 
-No form of "group" or "end of group" is allowed on any row: none has been
-heard in a recording of these examples. A macOS notification alone is left
-out; read together with page speech it makes the row incomplete, to record
-again.
+The forms of `opened` are those Chromium recordings of S06 and F05 hold for
+the first stop of a screen that opens; "Back button, group" was heard for
+Cupertino's Back alone (FL-303). No other form of "group", and no "end of
+group", is allowed on any row. A macOS notification alone is left out; read
+together with page speech it makes the row incomplete, to record again. So
+does a phrase logged for a move that is the one from before it: it is shown
+as "[as before]", since VoiceOver may have said it again or not yet spoken.
 
 The phrases in the table are predictions from the web tree and from what
 other techniques recorded. No web VoiceOver recording of I14 exists yet.
@@ -244,7 +254,9 @@ The probe, its fixtures and its raw output are in
   all three platforms. On iOS a `Scrollbar` and a `CupertinoScrollbar` do
   not (FL-822).
 - **VoiceOver on iOS**, moved forward through XCTest, reads what is in view
-  and goes past the rest; a UIKit view was read to its end (FL-823). V14
+  and goes past the rest; a UIKit view was read to its end (FL-823). Before
+  the first part there is a stop with no speech, the scroll view itself,
+  which C07 records as FL-855. V14
   had seen the first half of this and handed it here.
 - **A card cut by the edge on the web** has text that hangs out of its
   element and takes clicks meant for the scrollbar (FL-825). The cards have

@@ -294,6 +294,28 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                     self.assertEqual(len(printed), len(rows))
                     self.assertTrue(all("[verdict right]" in l for l in printed), printed)
 
+    def stale(self, slug, r, **scenario):
+        """The record of row `r` when the phrase logged for it is the one
+        before it, the row before's."""
+        rows = list(expected()[slug])
+        before = want(slug, rows[rows.index(r) - 1])[-1]
+        got = sweep({"slug": slug, "logged": {r: before}, **scenario, "observe": {"row": None, "kind": "none"}})
+        return next(l for l in got["full"] if f"{slug}-{r} [verdict" in l), before
+
+    def test_a_logged_phrase_that_is_the_one_before_is_shown_and_never_right(self):
+        for slug in expected():
+            for r in list(expected()[slug])[1:]:
+                with self.subTest(slug=slug, row=r):
+                    line, before = self.stale(slug, r)
+                    self.assertIn("[verdict incomplete]", line)
+                    self.assertIn(f"| [as before] {before} / {want(slug, r)[0]} [", line)
+                    line, _ = self.stale(slug, r, phrases={r: []})
+                    self.assertIn("[verdict wrong]", line)
+                    line, _ = self.stale(slug, r, phrases={r: ["Back button, dimmed"]})
+                    self.assertIn("[verdict wrong]", line)
+                    line, _ = self.stale(slug, r, seen={r: {"focus": "nowhere"}})
+                    self.assertIn("[verdict wrong]", line)
+
     def test_a_notification_alone_is_left_out_and_mixed_is_incomplete(self):
         got = sweep({"slug": "good-sideways-cards", "logged": {"elm": NOTE}, "observe": {"row": None, "kind": "none"}})
         self.assertIsNone(got["firstWrong"])
@@ -311,8 +333,31 @@ class TheJudge(unittest.TestCase):
                 right = want(slug, r)
                 self.assertEqual(judge(slug, r, right), "right")
                 self.assertEqual(judge(slug, r, right, "webkit"), "right")
-                for bad in ([right[0] + " again"], [right[0][:-1]], ["group", *right], [*right, "end of group"], []):
+                # "group" before Back is one of the forms heard before.
+                group = [] if r == "opened" else [["group", *right]]
+                for bad in ([right[0] + " again"], [right[0][:-1]], *group, [*right, "end of group"], []):
                     self.assertEqual(judge(slug, r, bad), "wrong", (slug, r, bad))
+
+    def test_the_first_stop_of_a_screen_in_each_form_heard_before(self):
+        forms = (["Back button"], ["Back button group"], ["group", "Back button"], ["Back button, group"])
+        for slug in ("good-material", "good-cupertino", "bad-own-controller"):
+            for form in forms:
+                for browser in ("chromium", "webkit"):
+                    ok = form == forms[0] or (browser == "chromium" and (form != forms[3] or slug == "good-cupertino"))
+                    with self.subTest(slug=slug, form=form, browser=browser):
+                        self.assertEqual(judge(slug, "opened", form, browser), "right" if ok else "wrong")
+        # Its help as S06 recorded it, and as a hint only.
+        help_ = BUTTON_HELP.replace("a button,", "a button, group,")
+        self.assertEqual(judge("good-cupertino", "opened", ["Back button, group", help_]), "right")
+        self.assertEqual(judge("good-cupertino", "opened", [help_]), "wrong")
+
+    def test_both_forms_of_the_hints_are_hints_only(self):
+        for role in ("button", "selectable text", "text", "group", "heading level 1"):
+            for inside in ("", ", inside of web content"):
+                hint = f"You are currently on a {role}{inside}."
+                with self.subTest(hint=hint):
+                    self.assertEqual(judge("good-material", "booking", [*want("good-material", "booking"), hint]), "right")
+                    self.assertEqual(judge("good-material", "booking", [hint]), "wrong")
 
     def test_a_row_is_not_the_next_ones(self):
         for slug, rows in expected().items():
@@ -435,7 +480,7 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
         self.assertIsNone(got["firstWrong"])
 
     def test_not_holding_the_logged_phrase_loses_it(self):
-        got = self.run_mutant("if (logged.length) held(logged);", "",
+        got = self.run_mutant("if (logged.length || stale.length) held(logged);", "",
                               {"logged": {"elm": "Fern button"}, "observe": {"row": "elm", "kind": "logged"}})
         self.assertNotEqual(got["missing"], [])
 
@@ -444,6 +489,12 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
                               {"logged": {"elm": "Elm button"}, "vo": {"elm": "Cedar button"}, "phrases": {"elm": []},
                                "observe": {"row": "elm", "kind": "phrase", "what": "Cedar button"}})
         self.assertIsNone(got["firstWrong"])
+
+    def test_dropping_a_logged_phrase_that_is_the_one_before_lets_the_row_pass(self):
+        got = self.run_mutant("if (staleLogged(entry, before)) stale = [STALE + entry];", "",
+                              {"logged": {"elm": "Cedar button"}, "observe": {"row": None, "kind": "none"}})
+        line = next(l for l in got["full"] if "good-sideways-cards-elm [verdict" in l)
+        self.assertIn("[verdict right]", line)
 
     def test_a_judge_that_ignores_missing_speech_lets_a_silent_row_pass(self):
         folder, path = mutated("a.length === b.length && a.every((x, i) => x === b[i]);\n",

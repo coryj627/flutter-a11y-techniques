@@ -158,11 +158,15 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     tab()
     var presses = 0
     func ended() -> Bool {
+      // A button out of view has an empty frame (FL-823), which is above
+      // any line: its height says that it is in the box.
       let last = part(slug, "save-refunds")
-      return last.exists && last.frame.maxY <= end + 1
+      return last.exists && last.frame.height > 20 && last.frame.maxY <= end + 1
     }
+    XCTAssertFalse(ended(), "the last button is out of view at the start")
     while !ended() && presses < 30 { lineDown(); presses += 1 }
     XCTAssertTrue(ended(), "the end of the last part comes into the box")
+    XCTAssertGreaterThan(presses, 0)
     print("I14KEYS \(slug): Command+Down \(presses) times to the end")
     enter()
     expectLastPressed(slug, "Save Booking")
@@ -220,7 +224,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     }
     func whole(_ boat: String) -> Bool {
       let card = part(Self.cards, boat)
-      return card.exists && card.frame.minX >= first.minX - 1 && card.frame.maxX <= screen.maxX - first.minX + 1
+      return card.exists && card.frame.width >= 199 && card.frame.minX >= first.minX - 1 && card.frame.maxX <= screen.maxX - first.minX + 1
     }
     var on = 0
     while !whole("hazel") && on < 9 { tapTrack(screen.maxX - first.minX - 6); on += 1 }

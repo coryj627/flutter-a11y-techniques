@@ -321,6 +321,9 @@ class GoodMaterial extends StatelessWidget {
 // #region good-cupertino
 /// The same screen in a `CupertinoPageScaffold`: `primary: true` works
 /// there in the same way, and on iOS under the same condition (FL-824).
+/// Two of Flutter's own defects come with its widgets: on iOS the bar's
+/// Back takes the tap in an element with no name (FL-303), and on the web
+/// Enter does not press Done, a `CupertinoButton`; Space does (FL-002).
 class GoodCupertino extends StatelessWidget {
   const GoodCupertino({super.key});
 
