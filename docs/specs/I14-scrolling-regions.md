@@ -49,6 +49,9 @@ with a single tap as well as a swipe.
   `CupertinoScrollbar` ignore a tap on their track there
   ([FL-822](../flutter-limitations.md#fl-822)); `RawScrollbar` does not,
   which is the workaround used.
+  In the simulator VoiceOver's move forward, sent through XCTest, left out
+  what was out of view ([FL-823](../flutter-limitations.md#fl-823)); a
+  person's swipe on a device was not checked.
 
 ## 3. WCAG 2.2 success criteria
 

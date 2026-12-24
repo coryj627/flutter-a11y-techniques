@@ -63,3 +63,12 @@ VOICEOVER_WEB_METHOD = (
     "and judged as the row's first phrase, marked [logged], before the polling: left out only when "
     "it is exactly the phrase from before the action"
 )
+
+VOICEOVER_IOS_METHOD = (
+    "`XCUIVoiceOverService.moveForward()`, on each example that opens a screen from the screen's "
+    "title to Done, and on each other example from the \"Example\" heading to its last line. Read "
+    "is what is in view: these moves leave out the parts of a scroll view that are out of view "
+    "(docs/flutter-limitations.md, FL-823), and what a person's swipe on a device does was not "
+    "checked. \"(no speech)\" is a stop that said nothing",
+    "Spoken, in the order of the moves",
+)
