@@ -28,10 +28,21 @@ do not build one.
 On the web Flutter makes every node with an increase or decrease action an
 `<input type="range" role="slider">` and leaves its label on the element
 around it, so no adjustable control has a name (R1), and no parameter
-changes that. The other requirements are met there, R7 on `good-cupertino`
-by Space only: Enter does not press a `CupertinoButton` on the web
-([FL-002](../flutter-limitations.md#fl-002)). F10 has the same
-status for the same reason. F18 applies on the web through a radio group,
+changes that. This alone decides the status.
+
+The good examples meet other limitations there, with which the other
+requirements are still met: the numbers of the range in the page are
+stand-ins ([FL-125](../flutter-limitations.md#fl-125)), and the words are
+right (R2); a `CupertinoSlider` takes no keyboard focus
+([FL-120](../flutter-limitations.md#fl-120)), and its step buttons are the
+keyboard's way (R7), by Space only, since Enter does not press a
+`CupertinoButton` ([FL-002](../flutter-limitations.md#fl-002)); and a
+`CupertinoButton` disabled at a limit is not reported as disabled
+([FL-001](../flutter-limitations.md#fl-001)) and loses focus
+([FL-633](../flutter-limitations.md#fl-633)). All but FL-125 and FL-002 are
+so on Android and iOS too.
+
+F10 has the same status for the same reason. F18 applies on the web through a radio group,
 which is not an adjustable control.
 
 ## 3. WCAG 2.2 success criteria

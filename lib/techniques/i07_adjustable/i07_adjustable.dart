@@ -20,8 +20,11 @@ final i07Adjustable = Technique(
       'On the web an adjustable control has no name: Flutter 3.47 makes '
       'every one a slider element and puts the label on an element around it '
       '(limitation FL-028, fixed in Flutter 3.50 according to its source). '
-      'There is no workaround in the SDK. Enter does not press a '
-      'CupertinoButton there either (FL-002); Space does.',
+      'There is no workaround in the SDK. Besides that, the numbers of its '
+      'range in the page are stand-ins (FL-125), a CupertinoSlider takes no '
+      'keyboard focus (FL-120), and a CupertinoButton is not pressed by '
+      'Enter (FL-002), is not reported as disabled (FL-001) and loses focus '
+      'when it is disabled at a limit (FL-633).',
     ),
   },
   wcag: const [
