@@ -17,32 +17,35 @@
 //   the heading's click
 //   waitUntilQuiet (first)          speech, only to wait for   - (no row yet; not a
 //                                   quiet                      capture)
-//   capture: readPhrase() (before)  nothing (the baseline)     -
-//   capture: action                 the rows printed so far    -
+//   capture: readPhrase() (before)  nothing new, or late        the row before, with it,
+//                                   speech of the row before    before the action
+//   capture: action                 the row before is printed  -
 //     focus (start), VO-Left,       (the phrase Guidepup logged
-//     VO-Right                      for a move is taken as
-//                                   heard, and judged, first)
+//     VO-Right                      for a move is judged first,
+//                                   or held as stale)
 //     readFocus (change)            the rows so far            -
 //     refocus                       where focus was            the change, held with it
 //     readFocus again               where focus was            the change, held with it
 //     pressKey                      where focus was at the key the change, held with it
 //   capture: readPhrase()           the phrases so far         -
-//   capture: wait()                 the phrase just read       onPhrase: the row's verdict
+//   capture: wait()                 the phrase just read       onHeard: the row's verdict
 //                                                              so far, before the wait
-//   quiet() after the start         the start row              printed before it
+//   quiet() after the start, its    the start row, and each    the start, held on every
+//   reads and waits                 phrase quiet() reads       phrase
 //   readState() after the change    the change's speech        the change, held
 //   the move back's capture         the change's state         the change, held with it;
 //                                                              the back row on every phrase
 //   the moves' captures             start, back, change        printed; each move held on
 //                                                              every phrase
+//   one more readPhrase()           the moves                  held
 //
 // Chromium only: in Playwright's WebKit build VoiceOver's cursor leaves the
 // page on a screen with a Material slider (F10, FL-029).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, untilQuiet, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, START, abortedRecord, changes, walk } from './i07_vo_walks.js';
+import { ALL, START, abortedRecord, changes, pageReaders, walk } from './i07_vo_walks.js';
 
 const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
 
@@ -53,12 +56,21 @@ function start(page, slug) {
   return part.locator('xpath=descendant-or-self::input[@type="range"]').first();
 }
 
-/** The "Changes:" line and the slider's aria-valuetext, in one browser call. */
-const readState = (page, slug) => page.evaluate((s) => {
-  const q = (id) => document.querySelector(`[flt-semantics-identifier="${id}"]`);
-  const input = q(`i07-${s}-size`)?.querySelector('input[type="range"]');
-  return { count: q(`i07-${s}-count`)?.textContent ?? '', value: input?.getAttribute('aria-valuetext') ?? '(no slider)' };
-}, slug);
+/**
+ * waitUntilQuiet(page, 2000, 10000), handing on every phrase it reads, and
+ * reading as often as a capture does.
+ */
+const quietHearing = (page) => (onPhrase) => untilQuiet({
+  read: async () => {
+    const phrase = await lastPhrase();
+    onPhrase(phrase);
+    return phrase;
+  },
+  sleep: (ms) => page.waitForTimeout(ms),
+  quietMs: 2000,
+  limitMs: 10000,
+  pollMs: READ_EVERY_MS,
+});
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -77,8 +89,8 @@ for (const slug of ALL) {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await waitUntilQuiet(page, 2000, 10000);
 
-    // A VO command resolves once VoiceOver has spoken; the phrase Guidepup
-    // logged for it is taken as heard during the command.
+    // The phrase Guidepup logged for a VO command: one read, 50 ms after
+    // it, which can be stale (see the walks file).
     const move = (command) => async () => {
       await command();
       return { heard: [await voiceOver.lastSpokenPhrase()] };
@@ -89,15 +101,14 @@ for (const slug of ALL) {
       log,
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
-      quiet: () => waitUntilQuiet(page, 2000, 10000),
+      quiet: quietHearing(page),
       focusStart: () => start(page, slug).focus(),
-      // Where DOM focus is, in one browser call. The input is disabled for
-      // half a second after a pointer event, and VoiceOver's moves send
-      // some (FL-127); the walk then gives focus again.
-      readFocus: () => start(page, slug).evaluate((el) => el === document.activeElement),
+      // Where DOM focus is, and the state after the key. The input is
+      // disabled for half a second after a pointer event, and VoiceOver's
+      // moves send some (FL-127); the walk then gives focus again.
+      ...pageReaders(page, slug),
       refocus: () => start(page, slug).focus(),
       pressKey: (key) => page.keyboard.press(key),
-      readState: () => readState(page, slug),
       previous: move(() => voiceOver.previous()),
       next: move(() => voiceOver.next()),
     });

@@ -47,12 +47,15 @@ _TABLES = {}
 
 
 def tables(slug):
-    """FORMS[slug] and STATE[slug] from the walks file."""
+    """FORMS[slug] and STATE[slug] from the walks file, with each row's
+    first form as `needs`."""
     if slug not in _TABLES:
         s = json.dumps(slug)
         code = (f"import * as w from {json.dumps(WALKS)};\n"
                 f"console.log(JSON.stringify({{ f: w.FORMS[{s}], s: w.STATE[{s}] ?? null }}));\n")
-        _TABLES[slug] = json.loads(node(code)[0])
+        _TABLES[slug] = t = json.loads(node(code)[0])
+        for row in (t["f"]["start"], t["f"]["back"], *t["f"]["moves"], *([t["f"]["change"]] if t["s"] else [])):
+            row["needs"] = row["forms"][0]
     return _TABLES[slug]
 
 
@@ -74,10 +77,13 @@ def key_of(name):
 # Runs the walk of one example with stand-ins, once whole (`fail` null) or
 # with one awaited call failing, then a retry in which everything is right.
 # The scenario: `phrases`, what each step named says (default: its row's
-# `needs`); `heard`, what a step's command returns as logged while it ran;
-# `state` and `focus`, what those readings return; `fail`, the number of
-# the call that throws; `error`, its message. `mode` "sweep" fails each call
-# in turn.
+# first form); `heard`, what a step's command returns as logged while it
+# ran; `late`, what is said once a step's capture has ended, at the next
+# read; `quiet`, what is said while the walk waits for quiet after the
+# start, and `quietThrows`, whether that wait then throws; `state` (by
+# default the key arrived) and `focus`, what those readings return; `fail`,
+# the number of the call that throws; `error`, its message. `mode` "sweep"
+# fails each call in turn.
 RUNNER = r"""
 import * as w from __WALKS__;
 import { keepAttempts } from __ATTEMPTS__;
@@ -86,7 +92,8 @@ const slug = sc.slug;
 const f = w.FORMS[slug];
 const names = ['START', ...(w.changes(slug) ? ['CHANGE'] : []), 'BACK', ...f.moves.map((_, i) => `MOVE${i + 1}`)];
 const rowOf = (n) => (n.startsWith('MOVE') ? f.moves[Number(n.slice(4)) - 1] : f[n.toLowerCase()]);
-const said = (n) => sc.phrases?.[n] ?? [rowOf(n).needs];
+const said = (n) => sc.phrases?.[n] ?? [rowOf(n).forms[0]];
+const waitsOf = (n) => (n === 'START' || n === 'CHANGE' ? 60 : 40);
 async function run(failAt) {
   const lines = [];
   const log0 = console.log;
@@ -120,10 +127,24 @@ async function run(failAt) {
     return { heard: logged };
   });
   const api = {
-    quiet: call('quiet', () => {}),
+    quiet: call('quiet', (onPhrase) => {
+      for (const p of sc.quiet ?? []) {
+        last = p;
+        if (seen === null && isBad('quiet', p)) seen = calls.length - 1;
+        onPhrase(p);
+      }
+      if (sc.quietThrows) throw new Error('quiet failed');
+    }),
     focusStart: act('focus'), pressKey: act('key'), previous: act('previous'), next: act('next'),
     readPhrase: call('read', () => {
-      const s = step < 0 ? [] : said(names[step]);
+      const late = step < 0 || reads < waitsOf(names[step]) ? undefined : sc.late?.[names[step]];
+      if (late !== undefined) {
+        last = late;
+        if (seen === null && isBad('late', names[step])) seen = calls.length - 1;
+        return last;
+      }
+      // After the capture, and after quiet()'s own phrases, nothing new.
+      const s = step < 0 || (reads >= waitsOf(names[step])) ? [] : said(names[step]);
       if (s.length === 0) return last;
       last = s[Math.min(reads, s.length - 1)];
       if (seen === null && isBad('phrase', `${names[step]}:${last}`)) seen = calls.length - 1;
@@ -132,7 +153,7 @@ async function run(failAt) {
     wait: call('wait', () => { reads += 1; clock += 50; }),
     readState: call('readState', () => {
       if (isBad('state')) seen = calls.length - 1;
-      return sc.state ?? w.STATE[slug];
+      return { arrived: true, ...(sc.state ?? w.STATE[slug]) };
     }),
     readFocus: call('readFocus', () => sc.focus?.[nFocus++] ?? true),
     refocus: call('refocus', () => {}),
@@ -146,7 +167,7 @@ async function run(failAt) {
   retry = 1;
   for (const s of w.ALL) {
     const l = begin('chromium', s);
-    for (const k of w.rowsOf(s)) l.print(w.record('chromium', `${s}-${k}`, ['x'], { verdict: 'right', reason: 'r' }), k);
+    for (const k of w.rowsOf(s)) l.print(w.record('chromium', `${s}-${k}`, { ...w.heardNothing(), phrases: ['x'] }, { verdict: 'right', reason: 'r' }), k);
     l.done();
     await hook({}, { status: 'passed' });
   }
@@ -253,10 +274,54 @@ class TheWalkItself(WalkCase):
         for slug in SLUGS:
             for name in names(slug):
                 hints = row_of(slug, name)["hints"]
-                with self.subTest(slug=slug, step=name):
-                    self.assertTrue(hints)
-                    got = run(slug, phrases={name: hints})
-                    self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "incomplete", got["lines"])
+                self.assertTrue(hints)
+                for hint in hints:
+                    with self.subTest(slug=slug, step=name, hint=hint):
+                        got = run(slug, phrases={name: [hint]})
+                        self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "incomplete", got["lines"])
+
+    def test_the_inside_of_web_content_hints(self):
+        # Allowed with the announcement, in rows of the hint's own role
+        # only; none is allowed for a slider.
+        inside = ", inside of web content."
+        by_role = {}
+        for slug in SLUGS:
+            for name in names(slug):
+                row = row_of(slug, name)
+                role = next(r for r in ("slider", "group", "text", "button") if f"on a {r}" in row["hints"][0]
+                            or f"on a selectable {r}" in row["hints"][0])
+                by_role.setdefault(role, (slug, name, row))
+                self.assertEqual(sum(inside in h for h in row["hints"]), 0 if role == "slider" else 1)
+        self.assertEqual(set(by_role), {"slider", "group", "text", "button"})
+        for role, (slug, name, row) in by_role.items():
+            for other, (_, _, theirs) in by_role.items():
+                for hint in (h for h in theirs["hints"] if inside in h):
+                    with self.subTest(row=role, hint=other):
+                        got = run(slug, phrases={name: [row["needs"], hint]})
+                        self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"],
+                                         "right" if role == other else "wrong", got["lines"])
+        slider = ("You are currently on a slider, inside of web content. To exit this web area, "
+                  "press Control-Option-Shift-Up Arrow.")
+        got = run("good-material", phrases={"CHANGE": ["Large slider", slider]})
+        self.assertEqual(verdicts(got)["good-material-change"], "wrong")
+
+    def test_the_first_button_may_be_read_with_its_group_at_the_start_only(self):
+        slug = "bad-no-adjust"
+        for form in ("Smaller button", "Smaller button group"):
+            with self.subTest(form):
+                self.assertEqual(verdicts(run(slug, phrases={"START": [form]})), right_walk(slug))
+        got = run(slug, phrases={"MOVE1": ["Smaller button group"]})
+        self.assertEqual(verdicts(got)[f"{slug}-moves"], "wrong")
+        got = run("good-cupertino", phrases={"MOVE3": ["Smaller button group"]})
+        self.assertEqual(verdicts(got)["good-cupertino-moves"], "wrong")
+
+    def test_a_wrong_phrase_beats_a_notification_in_the_same_capture(self):
+        slug = "good-material"
+        for name in names(slug):
+            for said in ([WRONG, NOTIFICATION], [NOTIFICATION, WRONG]):
+                with self.subTest(step=name, said=said):
+                    got = run(slug, phrases={name: said})
+                    self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong")
 
     def test_a_hint_of_another_row_is_wrong(self):
         slug = "good-cupertino"
@@ -297,6 +362,124 @@ class TheWalkItself(WalkCase):
 
 
 @unittest.skipUnless(NODE, "needs node")
+class APhraseLoggedForAMoveThatIsTheOneBeforeIt(WalkCase):
+    """Guidepup reads the last phrase once, 50 ms after a move, so what it
+    logs may have been said before the move or again after it. It is never
+    dropped, and never lets the row be right. In these walks the phrase
+    before the move back is the change's, "Large slider"."""
+
+    slug = "good-material"
+    BEFORE = "Large slider"
+
+    def verdict(self, name, **scenario):
+        got = run(self.slug, **scenario)
+        line = [l for l in first_attempt(got) if f" {self.slug}-{key_of(name)} [" in l][-1]
+        return verdict_of(line), line
+
+    def test_then_the_expected_phrase(self):
+        got, line = self.verdict("BACK", heard={"BACK": [self.BEFORE]})
+        self.assertEqual(got, "incomplete", line)
+        self.assertIn(f"| [as before] {self.BEFORE} / Text size group (incomplete: ", line)
+
+    def test_then_only_a_hint(self):
+        for hint in row_of(self.slug, "BACK")["hints"]:
+            got, line = self.verdict("BACK", heard={"BACK": [self.BEFORE]}, phrases={"BACK": [hint]})
+            self.assertEqual(got, "incomplete", line)
+            self.assertIn("[as before]", line)
+
+    def test_then_a_failure(self):
+        got = run(self.slug, heard={"BACK": [self.BEFORE]}, fail=("previous", 0))
+        self.assertNotIn(f"{self.slug}-back", verdicts(got))
+        whole = run(self.slug, heard={"BACK": [self.BEFORE]})["calls"]
+        at = whole.index("previous")
+        reads = whole[:at].count("read")
+        got = run(self.slug, heard={"BACK": [self.BEFORE]}, fail=("read", reads))
+        held = [l for l in first_attempt(got) if f" {self.slug}-back [" in l]
+        self.assertEqual(len(held), 1, got["lines"])
+        self.assertIn(f"| [as before] {self.BEFORE} (incomplete: ", held[0])
+        self.assert_rescued(got, self.slug, "back")
+
+    def test_then_what_shows_it_wrong(self):
+        for then in ([WRONG], ["Text size group", WRONG], []):
+            with self.subTest(then):
+                got, line = self.verdict("BACK", heard={"BACK": [self.BEFORE]}, phrases={"BACK": then})
+                self.assertEqual(got, "wrong", line)
+                self.assertIn("[as before]", line)
+
+    def test_the_rows_own_hint_and_then_nothing_is_incomplete(self):
+        # Larger's hint is Smaller's too: a reader that missed "Larger
+        # button" heard only that.
+        slug = "good-cupertino"
+        hint = row_of(slug, "MOVE3")["hints"][0]
+        got = run(slug, phrases={"MOVE3": ["Smaller button", hint], "MOVE4": []}, heard={"MOVE4": [hint]})
+        self.assertEqual(verdicts(got)[f"{slug}-moves"], "incomplete", got["lines"])
+
+    def test_the_hint_of_the_row_before_is_as_good_as_the_phrase_before(self):
+        # It can come between the read before the move and the move.
+        hint = row_of(self.slug, "CHANGE")["hints"][0]
+        for then, want in ((None, "incomplete"), ([], "wrong"), ([WRONG], "wrong")):
+            with self.subTest(then):
+                got, line = self.verdict("BACK", heard={"BACK": [hint]},
+                                         **({} if then is None else {"phrases": {"BACK": then}}))
+                self.assertEqual(got, want, line)
+        # Not a hint of any other row, nor one that was polled.
+        got, line = self.verdict("MOVE2", heard={"MOVE2": [row_of(self.slug, "MOVE3")["hints"][0]]})
+        self.assertEqual(got, "wrong", line)
+        got, line = self.verdict("BACK", phrases={"BACK": [hint, "Text size group"]})
+        self.assertEqual(got, "wrong", line)
+
+
+@unittest.skipUnless(NODE, "needs node")
+class SpeechAfterACaptureEnded(WalkCase):
+    """It is judged with the row before it, which it can only make worse."""
+
+    def test_a_wrong_phrase_makes_the_row_before_it_wrong(self):
+        for slug in SLUGS:
+            for name in names(slug):
+                with self.subTest(slug=slug, step=name):
+                    got = run(slug, late={name: WRONG})
+                    want = right_walk(slug)
+                    want[f"{slug}-{key_of(name)}"] = "wrong"
+                    self.assertEqual(verdicts(got), want, got["lines"])
+                    line = [l for l in first_attempt(got) if f" {slug}-{key_of(name)} [" in l][-1]
+                    self.assertIn(f"[late] {WRONG}", line)
+
+    def test_it_never_supplies_the_announcement(self):
+        slug = "good-cupertino"
+        for name in names(slug):
+            row = row_of(slug, name)
+            for said, want in ((row["hints"][:1], "incomplete"), ([], "wrong")):
+                with self.subTest(step=name, said=said):
+                    got = run(slug, phrases={name: said}, late={name: row["needs"]})
+                    self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], want, got["lines"])
+
+    def test_the_rows_own_hint_changes_nothing(self):
+        slug = "good-cupertino"
+        for name in names(slug):
+            with self.subTest(name):
+                self.assertEqual(verdicts(run(slug, late={name: row_of(slug, name)["hints"][-1]})), right_walk(slug))
+
+    def test_a_notification_spoils_it_and_does_not_rescue_a_wrong_row(self):
+        slug = "good-material"
+        for name in names(slug):
+            with self.subTest(name):
+                key = f"{slug}-{key_of(name)}"
+                self.assertEqual(verdicts(run(slug, late={name: NOTIFICATION}))[key], "incomplete-notification")
+                self.assertEqual(verdicts(run(slug, phrases={name: [WRONG]}, late={name: NOTIFICATION}))[key], "wrong")
+
+    def test_every_phrase_read_while_waiting_for_quiet_is_the_starts(self):
+        for slug in ("good-cupertino", "bad-no-adjust"):
+            hint = row_of(slug, "START")["hints"][0]
+            for quiet, want in (([hint], "right"), ([WRONG, hint], "wrong"), ([hint, WRONG], "wrong"),
+                                ([NOTIFICATION, hint], "incomplete-notification")):
+                with self.subTest(slug=slug, quiet=quiet):
+                    self.assertEqual(verdicts(run(slug, quiet=quiet))[f"{slug}-start"], want)
+            # Held before the wait goes on.
+            got = run(slug, quiet=[WRONG, hint], quietThrows=True)
+            self.assert_fails(got, slug, "start")
+
+
+@unittest.skipUnless(NODE, "needs node")
 class TheChange(WalkCase):
     """The key: where DOM focus was, the state after it, and the move back
     as its liveness."""
@@ -331,6 +514,26 @@ class TheChange(WalkCase):
             with self.subTest(slug):
                 self.assertEqual(self.change(slug, focus=[False, False],
                                              state={"count": "Changes: 0", "value": "Medium"}), "incomplete")
+
+    def test_a_key_that_did_not_arrive_is_never_right_nor_wrong(self):
+        for slug in SLIDERS:
+            with self.subTest(slug):
+                got = run(slug, state={"count": "Changes: 0", "value": "Medium", "arrived": False})
+                self.assertEqual(verdicts(got)[f"{slug}-change"], "incomplete")
+                self.assertTrue(any("the key did not arrive" in l for l in first_attempt(got)))
+        # And so is a listener that said nothing.
+        self.assertEqual(self.change("bad-stuck-step", state={"count": "Changes: 0", "value": "Medium",
+                                                              "arrived": None}), "incomplete")
+
+    def test_a_wrong_state_is_wrong_wherever_the_key_went(self):
+        for slug, count, value in (
+                ("good-material", 2, "Large"), ("good-material", 0, "33%"), ("good-material", 0, "Large"),
+                ("good-cupertino", 1, "67%"), ("bad-next-value", 1, "Medium"),
+                ("bad-stuck-step", 1, "Large"), ("bad-stuck-step", 0, "Large")):
+            for focus, arrived in (([False, False], True), ([False, False], False), ([True], False)):
+                with self.subTest(slug=slug, count=count, value=value, focus=focus, arrived=arrived):
+                    self.assertEqual(self.change(slug, focus=focus, state={
+                        "count": f"Changes: {count}", "value": value, "arrived": arrived}), "wrong")
 
     def test_wrong_speech_stays_wrong_when_the_key_was_pressed_off_the_slider(self):
         self.assertEqual(self.change("good-material", phrases={"CHANGE": [WRONG]}, focus=[False, False],
@@ -427,6 +630,18 @@ class EveryAwaitOfTheWalkFails(WalkCase):
             with self.subTest(name):
                 self.check(slug, key_of(name), "read", heard={name: [WRONG]},
                            observe={"kind": "heard", "what": name})
+
+    def test_a_wrong_phrase_after_the_capture_of_every_row(self):
+        for slug in ("good-material", "bad-no-adjust", "good-cupertino"):
+            for name in names(slug):
+                with self.subTest(slug=slug, step=name):
+                    self.check(slug, key_of(name), late={name: WRONG}, observe={"kind": "late", "what": name})
+
+    def test_a_wrong_phrase_while_waiting_for_quiet(self):
+        for slug in ("good-material", "bad-no-adjust"):
+            with self.subTest(slug):
+                hint = row_of(slug, "START")["hints"][0]
+                self.check(slug, "start", "read", quiet=[WRONG, hint], observe={"kind": "quiet", "what": WRONG})
 
     def test_a_row_in_which_nothing_was_said(self):
         for slug, name in (("good-material", "CHANGE"), ("bad-stuck-step", "CHANGE"),

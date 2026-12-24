@@ -81,7 +81,9 @@ VOICEOVER_IOS_METHOD = (
     "there; `swipeUp()` and then `swipeDown()`, which VoiceOver takes as its adjust gestures with "
     "its cursor on an adjustable element, each followed by what VoiceOver says with its cursor "
     "kept there; then `moveBackward()` and `moveForward()` to read the control again; on the good "
-    "examples, then, three swipes up and four down, one step past each end",
+    "examples, then, three swipes up and four down, one step past each end; before a swipe to be "
+    "answered with the word that was said last, the control is read again in the same way, so that a "
+    "swipe that was lost cannot pass",
     "Spoken: on the control / after each swipe / read again / to the ends",
 )
 
@@ -90,9 +92,13 @@ VOICEOVER_WEB_METHOD = (
     "bad-no-adjust, which has nothing to focus, the button after it); on a slider, where DOM focus "
     "is, read in one browser call (the input loses it when VoiceOver's pointer events disable it, "
     "FL-127: the change's record says so and focus is given again), the Right arrow, and the change "
-    "count and the slider's aria-valuetext read in one browser call; one move back with VO-Left; "
-    "then VO-Right moves to the change count. Each VO command's phrase Guidepup logged is taken as "
-    "heard first. Every phrase of every capture is judged whole against the forms of its place "
+    "count, the slider's aria-valuetext and whether the key arrived at the slider read in one "
+    "browser call (a key that did not arrive makes the change incomplete); one move back with "
+    "VO-Left; then VO-Right moves to the change count. The phrase Guidepup logged for a VO command "
+    "is judged first; where it is the one said last before the command, or a hint of the row "
+    "before, it is marked '[as before]' and the row is incomplete, or wrong if what follows shows "
+    "it. A phrase that came after a row's capture had ended is marked '[late]' and judged with that "
+    "row, which it can make worse and never complete. Every phrase of every capture is judged whole against the forms of its place "
     "(FORMS in web_tests/vo/i07_vo_walks.js), nothing taken out first, and every reading against "
     "STATE there. The move back is the change's liveness: it must read the page as measured, not "
     "only a hint or a notification, or the change is incomplete. Every attempt of a retried walk "
