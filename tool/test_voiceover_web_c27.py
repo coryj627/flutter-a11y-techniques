@@ -255,6 +255,22 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.assertIsNone(got["firstWrong"], got["full"])
                 self.assertTrue(all("[verdict right]" in l and "[logged] " in l for l in attempt_1(got["full"])))
 
+    def test_the_phrase_from_before_logged_for_a_move_is_shown_and_not_right(self):
+        # Guidepup logs the same words when VoiceOver has not spoken yet and
+        # when it said them again.
+        rows = expected()["good-data-points"]
+        got = sweep({"walk": "good-data-points", "logged": {"q2": rows["q1"]}, "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+        q2 = [l for l in attempt_1(got["full"]) if "good-data-points-q2 " in l]
+        self.assertEqual(len(q2), 1)
+        self.assertIn(f"[verdict incomplete] [attempt 1] | [as before] {rows['q1']} / {rows['q2']} ", q2[0])
+        self.assertEqual(sum("[verdict right]" in l for l in attempt_1(got["full"])), len(rows) - 1)
+
+    def test_a_wrong_after_the_phrase_from_before_is_still_wrong(self):
+        rows = expected()["good-data-points"]
+        self.check({"walk": "good-data-points", "logged": {"q2": rows["q1"]}, "phrases": {"q2": ["Wrong words"]},
+                    "observe": {"row": "q2", "kind": "phrase", "what": "Wrong words"}}, "wait")
+
 
 @unittest.skipUnless(NODE, "needs node")
 class TheJudge(unittest.TestCase):
@@ -325,6 +341,23 @@ console.log(JSON.stringify({{ verdicts, printed }}));
         hint = "To open the notifications menu, press Control-Option-N."
         self.assertEqual(call(f"{json.dumps([[MIXED], [hint], [NOTE], []])}.map((l) => w.lateFault('q1', l)?.verdict ?? null)"),
                          ["wrong", "wrong", None, None])
+
+    def test_only_page_speech_from_before_a_move_keeps_a_row_from_being_right(self):
+        def after(verdict, stale):
+            return call(f"w.staleVerdict({{ verdict: {json.dumps(verdict)}, reason: 'r' }}, {json.dumps(stale)}).verdict")
+        for stale in ("Q1, 20 orders", MIXED, f"Q1, 20 orders. {TEXT_HELP}"):
+            self.assertEqual(after("right", stale), "incomplete")
+            self.assertEqual(after("wrong", stale), "wrong")
+            self.assertEqual(after("incomplete-notification", stale), "incomplete-notification")
+        for stale in ("", TEXT_HELP, BUTTON_HELP, HEADING_HELP, NOTE):
+            self.assertEqual(after("right", stale), "right")
+
+    def test_each_hint_is_help_with_and_without_the_web_content(self):
+        for r, hint in (("title", HEADING_HELP), ("q1", TEXT_HELP), ("switch", BUTTON_HELP), ("switch", "You are currently in a group, inside of web content.")):
+            text = expected()["good-data-points"][r]
+            for form in (hint, hint.replace(", inside of web content", "")):
+                self.assertEqual(verdicts([("good-data-points", r, [text, form]), ("good-data-points", r, [form])]),
+                                 ["right", "wrong"], form)
 
     def test_a_full_stop_inside_a_text_does_not_split_it(self):
         legend = expected()["good-data-points"]["legend"]

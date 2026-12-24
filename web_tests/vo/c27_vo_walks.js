@@ -331,18 +331,43 @@ export const LOGGED = '[logged] ';
  * sentences begins, so that a full stop before the help is not left on the
  * page's speech; the examples' own texts have full stops inside them, and
  * are never split. An entry with a notification's sender or hint in it is
- * kept whole, so that the notification rules come first. The phrase from
- * before the move, `before`, which Guidepup logs when VoiceOver has not
- * spoken yet at its read, is left out only when the entry is exactly the
- * whole of it: an entry that only starts with it is one utterance that
- * repeats its words, and is judged whole.
+ * kept whole, so that the notification rules come first. An entry that is
+ * exactly the phrase from before the move is stale (staleEntry) and not one
+ * of these; one that only starts with it is one utterance that repeats its
+ * words, and is judged whole.
  */
 export function loggedPhrases(logged, before) {
   const entry = tidy(logged ?? '');
-  if (!entry) return [];
-  if (before && entry === tidy(before)) return [];
+  if (!entry || staleEntry(entry, before)) return [];
   if (/\bClaude, |To open the notifications menu/.test(entry)) return [entry];
   return entry.split(HELP_START).map(tidy).filter((p) => p !== '');
+}
+
+/** How a stale entry (staleEntry) is shown in its row's record. */
+export const AS_BEFORE = '[as before] ';
+
+/**
+ * Whether Guidepup's log entry for a move is exactly the phrase from before
+ * it, `before`. Guidepup logs that when VoiceOver has not spoken yet at its
+ * read, and also when VoiceOver said the same words again for the move: the
+ * two cannot be told apart, so the entry is never dropped (I07's rule). It
+ * is shown in the record (AS_BEFORE), and page speech in it keeps the row from
+ * being right (staleVerdict).
+ */
+export const staleEntry = (logged, before) => {
+  const entry = tidy(logged ?? '');
+  return entry !== '' && Boolean(before) && entry === tidy(before);
+};
+
+/**
+ * A row's judgement once a stale entry is counted: a wrong or spoiled one
+ * stays as it is; a right one is incomplete when the entry holds page
+ * speech, as VoiceOver may have said it for this move as well, and is to be
+ * recorded again. VoiceOver's help alone changes nothing.
+ */
+export function staleVerdict(judged, stale) {
+  if (judged.verdict !== 'right' || stale === '' || helpOnly('q1', stale) || isNotification(stale)) return judged;
+  return { verdict: 'incomplete', reason: `"${stale}" was logged for the move, which may be from before it or said again: record again` };
 }
 
 /**
@@ -427,8 +452,9 @@ export function lateFault(row, late) {
 /**
  * One row of a walk: `action`, then at once Guidepup's log of it
  * (`readLogged`), whose phrases (loggedPhrases) are judged so far and held
- * before anything else is awaited, so that a wrong phrase VoiceOver said
- * while the action was awaited is held even if the polling then throws;
+ * before anything else is awaited (an entry that is the phrase from before
+ * the action is stale, and counted by staleVerdict), so that a wrong phrase
+ * VoiceOver said while the action was awaited is held even if the polling then throws;
  * then the capture (capture) from `before`, the row's verdict so far, over
  * the logged phrases and then the polled ones (logTails), held
  * under the row's name on every new phrase (judgeSoFar), its verdict held
@@ -444,6 +470,7 @@ export async function walkRow({
 }) {
   let logged = [];
   let entry = '';
+  let stale = '';
   // A wrong record, once held, is the row's for good (Wrong is final): no
   // later hold or print replaces it.
   let wrongRecord = null;
@@ -451,9 +478,10 @@ export async function walkRow({
     if (verdict.verdict === 'wrong' && wrongRecord === null) wrongRecord = record;
     log.hold(row, wrongRecord ?? record);
   };
+  const withStale = (phrases) => [...(stale === '' ? [] : [AS_BEFORE + stale]), ...shownLogged(logged, phrases)];
   const held = (phrases) => {
     const verdict = judgeSoFar(walk, row, phrases);
-    keep(rowRecord(browser, walk, row, shownLogged(logged, phrases), '', verdict), verdict);
+    keep(rowRecord(browser, walk, row, withStale(phrases), '', verdict), verdict);
   };
   const { phrases: polled, last } = await capture({
     readPhrase,
@@ -462,7 +490,8 @@ export async function walkRow({
       await action();
       entry = tidy((await readLogged()) ?? '');
       logged = loggedPhrases(entry, before);
-      if (logged.length) held(logged);
+      if (staleEntry(entry, before)) stale = entry;
+      if (logged.length || stale) held(logged);
     },
     tails: () => logTails(row, logged, entry),
     ms,
@@ -471,9 +500,9 @@ export async function walkRow({
     onPhrase: (sofar) => held([...logged, ...sofar]),
   });
   const heard = [...logged, ...polled];
-  const judged = judge(walk, row, heard);
+  const judged = staleVerdict(judge(walk, row, heard), stale);
   const seen = {};
-  const shown = shownLogged(logged, heard);
+  const shown = withStale(heard);
   const hold = (done) => {
     const verdict = rowVerdict(walk, judged, seen, done);
     keep(rowRecord(browser, walk, row, shown, stateText(seen), verdict), verdict);
