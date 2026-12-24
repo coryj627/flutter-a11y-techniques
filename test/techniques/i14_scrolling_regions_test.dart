@@ -1,0 +1,705 @@
+import 'dart:math' as math;
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/catalog/technique.dart';
+import 'package:flutter_a11y_techniques/techniques/i14_scrolling_regions/examples.dart';
+import 'package:flutter_a11y_techniques/techniques/i14_scrolling_regions/i14_scrolling_regions.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/examples.dart';
+
+/// L1 for I14 Scrolling regions (docs/specs/I14-scrolling-regions.md,
+/// section 6): which keys scroll which view, what Tab reaches, what a tap on
+/// the scrollbar's track does, and what the framework does not offer
+/// (FL-820, FL-821, FL-822), each written to fail when Flutter changes it.
+/// The keys here are the framework's own maps for Android and iOS; the map a
+/// browser gets, and which view is primary there, are measured in the web
+/// spec.
+final _open = exampleOpener(i14ScrollingRegions);
+
+const _good = [
+  'good-material',
+  'good-cupertino',
+  'good-controls-inside',
+  'good-sideways-cards',
+];
+const _all = [..._good, 'bad-text-box', 'bad-own-controller'];
+
+/// The examples that open a screen of their own.
+const _screens = {'good-material', 'good-cupertino', 'bad-own-controller'};
+
+const _phones = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
+
+/// The identifiers of the parts of the terms on a screen of its own.
+final _screenParts = [
+  for (final part in [...terms, ...moreTerms])
+    part.$1.toLowerCase().split(' ').first,
+];
+
+Finder _part(String slug, String name) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.identifier == 'i14-$slug-$name',
+);
+
+/// The position of the scroll view inside [within], or of the only one of
+/// the route on top.
+ScrollPosition _position(WidgetTester tester, Finder within) => tester
+    .state<ScrollableState>(
+      find.descendant(of: within, matching: find.byType(Scrollable)).last,
+    )
+    .position;
+
+/// The scroll view of the terms: on the screen the example opened, or in
+/// its box.
+ScrollPosition _terms(WidgetTester tester, String slug) =>
+    Scrollable.of(tester.element(_part(slug, 'booking'))).position;
+
+Future<void> _openScreen(WidgetTester tester, String slug) async {
+  await tester.ensureVisible(byId('i14-$slug-open'));
+  await tester.pumpAndSettle();
+  await tester.tap(byId('i14-$slug-open'));
+  await tester.pumpAndSettle();
+  expect(_part(slug, 'booking'), findsOneWidget, reason: '$slug opened');
+}
+
+Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await tester.pumpAndSettle();
+}
+
+/// Command+Down or Command+Up: iOS's keys for scrolling by a line.
+Future<void> _pressWithCommand(
+  WidgetTester tester,
+  LogicalKeyboardKey key,
+) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+  await tester.sendKeyEvent(key);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+  await tester.pumpAndSettle();
+}
+
+/// The test identifier of what has focus, or null.
+String? _focused() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  String? id;
+  context?.visitAncestorElements((e) {
+    final key = e.widget.key;
+    if (key is ValueKey<String> && key.value.startsWith('i14-')) {
+      id = key.value;
+      return false;
+    }
+    return true;
+  });
+  return id;
+}
+
+/// Whether focus is on the shown screen's Back button.
+bool _onBack() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  return context != null &&
+      (context.findAncestorWidgetOfExactType<BackButton>() != null ||
+          context
+                  .findAncestorWidgetOfExactType<
+                    CupertinoNavigationBarBackButton
+                  >() !=
+              null);
+}
+
+/// Whether all of [inner] is inside [outer], to a pixel.
+bool _inside(Rect inner, Rect outer) =>
+    inner.top >= outer.top - 1 &&
+    inner.bottom <= outer.bottom + 1 &&
+    inner.left >= outer.left - 1 &&
+    inner.right <= outer.right + 1;
+
+/// The rectangle of the scroll view round [finder].
+Rect _view(WidgetTester tester, Finder finder) => tester.getRect(
+  find.byWidget(Scrollable.of(tester.element(finder.first)).widget),
+);
+
+double _contrast(Color a, Color b) {
+  final x = a.computeLuminance(), y = b.computeLuminance();
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+}
+
+/// A bare app with [child], 400 by 600.
+Future<void> _pumpBare(WidgetTester tester, Widget child) async {
+  tester.view.physicalSize = const Size(400, 600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  test('the technique has the examples named in the spec', () {
+    expect(i14ScrollingRegions.examples.map((e) => e.slug), _all);
+    expect(_good, [
+      for (final e in i14ScrollingRegions.examples)
+        if (e.kind == ExampleKind.good) e.slug,
+    ]);
+    expect(
+      i14ScrollingRegions.examples.where((e) => e.isCustomSolution),
+      isEmpty,
+      reason: 'no good example is a custom solution',
+    );
+  });
+
+  group('every example', () {
+    for (final slug in _all) {
+      for (final brightness in Brightness.values) {
+        testWidgets('$slug: the example, and the screen it opens, meet the '
+            'guidelines (${brightness.name})', (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug, brightness: brightness);
+          Future<void> check({bool labeled = true}) async {
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+            if (labeled) {
+              await expectLater(
+                tester,
+                meetsGuideline(labeledTapTargetGuideline),
+              );
+            }
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          }
+
+          await check();
+          if (_screens.contains(slug)) {
+            await _openScreen(tester, slug);
+            // Cupertino's own Back button takes the tap on a node with no
+            // name (FL-303, asserted in S06).
+            await check(labeled: slug != 'good-cupertino');
+          }
+          handle.dispose();
+        });
+      }
+
+      testWidgets('$slug: at 200% text on a 320 by 640 screen nothing '
+          'overflows', (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _open(tester, slug, textScale: 2);
+        expect(tester.takeException(), isNull);
+        if (_screens.contains(slug)) await _openScreen(tester, slug);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('a screen of text (R1)', () {
+    for (final slug in ['good-material', 'good-cupertino']) {
+      testWidgets('$slug: Page Down brings every part into view and Page Up '
+          'goes back, with focus nowhere, on Back, and on Done', (
+        tester,
+      ) async {
+        await _open(tester, slug);
+        await _openScreen(tester, slug);
+        final terms = _terms(tester, slug);
+        expect(terms.maxScrollExtent, greaterThan(100));
+
+        Future<void> through(String where) async {
+          final seen = <String>{};
+          for (var i = 0; i < 12; i++) {
+            final view = _view(tester, _part(slug, 'booking'));
+            for (final name in _screenParts) {
+              if (_inside(tester.getRect(_part(slug, name)), view)) {
+                seen.add(name);
+              }
+            }
+            if (terms.pixels == terms.maxScrollExtent) break;
+            await _press(tester, LogicalKeyboardKey.pageDown);
+          }
+          expect(terms.pixels, terms.maxScrollExtent, reason: where);
+          expect(seen, _screenParts.toSet(), reason: where);
+          for (var i = 0; i < 12 && terms.pixels > 0; i++) {
+            await _press(tester, LogicalKeyboardKey.pageUp);
+          }
+          expect(terms.pixels, 0, reason: where);
+        }
+
+        await through('focus nowhere');
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_onBack(), isTrue);
+        await through('focus on Back');
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_focused(), 'i14-$slug-done');
+        await through('focus on Done');
+        // Done closes the screen.
+        await _press(tester, LogicalKeyboardKey.enter);
+        expect(_part(slug, 'booking'), findsNothing);
+      }, variant: _phones);
+
+      testWidgets('$slug: Command+Down and Command+Up scroll it on iOS', (
+        tester,
+      ) async {
+        await _open(tester, slug);
+        await _openScreen(tester, slug);
+        final terms = _terms(tester, slug);
+        await _pressWithCommand(tester, LogicalKeyboardKey.arrowDown);
+        expect(terms.pixels, 50);
+        await _pressWithCommand(tester, LogicalKeyboardKey.arrowUp);
+        expect(terms.pixels, 0);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+    }
+
+    testWidgets('bad-own-controller: no scroll key moves the text, with '
+        'focus nowhere, on Back, or on Done; a drag does', (tester) async {
+      const slug = 'bad-own-controller';
+      await _open(tester, slug);
+      await _openScreen(tester, slug);
+      final terms = _terms(tester, slug);
+      expect(terms.maxScrollExtent, greaterThan(100));
+      for (var stop = 0; stop < 3; stop++) {
+        if (stop == 1) {
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_onBack(), isTrue);
+        }
+        if (stop == 2) {
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-$slug-done');
+        }
+        // Not the arrows alone, which move focus on a phone.
+        for (final key in [
+          LogicalKeyboardKey.pageDown,
+          LogicalKeyboardKey.end,
+        ]) {
+          await _press(tester, key);
+          expect(terms.pixels, 0, reason: 'stop $stop, ${key.keyLabel}');
+        }
+        await _pressWithCommand(tester, LogicalKeyboardKey.arrowDown);
+        expect(terms.pixels, 0, reason: 'stop $stop, Command+Down');
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+        expect(terms.pixels, 0, reason: 'stop $stop, Control+Down');
+      }
+      await tester.drag(_part(slug, 'booking'), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(terms.pixels, greaterThan(100), reason: 'the view can scroll');
+    }, variant: _phones);
+
+    testWidgets(
+      'by default a scroll view is the primary one on a phone and '
+      'not on a desktop platform, where primary: true makes it so',
+      (tester) async {
+        final phone = defaultTargetPlatform == TargetPlatform.android;
+        Future<double> pageDown({required bool? primary}) async {
+          await _pumpBare(
+            tester,
+            SingleChildScrollView(
+              key: ValueKey(primary),
+              primary: primary,
+              child: const SizedBox(height: 3000, width: 300),
+            ),
+          );
+          await _press(tester, LogicalKeyboardKey.pageDown);
+          return _position(tester, find.byType(Scaffold)).pixels;
+        }
+
+        expect(await pageDown(primary: null), phone ? greaterThan(100) : 0);
+        expect(await pageDown(primary: true), greaterThan(100));
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+        TargetPlatform.windows,
+        TargetPlatform.linux,
+      }),
+    );
+  });
+
+  group('a box of text on a page (R1)', () {
+    testWidgets('good-controls-inside: Tab goes through the box button by '
+        'button, each scrolled into view, and then to Continue', (
+      tester,
+    ) async {
+      const slug = 'good-controls-inside';
+      await _open(tester, slug);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_onBack(), isTrue);
+      final box = _terms(tester, slug);
+      for (final part in terms) {
+        await _press(tester, LogicalKeyboardKey.tab);
+        final id = 'i14-$slug-save-${part.$1.toLowerCase()}';
+        expect(_focused(), id);
+        expect(
+          // What takes focus, without the room round it that makes the
+          // button's touch target 48 pixels high.
+          _inside(
+            FocusManager.instance.primaryFocus!.rect,
+            _view(tester, _part(slug, 'booking')),
+          ),
+          isTrue,
+          reason: '$id is in view',
+        );
+      }
+      expect(box.pixels, greaterThan(100));
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-$slug-continue');
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(find.text('Last pressed: Continue'), findsOneWidget);
+    }, variant: _phones);
+
+    testWidgets('good-controls-inside: with focus on a button in the box '
+        'Page Down brings every part into view', (tester) async {
+      const slug = 'good-controls-inside';
+      await _open(tester, slug);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-$slug-save-booking');
+      final box = _terms(tester, slug);
+      final seen = <String>{};
+      for (var i = 0; i < 12; i++) {
+        final view = _view(tester, _part(slug, 'booking'));
+        for (final part in terms) {
+          final text = find.descendant(
+            of: _part(slug, part.$1.toLowerCase()),
+            matching: find.text(part.$2),
+          );
+          if (_inside(tester.getRect(text), view)) seen.add(part.$1);
+        }
+        if (box.pixels == box.maxScrollExtent) break;
+        await _press(tester, LogicalKeyboardKey.pageDown);
+      }
+      expect(box.pixels, box.maxScrollExtent);
+      expect(seen, {for (final part in terms) part.$1});
+    }, variant: _phones);
+
+    testWidgets('bad-text-box: Tab goes past the box to Continue and back, '
+        'and no key scrolls it; a drag does (FL-820)', (tester) async {
+      const slug = 'bad-text-box';
+      await _open(tester, slug);
+      final box = _terms(tester, slug);
+      expect(box.maxScrollExtent, greaterThan(100));
+      Future<void> keys(String where) async {
+        await _press(tester, LogicalKeyboardKey.pageDown);
+        expect(box.pixels, 0, reason: '$where, Page Down');
+        await _press(tester, LogicalKeyboardKey.pageUp);
+        await _pressWithCommand(tester, LogicalKeyboardKey.arrowDown);
+        expect(box.pixels, 0, reason: '$where, Command+Down');
+        await _pressWithCommand(tester, LogicalKeyboardKey.arrowUp);
+      }
+
+      await keys('focus nowhere');
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_onBack(), isTrue);
+      await keys('focus on Back');
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-$slug-continue', reason: 'past the box');
+      await keys('focus on Continue');
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(_onBack(), isTrue, reason: 'past the box again');
+      expect(box.pixels, 0);
+      await tester.ensureVisible(byId('i14-$slug-continue'));
+      await tester.pumpAndSettle();
+      await tester.dragFrom(
+        _view(tester, _part(slug, 'booking')).center,
+        const Offset(0, -150),
+      );
+      await tester.pumpAndSettle();
+      expect(box.pixels, greaterThan(100), reason: 'the box can scroll');
+    }, variant: _phones);
+  });
+
+  group('sideways cards (R3, R4)', () {
+    const slug = 'good-sideways-cards';
+    const boats = ['alder', 'birch', 'cedar', 'elm', 'fern', 'hazel'];
+
+    testWidgets('Tab brings every card wholly into view on a 320 pixel '
+        'screen, and each fits it', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _open(tester, slug);
+      await _press(tester, LogicalKeyboardKey.tab);
+      for (final boat in boats) {
+        await _press(tester, LogicalKeyboardKey.tab);
+        final id = 'i14-$slug-$boat';
+        expect(_focused(), id);
+        final card = tester.getRect(byId(id));
+        expect(card.width, lessThanOrEqualTo(288));
+        expect(_inside(card, _view(tester, byId(id))), isTrue, reason: id);
+      }
+      await _press(tester, LogicalKeyboardKey.enter);
+      expect(find.text('Chosen boat: Hazel'), findsOneWidget);
+    }, variant: _phones);
+
+    testWidgets('one tap on the scrollbar\'s track moves the row by most of '
+        'its width, to the end and back', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _open(tester, slug);
+      await tester.ensureVisible(byId('i14-$slug-alder'));
+      await tester.pumpAndSettle();
+      final row = Scrollable.of(tester.element(byId('i14-$slug-alder')))
+          .position;
+      final bar = tester.getRect(find.byType(RawScrollbar).last);
+      final right = bar.bottomRight + const Offset(-4, -8);
+      final left = bar.bottomLeft + const Offset(4, -8);
+      expect(row.maxScrollExtent, greaterThan(100));
+      var taps = 0;
+      while (row.pixels < row.maxScrollExtent && taps < 9) {
+        final from = row.pixels;
+        await tester.tapAt(right);
+        await tester.pumpAndSettle();
+        taps++;
+        expect(
+          row.pixels - from,
+          closeTo(
+            math.min(row.viewportDimension * 0.8, row.maxScrollExtent - from),
+            1,
+          ),
+        );
+      }
+      expect(row.pixels, row.maxScrollExtent);
+      while (row.pixels > 0 && taps < 18) {
+        await tester.tapAt(left);
+        await tester.pumpAndSettle();
+        taps++;
+      }
+      expect(row.pixels, 0);
+      expect(find.text('Chosen boat: none'), findsOneWidget);
+      // A tap on a card, next to the bar's room, is the card's.
+      await tester.tapAt(
+        tester.getRect(byId('i14-$slug-alder')).bottomCenter -
+            const Offset(0, 2),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Chosen boat: Alder'), findsOneWidget);
+    }, variant: _phones);
+
+    for (final brightness in Brightness.values) {
+      testWidgets('the scrollbar\'s thumb, and its track\'s edge, are 3:1 '
+          'against what is next to them (${brightness.name})', (tester) async {
+        await _open(tester, slug, brightness: brightness);
+        final bar = tester.widget<RawScrollbar>(find.byType(RawScrollbar).last);
+        final page = Theme.of(tester.element(byId('i14-$slug-alder')))
+            .colorScheme
+            .surface;
+        expect(
+          _contrast(bar.thumbColor!, bar.trackColor!),
+          greaterThanOrEqualTo(3),
+        );
+        expect(_contrast(bar.trackBorderColor!, page), greaterThanOrEqualTo(3));
+      });
+    }
+  });
+
+  group('FL-820: no scroll view takes keyboard focus', () {
+    const text = Text('Only text');
+    final views = <String, Widget>{
+      'SingleChildScrollView': const SingleChildScrollView(
+        child: SizedBox(height: 900, child: text),
+      ),
+      'ListView': ListView(
+        children: const [SizedBox(height: 900, child: text)],
+      ),
+      'GridView': GridView.count(
+        crossAxisCount: 1,
+        children: const [text, text, text],
+      ),
+      'CustomScrollView': const CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: SizedBox(height: 900, child: text)),
+        ],
+      ),
+      'PageView': PageView(children: const [text, text]),
+      'SingleChildScrollView in a Scrollbar': Scrollbar(
+        child: ListView(children: const [SizedBox(height: 900, child: text)]),
+      ),
+    };
+    for (final MapEntry(key: name, value: view) in views.entries) {
+      testWidgets('$name with text alone: Tab goes from the button before it '
+          'to the button after it', (tester) async {
+        await _pumpBare(
+          tester,
+          Column(
+            children: [
+              TextButton(
+                key: const ValueKey('i14-before'),
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
+              SizedBox(height: 200, child: view),
+              TextButton(
+                key: const ValueKey('i14-after'),
+                onPressed: () {},
+                child: const Text('After'),
+              ),
+            ],
+          ),
+        );
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_focused(), 'i14-before');
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_focused(), 'i14-after');
+      });
+    }
+  });
+
+  group('FL-821: a scroll key goes to the nearest scroll view only', () {
+    /// A button above a box, the box with a button in it, and room to
+    /// scroll the page.
+    Future<void> pump(WidgetTester tester, Axis axis) => _pumpBare(
+      tester,
+      SingleChildScrollView(
+        primary: true,
+        child: Column(
+          children: [
+            TextButton(
+              key: const ValueKey('i14-outside'),
+              onPressed: () {},
+              child: const Text('Outside'),
+            ),
+            SizedBox(
+              height: 200,
+              width: 300,
+              child: SingleChildScrollView(
+                key: const ValueKey('box'),
+                scrollDirection: axis,
+                child: Flex(
+                  direction: axis,
+                  children: [
+                    TextButton(
+                      key: const ValueKey('i14-inside'),
+                      onPressed: () {},
+                      child: const Text('Inside'),
+                    ),
+                    const SizedBox(width: 500, height: 500),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 3000),
+          ],
+        ),
+      ),
+    );
+
+    ScrollPosition page(WidgetTester tester) =>
+        Scrollable.of(tester.element(find.byKey(const ValueKey('i14-outside'))))
+            .position;
+    ScrollPosition box(WidgetTester tester) =>
+        Scrollable.of(tester.element(find.byKey(const ValueKey('i14-inside'))))
+            .position;
+
+    testWidgets('in a sideways view Page Down does nothing, to it or to the '
+        'page; outside it, it scrolls the page', (tester) async {
+      await pump(tester, Axis.horizontal);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-inside');
+      await _press(tester, LogicalKeyboardKey.pageDown);
+      expect(box(tester).pixels, 0);
+      expect(page(tester).pixels, 0);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(_focused(), 'i14-outside');
+      await _press(tester, LogicalKeyboardKey.pageDown);
+      expect(page(tester).pixels, greaterThan(100));
+    }, variant: _phones);
+
+    testWidgets('at the end of a box Page Down does not go on to the page', (
+      tester,
+    ) async {
+      await pump(tester, Axis.vertical);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-inside');
+      for (var i = 0; i < 6; i++) {
+        await _press(tester, LogicalKeyboardKey.pageDown);
+      }
+      expect(box(tester).pixels, box(tester).maxScrollExtent);
+      expect(page(tester).pixels, 0);
+    }, variant: _phones);
+  });
+
+  group('FL-822: Material\'s and Cupertino\'s scrollbars on iOS', () {
+    Future<double> tapTrack(
+      WidgetTester tester,
+      Widget Function(ScrollController, Widget) bar,
+    ) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await _pumpBare(
+        tester,
+        Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 300,
+            height: 100,
+            child: bar(
+              controller,
+              SingleChildScrollView(
+                controller: controller,
+                scrollDirection: Axis.horizontal,
+                child: const SizedBox(width: 1500, height: 100),
+              ),
+            ),
+          ),
+        ),
+      );
+      // As a mouse, whose reach is the bar alone, and as a finger.
+      for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+        for (final up in [3.0, 6.0, 10.0]) {
+          await tester.tapAt(Offset(340, 100 - up), kind: kind);
+          await tester.pumpAndSettle();
+        }
+      }
+      return controller.offset;
+    }
+
+    testWidgets('a tap on the track of a Scrollbar or a CupertinoScrollbar '
+        'does nothing on iOS; on Android a Scrollbar with interactive: true, '
+        'and on both a RawScrollbar, page', (tester) async {
+      final ios = defaultTargetPlatform == TargetPlatform.iOS;
+      final material = await tapTrack(
+        tester,
+        (c, child) => Scrollbar(
+          controller: c,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          child: child,
+        ),
+      );
+      expect(material, ios ? 0 : greaterThan(100));
+      final cupertino = await tapTrack(
+        tester,
+        (c, child) => CupertinoScrollbar(
+          controller: c,
+          thumbVisibility: true,
+          child: child,
+        ),
+      );
+      expect(cupertino, ios ? 0 : greaterThan(100));
+      final raw = await tapTrack(
+        tester,
+        (c, child) => RawScrollbar(
+          controller: c,
+          thumbVisibility: true,
+          trackVisibility: true,
+          interactive: true,
+          child: child,
+        ),
+      );
+      expect(raw, greaterThan(100));
+    }, variant: _phones);
+  });
+}

@@ -1,0 +1,65 @@
+"""Evidence tool registration for I14 Scrolling regions.
+
+Read by tool/evidence_common.py, which says what each name means."""
+
+ID = "I14"
+TITLE = "I14 Scrolling regions"
+ANDROID_TEST = "I14ScrollingRegionsTest"
+IOS_TEST = "I14ScrollingRegionsUITests"
+WEB_VO_SPEC = "i14_scrolling_regions_vo.spec.js"
+
+_BOOKING = (
+    "Booking Book at least one hour before the boat leaves, and a place is held for you and for "
+    "one bicycle."
+)
+_BOARDING = (
+    "Boarding Boarding closes ten minutes before the boat leaves, so have your ticket ready at "
+    "the gate."
+)
+_TAP = "Double-tap to activate"
+
+# tool/talkback.py: identifier -> (phrases that must be spoken, phrases that
+# must not be). Every row is a whole-utterance form ("== A / B / C" in
+# tool/talkback.py's said()).
+_SCREEN = {
+    "open": ([f"== Open ferry terms / Button / {_TAP}"], []),
+    "booking": ([f"== {_BOOKING}"], []),
+    "boarding": ([f"== {_BOARDING}"], []),
+    "done": ([f"== Done / Button / {_TAP}"], []),
+}
+TALKBACK_EXPECT = {
+    **{
+        f"i14-{slug}-{name}": row
+        for slug in ("good-material", "good-cupertino", "bad-own-controller")
+        for name, row in _SCREEN.items()
+    },
+    "i14-good-controls-inside-booking": ([f"== {_BOOKING}"], []),
+    "i14-good-controls-inside-save-booking": ([f"== Save Booking / Button / {_TAP}"], []),
+    "i14-good-controls-inside-continue": ([f"== Continue / Button / {_TAP}"], []),
+    "i14-good-sideways-cards-alder": ([f"== Alder / Button / {_TAP}"], []),
+    "i14-good-sideways-cards-chosen": (["== Chosen boat: none"], []),
+    "i14-bad-text-box-booking": ([f"== {_BOOKING}"], []),
+    "i14-bad-text-box-continue": ([f"== Continue / Button / {_TAP}"], []),
+}
+
+TALKBACK_METHOD = (
+    "On each example that opens a screen, TalkBack's focus on its button, the button pressed with "
+    "ACTION_CLICK, eight seconds for TalkBack to finish with the new screen, then "
+    "ACTION_ACCESSIBILITY_FOCUS on the first two parts of the text and on Done; on each other "
+    "example the same action on the parts named. A marker is logged before each, and what TalkBack "
+    "says until the next marker is credited to it. Speech is read from TalkBack's verbose log. "
+    "Each walk is judged whole: a wrong reading fails for good, and only a walk shown to be "
+    "incomplete is walked again. The defects of the two bad examples are the keyboard's: TalkBack "
+    "reads them as it does the good examples"
+)
+
+VOICEOVER_WEB_METHOD = (
+    "On each example that opens a screen, DOM focus on its button and VoiceOver's activation "
+    "(VO-Space), then VO-Right from the Back button it lands on; on each other example DOM focus "
+    "on the button the walk starts from, then VO-Right. VoiceOver's last phrase is read every 50 ms "
+    "for 3 s after each (6 s as a screen opens), and the page read after each: what has focus, and "
+    "whether the part VoiceOver came to is in the view that scrolls. Guidepup's one read of "
+    "VoiceOver's last phrase after each action (its \"initial\" capture) is read at once after it "
+    "and judged as the row's first phrase, marked [logged], before the polling: left out only when "
+    "it is exactly the phrase from before the action"
+)

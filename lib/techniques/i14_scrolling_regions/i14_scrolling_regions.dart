@@ -1,0 +1,143 @@
+import '../../catalog/technique.dart';
+import 'examples.dart';
+
+/// I14 Scrolling regions. Spec: docs/specs/I14-scrolling-regions.md.
+/// Doc: docs/techniques/I14.md.
+final i14ScrollingRegions = Technique(
+  id: 'I14',
+  title: 'Scrolling regions',
+  group: TechniqueGroup.interaction,
+  summary:
+      'Everything in a part of the screen that scrolls can be brought into '
+      'view with a keyboard, and with a single tap where it scrolls '
+      'sideways. A screen of text is its route\'s primary scroll view; a box '
+      'on a page has controls in it that take focus. A box of text alone '
+      'cannot be scrolled from a keyboard in Flutter.',
+  platforms: const {
+    AppPlatform.android: PlatformStatus.limitation(
+      'No scroll view takes keyboard focus, and none has a parameter for '
+      'it, so a box of text with no control in it cannot be scrolled with '
+      'a keyboard (limitation FL-820). A scroll key goes only to the '
+      'nearest scroll view round the focused control, and is used up there '
+      'when that one scrolls the other way or is at its end (limitation '
+      'FL-821).',
+    ),
+    AppPlatform.ios: PlatformStatus.limitation(
+      'No scroll view takes keyboard focus, and none has a parameter for '
+      'it, so a box of text with no control in it cannot be scrolled with '
+      'a keyboard (limitation FL-820). A scroll key goes only to the '
+      'nearest scroll view round the focused control (limitation FL-821). '
+      'The good examples work for a hardware keyboard with Full Keyboard '
+      'Access off; with it on they are not verified (limitation FL-824). '
+      'In the simulator VoiceOver\'s move forward, sent through XCTest, '
+      'also left out what was out of view (limitation FL-823).',
+    ),
+    AppPlatform.web: PlatformStatus.limitation(
+      'No scroll view takes keyboard focus, and none has a parameter for '
+      'it, so a box of text with no control in it cannot be scrolled with '
+      'a keyboard (limitation FL-820). A scroll key goes only to the '
+      'nearest scroll view round the focused control, and is used up there '
+      'when that one scrolls the other way or is at its end (limitation '
+      'FL-821).',
+    ),
+  },
+  wcag: const [
+    WcagCriterion('2.1.1', 'Keyboard', 'keyboard'),
+    WcagCriterion('1.4.10', 'Reflow', 'reflow'),
+    WcagCriterion('2.5.7', 'Dragging Movements', 'dragging-movements'),
+  ],
+  sources: const [
+    SourceLink(
+      'iOS SwiftUI: Scroll Views',
+      'https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md',
+    ),
+    SourceLink(
+      'iOS SwiftUI: Horizontal Scroll Views',
+      'https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/HorizontalScrollViews.md',
+    ),
+    SourceLink(
+      'Android Compose: Scrolling Columns',
+      'https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/interactions/ScrollingColumns.md',
+    ),
+    SourceLink(
+      'ACT rule 0ssw9k: Scrollable content can be reached with sequential focus navigation',
+      'https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/',
+    ),
+    SourceLink(
+      'MDN: overflow, accessibility',
+      'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow#accessibility',
+    ),
+    SourceLink(
+      'Understanding 2.1.1 Keyboard',
+      'https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html',
+    ),
+    SourceLink(
+      'Understanding 1.4.10 Reflow',
+      'https://www.w3.org/WAI/WCAG22/Understanding/reflow.html',
+    ),
+    SourceLink(
+      'Understanding 2.5.7 Dragging Movements',
+      'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html',
+    ),
+    SourceLink(
+      'Flutter API: ScrollView.primary',
+      'https://api.flutter.dev/flutter/widgets/ScrollView/primary.html',
+    ),
+    SourceLink(
+      'Flutter API: PrimaryScrollController',
+      'https://api.flutter.dev/flutter/widgets/PrimaryScrollController-class.html',
+    ),
+    SourceLink(
+      'Flutter API: ScrollAction',
+      'https://api.flutter.dev/flutter/widgets/ScrollAction-class.html',
+    ),
+    SourceLink(
+      'Flutter API: RawScrollbar',
+      'https://api.flutter.dev/flutter/widgets/RawScrollbar-class.html',
+    ),
+  ],
+  examples: [
+    TechniqueExample.good(
+      slug: 'good-material',
+      title: 'Screen of text the scroll keys move',
+      variant: ExampleVariant.material,
+      builder: (_) => const GoodMaterial(),
+    ),
+    TechniqueExample.good(
+      slug: 'good-cupertino',
+      title: 'Cupertino screen of text the scroll keys move',
+      variant: ExampleVariant.cupertino,
+      builder: (_) => const GoodCupertino(),
+    ),
+    TechniqueExample.good(
+      slug: 'good-controls-inside',
+      title: 'Scrolling box with a button in each part',
+      variant: ExampleVariant.widgets,
+      builder: (_) => const GoodControlsInside(),
+    ),
+    TechniqueExample.good(
+      slug: 'good-sideways-cards',
+      title: 'Sideways cards with a scrollbar to tap',
+      variant: ExampleVariant.widgets,
+      builder: (_) => const GoodSidewaysCards(),
+    ),
+    TechniqueExample.bad(
+      slug: 'bad-text-box',
+      title: 'Scrolling box of text alone',
+      variant: ExampleVariant.widgets,
+      defect:
+          'Tab goes past the box and no key scrolls it, so someone with a '
+          'keyboard cannot read past its first lines.',
+      builder: (_) => const BadTextBox(),
+    ),
+    TechniqueExample.bad(
+      slug: 'bad-own-controller',
+      title: 'Screen of text the scroll keys do not move',
+      variant: ExampleVariant.material,
+      defect:
+          'The scroll keys do nothing, so someone with a keyboard cannot '
+          'read past the first screen of the text.',
+      builder: (_) => const BadOwnController(),
+    ),
+  ],
+);

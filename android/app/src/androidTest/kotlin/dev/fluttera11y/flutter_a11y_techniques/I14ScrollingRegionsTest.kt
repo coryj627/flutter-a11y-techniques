@@ -1,0 +1,369 @@
+// L3 (tree, keyboard, and touch) and L4 (TalkBack walk) for I14 Scrolling
+// regions on Android. Spec: docs/specs/I14-scrolling-regions.md.
+//
+// Keys come from a keyboard the test registers with the shell's `uinput`
+// tool, as in V14 and S11, so that they arrive as a hardware keyboard's.
+// Every keyboard test opens its example with the app's key log
+// (`?keylog=1`), and a key counts as pressed only once the log names it: a
+// key that does nothing is then one that arrived and was not used, not one
+// that was lost.
+//
+// What has scrolled is read from the bounds of the parts Android is given,
+// which are those in view.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.app.UiAutomation
+import android.graphics.Rect
+import android.os.ParcelFileDescriptor
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private val PARTS = listOf("booking", "boarding", "luggage", "animals", "weather", "refunds")
+private val BOATS = listOf("alder", "birch", "cedar", "elm", "fern", "hazel")
+
+/** A hardware keyboard, registered through the shell's `uinput` tool (V14). */
+private class RegionKeys(automation: UiAutomation, dumpsys: () -> String) : AutoCloseable {
+    private val fds: Array<ParcelFileDescriptor> = automation.executeShellCommandRw("uinput -")
+    private val stdin = ParcelFileDescriptor.AutoCloseOutputStream(fds[1])
+
+    init {
+        send("""{"id":1,"command":"register","name":"$NAME","vid":4660,"pid":22138,"bus":"usb",""" +
+            """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_SYN"]},""" +
+            """{"type":"UI_SET_KEYBIT","data":["KEY_TAB","KEY_ENTER","KEY_LEFTSHIFT","KEY_LEFTCTRL",""" +
+            """"KEY_RIGHT","KEY_LEFT","KEY_DOWN","KEY_UP","KEY_PAGEUP","KEY_PAGEDOWN"]}]}""")
+        val end = System.currentTimeMillis() + 10_000
+        while (!dumpsys().contains(NAME)) {
+            if (System.currentTimeMillis() > end) throw AssertionError("the uinput keyboard was not registered")
+            Thread.sleep(200)
+        }
+        Thread.sleep(1_000)
+    }
+
+    private fun send(json: String) { stdin.write((json + "\n").toByteArray()); stdin.flush() }
+
+    /** Presses the keys together, the first down first. */
+    fun chord(vararg keys: String) {
+        val down = keys.joinToString(",") { "\"EV_KEY\",\"$it\",1,\"EV_SYN\",\"SYN_REPORT\",0" }
+        val up = keys.reversed().joinToString(",") { "\"EV_KEY\",\"$it\",0,\"EV_SYN\",\"SYN_REPORT\",0" }
+        send("""{"id":1,"command":"inject","events":[$down,$up]}""")
+    }
+
+    override fun close() {
+        stdin.close()
+        ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() }
+    }
+
+    companion object { const val NAME = "I14 test keyboard" }
+}
+
+@RunWith(AndroidJUnit4::class)
+class I14ScrollingRegionsTest : TechniqueTest("I14") {
+    private var keyboard: RegionKeys? = null
+
+    @After
+    fun removeKeyboard() { keyboard?.close(); keyboard = null }
+
+    private fun say(line: String) = Log.i("I14", line)
+
+    private fun id(slug: String, name: String) = "i14-$slug-$name"
+
+    private fun rect(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }
+
+    private fun dp(n: Int) = (n * inst.targetContext.resources.displayMetrics.density).toInt()
+
+    /** The node with the identifier, if it is on the screen; nothing is scrolled to find it. */
+    private fun find(id: String) = all().firstOrNull { it.viewIdResourceName == id && it.isVisibleToUser }
+
+    /** Opens the example, on its own screen where it has one, with the key log if [keys]. */
+    private fun open(slug: String, keys: Boolean = false) {
+        val first = if (slug in SCREENS) id(slug, "open") else id(slug, if (slug == CARDS) "alder" else "booking")
+        if (keys && keyboard == null) {
+            keyboard = RegionKeys(automation) { device.executeShellCommand("dumpsys input") }
+        }
+        openExample(if (keys) "$slug?keylog=1" else slug, By.res(first), settleMillis = 1_000)
+        if (slug in SCREENS) {
+            assertTrue(node(first).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            waitFor("$slug's own screen") { find(id(slug, "booking")) != null }
+            Thread.sleep(1_500)
+        }
+    }
+
+    private fun waitFor(what: String, millis: Long = 5_000, done: () -> Boolean) {
+        val end = System.currentTimeMillis() + millis
+        while (!done()) {
+            assertTrue("waited for $what", System.currentTimeMillis() < end)
+            Thread.sleep(100)
+        }
+    }
+
+    private fun log() = all().firstOrNull { it.viewIdResourceName == "key-log" }?.name().orEmpty()
+
+    /**
+     * Presses [chord] and waits until the key log names its last key,
+     * [arrives]. The key before it must have been another one, or the log
+     * would name it already: Shift is pressed between two of the same.
+     */
+    private fun press(arrives: String, vararg chord: String) {
+        if (log().contains("Last key: $arrives,")) {
+            keyboard!!.chord("KEY_LEFTSHIFT")
+            waitFor("Shift to arrive") { !log().contains("Last key: $arrives,") }
+        }
+        keyboard!!.chord(*chord)
+        waitFor("$arrives to arrive (${log()})") { log().contains("Last key: $arrives,") }
+    }
+
+    private fun pageDown() = press("Page Down", "KEY_PAGEDOWN")
+    private fun pageUp() = press("Page Up", "KEY_PAGEUP")
+    private fun lineDown() = press("Arrow Down", "KEY_LEFTCTRL", "KEY_DOWN")
+
+    /** What has input focus: its test identifier, or its name. */
+    private fun focused(): String = all().firstOrNull { it.isFocused && it.isFocusable && it.type() != "android.widget.FrameLayout" }
+        ?.let { it.viewIdResourceName?.takeIf { v -> v.startsWith("i14-") } ?: it.name() } ?: "(none)"
+
+    /** Presses Tab and waits up to 3 seconds for focus to be on [expected]. */
+    private fun tabTo(expected: String) {
+        press("Tab", "KEY_TAB")
+        val end = System.currentTimeMillis() + 3_000
+        while (focused() != expected && System.currentTimeMillis() < end) Thread.sleep(100)
+        assertEquals("after Tab", expected, focused())
+        // Tab scrolls what it reaches into view.
+        Thread.sleep(500)
+    }
+
+    /** Where the parts of the example in view are: it changes when they scroll. */
+    private fun places(slug: String, names: List<String> = PARTS + "contact" + "groups" + "safety" + "vehicles"): Map<String, String> =
+        names.mapNotNull { name -> find(id(slug, name))?.let { name to rect(it).toShortString() } }.toMap()
+
+    /** The longest a key took to move something, in this test. */
+    private var longest = 1_500L
+
+    /** Runs [act] and waits up to 3 seconds for [read] to change; whether it did. */
+    private fun moves(read: () -> Any, act: () -> Unit): Boolean {
+        val before = read()
+        val start = System.currentTimeMillis()
+        act()
+        while (System.currentTimeMillis() - start < 3_000) {
+            if (read() != before) {
+                longest = maxOf(longest, System.currentTimeMillis() - start)
+                Thread.sleep(500)
+                return true
+            }
+            Thread.sleep(50)
+        }
+        return false
+    }
+
+    /** Runs [act], which is to move nothing: waits as long as the slowest move took. */
+    private fun assertStays(what: String, read: () -> Any, act: () -> Unit) {
+        val before = read()
+        act()
+        Thread.sleep(longest)
+        assertEquals(what, before, read())
+    }
+
+    private fun scrollers(kind: String) = all().filter { it.type() == "android.widget.$kind" }
+
+    /** A finger's swipe up on the node, by [by] dp. */
+    private fun swipeUp(n: AccessibilityNodeInfo, by: Int) {
+        val r = rect(n)
+        device.swipe(r.centerX(), r.centerY(), r.centerX(), maxOf(r.centerY() - dp(by), 1), 20)
+    }
+
+    private fun scrollsToTheEndAndBack(slug: String, where: String) {
+        val start = places(slug)
+        var presses = 0
+        while (moves({ places(slug) }) { pageDown() }) presses++
+        assertTrue("$slug, focus on $where: Page Down moves the text", presses > 0)
+        assertTrue("$slug, focus on $where: the last part is in view", find(id(slug, "contact")) != null)
+        while (places(slug) != start && moves({ places(slug) }) { pageUp() }) Unit
+        assertEquals("$slug, focus on $where: Page Up goes back to the start", start, places(slug))
+        say("KEYS $slug, $where: Page Down $presses times to the end")
+    }
+
+    private fun goodScreen(slug: String) {
+        open(slug, keys = true)
+        scrollsToTheEndAndBack(slug, "nothing")
+        assertTrue("$slug: Control+Down moves the text", moves({ places(slug) }) { lineDown() })
+        pageUp(); Thread.sleep(700)
+        tabTo("Back")
+        scrollsToTheEndAndBack(slug, "Back")
+        tabTo(id(slug, "done"))
+        scrollsToTheEndAndBack(slug, "Done")
+    }
+
+    @Test fun goodMaterialTextMovesWithTheScrollKeys() = goodScreen("good-material")
+
+    @Test fun goodCupertinoTextMovesWithTheScrollKeys() = goodScreen("good-cupertino")
+
+    /** The defect: no scroll key moves the text. The controls: the same key on good-material, and a finger. */
+    @Test
+    fun badOwnControllerTextDoesNotMoveWithTheScrollKeys() {
+        open("good-material", keys = true)
+        assertTrue("the control: Page Down on good-material", moves({ places("good-material") }) { pageDown() })
+        val slug = "bad-own-controller"
+        open(slug, keys = true)
+        for (stop in listOf("nothing", "Back", id(slug, "done"))) {
+            if (stop != "nothing") tabTo(stop)
+            assertStays("Page Down with focus on $stop", { places(slug) }) { pageDown() }
+            assertStays("Control+Down with focus on $stop", { places(slug) }) { lineDown() }
+        }
+        assertTrue("a finger scrolls it", moves({ places(slug) }) { swipeUp(node(id(slug, "luggage")), 200) })
+    }
+
+    @Test
+    fun goodControlsInsideIsScrolledByTabAndByTheScrollKeys() {
+        val slug = "good-controls-inside"
+        open(slug, keys = true)
+        tabTo("Back")
+        val start = places(slug)
+        for (part in PARTS) {
+            tabTo(id(slug, "save-$part"))
+            assertTrue("save-$part is in view", find(id(slug, "save-$part")) != null)
+        }
+        assertNotEquals("Tab scrolled the box", start, places(slug))
+        tabTo(id(slug, "continue"))
+        // A new launch, focus on the box's first button: the scroll keys.
+        open(slug, keys = true)
+        tabTo("Back")
+        tabTo(id(slug, "save-booking"))
+        val seen = places(slug).keys.toMutableSet()
+        val outside = { rect(node(id(slug, "continue"))).toShortString() }
+        var presses = 0
+        while (moves({ places(slug) }) { pageDown() }) { presses++; seen += places(slug).keys }
+        assertTrue("Page Down moves the box", presses > 0)
+        assertEquals("every part comes into view", PARTS.toSet(), seen)
+        assertTrue("the end of the last part is in view", find(id(slug, "save-refunds")) != null)
+        // FL-821: at the box's end Page Down does not go on to the page.
+        // Only on a screen where the page has room to scroll is that seen;
+        // the control is the same key with focus on Continue.
+        val room = scrollers("ScrollView").first().actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }
+        say("KEYS $slug: Page Down $presses times to the end; the page has room to scroll: $room")
+        if (room && find(id(slug, "continue")) != null) {
+            assertStays("the page, at the end of the box", outside) { pageDown() }
+            press("Tab", "KEY_TAB")
+            Thread.sleep(1_000)
+            while (focused() != id(slug, "continue")) { press("Tab", "KEY_TAB"); Thread.sleep(500) }
+            val page = scrollers("ScrollView").first()
+            if (page.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }) {
+                assertTrue("the page, with focus on Continue", moves(outside) { pageDown() })
+            }
+        }
+    }
+
+    /** The defect (FL-820): Tab goes past the box and no key moves it. The controls: good-controls-inside, and a finger. */
+    @Test
+    fun badTextBoxIsPassedByTabAndMovedByNoKey() {
+        val good = "good-controls-inside"
+        open(good, keys = true)
+        tabTo("Back")
+        tabTo(id(good, "save-booking"))
+        assertTrue("the control: Page Down in good-controls-inside", moves({ places(good) }) { pageDown() })
+        val slug = "bad-text-box"
+        open(slug, keys = true)
+        // The page itself may scroll, and the box with it, so what is
+        // compared is which parts are in view and where in the box they are.
+        val inBox = {
+            val top = scrollers("ScrollView").last().let { rect(it).top }
+            PARTS.mapNotNull { p -> find(id(slug, p))?.let { p to rect(it).top - top } }.toMap()
+        }
+        assertStays("Page Down with focus on nothing", inBox) { pageDown() }
+        pageUp()
+        tabTo("Back")
+        assertStays("Page Down with focus on Back", inBox) { pageDown() }
+        pageUp()
+        tabTo(id(slug, "continue"))
+        assertStays("Page Down with focus on Continue", inBox) { pageDown() }
+        assertStays("Control+Down with focus on Continue", inBox) { lineDown() }
+        pageUp()
+        Thread.sleep(700)
+        assertTrue("a finger scrolls it", moves(inBox) { swipeUp(scrollers("ScrollView").last(), 100) })
+    }
+
+    @Test
+    fun sidewaysCardsAreReachedByTab() {
+        open(CARDS, keys = true)
+        tabTo("Back")
+        for (boat in BOATS) {
+            tabTo(id(CARDS, boat))
+            val card = rect(node(id(CARDS, boat)))
+            assertTrue("$boat is wholly in view: $card", Math.abs(card.width() - dp(200)) <= dp(2))
+        }
+    }
+
+    /** R4: one tap on the scrollbar's track moves the row on, and one at its other end back. */
+    @Test
+    fun sidewaysCardsMoveWithATapOnTheTrack() {
+        open(CARDS)
+        scrollToEnd()
+        val row = { rect(scrollers("HorizontalScrollView").last()) }
+        val read = { BOATS.mapNotNull { b -> find(id(CARDS, b))?.let { b to rect(it).left } }.toMap() }
+        // The bar is the last 16 of the 40 dp under the cards.
+        val y = rect(node(id(CARDS, "alder"))).bottom + dp(40 - 8)
+        var taps = 0
+        while (taps < 9 && moves(read) { device.click(row().right - dp(6), y) }) taps++
+        assertTrue("a tap on the track moves the row", taps > 0)
+        assertTrue("$taps taps reach the last card", find(id(CARDS, "hazel")) != null)
+        val back = generateSequence(0) { it + 1 }.takeWhile { it < 9 && moves(read) { device.click(row().left + dp(6), y) } }.count()
+        assertTrue("$back taps go back to the first card", find(id(CARDS, "alder")) != null)
+        say("TRACK $taps taps on, $back back")
+        assertEquals("no card took a tap", "Chosen boat: none", node(id(CARDS, "chosen")).name())
+        assertTrue(device.click(rect(node(id(CARDS, "alder"))).centerX(), rect(node(id(CARDS, "alder"))).centerY()))
+        waitFor("the card to be chosen") { node(id(CARDS, "chosen")).name() == "Chosen boat: Alder" }
+    }
+
+    /** What Android is told of each part of the screen that scrolls: its kind and its actions, and no name. */
+    @Test
+    fun eachScrollingPartIsAScrollViewWithAnAction() {
+        for ((slug, kind) in listOf("good-controls-inside" to "ScrollView", "bad-text-box" to "ScrollView", CARDS to "HorizontalScrollView",
+            "good-material" to "ScrollView", "good-cupertino" to "ScrollView", "bad-own-controller" to "ScrollView")) {
+            open(slug)
+            val view = scrollers(kind).last()
+            assertTrue("$slug is scrollable", view.isScrollable)
+            assertEquals("$slug has no name", "", view.name())
+            // It says it can take input focus, and Tab never stops on it
+            // (FL-820; badTextBoxIsPassedByTabAndMovedByNoKey).
+            assertTrue("$slug says it is focusable", view.isFocusable)
+            assertTrue("$slug scrolls forward", view.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD })
+            val read = { places(slug, PARTS + BOATS + "contact") }
+            assertTrue("$slug: the action scrolls it", moves(read) { view.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) })
+        }
+    }
+
+    @Test
+    fun talkBackSpeech() {
+        fun stop(slug: String, name: String, before: () -> Unit = {}) =
+            Stop(id(slug, name), before) { nodeInAnyWindow(id(slug, name)) }
+        /** Presses the example's button before the stop, and lets TalkBack finish with the screen. */
+        fun opened(slug: String, name: String) = stop(slug, name) {
+            assertTrue(nodeInAnyWindow(id(slug, "open")).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+            Thread.sleep(8_000)
+        }
+        val walk = SCREENS.map { slug -> slug to listOf(stop(slug, "open"), opened(slug, "booking"), stop(slug, "boarding"), stop(slug, "done")) } +
+            listOf(
+                "good-controls-inside" to listOf("booking", "save-booking", "continue"),
+                CARDS to listOf("alder", "chosen"),
+                "bad-text-box" to listOf("booking", "continue"),
+            ).map { (slug, names) -> slug to names.map { stop(slug, it) } }
+        talkBackWalk(
+            walk,
+            open = { slug ->
+                val first = if (slug in SCREENS) "open" else if (slug == CARDS) "alder" else "booking"
+                openExampleInAnyWindow(slug) { it.viewIdResourceName == id(slug, first) }
+            },
+            dwellMillis = { 11_000 },
+        )
+    }
+
+    private companion object {
+        const val CARDS = "good-sideways-cards"
+        val SCREENS = listOf("good-material", "good-cupertino", "bad-own-controller")
+    }
+}
