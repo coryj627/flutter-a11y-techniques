@@ -297,6 +297,35 @@ class TheJudge(unittest.TestCase):
         self.assertEqual(verdicts([("good-data-points", "q1", [])], "judgeSoFar"), ["incomplete"])
         self.assertEqual(verdicts([("good-data-points", "q1", [])]), ["wrong"])
 
+    def test_a_doubled_phrase_is_held_as_wrong_before_the_capture_ends(self):
+        text = expected()["good-data-points"]["q1"]
+        self.assertEqual(verdicts([("good-data-points", "q1", [text]), ("good-data-points", "q1", [text, text])],
+                                  "judgeSoFar"), ["incomplete", "wrong"])
+
+    def test_a_wrong_record_held_during_a_row_is_the_one_printed(self):
+        # The walk's own verdicts never go back from wrong, so the guard is
+        # given a row that ended right with a wrong record held.
+        out = json.loads(node(f"""
+import * as w from {json.dumps(WALKS)};
+const printed = [];
+const log = {{ print: (record, row) => printed.push([record, row]) }};
+const row = (held) => ({{ browser: 'chromium', walk: 'good-data-points', row: 'q1', heard: ['Q1, 20 orders, below target'],
+  judged: {{ verdict: 'right', reason: 'as expected' }}, seen: {{ chart: 'Orders in 2025' }},
+  last: 'Q1, 20 orders, below target', wrongRecord: () => held }});
+const verdicts = ['HELD WRONG', null].map((held) => w.finishRow(log, row(held), 'Q1, 20 orders, below target').verdict);
+console.log(JSON.stringify({{ verdicts, printed }}));
+"""))
+        self.assertEqual(out["verdicts"], ["wrong", "right"])
+        self.assertEqual(out["printed"][0], ["HELD WRONG", "q1"])
+        self.assertIn("[verdict right]", out["printed"][1][0])
+
+    def test_a_late_notification_that_is_not_whole_is_wrong(self):
+        # The hint alone, its sender lost: taken out as help, it would leave
+        # nothing to judge.
+        hint = "To open the notifications menu, press Control-Option-N."
+        self.assertEqual(call(f"{json.dumps([[MIXED], [hint], [NOTE], []])}.map((l) => w.lateFault('q1', l)?.verdict ?? null)"),
+                         ["wrong", "wrong", None, None])
+
     def test_a_full_stop_inside_a_text_does_not_split_it(self):
         legend = expected()["good-data-points"]["legend"]
         self.assertEqual(call(f"w.loggedPhrases({json.dumps(legend)}, 'x')"), [legend])
@@ -333,9 +362,12 @@ class TheSpecRunsThisWalk(unittest.TestCase):
     def test_the_spec_passes_every_call_and_judges_every_row(self):
         with open(os.path.join(VO, "c27_charts_vo.spec.js")) as f:
             spec = f.read()
-        for name in ("start:", "next:", "readPhrase:", "readLogged:", "wait:", "observe:"):
-            self.assertIn(name, spec)
+        for line in ("start: async () => {", "next: () => voiceOver.next(),", "readPhrase: lastPhrase,",
+                     "readLogged: () => voiceOver.lastSpokenPhrase(),",
+                     "wait: () => page.waitForTimeout(READ_EVERY_MS),", "observe: observeOf(page, walk),"):
+            self.assertIn(line, spec)
         self.assertIn("for (const walk of ALL)", spec)
+        self.assertIn("expect(verdicts.map(([row]) => row)).toEqual(rowsOf(walk));", spec)
         self.assertIn("toBe('right')", spec)
         self.assertLess(spec.index("toBe('right')"), spec.index("log.done()"))
         # The initial capture, which loggedPhrases rests on.
