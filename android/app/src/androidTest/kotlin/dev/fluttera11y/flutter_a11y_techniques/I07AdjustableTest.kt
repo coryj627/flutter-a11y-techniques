@@ -79,6 +79,21 @@ class I07AdjustableTest : TechniqueTest("I07") {
         assertEquals(what, expected, stop())
     }
 
+    /**
+     * Tab until Back, the first stop of an example, has focus. The first
+     * Tab of a run can be used up leaving touch mode, as other techniques'
+     * tests found; then no node reports focus and the next one goes to Back.
+     */
+    private fun tabToBack(slug: String) {
+        for (n in 1..3) {
+            key("TAB")
+            val end = System.currentTimeMillis() + 3_000
+            while (System.currentTimeMillis() < end && stop() == "none") Thread.sleep(100)
+            if (stop() != "none") break
+        }
+        assertEquals("$slug: the first stop", "Back", stop())
+    }
+
     /** Opens [slug] and waits for the app's window to be the active one: a key sent to another acts there. */
     private fun openForKeys(slug: String) {
         open(slug)
@@ -142,8 +157,7 @@ class I07AdjustableTest : TechniqueTest("I07") {
     fun goodMaterial_tabReachesTheSliderAndEachArrowKeyIsOneSize() {
         val slug = "good-material"
         openForKeys(slug)
-        key("TAB")
-        waitForStop("Back", "$slug: the first Tab")
+        tabToBack(slug)
         key("TAB")
         var changes = 0
         for ((name, size) in listOf("DPAD_RIGHT" to "Large", "DPAD_LEFT" to "Medium", "DPAD_UP" to "Large",
@@ -159,8 +173,7 @@ class I07AdjustableTest : TechniqueTest("I07") {
     fun cupertino_tabGoesPastTheSliderToTheButtonsAndSpaceMovesTheSize() {
         for (slug in CUPERTINO) {
             openForKeys(slug)
-            key("TAB")
-            waitForStop("Back", "$slug: the first Tab")
+            tabToBack(slug)
             // The slider is between Back and Smaller, and takes no focus (FL-120).
             key("TAB")
             waitForStop("i07-$slug-smaller", "$slug: the second Tab")
@@ -191,10 +204,8 @@ class I07AdjustableTest : TechniqueTest("I07") {
         val slug = "bad-stuck-step"
         openForKeys(slug)
         // Two Tabs reach the slider, as in good-material, the same screen
-        // but for the step. The keys come first: with the actions first, in
-        // two runs, the first Tab left no node reporting focus.
-        key("TAB")
-        waitForStop("Back", "$slug: the first Tab")
+        // but for the step.
+        tabToBack(slug)
         key("TAB")
         for (name in listOf("DPAD_RIGHT", "DPAD_RIGHT", "DPAD_LEFT", "DPAD_UP", "DPAD_DOWN")) {
             key(name)
