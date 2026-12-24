@@ -39,6 +39,7 @@ route of the real app under the same line, which is how V06's
 | `web4.txt` | Web, round 4, Chromium and WebKit: a card cut by the edge of its view (FL-825, FL-564) |
 | `ProbeI14Test.kt.txt`, `android_probe.sh.txt`, `ProbeNativeActivity.kt.txt` | The Android probe, and a native screen to compare with |
 | `android.txt` | Android: the keys (a hardware keyboard made with `uinput`), the order of Tab, native views, scroll actions, taps on the track, and V06's table at 320 by 640 |
+| `android_talkback.py.txt`, `android-talkback.md`, `android-talkback-markers.txt` | TalkBack's "next" command, sent with its keyboard shortcut, through `b7`, `b1`, `d1` and the native screen: what was said, and where each view had scrolled to |
 | `I14ProbeUITests.swift.txt`, `ios_probe.sh.txt`, `Native.swift.txt`, `build_native_ios.sh.txt` | The iOS probe, and a native app to compare with |
 | `ios.txt` | iOS: the keys, the order of Tab, taps on the track, and VoiceOver's moves through Flutter's and UIKit's boxes |
 

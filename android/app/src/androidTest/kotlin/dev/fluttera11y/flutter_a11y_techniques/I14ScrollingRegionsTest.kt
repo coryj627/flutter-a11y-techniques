@@ -94,6 +94,24 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
             waitFor("$slug's own screen") { find(id(slug, "booking")) != null }
             Thread.sleep(1_500)
         }
+        if (keys) leaveTouchMode()
+    }
+
+    /**
+     * Android uses up the first key after a touch to leave touch mode, and
+     * the app never gets it. Page Up, which moves nothing in an example just
+     * opened, is pressed until one arrives.
+     */
+    private fun leaveTouchMode() {
+        for (i in 1..4) {
+            keyboard!!.chord("KEY_PAGEUP")
+            val end = System.currentTimeMillis() + 2_000
+            while (System.currentTimeMillis() < end) {
+                if (log().contains("Last key: Page Up,")) return
+                Thread.sleep(50)
+            }
+        }
+        throw AssertionError("no key arrived in the app: ${log()}")
     }
 
     private fun waitFor(what: String, millis: Long = 5_000, done: () -> Boolean) {
@@ -124,9 +142,19 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     private fun pageUp() = press("Page Up", "KEY_PAGEUP")
     private fun lineDown() = press("Arrow Down", "KEY_LEFTCTRL", "KEY_DOWN")
 
-    /** What has input focus: its test identifier, or its name. */
-    private fun focused(): String = all().firstOrNull { it.isFocused && it.isFocusable && it.type() != "android.widget.FrameLayout" }
-        ?.let { it.viewIdResourceName?.takeIf { v -> v.startsWith("i14-") } ?: it.name() } ?: "(none)"
+    /**
+     * What has input focus: its test identifier, or its name, or the name
+     * inside it: Cupertino's Back is a named button in one with no name, and
+     * the outer one takes focus (FL-303).
+     */
+    private fun focused(): String {
+        val n = all().firstOrNull { it.isFocused && it.isFocusable && it.type() != "android.widget.FrameLayout" } ?: return "(none)"
+        return n.viewIdResourceName?.takeIf { it.startsWith("i14-") }
+            ?: nameInside(n) ?: "(focused, no name)"
+    }
+
+    private fun nameInside(n: AccessibilityNodeInfo): String? =
+        n.name().ifEmpty { null } ?: (0 until n.childCount).firstNotNullOfOrNull { i -> n.getChild(i)?.let(::nameInside) }
 
     /** Presses Tab and waits up to 3 seconds for focus to be on [expected]. */
     private fun tabTo(expected: String) {

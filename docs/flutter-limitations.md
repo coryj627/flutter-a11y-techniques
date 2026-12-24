@@ -12297,6 +12297,9 @@ yet), **Fixed in x.y** (verified on that version).
   element which began out of view: the examples laid out at 402 by 874
   with something hidden are in `hidden.txt`, and I04 scrolls to the end
   before its walk.
+- Not so on Android: TalkBack's "next" command, sent with its keyboard
+  shortcut, read all eight parts of the same box and scrolled it, as in a
+  native `ScrollView` (`android-talkback-markers.txt`).
 - Effect: a VoiceOver transcript made this way proves what is in view and
   says nothing about the rest.
 - Workaround: none known. I14's VoiceOver test asserts the parts in view,

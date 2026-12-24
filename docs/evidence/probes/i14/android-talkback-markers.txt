@@ -1,0 +1,47 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+b7 next 1 on "b7 part 1. The fictional Larks" || (status is in another node) V0=0/1045
+b7 next 2 on "b7 part 2. The fictional Larks" || (status is in another node) V0=0/1045
+b7 next 3 on "b7 part 3. The fictional Larks" || (status is in another node) V0=0/1045
+b7 next 4 on "b7 part 4. The fictional Larks" || (status is in another node) V0=0/1045
+b7 next 5 on "b7 part 5. The fictional Larks" || (status is in another node) V0=0/1045
+b7 next 6 on "b7 part 6. The fictional Larks" || (status is in another node) V0=0/1045
+b7 next 7 on "b7 part 7. The fictional Larks" || (status is in another node) V0=33/1045
+b7 next 8 on "b7 part 8. The fictional Larks" || (status is in another node) V0=631/1045
+b7 next 9 on "b7-after" || (status is in another node) V0=631/1045
+b1 next 1 on "b1 part 1. The fictional Larks" || (status is in another node) V0=0/405 V1=0/674
+b1 next 2 on "b1 part 2. The fictional Larks" || (status is in another node) V0=0/405 V1=38/674
+b1 next 3 on "b1 part 3. The fictional Larks" || (status is in another node) V0=0/405 V1=164/674
+b1 next 4 on "b1 part 4. The fictional Larks" || (status is in another node) V0=0/405 V1=291/674
+b1 next 5 on "b1 part 5. The fictional Larks" || (status is in another node) V0=0/405 V1=350/674
+b1 next 6 on "b1 part 6. The fictional Larks" || (status is in another node) V0=0/405 V1=476/674
+b1 next 7 on "b1 part 7. The fictional Larks" || (status is in another node) V0=0/405 V1=603/674
+b1 next 8 on "b1 part 8. The fictional Larks" || (status is in another node) V0=0/405 V1=662/674
+b1 next 9 on "b1-after" || (status is in another node) V0=0/405 V1=674/674
+d1 next 1 on "d1 Card 1" || (status is in another node) H1=0/789 V0=0/303
+d1 next 2 on "d1 Card 2" || (status is in another node) H1=0/789 V0=0/303
+d1 next 3 on "d1 Card 3" || (status is in another node) H1=189/789 V0=0/303
+d1 next 4 on "d1 Card 4" || (status is in another node) H1=518/789 V0=0/303
+d1 next 5 on "d1 Card 5" || (status is in another node) H1=589/789 V0=0/303
+d1 next 6 on "d1 Card 6" || (status is in another node) H1=789/789 V0=0/303
+d1 next 7 on "d1-after" || (status is in another node) H1=789/789 V0=0/303
+native next 1 on "n1 part 1. The fictional Larks" || focus=null isBox=false page=0 box=0 n2=0 n3=0
+native next 2 on "n1 part 2. The fictional Larks" || focus=null isBox=false page=0 box=76 n2=0 n3=0
+native next 3 on "n1 part 3. The fictional Larks" || focus=null isBox=false page=0 box=464 n2=0 n3=0
+native next 4 on "n1 part 4. The fictional Larks" || focus=null isBox=false page=0 box=556 n2=0 n3=0
+native next 5 on "n1 part 5. The fictional Larks" || focus=null isBox=false page=0 box=944 n2=0 n3=0
+native next 6 on "n1 part 6. The fictional Larks" || focus=null isBox=false page=0 box=1036 n2=0 n3=0
+native next 7 on "n1 part 7. The fictional Larks" || focus=null isBox=false page=0 box=1424 n2=0 n3=0
+native next 8 on "n1 part 8. The fictional Larks" || focus=null isBox=false page=0 box=1516 n2=0 n3=0
+native next 9 on "n2 Card 1" || focus=null isBox=false page=0 box=1532 n2=0 n3=0
+native next 10 on "n2 Card 2" || focus=null isBox=false page=0 box=1532 n2=54 n3=0
+native next 11 on "n2 Card 3" || focus=null isBox=false page=0 box=1532 n2=1050 n3=0
+native next 12 on "n2 Card 4" || focus=null isBox=false page=0 box=1532 n2=1104 n3=0
+native next 13 on "n2 Card 5" || focus=null isBox=false page=0 box=1532 n2=2100 n3=0
+native next 14 on "n2 Card 6" || focus=null isBox=false page=0 box=1532 n2=2154 n3=0
+native next 15 on "n3 Card 1" || focus=null isBox=false page=0 box=1532 n2=2154 n3=0
+native next 16 on "n3 Card 2" || focus=null isBox=false page=0 box=1532 n2=2154 n3=54
+native next 17 on "n3 Card 3" || focus=null isBox=false page=0 box=1532 n2=2154 n3=1050
+native next 18 on "n3 Card 4" || focus=null isBox=false page=0 box=1532 n2=2154 n3=1104
+native next 19 on "n3 Card 5" || focus=null isBox=false page=0 box=1532 n2=2154 n3=2100
+native next 20 on "n3 Card 6" || focus=null isBox=false page=0 box=1532 n2=2154 n3=2154
+native next 21 on "n-after" || focus=null isBox=false page=0 box=1532 n2=2154 n3=2154

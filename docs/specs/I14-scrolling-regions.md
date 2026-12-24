@@ -254,5 +254,7 @@ The probe, its fixtures and its raw output are in
   views too. Flutter draws and handles its own scrolling, so the browser's
   or system's own scrolling does not cover it. This technique claims the
   sideways row only.
-
-@@TB@@
+- **TalkBack** (probe, `android-talkback.md`). Its "next" command, sent
+  with its keyboard shortcut, went through every part of a screen of text,
+  of a box, and of a sideways row, and scrolled each as it went, as it did
+  through native views on the same emulator. No difference to record.
