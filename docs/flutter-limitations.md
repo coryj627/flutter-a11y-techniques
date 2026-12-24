@@ -62,7 +62,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-016](#fl-016) | Cupertino text fields have no label | All | Confirmed |
 | [FL-017](#fl-017) | The status and alert roles are announced on web only | Android, iOS | Confirmed |
 | [FL-018](#fl-018) | Announcements sent from code are reported as unsupported on Android, and assertiveness is web only | Android, iOS | Confirmed |
-| [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Observed |
+| [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation); Observed (the others) |
 | [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
@@ -239,7 +239,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
 | [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
 | [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
-| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them | Android, iOS | Confirmed (source read; observed) |
+| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for a rail's | Android, iOS | Confirmed (source read; observed) |
 | [FL-564](#fl-564) | On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn | Web | Confirmed (source read; reproduced in Chromium on macOS with 2 pixels of room added; observed on CI's Linux Chromium, 2 pixels) |
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
@@ -315,6 +315,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-830](#fl-830) | On the web a `NavigationBar` is a list of tabs with no tab panels | Web | Confirmed |
+| [FL-831](#fl-831) | On the web no navigation widget's destinations are links: a `NavigationBar`'s are tabs; a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -918,7 +920,11 @@ yet), **Fixed in x.y** (verified on that version).
 **Landmark roles have an effect on web only.**
 
 - Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`). Chromium;
-  Android 17; iOS 27.0 with VoiceOver.
+  Android 17; iOS 27.0 with VoiceOver. The navigation landmark: Confirmed,
+  measured again in I15 (`docs/evidence/probes/i15/`) and asserted by
+  I15's widget tests ("skipping the destinations") and
+  `web_tests/i15_navigation_structure.spec.js` ("the navigation landmark
+  (FL-019)").
 - WCAG: 1.3.1 Info and Relationships, 2.4.1 Bypass Blocks.
 - What happens: `Semantics(role: SemanticsRole.main)` and the `navigation`,
   `complementary`, `contentInfo`, `region`, and `form` roles become
@@ -928,6 +934,24 @@ yet), **Fixed in x.y** (verified on that version).
   becomes an extra stop on mobile that reads only the label ("Primary").
 - Effect: landmark navigation exists only on web. On mobile a labelled
   landmark adds a stop that says nothing about what it is.
+- The navigation landmark, measured in I15: `Semantics(container: true,
+  explicitChildNodes: true, role: SemanticsRole.navigation)` round a
+  `NavigationBar` (p02, p03), a `NavigationRail` (p06, p07) and a
+  `BottomNavigationBar` (p14).
+  - Web (Chromium): `role="navigation"` round the destinations, whose own
+    roles do not change. A `label:` is its name ("Main"); without one it
+    has none. It is no Tab stop, with a label or without.
+  - Android 17, TalkBack: nothing says it is a landmark. Without a label
+    TalkBack's "next" makes the same stops as with no landmark (p01, p02).
+    With one there is one more stop, which says only "Main" (p03, p07).
+  - iOS 27.2, VoiceOver: the same as Android. Without a label the stops are
+    those with no landmark (p01, p02); with one there is one more, which
+    says only "Main" (p03, p07).
+  - So on a screen with one navigation landmark the label is left out, as
+    MDN allows when there is only one: the web needs none, and on a phone
+    the label is an empty stop. On a phone a heading after the
+    destinations, or a bar after the page, is what lets a user get past
+    them.
 - Workaround: none found yet. To be worked out in S07.
 - Upstream issue: not searched yet.
 
@@ -3467,6 +3491,7 @@ yet), **Fixed in x.y** (verified on that version).
   keyboard focus added (`good-cupertino`), or a `GestureDetector` with
   `FocusableActionDetector` (`good-custom`), each inside
   `Semantics(link: true, linkUrl:)`.
+- The navigation widgets have no link either: [FL-831](#fl-831).
 - Upstream issue: not searched yet (D25).
 
 ## FL-240
@@ -5440,6 +5465,16 @@ yet), **Fixed in x.y** (verified on that version).
   (`android-talkback.md`). On iOS, after a double tap at the destination,
   VoiceOver's reads gave nothing new in eight seconds, and one move
   forward read "p10 Settings", the new title (`ios.txt`).
+- The same in I15 (`docs/evidence/probes/i15/`): with a `NavigationBar`,
+  a `BottomNavigationBar` and a `NavigationRail` whose page changes in
+  place (p01, p04, p13), the pane title was still the first page's after
+  the second was opened. TalkBack's focus stayed on the destination, and
+  it said "Orders Tab 2 of 3 / selected". With each destination a route of
+  its own, `Navigator.pushReplacement` (p19, p26), the pane title was
+  "Orders" and TalkBack said it, and its focus went to the app bar's Back.
+  So the two ways differ in what they lose: the title, or the user's place
+  in the bar. VoiceOver on iOS did the same with its focus, and said no
+  title either way.
 - Workaround: none tried.
 - Upstream issue: not searched yet (D25).
 
@@ -6831,6 +6866,12 @@ yet), **Fixed in x.y** (verified on that version).
     column beside a taller picture", two-sided (out of order without the
     container, in order with it), and in landscape by V07's tests of the
     card's nodes and its screen-reader walks.
+- Measured again in I15 (2026-12-24), a `NavigationRail` beside its page
+  (p04, p23, `docs/evidence/probes/i15/`): Tab went Home, Orders, the
+  page's first button, Account, on the web, Android and iOS. With a
+  `FocusTraversalGroup` round the rail and one round the page (p24), Tab
+  went through the rail and then the page, on the web and in the probe's
+  widget tests.
 - How to read this entry: this is how Flutter's default policy is
   documented to work, not a defect in it. It is logged because it differs
   from the platforms Flutter runs on, and because nothing ties the two
@@ -6947,6 +6988,15 @@ yet), **Fixed in x.y** (verified on that version).
   tried in the probe, with the same result in a widget test: an
   `OrderedTraversalPolicy` over the screen with the app bar ordered first
   and the grouped body second.
+- The same with a bar under the page, measured in I15: a `NavigationBar`
+  in `Scaffold.bottomNavigationBar` under a page that scrolls. Once the
+  page has scrolled, Tab goes to a destination before the page's last
+  controls, and from the last destination on into the middle of the page
+  (p21, `docs/evidence/probes/i15/`: widget tests and Chromium). A
+  `FocusTraversalGroup` round the page's scroll view puts the bar after
+  the page (p22, both). Asserted by I15's widget tests "the bar under a
+  page that scrolls (FL-422)", with the group and without; I15's examples
+  have it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-430
@@ -9160,7 +9210,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-563
 
-**On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them.**
+**On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for a rail's.**
 
 - Status: Confirmed (source read; observed on Android and iOS). Flutter
   3.47.5. `NavigationRail` (`material/navigation_rail.dart`, read) wraps
@@ -9200,8 +9250,20 @@ yet), **Fixed in x.y** (verified on that version).
   gap.
 - Reproduce: a `NavigationRail` with destinations, on Android with
   TalkBack or on iOS with VoiceOver; or V06's `bad-extended-rail`.
+- The same in a `NavigationDrawer` (I15's probe, p11): its destinations
+  are `android.view.View` with a tap action and the selected state, and
+  on iOS none is a button to XCUITest. It was not walked with a screen
+  reader.
 - Workaround: none within the framework's widget; the destinations are
-  built inside the rail, out of the app's reach.
+  built inside the rail, out of the app's reach. Tried in I15's probe
+  (p05, p08 to p10, p12): `Semantics(button: true)` round a destination's
+  `label`. The flag lands on the destination's own node, and its name does
+  not change: `android.widget.Button`, and TalkBack says "selected. / Home
+  Tab 1 of 3 / Button" (p05). On iOS VoiceOver says "selected Home Tab 1 of
+  3 Button" (p05), where p04 has no "Button". On the web nothing changes.
+  No example does it: a role given to a control by hand is a custom
+  solution ([custom-solutions.md](custom-solutions.md)), not a parameter of
+  the rail, so it does not lift this limitation.
 - Upstream issue: not searched yet (D25).
 
 ## FL-564
@@ -12087,6 +12149,68 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-830
+
+**On the web a `NavigationBar` is a list of tabs with no tab panels.**
+
+- Status: Confirmed, Flutter 3.47.5, Chromium. Found in the I15 probe
+  (`docs/evidence/probes/i15/`, p01 to p03). Asserted by
+  `web_tests/i15_navigation_structure.spec.js` ("a NavigationBar's roles")
+  and I15's widget tests of the same name, written to fail when the roles
+  change. Framework source read: `material/navigation_bar.dart` builds
+  `Semantics(role: SemanticsRole.tabBar)` round `Semantics(role:
+  SemanticsRole.tab)` for each destination itself.
+- WCAG: 1.3.1 Info and Relationships.
+- What happens: `role="tablist"` with a `role="tab"` for each destination,
+  `aria-selected` true on the current one and false on the others. Nothing
+  has `role="tabpanel"`, no tab has `aria-controls`, and none has
+  `aria-current`.
+- What is asked: APG's tabs pattern gives each tab a `tabpanel` it
+  controls. WCAG technique ARIA26 marks the current item of a navigation bar
+  with `aria-current`; on a tab `aria-selected` is the right attribute
+  (MDN), so that part follows from the tab role and is no gap of its own.
+- Effect: a screen reader user is told of tabs, and there is no panel to
+  go to. Name, place and state are right.
+- `NavigationBar` has no parameter for a role: the roles are inside the
+  widget. An app could put `SemanticsRole.tabPanel` round its page; that
+  would call every screen of the app a tab panel, and was not tried.
+- `BottomNavigationBar` does not have this gap (p13, p14): its destinations
+  are in no tab list, and the current one has `aria-current="true"`. It has
+  gaps of its own ([FL-831](#fl-831), [FL-550](#fl-550)).
+- Upstream issue: not searched yet (D25).
+
+## FL-831
+
+**On the web no navigation widget's destinations are links: a `NavigationBar`'s are tabs; a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list.**
+
+- Status: Confirmed, Flutter 3.47.5, Chromium. Found in the I15 probe
+  (`docs/evidence/probes/i15/`, p01, p04, p11, p13, p14). For
+  `NavigationBar` asserted by `web_tests/i15_navigation_structure.spec.js`
+  ("a NavigationBar's roles"). For all four asserted on the SDK alone by
+  I15's widget tests ("no navigation widget gives links (FL-831)"), written
+  to fail when one does. Framework source read:
+  `material/navigation_bar.dart`, `bottom_navigation_bar.dart`
+  (`Semantics(button: true)`), `navigation_rail.dart` and
+  `navigation_drawer.dart`; none sets `link` or takes an address.
+- WCAG: none claimed. A button that opens a screen has a name and a role.
+- What is asked: MDN's `nav` is "a section of a page whose purpose is to
+  provide navigation links", and Flutter's own documentation of
+  `SemanticsRole.navigation` says "contains navigation links". WCAG
+  technique ARIA11 is less strict: "navigational elements (usually links)".
+  A plain HTML `nav` of links was run beside the probe
+  (`nav_control.html`).
+- What happens: inside the navigation landmark there are three tabs, or
+  three buttons, and no link. None has an address.
+- The words "Tab 1 of 3" are part of the button's name in a
+  `BottomNavigationBar`, a `NavigationRail` and a `NavigationDrawer`, on
+  the web as on Android. The web has no tab list there, so the name speaks
+  of a tab that no role backs. In a `NavigationBar` the web leaves the words
+  out: the tab is named "Home".
+- Workaround: none within these widgets. An app that builds its
+  destinations itself can make each a link as C03 does; that is a custom
+  solution ([FL-221](#fl-221)), and was not built.
+- Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
 

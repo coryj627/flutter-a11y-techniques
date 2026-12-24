@@ -232,17 +232,19 @@ A notification read together with page speech makes a row incomplete.
 The probe is in
 [evidence/probes/i15](../evidence/probes/i15/README.md).
 
-- **The landmark** has a role on the web and none on Android. Without a
-  label it adds no TalkBack stop; with one it is an extra stop that says
-  only the label ([FL-019](../flutter-limitations.md#fl-019)). So the
-  example's landmark has no label.
+- **The landmark** has a role on the web and none on Android and iOS.
+  Without a label it adds no stop for TalkBack or VoiceOver there; with one
+  it is an extra stop that says only the label
+  ([FL-019](../flutter-limitations.md#fl-019)). So the example's landmark
+  has no label.
 - **Opening a destination leaves focus where it is** when the page changes
-  inside one route: TalkBack's, and the browser's DOM focus. TalkBack says
-  "selected" after the name. The new screen's title is not said, and
-  Android's pane title stays the first screen's
-  ([FL-305](../flutter-limitations.md#fl-305)). With each destination a
-  route of its own the title is said on Android, and focus goes to Back
-  instead, on Android and the web.
+  inside one route: TalkBack's, VoiceOver's on iOS, and the browser's DOM
+  focus. TalkBack says "selected" after the name; VoiceOver on iOS says
+  nothing new, and "selected" when the user comes back to the destination.
+  The new screen's title is not said, and Android's pane title stays the
+  first screen's ([FL-305](../flutter-limitations.md#fl-305)). With each
+  destination a route of its own the title is said on Android, and focus
+  goes to Back instead, on all three.
 - **Tab and a page that scrolls.** Without a `FocusTraversalGroup` round
   the page, Tab goes to the bar before the page's last controls once the
   page has scrolled ([FL-422](../flutter-limitations.md#fl-422)). The
