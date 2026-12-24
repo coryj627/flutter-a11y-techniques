@@ -600,7 +600,9 @@ read from pixels; "read in the source" marks what was not measured.
   trails scrolled out of the box.** In both notice examples its swipes
   went from the last trail in the box's view to the notice, after one
   silent stop before the first trail (the transcript); Tab reaches every
-  trail. Not looked into; handed to I14 (section 8).
+  trail. Looked into by I14: the trails left out are
+  [FL-823](../flutter-limitations.md#fl-823), and the silent stop is
+  FL-855, recorded by C07 (section 8).
 
 **Not done yet.** A physical keyboard on a physical Android device (the
 `uinput` keyboard is a kernel input device on the emulator); a real
@@ -642,9 +644,14 @@ of later waves.
 - **I14 Scrolling regions**: in a scrolling box inside a scrolling page,
   VoiceOver on iOS, moving by swipes, stopped once silently before the
   box's first trail and did not go on to the trails scrolled out of the
-  box (the V14 VoiceOver transcript for iOS). Whether that is the inner
-  scrolling view, and whether a three-finger scroll reaches them, was not
-  checked.
+  box (the V14 VoiceOver transcript for iOS). Two entries cover this. The
+  silent stop is the scroll view itself: FL-855, recorded by C07. The
+  trails not gone on to are those Flutter marks hidden when the example
+  opens (I14's `docs/evidence/probes/i14/hidden.txt`), which XCTest's move
+  forward leaves out:
+  [FL-823](../flutter-limitations.md#fl-823). Still not measured: a
+  person's own swipe, on a device or in the simulator, and whether a
+  three-finger scroll reaches them.
 - **The shared test helpers**: the pixel measure exists four times, once
   in each layer's V14 test file. If later techniques measure focus, it
   could move to a shared helper per layer (the report to the wave's

@@ -45,6 +45,7 @@ route of the real app under the same line, which is how V06's
 
 | `ios2.txt`, `ios_probe2.sh.txt` | iOS, second run: taps down the whole height of the track (`testTrackScan`), and the parts a VoiceOver move leaves out, with their frames, before and after a drag, in a `SingleChildScrollView`, a `ListView` (`l1`) and a UIKit scroll view (`testSkippedParts`) |
 | `hidden_test.dart.txt`, `hidden.txt` | Every example laid out at 402 by 874 with Roboto as the font: the named elements hidden when it opens. Used to look for a committed iOS VoiceOver transcript that reads one (FL-823) |
+| `c07_tab_test.dart.txt`, `c07_tab.txt` | How much of the last tab of C07 `good-scrollable-icons` is in view on an iPhone 17: 18 of 88 points, not hidden. That tab was read (FL-823's boundary) |
 
 `ios.txt` has taps on the track that moved nothing in any of the four
 bars. They missed: the bar is only the last few points above the next

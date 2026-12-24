@@ -30,7 +30,8 @@ final i14ScrollingRegions = Technique(
       'The good examples work for a hardware keyboard with Full Keyboard '
       'Access off; with it on they are not verified (limitation FL-824). '
       'In the simulator VoiceOver\'s move forward, sent through XCTest, '
-      'also left out what was out of view (limitation FL-823). In '
+      'also left out what was out of view (limitation FL-823), and stopped '
+      'once with no speech before the first part (limitation FL-855). In '
       'good-cupertino the navigation bar\'s own Back button takes the tap '
       'in an element with no name (limitation FL-303).',
     ),

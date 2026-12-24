@@ -195,6 +195,10 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -120)))
     usleep(1_500_000)
     XCTAssertNotEqual(inBox(), start, "a finger scrolls it")
+    // The whole round: the stop after Continue is Back, which Enter presses.
+    tab()
+    enter()
+    XCTAssertTrue(part(slug, "booking").waitForNonExistence(timeout: 5), "Enter on Back closes the example")
   }
 
   func testSidewaysCardsAreReachedByTab() {

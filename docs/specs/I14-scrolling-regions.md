@@ -45,13 +45,11 @@ with a single tap as well as a swipe.
 - **iOS.** Apple's Full Keyboard Access is not part of the claim: what the
   examples do there was not verified
   ([FL-824](../flutter-limitations.md#fl-824)). Tested with a hardware
-  keyboard and Full Keyboard Access off. Material's `Scrollbar` and
-  `CupertinoScrollbar` ignore a tap on their track there
-  ([FL-822](../flutter-limitations.md#fl-822)); `RawScrollbar` does not,
-  which is the workaround used.
+  keyboard and Full Keyboard Access off.
   In the simulator VoiceOver's move forward, sent through XCTest, left out
   what was out of view ([FL-823](../flutter-limitations.md#fl-823)); a
-  person's swipe on a device was not checked.
+  person's swipe on a device was not checked. It also made one stop with
+  no speech before the first part (FL-855, recorded by C07).
   In `good-cupertino` the navigation bar's own Back is two buttons, and
   the one that takes the tap has no name
   ([FL-303](../flutter-limitations.md#fl-303)).
@@ -208,6 +206,7 @@ group", is allowed on any row. A macOS notification alone is left out; read
 together with page speech it makes the row incomplete, to record again. So
 does a phrase logged for a move that is the one from before it: it is shown
 as "[as before]", since VoiceOver may have said it again or not yet spoken.
+A row where only a hint was heard is incomplete too, and never right.
 
 The phrases in the table are predictions from the web tree and from what
 other techniques recorded. No web VoiceOver recording of I14 exists yet.

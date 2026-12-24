@@ -12304,7 +12304,8 @@ yet), **Fixed in x.y** (verified on that version).
   screen, had its fifth and last tab read
   (`docs/evidence/C07/voiceover-ios.md`). Laid out in a widget test at the
   size of that simulator's screen, 18 of the tab's 88 points are inside
-  the bar at the start, and its node is not marked hidden. I14's own walks
+  the bar at the start, and its node is not marked hidden
+  (`docs/evidence/probes/i14/c07_tab.txt`). I14's own walks
   read cards and parts that the edge cuts.
 - Not the same as FL-855 (C07): there VoiceOver makes one stop with no
   speech on the scroll view itself, and nothing is left out. Both are met
@@ -12312,7 +12313,7 @@ yet), **Fixed in x.y** (verified on that version).
   the first part, reads the parts in view, and leaves out the rest.
 - Seen before: S08 `bad-lazy-list` (FL-011) and V14 `good-notice-below`
   and `bad-notice-over-list`, whose iOS transcripts end at the last item
-  in view. No committed iOS VoiceOver transcript was found that reads an
+  in view: the trails left out are the ones marked hidden in `hidden.txt`. No committed iOS VoiceOver transcript was found that reads an
   element which began out of view: the examples laid out at 402 by 874
   with something hidden are in `hidden.txt`, and I04 scrolls to the end
   before its walk.

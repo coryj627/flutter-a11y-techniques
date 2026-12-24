@@ -310,6 +310,9 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         tabTo(id(slug, "continue"))
         assertStays("Page Down with focus on Continue", inBox) { pageDown() }
         assertStays("Control+Down with focus on Continue", inBox) { lineDown() }
+        // The whole round: after Continue comes Back again, and no other stop.
+        tabTo("Back")
+        tabTo(id(slug, "continue"))
         pageUp()
         Thread.sleep(700)
         assertTrue("a finger scrolls it", moves(inBox) { swipeUp(scrollers("ScrollView").last(), 100) })

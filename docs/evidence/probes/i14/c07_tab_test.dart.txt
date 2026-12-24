@@ -1,0 +1,56 @@
+// I14 probe, FL-823's boundary: how much of the last tab of C07
+// good-scrollable-icons is in view when it opens on an iPhone 17 (402 by
+// 874). c07.dart is lib/techniques/c07_tabs/examples.dart at commit
+// 51a58d38, its imports made absolute; the padding is ExampleScreen's.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/app/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'c07.dart';
+
+void main() {
+  testWidgets('frames', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.view.physicalSize = const Size(402 * 3, 874 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PageScaffold(
+          title: 'x',
+          children: [
+            Padding(padding: EdgeInsets.all(16), child: GoodScrollableIcons()),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    debugPrint('C07TAB bar ${tester.getRect(find.byType(TabBar))}');
+    for (final t in find.byType(Tab).evaluate()) {
+      debugPrint(
+        'C07TAB icon box ${tester.getRect(find.byWidget(t.widget))}, '
+        '32 of padding each side',
+      );
+    }
+    void visit(SemanticsNode n, Matrix4 m) {
+      final t = n.transform == null ? m : m.multiplied(n.transform!);
+      final d = n.getSemanticsData();
+      if (d.label.contains('Tab ')) {
+        final r = MatrixUtils.transformRect(t, n.rect);
+        debugPrint(
+          'C07TAB node "${d.label.replaceAll('\n', ' ')}" '
+          'x ${r.left / 3} to ${r.right / 3}, hidden: ${d.flagsCollection.isHidden}',
+        );
+      }
+      n.visitChildren((c) {
+        visit(c, t);
+        return true;
+      });
+    }
+
+    final owner = tester.binding.renderViews.first.owner!.semanticsOwner!;
+    visit(owner.rootSemanticsNode!, Matrix4.identity());
+    debugDefaultTargetPlatformOverride = null;
+  });
+}

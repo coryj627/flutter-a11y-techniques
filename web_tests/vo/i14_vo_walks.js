@@ -124,7 +124,8 @@ function inScroller(slug, row) {
 // From here to isHint: copied whole from web_tests/vo/c14_vo_walks.js
 // (through F13's and F05's copies); keep them the same, but for two roles
 // of the help that committed recordings hold: "button, group", for
-// Cupertino's Back (S06), and "selectable text", for text.
+// Cupertino's Back (S06), and "selectable text", for text; a place (", 3 of
+// 5") after the role; and the sentence on the more content menu.
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
@@ -140,10 +141,12 @@ const HINT_SENTENCES = [
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|selectable text|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|selectable text|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  // Its other sentence, as committed recordings hold it.
+  /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
 
 /**
@@ -233,8 +236,10 @@ export function judgeSoFar(slug, row, phrases, browser) {
  * The judgement of what was heard at `row` of `slug`, once the capture has
  * ended: wrong where finalWrong says so; incomplete-notification where a
  * notification was read together with page speech, to be recorded again;
- * right when the page's speech is exactly one of the expected lists; wrong
- * otherwise (speech missing, hints alone, or nothing heard).
+ * right when the page's speech is exactly one of the expected lists;
+ * incomplete when hints alone were heard, which show that VoiceOver spoke
+ * and not what it said first; wrong otherwise (speech missing, or nothing
+ * heard).
  */
 export function judge(slug, row, heard, browser) {
   const final = finalWrong(slug, row, heard, browser);
@@ -243,6 +248,7 @@ export function judge(slug, row, heard, browser) {
   if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
   const lists = listsOf(slug, row, browser);
   if (lists.some((l) => same(l, heardOf(heard)))) return { verdict: 'right', reason: 'as expected' };
+  if (heard.length > 0 && heardOf(heard).length === 0) return { verdict: 'incomplete', reason: `only a hint was heard; expected ${shownLists(lists)}` };
   return wrong(heard.length === 0 ? `nothing was heard; expected ${shownLists(lists)}` : `expected ${shownLists(lists)}`);
 }
 

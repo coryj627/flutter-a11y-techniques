@@ -219,13 +219,21 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.check({"slug": "good-sideways-cards", "phrases": {"elm": ["Elm button", extra]},
                             "observe": {"row": "elm", "kind": "phrase", "what": extra}}, "wait")
 
-    def test_a_silent_row_and_one_with_only_help(self):
+    def test_a_silent_row(self):
         for slug, r in self.rows():
             with self.subTest(slug=slug, row=r):
                 self.check({"slug": slug, "phrases": {r: []}, "observe": {"row": r, "kind": "silence"}},
                            "observe:focus")
-        self.check({"slug": "good-sideways-cards", "phrases": {"elm": [BUTTON_HELP]},
-                    "observe": {"row": "elm", "kind": "silence"}}, "observe:focus")
+
+    def test_a_row_with_only_help_is_incomplete_and_a_wrong_reading_makes_it_wrong(self):
+        for slug, r in self.rows():
+            with self.subTest(slug=slug, row=r):
+                got = sweep({"slug": slug, "phrases": {r: [BUTTON_HELP]}, "observe": {"row": None, "kind": "none"}})
+                self.assertIsNone(got["firstWrong"])
+                line = next(l for l in got["full"] if f"{slug}-{r} [verdict" in l)
+                self.assertIn("[verdict incomplete]", line)
+        self.check({"slug": "good-sideways-cards", "phrases": {"elm": [BUTTON_HELP]}, "seen": {"elm": {"focus": "nowhere"}},
+                    "observe": {"row": "elm", "kind": "reading", "what": "focus"}}, "observe:inView")
 
     def test_wrong_logged_speech_then_right_polling(self):
         for slug, r, logged in (("good-cupertino", "booking", "Done button"),
@@ -349,15 +357,16 @@ class TheJudge(unittest.TestCase):
         # Its help as S06 recorded it, and as a hint only.
         help_ = BUTTON_HELP.replace("a button,", "a button, group,")
         self.assertEqual(judge("good-cupertino", "opened", ["Back button, group", help_]), "right")
-        self.assertEqual(judge("good-cupertino", "opened", [help_]), "wrong")
+        self.assertEqual(judge("good-cupertino", "opened", [help_]), "incomplete")
 
     def test_both_forms_of_the_hints_are_hints_only(self):
+        more = "Press Control-Option-Command-Slash to bring up the more content menu."
         for role in ("button", "selectable text", "text", "group", "heading level 1"):
-            for inside in ("", ", inside of web content"):
-                hint = f"You are currently on a {role}{inside}."
+            for inside in ("", ", inside of web content", ", 3 of 5", f". {more}"):
+                hint = f"You are currently on a {role}{inside}".removesuffix(".") + "."
                 with self.subTest(hint=hint):
                     self.assertEqual(judge("good-material", "booking", [*want("good-material", "booking"), hint]), "right")
-                    self.assertEqual(judge("good-material", "booking", [hint]), "wrong")
+                    self.assertEqual(judge("good-material", "booking", [hint]), "incomplete")
 
     def test_a_row_is_not_the_next_ones(self):
         for slug, rows in expected().items():
