@@ -232,8 +232,9 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       defer { try? voiceOver.disable() }
       // The cursor is moved to the setting, not put there by a tap: in one
       // run of 2026-12-24 the tap changed good-material to Large, the
-      // middle of its track, as a touch does. Why is not known; VoiceOver
-      // had been on for two seconds.
+      // middle of its track, as a touch does
+      // (docs/evidence/probes/i07/voiceover-ios-tap-fail.md.txt). Why is
+      // not known; VoiceOver had been on for two seconds.
       sleep(2)
       var on = VoiceOverWalk.silent
       for _ in 0..<20 where !on.hasPrefix("Text size") { on = said { try voiceOver.moveForward().utterance } }

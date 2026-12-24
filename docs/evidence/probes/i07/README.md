@@ -35,6 +35,7 @@ type="range">` whose listener puts its value back, and one at its maximum.
 | `android-tree.txt` | `ProbeI07Test.kt.txt`, run by `probe_android.py.txt`: each node, every different description in the time after each scroll action, keys, and the step buttons at an end |
 | `android-talkback.md`, `android-talkback-markers.txt` | The same class: TalkBack on each control (`-control`), and after the scroll forward (`-up`) and backward (`-down`) actions with its focus kept there |
 | `ios.txt` | `ProbeI07UITests.swift.txt`, run by `ios_probe.sh.txt`: elements, keys, and VoiceOver on each control and after `swipeUp()` and `swipeDown()` |
+| `voiceover-ios-tap-fail.md.txt` | Not the probe app: a failed run of I07's own `testVoiceOverSpeech` (2026-12-24), which then put VoiceOver's cursor on the setting by a tap. `good-material` was read as Large on arriving: the tap had changed it. The test has moved the cursor there without a tap since; why the tap got through is not known |
 
 ## Results
 
