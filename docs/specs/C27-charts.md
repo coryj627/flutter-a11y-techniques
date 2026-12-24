@@ -134,7 +134,7 @@ Not built:
 | --- | --- |
 | L1 widget tests | The four guidelines on the good examples, light and dark. The whole list of nodes after the "Example" heading for every example. Each point: a label that starts with its quarter, no value, no role, no action, no focus. The button by tap, tap action, Enter and Space: the bars, read from pixels, and the points are the other year's. Tab stops. From pixels, light and dark: a bar below the target is hatched and one on it solid; every mark is 3:1 or more on the page; the two lines' shapes; red and green under 3:1 apart. 200% text at 320 by 640. Each bad example's defect. The SDK alone: FL-871, FL-872, the order of small points, and a right-to-left locale |
 | L3 web | Chromium's accessibility tree after the "Example" heading, whole, for every example, and again after the button by a click, Enter and Space. Points have no role, name attribute or tab stop, and lie side by side. `bad-stale-points`: the title and the bars (pixels) are 2024's and the points 2025's, with `good-data-points` as the control. The pixel checks of the widget tests, light and dark |
-| L3 Android | The named nodes after the "Example" heading, whole, for every example, and after the click action, a tap, and Tab then Enter. Points are `View`s with no action. The stale points against the bars' pixels, with the control. The pixel checks, in the mode the emulator is in |
+| L3 Android | The named nodes after the "Example" heading, whole, for every example, and after the click action, a tap, and Tab then Enter. Points are `View`s with no action, and Tab goes round Back and the button and to no point. The stale points against the bars' pixels, with the control. The pixel checks, in the mode the emulator is in |
 | L3 iOS | Each point a static text with its label and no value, side by side; after a tap, and after two Tabs and Return, the other year's. No element of the chart in `bad-nothing-exposed`, with a control. The stale points against the bars' pixels, with the control. The pixel checks, in the mode the simulator is in |
 | L4 TalkBack | Focus moved to each point by action, each row judged as whole utterances: a point is one utterance, its label. After the click action: the title and the points again, right in `good-data-points` and stale in `bad-stale-points` |
 | L4 VoiceOver iOS | Every utterance of the screen, from its title to its end, as a whole list, for every example but `bad-colour-only`, and again after a tap for `good-data-points` and `bad-stale-points` |
@@ -150,7 +150,7 @@ What the web VoiceOver judge requires, and what it lets by
 | At a row | Required | Allowed beside it, never in its place |
 | --- | --- | --- |
 | A row where Guidepup logged the phrase from before the move | The same | That phrase, shown as `[as before]`: VoiceOver may have said it again, so the row is incomplete and recorded again, never right |
-| Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", "To …, press Control-Option-…"); a macOS notification alone. A notification read together with page speech spoils the row, unless a wrong phrase was heard |
+| Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", also with a place, ", 3 of 5"; "To …, press Control-Option-…"; "Press Control-Option-Command-Slash …"); a macOS notification alone. A row where only these were heard is incomplete and recorded again. A notification read together with page speech spoils the row, unless a wrong phrase was heard |
 | A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts; no C27 recording has yet |
 | A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | Not the selectable text help: it makes the row wrong |
 
@@ -193,7 +193,7 @@ fixtures.
   each puts it right. In a right-to-left locale a chart that is drawn left
   to right is read from Q4 to Q1, unless each point has a `sortKey` (p19,
   p20; the widget tests and all three platforms).
-- **Colours** (widget tests): light, red 6.22:1 and green 4.88:1 on the
+- **Colours** (asserted by the widget tests): light, red 6.22:1 and green 4.88:1 on the
   page, 1.27:1 to each other; dark, 7.77:1, 9.47:1 and 1.22:1.
 
 Skips and what they give up, in the tests:

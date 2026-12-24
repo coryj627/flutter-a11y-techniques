@@ -584,11 +584,19 @@ void main() {
               expect(shot.at(p), green);
               expect(_isSquare(shot, p), shapes, reason: 'at $p');
             }
-            debugPrint(
-              'C27 $slug ${brightness.name}: red on page '
-              '${_ratio(red, page).toStringAsFixed(2)}, green on page '
-              '${_ratio(green, page).toStringAsFixed(2)}, red to green '
-              '${_ratio(red, green).toStringAsFixed(2)}',
+            // The numbers the spec gives (section 7).
+            expect(
+              [
+                for (final r in [
+                  _ratio(red, page),
+                  _ratio(green, page),
+                  _ratio(red, green),
+                ])
+                  r.toStringAsFixed(2),
+              ],
+              brightness == Brightness.light
+                  ? ['6.22', '4.88', '1.27']
+                  : ['7.77', '9.47', '1.22'],
             );
             expect(_ratio(red, page), greaterThanOrEqualTo(3));
             expect(_ratio(green, page), greaterThanOrEqualTo(3));

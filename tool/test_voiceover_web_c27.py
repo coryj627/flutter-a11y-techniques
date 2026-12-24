@@ -200,11 +200,15 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                     self.check({"walk": walk, "phrases": {r: []}, "observe": {"row": r, "kind": "silence"}},
                                "observe:chart")
 
-    def test_a_row_with_only_help(self):
+    def test_a_row_with_only_help_is_incomplete_and_never_wrong(self):
         for r in ("q1", "example", "switch"):
             with self.subTest(row=r):
-                self.check({"walk": "good-data-points", "phrases": {r: [HELP.get(r, TEXT_HELP)]},
-                            "observe": {"row": r, "kind": "silence"}}, "observe:chart")
+                got = sweep({"walk": "good-data-points", "phrases": {r: [HELP.get(r, TEXT_HELP)]},
+                             "observe": {"row": None, "kind": "none"}})
+                self.assertIsNone(got["firstWrong"])
+                row = [l for l in attempt_1(got["full"]) if f"good-data-points-{r} " in l]
+                self.assertEqual(len(row), 1)
+                self.assertIn("[verdict incomplete]", row[0])
 
     def test_wrong_logged_speech_then_right_polling(self):
         for walk, r, logged in (("good-data-points-after", "q1", "Q1, 20 orders, below target"),
@@ -300,7 +304,8 @@ class TheJudge(unittest.TestCase):
 
     def test_help_is_never_the_rows_speech_and_the_text_hint_stays_on_text_rows(self):
         rows = expected()["good-data-points"]
-        self.assertEqual(set(verdicts([("good-data-points", r, [HELP.get(r, TEXT_HELP)]) for r in rows])), {"wrong"})
+        self.assertEqual(set(verdicts([("good-data-points", r, [HELP.get(r, TEXT_HELP)]) for r in rows])), {"incomplete"})
+        self.assertEqual(verdicts([("good-data-points", "q1", [NOTE]), ("good-data-points", "title", [TEXT_HELP])]), ["incomplete", "wrong"])
         self.assertEqual(set(verdicts([("good-data-points", r, [rows[r], TEXT_HELP]) for r in HELP])), {"wrong"})
 
     def test_a_notification_with_page_speech_spoils_a_row_but_never_hides_a_wrong(self):
@@ -357,7 +362,16 @@ console.log(JSON.stringify({{ verdicts, printed }}));
             text = expected()["good-data-points"][r]
             for form in (hint, hint.replace(", inside of web content", "")):
                 self.assertEqual(verdicts([("good-data-points", r, [text, form]), ("good-data-points", r, [form])]),
-                                 ["right", "wrong"], form)
+                                 ["right", "incomplete"], form)
+
+    def test_a_place_in_a_set_and_the_more_content_sentence_are_help(self):
+        more = "Press Control-Option-Command-Slash to bring up the more content menu."
+        for r, hint in (("title", "You are currently on a heading level 1, 1 of 2."), ("q1", "You are currently on a selectable text, 3 of 5."),
+                        ("switch", f"You are currently on a button, 3 of 5. To click this button, press Control-Option-Space. {more}"), ("q1", more)):
+            text = expected()["good-data-points"][r]
+            self.assertEqual(verdicts([("good-data-points", r, [text, hint]), ("good-data-points", r, [hint]),
+                                       ("good-data-points", r, [f"{hint} Image"])]), ["right", "incomplete", "wrong"], hint)
+        self.assertEqual(call(f"w.loggedPhrases({json.dumps('Q3, 50 orders. ' + more)}, 'before')"), ["Q3, 50 orders.", more])
 
     def test_a_full_stop_inside_a_text_does_not_split_it(self):
         legend = expected()["good-data-points"]["legend"]

@@ -222,13 +222,16 @@ export function judgeSoFar(walk, row, phrases) {
  * ended: wrong where finalWrong says so; incomplete-notification where a
  * notification was read together with page speech, to be recorded again;
  * right when the page's speech is exactly the row's; wrong otherwise
- * (speech missing, hints alone, or nothing heard).
+ * (speech missing, or nothing heard). Hints alone are incomplete.
  */
 export function judge(walk, row, heard) {
   const final = finalWrong(walk, row, heard);
   if (final) return final;
   const mixed = mixedNotification(heard);
   if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
+  // A hint is VoiceOver's help for a stop, and a notification can cover one, so something was said and missed:
+  // never right, and no evidence of a wrong either.
+  if (heard.length > 0 && pageSpeech(row, heard).length === 0) return { verdict: 'incomplete', reason: 'only a hint was heard: record again' };
   const lists = listsOf(walk, row);
   if (lists.some((l) => same(l, pageSpeech(row, heard)))) return { verdict: 'right', reason: 'as expected' };
   return wrong(heard.length === 0 ? `nothing was heard; expected ${shownLists(lists)}` : `expected ${shownLists(lists)}`);
@@ -375,7 +378,7 @@ export function staleVerdict(judged, stale) {
  * the full stop when it ends VoiceOver's reading of a control. A text that
  * ends in a full stop of its own keeps it (pageSpeech).
  */
-const HELP_START = /(?<=\.)\s+(?=You are currently (?:on|in) |To [^.,]+, press Control-Option)/;
+const HELP_START = /(?<=\.)\s+(?=You are currently (?:on|in) |To [^.,]+, press Control-Option|Press Control-Option-Command-Slash )/;
 
 /**
  * VoiceOver's hint on a plain text, "You are currently on a selectable
@@ -385,7 +388,18 @@ const HELP_START = /(?<=\.)\s+(?=You are currently (?:on|in) |To [^.,]+, press C
  * headings and the button are not); on any other row it stays in the
  * phrase, which is then wrong. It never stands in for the row's own text.
  */
-const TEXT_HINT = /You are currently on (?:a|an) selectable text(?:, inside of (?:web content|web area))?\.?/g;
+const TEXT_HINT = /You are currently on (?:a|an) selectable text(?:, \d+ of \d+)?(?:, inside of (?:web content|web area))?\.?/g;
+
+/**
+ * Two more forms of VoiceOver's help, which F18's recordings heard and the
+ * copied helpers do not take out: where the cursor is with its place in a
+ * set ("You are currently on a button, 3 of 5."), and the sentence on the
+ * more content menu. No C27 recording has heard either on its stops.
+ */
+const MORE_HINTS = [
+  /You are currently on (?:a|an) (?:heading level \d|button), \d+ of \d+(?:, inside of (?:web content|web area))?\.?/g,
+  /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
+];
 export const isTextRow = (row) => !['title', 'example', 'switch'].includes(row);
 
 /**
@@ -397,7 +411,8 @@ export const isTextRow = (row) => !['title', 'example', 'switch'].includes(row);
 export function pageSpeech(row, phrases) {
   // The mixed-notification rule comes first in every judge, so a phrase
   // here holds a whole notification or none.
-  const own = isTextRow(row) ? phrases.map((p) => (isNotification(p) ? p : p.replace(TEXT_HINT, ' '))) : phrases;
+  const hints = isTextRow(row) ? [...MORE_HINTS, TEXT_HINT] : MORE_HINTS;
+  const own = phrases.map((p) => (isNotification(p) ? p : hints.reduce((q, hint) => q.replace(hint, ' '), p)));
   return heardOf(own).map((p) => (!TEXTS.has(p) && p.endsWith('.') && TEXTS.has(p.slice(0, -1)) ? p.slice(0, -1) : p));
 }
 

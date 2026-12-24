@@ -141,8 +141,28 @@ class C27ChartsTest : TechniqueTest("C27") {
             assertEquals("$q: no role", VIEW, p.type())
             assertNull("$q: no range", p.rangeInfo)
             assertFalse("$q: not clickable", p.isClickable)
-            assertFalse("$q: not focusable from the keyboard", p.isFocusable && p.hasClickAction())
+            assertFalse("$q: no click action", p.hasClickAction())
         }
+    }
+
+    /**
+     * Where Tab goes from Back, once round: Back, the button, and Back
+     * again, so to no point. A node's `isFocusable` proves nothing here:
+     * every text's is true.
+     */
+    @Test
+    fun tabGoesRoundBackAndTheButtonAndToNoPoint() {
+        open("good-data-points")
+        val focused = { all().filter { it.isFocused && it.name().isNotEmpty() }.map { it.name() } }
+        // The first Tab can be used up leaving touch mode.
+        var tabs = 0
+        while (focused() != listOf("Back") && tabs++ < 3) key("TAB")
+        assertEquals("the first stop", listOf("Back"), focused())
+        val round = (1..2).map {
+            key("TAB")
+            focused()
+        }
+        assertEquals(listOf(listOf("Show the other year"), listOf("Back")), round)
     }
 
     @Test

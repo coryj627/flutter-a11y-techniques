@@ -11,13 +11,25 @@ final c27Charts = Technique(
       'words, both follow the data when it changes, and no series or status '
       'is told by colour alone, in the drawing or in the words.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(),
+    AppPlatform.android: PlatformStatus.applies(
+      note:
+          'The year button of the good example draws a focus outline of its '
+          'own, because Material\'s focus tint is too faint (FL-430).',
+    ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
           'Flutter has no counterpart of iOS\'s audio graphs (FL-025), which '
-          'the iOS reference does not ask for.',
+          'the iOS reference does not ask for. The year button of the good '
+          'example draws a focus outline of its own, because Material\'s '
+          'focus tint is too faint (FL-430).',
     ),
-    AppPlatform.web: PlatformStatus.applies(),
+    AppPlatform.web: PlatformStatus.applies(
+      note:
+          'The year button of the good example draws a focus outline of its '
+          'own, because Material\'s focus tint is too faint (FL-430). A '
+          'Material button\'s text can lose contrast while a mouse button is '
+          'held on it (FL-515).',
+    ),
   },
   wcag: const [
     WcagCriterion('1.1.1', 'Non-text Content', 'non-text-content'),
