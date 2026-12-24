@@ -1,0 +1,54 @@
+
+  // PROBE, NOT FOR MERGE: does the app's tree empty after a hardware key,
+  // and does it come back by itself, or after a key, a tap or Home?
+  func testProbeTree() {
+    let budget = Double(ProcessInfo.processInfo.environment["PROBE_SECONDS"] ?? "") ?? 1500
+    let end = Date().addingTimeInterval(budget)
+    var launches = 0, keys = 0, lost = 0
+    func fields() -> Int { app.textFields.count }
+    /// Polls for `seconds`; the time until a field is there, or nil.
+    func back(within seconds: Double) -> Double? {
+      let start = Date()
+      repeat {
+        if fields() > 0 { return Date().timeIntervalSince(start) }
+        usleep(100_000)
+      } while Date().timeIntervalSince(start) < seconds
+      return nil
+    }
+    while Date() < end {
+      let slug = launches % 2 == 0 ? "bad-no-label" : Self.dropdown
+      launches += 1
+      open(slug)
+      typeL(slug)
+      launch: for n in 1...6 {
+        app.typeKey(n % 2 == 1 ? "o" : XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
+        keys += 1
+        var seen = ""
+        let start = Date()
+        while Date().timeIntervalSince(start) < 3 {
+          let f = fields(), k = app.keyboards.count
+          let now = "f\(f)k\(k)"
+          if !seen.hasSuffix(now) { seen += String(format: " %.1f:", Date().timeIntervalSince(start)) + now }
+          if f == 0 { break }
+        }
+        if fields() > 0 {
+          if seen.contains("k0") || seen.contains("f0") { print("F15PROBE \(slug) launch \(launches) key \(n):\(seen)") }
+          continue
+        }
+        lost += 1
+        print("F15PROBE LOST \(slug) launch \(launches) key \(n):\(seen) status \(status(slug).exists)")
+        if let t = back(within: 45) { print("F15PROBE BACK by itself after \(t)"); continue }
+        app.typeKey("x", modifierFlags: [])
+        if let t = back(within: 6) { print("F15PROBE BACK after a key, \(t)"); break launch }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
+        if let t = back(within: 6) { print("F15PROBE BACK after a tap, \(t)"); break launch }
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        app.activate()
+        if let t = back(within: 10) { print("F15PROBE BACK after Home, \(t)"); break launch }
+        print("F15PROBE NEVER BACK")
+        break launch
+      }
+      print("F15PROBE total launches \(launches) keys \(keys) lost \(lost)")
+    }
+  }

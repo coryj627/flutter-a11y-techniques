@@ -85,13 +85,16 @@ jobs:
   # itself because TalkBack is not enabled here; speech runs are local
   # (python3 tool/talkback.py <ID>).
   #
-  # The test classes are split into three shards, each a job with an
+  # The test classes are split into four shards, each a job with an
   # emulator of its own. In one job the run outgrew tool/ci_android_tests.sh's
   # old limit of 90 minutes: with 46 classes a run with no failure took 87
   # (run 47450710055), and on branch v03-dark-light-themes (run 47411711008,
   # attempt 3) one was stopped two classes from the end, with no class
-  # failing. Shard n of N takes classes n, n + N, n + 2N ... of the
-  # name-ordered list; see the script.
+  # failing. They were first split into three. By 67 classes shard 1 of 3
+  # needed 59 minutes of the script's limit of 60 (run 51123373043) and was
+  # stopped at the limit in two runs with no class failing (50986061307 and
+  # 51143428069, each run's attempt 1). Shard n of N takes classes n, n + N,
+  # n + 2N ... of the name-ordered list; see the script.
   #
   # The number of shards is set once, in android-plan, and the matrix, the
   # script and the final android check all take it from there, so they
@@ -104,7 +107,7 @@ jobs:
     steps:
       - id: plan
         env:
-          ANDROID_SHARDS: 3
+          ANDROID_SHARDS: 4
         run: |
           echo "count=$ANDROID_SHARDS" >> "$GITHUB_OUTPUT"
           echo "shards=[$(seq -s, 1 "$ANDROID_SHARDS")]" >> "$GITHUB_OUTPUT"
@@ -120,8 +123,8 @@ jobs:
     # and the emulator's start took 5 and 5.5 minutes in runs 47450710055 and
     # 47411711008, and the old allowance for them was 15; stopping the
     # tests, the diagnostics (a bugreport alone may take 5) and the uploads
-    # need up to 10 more. Dealt into three shards, those runs' tests would
-    # have taken at most 35 and 37 minutes a shard.
+    # need up to 10 more. Dealt into four shards, the 67 classes of run
+    # 51123373043 add up to 34, 36, 44 and 36 minutes.
     timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,57 @@
+# job 159053296785
+F15PROBE total launches 1 keys 6 lost 0
+F15PROBE total launches 2 keys 12 lost 0
+F15PROBE total launches 3 keys 18 lost 0
+F15PROBE total launches 4 keys 24 lost 0
+F15PROBE total launches 5 keys 30 lost 0
+F15PROBE total launches 6 keys 36 lost 0
+F15PROBE total launches 7 keys 42 lost 0
+F15PROBE total launches 8 keys 48 lost 0
+F15PROBE LOST bad-no-label launch 9 key 2: 0.1:f0k1 status false
+F15PROBE NEVER BACK
+F15PROBE total launches 9 keys 50 lost 1
+F15PROBE total launches 10 keys 56 lost 1
+F15PROBE total launches 11 keys 62 lost 1
+F15PROBE total launches 12 keys 68 lost 1
+F15PROBE total launches 13 keys 74 lost 1
+F15PROBE total launches 14 keys 80 lost 1
+F15PROBE total launches 15 keys 86 lost 1
+F15PROBE total launches 16 keys 92 lost 1
+F15PROBE total launches 17 keys 98 lost 1
+F15PROBE total launches 18 keys 104 lost 1
+F15PROBE total launches 19 keys 110 lost 1
+
+# job 159053296813
+F15PROBE total launches 1 keys 6 lost 0
+F15PROBE total launches 2 keys 12 lost 0
+F15PROBE total launches 3 keys 18 lost 0
+F15PROBE total launches 4 keys 24 lost 0
+F15PROBE total launches 5 keys 30 lost 0
+F15PROBE total launches 6 keys 36 lost 0
+F15PROBE total launches 7 keys 42 lost 0
+F15PROBE total launches 8 keys 48 lost 0
+F15PROBE total launches 9 keys 54 lost 0
+F15PROBE total launches 10 keys 60 lost 0
+F15PROBE total launches 11 keys 66 lost 0
+F15PROBE total launches 12 keys 72 lost 0
+F15PROBE total launches 13 keys 78 lost 0
+F15PROBE total launches 14 keys 84 lost 0
+F15PROBE total launches 15 keys 90 lost 0
+F15PROBE total launches 16 keys 96 lost 0
+F15PROBE total launches 17 keys 102 lost 0
+F15PROBE total launches 18 keys 108 lost 0
+F15PROBE total launches 19 keys 114 lost 0
+F15PROBE total launches 20 keys 120 lost 0
+F15PROBE total launches 21 keys 126 lost 0
+F15PROBE total launches 22 keys 132 lost 0
+F15PROBE total launches 23 keys 138 lost 0
+F15PROBE total launches 24 keys 144 lost 0
+F15PROBE total launches 25 keys 150 lost 0
+F15PROBE total launches 26 keys 156 lost 0
+F15PROBE total launches 27 keys 162 lost 0
+F15PROBE total launches 28 keys 168 lost 0
+F15PROBE total launches 29 keys 174 lost 0
+F15PROBE total launches 30 keys 180 lost 0
+F15PROBE total launches 31 keys 186 lost 0
+F15PROBE total launches 32 keys 192 lost 0
+F15PROBE total launches 33 keys 198 lost 0

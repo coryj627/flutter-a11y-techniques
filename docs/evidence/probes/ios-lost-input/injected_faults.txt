@@ -1,0 +1,17 @@
+# Local iOS 27.2 simulator, 2026-12-23, commit b508adde with the faults added by hand.
+
+# F15: 'o' (testEscapeClosesTheList) drops the app's semantics once; Down (testDownAndEnterChoose) drops them every time.
+# C14: the first tap on Date in good-cupertino is not sent, once.
+C14TAP good-cupertino: the tap on Date did nothing; opening the example again
+Test Case '-[RunnerUITests.C14MenuButtonUITests testEveryExampleExposesItsButtonAndItems]' passed (47.546 seconds).
+F15TREE good-autocomplete launch 1: the app's accessibility tree is gone
+F15TREE good-autocomplete launch 2: the app's accessibility tree is gone
+ios/RunnerUITests/F15ComboboxAutocompleteUITests.swift:217: error: -[RunnerUITests.F15ComboboxAutocompleteUITests testDownAndEnterChoose] : failed - good-autocomplete: the app's accessibility tree was lost a second time in this test
+Test Case '-[RunnerUITests.F15ComboboxAutocompleteUITests testDownAndEnterChoose]' failed (34.769 seconds).
+F15TREE good-autocomplete launch 1: the app's accessibility tree is gone
+Test Case '-[RunnerUITests.F15ComboboxAutocompleteUITests testEscapeClosesTheList]' passed (85.175 seconds).
+
+# C14: no tap on Date in good-cupertino is sent.
+C14TAP good-cupertino: the tap on Date did nothing; opening the example again
+ios/RunnerUITests/C14MenuButtonUITests.swift:230: error: -[RunnerUITests.C14MenuButtonUITests testEveryExampleExposesItsButtonAndItems] : XCTAssertTrue failed - good-cupertino: a tap on Date: the menu is still shown
+Test Case '-[RunnerUITests.C14MenuButtonUITests testEveryExampleExposesItsButtonAndItems]' failed (54.433 seconds).

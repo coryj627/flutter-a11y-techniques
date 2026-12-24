@@ -124,7 +124,10 @@ FIRST_TEST_SECONDS=${FIRST_TEST_SECONDS:-600}
 # the second to 37, 30 and 24. So with more than one shard the limit is 60
 # minutes: room in the slowest shard for about ten more classes at the
 # slower run's rate. When a shard comes near it, add a shard in the
-# workflow rather than raising it. With one shard, which runs every class,
+# workflow rather than raising it: with 67 classes shard 1 of 3 took 59
+# minutes (run 51123373043) and was stopped at the limit in two other runs,
+# so there are now four, in which that run's classes add up to 34, 36, 44
+# and 36 minutes. With one shard, which runs every class,
 # it stays 90 minutes. The default is chosen once SHARDS is known, below;
 # a LIMIT_SECONDS that is set is used as it is.
 LIMIT_SECONDS=${LIMIT_SECONDS:-}
