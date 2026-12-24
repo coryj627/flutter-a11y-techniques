@@ -230,10 +230,20 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       open(slug)
       try voiceOver.enable()
       defer { try? voiceOver.disable() }
+      // VoiceOver is not running as soon as enable() returns, and a tap
+      // before it is goes to the slider as a touch: one run on 2026-12-24
+      // began at Large, the middle of the track, with a tap two seconds
+      // after enable(). currentSpeech() has nothing to give until
+      // VoiceOver has read the screen
+      // (docs/evidence/probes/c26/currentSpeech.txt).
+      let enabled = Date()
+      while (try? voiceOver.currentSpeech()) == nil && Date().timeIntervalSince(enabled) < 30 { usleep(200_000) }
+      print("I07READY \(slug) | VoiceOver's first speech \(Date().timeIntervalSince(enabled)) s after enable()")
       sleep(2)
       point(setting(slug)).tap()
       sleep(2)
       let on = said { try voiceOver.currentSpeech().utterance }
+      XCTAssertEqual(count(slug), 0, "\(slug): the tap moves VoiceOver's cursor and does not reach the app")
       app.swipeUp()
       sleep(3)
       let up = said { try voiceOver.currentSpeech().utterance }
