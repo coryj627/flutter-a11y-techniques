@@ -101,6 +101,7 @@ example is added without a decision.
 | [I04 Keyboard actions and shortcuts](#i04-keyboard-actions-and-shortcuts) | 3 | 3 | 0 | 0 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
+| [I15 Navigation structure](#i15-navigation-structure) | 1 | 0 | 0 | 1 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
 | [S02 Informative images](#s02-informative-images) | 4 | 0 | 0 | 4 |
 | [S03 Decorative images](#s03-decorative-images) | 5 | 0 | 0 | 5 |
@@ -128,7 +129,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 206 | 56 | 15 | 135 |
+| All | 207 | 56 | 15 | 136 |
 
 ## C01 Button
 
@@ -529,6 +530,14 @@ Nothing flagged.
 | `good-live-region` | Nothing: `Semantics(liveRegion: true)` on the message | `Semantics.liveRegion` | none | R1, R2, R3: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, Android View and Compose, MDN live regions, MDN output | not custom |
 | `good-announce` | Nothing is built: `SemanticsService.sendAnnouncement` where `MediaQuery.supportsAnnounceOf` is true, and a live region otherwise, as the `SemanticsService` documentation says | `SemanticsService.sendAnnouncement` | Not supported on Android ([FL-018](flutter-limitations.md#fl-018)), handled as the documentation says | R1, R2, R4: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, iOS, Android Compose | not custom |
 | `good-snackbar` | Nothing: `ScaffoldMessenger.showSnackBar` | `SnackBar` | none | R1, R2: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert | not custom |
+
+## I15 Navigation structure
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-navigation-bar` | Nothing: `NavigationBar` in `Scaffold.bottomNavigationBar`, inside `Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.navigation)`; `Semantics(headingLevel: 1)` on the title; `FocusTraversalGroup` round the page. The landmark is a role on a container, not on a control | `NavigationBar` | none filled; its gaps are limitations ([FL-830](flutter-limitations.md#fl-830), [FL-831](flutter-limitations.md#fl-831), and C07's FL-850 and FL-852) | R1, R2, R3, R4, R5, R6, R7: WCAG G61, H69 and ARIA11, Compose NavigationBar Layouts, MDN nav, ARIA26, iOS Navigation | not custom |
 
 ## S01 Accessible names
 

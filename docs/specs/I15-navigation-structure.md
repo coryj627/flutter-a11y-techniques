@@ -1,0 +1,292 @@
+# Spec: I15 Navigation structure
+
+Status: Draft 1 (2026-12-24), written with the build. Wave 8. Flutter
+pin: 3.47.5.
+
+An app's main destinations are shown on every screen. This technique is
+about that group as a whole: the same order everywhere, a way past it, and
+for each destination a name, a role and whether it is the current one. In
+Flutter it is Material's `NavigationBar`, inside a navigation landmark for
+the web.
+
+Related techniques own the parts: a tab that switches a panel inside one
+screen is C07; the screen's title, and what is said when a screen opens, is
+[S06](S06-screen-titles.md); headings are [S05](S05-headings.md); choosing
+a bar or a rail by the window's width is
+[V06](V06-reflow-adaptive-layout.md); the other landmarks are S07; a
+breadcrumb is I16.
+
+C07 is built at the same time and is not on `main` yet. Its limitation
+entries FL-850 to FL-854 are named here by number, without a link.
+
+## 1. Rule
+
+The app's main destinations are one group. They are in the same order on
+every screen. Each has a name and a role, says whether it is the current
+one, and works from the keyboard. A user can get past the group to the
+page: it comes after the page, or a heading or a landmark lets them skip it.
+
+## 2. Platforms
+
+| Android | iOS | Web |
+| --- | --- | --- |
+| Limitation | Applies | Limitation |
+
+- **Android.** The Compose reference asks for list semantics and for items
+  announced as "Tab" (R3). A `NavigationBar`'s destination is a button, and
+  its place is words in its name: "Orders Tab 2 of 3", "Button" (FL-850).
+  TalkBack says the same of a `BottomNavigationBar`, and of a
+  `NavigationRail` without "Button". No parameter of any of them changes it.
+- **iOS.** VoiceOver says each destination's name, its place, whether it is
+  selected, and "Button". The bar comes after the page, and the screen's
+  title is a heading. Every requirement stated for iOS is met. The landmark
+  does nothing there ([FL-019](../flutter-limitations.md#fl-019)), and no
+  source asks for it on iOS.
+- **Web.** The main destinations have to be links in a `nav` (R4). No
+  navigation widget gives links
+  ([FL-831](../flutter-limitations.md#fl-831)): a `NavigationBar` gives
+  tabs, a `BottomNavigationBar` buttons. This is the one requirement that
+  both bars fail, and the status rests on it. The table shows the rest.
+
+The two bars on the web, each inside the same landmark (the probe, p02 and
+p14; text size from V05's probe, m7 and m8):
+
+| Web requirement | `NavigationBar` | `BottomNavigationBar` |
+| --- | --- | --- |
+| R4 a navigation landmark | yes | yes |
+| R4 the destinations are links | **no**: `tab`, in a tab list with no name | **no**: `button` |
+| R5 the current one is marked | yes, as a tab: `aria-selected` | yes: `aria-current="true"` |
+| R5 tabs have a tab panel | **no** ([FL-830](../flutter-limitations.md#fl-830)) | not asked: no tabs |
+| R7 name | yes: "Home" | yes, with words too many: "Home Tab 1 of 3", in no tab list |
+| R7 keyboard | yes: each is a Tab stop, Enter and Space open it | the same |
+| APG's arrow keys between tabs | **no** (FL-852) | not asked: no tabs |
+| Label at twice the browser's font size | 130% ([FL-550](../flutter-limitations.md#fl-550)) | 100% |
+
+At 200% browser zoom both bars grow with the page, which 1.4.4 accepts.
+
+By the owner's rule of 2026-11-23, a platform with a limitation has no good
+example: `good-navigation-bar` is right on iOS, and on Android and the web
+it meets every requirement but those marked "no" in section 4.
+
+## 3. WCAG 2.2 success criteria
+
+| Criterion | Why it applies |
+| --- | --- |
+| [3.2.3 Consistent Navigation](https://www.w3.org/TR/WCAG22/#consistent-navigation) | The same destinations, in the same relative order on every screen |
+| [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks) | A way past the destinations, which every screen repeats |
+| [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships) | Which destination is the current one is shown by a filled icon, and must be in the tree too |
+| [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) | Each destination's name, role and selected state |
+| [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) | Each destination is reached and opened with the keyboard |
+
+2.4.1 and 3.2.3 are about "Web pages" and "sets of Web pages".
+[WCAG2ICT](https://www.w3.org/TR/wcag2ict-22/) reads them for software as
+sets of software programs, and says that a program that is not in a set
+meets 2.4.1 automatically. As written, then, one Flutter app meets both by
+itself on Android and iOS, and a Flutter web app at one address can be one
+page. This technique reads each screen of an app as a page, as
+[S06](S06-screen-titles.md) does in its section 3 and as the reference
+repositories do for native apps. Its 2.4.1 and 3.2.3 verdicts hold only
+under that reading, on every platform. The table of bad examples in
+section 5 says for which platforms each criterion is claimed.
+
+## 4. Source requirements
+
+| # | Requirement | Source |
+| --- | --- | --- |
+| R1 | The destinations are in the same relative order on every screen | 3.2.3; [G61](https://www.w3.org/WAI/WCAG22/Techniques/general/G61); failure [F66](https://www.w3.org/WAI/WCAG22/Techniques/failures/F66) |
+| R2 | A user can get past the destinations to the page: a heading where the page starts, or on the web a landmark; or the destinations come after the page | 2.4.1; [H69](https://www.w3.org/WAI/WCAG22/Techniques/html/H69); [ARIA11](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA11); [Understanding 2.4.1](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html), which says that a skip link may be unnecessary for links at the bottom of a page |
+| R3 | Android: the framework's own bar; its items have list semantics and TalkBack announces them as "Tab"; each has a name and says whether it is selected | [Compose: NavigationBar Layouts](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/components/NavigationBarLayouts.md) |
+| R4 | Web: the main destinations are links in a `nav`, "a section of a page whose purpose is to provide navigation links". It needs a label only when the page has more than one, and the label leaves out the word "navigation" | [MDN: nav](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [MDN: navigation role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/navigation_role) |
+| R5 | Web: the current destination is marked: `aria-current`, or `aria-selected` on a tab; destinations given as tabs have a tab panel each | [ARIA26](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA26), [MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [APG: Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
+| R6 | iOS: the framework's own navigation; the app does not move VoiceOver's focus itself | [iOS SwiftUI: Navigation](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Navigation.md) |
+| R7 | Each destination has a name and a role, says whether it is selected, and is reached and opened with the keyboard | 4.1.2, 1.3.1, 2.1.1 |
+
+On "links" in R4: Flutter's own documentation of `SemanticsRole.navigation`
+says the same ("contains navigation links"). WCAG technique ARIA11 is less
+strict: "navigational elements (usually links)". So buttons in a landmark
+are no WCAG failure, and none is claimed; they are not what MDN asks.
+
+Met by `good-navigation-bar`, as the tests show:
+
+| | Android | iOS | Web |
+| --- | --- | --- | --- |
+| R1 order | yes | yes | yes |
+| R2 a way past | yes: after the page, and a heading | yes: the same | yes: the same, and a landmark |
+| R3 list and "Tab" | **no** (FL-850) | not asked | not asked |
+| R4 links in a `nav` | not asked | not asked | the `nav` yes, links **no** (FL-831) |
+| R5 the current one, tab panels | not asked | not asked | the current one yes, panels **no** (FL-830) |
+| R6 focus left alone | not asked | yes | not asked |
+| R7 name, role, state, keys | yes | yes | yes |
+
+Flutter references for the mechanisms used:
+
+- [`NavigationBar`](https://api.flutter.dev/flutter/material/NavigationBar-class.html) in [`Scaffold.bottomNavigationBar`](https://api.flutter.dev/flutter/material/Scaffold/bottomNavigationBar.html)
+- [`SemanticsRole.navigation`](https://api.flutter.dev/flutter/dart-ui/SemanticsRole.html)
+- [`FocusTraversalGroup`](https://api.flutter.dev/flutter/widgets/FocusTraversalGroup-class.html)
+- [`Title`](https://api.flutter.dev/flutter/widgets/Title-class.html), for the document's title (S06)
+
+Comparison bar: a plain HTML `nav` of links, run beside the probe and in
+the web spec.
+
+## 5. Examples
+
+Each example is a button that opens an app of three screens, Home, Orders
+and Account, each with a title, a line of text, a button and a count.
+
+### Good
+
+| Slug | Variant | What it shows | Mechanism | Reqs |
+| --- | --- | --- | --- | --- |
+| `good-navigation-bar` | Material | The same three destinations in the same order at the bottom of every screen | `NavigationBar` in `Scaffold.bottomNavigationBar`, in a `Semantics` container with the navigation role and no label; the title a level 1 heading | R1, R2, R6, R7; R3, R4 and R5 in part (section 4) |
+
+### Bad
+
+| Slug | Defect | Violates | Fails |
+| --- | --- | --- | --- |
+| `bad-order-changes` | The current destination moves to the front, so the order is different on each screen | R1 | 3.2.3 (F66), on all three under section 3's reading |
+| `bad-no-current` | Plain buttons: only a filled icon says which destination is the current one | R7, R5 | 1.3.1, on all three |
+| `bad-no-bypass` | The destinations come before the page, with no landmark round them, and the page's title is not a heading | R2 | 2.4.1, on all three under section 3's reading |
+
+**`bad-order-changes`.** Focus stays in its place in the bar when a page
+opens, and that place now holds another destination. It is the same defect,
+seen from the keyboard and from a screen reader. The destinations move
+because the user went to another screen, not because the user asked for
+another order, so 3.2.3's exception ("unless a change is initiated by the
+user") does not cover it.
+
+**`bad-no-bypass` has one defect in two parts.** Nothing lets the user skip
+the destinations. Either a landmark or a heading alone would let them, so
+both have to be missing. The control is in the tests: the same screen with
+only the heading, and with only the landmark (widget tests; probe p17 and
+p18). On Android and iOS only the heading helps there, since a landmark does
+nothing. A title that looks like a heading and is not one is also a fault of
+its own under 1.3.1 (S05); it cannot be separated from "no heading". The
+example is the shape of the first failed example of the ACT rule
+[Document has heading for non-repeated content](https://www.w3.org/WAI/standards-guidelines/act/rules/047fe0/).
+
+### Not built
+
+- **A Cupertino example.** The Cupertino widget is `CupertinoTabBar`. Tab
+  never reaches its tabs, and opening one loses the screen reader's focus
+  (FL-854). Mending that would mean building the bar's focus and keys by
+  hand. It is C07's bad example.
+- **A `NavigationRail`.** Its destinations have no role on Android and iOS
+  ([FL-563](../flutter-limitations.md#fl-563)), and a good example has to
+  work on every platform it can be checked on. A button role given by hand
+  through the label was measured once and is recorded there; it is a custom
+  solution, and supports no "applies".
+- **A `NavigationDrawer`.** The same gap, measured in the probe.
+- **A `BottomNavigationBar`.** It meets more on the web than a
+  `NavigationBar` does (section 2) and still gives no links, so it would not
+  change the status. On Android it is said as a `NavigationBar` is.
+  Flutter's documentation prefers `NavigationBar` for new applications, and
+  this bar's labels do not grow with the text size
+  ([FL-550](../flutter-limitations.md#fl-550)). The doc shows a reader what
+  each bar gives on the web. The principal's decision of 2026-12-24.
+- **A widgets-layer example.** The widgets layer has no navigation control.
+
+## 6. Assertions by layer
+
+| Layer | What is asserted |
+| --- | --- |
+| L1 widget tests | Guidelines in light and dark on the example and all three screens; no overflow at 200% text at 320 by 640. What a screen reader comes to on each screen, whole and in order, as Android and as iOS. One unnamed landmark and one heading, but neither in `bad-no-bypass`; the control with each alone. The bar's roles, and no tab panel. That none of the four navigation widgets gives a link. Tab, Enter, Space, Left, Right, Home and End. The bar under a page that scrolls, with the `FocusTraversalGroup` and without. |
+| L3 web | Each screen in the order of Chromium's accessibility tree: landmark, heading, tab list, tabs, buttons, texts, `aria-selected`, `aria-current`; the document's title. No tab panel, `aria-controls` or `aria-current` on a `NavigationBar`. The landmark is no Tab stop. Tab, Shift+Tab, Enter, Space, and that the arrow keys, Home and End do nothing. A plain HTML `nav` read by the same helper. |
+| L3 Android | Each screen's nodes in the order of the tree, with class, name, selected and heading. Tab to every destination, Enter and Space, where focus is after each; Left and Right. |
+| L3 iOS | Each screen's destinations from left to right, with name and selected; the bar's place. Tab to each destination and to the page's button, Enter and Space, Left and Right, each shown by what opens. |
+| L4 TalkBack | On Home the title and each destination; Orders opened, and all that is said; the new title. Whole utterances (STRICT). TalkBack's focus after Orders is opened. |
+| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; the whole Orders screen. |
+| L4 VoiceOver web | Section 6.1. Not recorded yet. |
+
+### 6.1 Web VoiceOver rows: required and allowed
+
+**Not recorded yet.** Web VoiceOver is run when the principal says so. The
+required speech below is written from phrases VoiceOver said of the same
+roles in V06's and S06's recordings. The rows marked "expected" have no such
+recording. The first recording decides them all, and no claim in this
+technique rests on this table.
+
+Chromium only. Each row's speech is compared whole with `EXPECTED`
+(`web_tests/vo/i15_vo_walks.js`), after VoiceOver's hints are taken out, and
+each reading of the page after it with `stateOf`: the page shown, the
+document's title and, on `opened`, the element with DOM focus.
+
+| Example | Row | Required (whole) | Allowed besides |
+| --- | --- | --- | --- |
+| all but `bad-no-bypass` | `title` | "heading level 1 Home" | Hints with a Control-Option command |
+| `bad-no-bypass` | `title` | "Home" | the same |
+| all | `text`, `action`, `count` | "Two parcels are on their way.", "Track parcels button", "Activations: 0" | the same |
+| all but `bad-no-current` | `home`, `orders`, `account` | "Home selected tab, 1 of 3", "Orders tab, 2 of 3", "Account tab, 3 of 3" | the same |
+| `bad-no-current` | `home`, `orders`, `account` | "Home button", "Orders button", "Account button" | the same |
+| `good-navigation-bar`, `bad-no-bypass` | `opened` | "Orders selected tab, 2 of 3" (expected) | the same |
+| `bad-order-changes` | `opened` | "Home tab, 2 of 3" (expected) | the same |
+| `bad-no-current` | `opened` | nothing (expected); `after` shows that the capture was live | the same |
+| all but `bad-no-current` | `after` | "Account tab, 3 of 3" | the same |
+| `bad-no-current` | `after` | "Account button" | the same |
+
+Whether VoiceOver says "navigation" as it enters the landmark is not known.
+If it does, it will be added to the row where it is heard, and only there.
+A notification read together with page speech makes a row incomplete.
+
+## 7. What the build found (Flutter 3.47.5)
+
+The probe is in
+[evidence/probes/i15](../evidence/probes/i15/README.md).
+
+- **The landmark** has a role on the web and none on Android. Without a
+  label it adds no TalkBack stop; with one it is an extra stop that says
+  only the label ([FL-019](../flutter-limitations.md#fl-019)). So the
+  example's landmark has no label.
+- **Opening a destination leaves focus where it is** when the page changes
+  inside one route: TalkBack's, and the browser's DOM focus. TalkBack says
+  "selected" after the name. The new screen's title is not said, and
+  Android's pane title stays the first screen's
+  ([FL-305](../flutter-limitations.md#fl-305)). With each destination a
+  route of its own the title is said on Android, and focus goes to Back
+  instead, on Android and the web.
+- **Tab and a page that scrolls.** Without a `FocusTraversalGroup` round
+  the page, Tab goes to the bar before the page's last controls once the
+  page has scrolled ([FL-422](../flutter-limitations.md#fl-422)). The
+  examples have the group.
+- **The arrow keys** move between the destinations on Android and iOS and
+  do nothing on the web (FL-852).
+
+**Not done yet.** Web VoiceOver (section 6.1). A `NavigationBar` with a
+badge or a disabled destination. Right-to-left. A page with two navigation
+landmarks (I16). TalkBack's and VoiceOver's own heading navigation: three
+key combinations tried for TalkBack in the probe did not move by heading, so
+that a heading can be jumped to rests on the heading flag and on "Heading"
+being said.
+
+## 8. Decisions
+
+- iOS is "applies": every requirement stated for iOS is met and has a
+  committed test (the principal's condition).
+- The web status rests on a requirement that both bars fail, links in a
+  `nav`, and not on `NavigationBar`'s own gaps (the principal, 2026-12-24).
+  I16 stands on the same ground.
+- The rail is not a good example, by the technique checklist.
+- No role is given to a control by hand. The measurement of it is in FL-563.
+- Text ready for C07's entries, to be put in once C07 is on `main`:
+
+  - FL-850, in its status: "For `NavigationBar` asserted by I15's widget
+    tests ("what a screen reader comes to, in order"),
+    `I15NavigationStructureTest.eachScreenInTheTreesOrder` and I15's
+    TalkBack and VoiceOver walks, whole utterances." At its end: "The same
+    in I15, whose `good-navigation-bar` is a limitation on Android for it:
+    the Compose reference asks for list semantics and "Tab". A
+    `BottomNavigationBar` is said the same (I15's probe, p13)."
+  - FL-851, in its status: "For `NavigationBar` asserted by
+    `web_tests/i15_navigation_structure.spec.js` ("a NavigationBar's
+    roles")." At its end: "The same in I15, where the list is in a
+    navigation landmark, also with no name: there is only one."
+  - FL-852, in its status: "For `NavigationBar` asserted by I15's widget
+    tests ("keyboard"), `web_tests/i15_navigation_structure.spec.js`
+    ("keyboard"), `I15NavigationStructureTest` and
+    `I15NavigationStructureUITests`." At its end: "The same in I15."
+  - The plain ids FL-850 to FL-854 in this spec and the technique doc become
+    links at the same time.
+
+## 9. Custom solutions
+
+None. Every example is Flutter's own widgets through their documented
+parameters ([custom-solutions.md](../custom-solutions.md#i15-navigation-structure)).

@@ -1,0 +1,119 @@
+import '../../catalog/technique.dart';
+import 'examples.dart';
+
+/// I15 Navigation structure. Spec: docs/specs/I15-navigation-structure.md.
+/// Doc: docs/techniques/I15.md.
+final i15NavigationStructure = Technique(
+  id: 'I15',
+  title: 'Navigation structure',
+  group: TechniqueGroup.interaction,
+  summary:
+      'The app\'s main destinations are one group, in the same order on '
+      'every screen. Each has a name and a role, says whether it is the '
+      'current one, and works from the keyboard, and the group can be '
+      'skipped.',
+  platforms: const {
+    AppPlatform.android: PlatformStatus.limitation(
+      'A NavigationBar\'s destinations are said as buttons with "Tab 1 of 3" '
+      'in the name, not as tabs in a list (limitation FL-850). Name, state, '
+      'order and keyboard work. There is no workaround.',
+    ),
+    AppPlatform.ios: PlatformStatus.applies(
+      note:
+          'VoiceOver says each destination\'s name, place, whether it is '
+          'selected, and "Button". The landmark round the bar does nothing '
+          'on iOS (limitation FL-019).',
+    ),
+    AppPlatform.web: PlatformStatus.limitation(
+      'No navigation widget gives links: a NavigationBar\'s destinations are '
+      'tabs with no tab panels, a BottomNavigationBar\'s are buttons '
+      '(limitations FL-831 and FL-830). Landmark, name, current one, order '
+      'and Tab key work. There is no workaround in these widgets.',
+    ),
+  },
+  wcag: const [
+    WcagCriterion('1.3.1', 'Info and Relationships', 'info-and-relationships'),
+    WcagCriterion('2.1.1', 'Keyboard', 'keyboard'),
+    WcagCriterion('2.4.1', 'Bypass Blocks', 'bypass-blocks'),
+    WcagCriterion('3.2.3', 'Consistent Navigation', 'consistent-navigation'),
+    WcagCriterion('4.1.2', 'Name, Role, Value', 'name-role-value'),
+  ],
+  sources: const [
+    SourceLink(
+      'iOS SwiftUI: Navigation',
+      'https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Navigation.md',
+    ),
+    SourceLink(
+      'Android Compose: NavigationBar Layouts',
+      'https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/components/NavigationBarLayouts.md',
+    ),
+    SourceLink(
+      'MDN: The navigation section element',
+      'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav',
+    ),
+    SourceLink(
+      'MDN: ARIA navigation role',
+      'https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/navigation_role',
+    ),
+    SourceLink(
+      'Understanding 2.4.1 Bypass Blocks',
+      'https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html',
+    ),
+    SourceLink(
+      'Understanding 3.2.3 Consistent Navigation',
+      'https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html',
+    ),
+    SourceLink(
+      'WCAG technique G61: repeated components in the same order',
+      'https://www.w3.org/WAI/WCAG22/Techniques/general/G61',
+    ),
+    SourceLink(
+      'WCAG technique ARIA11: landmarks',
+      'https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA11',
+    ),
+    SourceLink(
+      'WCAG technique ARIA26: aria-current',
+      'https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA26',
+    ),
+    SourceLink(
+      'Flutter API: NavigationBar',
+      'https://api.flutter.dev/flutter/material/NavigationBar-class.html',
+    ),
+    SourceLink(
+      'Flutter API: SemanticsRole.navigation',
+      'https://api.flutter.dev/flutter/dart-ui/SemanticsRole.html',
+    ),
+  ],
+  examples: [
+    TechniqueExample.good(
+      slug: 'good-navigation-bar',
+      title: 'Navigation bar',
+      variant: ExampleVariant.material,
+      builder: (_) => const GoodNavigationBar(),
+    ),
+    TechniqueExample.bad(
+      slug: 'bad-order-changes',
+      title: 'Destinations that change order',
+      variant: ExampleVariant.material,
+      defect: 'The destinations are in a different order on each screen.',
+      builder: (_) => const BadOrderChanges(),
+    ),
+    TechniqueExample.bad(
+      slug: 'bad-no-current',
+      title: 'Navigation of plain buttons',
+      variant: ExampleVariant.material,
+      defect:
+          'A screen reader is not told which destination is the current one.',
+      builder: (_) => const BadNoCurrent(),
+    ),
+    TechniqueExample.bad(
+      slug: 'bad-no-bypass',
+      title: 'Navigation before every page',
+      variant: ExampleVariant.material,
+      defect:
+          'Nothing lets the user skip the repeated destinations: they have '
+          'no landmark, and the page\'s title is not a heading.',
+      builder: (_) => const BadNoBypass(),
+    ),
+  ],
+);
