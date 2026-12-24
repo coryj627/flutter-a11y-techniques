@@ -35,6 +35,14 @@ iOS has audio graphs, and Flutter has no counterpart
 Charts technique does not ask for one, so no requirement of section 4 is
 unmet (the principal's decision).
 
+The year button of `good-data-points` is a `TextButton`. Its own focus tint
+is under 3:1 on all three platforms ([FL-430](../flutter-limitations.md#fl-430)),
+so its `style` adds an outline. On the web a Material button's text can
+fall under 4.5:1 while a mouse button is held on it
+([FL-515](../flutter-limitations.md#fl-515), measured on an
+`OutlinedButton`, not on this one). Neither is one of section 4's
+requirements.
+
 ## 3. WCAG 2.2 success criteria
 
 | Criterion | Why it applies |
@@ -141,9 +149,10 @@ What the web VoiceOver judge requires, and what it lets by
 
 | At a row | Required | Allowed beside it, never in its place |
 | --- | --- | --- |
+| A row where Guidepup logged the phrase from before the move | The same | That phrase, shown as `[as before]`: VoiceOver may have said it again, so the row is incomplete and recorded again, never right |
 | Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", "To …, press Control-Option-…"); a macOS notification alone. A notification read together with page speech spoils the row, unless a wrong phrase was heard |
 | A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts; no C27 recording has yet |
-| A heading or the button | The same | Not the selectable text help: it makes the row wrong |
+| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | Not the selectable text help: it makes the row wrong |
 
 "end of group" is not allowed anywhere: no C27 recording has heard it.
 

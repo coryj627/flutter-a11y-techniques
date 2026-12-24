@@ -12139,8 +12139,9 @@ yet), **Fixed in x.y** (verified on that version).
   `CustomPaint`, or a package built on one (none was tried: this project
   uses the SDK alone). Its painter has no semantics by default
   (`semanticsBuilder` is null), so the chart is not in the semantics tree.
-- Effect: a chart drawn and left at that is silent. A screen reader goes
-  from the text above it to the text below it.
+- Effect: a chart drawn and left at that is silent. VoiceOver on iOS went
+  from the text above it to the text below it
+  (`docs/evidence/C27/voiceover-ios.md`, `bad-nothing-exposed`).
 - Workaround, in the SDK: `CustomPainter.semanticsBuilder`, with one
   `CustomPainterSemantics` for each data point, whose label says its name
   and its value (C27 `good-data-points`, `good-series-shapes`), or one
