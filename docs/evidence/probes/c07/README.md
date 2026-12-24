@@ -40,6 +40,7 @@ views given a tab's role description and collection info by hand).
 | `android-tree.txt`, `android-talkback.md`, `android-talkback-markers.txt` | Its output: tree and keys, TalkBack's speech, the log of the walk |
 | `ProbeC07UITests.swift.txt`, `SceneDelegate.swift.txt`, `ios_probe.sh.txt` | The iOS probe |
 | `ios.txt` | Its output: tree and keys, then VoiceOver's speech. The first speech run ended after the native bar, because the argument that opens the native screen was still set when the next fixture was opened; the second run put that right and moved the native bar to the end |
+| `android_320x640.sh.txt`, `android_320x640.txt` | Not the probe: `C07TabsTest` at CI's emulator size, 320 by 640 at 160 dpi |
 
 What it settled: FL-850 to FL-854 in the
 [limitations log](../../../flutter-limitations.md), and where a badge's

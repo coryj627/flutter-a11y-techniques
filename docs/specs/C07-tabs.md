@@ -185,8 +185,9 @@ so all three platforms are limitations, to be confirmed with the owner.
 
 ### The tabs, the list and the panel
 
-The name, the place and the open state of a `TabBar`'s tab are right on
-every platform. The role is there on the web only: on Android and iOS the
+The name and the open state of a `TabBar`'s tab are right on every
+platform, and on Android and iOS its place, "Tab 1 of 3", is in the name;
+on the web the name has no place in it. The role is there on the web only: on Android and iOS the
 tab is neither a tab nor a button, and nothing is a tab bar (FL-850), where
 a `NavigationBar`'s destination is a button. On the web the tab list has no
 name, whatever is put round the bar (FL-851), so the examples name the
