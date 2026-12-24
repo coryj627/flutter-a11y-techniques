@@ -63,3 +63,10 @@ Each wait that stepped logs its steps; "longest" is the real time of the longest
   6. Every frame slowed 300 ms, the whole file, 2 workers: 144 passed, 12.5 min; 97 waits stepped, 1 to 7 steps, the longest 5.4 s.
 
 Not committed: the copies of the spec used for the slowed and SwiftShader runs (Chromium's arguments from PROBE_ARGS; a busy loop of PROBE_BUSY ms in each frame callback of the page from the first focus on) and the sampling probe.
+
+8. V02's copy, 2026-12-23
+
+V02's web spec kept the copy of the cursor wait it took from V01 before the fix of part 6: 30 screenshots, 100 ms apart. It failed on CI (PR 271, run 51482198468, head 9c9fcf60, 1 of 3,639 tests): "good-cupertino: the placeholder with the field focused (forced colours none)", dark, "a text cursor stayed drawn for 3 s". In the same run V01's waits, with the fix, all found the cursor off: 105 waits, 8 steps at most, the longest 2.1 s.
+That copy here, every frame slowed by a busy loop while a text input has focus, V02's four focused placeholder tests, each twice, 2 workers: slowed 200 ms, 8 passed; slowed 260 ms, 4 of 8 failed, three with the failure on CI and one out of time (90 s) in a screenshot.
+The fix is now shared (web_tests/support/frame_time.js) and both specs use it. The same tests with it, the app's frames slowed: 260 ms, 8 passed, the longest wait 4.0 s; 300 ms, 8 passed, 4.5 s.
+Its limit: with every frame of the browser slowed, those that only wait included, a step takes about 4 s; at 260 ms 8 passed (22 s a wait), and at 300 ms all 8 failed, out of the 20 s of real time (CARET_BUDGET) after 5 steps.

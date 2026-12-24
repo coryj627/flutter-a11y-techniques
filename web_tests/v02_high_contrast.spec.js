@@ -36,6 +36,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './vo/v02_vo_state.js';
+import { frameTime, shotWithCaretOff } from './support/frame_time.js';
 import { byId, technique } from './support/techniques.js';
 import { capture, decodePng } from './vo/v02_png.js';
 import {
@@ -258,15 +259,14 @@ function caretFree(s, region) {
   return true;
 }
 
-/** A screenshot with no cursor drawn in any of `regions`, waiting at most 3 s. */
-async function shotWithoutCaret(page, regions) {
-  for (let i = 0; i < 30; i++) {
-    const s = await shot(page);
-    if (regions.every((r) => caretFree(s, r))) return s;
-    await page.waitForTimeout(100);
-  }
-  throw new Error('a text cursor stayed drawn for 3 s');
-}
+/**
+ * A screenshot with no cursor drawn in any of `regions` (caretFree), the
+ * frames' time moved on until there is one (shotWithCaretOff, which says
+ * why a wait for the cursor to blink off can fail).
+ */
+const shotWithoutCaret = (page, regions) => shotWithCaretOff(page, {
+  take: () => shot(page), free: (s) => regions.every((r) => caretFree(s, r)), label: 'V02 web',
+});
 
 /** The pixels of `regions` (logical) where `s` differs from `base` by more than `by` in some channel. */
 function changedIn(s, base, regions, by = 12) {
@@ -376,6 +376,8 @@ async function openIn(page, slug, mode, forced = 'none', { contrast = 'no-prefer
   // TypeError on CI (run 47498989319) after the timeout, which named the
   // wrong cause; the timeout fails the test either way.
   const was = before.get(page);
+  // The frames' time is the browser's until shotWithoutCaret holds it.
+  await frameTime(page);
   await page.emulateMedia({ colorScheme: mode, forcedColors: forced, contrast });
   await open(page, WITNESS_SLUG);
   was.opened = true;
