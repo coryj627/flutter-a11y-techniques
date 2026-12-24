@@ -6226,6 +6226,13 @@ yet), **Fixed in x.y** (verified on that version).
     in the source sets it back before the app is restarted). Each of them
     says so on screen: "Once opened, the app is marked as Arabic until
     restarted."
+- The same in C27's probe (iOS 27.2 simulator,
+  `docs/evidence/probes/c27/ios-language.txt`): the override does not have
+  to be on the screen that is shown. A `/` route with two Arabic overrides
+  on it, lying under an English screen opened by its URL, made VoiceOver
+  say that screen's button as "Switch زر"; with `/` empty it said "Switch
+  Button". It ended with the launch: in the two launches after one that had
+  opened an Arabic fixture the button was "Switch Button".
 - Upstream issue: not searched yet (D25).
 
 ## FL-361

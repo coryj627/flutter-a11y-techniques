@@ -13,6 +13,6 @@ run() {
     -only-testing:"RunnerUITests/ProbeC27UITests/$1" \
     -derivedDataPath ../build/ios_uitest 2>&1 | grep -E "C27PROBE|error:|passed|failed|skipped" | grep -v "Test Suite"
 }
-for t in ${TESTS:-testTree testVoiceOver}; do run $t; done
+for t in ${TESTS:-testTree testVoiceOver testTreeArabic testVoiceOverArabic}; do run $t; done
 xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
 exit 0

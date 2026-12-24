@@ -8,7 +8,11 @@ import XCTest
 
 final class ProbeC27UITests: XCTestCase {
   let app = XCUIApplication()
-  let ids = (1...25).map { String(format: "p%02d", $0) }
+  /// Under Localizations.override(locale: Locale('ar')): in runs of their
+  /// own, after the rest, since the override changes the language of
+  /// VoiceOver's role words outside its screen (FL-360).
+  let arabic = ["p19", "p20"]
+  var ids: [String] { (1...25).map { String(format: "p%02d", $0) }.filter { !arabic.contains($0) } }
   let withButton = ["p05", "p06", "p07", "p08", "p23", "p24"]
 
   func log(_ s: String) { print("C27PROBE \(s)") }
@@ -33,7 +37,10 @@ final class ProbeC27UITests: XCTestCase {
     }
   }
 
-  func testTree() {
+  func testTree() { tree(ids) }
+  func testTreeArabic() { tree(arabic) }
+
+  func tree(_ ids: [String]) {
     for id in ids {
       open(id)
       log("==== \(id)")
@@ -46,7 +53,10 @@ final class ProbeC27UITests: XCTestCase {
     }
   }
 
-  func testVoiceOver() throws {
+  func testVoiceOver() throws { try voiceOver(ids) }
+  func testVoiceOverArabic() throws { try voiceOver(arabic) }
+
+  func voiceOver(_ ids: [String]) throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
     let vo = XCUIDevice.shared.voiceOverService

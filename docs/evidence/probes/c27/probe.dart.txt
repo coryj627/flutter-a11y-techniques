@@ -28,7 +28,10 @@ class ProbeApp extends StatelessWidget {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => FixtureScreen(
-            ids: fixtures.containsKey(name) ? [name] : fixtures.keys.toList(),
+            // Any other route, `/` included, is empty: `/` lies under each
+            // fixture, and with all of them on it p19's and p20's locale
+            // override was in every launch (README.md, "Role words").
+            ids: fixtures.containsKey(name) ? [name] : const [],
           ),
         );
       },

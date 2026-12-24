@@ -57,10 +57,15 @@ How each platform was looked at, and the raw output:
   `ios_probe.sh.txt`: the XCUITest elements of each fixture, before and
   after a tap, and a VoiceOver walk forward from the top of each fixture.
   Output: `ios.txt`. XCUITest element types: 1 other, 9 button, 43 image,
-  46 scroll view, 48 static text. VoiceOver said its own role words in
-  Arabic in this run ("زر", button; "صورة", image): the simulator's
-  VoiceOver was not in English. The app's texts were read in English, and
-  no finding below rests on a role word.
+  46 scroll view, 48 static text. VoiceOver said its role words in Arabic
+  in this run ("زر", button; "صورة", image), because of a mistake in the
+  probe ("Role words", below); no finding rests on a role word.
+- All of the above ran with a `/` route that built every fixture, under the
+  one that was opened. `probe.dart.txt` now has it empty, and
+  `ProbeC27UITests.swift.txt` and `ios_probe.sh.txt` now walk p19 and p20
+  in runs of their own; neither change was run through the whole probe
+  again. `ProbeC27LanguageUITests.swift.txt`, run by `ios_language.sh.txt`,
+  is the check of the role words. Output: `ios-language.txt`.
 
 ## What was found
 
@@ -96,3 +101,14 @@ How each platform was looked at, and the raw output:
 - **What a painted node drops** (p16 to p18, p22). `attributedLabel` alone:
   four nodes with no name. `attributedValue`: the label only. The custom
   action is on no node. The `Semantics` widget kept its `attributedLabel`.
+- **Role words** (iOS). The simulator's `AppleLanguages` was `en-US`
+  throughout. With p19 and p20 on the `/` route, under p05, VoiceOver said
+  p05's button as "Switch زر" on a newly installed app. With `/` empty and
+  nothing else changed it said "Switch Button". So a
+  `Localizations.override` on a route that only lies under the screen is
+  enough ([FL-360](../../../flutter-limitations.md#fl-360)). p05 was
+  "Switch Button" in both launches made after one that opened p19, with
+  nothing installed between, so the effect did not outlive the launch;
+  p19's own launch was not listened to in that run. The first of the two
+  was meant as a control in p19's launch, but `XCUIApplication.open(url)`
+  launches the app each time, so the output's words for it are wrong.
