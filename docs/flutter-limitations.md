@@ -12196,7 +12196,8 @@ yet), **Fixed in x.y** (verified on that version).
 - WCAG: none claimed. A button that opens a screen has a name and a role.
 - What is asked: MDN's `nav` is "a section of a page whose purpose is to
   provide navigation links", and Flutter's own documentation of
-  `SemanticsRole.navigation` says "contains navigation links". WCAG
+  `SemanticsRole.navigation` says "A region of a web page that contains
+  navigation links". WCAG
   technique ARIA11 is less strict: "navigational elements (usually links)".
   A plain HTML `nav` of links was run beside the probe
   (`nav_control.html`).

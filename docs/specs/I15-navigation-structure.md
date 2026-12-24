@@ -102,9 +102,10 @@ section 5 says for which platforms each criterion is claimed.
 | R7 | Each destination has a name and a role, says whether it is selected, and is reached and opened with the keyboard | 4.1.2, 1.3.1, 2.1.1 |
 
 On "links" in R4: Flutter's own documentation of `SemanticsRole.navigation`
-says the same ("contains navigation links"). WCAG technique ARIA11 is less
-strict: "navigational elements (usually links)". So buttons in a landmark
-are no WCAG failure, and none is claimed; they are not what MDN asks.
+says the same ("A region of a web page that contains navigation links").
+WCAG technique ARIA11 is less strict: "navigational elements (usually
+links)". So buttons in a landmark are no WCAG failure, and none is claimed;
+they are not what MDN asks.
 
 Met by `good-navigation-bar`, as the tests show:
 
