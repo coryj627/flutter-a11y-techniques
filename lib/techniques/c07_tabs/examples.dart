@@ -307,7 +307,12 @@ class BadNoSelectedState extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         PanelBox(
-          child: namedPanel(_slug, _sections[controller.index], activate),
+          child: TabBarView(
+            controller: controller,
+            children: [
+              for (final s in _sections) namedPanel(_slug, s, activate),
+            ],
+          ),
         ),
       ],
     ),
@@ -325,7 +330,9 @@ class BadPanelMerged extends StatelessWidget {
 
   // Defect: the panel's heading and its two texts are one item, because the
   // tab panel's node takes them all in: one long heading on Android and iOS,
-  // the panel's name, with no heading, on the web.
+  // the panel's name, with no heading, on the web. Nothing gives the panel
+  // its tab's name either; both come from putting the page straight into the
+  // TabBarView.
   @override
   Widget build(BuildContext context) => TabsDemo(
     slug: _slug,
@@ -363,8 +370,10 @@ class BadCupertinoTabBar extends StatelessWidget {
   static const _slug = 'bad-cupertino-tab-bar';
   static const _sections = [overview, activity, files];
 
-  // Defect: Flutter's Tab key never reaches the tabs, so a keyboard user
-  // cannot change the panel: no item of a CupertinoTabBar takes focus.
+  // Defect: Flutter's Tab key never reaches the tabs: no item of a
+  // CupertinoTabBar takes Flutter's keyboard focus. (On the web its tabs are
+  // also buttons, in no tab list, and its panel is no tab panel, which
+  // cannot be separated here.)
   @override
   Widget build(BuildContext context) => TabsDemo(
     slug: _slug,

@@ -36,6 +36,10 @@ const _all = [..._good, ..._bad];
 /// The examples whose tabs are a `TabBar`.
 const _tabBars = ['good-material', 'good-scrollable-icons', 'bad-panel-merged'];
 
+/// The examples whose panels are in a `TabBarView`, which gives the open one
+/// the tab panel role.
+const _tabViews = [..._tabBars, 'bad-no-selected-state'];
+
 List<Section> _sections(String slug) => slug == 'good-scrollable-icons'
     ? const [overview, messages, activity, files, people]
     : const [overview, activity, files];
@@ -142,7 +146,7 @@ List<SemanticsData> _inside(SemanticsNode node) {
 
 /// The one panel on the screen: the tab panel's node in a `TabBarView`, or
 /// else the node named by the open section.
-SemanticsNode _panel(String slug, Section s) => _tabBars.contains(slug)
+SemanticsNode _panel(String slug, Section s) => _tabViews.contains(slug)
     ? _node((d) => d.role == SemanticsRole.tabPanel)
     : _node(
         (d) =>
@@ -376,7 +380,7 @@ void main() {
           expect(data.headingLevel, 0);
           expect(
             data.role,
-            _tabBars.contains(slug)
+            _tabViews.contains(slug)
                 ? SemanticsRole.tabPanel
                 : SemanticsRole.none,
           );
@@ -417,8 +421,9 @@ void main() {
   group('the keyboard', () {
     for (final slug in [..._tabBars, 'bad-no-selected-state']) {
       // Each tab is a Tab stop, the arrow keys move focus and open nothing,
-      // they stop at the ends, and Home and End do nothing (FL-852). On the
-      // web the arrow keys do nothing (web_tests/c07_tabs.spec.js).
+      // Right on the last tab stays there, and Home and End do nothing
+      // (FL-852). On the web the arrow keys do nothing
+      // (web_tests/c07_tabs.spec.js).
       testWidgets('$slug: Tab stops on each tab, then in the panel; the arrow '
           'keys move without opening; Home and End do nothing', (tester) async {
         final handle = tester.ensureSemantics();
@@ -449,6 +454,37 @@ void main() {
         expect(_showing(tester, slug), 'Showing: Overview');
         handle.dispose();
       }, variant: _platforms);
+
+      // Left on the first tab goes to whatever control has its middle
+      // further left than the tab's left edge (FL-792). On a phone nothing
+      // has, and focus stays; in a wider window the example is centred, and
+      // the screen's Back button is.
+      for (final (size, end) in [
+        (const Size(411, 923), 'the first tab'),
+        (const Size(800, 600), 'back'),
+      ]) {
+        testWidgets('$slug: at ${size.width.toInt()} wide, Left on the first '
+            'tab goes to $end', (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug);
+          final ids = [for (final s in _sections(slug)) s.id];
+          final n = ids.length;
+          await _keys(tester, slug, LogicalKeyboardKey.tab, n + 1);
+          expect(_stop(tester, slug), ids.last);
+          expect(await _keys(tester, slug, LogicalKeyboardKey.arrowRight), [
+            ids.last,
+          ]);
+          expect(await _keys(tester, slug, LogicalKeyboardKey.arrowLeft, n), [
+            ...ids.reversed.skip(1),
+            end == 'back' ? 'back' : ids.first,
+          ]);
+          expect(_showing(tester, slug), 'Showing: Overview');
+          handle.dispose();
+        }, variant: _platforms);
+      }
 
       testWidgets('$slug: Space and Enter open the tab with focus, and focus '
           'stays on it', (tester) async {

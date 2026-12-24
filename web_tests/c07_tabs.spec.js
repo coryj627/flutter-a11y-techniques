@@ -88,6 +88,17 @@ function under(nodes, root) {
   return found;
 }
 
+/** What lies between the node `outer` and `inner` inside it, from the outside in: 'role "name"' for each. */
+function between(nodes, outer, inner) {
+  const parents = new Map(nodes.flatMap((n) => n.children.map((c) => [c, n])));
+  const found = [];
+  for (let n = parents.get(inner.id); n?.id !== outer.id; n = parents.get(n.id)) {
+    if (!n) throw new Error(`${inner.role} is not in ${outer.role} "${outer.name}"`);
+    found.unshift(`${n.role} "${n.name}"`);
+  }
+  return found;
+}
+
 test.describe('the tab list and its tabs (4.1.2)', () => {
   for (const slug of TAB_BARS) {
     test(`${slug}: an unnamed tab list, in a group named "Project Fern", holds a tab for each section`, async ({ page }) => {
@@ -101,6 +112,10 @@ test.describe('the tab list and its tabs (4.1.2)', () => {
       const groups = nodes.filter((n) => n.role === 'group' && n.name === 'Project Fern');
       expect(groups).toHaveLength(1);
       expect(under(nodes, groups[0])[0]).toBe('tablist');
+      // What VoiceOver enters on the way to a tab, which the walk's start
+      // form rests on (web_tests/vo/c07_vo_walks.js): the group, then the
+      // scroll view's, with no name, then the list.
+      expect(between(nodes, groups[0], lists[0])).toEqual(['group ""']);
     });
 
     test(`${slug}: aria-selected is true on the open tab and false on the others, and no tab has aria-controls`, async ({ page }) => {
@@ -134,19 +149,43 @@ test.describe('the tab list and its tabs (4.1.2)', () => {
   });
 
   // CupertinoTabBar on the web: buttons, by their tap alone (FL-006), with
-  // aria-current and no tab role (FL-854).
-  test('bad-cupertino-tab-bar: each tab is a button with aria-current, and there is no tab role', async ({ page }) => {
+  // aria-current and no tab role (FL-854), in no tab list, and a panel that
+  // is no tab panel. The place is the button's description, not its name.
+  test('bad-cupertino-tab-bar: each tab is a button with aria-current and its place as the description, and nothing is a tab, a tab list or a tab panel', async ({ page }) => {
     const slug = 'bad-cupertino-tab-bar';
     await open(page, slug);
-    expect(await page.getByRole('tab').count()).toBe(0);
-    for (const id of sections(slug)) {
+    for (const role of ['tab', 'tablist', 'tabpanel']) expect(await page.getByRole(role).count(), role).toBe(0);
+    for (const [i, id] of sections(slug).entries()) {
       await expect(tab(page, slug, id)).toHaveAttribute('aria-current', id === 'overview' ? 'true' : 'false');
+      await expect(tab(page, slug, id)).toHaveAttribute('aria-description', `Tab ${i + 1} of 3`);
     }
+    // The panel: a named group, which ends just before the first tab.
+    const nodes = await tree(page);
+    const group = nodes.filter((n) => n.role === 'group' && n.name === 'Overview');
+    expect(group).toHaveLength(1);
+    expect(under(nodes, group[0])).toEqual(['heading 3 About Fern', 'text A shared garden diary.', 'text Next meeting: 14 May.', 'button Follow Fern']);
   });
+
+  // FL-854: opening a CupertinoTabBar's tab replaces its element, so where
+  // VoiceOver's cursor then is has to be heard (web_tests/vo/c07_vo_walks.js);
+  // a TabBar's keeps its own, the control. Written to fail when either
+  // changes.
+  for (const slug of ['good-material', 'bad-cupertino-tab-bar']) {
+    const kept = slug === 'good-material';
+    test(`${slug}: the element of a tab that is opened is ${kept ? 'kept' : 'replaced'}`, async ({ page }) => {
+      await open(page, slug);
+      const before = await tab(page, slug, 'files').elementHandle();
+      await tab(page, slug, 'files').click();
+      await expect(showing(page, slug)).toHaveText(shown('files'));
+      await expect(tab(page, slug, 'files')).toHaveAttribute(kept ? 'aria-selected' : 'aria-current', 'true');
+      expect(await before.evaluate((e) => e.isConnected)).toBe(kept);
+    });
+  }
 });
 
 test.describe('the panel (1.3.1)', () => {
-  for (const slug of ['good-material', 'good-scrollable-icons']) {
+  // bad-no-selected-state too: its one defect is its buttons.
+  for (const slug of ['good-material', 'good-scrollable-icons', 'bad-no-selected-state']) {
     test(`${slug}: one tab panel, named by its tab, its heading, texts and button apart`, async ({ page }) => {
       await open(page, slug);
       for (const id of sections(slug)) {
@@ -255,24 +294,65 @@ test.describe('the keyboard', () => {
 });
 
 // The judge of the VoiceOver walk (web_tests/vo/c07_vo_walks.js), on
-// made-up phrases: no VoiceOver, no browser page.
+// made-up phrases: no VoiceOver, no browser page. The walk itself, with
+// speech between and after its captures, is run by
+// tool/test_voiceover_web_c07.py.
 test.describe('the VoiceOver judge', () => {
   const NOTE = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';
   const HINT = 'You are currently on a tab, inside of web content.';
+  // VoiceOver's help for a radio button, as F18's web recording heard it
+  // (docs/evidence/F18/voiceover-web.md, good-radio-back): it carries the
+  // control's place, and a sentence on the more content menu.
+  const PLACED = 'You are currently on a radio button, 3 of 5. To select this option, press Control-Option-Space. Press Control-Option-Command-Slash to bring up the more content menu.';
   const live = (slug) => walks.judgeLive(slug, walks.liveForms(slug));
   const line = (slug) => `Showing: ${walks.last(slug).name}`;
+  const movesOf = (slug) => Array.from({ length: walks.tabMoves(slug) }, (_, i) => walks.moveForms(slug, i));
+
+  test('VoiceOver\'s own help is taken out whole, its place and its last sentence too, and page speech beside it is kept', async () => {
+    const forms = [HINT, PLACED, PLACED.replace('3 of 5.', '3 of 5, inside of web content.'),
+      PLACED.replace(/radio button/, 'tab'), 'You are currently on a selected radio button, 4 of 5.',
+      'You are currently on a selected tab, 1 of 3, inside of web content.',
+      'You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.'];
+    for (const help of forms) {
+      expect(walks.speech(help), help).toBe('');
+      expect(walks.isHint(help), help).toBe(true);
+      expect(walks.speech(`Back button ${help}`), help).toBe('Back button');
+      expect(walks.isHint(`Back button ${help}`), help).toBe(false);
+      expect(walks.judgeStart('good-material', [`Back button ${help}`]).verdict, help).toBe('wrong');
+    }
+    for (const other of ['', NOTE, 'Files button']) expect(walks.isHint(other), other).toBe(false);
+  });
 
   test('each place accepts its forms whole, and nothing more', async () => {
     for (const slug of walks.ALL) {
       for (const form of walks.startForms(slug)) expect(walks.judgeStart(slug, [form, HINT]).verdict, form).toBe('right');
       expect(walks.judgeStart(slug, [`${walks.startForms(slug)[0]} Back button`]).verdict, slug).toBe('wrong');
       expect(walks.judgeStart(slug, []).verdict, slug).toBe('wrong');
-      expect(walks.judgeStart(slug, [HINT]).verdict, slug).toBe('wrong');
-      const moves = walks.tabs(slug).map((_, i) => walks.moveForms(slug, i));
+      // Only the hint was caught: the reader missed the words.
+      expect(walks.judgeStart(slug, [HINT]).verdict, slug).toBe('incomplete');
+      const moves = movesOf(slug);
       expect(walks.judgeTabs(slug, moves).verdict, slug).toBe('right');
       expect(walks.judgeTabs(slug, moves.slice(0, -1)).verdict, slug).toBe('incomplete');
       expect(walks.judgeTabs(slug, moves.slice(1)).verdict, slug).toBe('wrong');
       expect(walks.judgeTabs(slug, [...moves, ['x']]).verdict, slug).toBe('wrong');
+      // A move that heard only a hint is never right; one that heard nothing is wrong.
+      expect(walks.judgeTabs(slug, [moves[0], [PLACED], ...moves.slice(2)]).verdict, slug).toBe('incomplete');
+      expect(walks.judgeTabs(slug, [moves[0], [], ...moves.slice(2)]).verdict, slug).toBe('wrong');
+      expect(walks.judgeTabs(slug, [moves[0], [HINT], ['Back button']]).verdict, slug).toBe('wrong');
+    }
+  });
+
+  test('the group\'s name is required where focus enters it, and on the way back', async () => {
+    for (const slug of walks.ALL) {
+      const group = slug === 'bad-cupertino-tab-bar' ? 'Overview group' : 'Project Fern group';
+      for (const form of walks.startForms(slug)) {
+        expect(form.endsWith(` ${group}`), form).toBe(true);
+        expect(walks.judgeStart(slug, [form.slice(0, -group.length - 1)]).verdict, form).toBe('wrong');
+      }
+    }
+    for (const slug of walks.ALL.filter((s) => walks.rows(s).includes('back'))) {
+      expect(walks.backForms(slug), slug).toEqual(['Project Fern group']);
+      expect(walks.judgeBack(slug, ['tab group']).verdict, slug).toBe('wrong');
     }
   });
 
@@ -280,7 +360,12 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.moveForms('good-material', 0)).toEqual(['Overview selected tab 1 of 3']);
     expect(walks.moveForms('good-scrollable-icons', 1)).toEqual(['Messages, 3 new tab 2 of 5']);
     expect(walks.moveForms('bad-no-selected-state', 0)).toEqual(['Overview button']);
-    expect(walks.moveForms('bad-cupertino-tab-bar', 0)).toEqual(['Overview current item button']);
+    // Out of the panel, a named group, first. The place is the button's
+    // description, read between its name and its state.
+    expect(walks.moveForms('bad-cupertino-tab-bar', 0)).toEqual(['end of Overview group']);
+    expect(walks.moveForms('bad-cupertino-tab-bar', 1)).toEqual(['Overview Tab 1 of 3 current item button']);
+    expect(walks.moveForms('bad-cupertino-tab-bar', 2)).toEqual(['Activity Tab 2 of 3 button']);
+    expect(walks.liveForms('bad-cupertino-tab-bar')).toEqual(['Activity Tab 2 of 3 button']);
     expect(walks.judgeTabs('good-material', [['Overview tab 1 of 3']]).verdict).toBe('wrong');
     expect(walks.judgeTabs('bad-no-selected-state', [['Overview selected button']]).verdict).toBe('wrong');
   });
@@ -288,18 +373,29 @@ test.describe('the VoiceOver judge', () => {
   test('the panel is read by its parts in order; an unnamed group never stands in for one', async () => {
     for (const slug of walks.ALL.filter((s) => walks.rows(s).includes('panel'))) {
       const parts = walks.panelParts(slug).map((p) => [p]);
+      expect(parts[1], slug).toEqual(['end of Project Fern group']);
+      expect(parts[2][0].endsWith(' tab panel'), slug).toBe(true);
       expect(walks.judgePanel(slug, parts).verdict, slug).toBe('right');
       expect(walks.panelDone(slug, parts), slug).toBe(true);
       expect(walks.judgePanel(slug, parts.slice(0, -1)).verdict, slug).toBe('incomplete');
-      expect(walks.judgePanel(slug, [parts[0], ...parts.slice(2), ['Back button']]).verdict, slug).toBe('wrong');
+      expect(walks.judgePanel(slug, [parts[0], ...parts.slice(2)]).verdict, `${slug}: the group's end missing`).toBe('wrong');
       // The group before the panel, in place of it, and in place of every part.
       expect(walks.judgePanel(slug, [parts[0], ['group'], ...parts.slice(1)]).verdict, slug).toBe('wrong');
+      expect(walks.judgePanel(slug, [parts[0], parts[1], ['group'], ...parts.slice(2)]).verdict, slug).toBe('wrong');
       expect(walks.judgePanel(slug, [...parts.slice(0, 1), ...Array(6).fill(['group'])]).verdict, slug).toBe('wrong');
       expect(walks.judgePanel(slug, [parts[0], []]).verdict, slug).toBe('wrong');
+      // A move that heard only a hint: the rest may follow, and the row is never right.
+      for (let i = 0; i < parts.length; i++) {
+        const missed = parts.map((p, k) => (k === i ? [HINT] : p));
+        expect(walks.judgePanel(slug, missed).verdict, `${slug}: part ${i} missed`).toBe('incomplete');
+        expect(walks.judgePanel(slug, [...missed.slice(0, i + 1), ['Back button']]).verdict, slug).toBe('wrong');
+      }
     }
     const parts = walks.panelParts('good-material').map((p) => [p]);
-    expect(walks.judgePanel('good-material', [...parts.slice(0, 2), ['group'], ...parts.slice(2)]).verdict).toBe('right');
-    expect(walks.judgePanel('good-material', [...parts.slice(0, 2), ...Array(5).fill(['group'])]).verdict).toBe('wrong');
+    expect(walks.judgePanel('good-material', [...parts.slice(0, 3), ['group'], ...parts.slice(3)]).verdict).toBe('right');
+    expect(walks.judgePanel('good-material', [...parts.slice(0, 3), ...Array(4).fill(['group'])]).verdict).toBe('wrong');
+    // The words of one part said twice in one move are still that part.
+    expect(walks.judgePanel('good-material', [parts[0], parts[1], [...parts[2], ...parts[2]], ...parts.slice(3)]).verdict).toBe('right');
     // A notification may hide a part; the row is then never right.
     const spoiled = walks.judgePanel('good-material', [parts[0], [NOTE], ...parts.slice(2)]);
     expect(walks.status(spoiled)).toBe('incomplete-notification');
@@ -309,14 +405,73 @@ test.describe('the VoiceOver judge', () => {
   test('the change is judged only when the tab opened and the capture was live', async () => {
     for (const slug of walks.ALL) {
       const said = walks.changeForms(slug).slice(0, 1);
-      expect(walks.judgeChange(slug, said, line(slug), live(slug)).verdict, slug).toBe('right');
-      expect(walks.judgeChange(slug, said, 'Showing: Overview', live(slug)).verdict, slug).toBe('incomplete');
-      expect(walks.judgeChange(slug, said, line(slug), walks.judgeLive(slug, [HINT])).verdict, slug).toBe('incomplete');
-      expect(walks.judgeChange(slug, said, line(slug), walks.judgeLive(slug, ['Back button'])).verdict, slug).toBe('wrong');
-      expect(walks.judgeChange(slug, ['Back button'], 'Showing: Overview', null).verdict, slug).toBe('wrong');
+      const judge = (phrases, showing, after) => walks.judgeChange(slug, phrases, showing, after, { baseline: HINT }).verdict;
+      expect(judge(said, line(slug), live(slug)), slug).toBe('right');
+      expect(judge(said, line(slug), walks.judgeLive(slug, [HINT])), slug).toBe('incomplete');
+      expect(judge(said, line(slug), walks.judgeLive(slug, ['Back button'])), slug).toBe('wrong');
+      expect(judge(['Back button'], 'Showing: Overview', null), slug).toBe('wrong');
+      // Nothing said and nothing opened: the press may not have arrived.
+      expect(judge([], 'Showing: Overview', live(slug)), slug).toBe('incomplete');
+      for (const unread of [null, '']) expect(judge(said, unread, live(slug)), slug).toBe('incomplete');
     }
     expect(walks.judgeChange('good-material', [], line('good-material'), live('good-material')).verdict).toBe('wrong');
     expect(walks.judgeChange('bad-no-selected-state', ['selected'], line('bad-no-selected-state'), live('bad-no-selected-state')).verdict).toBe('wrong');
+  });
+
+  test('a line that names another section, or "selected" with nothing opened, is wrong before anything incomplete', async () => {
+    for (const slug of walks.ALL) {
+      const other = walks.tabs(slug)[1].split(',')[0];
+      const said = walks.changeForms(slug);
+      for (const phrases of [said.slice(0, 1), [], [NOTE]]) {
+        expect(walks.status(walks.judgeChange(slug, phrases, `Showing: ${other}`, null, { baseline: HINT })), slug).toBe('wrong');
+      }
+      for (const form of said) {
+        for (const phrases of [[form], [form, NOTE], [`${form} Claude, Done`, form]]) {
+          expect(walks.status(walks.judgeChange(slug, phrases, 'Showing: Overview', null, { baseline: HINT })), slug).toBe('wrong');
+        }
+      }
+    }
+  });
+
+  test('silence is told from a repeat only after VoiceOver\'s own hint', async () => {
+    for (const slug of ['bad-no-selected-state', 'bad-cupertino-tab-bar']) {
+      const judge = (phrases, baseline) => walks.judgeChange(slug, phrases, line(slug), live(slug), { baseline });
+      expect(judge([], PLACED).verdict, slug).toBe('right');
+      for (const baseline of ['Files button', NOTE, '', undefined]) {
+        expect(judge([], baseline).verdict, `${slug} after "${baseline}"`).toBe('incomplete');
+      }
+      expect(judge([], 'Files button').reason).toContain('a repeat could not be told from silence');
+      expect(judge(['Files button'], 'Files button').verdict, slug).toBe('wrong');
+    }
+  });
+
+  test('what is said after a capture ended makes its row worse, and never supplies what it missed', async () => {
+    const slug = 'good-material';
+    const [form] = walks.startForms(slug);
+    const late = (phrases, ...more) => ({ phrases, late: more });
+    expect(walks.judgeStart(slug, late([form], HINT, NOTE)).verdict).toBe('right');
+    expect(walks.judgeStart(slug, late([form], 'Back button')).verdict).toBe('wrong');
+    expect(walks.judgeStart(slug, late([HINT], form)).verdict).toBe('incomplete');
+    expect(walks.judgeStart(slug, late([], form)).verdict).toBe('wrong');
+    expect(walks.status(walks.judgeStart(slug, late([form], `${form} Claude, Done`)))).toBe('incomplete-notification');
+    const moves = movesOf(slug);
+    expect(walks.judgeTabs(slug, [...moves.slice(0, -1), late(moves.at(-1), HINT)]).verdict).toBe('right');
+    expect(walks.judgeTabs(slug, [...moves.slice(0, -1), late(moves.at(-1), 'Back button')]).verdict).toBe('wrong');
+    const parts = walks.panelParts(slug).map((p) => [p]);
+    expect(walks.judgePanel(slug, [...parts.slice(0, -1), late(parts.at(-1), HINT)]).verdict).toBe('right');
+    expect(walks.judgePanel(slug, [...parts.slice(0, -1), late(parts.at(-1), 'Back button')]).verdict).toBe('wrong');
+    // The next part before the move to it, or an earlier one again.
+    expect(walks.judgePanel(slug, [late(parts[0], ...parts[1]), ...parts.slice(1)]).verdict).toBe('wrong');
+    expect(walks.judgePanel(slug, [parts[0], late(parts[1], ...parts[0]), ...parts.slice(2)]).verdict).toBe('wrong');
+    // The part a move missed, said late: the row stays incomplete.
+    expect(walks.judgePanel(slug, [parts[0], late([HINT], ...parts[1]), ...parts.slice(2)]).verdict).toBe('incomplete');
+    const change = (heard, after = live(slug)) => walks.judgeChange(slug, heard, line(slug), after, { baseline: HINT }).verdict;
+    expect(change(late(['selected'], HINT))).toBe('right');
+    expect(change(late(['selected'], 'Back button'))).toBe('wrong');
+    expect(change(late([], 'selected'))).toBe('wrong');
+    expect(change(late(['selected']), walks.judgeLive(slug, late(walks.liveForms(slug), 'Back button')))).toBe('wrong');
+    const bad = 'bad-no-selected-state';
+    expect(walks.judgeChange(bad, late([], 'selected'), line(bad), live(bad), { baseline: HINT }).verdict).toBe('wrong');
   });
 
   test('a notification spoils a capture, and never hides wrong speech', async () => {

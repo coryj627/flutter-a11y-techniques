@@ -111,7 +111,9 @@ final c07Tabs = Technique(
       variant: ExampleVariant.material,
       defect:
           "The panel's heading and its two texts are one item: one long "
-          "heading on Android and iOS, the panel's name on the web.",
+          "heading on Android and iOS, the panel's name on the web. Nothing "
+          "gives the panel its tab's name either; both come from putting the "
+          'page straight into the TabBarView.',
       builder: (_) => const BadPanelMerged(),
     ),
     TechniqueExample.bad(
@@ -119,9 +121,10 @@ final c07Tabs = Technique(
       title: 'CupertinoTabBar and the keyboard',
       variant: ExampleVariant.cupertino,
       defect:
-          "Flutter's Tab key never reaches the tabs, so a keyboard user "
-          'cannot change the panel. (On Android and iOS, opening a tab also '
-          "loses a screen reader's place, which cannot be separated here.)",
+          "Flutter's Tab key never reaches the tabs. (On Android and iOS, "
+          "opening a tab also loses a screen reader's place. On the web the "
+          'tabs are also buttons with aria-current, in no tab list, and the '
+          'panel is no tab panel. Neither can be separated here.)',
       builder: (_) => const BadCupertinoTabBar(),
     ),
   ],
