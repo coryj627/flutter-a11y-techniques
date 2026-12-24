@@ -347,8 +347,13 @@ yet), **Fixed in x.y** (verified on that version).
   remains but does nothing.
 - Also in F12 (2026-12-18): `good-cupertino`'s Increase, disabled at its maximum, is enabled with its tap action on Android and iOS and has no `aria-disabled` on the web; asserted by every F12 tree layer. Flutter's keyboard focus still leaves it (FL-633).
 - Also in I07 (2026-12-24): `good-cupertino`'s Larger, disabled at Extra
-  large, is enabled with its click action on Android
-  (`docs/evidence/probes/i07/android-tree.txt`).
+  large, is enabled with its click action on Android, enabled on iOS, and
+  has no `aria-disabled` on the web; asserted by the tests at Extra large
+  (FL-633) in `test/techniques/i07_adjustable_test.dart`,
+  `web_tests/i07_adjustable.spec.js`, `I07AdjustableTest`
+  (`cupertino_tabGoesPastTheSliderToTheButtonsAndSpaceMovesTheSize`) and
+  `I07AdjustableUITests` (`testGoodCupertinoAtTheEndFocusGoesToSmaller`),
+  each written to fail when this is fixed.
 - Upstream issue: none found in three searches of flutter/flutter on
   2026-11-12. To be filed.
 
@@ -402,6 +407,13 @@ yet), **Fixed in x.y** (verified on that version).
   `showCupertinoModalPopup`, does not open on Enter on the web; Space
   does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
   Space as the positive control in the same test.
+- Also in I07 (2026-12-24): Enter does nothing on Larger in
+  `good-cupertino`, `bad-no-adjust` and `bad-next-value` on the web, and
+  Space presses it. Asserted by `web_tests/i07_adjustable.spec.js`,
+  written to fail when Enter presses it, with Space as the positive control
+  in the same test. The buttons are those examples' only way for the
+  keyboard ([FL-120](#fl-120)); the web is a limitation for I07 in any
+  case ([FL-028](#fl-028)).
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -1848,12 +1860,13 @@ yet), **Fixed in x.y** (verified on that version).
   each time while the value stayed 1.00 (the I07 probe's p06). I07
   `bad-stuck-step` words that value too, so that the only defect is that
   nothing moves.
-- And at an end: in I07 `bad-next-value` a decrease at Small, which changes
-  nothing, leaves the node reading "0%, Text size" while the screen says
-  "Small" (`I07AdjustableTest`,
+- And at the ends: in I07 `bad-next-value` a decrease at Small, which
+  changes nothing, leaves the node reading "0%, Text size" while the screen
+  says "Small", and an increase at Extra large "100%, Text size"
+  (`I07AdjustableTest`,
   `eachAdjustActionMovesItOneSizeAndItStopsAtTheEnds`).
-- The web never speaks either value: only `aria-valuetext`, which is the
-  current value (I07's web test of `bad-next-value`).
+- Neither value reaches the web page: `aria-valuetext` is the current value
+  (I07's web test of `bad-next-value`).
 - Upstream issue: not searched yet (D25). This is probably intended.
 
 ## FL-039
@@ -2489,9 +2502,11 @@ yet), **Fixed in x.y** (verified on that version).
 - The same in F13 (2026-12-18): a `CupertinoPicker`'s range input on the
   web is a stand-in of the same kind; its value text is the chosen item.
 - The same in I07 (2026-12-24): each slider's input has the stand-ins 0, 1
-  and 2 for a value of 1 in a range of 0 to 3. At the last value the
-  input still has room for a step up, which moves the input and changes
-  nothing; further steps up send no event, and the next step down works
+  and 2 for a value of 1 in a range of 0 to 3. At the last value a
+  step up moves the input and changes nothing. On the `CupertinoSlider`
+  further steps up then send no event; on the Material `Slider` each one
+  sends its event and moves the stand-in numbers up by one, with
+  `aria-valuetext` unchanged. On both the next step down works
   (`docs/evidence/probes/i07/web.txt`). A plain range input at its maximum
   sends no event either. A `CupertinoPicker` at its last item has no
   increase action, and its input's maximum is its value.
@@ -10949,6 +10964,9 @@ yet), **Fixed in x.y** (verified on that version).
   slider, inside the `MergeSemantics` that joins it to its text. In a merge
   the parent's words are read in place of the slider's percentages, and the
   slider keeps its own role and its own increase and decrease actions.
+  The documentation of `increasedValue` and `decreasedValue` asks for
+  `onIncrease` and `onDecrease` with them: here they are the slider's own,
+  on the same node after the merge.
   Measured on every platform with the same slider without the words as the
   control (`docs/evidence/probes/i07/`, p01 and p02): TalkBack "Medium" and
   "Large" where the control said "33%" and "67%"; VoiceOver
@@ -12186,18 +12204,21 @@ yet), **Fixed in x.y** (verified on that version).
   `divisions` is the only parameter that sets the step, and it also makes a
   drag snap to the same steps. There is none for a slider that is dragged
   freely and stepped by a suitable amount.
-- Measured: Flutter's own sample for `semanticFormatterCallback` is a
-  slider from 20 to 330 read in whole dollars, with no `divisions`. From 20
-  one step goes to 35.50 as Android and to 51 as iOS. TalkBack says "36
-  dollars" for 35.50, and VoiceOver on iOS "51 dollars".
+- Measured on a slider with the numbers and the wording of Flutter's sample
+  for `semanticFormatterCallback`, from 20 to 330 read in whole dollars
+  with no `divisions`, whose `onChanged` keeps the exact value (p11): from
+  20 one step goes to 35.50 as Android and to 51 as iOS. TalkBack says "36
+  dollars" for 35.50, and VoiceOver on iOS "51 dollars". The sample itself
+  rounds in its `onChanged`, so there it is 36.
 - Effect: a screen reader or keyboard user cannot reach most of the values a
   drag can. Where the app rounds to a coarse value the step can round back
   to where it was, and then these users cannot change it at all (I07
   `bad-stuck-step`).
 - Workaround: always give `divisions`, chosen so that one step is one
   meaningful unit (with `divisions: 310` the same slider goes to 21, then
-  22). The drag then snaps to those units too. No workaround for a slider
-  that has to be dragged freely.
+  22). The drag then snaps to those units too. None through the
+  widget's parameters for a slider that has to be dragged freely; adjust
+  actions written by hand round it were not tried.
 - Reproduce: `/t/I07/bad-stuck-step`; `Slider(min: 20, max: 330, ...)` and
   one swipe up.
 - Upstream issue: not searched yet (D25).

@@ -21,7 +21,7 @@ and Extra large, starting at Medium.
 | p08 | p04 starting at Extra large |
 | p09 | `CupertinoPicker` starting at its last item |
 | p10 | p01 starting at Extra large |
-| p11 | The slider of Flutter's sample for `semanticFormatterCallback`: 20 to 330, whole dollars, no `divisions` |
+| p11 | A slider with the numbers and the wording of Flutter's sample for `semanticFormatterCallback`: 20 to 330, whole dollars, no `divisions`. Its `onChanged` keeps the exact value, where the sample rounds it |
 
 On the web the probe spec added a plain HTML control: h01, an `<input
 type="range">` whose listener puts its value back, and one at its maximum.
