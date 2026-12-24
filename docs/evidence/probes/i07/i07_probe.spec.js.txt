@@ -1,0 +1,87 @@
+// I07 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/i07/i07_probe.spec.js.txt with i07probe.config.js.txt).
+// For each fixture of lib/probe.dart, in Chromium: the control's elements;
+// a change through its input, as a screen reader's adjust command makes it
+// (value moved to the end of the stand-in range, then a change event), twice,
+// with the input's numbers after each, and then the browser's own arrow key
+// on the focused input; and Tab with the arrow keys. h01 is the control in
+// plain HTML: a range input of four steps whose listener puts the value
+// back.
+import { test } from '@playwright/test';
+
+const ids = Array.from({ length: 11 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+const log = (...a) => console.log('I07WEB', ...a.map((x) => String(x).replace(/\n/g, '\\n')));
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-value`).waitFor();
+  await page.waitForTimeout(900);
+}
+
+const state = async (page, id) => `${await byId(page, `${id}-value`).textContent()}, ${await byId(page, `${id}-changes`).textContent()}`;
+
+const elements = (page, id) => byId(page, `${id}-control`).evaluate((w) => [w, ...w.querySelectorAll('*')].map((e) => {
+  const attrs = [...e.attributes].filter((a) => !/^(style|id)$/.test(a.name)).map((a) => `${a.name}="${a.value}"`).join(' ');
+  const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+  return `<${e.tagName.toLowerCase()} ${attrs}>${own}`;
+}).join(' '));
+
+const numbers = (input) => input.evaluate((e) => `value=${e.value} min=${e.min} max=${e.max} now=${e.getAttribute('aria-valuenow')} valuemin=${e.getAttribute('aria-valuemin')} valuemax=${e.getAttribute('aria-valuemax')} text="${e.getAttribute('aria-valuetext')}" disabled=${e.disabled}`);
+
+const adjust = (input, by) => input.evaluate((e, d) => {
+  const before = e.value;
+  if (d > 0) e.stepUp(); else e.stepDown();
+  if (e.value === before) return `the input did not move from ${before}: no event`;
+  e.dispatchEvent(new Event('change', { bubbles: true }));
+  return `${before} to ${e.value}, change sent`;
+}, by);
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    await fresh(page, id);
+    log(id, 'elements', await elements(page, id));
+    const input = byId(page, `${id}-control`).locator('input[type="range"]');
+    if (await input.count()) {
+      log(id, 'start', await numbers(input));
+      for (const by of [1, 1, 1, -1]) {
+        const did = await adjust(input, by);
+        await page.waitForTimeout(400);
+        log(id, by > 0 ? 'step up' : 'step down', '|', did, '|', await numbers(input), '|', await state(page, id));
+      }
+      await fresh(page, id);
+      await input.focus();
+      for (const k of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(400);
+        log(id, 'focused by script,', k, '|', await numbers(input), '|', await state(page, id));
+      }
+    } else log(id, 'no range input');
+    await fresh(page, id);
+    for (let i = 0; i < 12; i++) {
+      const k = i % 2 ? 'ArrowRight' : 'Tab';
+      await page.keyboard.press(k);
+      await page.waitForTimeout(250);
+      const at = await page.evaluate(() => { const e = document.activeElement; return `${e.tagName.toLowerCase()} ${e.getAttribute('role') ?? ''} "${e.getAttribute('aria-label') ?? e.textContent.slice(0, 30)}"`; });
+      log(id, 'keys', k, '->', at, '|', await state(page, id));
+    }
+  });
+}
+
+test('h01', async ({ page }) => {
+  await page.setContent(`<!doctype html><title>h01</title><label for="r">Text size</label>
+    <input id="r" type="range" min="0" max="3" step="1" value="1" aria-valuetext="Medium">`);
+  const input = page.locator('#r');
+  await input.evaluate((e) => { window.n = 0; e.addEventListener('change', () => { window.n += 1; e.value = '1'; }); });
+  await input.focus();
+  for (const k of ['ArrowRight', 'ArrowRight']) {
+    await page.keyboard.press(k);
+    log('h01 plain input put back by its listener', k, await numbers(input), 'changes heard:', await page.evaluate(() => window.n));
+  }
+  await input.evaluate((e) => { const c = e.cloneNode(); e.replaceWith(c); window.n = 0; c.addEventListener('change', () => { window.n += 1; }); });
+  await input.evaluate((e) => { e.value = '3'; });
+  await input.focus();
+  await page.keyboard.press('ArrowRight');
+  log('h01 at its maximum, ArrowRight', await numbers(input), 'changes heard:', await page.evaluate(() => window.n));
+});
