@@ -134,14 +134,16 @@ class I07AdjustableTest : TechniqueTest("I07") {
                 assertTrue("$slug to $size", control(slug).performAction(action))
                 waitForCount(slug, ++changes)
                 waitForText(slug, "$size, Text size")
+                // Past an end the size stays. The app then has nothing to
+                // send, so what the bridge put in stays too (FL-038): in
+                // bad-next-value, its defect, "100%" while the screen says
+                // "Extra large", and "0%" at "Small". The step back that
+                // follows is the positive control.
+                val percent = mapOf("Extra large" to "100%", "Small" to "0%")[size] ?: continue
+                assertTrue("$slug past $size", control(slug).performAction(action))
+                assertNothingChanges(slug, "a step past $size", changes,
+                    "${if (slug == "bad-next-value") percent else size}, Text size")
             }
-            // Past the end the size stays. The app then has nothing to
-            // send, so what the bridge put in stays too (FL-038): in
-            // bad-next-value, its defect, "0%" while the screen says
-            // "Small". The step back up is the positive control.
-            assertTrue("$slug past Small", control(slug).performAction(BACKWARD))
-            val word = if (slug == "bad-next-value") "0%" else "Small"
-            assertNothingChanges(slug, "a step past Small", changes, "$word, Text size")
             assertTrue(slug, control(slug).performAction(FORWARD))
             waitForCount(slug, changes + 1)
             waitForText(slug, "Medium, Text size")
@@ -191,6 +193,11 @@ class I07AdjustableTest : TechniqueTest("I07") {
             waitForCount(slug, 2)
             waitForText(slug, "Extra large, Text size")
             waitForStop("i07-$slug-smaller", "$slug: focus at the end (FL-633)")
+            // FL-001: Larger, disabled, is still enabled with its click
+            // action. Written to fail when a CupertinoButton says so.
+            val larger = node("i07-$slug-larger")
+            assertTrue("$slug: Larger enabled at Extra large (FL-001)", larger.isEnabled)
+            assertTrue("$slug: Larger's click action at Extra large (FL-001)", larger.hasClickAction())
             key("SPACE")
             waitForCount(slug, 3)
             waitForText(slug, "Large, Text size")
@@ -211,6 +218,16 @@ class I07AdjustableTest : TechniqueTest("I07") {
             key(name)
             assertNothingChanges(slug, name, 0, "Medium, Text size")
         }
+        // The positive control for the keys: the next Tab goes from the
+        // slider, the last stop, round to Back, whose Space closes the
+        // example. So the keys arrive, and focus was on the slider.
+        key("TAB")
+        key("SPACE")
+        val end = System.currentTimeMillis() + 5_000
+        val isOpen = { all().any { it.viewIdResourceName == "i07-$slug-count" } }
+        while (isOpen() && System.currentTimeMillis() < end) Thread.sleep(100)
+        assertFalse("$slug: Tab goes on to Back, and Space there closes the example", isOpen())
+        open(slug)
         for (action in listOf(FORWARD, FORWARD, BACKWARD, BACKWARD)) {
             assertTrue("the slider takes the action", control(slug).performAction(action))
             assertNothingChanges(slug, "an adjust action", 0, "Medium, Text size")

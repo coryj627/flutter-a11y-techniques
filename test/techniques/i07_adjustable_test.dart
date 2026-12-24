@@ -286,9 +286,51 @@ void main() {
             .enabled,
         isFalse,
       );
+      // FL-001: it reports no enabled state, and keeps its tap action.
+      // Written to fail when a disabled CupertinoButton says so.
+      final larger = dataById(_id(slug, 'larger'));
+      expect(larger.flagsCollection.isEnabled, Tristate.none);
+      expect(larger.hasAction(SemanticsAction.tap), isTrue);
       expect(_stop(slug), 'smaller');
       await _press(tester, LogicalKeyboardKey.space);
       expect(_shown(tester, slug), 'Large');
+      handle.dispose();
+    }, variant: _platforms);
+
+    // By taps: with the keyboard, focus leaves Smaller at Small (FL-633).
+    testWidgets('good-cupertino: at Small, Smaller is disabled', (
+      tester,
+    ) async {
+      const slug = 'good-cupertino';
+      Future<void> tap(String part) async {
+        await tester.tap(byId(_id(slug, part)), warnIfMissed: false);
+        await tester.pumpAndSettle();
+      }
+
+      bool enabled() => tester
+          .widget<CupertinoButton>(
+            find.descendant(
+              of: byId(_id(slug, 'smaller')),
+              matching: find.byType(CupertinoButton),
+            ),
+          )
+          .enabled;
+
+      final handle = tester.ensureSemantics();
+      await _open(tester, slug);
+      expect(enabled(), isTrue);
+      await tap('smaller');
+      expect(_shown(tester, slug), 'Small');
+      expect(_count(tester, slug), 1);
+      expect(enabled(), isFalse);
+      await tap('smaller');
+      expect(_shown(tester, slug), 'Small');
+      expect(_count(tester, slug), 1);
+      // The positive control.
+      await tap('larger');
+      expect(_shown(tester, slug), 'Medium');
+      expect(_count(tester, slug), 2);
+      expect(enabled(), isTrue);
       handle.dispose();
     }, variant: _platforms);
   });

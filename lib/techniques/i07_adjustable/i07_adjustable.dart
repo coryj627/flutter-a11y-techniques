@@ -20,7 +20,8 @@ final i07Adjustable = Technique(
       'On the web an adjustable control has no name: Flutter 3.47 makes '
       'every one a slider element and puts the label on an element around it '
       '(limitation FL-028, fixed in Flutter 3.50 according to its source). '
-      'There is no workaround in the SDK.',
+      'There is no workaround in the SDK. Enter does not press a '
+      'CupertinoButton there either (FL-002); Space does.',
     ),
   },
   wcag: const [
@@ -92,7 +93,10 @@ final i07Adjustable = Technique(
       variant: ExampleVariant.cupertino,
       defect:
           'The slider is read as text, "Text size, Medium": nothing says it '
-          'can be adjusted, and swiping up or down does not change it.',
+          'can be adjusted, and swiping up or down does not change it. '
+          'Not part of this defect: at Extra large its button Larger, and at '
+          'Small its Smaller, is not reported as disabled, a limitation of '
+          'the widget (FL-001).',
       builder: (_) => const BadNoAdjust(),
     ),
     TechniqueExample.bad(
@@ -100,10 +104,12 @@ final i07Adjustable = Technique(
       title: 'Slider that says a percentage after each step on Android',
       variant: ExampleVariant.cupertino,
       defect:
-          'After a swipe up from Medium the screen says "Large" and the '
-          'screen reader says "67%". This is on Android only: iOS and the '
-          'web say the value the slider then has. On the web the slider has '
-          'no name, a limitation of the widget (FL-028).',
+          'After the adjust action TalkBack\'s swipe up sends, from Medium, '
+          'the screen says "Large" and TalkBack says "67%". This is on '
+          'Android only: iOS and the web say the value the slider then has. '
+          'Not part of this defect, but limitations of the widgets: on the '
+          'web the slider has no name (FL-028), and a step button at its '
+          'limit is not reported as disabled (FL-001).',
       builder: (_) => const BadNextValue(),
     ),
   ],

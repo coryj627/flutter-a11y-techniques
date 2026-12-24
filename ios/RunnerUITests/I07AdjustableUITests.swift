@@ -161,6 +161,9 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       press(Self.space)
       expectCount(slug, n)
       expectValue(slug, size, "after Space \(n)")
+      // FL-001: Larger, disabled at Extra large, is still reported as
+      // enabled. Written to fail when a CupertinoButton says so.
+      if n == 2 { XCTAssertTrue(button(slug, "larger").isEnabled, "Larger at Extra large (FL-001)") }
     }
   }
 
@@ -179,7 +182,14 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       XCTAssertEqual(count(slug), 0, "after \(key.rawValue)")
       XCTAssertEqual(value(slug), "Medium", "after \(key.rawValue)")
     }
-    // The positive control: the slider works by touch.
+    // The positive control for the keys: the next Tab goes from the slider,
+    // the last stop, round to Back, whose Space closes the example. So the
+    // keys arrive, and focus was on the slider.
+    press(Self.tab)
+    press(Self.space)
+    XCTAssertTrue(countElement(slug).waitForNonExistence(timeout: 5), "Tab goes on to Back, and Space there closes it")
+    open(slug)
+    // The positive control for the slider: it works by touch.
     point(setting(slug), along: 0.98).tap()
     expectCount(slug, 1)
     expectValue(slug, "Extra large", "after a tap near the end of the track")
@@ -227,25 +237,47 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       app.swipeUp()
       sleep(3)
       let up = said { try voiceOver.currentSpeech().utterance }
+      // currentSpeech() goes on returning the last utterance while nothing
+      // new is said (docs/evidence/probes/c26/currentSpeech.txt). So before
+      // a swipe that is to be answered with the same word as the one before
+      // it, the cursor goes away and back: the long reading of the setting
+      // is then the last utterance, and the short word after the swipe is
+      // the swipe's own.
+      func reread() -> String {
+        _ = said { try voiceOver.moveBackward().utterance }
+        return said { try voiceOver.moveForward().utterance }
+      }
+      var between = ""
+      if slug == "bad-stuck-step" {
+        between = reread()
+        XCTAssertTrue(Self.adjustable("Text size Medium").contains(between), "\(slug): \(between)")
+      }
       app.swipeDown()
       sleep(3)
       let down = said { try voiceOver.currentSpeech().utterance }
-      _ = said { try voiceOver.moveBackward().utterance }
-      let again = said { try voiceOver.moveForward().utterance }
-      // The good examples go on to both ends, and one step past each. The
-      // step down that follows is the positive control for the one past
-      // Extra large.
+      let again = reread()
+      // The good examples go on to both ends, and one step past each.
       var ends: [String] = []
+      var shown: [String] = []
       if slug.hasPrefix("good-") {
-        for swipeUp in [true, true, true, false, false, false, false] {
+        for (swipeUp, size, past) in [
+          (true, "Large", false), (true, "Extra large", false), (true, "Extra large", true), (false, "Large", false),
+          (false, "Medium", false), (false, "Small", false), (false, "Small", true),
+        ] {
+          if past {
+            let read = reread()
+            shown.append("(read again: \(read))")
+            XCTAssertTrue(Self.adjustable("Text size \(size)").contains(read), "\(slug) at \(size): \(read)")
+          }
           if swipeUp { app.swipeUp() } else { app.swipeDown() }
           sleep(3)
           ends.append(said { try voiceOver.currentSpeech().utterance })
+          shown.append(ends.last!)
         }
       }
       try voiceOver.disable()
-      print("I07VO \(slug) | on: \(on) / up: \(up) / down: \(down) / again: \(again)"
-        + (ends.isEmpty ? "" : " / to the ends: \(ends.joined(separator: ", "))"))
+      print("I07VO \(slug) | on: \(on) / up: \(up)\(between.isEmpty ? "" : " / (read again: \(between))") / down: \(down) / again: \(again)"
+        + (ends.isEmpty ? "" : " / to the ends: \(shown.joined(separator: ", "))"))
       if !ends.isEmpty {
         XCTAssertEqual(ends, ["Large", "Extra large", "Extra large", "Large", "Medium", "Small", "Small"], slug)
         expectValue(slug, "Small", "after the swipes to the ends")
@@ -259,8 +291,13 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
         expectCount(slug, step.count + (ends.isEmpty ? 0 : 5))
       } else {
         // The defect: the name and the value, not "adjustable", and the
-        // same after both swipes, which change nothing.
+        // swipes change nothing. The swipe down is a move by character
+        // here, "T Tango", the first letter of "Text size": it reached
+        // VoiceOver and was not taken as an adjust. After the swipe up the
+        // reading is the same, which a lost one would leave too.
         XCTAssertEqual(on, "Text size Medium", slug)
+        XCTAssertEqual(up, "Text size Medium", slug)
+        XCTAssertEqual(down, "T Tango", slug)
         XCTAssertEqual(again, "Text size Medium", slug)
         expectCount(slug, 0)
         expectValue(slug, "Medium", "after the swipes")

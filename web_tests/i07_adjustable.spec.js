@@ -10,6 +10,7 @@
 // which is how a screen reader's adjust command reaches Flutter.
 import { test, expect } from '@playwright/test';
 import { byId, tabTo, technique } from './support/techniques.js';
+import { CHANGE_KEY, STATE, pageReaders } from './vo/i07_vo_walks.js';
 
 const { open, expectCount } = technique('I07', { countLabel: 'Changes' });
 
@@ -57,22 +58,17 @@ test.describe('the sliders', () => {
       await open(page, slug);
       let changes = 0;
       for (const [by, text, moves] of [
-        [1, 'Large', 1], [1, 'Extra large', 1], [-1, 'Large', 1], [-1, 'Medium', 1], [-1, 'Small', 1],
+        [1, 'Large', 1], [1, 'Extra large', 1], [1, 'Extra large', 0], [-1, 'Large', 1], [-1, 'Medium', 1], [-1, 'Small', 1],
+        [-1, 'Small', 0], [1, 'Medium', 1],
       ]) {
+        // Past an end too the input has room (FL-125), and the size stays;
+        // the step back after it is the positive control.
         expect(await adjust(slider(page, slug), by), `a step to ${text}`).toBe(true);
+        if (moves === 0) await page.waitForTimeout(500);
         changes += moves;
         await expectCount(page, slug, changes);
         await expect(slider(page, slug)).toHaveAttribute('aria-valuetext', text);
       }
-      // Past the end: the input has room (FL-125) and the size stays; the
-      // step back up after it is the positive control.
-      expect(await adjust(slider(page, slug), -1)).toBe(true);
-      await page.waitForTimeout(500);
-      await expectCount(page, slug, changes);
-      await expect(slider(page, slug)).toHaveAttribute('aria-valuetext', 'Small');
-      expect(await adjust(slider(page, slug), 1)).toBe(true);
-      await expectCount(page, slug, changes + 1);
-      await expect(slider(page, slug)).toHaveAttribute('aria-valuetext', 'Medium');
     });
   }
 
@@ -81,7 +77,7 @@ test.describe('the sliders', () => {
     const percents = () => page.evaluate(() => [...document.querySelectorAll('flt-semantics-host *')]
       .flatMap((e) => [...e.attributes].filter((a) => a.name !== 'style').map((a) => a.value).concat([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent)))
       // Every element but the defect text, which quotes the percentage.
-      .filter((s) => /\d%/.test(s) && !/After a swipe up from Medium/.test(s)));
+      .filter((s) => /\d%/.test(s) && !/After the adjust action TalkBack's swipe up sends/.test(s)));
     expect(await percents()).toEqual([]);
     await adjust(slider(page, 'bad-next-value'), 1);
     await expectCount(page, 'bad-next-value', 1);
@@ -106,7 +102,7 @@ test.describe('the keyboard', () => {
   });
 
   for (const slug of CUPERTINO) {
-    test(`${slug}: Tab goes past the slider (FL-120) to the buttons, and Space on them moves the size`, async ({ page }) => {
+    test(`${slug}: Tab goes past the slider (FL-120) to the buttons; Enter on them does nothing (FL-002), and Space moves the size`, async ({ page }) => {
       await open(page, slug);
       const stops = [];
       for (let i = 0; i < 3; i++) {
@@ -117,6 +113,12 @@ test.describe('the keyboard', () => {
       expect(stops.slice(1), 'after Back').toEqual([`i07-${slug}-smaller`, `i07-${slug}-larger`]);
       await expect(button(page, slug, 'larger')).toHaveRole('button');
       await expect(button(page, slug, 'larger')).toHaveAccessibleName('Larger');
+      // Written to fail when Enter presses a CupertinoButton on the web;
+      // the Space after it is the positive control.
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      await expectCount(page, slug, 0);
+      await expect(button(page, slug, 'larger')).toBeFocused();
       await page.keyboard.press('Space');
       await expectCount(page, slug, 1);
       const text = async () => (slug === 'bad-no-adjust'
@@ -130,7 +132,7 @@ test.describe('the keyboard', () => {
     });
   }
 
-  test('good-cupertino: at Extra large, focus goes from Larger to Smaller (FL-633)', async ({ page }) => {
+  test('good-cupertino: at Extra large, focus goes from Larger to Smaller (FL-633), and Larger is not reported as disabled (FL-001)', async ({ page }) => {
     const slug = 'good-cupertino';
     await open(page, slug);
     expect(await tabTo(page, button(page, slug, 'larger'))).toBe(true);
@@ -142,10 +144,42 @@ test.describe('the keyboard', () => {
     await expectCount(page, slug, 2);
     await expect(slider(page, slug)).toHaveAttribute('aria-valuetext', 'Extra large');
     await expect(button(page, slug, 'smaller')).toBeFocused();
+    // Written to fail when a disabled CupertinoButton says so.
+    await expect(button(page, slug, 'larger')).toHaveRole('button');
+    await expect(button(page, slug, 'larger')).not.toHaveAttribute('aria-disabled', /.*/);
     await page.keyboard.press('Space');
     await expectCount(page, slug, 3);
     await expect(slider(page, slug)).toHaveAttribute('aria-valuetext', 'Large');
   });
+});
+
+// The two readings of the page that the VoiceOver walk makes, tried here
+// without VoiceOver: whether the key arrived with the slider as its target,
+// and the state after it.
+test.describe('the page as the VoiceOver walk reads it', () => {
+  for (const slug of SLIDERS) {
+    test(`${slug}: the key arrives at the focused slider, and not elsewhere`, async ({ page }) => {
+      await open(page, slug);
+      const { readFocus, readState } = pageReaders(page, slug);
+      // Nothing pressed, then the key with focus on Back.
+      expect(await readFocus()).toBe(false);
+      expect(await readState()).toEqual({ count: 'Changes: 0', value: 'Medium', arrived: false });
+      await page.getByRole('button', { name: 'Back' }).focus();
+      expect(await readFocus()).toBe(false);
+      await page.keyboard.press(CHANGE_KEY);
+      expect((await readState()).arrived).toBe(false);
+      // Another key on the slider.
+      await slider(page, slug).focus();
+      expect(await readFocus()).toBe(true);
+      await page.keyboard.press('Shift');
+      expect((await readState()).arrived).toBe(false);
+      // The walk's own order: read, then the key.
+      expect(await readFocus()).toBe(true);
+      await page.keyboard.press(CHANGE_KEY);
+      await expectCount(page, slug, Number(STATE[slug].count.slice(-1)));
+      await expect.poll(readState).toEqual({ ...STATE[slug], arrived: true });
+    });
+  }
 });
 
 // Each bad example is asserted to have its named defect.

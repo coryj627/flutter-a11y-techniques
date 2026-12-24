@@ -306,8 +306,8 @@ class _BadNoAdjustState extends State<BadNoAdjust> with _TextSize {
 // #region bad-next-value
 /// The slider of `good-cupertino` with `increasedValue` and `decreasedValue`
 /// left out. The slider's own are read in their place, and they are
-/// percentages: with TalkBack a swipe up from Medium says "67%", not
-/// "Large" (FL-038).
+/// percentages: after the adjust action TalkBack's swipe up sends, from
+/// Medium, TalkBack says "67%", not "Large" (FL-038).
 class BadNextValue extends StatefulWidget {
   const BadNextValue({super.key});
 
