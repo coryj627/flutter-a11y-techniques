@@ -168,24 +168,14 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(status(slug).label, expected, context, file: file, line: line)
   }
 
-  /// Taps Date in the open menu, and once more if the first tap did
-  /// nothing: after four seconds the menu is still shown and, where the
-  /// page under it can be read, the list still sorted by Name.
-  ///
-  /// On CI's iOS 26.5 a tap is now and then cancelled between its press and
-  /// its release: in run 51143428069's recording Date is drawn pressed and
-  /// then not, and nothing is chosen. In a probe 1 of 600 taps on Date was
-  /// lost, and the second tap chose it
-  /// (docs/evidence/probes/ios-lost-input/README.md). A tap that chose
-  /// anything, or a second one that does nothing, still fails. Each second
-  /// tap prints a C14TAP line, so that it can be counted.
-  private func chooseDate(_ slug: String) {
+  /// Taps Date in the open menu, once. False only when the tap did nothing:
+  /// after ten seconds the menu is still shown and, where the page under it
+  /// can be read, the list still sorted by Name.
+  private func tapOnDateActed(_ slug: String) -> Bool {
     control(slug, "date").tap()
-    let deadline = Date().addingTimeInterval(4)
+    let deadline = Date().addingTimeInterval(10)
     while !gone(slug) && Date() < deadline { usleep(200_000) }
-    if gone(slug) || (status(slug).exists && status(slug).label != "Sorted by: Name") { return }
-    print("C14TAP \(slug): the tap on Date did nothing; tapping once more")
-    control(slug, "date").tap()
+    return gone(slug) || (status(slug).exists && status(slug).label != "Sorted by: Name")
   }
 
   /// After the menu closed with the list sorted by `sortedBy`: Space opens
@@ -217,26 +207,47 @@ final class C14MenuButtonUITests: XCTestCase, TechniqueUITest {
   // and CupertinoMenuAnchor are static text, not buttons (FL-776); a
   // PopupMenuButton's page leaves the tree while its menu is open (FL-777);
   // bad-popup-child's Sort is not a button (FL-401).
+  //
+  // A tap on Date must choose it, the first time. On CI's iOS 26.5 a tap is
+  // now and then cancelled between its press and its release: in run
+  // 51143428069's recording Date is drawn pressed and then not, and nothing
+  // is chosen; in a probe 1 of 600 taps on Date was lost
+  // (docs/evidence/probes/ios-lost-input/README.md). So one tap in the
+  // whole test may do nothing: its example is opened again and judged from
+  // the start, where one tap must do. An example whose menu ignores its
+  // first tap each time fails there, as does a second tap lost in the test.
+  // The lost tap prints a C14TAP line, so that it can be counted.
   func testEveryExampleExposesItsButtonAndItems() {
+    var tapLostBefore = false
     for slug in Self.all {
-      open(slug)
-      let sort = control(slug, "open")
-      XCTAssertEqual(sort.label, slug == "bad-popup-child" ? "Sort\nShow menu" : "Sort", slug)
-      XCTAssertEqual(sort.elementType, slug == "bad-popup-child" ? .staticText : .button, slug)
-      XCTAssertEqual(sort.value as? String ?? "", "", "\(slug): Sort's value")
-      sort.tap()
-      expectShown(slug, true, "\(slug): a tap on Sort")
-      let popup = Self.popups.contains(slug)
-      for item in Self.items {
-        let e = control(slug, item.lowercased())
-        XCTAssertEqual(e.label, item, slug)
-        XCTAssertEqual(e.elementType, popup ? .button : .staticText, "\(slug) \(item)")
+      if !tapOnDateChoosesIt(slug), !tapLostBefore {
+        print("C14TAP \(slug): the tap on Date did nothing; opening the example again")
+        tapLostBefore = true
+        _ = tapOnDateChoosesIt(slug)
       }
-      XCTAssertEqual(status(slug).exists, !popup, "\(slug): the page under the menu")
-      XCTAssertEqual(sort.exists, !popup, "\(slug): Sort under the menu")
-      chooseDate(slug)
       expectClosed(slug, "Date", "\(slug): a tap on Date")
     }
+  }
+
+  /// Opens `slug`, judges its Sort and its items, and taps Date once; false
+  /// when that tap did nothing.
+  private func tapOnDateChoosesIt(_ slug: String) -> Bool {
+    open(slug)
+    let sort = control(slug, "open")
+    XCTAssertEqual(sort.label, slug == "bad-popup-child" ? "Sort\nShow menu" : "Sort", slug)
+    XCTAssertEqual(sort.elementType, slug == "bad-popup-child" ? .staticText : .button, slug)
+    XCTAssertEqual(sort.value as? String ?? "", "", "\(slug): Sort's value")
+    sort.tap()
+    expectShown(slug, true, "\(slug): a tap on Sort")
+    let popup = Self.popups.contains(slug)
+    for item in Self.items {
+      let e = control(slug, item.lowercased())
+      XCTAssertEqual(e.label, item, slug)
+      XCTAssertEqual(e.elementType, popup ? .button : .staticText, "\(slug) \(item)")
+    }
+    XCTAssertEqual(status(slug).exists, !popup, "\(slug): the page under the menu")
+    XCTAssertEqual(sort.exists, !popup, "\(slug): Sort under the menu")
+    return tapOnDateActed(slug)
   }
 
   // Enter on Sort, then Down to Size (twice from Name, three times from a

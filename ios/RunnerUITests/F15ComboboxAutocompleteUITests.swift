@@ -49,12 +49,22 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
   /// and nothing of it can be read.
   private struct TreeLost: Error {}
 
-  /// Throws TreeLost when nothing of the app can be read for three seconds.
-  /// Every example has a Back button, whatever its field and list do, so an
-  /// example that only loses its field or its list is not taken for this.
+  /// Throws TreeLost when nothing at all in the app's window can be read
+  /// for three seconds: no element has a label or an identifier. A window
+  /// that has lost only a part of the example, Back included, is a failure
+  /// of the example and is reported as one.
   private func checkTree() throws {
-    if !app.buttons["Back"].waitForExistence(timeout: 3) { throw TreeLost() }
+    if app.buttons["Back"].waitForExistence(timeout: 3) { return }
+    func bare(_ e: XCUIElementSnapshot) -> Bool {
+      e.label.isEmpty && e.identifier.isEmpty && e.children.allSatisfy(bare)
+    }
+    // The app's window comes first; the keyboard has windows of its own.
+    if bare(try app.windows.firstMatch.snapshot()) { throw TreeLost() }
+    XCTFail("Back is not in the tree, and other parts of the app are")
   }
+
+  /// Whether this test has set a launch aside for a lost tree.
+  private var treeLostBefore = false
 
   /// The label or value `read` takes from `element`. A read that fails is
   /// TreeLost if the whole tree is gone, and else an error of its own.
@@ -69,16 +79,18 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
     get throws { try read(field) { $0.value as? String ?? "" } }
   }
 
-  /// Runs `steps` on `slug` in a new launch. A launch in which the tree is
-  /// lost, or for which `steps` returns false, is set aside and the example
-  /// opened again, up to three launches; then the test fails.
+  /// Runs `steps` on `slug` in a new launch, and in up to two more while
+  /// `steps` returns false. One launch in the whole test may be set aside
+  /// because the app's tree was lost; a second one fails the test.
   ///
   /// On CI's iOS 26.5 a key now and then empties the app's whole tree, as
   /// the on-screen keyboard comes back after it: 1 of 308 keys in a probe,
   /// where the tree did not come back in 45 seconds, nor after a key, a tap
   /// or Home, and the next launch had it again. Why is not known
-  /// (docs/evidence/probes/ios-lost-input/README.md). Each launch set aside
-  /// prints an F15TREE line, so that it can be counted.
+  /// (docs/evidence/probes/ios-lost-input/README.md). At that rate two in
+  /// one test, of at most 30 keys, are not to be expected, so an example
+  /// that itself loses its tree every time, or often, still fails. The
+  /// launch set aside prints an F15TREE line, so that it can be counted.
   private func judge(
     _ slug: String, keyLog: Bool = false, file: StaticString = #filePath, line: UInt = #line, _ steps: () throws -> Bool
   ) throws {
@@ -87,7 +99,11 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
       do {
         if try steps() { return }
       } catch is TreeLost {
-        print("F15TREE \(slug) launch \(launch): set aside, the app's accessibility tree is gone")
+        print("F15TREE \(slug) launch \(launch): the app's accessibility tree is gone")
+        if treeLostBefore {
+          XCTFail("\(slug): the app's accessibility tree was lost a second time in this test", file: file, line: line)
+        }
+        treeLostBefore = true
       }
     }
     XCTFail("\(slug): not judged in three launches (see the F15TREE and F15KEYS lines)", file: file, line: line)

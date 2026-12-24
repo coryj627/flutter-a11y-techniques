@@ -22,7 +22,8 @@ steps and accessibility trees):
   keyboard go away and come back. The field could still be read for about a
   second; then, as the keyboard came back, the whole app was gone from the
   accessibility tree. In the tree saved at the failure the app's window
-  holds one empty element with no size, and the keyboard is there as usual.
+  holds one empty element with no size, and the keyboard is there as usual
+  (`ci_ios_26_5_lost_tree.txt`, without the keyboard's keys).
 - **C14 (`good-cupertino`):** the tap was sent 1.5 seconds after the tap on
   Sort, at the middle of Date, with the menu open and still. Date is drawn
   pressed, then not pressed, and "Sorted by: Name" does not change: the tap
@@ -40,6 +41,10 @@ Each test ran for 25 minutes in two jobs at once (`probe_ci.yml.txt`).
   times opens the menu and taps Date. A tap after which the menu is still
   shown four seconds later is counted as lost, and Date is tapped again.
 
+`LOST` in the tree probe means that the field and the status line were
+both gone; it does not say that the rest was. That the whole tree goes is
+from the tree CI saved at the failure.
+
 ## What was found
 
 | | Tried | Failed | After it |
@@ -50,14 +55,20 @@ Each test ran for 25 minutes in two jobs at once (`probe_ci.yml.txt`).
 
 ## What the tests do about it
 
-- F15 sets aside a launch in which nothing of the app can be read, and
-  opens the example again, up to three launches. Each prints an `F15TREE`
-  line.
-- C14 taps Date once more when the first tap changed nothing. Each second
-  tap prints a `C14TAP` line.
+Each test may recover once in a run, and prints a line when it does. The
+probe's rates make a second loss in one test unlikely, so an example that
+fails every time, or often, still fails its test. A fault of the app's own
+that is as rare as these would pass; the lines in CI's logs show how often
+a recovery was used.
 
-Both were run once with the fault put in by hand: the app dropping its
-semantics after a key, and the first tap left out. Each test recovered.
+- F15 sets aside the launch and opens the example again (`F15TREE`), only
+  when no element in the app's window has a label or an identifier. A
+  window that has lost only some of its elements fails the test.
+- C14 opens the example again and judges it from the start, where a single
+  tap on Date must choose it (`C14TAP`).
+
+`injected_faults.txt` has local runs with the faults put in by hand: once,
+where each test recovered, and every time, where each failed.
 
 ## Not known
 

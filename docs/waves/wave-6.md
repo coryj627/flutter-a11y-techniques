@@ -264,7 +264,7 @@ test failed on three pull requests. Neither is a rare flake: see
   merges. They need a fix, not reruns.
   Resolved after the wave: the lost modifiers in 267 and 270 (probe
   `ios-modifiers`), and F15's emptied tree and C14's lost tap on Date by
-  the tests' own second try (probe `ios-lost-input`).
+  opening the example again, once in a test (probe `ios-lost-input`).
 - C16's `testTheArrowKeysStopAtTheEndsOfTheGroupAndTabLeavesIt` did not
   find its pressed button on three pull requests. It was not looked into.
 - V14's `goodNoticeBelowKeepsEveryFocusedTrailInSight` failed to open its
