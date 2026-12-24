@@ -120,7 +120,8 @@ final c07Tabs = Technique(
       variant: ExampleVariant.cupertino,
       defect:
           "Flutter's Tab key never reaches the tabs, so a keyboard user "
-          'cannot change the panel.',
+          'cannot change the panel. (On Android and iOS, opening a tab also '
+          "loses a screen reader's place, which cannot be separated here.)",
       builder: (_) => const BadCupertinoTabBar(),
     ),
   ],

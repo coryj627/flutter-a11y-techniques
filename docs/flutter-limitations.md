@@ -320,6 +320,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-852](#fl-852) | Each tab of a `TabBar` and each destination of a `NavigationBar` is a Tab stop of its own; on the web the arrow keys, Home and End do not move between them | All | Confirmed |
 | [FL-853](#fl-853) | A `TabBarView`'s panel is not named by its tab and nothing ties the two; a page that does not scroll is merged into the panel's own node | All | Confirmed |
 | [FL-854](#fl-854) | `CupertinoTabBar` takes no keyboard focus from Flutter's Tab key, and its tabs have no role | All | Confirmed |
+| [FL-855](#fl-855) | In the iOS simulator VoiceOver stops with no speech on a scroll view whose content is larger than its frame | iOS | Observed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -12288,6 +12289,31 @@ yet), **Fixed in x.y** (verified on that version).
   [FL-201](#fl-201)), no `tabindex`, and no tab list round them.
 - No parameter changes it. The same gap as `CupertinoListTile`'s
   ([FL-400](#fl-400)).
+- Upstream issue: not searched yet (D25).
+
+## FL-855
+
+**In the iOS simulator VoiceOver stops with no speech on a scroll view whose content is larger than its frame.**
+
+- Status: Observed, Flutter 3.47.5, iOS 27.2 simulator, with
+  `XCUIVoiceOverService`. Not measured with VoiceOver's own gestures or on
+  a device. Asserted by `C07TabsUITests.testVoiceOverSpeech`
+  (`good-scrollable-icons`), and by the VoiceOver walks of S08
+  (`bad-lazy-list`) and V06 (`bad-scroll-row`), where it was met first.
+- What happens: a `TabBar(isScrollable: true)` with more tabs than fit has
+  one stop with no speech between the group's name and the first tab
+  (`docs/evidence/C07/voiceover-ios.md`). With tabs that fit
+  (`good-material`) there is none. The same stop is before a `ListView`
+  that scrolls (S08) and a sideways `SingleChildScrollView` (V06).
+- What the engine's source says (`FlutterSemanticsScrollView.mm`,
+  `isAccessibilityElement`): while VoiceOver runs, a scroll view is an
+  element only if it has a label; otherwise it is one when its content is
+  larger than its frame. The stop is what the second rule gives. Why it
+  held with VoiceOver switched on by the service was not looked into.
+- Effect: one swipe more, on a stop that says nothing. The names after it
+  are read as usual.
+- No example works round it: a label on the scroll view would be a stop
+  that speaks, not the absence of one.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->

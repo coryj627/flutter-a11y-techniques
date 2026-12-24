@@ -339,6 +339,23 @@ void main() {
       }
       handle.dispose();
     }, variant: _platforms);
+
+    // FL-854: opening a CupertinoTabBar's tab replaces its semantics node, so
+    // a screen reader's focus on it is lost; a TabBar's keeps its node, the
+    // positive control. Written to fail when the Cupertino one is kept.
+    for (final slug in ['good-material', 'bad-cupertino-tab-bar']) {
+      final kept = slug == 'good-material';
+      testWidgets('$slug: the node of a tab that is opened is '
+          '${kept ? 'kept' : 'replaced'}', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _open(tester, slug);
+        final before = _tab(slug, activity).id;
+        await _semanticsTap(tester, _tab(slug, activity));
+        expect(_showing(tester, slug), 'Showing: Activity');
+        expect(_tab(slug, activity).id == before, kept);
+        handle.dispose();
+      }, variant: _platforms);
+    }
   });
 
   group('the panel (1.3.1)', () {
