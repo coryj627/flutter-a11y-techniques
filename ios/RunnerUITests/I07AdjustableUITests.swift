@@ -232,14 +232,31 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       let down = said { try voiceOver.currentSpeech().utterance }
       _ = said { try voiceOver.moveBackward().utterance }
       let again = said { try voiceOver.moveForward().utterance }
+      // The good examples go on to both ends, and one step past each. The
+      // step down that follows is the positive control for the one past
+      // Extra large.
+      var ends: [String] = []
+      if slug.hasPrefix("good-") {
+        for swipeUp in [true, true, true, false, false, false, false] {
+          if swipeUp { app.swipeUp() } else { app.swipeDown() }
+          sleep(3)
+          ends.append(said { try voiceOver.currentSpeech().utterance })
+        }
+      }
       try voiceOver.disable()
-      print("I07VO \(slug) | on: \(on) / up: \(up) / down: \(down) / again: \(again)")
+      print("I07VO \(slug) | on: \(on) / up: \(up) / down: \(down) / again: \(again)"
+        + (ends.isEmpty ? "" : " / to the ends: \(ends.joined(separator: ", "))"))
+      if !ends.isEmpty {
+        XCTAssertEqual(ends, ["Large", "Extra large", "Extra large", "Large", "Medium", "Small", "Small"], slug)
+        expectValue(slug, "Small", "after the swipes to the ends")
+      }
       if let step = Self.steps[slug] {
         XCTAssertTrue(Self.adjustable("Text size Medium").contains(on), "\(slug): \(on)")
         XCTAssertEqual(up, step.up, "\(slug): after the swipe up")
         XCTAssertEqual(down, step.down, "\(slug): after the swipe down")
         XCTAssertTrue(Self.adjustable("Text size Medium").contains(again), "\(slug): \(again)")
-        expectCount(slug, step.count)
+        // To the ends: two more changes up and three down, none past them.
+        expectCount(slug, step.count + (ends.isEmpty ? 0 : 5))
       } else {
         // The defect: the name and the value, not "adjustable", and the
         // same after both swipes, which change nothing.
