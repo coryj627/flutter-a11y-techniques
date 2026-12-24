@@ -66,6 +66,9 @@ How each platform was looked at, and the raw output:
   in runs of their own; neither change was run through the whole probe
   again. `ProbeC27LanguageUITests.swift.txt`, run by `ios_language.sh.txt`,
   is the check of the role words. Output: `ios-language.txt`.
+- The finished examples' Android tree tests were run at the CI emulator's
+  size, 320 by 640 at 160 dpi, by `android_320x640.sh.txt`, and passed.
+  Output: `android_320x640.txt`.
 
 ## What was found
 
