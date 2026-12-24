@@ -195,8 +195,8 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
     expectValue(slug, "Extra large", "after a tap near the end of the track")
   }
 
-  // L4. With VoiceOver on, a tap moves its cursor to the setting, which it
-  // reads. app.swipeUp() and then app.swipeDown() are VoiceOver's adjust
+  // L4. With VoiceOver on, its cursor is moved forward to the setting, which
+  // it reads. app.swipeUp() and then app.swipeDown() are VoiceOver's adjust
   // gestures with the cursor on an adjustable element (measured in F11);
   // what VoiceOver says after each is read with its cursor kept there. Then
   // the cursor moves back and forward again, to read the setting again.
@@ -230,20 +230,14 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       open(slug)
       try voiceOver.enable()
       defer { try? voiceOver.disable() }
-      // VoiceOver is not running as soon as enable() returns, and a tap
-      // before it is goes to the slider as a touch: one run on 2026-12-24
-      // began at Large, the middle of the track, with a tap two seconds
-      // after enable(). currentSpeech() has nothing to give until
-      // VoiceOver has read the screen
-      // (docs/evidence/probes/c26/currentSpeech.txt).
-      let enabled = Date()
-      while (try? voiceOver.currentSpeech()) == nil && Date().timeIntervalSince(enabled) < 30 { usleep(200_000) }
-      print("I07READY \(slug) | VoiceOver's first speech \(Date().timeIntervalSince(enabled)) s after enable()")
+      // The cursor is moved to the setting, not put there by a tap: in one
+      // run of 2026-12-24 the tap changed good-material to Large, the
+      // middle of its track, as a touch does. Why is not known; VoiceOver
+      // had been on for two seconds.
       sleep(2)
-      point(setting(slug)).tap()
-      sleep(2)
-      let on = said { try voiceOver.currentSpeech().utterance }
-      XCTAssertEqual(count(slug), 0, "\(slug): the tap moves VoiceOver's cursor and does not reach the app")
+      var on = VoiceOverWalk.silent
+      for _ in 0..<20 where !on.hasPrefix("Text size") { on = said { try voiceOver.moveForward().utterance } }
+      XCTAssertEqual(count(slug), 0, "\(slug): reading the setting changes nothing")
       app.swipeUp()
       sleep(3)
       let up = said { try voiceOver.currentSpeech().utterance }

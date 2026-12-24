@@ -77,9 +77,8 @@ TALKBACK_METHOD = (
 )
 
 VOICEOVER_IOS_METHOD = (
-    "with VoiceOver on, `tap()` at the centre of the control's own frame moves VoiceOver's cursor "
-    "there; `swipeUp()` and then `swipeDown()`, which VoiceOver takes as its adjust gestures with "
-    "its cursor on an adjustable element, each followed by what VoiceOver says with its cursor "
+    "with VoiceOver on, `moveForward()` until its cursor is on the control; `swipeUp()` and "
+    "then `swipeDown()`, which VoiceOver takes as its adjust gestures with its cursor on an adjustable element, each followed by what VoiceOver says with its cursor "
     "kept there; then `moveBackward()` and `moveForward()` to read the control again; on the good "
     "examples, then, three swipes up and four down, one step past each end; before a swipe to be "
     "answered with the word that was said last, the control is read again in the same way, so that a "
