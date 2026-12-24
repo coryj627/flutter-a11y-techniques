@@ -1,0 +1,44 @@
+import Flutter
+import UIKit
+
+class SceneDelegate: FlutterSceneDelegate {
+  // Throwaway, C07 probe: not committed. With the launch argument
+  // -c07native the window shows a native UITabBar instead of Flutter.
+  override func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    super.scene(scene, willConnectTo: session, options: connectionOptions)
+    if ProcessInfo.processInfo.arguments.contains("-c07native") {
+      window?.rootViewController = C07NativeProbeViewController()
+    }
+  }
+}
+
+final class C07NativeProbeViewController: UIViewController {
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    let before = UIButton(type: .system)
+    before.setTitle("Before", for: .normal)
+    let bar = UITabBar()
+    let icons = ["info.circle", "envelope", "folder"]
+    bar.items = zip(["Overview", "Activity", "Files"], icons).enumerated().map { i, p in
+      UITabBarItem(title: p.0, image: UIImage(systemName: p.1), tag: i)
+    }
+    bar.items![1].badgeValue = "3 new"
+    bar.selectedItem = bar.items![0]
+    let after = UIButton(type: .system)
+    after.setTitle("After", for: .normal)
+    let stack = UIStackView(arrangedSubviews: [before, bar, after])
+    stack.axis = .vertical
+    stack.spacing = 24
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(stack)
+    NSLayoutConstraint.activate([
+      stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 120),
+      stack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+    ])
+  }
+}
