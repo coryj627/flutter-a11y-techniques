@@ -17,6 +17,7 @@ import 'c14_menu_button/c14_menu_button.dart';
 import 'c16_toolbar/c16_toolbar.dart';
 import 'c18_card/c18_card.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
+import 'c27_charts/c27_charts.dart';
 import 'f01_text_fields/f01_text_fields.dart';
 import 'f02_input_instructions/f02_input_instructions.dart';
 import 'f03_keyboard_types/f03_keyboard_types.dart';
@@ -88,6 +89,7 @@ final List<Technique> allTechniques = [
   c16Toolbar,
   c18Card,
   c26ProgressIndicator,
+  c27Charts,
   f01TextFields,
   f02InputInstructions,
   f03KeyboardTypes,
