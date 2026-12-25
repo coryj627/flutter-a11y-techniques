@@ -75,13 +75,15 @@ VOICEOVER_IOS_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "the trail that is chosen, Lake loop, is given DOM focus on its radio button (`radio`), then "
     "a move button is (`button`; in `bad-focus-lost` another trail's button before it, "
-    "`before`), and VoiceOver's cursor follows; then the button is activated with VoiceOver's own "
-    "command (VO-Space), and the status line, the trails' order on the screen and the name of the "
+    "`before`), and VoiceOver's cursor follows; then the pointer is moved to the corner of the "
+    "page, so that no button's tooltip opens under it, and the button is activated with "
+    "VoiceOver's own command (VO-Space), and the status line, the trails' order on the screen and the name of the "
     "element with DOM focus are read in one browser call (`step`). In `bad-actions-only` and "
     "`bad-drag-only`, which have no control, DOM focus is put on Back and VO-Right goes from there "
     "to the status line (`walk`). VoiceOver's last phrase is read every 50 ms from the first "
     "action to the end. The page speech of a row must be what the row expects, in order, each "
     "phrase once. A row is judged when its listening ends, silence included; what is said after "
     "that is marked `later`, and can make the row worse but never better. VoiceOver's hints are "
-    "shown and not judged"
+    "shown and are no speech of a row; after the row's own words, or late, one that names a role "
+    "the row does not have is wrong"
 )

@@ -226,6 +226,29 @@ class I13Walk(unittest.TestCase):
                     got = walk(slug, after=after)
                     self.assertEqual(got["pastTheEnd"], 0, got["calls"])
 
+    def test_a_trail_passed_over_fails_the_run_wherever_the_walk_is_stopped(self):
+        # `phrase`: once "Fern walk" was read, whatever fails, it is wrong.
+        for slug in ("bad-actions-only", "bad-drag-only"):
+            with self.subTest(slug=slug):
+                got = walk(slug, mode="sweep", says={"walk": [p for p in RIGHT[slug]["walk"] if p != "Mill path"]}, phrase="Fern walk")
+                self.assertEqual(verdicts(got["whole"])["walk"], "wrong")
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.assertGreater(got["seenIn"], 100)
+                self.fails(slug, got["stopped"], got["good"])
+
+    def test_a_notification_excuses_only_what_it_can_have_replaced(self):
+        for slug in ("bad-actions-only", "bad-drag-only"):
+            right = RIGHT[slug]["walk"]
+            for before, rescued in ((right[0], False), ("Lake loop", False), ("Ridge way", False), ("Nothing moved yet", False),
+                                    ("Fern walk", True)):
+                with self.subTest(slug=slug, before=before):
+                    said = [p for p in right if p != "Mill path"]
+                    said.insert(said.index(before), NOTIFICATION)
+                    got = walk(slug, says={"walk": said})
+                    self.assertEqual(verdicts(got["whole"])["walk"], "incomplete-notification" if rescued else "wrong", got["whole"])
+                    self.assertNotIn("ZEBRA", "\n".join(got["whole"]))
+                    (self.is_rescued if rescued else self.fails)(slug, got["whole"], got["good"])
+
     def test_every_hint_is_no_speech_of_the_page(self):
         # First, as the hint of the row before; the row's own, late too.
         for hint in HINTS:

@@ -20,6 +20,10 @@
 // not have is wrong (hintFault). The spec's table says where each allowed
 // form was recorded; "not heard yet" means that no recording holds it.
 //
+// A required phrase that a later one has passed over is wrong at once, and
+// does not wait for the row's end; only a notification heard between the
+// last phrase met and that later one excuses it (against).
+//
 // What is wrong is final. A capture that has ended is judged alone first,
 // silence included, and nothing heard after it, a notification either, can
 // weaken a wrong verdict: it can only make a right one worse.
@@ -54,13 +58,19 @@ export function speech(phrase) {
   return plain(out);
 }
 
-/** What a sentence on how to act calls the control it is on, as recorded ("To toggle this switch"), and the role. */
-const ACT = /\bTo [^.,]*\b(?:this|the) (button|checkbox|slider|switch|menu item|list|option), press Control-Option/g;
+/**
+ * What a sentence on how to act calls the element it is on: the words after
+ * the last "this" or "the" ("To toggle this switch"). Any word counts, and
+ * is held against the row's roles; "option" is a radio button's (F18). Only
+ * what is round the element says nothing of it: the web area and the group.
+ */
+const ACT = /\bTo [^.,]*\b(?:this|the) ([^.,]+?), press Control-Option/g;
+const ROUND_IT = ['web area', 'group'];
 
 /** The roles that the hints in `phrase` name, each with where in the phrase it begins. */
 const rolesNamed = (phrase) => [
   ...[...phrase.matchAll(PLACE)].map((m) => ({ at: m.index, role: m[1] })),
-  ...[...phrase.matchAll(ACT)].map((m) => ({ at: m.index, role: m[1] === 'option' ? 'radio button' : m[1] })),
+  ...[...phrase.matchAll(ACT)].filter((m) => !ROUND_IT.includes(m[1])).map((m) => ({ at: m.index, role: m[1] === 'option' ? 'radio button' : m[1] })),
 ].sort((a, b) => a.at - b.at);
 
 const GROUP = 'Trail to move radio group';
@@ -89,8 +99,8 @@ const NOTHING = 'Nothing moved yet';
 const ONE_LIST = 'Lake loop, Mill path, Fern walk, Ridge way';
 const TWO_LISTS = 'Lake loop, Mill path, Fern walk | Ridge way';
 
-// The roles a hint may name after the row's own words. A walk's are those of
-// the text or heading last read (hintFault).
+// The roles a hint may name after the row's own words (hintFault): a walk's
+// are a text's and the heading levels it has.
 const RADIO_ROLES = ['radio button', 'radio button, group', 'radio group', 'group'];
 const BUTTON_ROLES = ['button', 'button, group', 'group'];
 const TEXT_ROLES = ['selectable text', 'text element'];
@@ -101,8 +111,14 @@ const moveButton = (name) => ({ name, roles: BUTTON_ROLES, lists: [[may(leaving(
 // bad-focus-lost: each row is a group with the trail's name, which VoiceOver
 // may say in the button's own phrase (F17's "Day button Calendar view
 // group") or before it, by itself: so with VO-Right (F18's "Rating group"),
-// on a change of focus not heard yet. An IconButton's tooltip is the button's name again, which Flutter
-// announces as the button gets focus (FL-008).
+// on a change of focus not heard yet. An IconButton's tooltip is the
+// button's name again. Flutter announces it when it is SHOWN, by the
+// pointer, and not as the button gets focus (FL-248): that F12 and C16 heard
+// it after a change of focus suggests that the pointer follows VoiceOver's
+// cursor (as FL-249 does). So the pointer is taken off the rows before the press (`activate`
+// in the spec): else the move brings another trail's button under it, and
+// that name goes into the same live element as the status line. No list
+// below allows it.
 /** What may be read of the button `way` of `trail`: its tooltip, itself. */
 const inRow = (trail, way) => {
   const name = `Move ${trail} ${way}`;
@@ -155,7 +171,7 @@ const lostStep = () => {
  * A walk from Back: the page's head, which may be read (these screens not heard
  * yet), then each trail, with no control: the defect.
  */
-const walkOver = ({ title, variant, defect, instruction }, ...items) => ({ walk: { lists: [[
+const walkOver = ({ title, variant, defect, instruction }, levels, ...items) => ({ walk: { roles: [...TEXT_ROLES, ...levels.map((n) => `heading level ${n}`)], lists: [[
   may(line(`heading level 1 ${title}`)),
   may(line(`Bad example for Drag and drop alternatives. ${variant}.`)),
   may(line(`Defect: ${defect}`)),
@@ -193,9 +209,9 @@ export const ROWS = {
       status: 'Lake loop is now in Saturday', order: 'Mill path, Fern walk | Ridge way, Lake loop', focus: 'Move Lake loop to Ideas',
     }, { renamed: true }),
   },
-  'bad-actions-only': walkOver(HEADS['bad-actions-only'],
+  'bad-actions-only': walkOver(HEADS['bad-actions-only'], [1, 2],
     trail('Lake loop'), trail('Mill path'), trail('Fern walk'), trail('Ridge way')),
-  'bad-drag-only': walkOver(HEADS['bad-drag-only'],
+  'bad-drag-only': walkOver(HEADS['bad-drag-only'], [1, 2, 3],
     heading('Ideas'), trail('Lake loop'), trail('Mill path'), trail('Fern walk'), heading('Saturday'), trail('Ridge way')),
   'bad-focus-lost': {
     // Lake loop's Move down first, so that it is the control focused before.
@@ -210,54 +226,66 @@ export const ROWS = {
 const wrong = (reason) => ({ verdict: 'wrong', reason });
 const incomplete = (reason) => ({ verdict: 'incomplete', reason });
 
+const isMixed = (raw) => mixedNotification([raw]) !== null;
+const isSpoiled = (raw) => isNotification(raw) || isMixed(raw);
+/** The page speech in `phrases` that no notification was read together with. */
+const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw)).map(speech).filter((p) => p !== '');
+
 /**
- * Holds `said`, phrases of page speech, against `list`: `stray`, the first
- * that is not the list's next item or a later one, and `missing`, the first
- * required item that was not said. An item is said once: said again, or out
- * of order, a phrase is a stray.
+ * Holds `phrases`, as heard and in order, against `list`. An item is said
+ * once: said again, or out of order, a phrase is a stray. A required item
+ * that a later phrase has passed over can no longer come in order. Only a
+ * notification, alone or mixed, that stood between the last item met and
+ * that phrase excuses it: nothing else can have taken its place.
+ * - `fault`: why the phrases are wrong already, whatever comes: a stray, or
+ *   a required item passed over and not excused. Or null.
+ * - `missing`: the first required item after the last one met, or null.
+ * - `excused`: whether a notification was heard since the last item met.
+ * - `lost`: whether an item was passed over and excused.
  */
-function against(said, list) {
-  let at = 0;
-  const met = new Set();
-  for (const p of said) {
-    const i = list.findIndex(({ form }, k) => k >= at && form.test(p));
-    if (i < 0) return { stray: p, missing: null };
-    met.add(i);
-    at = i + 1;
+function against(phrases, list) {
+  let [at, excused, lost] = [0, false, false];
+  for (const raw of phrases) {
+    if (isSpoiled(raw)) excused = true;
+    for (const p of cleanOf([raw])) {
+      const i = list.findIndex(({ form }, k) => k >= at && form.test(p));
+      if (i < 0) return { fault: `"${p}" may not be heard here` };
+      const passed = list.slice(at, i).find(({ required }) => required);
+      if (passed && !excused) return { fault: `"${p}" was heard, and not before it: ${passed.form.source}` };
+      lost ||= passed !== undefined;
+      [at, excused] = [i + 1, false];
+    }
   }
-  return { stray: null, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null };
+  return { fault: null, missing: list.slice(at).find(({ required }) => required) ?? null, excused, lost };
 }
 
-/** The best of the row's lists for `said`: one with no stray and nothing missing, else one with no stray, else the first. */
-const best = (row, said) => {
-  const all = row.lists.map((list) => against(said, list));
-  return all.find((r) => r.stray === null && r.missing === null) ?? all.find((r) => r.stray === null) ?? all[0];
+/** The best of the row's lists for `phrases`: whole; or lacking only what a notification excuses; or with no fault yet; else the first. */
+const best = (row, phrases) => {
+  const all = row.lists.map((list) => against(phrases, list));
+  const open = all.filter(({ fault }) => fault === null);
+  return open.find(({ missing, lost }) => missing === null && !lost)
+    ?? open.find(({ missing, excused }) => missing === null || excused) ?? open[0] ?? all[0];
 };
 
 /**
  * The first role a hint names in `phrases` that the row does not have, as a
  * wrong verdict, or null. Only once the row's own words were heard, in an
  * earlier phrase or earlier in the same: until then a hint may be the one
- * of the row before. In a walk each stop is judged by itself: after a
- * heading its own level, after a text a text's roles.
+ * of the row before.
  */
 function hintFault(row, phrases) {
   let own = null; // the page speech last heard
-  for (const raw of phrases.filter((p) => mixedNotification([p]) === null && !isNotification(p))) {
+  for (const raw of phrases.filter((p) => !isSpoiled(p))) {
     for (const { at, role } of rolesNamed(raw)) {
       const after = speech(raw.slice(0, at)) || own;
       if (after === null) continue;
-      const roles = row.roles ?? [/^heading level \d/.exec(after)?.[0] ?? TEXT_ROLES].flat();
-      if (!roles.includes(role)) return wrong(`a hint named the role "${role}" after "${after}"`);
+      if (!row.roles.includes(role)) return wrong(`a hint named the role "${role}" after "${after}"`);
     }
     own = speech(raw) || own;
   }
   return null;
 }
 
-const isSpoiled = (raw) => isNotification(raw) || mixedNotification([raw]) !== null;
-/** The page speech in `phrases` that no notification was read together with. */
-const cleanOf = (phrases) => phrases.filter((raw) => mixedNotification([raw]) === null).map(speech).filter((p) => p !== '');
 const spoiled = { ...incomplete('a notification was heard, record again'), notification: true };
 
 /** Whether anything shows that the activation arrived: the click, or what it changes. */
@@ -279,21 +307,21 @@ function stateFault(slug, row, state, said) {
 function judgeCapture(slug, key, phrases, state, complete) {
   const row = ROWS[slug][key];
   const said = cleanOf(phrases);
-  const { stray, missing } = best(row, said);
-  if (stray !== null) return wrong(`"${stray}" may not be heard here`);
+  const { fault: heard, missing, excused, lost } = best(row, phrases);
+  if (heard) return wrong(heard);
   const named = hintFault(row, phrases);
   if (named) return named;
   const fault = state && stateFault(slug, row, state, said);
   if (fault) return fault;
-  if (!complete) return phrases.some((raw) => mixedNotification([raw]) !== null) ? spoiled : incomplete('the capture did not finish');
+  if (!complete) return phrases.some(isMixed) ? spoiled : incomplete('the capture did not finish');
   if (state !== null && !hasMoved(row, state)) return incomplete('the button did not get the activation');
-  if (phrases.some((raw) => mixedNotification([raw]) !== null)) return spoiled;
   if (missing === null) {
+    if (lost || phrases.some(isMixed)) return spoiled;
     return row.landed && !said.some((p) => row.landed.some((form) => form.test(p)))
       ? incomplete('the button that focus went to was not read') : { verdict: 'right', reason: 'as expected' };
   }
-  // A notification inside the capture may have taken the place of what is missing.
-  if (phrases.some(isSpoiled)) return spoiled;
+  // A notification since the last item met may have taken the place of the next.
+  if (excused) return spoiled;
   // A hint alone is no proof that this row was captured: it may be the row
   // before's. After a move that arrived, it is proof that VoiceOver spoke,
   // and did not say the new place.
@@ -312,12 +340,12 @@ function judgeCapture(slug, key, phrases, state, complete) {
 export function judge(slug, key, phrases, { late = [], state = null, complete = true } = {}) {
   const alone = judgeCapture(slug, key, phrases, state, complete);
   if (alone.verdict === 'wrong') return alone;
-  const { stray } = best(ROWS[slug][key], [...cleanOf(phrases), ...cleanOf(late)]);
-  if (stray !== null) return wrong(`"${stray}" may not be heard here, after the capture`);
+  const { fault } = best(ROWS[slug][key], [...phrases, ...late]);
+  if (fault) return wrong(`${fault}, after the capture`);
   const named = hintFault(ROWS[slug][key], [...phrases, ...late]);
   if (named) return named;
   if (alone.verdict !== 'right') return alone;
-  return late.some((raw) => mixedNotification([raw]) !== null) ? spoiled : alone;
+  return late.some(isMixed) ? spoiled : alone;
 }
 
 /** What is held for a row until it is printed: a wrong or spoiled verdict as it is, anything else incomplete. */

@@ -396,6 +396,29 @@ test.describe('keyboard (2.1.1, 2.4.3)', () => {
   }
 
   // FL-813. Written to fail when focus stays on the button pressed.
+  // A tooltip is announced when it is shown. The walk's `activate` moves the
+  // pointer to 0,0 for this: VoiceOver's cursor seems to take it along.
+  for (const [where, rest] of [['on the button pressed', null], ['at 0,0', [0, 0]]]) {
+    test(`bad-focus-lost: with the pointer ${where}, the move is announced ${rest ? 'alone' : 'and then the button that comes under it'}`, async ({ page }) => {
+      await open(page, 'bad-focus-lost');
+      const up = button(page, 'Move Fern walk up');
+      await up.hover();
+      await up.focus();
+      // The button's own tooltip, shown by the hover.
+      await expect.poll(() => page.evaluate(() => window.announced.at(-1))).toBe('Move Fern walk up');
+      if (rest) await page.mouse.move(...rest);
+      await page.waitForTimeout(1000);
+      await page.evaluate(() => { window.announced = []; });
+      // As VO-Space: a click on the element, with no pointer event.
+      await up.evaluate((e) => e.click());
+      await expect(status(page, 'bad-focus-lost')).toHaveText('Fern walk is now 2 of 4');
+      await page.waitForTimeout(1500);
+      const said = await page.evaluate(() => window.announced);
+      if (rest) expect(said).toEqual(['Fern walk is now 2 of 4']);
+      else expect(said).toContain('Move Mill path up');
+    });
+  }
+
   test('bad-focus-lost: after one move the browser\'s focus is on another trail\'s button, and the next Enter moves that trail', async ({ page }) => {
     await open(page, 'bad-focus-lost');
     await tabTo(page, 'Move Fern walk up');
@@ -591,12 +614,73 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     }
   });
 
-  test('in a walk a hint is held against the heading or text just read', () => {
+  test('in a walk a hint may name a text or a heading level the walk has, and no other role', () => {
     const read = ['heading level 3 Ideas', 'Lake loop', 'Mill path', 'Fern walk', 'heading level 3 Saturday', 'Ridge way', 'Nothing moved yet'];
     const after = (i, role) => verdict('bad-drag-only', 'walk', [...read.slice(0, i + 1), on(role), ...read.slice(i + 1)]);
-    for (const [i, role, want] of [[0, 'heading level 3', 'right'], [0, 'heading level 2', 'wrong'], [0, 'selectable text', 'wrong'],
-      [1, 'selectable text', 'right'], [1, 'heading level 3', 'wrong'], [1, 'button', 'wrong'], [1, 'group', 'wrong'], [4, 'heading level 3', 'right']]) {
+    // The hint may be the one of the next stop, before its own words (F11's
+    // and F06's probes heard that on right pages).
+    for (const [i, role, want] of [[0, 'heading level 3', 'right'], [0, 'heading level 2', 'right'], [0, 'selectable text', 'right'],
+      [1, 'selectable text', 'right'], [1, 'heading level 3', 'right'], [3, 'heading level 3', 'right'], [1, 'heading level 4', 'wrong'],
+      [1, 'button', 'wrong'], [1, 'group', 'wrong'], [1, 'link', 'wrong'], [1, 'list', 'wrong']]) {
       expect(after(i, role), `${read[i]}: ${role}`).toBe(want);
+    }
+    // This page has no heading of level 3.
+    expect(verdict('bad-actions-only', 'walk', ['Lake loop', on('heading level 3'), ...TRAILS.slice(1), 'Nothing moved yet'])).toBe('wrong');
+  });
+
+  test('a sentence on how to act names a role too, whatever the word', () => {
+    const act = (what) => `To ${what}, press Control-Option-Space.`;
+    for (const [slug, key, said] of [['bad-actions-only', 'walk', [...TRAILS, 'Nothing moved yet']], ['good-material', 'button', ['Move Lake loop down button']]]) {
+      for (const what of ['click this link', 'open this combo box', 'move between items in this table', 'adjust the stepper', 'choose this menu item']) {
+        expect(verdict(slug, key, [...said, act(what)]), `${key}: ${what}`).toBe('wrong');
+        expect(verdict(slug, key, said, { late: [act(what)] }), `${key}, late: ${what}`).toBe('wrong');
+      }
+      for (const what of ['exit this web area', 'exit this group', 'interact with items in this group']) {
+        expect(verdict(slug, key, [...said, act(what)]), `${key}: ${what}`).toBe('right');
+      }
+    }
+    expect(verdict('bad-actions-only', 'walk', [...TRAILS, act('click this button'), 'Nothing moved yet'])).toBe('wrong');
+    expect(verdict('good-material', 'button', ['Move Lake loop down button', act('click this button')])).toBe('right');
+  });
+
+  test('a required phrase that a later one passed over is wrong at once; only a notification between the two excuses it', () => {
+    const title = 'heading level 1 Reorderable list as it comes';
+    const [lake, mill, fern, ridge, end] = [...TRAILS, 'Nothing moved yet'];
+    const mixed = (p) => `${p} ${NOTIFICATION}`;
+    const both = (phrases) => [false, true].map((complete) => verdict('bad-actions-only', 'walk', phrases, { complete })).join();
+    for (const phrases of [
+      [lake, fern], [title, mill], [lake, fern, ridge, end],
+      [NOTIFICATION, title, lake, fern], [mixed(title), lake, fern], [NOTIFICATION, lake, fern, ridge, end],
+      [lake, fern, NOTIFICATION], [lake, fern, ridge, NOTIFICATION, end], [lake, fern, ridge, mixed(end)],
+      [lake, NOTIFICATION, mill, ridge],
+    ]) expect(both(phrases), phrases.join(' / ')).toBe('wrong,wrong');
+    for (const between of [[NOTIFICATION], [mixed('Something')], [mixed(mill)]]) {
+      expect(both([lake, ...between, fern, ridge, end]), between[0]).toBe(`incomplete,incomplete`);
+    }
+    // Missing at the end: wrong only when the row is complete, and excused
+    // only by a notification since the last phrase met.
+    expect(both([lake, mill, fern, ridge])).toBe('incomplete,wrong');
+    expect(both([NOTIFICATION, lake, mill, fern, ridge])).toBe('incomplete,wrong');
+    expect(both([lake, mill, fern, ridge, NOTIFICATION])).toBe('incomplete,incomplete');
+    // Late, it is no better.
+    expect(verdict('bad-actions-only', 'walk', [lake, mill, fern, NOTIFICATION], { late: [end] })).toBe('incomplete');
+    expect(verdict('bad-actions-only', 'walk', [lake, mill, NOTIFICATION, fern], { late: [end], complete: false })).toBe('wrong');
+    // With two orders allowed, a phrase is passed over only if it is in both.
+    expect(verdict('good-material', 'step', ['Move Lake loop down button'], { complete: false })).toBe('incomplete');
+  });
+
+  test('no beginning of an allowed reading is wrong before the row is complete', () => {
+    for (const [slug, rows] of Object.entries(ROWS)) {
+      for (const [key, row] of Object.entries(rows)) {
+        for (const list of row.lists) {
+          // A phrase of each item, from its form: optional parts left out.
+          const said = list.map(({ form }) => form.source.replace(/\(\?:[^()]*(?:\([^()]*\)[^()]*)*\)\?/g, '').replace(/[\^$\\]/g, ''));
+          for (let n = 0; n <= said.length; n++) {
+            const got = judge(slug, key, said.slice(0, n), { complete: false });
+            expect(got.verdict, `${slug}-${key}: ${said.slice(0, n).join(' / ')}: ${got.reason}`).toBe('incomplete');
+          }
+        }
+      }
     }
   });
 

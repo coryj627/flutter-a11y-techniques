@@ -44,6 +44,10 @@ for (const slug of ALL) {
       focus: (key) => (key === 'radio'
         ? page.getByRole('radio', { name: 'Lake loop', exact: true }) : button(ROWS[slug][key].name)).focus(),
       activate: async () => {
+        // VoiceOver's cursor seems to take the pointer along. After the
+        // move another row's button would come under it, and its tooltip
+        // would be announced beside the status line (bad-focus-lost).
+        await page.mouse.move(0, 0);
         await listenForClick();
         await command.activate();
       },
