@@ -87,8 +87,9 @@ run (`docs/evidence/C17/`).
   had asked for. The cause is open. Read from the code, it is likely that
   `openExample` had scrolled the carousel: it scrolls the first view that
   scrolls when an example takes more than a second to come up. The tests now
-  go back to the first slide after opening, and log it. They have not had to:
-  all 32 openings of the two runs found the first slide
+  go back to the first slide after opening, and log it, but for
+  `bad-no-stop`, whose slides move: it is not in the log. They have not had
+  to: all 32 openings logged in the two runs found the first slide
   (`android_start.txt`).
 - With CI's animation scales the app is told to reduce motion, and
   `bad-no-stop` stands still. Its test puts the scale to 1.0 for itself, and

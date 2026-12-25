@@ -38,11 +38,17 @@ final _platforms = TargetPlatformVariant({
 
 String _id(String slug, String part) => 'c17-$slug-$part';
 
-/// The slides in the semantics tree, by number: "2", or "2+3" for two.
+/// The slides of which the semantics tree has anything, the name, the text or
+/// the button, by number: "2", or "2+3" for two.
 String _seen() => [
-  for (final (i, (name, _)) in recipes.indexed)
+  for (final (i, (name, text)) in recipes.indexed)
     if (find.semantics
-        .byPredicate((n) => n.label.startsWith(name))
+        .byPredicate(
+          (n) =>
+              n.label.startsWith(name) ||
+              n.label == text ||
+              n.label == 'Save $name',
+        )
         .evaluate()
         .isNotEmpty)
       '${i + 1}',

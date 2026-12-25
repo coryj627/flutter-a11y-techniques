@@ -40,9 +40,13 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
   private func position(_ slug: String) -> XCUIElement { element("c17-\(slug)-position") }
   private func saved(_ slug: String) -> XCUIElement { element("c17-\(slug)-saved") }
 
-  /// The names of the slides in the tree.
+  /// The names of the slides of which the tree has anything: the name, the
+  /// text or the button.
   private func shown() -> [String] {
-    Self.slides.map(\.0).filter { element(labelled: $0).exists }
+    Self.slides.filter { name, text in
+      let any = NSPredicate(format: "label BEGINSWITH %@ OR label == %@ OR label == %@", name, text, "Save \(name)")
+      return app.descendants(matching: .any).matching(any).firstMatch.exists
+    }.map(\.0)
   }
 
   private func wait(
@@ -82,9 +86,8 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
     for slug in Self.good {
       open(slug)
       XCTAssertTrue(element(labelled: "Recipes of the week").exists, slug)
-      for name in ["Previous slide", "Next slide", "Save Lentil soup"] {
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == %@", name)).count, 1, "\(slug): \(name)")
-      }
+      XCTAssertEqual(
+        app.buttons.allElementsBoundByIndex.map(\.label), ["Back", "Previous slide", "Next slide", "Save Lentil soup"], slug)
       XCTAssertEqual(elements(labelled: Self.slides[0].0).count, 1, "\(slug): the slide's name")
       XCTAssertTrue(element(labelled: Self.slides[0].1).exists, "\(slug): the slide's text")
       expectSlide(slug, slug, 1)

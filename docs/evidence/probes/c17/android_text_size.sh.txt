@@ -1,0 +1,60 @@
+#!/bin/sh
+# C17's text at Android's font size 200%, with the height of a slide as it
+# was (through the text scaler) and as it is (by the body text's size), on
+# the local emulator under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/c17/android_text_size.sh.txt). Run from the worktree
+# root. Builds the app with probe_text_size.dart.txt twice, opens
+# bad-tappable-slides and good-widgets in each at font_scale 2.0, on the
+# whole screen and at 320 by 640, and at 1.0. Puts the font scale and the
+# screen back, and reads them back.
+OUT=docs/evidence/probes/c17/android_text_size.txt
+APPS=build/c17_logs/size; mkdir -p $APPS
+SRC=lib/techniques/c17_carousel/examples.dart
+ADB="$HOME/Library/Android/sdk/platform-tools/adb"
+PKG=dev.fluttera11y.flutter_a11y_techniques
+font() { "$ADB" shell settings get system font_scale | tr -d '\r'; }
+screen() { echo "$("$ADB" shell wm size | tr -d '\r' | tr '\n' ' ')$("$ADB" shell wm density | tr -d '\r' | tr '\n' ' ')"; }
+cp $SRC $APPS/examples.dart
+before="$(font) $(screen)"; font0=$(font)
+restore() {
+  cp $APPS/examples.dart $SRC; rm -f lib/c17_size_probe.dart
+  if [ "$font0" = "null" ]; then "$ADB" shell settings delete system font_scale > /dev/null; else "$ADB" shell settings put system font_scale "$font0"; fi
+  "$ADB" shell wm size reset; "$ADB" shell wm density reset
+  { echo "== after: font_scale and screen $(font) $(screen)"
+    [ "$(font) $(screen)" = "$before" ] && echo "== everything is as before" || echo "== NOT AS BEFORE"; } | tee -a $OUT
+}
+trap restore EXIT
+cp docs/evidence/probes/c17/probe_text_size.dart.txt lib/c17_size_probe.dart
+fvm flutter build apk --debug -t lib/c17_size_probe.dart > $APPS/new.txt 2>&1 || exit 1
+cp build/app/outputs/flutter-apk/app-debug.apk $APPS/new.apk
+sed -i '' 's/height: 176 \* MediaQuery.textScalerOf(context).scale(14) \/ 14,/height: MediaQuery.textScalerOf(context).scale(176),/' $SRC
+cmp -s $SRC $APPS/examples.dart && { echo "the old line was not put in"; exit 1; }
+fvm flutter build apk --debug -t lib/c17_size_probe.dart > $APPS/old.txt 2>&1 || exit 1
+cp build/app/outputs/flutter-apk/app-debug.apk $APPS/old.apk
+cp $APPS/examples.dart $SRC
+{
+  echo "C17: does a slide's text fit at Android's font size 200%"
+  echo "(android_text_size.sh.txt, probe_text_size.dart.txt says what a line holds)"
+  echo "== $("$ADB" shell getprop ro.product.model | tr -d '\r'), Android $("$ADB" shell getprop ro.build.version.release | tr -d '\r')"
+  echo "== before: font_scale and screen $before"
+} > $OUT
+for height in old new; do
+  "$ADB" install -r $APPS/$height.apk > /dev/null || exit 1
+  for size in whole 320x640; do
+    if [ $size = whole ]; then "$ADB" shell wm size reset; "$ADB" shell wm density reset
+    else "$ADB" shell wm size 320x640; "$ADB" shell wm density 160; fi
+    for scale in 1.0 2.0; do
+      "$ADB" shell settings put system font_scale $scale
+      for slug in bad-tappable-slides good-widgets; do
+        "$ADB" shell am force-stop $PKG; "$ADB" logcat -c
+        "$ADB" shell am start -W -n $PKG/.MainActivity --es route "/t/C17/$slug" > /dev/null
+        i=0; while [ $i -lt 30 ] && ! "$ADB" logcat -d -s flutter:I | grep -q "C17SIZE end"; do sleep 1; i=$((i + 1)); done
+        echo "== the $height height, screen $size, font_scale $(font): $slug" >> $OUT
+        "$ADB" logcat -d -s flutter:I | tr -d '\r' | sed -n 's/.*C17SIZE \(.*\)/   \1/p' | grep -v "^   end" >> $OUT
+      done
+    done
+  done
+done
+"$ADB" shell am force-stop $PKG
+"$ADB" uninstall $PKG > /dev/null
+exit 0

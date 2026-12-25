@@ -86,8 +86,10 @@ class C17CarouselTest : TechniqueTest("C17") {
         return found.single()
     }
 
-    /** The names of the slides in the tree. */
-    private fun slides(): List<String> = labels().filter { l -> SLIDES.any { it.first == l } }
+    /** The names of the slides of which the tree has anything: the name, the text or the button. */
+    private fun slides(): List<String> = labels().let { all ->
+        SLIDES.filter { (name, text) -> all.any { it.startsWith(name) || it == text || it == "Save $name" } }.map { it.first }
+    }
 
     private fun waitFor(what: String, expected: String, read: () -> String) {
         val end = System.currentTimeMillis() + 5_000
@@ -177,8 +179,14 @@ class C17CarouselTest : TechniqueTest("C17") {
             }
             assertEquals("$slug: live", View.ACCESSIBILITY_LIVE_REGION_POLITE, node("c17-$slug-position").liveRegion)
             val slide = inside.single { it.label() == SLIDES[0].first }
-            val held = nodesUnder(slide).drop(1).map { it.label() }
-            assertTrue("$slug: in the slide: $held", held.containsAll(listOf(SLIDES[0].second, "Save Lentil soup")))
+            fun said(nodes: List<AccessibilityNodeInfo>) = nodes.map { it.label() }.filter { it.isNotEmpty() }
+            val held = listOf(SLIDES[0].second, "Save Lentil soup")
+            assertEquals("$slug: in the slide", held, said(nodesUnder(slide).drop(1)))
+            assertEquals("$slug: in the carousel",
+                listOf("Previous slide", "Next slide", "Slide 1 of 5", SLIDES[0].first) + held, said(inside))
+            // What has no label is no control.
+            val unnamed = inside.filter { it.label().isEmpty() && (it.isClickable || it.isCheckable) }
+            assertEquals("$slug: controls with no label", emptyList<String>(), unnamed.map { it.type() })
             assertFalse("$slug: the slide is a control", slide.isClickable)
             // FL-860. Written to fail when a role description is there.
             for (n in listOf(root, slide)) {
