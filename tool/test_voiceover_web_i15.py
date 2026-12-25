@@ -176,9 +176,9 @@ class NothingSaidVanishes(unittest.TestCase):
         self.assertEqual(self.capture("A", ["A", "", "A"]), {"heard": ["A"], "last": "A"})
         self.assertEqual(self.capture("A", ["B", "", "B"]), {"heard": ["B", "B"], "last": "B"})
 
-    def row(self, said, fails=False):
+    def row(self, said, fails=False, takes=1000):
         """The verdict and the phrases of good-navigation-bar's `orders` when
-        its command takes a second, and VoiceOver says `said`, [time in ms,
+        its command takes `takes` ms, and VoiceOver says `said`, [time in ms,
         phrase], meanwhile; and the record left held if the command fails."""
         return json.loads(node(
             f"const said = {json.dumps(said)}; let t = 0; let held = null; let error = null; let line = null;\n"
@@ -186,7 +186,7 @@ class NothingSaidVanishes(unittest.TestCase):
             "try {\n"
             "  const open = await w.walkRow({ browser: 'chromium', slug: 'good-navigation-bar', row: 'orders', log,\n"
             "    before: 'Home selected tab, 1 of 3', ms: 3000, now: () => t,\n"
-            f"    action: async () => {{ while (t < 1000) await null; if ({json.dumps(fails)}) throw new Error('command'); }},\n"
+            f"    action: async () => {{ for (let i = 0; t < {takes}; i++) {{ if (i > 100000) return; await null; }} if ({json.dumps(fails)}) throw new Error('command'); }},\n"
             "    readPhrase: async () => said.filter(([at]) => at <= t).at(-1)?.[1] ?? 'Home selected tab, 1 of 3',\n"
             "    wait: async () => { t += 50; }, observe: { page: () => 'Home', title: () => 'Home' } });\n"
             "  open.settle(said.at(-1)[1]);\n"
@@ -206,6 +206,10 @@ class NothingSaidVanishes(unittest.TestCase):
         got = self.row([[3900, right]])
         self.assertIn("[verdict right]", got["line"])
         self.assertGreaterEqual(got["t"], 4000)
+        # Also when the command took longer than the listening time.
+        got = self.row([[4500, right]], takes=5000)
+        self.assertIn("[verdict right]", got["line"])
+        self.assertGreaterEqual(got["t"], 8000)
 
     def test_a_wrong_phrase_during_a_command_that_fails_is_held(self):
         got = self.row([[100, "Back button"]], fails=True)
