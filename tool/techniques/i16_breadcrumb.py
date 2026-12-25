@@ -36,7 +36,9 @@ def _rows(slug, landmark=True, current=("Watering cans",)):
         **({f"i16-{slug}-landmark": _whole("Breadcrumb")} if landmark else {}),
         f"i16-{slug}-home": _whole("Home", "Button. In list"),
         f"i16-{slug}-garden": _whole("Garden", "Button"),
-        f"i16-{slug}-current": _whole(*current),
+        # Where it is text it takes no action. A "==" row allows the usage
+        # hint, so that row forbids it by itself.
+        f"i16-{slug}-current": (_whole(*current)[0], [] if "Button" in current else ["Double-tap to activate"]),
         f"i16-{slug}-text": _whole("Three cans are in stock.", "Out of list"),
     }
 
@@ -74,9 +76,10 @@ VOICEOVER_IOS_METHOD = (
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "On the deepest page of each example's shop, DOM focus on Back, then `voiceOver.next({ capture: false })` "
-    "from stop to stop to the last one, VoiceOver's last phrase read over AppleScript every 50 ms "
-    "beside each move, from its start until three seconds after its end. Each row is a stop, and every phrase in it is judged whole, those said after its "
-    "capture too (\"[late]\"), with the page the shop then shows, read after the speech and held before "
-    "the next step. A wrong phrase or reading fails for good; only an attempt cut short, or one that "
-    "heard only a hint, with nothing wrong so far is made again. No runner retries"
+    "from stop to stop, one move a row, to the page's line of text. VoiceOver's last phrase is read over "
+    "AppleScript every 50 ms from the first move to the end of the walk, whatever else the walk is doing. "
+    "A row closes three seconds after its move; what is said after that is still the row's (\"[late]\"). "
+    "Every phrase is judged whole, and with it the page the shop shows once the row has closed. A wrong "
+    "phrase or reading fails for good; only an attempt cut short, or one that heard only a hint, with "
+    "nothing wrong so far is made again. No runner retries"
 )

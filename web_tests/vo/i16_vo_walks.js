@@ -1,9 +1,9 @@
 // The walk of web_tests/vo/i16_breadcrumb_vo.spec.js and how it judges what
-// VoiceOver says of the shop's deepest page in each example: every stop from
-// the title to the end of the page. Kept apart from the spec, with no
-// VoiceOver and no browser: every call the walk awaits is passed in, so that
-// tool/test_voiceover_web_i16.py can run it on made-up phrases and make each
-// call fail in turn. The walk, the judge and the hints are I15's
+// VoiceOver says of the shop's deepest page in each example: from the title,
+// from stop to stop, one move a row, to the page's line of text. Kept apart
+// from the spec, with no VoiceOver and no browser: every call the walk awaits
+// is passed in, so that tool/test_voiceover_web_i16.py can run it on made-up
+// phrases and make each call fail in turn. The judge and the hints are I15's
 // (web_tests/vo/i15_vo_walks.js), without its silent row and its activation.
 //
 // EXPECTED is written before the first recording, from phrases VoiceOver
@@ -13,27 +13,25 @@
 // rows with no such recording are marked "not heard yet". The first recording
 // decides them; until then nothing here is evidence.
 //
-// VoiceOver's last phrase is polled, so a phrase said twice running, with no
-// other or empty phrase read between, is read once. No row can hide behind
-// that: a row's required phrase is never the one of the row before it (a
-// test holds this), so a cursor that did not move is a row with its phrase
-// missing.
+// listener.js reads VoiceOver from the first move until after the last
+// reading of the page, beside whatever the walk awaits. A row is one move,
+// three seconds listened for from its end, a closing read, and then the
+// reading of the page. What is said after the closing read, until the next
+// move or the walk's end, is the row's too, marked late: it can make the row
+// worse, never better, and a row that closed wrong, silence included, stays
+// wrong. Every phrase and every reading is judged and held as it comes.
 //
-// VoiceOver is read beside the move and not only after it (capture), and the
-// move is sent with `{ capture: false }` (moveNext): with Guidepup's own
-// capture on, next() returns only after it has polled for speech, and what
-// is said and replaced meanwhile would never be read. Guidepup's log is not
-// used: it holds one sample.
+// The same words said again with nothing read between are heard once. No row
+// can hide behind that: a row's required phrase is never the one of the row
+// before it (a test holds this), so a cursor that did not move is a row with
+// its phrase missing.
 //
 // A row in which only a hint or a notification was heard is incomplete: the
-// reader missed the stop's own speech. That hint can be the one of the row before,
-// read late: it is shown, and never stands for this row's speech. A row that
-// heard nothing is wrong.
-//
-// What VoiceOver says after a row's capture has ended belongs to that row:
-// it is read before the next row's action, and once after the last row. It
-// can make its row worse, never better: a capture that ended wrong stays
-// wrong, silence included. So a row is printed only then.
+// reader missed the stop's own speech. That hint can be the one of the row
+// before, read late: it is shown, and never stands for this row's speech. A
+// row that heard nothing is wrong, unless its move failed.
+
+import { withListener } from './listener.js';
 
 export const ALL = ['good-material', 'good-cupertino', 'bad-current-looks-only', 'bad-no-landmark'];
 
@@ -95,7 +93,8 @@ const HINT_SENTENCES = [
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, group)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
-  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  // A list's hint has two commands (S08, docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
 
@@ -152,7 +151,7 @@ const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 
 /**
- * What is already final in the phrases of a capture at `row` of `slug`,
+ * What is already final in the phrases heard at `row` of `slug`,
  * however it goes on: wrong, with its reason, or null. A phrase in which a
  * notification was read together with page speech cannot be judged, so it is
  * set aside; the clean page speech is wrong if a phrase of it is in none of
@@ -176,13 +175,13 @@ function finalWrong(slug, row, phrases) {
 }
 
 /**
- * The verdict on a capture that has not ended: wrong where finalWrong says
- * so, and otherwise incomplete, since missing speech is judged only when the
- * capture ends (judge).
+ * The verdict on a row that has not closed: wrong where finalWrong says so,
+ * and otherwise incomplete, since missing speech is judged only when the row
+ * closes (judge).
  */
 export function judgeSoFar(slug, row, phrases) {
   return finalWrong(slug, row, phrases)
-    ?? { verdict: 'incomplete', reason: `the capture did not end: ${shownOf(phrases)}` };
+    ?? { verdict: 'incomplete', reason: `the row did not close: ${shownOf(phrases)}` };
 }
 
 const incomplete = (reason) => ({ verdict: 'incomplete', reason });
@@ -190,7 +189,7 @@ const incomplete = (reason) => ({ verdict: 'incomplete', reason });
 /** Whether `phrase` holds something said and none of the page's speech. */
 const onlyHint = (phrase) => phrase !== '' && speech(phrase) === '';
 
-/** The verdict on what was heard at `row` of `slug`, once the capture has ended. */
+/** The verdict on what was heard at `row` of `slug`, once the row has closed. */
 export function judge(slug, row, heard) {
   const final = finalWrong(slug, row, heard);
   if (final) return final;
@@ -229,128 +228,86 @@ export function rowVerdict(slug, row, judged, seen, done) {
 
 const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).join('; ');
 
-const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
-
 /**
- * Starts `action` and, beside it and not after it, reads VoiceOver's last
- * phrase with `readPhrase()` and awaits `wait()` in turn, until `ms` have
- * passed since the action ended. Returns the new phrases and the last read: a
- * phrase is new when it is not the one read just before it, the first
- * compared with `before`, the phrase from before the action. So only
- * unchanged reads are left out, and speech that goes on, or goes quiet, and
- * comes back to a phrase is kept. `onPhrase(phrases)` is called on every new
- * phrase, synchronously, before the next wait or read: the walk holds the
- * row's verdict there, so that a wrong phrase is kept even if the polling, a
- * later read or the action itself throws. An action that failed is thrown
- * on, once the read that was under way has been held.
- */
-export async function capture({ before, readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
-  const heard = [];
-  let last = before;
-  let end = null;
-  let failed = null;
-  (async () => action())().then(() => { end = now() + ms; }, (error) => { failed = { error }; });
-  while (failed === null && (end === null || now() < end)) {
-    const phrase = tidy(await readPhrase());
-    if (phrase && phrase !== last) {
-      heard.push(phrase);
-      onPhrase([...heard]);
-    }
-    last = phrase;
-    await wait();
-  }
-  if (failed) throw failed.error;
-  return { heard, last };
-}
-
-/**
- * The verdict on a row whose capture ended with `heard` and `judged`, after
- * which `late` was said. Late speech can only make it worse: wrong where the
+ * The verdict on a row that closed with `heard` and `judged`, after which
+ * `late` was said. Late speech can only make it worse: wrong where the
  * two together are, and otherwise, for a right row, incomplete where a
  * notification was read together with page speech.
  */
 export function lateVerdict(slug, row, heard, judged, late) {
   if (late.length === 0 || judged.verdict === 'wrong') return judged;
   const final = finalWrong(slug, row, [...heard, ...late]);
-  if (final) return { ...final, reason: `said after the capture: ${final.reason}` };
+  if (final) return { ...final, reason: `said after the row closed: ${final.reason}` };
   if (judged.verdict === 'right' && mixedNotification(late)) {
     return { verdict: 'incomplete-notification', reason: 'a notification was read together with page speech, record again' };
   }
   return judged;
 }
 
-/** How a phrase said after its row's capture is shown in a record. */
+/** How a phrase said after its row's closing read is shown in a record. */
 const LATE = '[late] ';
 
-/**
- * One row, from `before`: `action`, then the capture, the verdict so far held
- * on every new phrase; the verdict held as soon as the capture ends; then
- * each reading of the page (stateOf's names, in order), the verdict held
- * again after each, before the next. Returns `settle(phrase)`, which closes
- * the row with the phrase read after it, late speech if it is not the last
- * one of the capture: it prints the record, which forgets the held one, and
- * gives the verdict. So whatever throws after something wrong, the
- * attempt's afterEach prints it (vo_attempts.js), and a passing retry cannot
- * hide it.
- */
-export async function walkRow({
-  browser, slug, row, log, before, readPhrase, wait, action, ms, observe, now = Date.now,
-}) {
-  const { heard, last } = await capture({
-    before,
-    readPhrase,
-    wait,
-    action,
-    ms,
-    now,
-    onPhrase: (sofar) => log.hold(row, rowRecord(browser, slug, row, sofar, '', judgeSoFar(slug, row, sofar))),
-  });
-  const judged = judge(slug, row, heard);
-  const seen = {};
-  const late = [];
-  const recordOf = (done) => {
-    const verdict = rowVerdict(slug, row, lateVerdict(slug, row, heard, judged, late), seen, done);
-    return { verdict, line: rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), verdict) };
-  };
-  const hold = (done = false) => log.hold(row, recordOf(done).line);
-  hold();
-  const names = Object.keys(stateOf(slug, row));
-  for (const [i, name] of names.entries()) {
-    seen[name] = await observe[name]();
-    hold(i === names.length - 1);
-  }
-  return {
-    settle: (phrase) => {
-      if (phrase && phrase !== last) late.push(phrase);
-      const { verdict, line } = recordOf(true);
-      log.print(line, row);
-      return verdict;
-    },
-  };
-}
+/** What is held for a row until it is printed: a wrong or spoiled verdict as it is, anything else incomplete. */
+const heldOf = (judged) => (judged.verdict === 'wrong' || judged.verdict === 'incomplete-notification'
+  ? judged
+  : incomplete(`the walk did not end: ${judged.reason}`));
 
 /**
- * The walk of one example: for each row, `prepare(row)`, which returns the
- * row's action; the phrase from before it, which is late speech of the row
- * before if it changed since; then the row. One more read closes the last
- * row. Returns [row, verdict] pairs.
+ * The walk of one example, one row a stop: `move()`, listened to by
+ * listener.js for three seconds from its end, then each reading of the page
+ * (stateOf's names, in order). The row's verdict so far is held before its
+ * move, on every phrase, late ones too, when the row closes and after each
+ * reading. A row is printed inside the next row's action, before its move, or
+ * once the listener has stopped: only then can nothing more be heard of it.
+ * So whatever throws after something wrong, the attempt's afterEach prints it
+ * (vo_attempts.js), and a passing retry cannot hide it. Returns [row, verdict]
+ * pairs. `readPhrase`, `wait` and `now` are listener.js's.
  */
-export async function walkAll({ browser, slug, log, prepare, readPhrase, wait, observe, now = Date.now }) {
+export async function walk({ browser, slug, log, readPhrase, wait, now = Date.now, move, observe }) {
   const verdicts = [];
-  let open = null;
-  const close = async () => {
-    const phrase = tidy(await readPhrase());
-    if (open) verdicts.push([open.row, open.settle(phrase)]);
-    return phrase;
-  };
-  for (const row of rowsOf(slug)) {
-    const action = await prepare(row);
-    const before = await close();
-    open = { row, ...await walkRow({ browser, slug, row, log, before, readPhrase, wait, action, ms: 3000, observe, now }) };
-  }
-  await close();
+  let settle = () => {};
+  await withListener({ readPhrase, wait, now }, async (ear) => {
+    for (const row of rowsOf(slug)) {
+      const heard = [];
+      const late = [];
+      const seen = {};
+      const names = Object.keys(stateOf(slug, row));
+      let closed = null; // the verdict on the row's speech as it closed
+      const verdict = () => {
+        const judged = closed ? lateVerdict(slug, row, heard, closed, late) : judgeSoFar(slug, row, [...heard, ...late]);
+        return rowVerdict(slug, row, judged, seen, names.every((name) => name in seen));
+      };
+      const recordOf = (judged) =>
+        rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), judged);
+      const hold = () => log.hold(row, recordOf(heldOf(verdict())));
+      await ear.row((phrase, isLate) => {
+        (isLate ? late : heard).push(phrase);
+        hold();
+      }, () => {
+        settle();
+        settle = () => {};
+        hold();
+        return move();
+      }, LISTEN_MS);
+      closed = judge(slug, row, heard);
+      hold();
+      for (const name of names) {
+        seen[name] = await observe[name]();
+        hold();
+      }
+      settle = () => {
+        const judged = verdict();
+        log.print(recordOf(judged), row);
+        verdicts.push([row, judged]);
+      };
+    }
+  });
+  settle();
   return verdicts;
 }
+
+/** How long a row is listened for from the end of its move. */
+const LISTEN_MS = 3000;
 
 /** One move of VoiceOver's cursor, which returns as soon as the key is sent (see the top of this file). */
 export const moveNext = (voiceOver) => voiceOver.next({ capture: false });

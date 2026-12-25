@@ -1,12 +1,13 @@
 """I16's web VoiceOver walk and its judge, with no VoiceOver and no browser.
 
-The walk (walkAll in web_tests/vo/i16_vo_walks.js) is run with node on
-made-up phrases and readings, every call it awaits failing in turn, through
-the attempt log the spec uses (web_tests/vo/vo_attempts.js); the lines it
-prints, and those of a passing retry, are fed to tool/voiceover_web.py.
-Whatever was wrong before a failure must fail the run; what was right is
-incomplete and rescued by the retry. As tool/test_voiceover_web_f13.py and
-tool/test_voiceover_web_i15.py."""
+The walk (walk in web_tests/vo/i16_vo_walks.js) is run with node on made-up
+speech and readings, under test_vo_listener.py's stand-in clock, through the
+attempt log the spec uses (web_tests/vo/vo_attempts.js); the lines it prints,
+and those of a passing retry, are fed to tool/voiceover_web.py. Every call it
+awaits fails in turn, and a wrong phrase is said at every moment: whatever
+was wrong before a failure must fail the run; what was right is incomplete
+and rescued by the retry. That the listener itself loses nothing is
+test_vo_listener.py's."""
 import json
 import os
 import subprocess
@@ -16,6 +17,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
+from test_vo_listener import STAND_IN  # noqa: E402
 
 WALKS = os.path.join(VO, "i16_vo_walks.js")
 HINT = "You are currently on a button. To click this button, press Control-Option-Space."
@@ -30,7 +32,11 @@ HINTS = [HINT,
          "You are currently on a heading level 1, inside of web content." + LEAVE,
          "You are currently on a group, inside of web content." + LEAVE,
          "You are currently on a radio button, 3 of 5. To select this option, press Control-Option-Space. "
-         "Press Control-Option-Command-Slash to bring up the more content menu."]
+         "Press Control-Option-Command-Slash to bring up the more content menu.",
+         # A list's has two commands (docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt).
+         "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow",
+         "You are currently on a list, inside of web content. To move between items in this list, press "
+         "Control-Option-Right Arrow or Control-Option-Left Arrow."]
 NOTIFICATION = "Claude, Done, all finished group To open the notifications menu, press Control-Option-N."
 MIXED = "Claude, Review complete, Garden button 2 of 3"
 SLUGS = ["good-material", "good-cupertino", "bad-current-looks-only", "bad-no-landmark"]
@@ -109,6 +115,8 @@ class WholePhrasesOnly(unittest.TestCase):
                 self.assertEqual(judge("good-material", "text", [hint]), "incomplete")
                 self.assertEqual(judge("good-material", "garden", ["Garden button 2 of 3 " + hint]), "right")
                 self.assertEqual(judge("good-material", "garden", ["Garden button " + hint]), "wrong")
+                self.assertEqual(judge("good-material", "garden", [hint + " Garden button 2 of 3"]), "right")
+                self.assertEqual(judge("good-material", "garden", [hint + " Back button"]), "wrong")
 
     def test_only_a_notification_is_incomplete(self):
         self.assertEqual(judge("good-material", "garden", [NOTIFICATION]), "incomplete")
@@ -143,78 +151,172 @@ class WrongIsFinal(unittest.TestCase):
         self.assertEqual(judge("good-material", "garden", right + [MIXED]), "incomplete-notification")
 
 
+# The real walk under the stand-in clock. `rows` says what each row's stop
+# says, [[phrase, ms after the move began], ...], its own words 100 ms after
+# it if not given; `during` what is said while its page is read; `page` what
+# that reading gives. The rest is standIn's. A passing retry of every example
+# follows. `saw` is whether the walk was given what the scenario calls wrong.
+WALK = r"""
+import { keepAttempts } from __ATTEMPTS__;
+__STAND_IN__
+async function walkOf({ slug = 'good-material', rows = {}, during = {}, page = {}, moveMs = 300, pageMs = 20, failRow = null, retry: again = true, ...o } = {}) {
+  const vo = standIn(o);
+  const lines = []; const events = []; const log0 = console.log;
+  console.log = (l) => { lines.push(String(l)); };
+  let hook = null; let retry = 0; let n = -1; let error = null; let verdicts = null;
+  const begin = keepAttempts({ afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) }, w.abortedRecord);
+  const log = begin('chromium', slug);
+  const held = [];
+  const { hold, print } = log;
+  log.hold = (k, l) => { held.push([k, l, vo.calls.length]); hold(k, l); };
+  log.print = (l, k) => { events.push(['print', k]); print(l, k); };
+  const names = w.rowsOf(slug);
+  const moved = vo.call('move', async () => { if (failRow === names[n]) throw new Error('the command failed'); }, moveMs);
+  const move = () => {
+    n += 1;
+    events.push(['move', names[n]]);
+    for (const [phrase, at] of rows[names[n]] ?? w.EXPECTED[slug][names[n]][0].map((p) => [p, 100])) vo.say(phrase, at);
+    return moved();
+  };
+  const read = vo.call('page', async () => page[names[n]] ?? w.stateOf(slug, names[n]).page, pageMs);
+  const observe = { page: () => { for (const [phrase, at] of during[names[n]] ?? []) vo.say(phrase, at); return read(); } };
+  try {
+    verdicts = await vo.run(w.walk({ browser: 'chromium', slug, log, readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now, move, observe }));
+    log.done();
+  } catch (e) { error = e.message; }
+  await hook({}, { status: error ? 'failed' : 'passed', error: { message: error } });
+  const first = lines.length;
+  if (again) {
+    retry = 1;
+    for (const s of w.ALL) {
+      const l = begin('chromium', s);
+      for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
+      l.done(); await hook({}, { status: 'passed' });
+    }
+  }
+  console.log = log0;
+  return { lines, own: lines.slice(0, first), events, held, error, calls: vo.calls, end: vo.now(), rows: n + 1,
+    verdicts: verdicts && Object.fromEntries(verdicts.map(([r, v]) => [r, v.verdict])) };
+}
+const wrongRows = (got, slug) => [...new Set(got.own.filter((l) => l.includes('[verdict wrong]')).map((l) => l.match(/chromium (\S+)/)[1].slice(slug.length + 1)))];
+"""
+
+
+def walk_node(script):
+    return json.loads(node(WALK.replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
+                           .replace("__STAND_IN__", STAND_IN) + script))
+
+
+def walk(**options):
+    return walk_node(f"console.log(JSON.stringify(await walkOf({json.dumps(options)})));")
+
+
+def first_line(got, slug, row):
+    """The first attempt's one record of a row, or None."""
+    own = [l for l in got["own"] if f" {slug}-{row} [" in l]
+    assert len(own) < 2, own
+    return own[0] if own else None
+
+
+class WalkCase(unittest.TestCase):
+    def run_result(self, got, slug):
+        text, status = generate("I16", got["lines"], returncode=0, failed=[slug])
+        return result(text), status, text
+
+    def assert_fails(self, got, slug, row):
+        self.assertIn("[verdict wrong]", first_line(got, slug, row) or "")
+        line, status, text = self.run_result(got, slug)
+        self.assertTrue(line.startswith("Result: FAIL"), line)
+        self.assertEqual(status, 1)
+        self.assertIn(f"### `{slug}-{row}` (chromium)", retried(text))
+
+    def assert_rescued(self, got, slug):
+        self.assertFalse([l for l in got["own"] if "[verdict wrong]" in l])
+        self.assertTrue(self.run_result(got, slug)[0].startswith("Result: PASS"))
+
+
 @unittest.skipUnless(NODE, "needs node")
-class NothingSaidVanishes(unittest.TestCase):
-    def capture(self, before, reads):
-        return json.loads(node(
-            f"const reads = {json.dumps(reads)}; let i = 0; let t = 0;\n"
-            f"const got = await w.capture({{ before: {json.dumps(before)}, ms: reads.length, now: () => t,\n"
-            "  action: async () => {}, readPhrase: async () => reads[Math.min(i++, reads.length - 1)], wait: async () => { t += 1; } });\n"
-            "console.log(JSON.stringify(got));"))
+class TheWalkItself(WalkCase):
+    def test_a_right_walk_with_its_speech_and_hints_delayed(self):
+        for slug in SLUGS:
+            for at in (0, 100, 1500, 3200):
+                with self.subTest(slug=slug, at=at):
+                    # The hint 400 ms after the words: for the last of these
+                    # it is late, or comes in the next row.
+                    rows = {r: [[lists[0][0], at], [HINT, at + 400]] for r, lists in EXPECTED[slug].items()}
+                    got = walk(slug=slug, rows=rows)
+                    self.assertIsNone(got["error"])
+                    self.assertEqual(got["verdicts"], {r: "right" for r in EXPECTED[slug]})
+                    self.assertEqual(len(got["own"]), len(EXPECTED[slug]))
+                    self.assert_rescued(got, slug)
 
-    def test_only_unchanged_reads_are_left_out(self):
-        self.assertEqual(self.capture("A", ["A", "A", "B", "B", "A"]), {"heard": ["B", "A"], "last": "A"})
-        self.assertEqual(self.capture("A", ["A", "", "A"]), {"heard": ["A"], "last": "A"})
-        self.assertEqual(self.capture("A", ["B", "", "B"]), {"heard": ["B", "B"], "last": "B"})
+    def test_a_row_is_printed_in_the_next_rows_action_before_the_move(self):
+        got = walk()
+        rows = list(EXPECTED["good-material"])
+        want = [["move", rows[0]]]
+        for before, row in zip(rows, rows[1:]):
+            want += [["print", before], ["move", row]]
+        self.assertEqual(got["events"], want + [["print", rows[-1]]])
 
-    def move(self, action, says):
-        # A stand-in for VoiceOver on a clock of 50 ms steps, which says a
-        # phrase of `says` every 100 ms from the key on. slow() is a command
-        # that returns 300 ms after its key, fails() one that then fails. The
-        # walk's own waits move the clock; slow() moves it itself when nobody
-        # reads beside it, so that such a walk fails here and does not hang.
-        # Judged, held and printed as the walk does, then a passing retry.
-        return json.loads(node(
-            f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
-            f"const says = {json.dumps(says)}; let t = 0; let sent = null; const [slug, row] = ['good-material', 'garden'];\n"
-            "const slow = async () => { sent = t; for (let n = 0; t < sent + 300; n++) { await null; if (n > 9999) t += 50; } };\n"
-            "const fails = async () => { await slow(); throw new Error('the command failed'); };\n"
-            "const asked = []; const voiceOver = { next: async (o) => { asked.push(o); await slow(); } };\n"
-            "const last = () => (sent === null ? 'before' : says[Math.min(Math.floor((t - sent) / 100), says.length - 1)]);\n"
-            "const lines = []; const log0 = console.log; console.log = (l) => lines.push(String(l));\n"
-            "let hook = null; let retry = 0; let error = null; let ended = null;\n"
-            "const begin = keepAttempts({ afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) }, w.abortedRecord);\n"
-            "const log = begin('chromium', slug);\n"
-            "try {\n"
-            "  const { settle } = await w.walkRow({ browser: 'chromium', slug, row, log, before: 'before', ms: 3000, now: () => t,\n"
-            f"    action: {action}, readPhrase: async () => last(), wait: async () => {{ t += 50; }},\n"
-            "    observe: { page: async () => 'Watering cans' } });\n"
-            "  ended = t - sent; settle(last());\n"
-            "} catch (e) { error = e.message; }\n"
-            "await hook({}, { status: 'failed', error: { message: error ?? 'the test failed' } });\n"
-            "retry = 1;\n"
-            "for (const s of w.ALL) {\n"
-            "  const l = begin('chromium', s);\n"
-            "  for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);\n"
-            "  l.done(); await hook({}, { status: 'passed' });\n"
-            "}\n"
-            "console.log = log0;\n"
-            "console.log(JSON.stringify({ lines, error, ended, asked }));"))
+    def test_a_row_is_held_before_its_move(self):
+        got = walk(failRow="garden", rows={"garden": []}, retry=False)
+        self.assertIn("[verdict incomplete]", first_line(got, "good-material", "garden"))
 
-    def test_what_is_said_while_a_command_runs_is_judged(self):
-        right, old_hint = "Garden button 2 of 3", "You are currently on a button, inside of web content."
-        for action, says, verdict, passes in [
-                ("slow", ["Back button", right], "wrong", False),
-                ("slow", [right, old_hint], "right", True),
-                ("slow", [old_hint, right], "right", True),
-                ("slow", [right, "", right], "wrong", False),
-                ("fails", ["Back button", right], "wrong", False),
-                ("fails", [right], "incomplete", True)]:
-            with self.subTest(action=action, says=says):
-                got = self.move(action, says)
-                first = [l for l in got["lines"] if "[attempt 1]" in l and "good-material-garden" in l]
-                self.assertEqual(len(first), 1, got["lines"])
-                self.assertIn(f"[verdict {verdict}]", first[0])
-                self.assertEqual(got["error"], "the command failed" if action == "fails" else None)
-                text, _ = generate("I16", got["lines"], returncode=0, failed=["good-material"])
-                self.assertTrue(result(text).startswith("Result: PASS" if passes else "Result: FAIL"), result(text))
+    def test_what_was_held_and_not_printed_is_never_called_right(self):
+        got = walk()
+        self.assertGreater(len(got["held"]), 3 * 9)
+        self.assertFalse([l for _, l, _ in got["held"] if "[verdict right]" in l])
 
-    def test_the_listening_time_counts_from_the_end_of_the_command(self):
-        self.assertGreaterEqual(self.move("slow", ["Garden button 2 of 3"])["ended"], 3300)
+    def test_the_listening_time_counts_from_the_end_of_the_move(self):
+        for ms in (0, 300, 4000):
+            with self.subTest(ms=ms):
+                got = walk(moveMs=ms)
+                for i, call in enumerate(got["calls"]):
+                    if call["name"] == "move":
+                        page = next(c for c in got["calls"][i:] if c["name"] == "page")
+                        self.assertGreaterEqual(page["began"] - call["ended"], 3000)
+
+    def test_missing_speech_is_wrong_and_a_failed_move_with_none_is_not(self):
+        for row in ("title", "landmark", "current", "landmark-end", "text"):
+            with self.subTest(row=row):
+                self.assert_fails(walk(rows={row: []}), "good-material", row)
+                got = walk(rows={row: []}, failRow=row)
+                self.assertEqual(got["error"], "the command failed")
+                self.assertIn("[verdict incomplete]", first_line(got, "good-material", row))
+                self.assert_rescued(got, "good-material")
+
+    def test_a_wrong_reading(self):
+        for row in ("title", "garden", "text"):
+            with self.subTest(row=row):
+                self.assert_fails(walk(page={row: "Garden"}), "good-material", row)
+
+    def test_what_is_said_while_a_move_runs_is_judged(self):
+        right, old = "Garden button 2 of 3", "You are currently on a button, inside of web content."
+        for says, verdict in [(["Back button", right], "wrong"), ([right, old], "right"), ([old, right], "right"),
+                              ([right, "", right], "wrong")]:
+            for fails in (False, True):
+                with self.subTest(says=says, fails=fails):
+                    got = walk(rows={"garden": [[p, 60 * i] for i, p in enumerate(says)]}, failRow="garden" if fails else None)
+                    if verdict == "wrong":
+                        self.assert_fails(got, "good-material", "garden")
+                    else:
+                        self.assertIn("incomplete" if fails else "right", first_line(got, "good-material", "garden"))
+                        self.assert_rescued(got, "good-material")
+
+    def test_said_while_the_page_is_read_it_is_late_and_the_rows_and_a_failing_reading_does_not_lose_it(self):
+        for row in ("title", "current", "text"):
+            for at, o in ((50, {}), (50, {"failAll": "page"})):
+                with self.subTest(row=row, o=o):
+                    if o and row != "title":
+                        continue  # The first reading is the title's.
+                    got = walk(during={row: [["Back button", at]]}, pageMs=400, **o)
+                    self.assert_fails(got, "good-material", row)
+                    self.assertIn("[late] Back button", first_line(got, "good-material", row))
 
     def test_a_move_turns_guidepups_own_capture_off(self):
-        got = self.move("() => w.moveNext(voiceOver)", ["Garden button 2 of 3"])
-        self.assertEqual(got["asked"], [{"capture": False}])
+        got = json.loads(node("const asked = []; await w.moveNext({ next: async (o) => { asked.push(o); } });\n"
+                              "console.log(JSON.stringify(asked));"))
+        self.assertEqual(got, [{"capture": False}])
 
     def test_the_spec_sends_no_command_but_moveNext(self):
         with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
@@ -222,6 +324,9 @@ class NothingSaidVanishes(unittest.TestCase):
         self.assertIn("moveNext(voiceOver)", spec)
         self.assertNotRegex(spec, r"voiceOver\.\w+\(")
 
+
+@unittest.skipUnless(NODE, "needs node")
+class LateSpeech(unittest.TestCase):
     def late(self, heard, late):
         return node("const h = %s; const l = %s; const [s, r] = ['good-material', 'garden'];\n"
                     "console.log(w.lateVerdict(s, r, h, w.judge(s, r, h), l).verdict);" % (json.dumps(heard), json.dumps(late)))
@@ -240,25 +345,20 @@ class NothingSaidVanishes(unittest.TestCase):
         self.assertEqual(self.late([HINT], right), "incomplete")
 
 
-# Every row of every example through walkRow and settle, with each capture
-# that ends wrong followed by each kind of late phrase.
-ENDED_WRONG = r"""
-import { withAttempt } from __LOGIC__;
+# Every row of every example closing wrong in each way, then each kind of
+# late phrase, said while the page is read.
+CLOSED_WRONG = r"""
 const [HINT, NOTIFICATION, MIXED] = __PHRASES__;
-const lines = []; const weak = []; let n = 0;
+const weak = []; const lines = {}; let n = 0;
 for (const slug of w.ALL) for (const row of w.rowsOf(slug)) {
   const own = w.EXPECTED[slug][row][0][0];
-  const captures = { silence: [], stray: ['Back button'], twice: [own, '', own], 'after a notification': [MIXED, own, '', own] };
-  for (const [kind, reads] of Object.entries(captures)) for (const late of [HINT, NOTIFICATION, MIXED, own, '']) {
-    let i = 0; let t = 0; let line = null;
-    const log = { hold: () => {}, print: (l) => { line = l; } };
-    const { settle } = await w.walkRow({ browser: 'chromium', slug, row, log, before: 'before', ms: reads.length + 1,
-      now: () => t, wait: async () => { t += 1; }, action: async () => {},
-      readPhrase: async () => (i < reads.length ? reads[i++] : reads.at(-1) ?? 'before'),
-      observe: { page: async () => w.stateOf(slug, row).page } });
+  const kinds = { silence: [], stray: [['Back button', 100]], twice: [[own, 100], ['', 300], [own, 500]],
+    'after a notification': [[MIXED, 100], [own, 300], ['', 500], [own, 700]] };
+  for (const [kind, says] of Object.entries(kinds)) for (const late of [HINT, NOTIFICATION, MIXED, own, '']) {
+    const got = await walkOf({ slug, rows: { [row]: says }, during: { [row]: [[late, 50]] }, pageMs: 400, retry: late === MIXED && kind === 'silence' });
     n += 1;
-    if (settle(late).verdict !== 'wrong' || !line.includes('[verdict wrong]')) weak.push([slug, row, kind, late]);
-    if (late === MIXED && kind === 'silence') lines.push([slug, row, withAttempt(line, 0)]);
+    if (got.verdicts?.[row] !== 'wrong' || !wrongRows(got, slug).includes(row)) weak.push([slug, row, kind, late]);
+    if (late === MIXED && kind === 'silence') lines[`${slug} ${row}`] = got.lines;
   }
 }
 console.log(JSON.stringify({ n, weak, lines }));
@@ -266,18 +366,16 @@ console.log(JSON.stringify({ n, weak, lines }));
 
 
 @unittest.skipUnless(NODE, "needs node")
-class ACaptureThatEndedWrongStaysWrong(unittest.TestCase):
+class ARowThatClosedWrongStaysWrong(unittest.TestCase):
     def test_no_late_phrase_weakens_it_and_a_passing_retry_does_not_hide_it(self):
-        got = json.loads(node(
-            ENDED_WRONG.replace("__PHRASES__", json.dumps([HINT, NOTIFICATION, MIXED]))
-            .replace("__LOGIC__", json.dumps(os.path.join(VO, "vo_logic.js")))))
+        got = walk_node(CLOSED_WRONG.replace("__PHRASES__", json.dumps([HINT, NOTIFICATION, MIXED])))
         rows = sum(len(EXPECTED[s]) for s in SLUGS)
         self.assertEqual(got["n"], rows * 4 * 5)
         self.assertEqual(got["weak"], [])
-        for slug, row, line in got["lines"]:
-            with self.subTest(slug=slug, row=row):
-                again = [f"I16VO chromium {s}-{r} [verdict right] [attempt 2] | x (right: r)" for s in SLUGS for r in EXPECTED[s]]
-                text, status = generate("I16", [line] + again, returncode=0, failed=[slug])
+        self.assertEqual(len(got["lines"]), rows)
+        for key, lines in got["lines"].items():
+            with self.subTest(key):
+                text, status = generate("I16", lines, returncode=0, failed=[key.split()[0]])
                 self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
                 self.assertEqual(status, 1)
 
@@ -315,145 +413,131 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
         self.assertEqual(out["read"], ["page"])
 
 
-# The real walk with a stand-in for every awaited call. It is run once to
-# find the call whose answer makes a row wrong (`seen`) and the first call
-# after which a wrong record is held or printed; then once with each call
-# failing in turn, each followed by the attempt's afterEach and a passing
-# retry of every example.
-SWEEP = r"""
-import { keepAttempts } from __ATTEMPTS__;
+# Each call of the walk failing in turn, in a walk with one wrong thing in
+# it. The run is held to what it was given itself: a read that gave the wrong
+# phrase, a reading of the page that gave the wrong page, or, for a row that
+# stayed silent, its closing, which only the reading of the page comes after.
+FAILING = r"""
 const sc = __SCENARIO__;
-const slug = sc.slug;
-const rows = w.rowsOf(slug);
-async function run(failAt) {
-  const lines = [];
-  const log0 = console.log;
-  console.log = (l) => lines.push(String(l));
-  let hook = null; let retry = 0;
-  const begin = keepAttempts({ afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) }, w.abortedRecord);
-  const log = begin('chromium', slug);
-  let wrongHeld = false;
-  const { hold, print } = log;
-  log.hold = (k, l) => { if (l.includes('[verdict wrong]')) wrongHeld = true; hold(k, l); };
-  log.print = (l, k) => { if (l.includes('[verdict wrong]')) wrongHeld = true; print(l, k); };
-  const calls = []; let firstWrong = null; let seen = null; let clock = 0;
-  // Where the walk is: in a row's capture, which says the phrases of `queue`,
-  // or between two, where the last phrase is read again, or, in a `late`
-  // scenario, what is said after its row.
-  let row = null; let queue = []; let last = 'before'; let between = true;
-  const call = async (name, value) => {
-    if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
-    calls.push([row, name]);
-    if (calls.length - 1 === failAt) throw new Error(`${name} failed`);
-    return value();
-  };
-  const bad = (kind, what) => { if (seen === null && sc.row === row && sc.kind === kind && sc.what === what) seen = calls.length - 1; };
-  const observe = Object.fromEntries(['page'].map((k) => [k, () => call(`observe:${k}`, () => {
-    between = true;
-    bad('reading', k);
-    return sc.kind === 'reading' && sc.row === row && sc.what === k ? sc.value : w.stateOf(slug, row)[k];
-  })]));
-  let error = 'the test failed';
-  try {
-    await w.walkAll({ browser: 'chromium', slug, log, now: () => clock, observe,
-      prepare: (r) => call('prepare', () => () => call('action', () => {
-        row = r; between = false; queue = [...(sc.row === r && sc.phrases ? sc.phrases : w.EXPECTED[slug][r][0])];
-      })),
-      readPhrase: () => call('read', () => {
-        if (between && sc.kind === 'late' && sc.row === row) last = sc.what;
-        if (!between && queue.length) last = queue.shift();
-        bad(between ? 'late' : 'phrase', last);
-        return last;
-      }),
-      wait: () => call('wait', () => { clock += 500; }) });
-    log.done();
-  } catch (e) { error = e.message; }
-  if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
-  await hook({}, { status: 'failed', error: { message: error } });
-  retry = 1;
-  for (const s of w.ALL) {
-    const l = begin('chromium', s);
-    for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
-    l.done();
-    await hook({}, { status: 'passed' });
-  }
-  console.log = log0;
-  return { lines, calls, firstWrong, seen };
-}
-const full = await run(-1);
-let seen = full.seen;
-// A row whose required speech is missing is wrong once its capture ends.
-if (sc.kind === 'missing') full.calls.forEach(([r, c], i) => { if (r === sc.row && c === 'wait') seen = i; });
-const missing = []; const early = []; let stopped = null;
+const { kind, row, slug } = sc;
+const bad = 'Back button';
+const o = { slug, pollMs: 500, readMs: 100, pageMs: 700, retry: false };
+if (kind === 'phrase') o.rows = { [row]: [[bad, 100]] };
+if (kind === 'late') o.during = { [row]: [[bad, 50]] };
+if (kind === 'missing') o.rows = { [row]: [] };
+if (kind === 'reading') o.page = { [row]: 'Garden' };
+const at = w.rowsOf(slug).indexOf(row);
+const given = (got) => {
+  const pages = got.calls.filter((c) => c.name === 'page');
+  if (kind === 'missing') return pages.length > at;
+  if (kind === 'reading') return pages.length > at && !pages[at].failed;
+  return got.calls.some((c) => c.name === 'read' && !c.failed && c.gave === bad);
+};
+const full = await walkOf(o);
+const lost = []; const early = []; const unheld = []; let saw = 0; let stopped = null;
 for (let i = 0; i < full.calls.length; i++) {
-  const got = await run(i);
-  const wrong = got.lines.some((l) => l.includes('[attempt 1]') && l.includes('[verdict wrong]'));
-  // The walk reads beside its command: with a failing command the read that
-  // was under way is still made, so each run is held to what it saw itself.
-  const saw = sc.kind === 'missing' ? i > seen : got.seen !== null;
-  if (saw && !wrong) missing.push([i, ...full.calls[i]]);
-  if (!saw && wrong) early.push([i, ...full.calls[i]]);
-  if (i === (seen ?? 0) + 1) stopped = got.lines;
+  const got = await walkOf({ ...o, fail: i });
+  const wrong = wrongRows(got, slug);
+  if (got.error === null) lost.push([i, 'no error']);
+  if (kind !== 'none' && given(got)) {
+    saw += 1;
+    if (!wrong.includes(row)) lost.push([i, got.calls[i].name]);
+    stopped ??= i;
+  } else if (wrong.length) early.push([i, got.calls[i].name, wrong]);
+  if (wrong.some((r) => r !== row)) early.push([i, got.calls[i].name, wrong]);
 }
-console.log(JSON.stringify({ n: full.calls.length, seen, firstWrong: full.firstWrong, missing, early, lines: stopped ?? full.lines }));
+const again = await walkOf({ ...o, retry: true, fail: stopped ?? full.calls.length - 2 });
+console.log(JSON.stringify({ n: full.calls.length, given: kind === 'none' ? null : given(full), full: wrongRows(full, slug), lost, early, saw, lines: again.lines }));
 """
-
-
-def sweep(scenario):
-    script = (SWEEP.replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
-              .replace("__SCENARIO__", json.dumps(scenario)))
-    return json.loads(node(script).splitlines()[-1])
 
 
 @unittest.skipUnless(NODE, "needs node")
 class EveryAwaitOfTheWalkFails(unittest.TestCase):
-    """For each wrong observation, a failure at any later call still prints
-    it wrong, a failure at or before it prints nothing wrong, and a failure
-    right after it, then a passing retry, gives Result FAIL."""
+    """For each wrong observation, a failure of any call at which it had been
+    made still prints it wrong, one before prints nothing wrong, and a
+    passing retry after it gives Result FAIL."""
 
-    def check(self, scenario):
-        got = sweep(scenario)
-        self.assertIsNotNone(got["seen"])
-        self.assertEqual(got["firstWrong"], got["seen"], "held before the next await")
-        self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
-        self.assertEqual(got["early"], [], "a wrong record before its observation")
-        text, status = generate("I16", got["lines"], returncode=0, failed=[scenario["slug"]])
+    def check(self, kind, slug, row):
+        got = walk_node(FAILING.replace("__SCENARIO__", json.dumps({"kind": kind, "slug": slug, "row": row})))
+        self.assertTrue(got["given"])
+        self.assertEqual(got["full"], [row])
+        self.assertEqual(got["lost"], [], "a failure lost the wrong record")
+        self.assertEqual(got["early"], [], "a wrong record of what was not given")
+        self.assertGreater(got["saw"], 0)
+        text, status = generate("I16", got["lines"], returncode=0, failed=[slug])
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertEqual(status, 1)
-        self.assertIn(f"### `{scenario['slug']}-{scenario['row']}` (chromium)", retried(text))
+        self.assertIn(f"### `{slug}-{row}` (chromium)", retried(text))
 
     def test_a_wrong_phrase_in_each_kind_of_row(self):
         for slug, row in [("good-material", "title"), ("good-material", "landmark"), ("good-cupertino", "current"),
                           ("bad-current-looks-only", "current"), ("bad-no-landmark", "text")]:
             with self.subTest(slug=slug, row=row):
-                self.check({"slug": slug, "row": row, "kind": "phrase", "what": "Back button", "phrases": ["Back button"]})
+                self.check("phrase", slug, row)
 
-    def test_a_wrong_phrase_said_after_the_capture(self):
-        # Between two rows, and after the last.
+    def test_a_wrong_phrase_said_after_the_row_closed(self):
         for slug, row in [("good-material", "title"), ("good-cupertino", "landmark-end"),
                           ("bad-current-looks-only", "current"), ("bad-no-landmark", "text")]:
             with self.subTest(slug=slug, row=row):
-                self.check({"slug": slug, "row": row, "kind": "late", "what": "Back button"})
+                self.check("late", slug, row)
 
     def test_missing_speech(self):
         for row in ("title", "landmark", "current", "landmark-end", "text"):
             with self.subTest(row=row):
-                self.check({"slug": "good-material", "row": row, "kind": "missing", "phrases": []})
+                self.check("missing", "good-material", row)
 
     def test_a_wrong_reading(self):
         for row in ("title", "garden", "text"):
             with self.subTest(row=row):
-                self.check({"slug": "good-material", "row": row, "kind": "reading", "what": "page", "value": "Garden"})
+                self.check("reading", "good-material", row)
 
     def test_a_right_walk_is_never_wrong_and_a_stopped_one_is_rescued(self):
         for slug in SLUGS:
             with self.subTest(slug=slug):
-                got = sweep({"slug": slug, "row": None, "kind": "none"})
-                self.assertIsNone(got["firstWrong"])
-                self.assertEqual(got["early"], [])
+                got = walk_node(FAILING.replace("__SCENARIO__", json.dumps({"kind": "none", "slug": slug, "row": None})))
+                self.assertEqual([got["full"], got["lost"], got["early"]], [[], [], []])
                 self.assertGreater(got["n"], 100)
                 text, _ = generate("I16", got["lines"], returncode=0, failed=[slug])
                 self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+
+
+# A wrong phrase at every moment, from the first move to the last read,
+# standing for one wait and two reads.
+ANY_MOMENT = r"""
+const bad = []; const rows = new Set(); let ran = 0; let late = 0;
+const slug = __SLUG__;
+const o = { slug, pollMs: 500, readMs: 100, pageMs: 700, looks: 'turns', retry: false };
+const names = w.rowsOf(slug);
+for (let at = 0, end = 0; at <= end; at += 170) {
+  const insert = { at, phrase: 'Back button', stands: 700 };
+  const got = await walkOf({ ...o, insert });
+  end = got.end;
+  ran += 1;
+  const n = rowOf(got.calls, (c) => c.name === 'move', insert);
+  if (n === null && at + insert.stands <= got.end) bad.push([at, 'no read heard it']);
+  if (n === null || n < 0) continue;
+  rows.add(names[n]);
+  const wrong = wrongRows(got, slug);
+  // What it covered or cut short can make its own row or the next wrong too.
+  if (!wrong.includes(names[n])) bad.push([at, names[n], wrong]);
+  const line = got.own.find((l) => l.includes(` ${slug}-${names[n]} [`));
+  if (!line.includes('Back button')) bad.push([at, 'not shown in its row', line]);
+  if (line.includes('[late] Back button')) late += 1;
+}
+console.log(JSON.stringify({ ran, late, rows: [...rows], bad: bad.slice(0, 5), nBad: bad.length }));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class AWrongPhraseAtAnyMoment(unittest.TestCase):
+    def test_it_is_wrong_in_the_row_it_was_heard_in(self):
+        for slug in SLUGS:
+            with self.subTest(slug=slug):
+                got = walk_node(ANY_MOMENT.replace("__SLUG__", json.dumps(slug)))
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.assertEqual(got["rows"], list(EXPECTED[slug]))
+                self.assertGreater(got["ran"], 100)
+                self.assertGreater(got["late"], 5)
 
 
 if __name__ == "__main__":
