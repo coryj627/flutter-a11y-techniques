@@ -15,8 +15,8 @@
 //   buttons, from Back. To the end of the example: what the slide is read
 //   as, and that no other slide is read;
 // - `turn`, in bad-no-stop: five seconds in which nothing is done. The page
-//   is read before and after; of the speech only what may not be heard is
-//   judged, so nothing is claimed of a silence.
+//   is read before and after, and of the page nothing may be heard. This is
+//   the one row that is right on silence (UNREAD_MS).
 //
 // After a step whose activation was lost there is no walk: the page still
 // shows the first slide, and the attempt is made again. And once a move of a
@@ -39,10 +39,18 @@
 // were heard is incomplete, whether they came in time or late.
 //
 // Each phrase is judged whole, VoiceOver's hints left out: the row's page
-// speech must be, in order and each once, part of one of the row's lists,
-// and must hold every phrase the row requires. No C17 phrase has been heard
-// yet: the forms are those that recordings of the nearest stops hold (F17's
-// and F18's named groups, C18's text, buttons and tappable card).
+// speech must be, in order and each once, part of the row's list, and must
+// hold every phrase the row requires. The lists hold what the recording heard
+// (docs/evidence/C17/voiceover-web.md), one form for each stop; any other is
+// wrong until a recording shows it.
+//
+// Silence is right in a turn only if words could not have come unseen.
+// listener.js hands on only what differs from the phrase before. So the last
+// read before the row must have given a hint or nothing: words that stood then
+// could be said again unheard. And from that read until the row is settled the
+// reads must have been close together (UNREAD_MS): else words, and the same
+// hint again after them, could have come between two of them. Otherwise the
+// turn is incomplete.
 //
 // A hint is never taken for the row's speech. Before any, it may belong to
 // the row before, and is only shown; after it, or late, it is wrong if it
@@ -117,28 +125,16 @@ const whole = (text) => new RegExp(`^${text}$`);
 const must = (text, roles) => ({ form: whole(text), roles, required: true });
 const may = (text, roles) => ({ form: whole(text), roles, required: false });
 
-// The groups round the slides' scroll views have no name: "group", and the
-// phrase on leaving one.
-const UNNAMED = [may('group', GROUP), may('end of group', GROUP)];
-
-// A control given focus in a named group: VoiceOver names the group with it,
-// as F17's "Day button Calendar view group", or in a phrase of its own.
-// Never without the group's name. The cursor is on the button throughout.
-const next = { lists: [
-  [must(`Next slide button ${CAROUSEL}`, BUTTON)],
-  [must(CAROUSEL, BUTTON), must('Next slide button', BUTTON)],
-  [must('Next slide button', BUTTON), must(CAROUSEL, BUTTON)],
-] };
-const AGAIN = may('Next slide button', BUTTON);
+// Given focus in a named group: VoiceOver names the group with it.
+const next = { list: [must(`Next slide button ${CAROUSEL}`, BUTTON)] };
 // Announced, with the cursor still on the button.
-const NEW = must('Slide 2 of 5', BUTTON);
-const step = { lists: [[AGAIN, NEW], [NEW, AGAIN]] };
+const step = { list: [must('Slide 2 of 5', BUTTON)] };
 
 /** A slide read as a group named by its title, with its text and its Save, and left again. */
-const slide = (name, text) => [...UNNAMED, ...UNNAMED, must(`${name} group`, GROUP), must(text, TEXT), must(`Save ${name} button`, BUTTON), may(`end of ${name} group`, GROUP), ...UNNAMED, ...UNNAMED];
+const slide = (name, text) => [must(`${name} group`, GROUP), must(text, TEXT), must(`Save ${name} button`, BUTTON), may(`end of ${name} group`, GROUP)];
 const END = [may(`end of ${CAROUSEL}`, GROUP), must('Saved: none', TEXT)];
 const SOUP = slide('Lentil soup', 'Red lentils and cumin Ready in 30 minutes');
-const reading = (...items) => ({ lists: [items.flat()], until: whole('Saved: none') });
+const reading = (...items) => ({ list: items.flat(), until: whole('Saved: none') });
 
 const good = {
   next,
@@ -155,12 +151,12 @@ const HEAD = [
   may('heading level 2 Example', ['heading level 2']),
 ];
 
-/** The rows of each example, and the lists each is judged by. A walk ends at its `until`. */
+/** The rows of each example, and the list each is judged by. A walk ends at its `until`. */
 export const ROWS = {
   'good-widgets': good,
   'good-material': good,
-  // Its defect is in the page, not in the speech: `turned`.
-  'bad-no-stop': { next, turn: { lists: [[AGAIN]] } },
+  // Its defect is in the page: the slide changes by itself, and nothing says so.
+  'bad-no-stop': { next, turn: { list: [] } },
   // The defect: no button before the slide.
   'bad-swipe-only': { walk: reading(HEAD, must(CAROUSEL, GROUP), must('Slide 1 of 5', TEXT), SOUP, END) },
   // The defect: nothing says which slide this is.
@@ -169,7 +165,7 @@ export const ROWS = {
   'bad-tappable-slides': {
     next,
     walk: {
-      lists: [[must('Slide 1 of 5', TEXT), ...UNNAMED, ...UNNAMED, must('Lentil soup Red lentils and cumin Ready in 30 minutes button', BUTTON)]],
+      list: [must('Slide 1 of 5', TEXT), must('Lentil soup Red lentils and cumin Ready in 30 minutes button', BUTTON)],
       until: /^Lentil soup .* button$/,
     },
   },
@@ -227,14 +223,9 @@ function against(phrases, list, before = null) {
   return { stray: null, passed, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null, unheard, at };
 }
 
-/** The best of the row's lists for `phrases`: one with nothing wrong and nothing missing, else one with nothing wrong, else one with no stray, else the first. */
-const best = (row, phrases, before) => {
-  // Only a walk, which has an `until`, goes from stop to stop.
-  const all = row.lists.map((list) => against(phrases, list, row.until ? before : null));
-  const fits = all.filter((r) => r.stray === null && r.passed === null);
-  return fits.find((r) => r.missing === null) ?? fits[0] ?? all.find((r) => r.stray === null) ?? all[0];
-};
-/** What `best` shows to be wrong, or null; `when` says after what. */
+/** `phrases` against the row's list. Only a walk, which has an `until`, goes from stop to stop. */
+const held = (row, phrases, before) => against(phrases, row.list, row.until ? before : null);
+/** What `held` shows to be wrong, or null; `when` says after what. */
 const orderFault = ({ stray, passed }, when = '') => {
   if (stray !== null) return wrong(`"${stray}" may not be heard here${when}`);
   return passed && wrong(`passed over: ${passed.form.source}${when}`);
@@ -290,7 +281,7 @@ function stateFault(key, state, said) {
  * there to the next it requires.
  */
 function roleFault(row, phrases, lostAt) {
-  const list = row.lists.find((l) => against(phrases, l).stray === null) ?? [];
+  const { list } = row;
   let roles = null; // of the stop read last
   let lost = [];
   for (const [i, raw] of phrases.entries()) {
@@ -314,10 +305,26 @@ function roleFault(row, phrases, lostAt) {
   return null;
 }
 
+/**
+ * How long, in ms, something could have been said unread in a turn that is
+ * right: less than this. I15's figure (web_tests/vo/i15_vo_walks.js), from the
+ * probe of the lost words (docs/evidence/probes/c27/README.md): a stop's words
+ * stood 1.7 s at least before its hint took their place, those of 4
+ * characters, and longer words longer. Within a row a read took 138 ms at most
+ * there; one alone after a click took 1.3 s.
+ */
+export const UNREAD_MS = 1500;
+/** Why a turn in which nothing of the page was heard may not have been silent, or null. */
+function unheardIn({ stood, unread }) {
+  if (stood !== null && speech(stood) !== '') return 'the last words from before the row may have been said again';
+  if (unread !== null && unread >= UNREAD_MS) return 'the reads were so far apart that words and the same hint again may have been missed';
+  return null;
+}
+
 /** The row as it closed. With `complete: false` it is still being listened to, or its state is not read yet: only what is already final is wrong. */
-function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, complete }) {
+function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, complete, stood, unread }) {
   const said = cleanOf(phrases);
-  const found = best(ROWS[slug][key], phrases, before);
+  const found = held(ROWS[slug][key], phrases, before);
   const { missing, unheard } = found;
   const fault = orderFault(found) ?? (state && stateFault(key, state, said));
   if (fault) return fault;
@@ -328,14 +335,16 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
   if (missing === null && unheard !== null) return incomplete(`not heard, after a hint that may be its own: ${unheard.form.source}`);
   if (missing === null) {
     if (key === 'turn') {
-      // Judged on the page. The button's own hint, late from the row before,
-      // is expected; one that names something else is not understood.
+      // A hint of the button's is no speech of the page's; one that names
+      // something else is not understood.
       if (said.length === 0 && phrases.some((p) => hintFault(p, BUTTON))) return incomplete('only a hint was heard, and not the button\'s');
       if (state && unpaired(state)) {
         const last = readingsOf(state).at(-1);
         if (!oneSlide(last) || unpaired(last)) return incomplete('the slide in the page was not its position\'s, and no later reading settled it');
       }
-      return { verdict: 'right', reason: 'the slide changed with nothing done' };
+      const unsure = unheardIn({ stood, unread });
+      if (unsure) return incomplete(`no page speech was heard, but ${unsure}`);
+      return { verdict: 'right', reason: `the slide changed with nothing done${unread === null ? '' : `, with at most ${unread} ms unread`}` };
     }
     return { verdict: 'right', reason: 'as expected' };
   }
@@ -362,21 +371,24 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
  * where in `phrases` the last move begins, if it brought only hints.
  * `before`: the phrase heard last before the row's first ('' for none).
  * `silent`: whether a walk ended since nothing was heard on its last moves.
- * `over`: whether the wait after the row is over. With
+ * `over`: whether the wait after the row is over. For a turn, `stood`: what
+ * the last read before the row gave, a hint and '' too, and `unread`: the
+ * longest time, in ms, for which something could have been said unread since
+ * then (null for either: not known). With
  * `complete: false` the row, or its state, is not finished, and only what is
  * already final is judged.
  */
-export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, over = true, complete = true } = {}) {
+export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, over = true, complete = true, stood = null, unread = null } = {}) {
   // Nothing but hints and notifications, in a row that requires speech: where
   // the closing read fell among them says nothing. A turn requires none, and is
   // right with a notification after it.
   const all = [...phrases, ...late];
-  if (late.length > 0 && cleanOf(all).length === 0 && ROWS[slug][key].lists.every((list) => list.some(({ required }) => required))) {
+  if (late.length > 0 && cleanOf(all).length === 0 && ROWS[slug][key].list.some(({ required }) => required)) {
     return judge(slug, key, all, { state, lostAt, before, silent, over, complete });
   }
-  const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over: over || late.length > 0, complete });
+  const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over: over || late.length > 0, complete, stood, unread });
   if (alone.verdict === 'wrong') return alone;
-  const order = orderFault(best(ROWS[slug][key], all, before), ', after the row');
+  const order = orderFault(held(ROWS[slug][key], all, before), ', after the row');
   if (order) return order;
   const role = roleFault(ROWS[slug][key], all, lostAt);
   if (role) return role;
@@ -433,29 +445,26 @@ export const abortedRecord = (browser, slug, error) => `C17VO ${browser} ${slug}
 /** How long each row is listened to after its action. */
 const MS = { next: 3000, step: 5000, walk: 1200, turn: 5000 };
 /**
- * How often a walk moves at most: the longest list, with every stop that is
- * allowed, and three to spare. That is bad-swipe-only's 20: 4 of the page's
- * head, the carousel and its position, 4 unnamed groups and ends of groups
- * before the slide, its name, text, Save and end, 4 more groups, the
- * carousel's end and "Saved: none".
+ * How often a walk moves at most: the longest list, and three to spare. That
+ * is bad-swipe-only's 12, as many as the recording has.
  */
-export const MOVES = 23;
+export const MOVES = 15;
 /** A walk ends after so many moves in a row on which nothing was heard. */
 export const SILENT = 3;
 /**
- * How long a test may take, in ms, 319 s: 229 s, the most that the commands
+ * How long a test may take, in ms, 256 s: 166 s, the most that the commands
  * of the longest walk and the waits after them can take, with no hint
  * anywhere and every read as slow as the slowest known; 30 s for listening on
  * after up to three rows; and 60 s for the page, VoiceOver's start and the
  * lookups, 10 s each at most. The longest walk is bad-swipe-only's: its two
- * commands before the first row, its 20 stops, and three moves on which
+ * commands before the first row, its 12 stops, and three moves on which
  * nothing was heard, for which the words before them count again. The good
  * examples' has shorter texts, and one command more, the press.
  */
 const LONGEST = [
   'heading level 2 Example', 'Back button', 'heading level 1 Slides that only a swipe changes', 'Bad example for Carousel. Widgets layer',
   'Defect: No key and no single tap changes the slide: only a swipe does.', 'heading level 2 Example', CAROUSEL, 'Slide 1 of 5',
-  ...Array(8).fill('end of group'), 'Lentil soup group', 'Red lentils and cumin. Ready in 30 minutes.', 'Save Lentil soup button',
+  'Lentil soup group', 'Red lentils and cumin. Ready in 30 minutes.', 'Save Lentil soup button',
   'end of Lentil soup group', `end of ${CAROUSEL}`, 'Saved: none',
   ...Array(SILENT).fill('Defect: No key and no single tap changes the slide: only a swipe does.'),
 ];
@@ -484,6 +493,21 @@ export async function walk({
   browser, slug, log, readPhrase, wait, now = Date.now, note, click, startOnBack, focusNext, arm, activate, moveNext, movePrevious, readState,
 }) {
   const end = speechEnd({ readPhrase, now, note });
+  let last = null; // what the last read gave, '' too; null before the first
+  // A read looks at VoiceOver at some time between its beginning and its end.
+  // So what is said can go unread from the beginning of one that ended well to
+  // the end of the next that does.
+  let looked = now(); // when the latest that ended well began
+  let longest = 0; // the longest such time since the row began
+  const unread = () => Math.max(longest, now() - looked);
+  const read = async () => {
+    const began = now();
+    const phrase = await end.readPhrase();
+    longest = unread();
+    looked = began;
+    last = String(phrase ?? '').replace(/\s+/g, ' ').trim();
+    return phrase;
+  };
   const results = {};
   let settle = () => {}; // prints the row before
   let heard = ''; // the last phrase of any row
@@ -499,11 +523,12 @@ export async function walk({
     let over = false; // whether the wait after the row is over
     let moves = 0;
     let before = ''; // the phrase heard before the row's first
+    let stood = null; // what the last read before the row gave
     let silent = 0; // how many moves in a row, up to the last, brought nothing
     let mark = 0; // where the phrases of the last move begin
     // Whether the last move brought phrases, and no page speech in them.
     const lost = () => moves > 0 && phrases.length > mark && phrases.slice(mark).every((p) => speech(p) === '');
-    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, over, complete });
+    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, over, complete, stood, unread: unread() });
     const shown = (judged) => record(browser, slug, key, phrases, judged, { late, state });
     const hold = () => log.hold(key, shown(heldOf(verdict())));
     // Whether no further move comes: what is late then is the row's end.
@@ -530,7 +555,9 @@ export async function walk({
       if (begun) return;
       begun = true;
       before = heard;
+      stood = last;
       settle();
+      longest = 0;
       settle = () => {};
       hold();
     };
@@ -573,7 +600,7 @@ export async function walk({
     return state?.arrived !== false;
   };
 
-  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+  await withListener({ readPhrase: read, wait, now }, async (ear) => {
     // Before every command: until VoiceOver has finished with the one before.
     // (20 ms, for one read: with 1, `quiet` makes none if the clock ticks as it begins.)
     const ready = () => end.finished(() => ear.quiet(20, 20));

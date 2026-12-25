@@ -140,6 +140,11 @@ run (`docs/evidence/C17/`).
 - Android, TalkBack: after its scroll action in `e01` and `e02` it said
   "Slide 2 of 5". The first slide of the list `c23` was read "Soup / In
   list. 5 items".
+- Web VoiceOver was not probed: its first recording passed (2026-12-25,
+  Chromium only, `docs/evidence/C17/voiceover-web.md`), and the spec says what
+  it heard. Of the walk's waits for a hint two ended at their limit, 7.7 and
+  7.5 s after the command: those after "Slide 2 of 5" was said, in
+  `good-widgets` and `good-material`.
 - iOS, the silent stop: a plain sideways scroll view (`c10`), the finite
   `CarouselView` (`c03`, `c18`) and the endless one (`c11`, `e01`) have
   it, each before the slide, and one move back and one forward found it in

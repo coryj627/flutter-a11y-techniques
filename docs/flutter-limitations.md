@@ -12252,7 +12252,9 @@ yet), **Fixed in x.y** (verified on that version).
   description, which Flutter has no way to set. iOS has no trait for a
   carousel, and the iOS reference's document asks for none.
 - Effect: a screen reader user on the web hears a named group, and not that
-  it holds slides to go through.
+  it holds slides to go through. VoiceOver in Chromium says "Next slide button
+  Recipes of the week group", and on the slide "Herb omelette group"
+  (`docs/evidence/C17/voiceover-web.md`).
 - Workaround: none as a parameter. The word "carousel" in the name would be
   heard, but it is a name and not a role, and APG asks that the label leave
   the word out where the role description says it. Not used in C17: its
@@ -12289,6 +12291,8 @@ yet), **Fixed in x.y** (verified on that version).
   says so.
 - Workaround, in the SDK: a visible text, "Slide 2 of 5", with
   `Semantics(liveRegion: true)` (C17 `good-widgets`, `good-material`).
+  VoiceOver in Chromium says it when the slide changes
+  (`docs/evidence/C17/voiceover-web.md`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-862
@@ -12317,8 +12321,9 @@ yet), **Fixed in x.y** (verified on that version).
   ink well too, and does not scroll it (widget tests).
 - Effect: a screen reader or keyboard user is offered a control that does
   nothing, on every slide; on iOS a keyboard user only, since VoiceOver
-  reads the slide as plain text. And off the web a button in a slide cannot
-  be tapped.
+  reads the slide as plain text. In Chromium VoiceOver says "button" after
+  the slide's text (C17 `bad-tappable-slides`). And off the web a button in a
+  slide cannot be tapped.
 - Workaround, in the SDK: `enableSplash: false` (C17 `good-material`), or
   an `onTap` that does something, for a carousel whose slides are controls.
 - Upstream issue: not searched yet (D25).

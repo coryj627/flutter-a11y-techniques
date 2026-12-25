@@ -170,6 +170,7 @@ settled there:
 | Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640, and that no slide cuts its text there at Android's sizes; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
 | Web | the page's groups; all that Chromium's tree has in the carousel, with the browser reporting a Mac and Linux (FL-304); no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
+| VoiceOver on the web | Chromium only: Next slide with the carousel's name; the new position said on a turn; one slide read, as a named group; each bad example's defect, and that nothing is said when `bad-no-stop` turns (below) |
 
 iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640
 with its animations off. Two runs before that had one failure each, with
@@ -181,7 +182,8 @@ to once in 64 openings
 ([probes](../evidence/probes/c17/README.md#what-was-found)).
 
 Transcripts: [TalkBack](../evidence/C17/talkback-android.md),
-[VoiceOver on iOS](../evidence/C17/voiceover-ios.md).
+[VoiceOver on iOS](../evidence/C17/voiceover-ios.md),
+[VoiceOver on the web](../evidence/C17/voiceover-web.md) (Chromium only).
 
 ### Web VoiceOver
 
@@ -234,22 +236,57 @@ turn.
 
 | Row | Required | Allowed besides |
 | --- | --- | --- |
-| `next` | "Next slide button" and "Recipes of the week group", in one phrase or two | nothing |
-| `step` | "Slide 2 of 5"; in the page slide 2 alone, the position, and DOM focus on Next slide | "Next slide button" |
-| `walk`: one VO-Left, then VO-Right | "Previous slide button", "Next slide button", the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "group", "end of group", and "end of" the slide's or the carousel's group |
-| `turn` (`bad-no-stop`) | in the page, after five seconds in which nothing was done: a new position and a new slide, and focus still on Next slide. A slide that is not its position's is read again, half a second later or more, three times at most: a right page has that for some 11 ms as a turn begins. It is wrong if two readings in a row have it at the same position, or with the same slide; incomplete if no reading settles it | "Next slide button" |
+| `next` | "Next slide button Recipes of the week group", in one phrase | nothing |
+| `step` | "Slide 2 of 5"; in the page slide 2 alone, the position, and DOM focus on Next slide | nothing |
+| `walk`: one VO-Left, then VO-Right | "Previous slide button", "Next slide button", the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "end of" the slide's and the carousel's group |
+| `turn` (`bad-no-stop`) | in the page, after five seconds in which nothing was done: a new position and a new slide, and focus still on Next slide. A slide that is not its position's is read again, half a second later or more, three times at most: a right page has that for some 11 ms as a turn begins. It is wrong if two readings in a row have it at the same position, or with the same slide; incomplete if no reading settles it | nothing: any page speech is wrong |
 | `walk` of `bad-swipe-only` | the carousel's name, "Slide 1 of 5" and the slide, with no button before it | as `walk`, and before it the page's head: its title, the line and the defect under it, and the heading Example |
 | `walk` of `bad-dots-only` | the slide, with no position before it | as `walk` |
-| `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | "group", "end of group" |
+| `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | nothing |
 
-None of these forms has been heard in C17 yet. They are taken from recordings
-of the nearest stops: F17's and F18's named groups, C18's text, buttons and
-tappable card.
+[The transcript](../evidence/C17/voiceover-web.md) (2026-12-25, Chromium only)
+is the first recording: each of the six examples passed at its first attempt,
+13 rows in all. Heard:
+
+- **Next slide given focus** (`next`, five examples): "Next slide button
+  Recipes of the week group", in one phrase, and then the button's hint.
+- **A turn by the button** (`step`, both good examples): only "Slide 2 of 5",
+  with focus still on Next slide. No hint had come after it when the walk went
+  on, 7.4 s or more after the press.
+- **A slide** (`walk`, four examples): its name as a group ("Herb omelette
+  group"), its text and its button, then "end of Herb omelette group" and "end
+  of Recipes of the week group". In `bad-tappable-slides` it is one button
+  with the slide's name and text.
+- **A turn by itself** (`turn`, `bad-no-stop`): nothing, while slide 3 became
+  slide 4.
+
+The forms were written before it, from recordings of the nearest stops (F17's
+and F18's named groups, C18's text, buttons and tappable card). They are now
+cut to what was heard, one for each stop. Any other is wrong until a recording
+shows it: an unnamed "group" or "end of group", the button and its group in two
+phrases, and "Next slide button" said again in `step` or `turn`. The recording,
+judged again so, is right in every row, which
+`web_tests/c17_carousel.spec.js` holds.
+
+`turn` is the one row that is right on silence. The last phrase before it was
+the button's hint. If words and that same hint were said between two reads,
+nothing would look new. So the walk measures how long at most something could
+have been said unread, from the read before the row until the row is settled.
+Silence is right only below 1.5 s: a stop's words stood for 1.7 s at least
+before their hint in C27's probe (`UNREAD_MS`). Nor may words have been the
+last thing read before the row, since the same words again are not seen as
+new. In both cases the row is incomplete.
+
+The recording was made before the walk had this, and how far apart its reads
+were was not measured. Its silence rests on two other things. In the two
+steps "Slide 2 of 5" was followed by no hint, so there is no sign that the
+hint would come after an announcement and hide it. And the web test finds
+nothing written to the live region while the slides of `bad-no-stop` change.
 
 ## 8. Not yet covered
 
-Switch Access; right-to-left text; slides picked by name; a carousel
-that shows parts of two slides at once.
+VoiceOver on the web in Safari; Switch Access; right-to-left text; slides
+picked by name; a carousel that shows parts of two slides at once.
 
 Known and not covered: at 320 by 640 and 200% text, focus can go to a
 control out of view (2.4.7), first of all with Shift+Tab from the app bar's

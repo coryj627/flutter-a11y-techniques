@@ -2,11 +2,12 @@
 // slide; what a click and each key does, with the browser's focus read from
 // document.activeElement; and every text written to Flutter's polite live
 // region. Then the web VoiceOver judge (vo/c17_vo_walks.js), on made-up
-// phrases; tool/test_voiceover_web_c17.py runs its walk. Spec:
+// phrases and on the recording; tool/test_voiceover_web_c17.py runs its walk. Spec:
 // docs/specs/C17-carousel.md. Runs against the release build in build/web.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, MOVES, ROWS, commands, focusBack, judge, speech } from './vo/c17_vo_walks.js';
+import { ALL as WALKED, MOVES, ROWS, UNREAD_MS, commands, focusBack, judge, speech } from './vo/c17_vo_walks.js';
 
 const SLIDES = [
   ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
@@ -449,7 +450,7 @@ test('Back is given focus with its tooltip open too, when its name is "Back Back
   await expect(exact).toHaveCount(1);
 });
 
-test.describe('the web VoiceOver judge, on made-up phrases', () => {
+test.describe('the web VoiceOver judge, on made-up phrases and the recording', () => {
   const HINT = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.';
   const GROUP_HINT = 'You are currently on a group.';
   const NOTIFICATION = 'Claude, Done, Lentil soup group To open the notifications menu, press Control-Option-N.';
@@ -458,16 +459,15 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   const turned = { arrived: true, from: { position: 'Slide 1 of 5', slide: 'Lentil soup' }, position: 'Slide 2 of 5', slide: 'Herb omelette', focus: 'Next slide' };
   const NEXT = 'Next slide button Recipes of the week group';
   const verdict = (...args) => judge(...args).verdict;
-  const WALK = ['Previous slide button', 'Next slide button', 'Slide 2 of 5', 'group', 'Herb omelette group', 'Three eggs and chives. Ready in 10 minutes.', 'Save Herb omelette button', 'end of Herb omelette group', 'end of group', 'end of Recipes of the week group', 'Saved: none'];
+  const ALL_ROWS = Object.entries(ROWS).flatMap(([slug, rows]) => Object.keys(rows).map((key) => [slug, key]));
+  const WALK = ['Previous slide button', 'Next slide button', 'Slide 2 of 5', 'Herb omelette group', 'Three eggs and chives. Ready in 10 minutes.', 'Save Herb omelette button', 'end of Herb omelette group', 'end of Recipes of the week group', 'Saved: none'];
   const SOUP = ['Lentil soup group', 'Red lentils and cumin. Ready in 30 minutes.', 'Save Lentil soup button', 'Saved: none'];
 
   test('its examples are the technique\'s', () => expect([...WALKED].sort()).toEqual([...ALL].sort()));
 
-  test('Next slide is read with its role and the carousel\'s name, together or apart', () => {
-    for (const said of [[NEXT], ['Recipes of the week group', 'Next slide button'], ['Next slide button', GROUP_HINT, 'Recipes of the week group'], [NEXT, HINT]]) {
-      expect(verdict('good-widgets', 'next', said)).toBe('right');
-    }
-    for (const said of [['Next slide button'], ['Next slide button group'], ['Next slide'], ['button Recipes of the week group'], ['Recipes of the week group'], ['Previous slide button Recipes of the week group'], [NEXT, NEXT]]) {
+  test('Next slide is read with its role and the carousel\'s name, in one phrase', () => {
+    for (const said of [[NEXT], [NEXT, HINT]]) expect(verdict('good-widgets', 'next', said)).toBe('right');
+    for (const said of [['Recipes of the week group', 'Next slide button'], ['Next slide button', 'Recipes of the week group'], ['Next slide button'], ['Next slide button group'], ['Next slide'], ['button Recipes of the week group'], ['Recipes of the week group'], ['Previous slide button Recipes of the week group'], [NEXT, NEXT]]) {
       expect(verdict('good-widgets', 'next', said), said.join(' / ')).toBe('wrong');
     }
     expect(verdict('good-widgets', 'next', [HINT])).toBe('incomplete');
@@ -491,9 +491,9 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('a walk reads the position and one slide, named, whole and in order', () => {
     expect(verdict('good-widgets', 'walk', WALK)).toBe('right');
     // Every phrase the row requires.
-    for (const i of [0, 1, 2, 4, 5, 6, 10]) expect(verdict('good-widgets', 'walk', WALK.filter((_, k) => k !== i)), WALK[i]).toBe('wrong');
+    for (const i of [0, 1, 2, 3, 4, 5, 8]) expect(verdict('good-widgets', 'walk', WALK.filter((_, k) => k !== i)), WALK[i]).toBe('wrong');
     for (const extra of ['Lentil soup group', 'Save Bean chilli button', 'Slide 2 of 5']) {
-      expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 7), extra, ...WALK.slice(7)]), extra).toBe('wrong');
+      expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 6), extra, ...WALK.slice(6)]), extra).toBe('wrong');
     }
     expect(verdict('good-widgets', 'walk', WALK.map((p) => (p === 'Herb omelette group' ? 'group' : p)))).toBe('wrong');
   });
@@ -547,8 +547,8 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     }
     // In a walk, the role is that of the stop read last.
     const text = 'You are currently on a selectable text, inside of web content.';
-    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 6), text, ...WALK.slice(6)])).toBe('right');
-    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 7), text, ...WALK.slice(7)])).toBe('wrong');
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 5), text, ...WALK.slice(5)])).toBe('right');
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 6), text, ...WALK.slice(6)])).toBe('wrong');
   });
 
   // As I16's and I13's recordings have them, in Chromium.
@@ -572,35 +572,30 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   }
 
   test('the order counts, and a phrase said twice is wrong, also after a notification', () => {
-    const two = ['Slide 2 of 5', 'Next slide button'];
-    expect(verdict('good-material', 'step', two, { state: stepped })).toBe('right');
-    expect(verdict('good-material', 'step', [two[1], two[0]], { state: stepped })).toBe('right');
     for (const first of [[], [NOTIFICATION], [`Slide 2 of 5 ${NOTIFICATION}`]]) {
-      expect(verdict('good-material', 'step', [...first, two[0], two[1], two[0]], { state: stepped })).toBe('wrong');
-      expect(verdict('good-widgets', 'walk', [...first, ...WALK.slice(0, 3), WALK[4], WALK[6], WALK[5], WALK[10]])).toBe('wrong');
+      expect(verdict('good-material', 'step', [...first, 'Slide 2 of 5', 'Slide 2 of 5'], { state: stepped })).toBe('wrong');
+      expect(verdict('good-widgets', 'walk', [...first, ...WALK.slice(0, 4), WALK[5], WALK[4], WALK[8]])).toBe('wrong');
     }
   });
 
   test('a required phrase that a later one has passed over is wrong at once', () => {
     const early = (phrases, more = {}) => verdict('good-widgets', 'walk', phrases, { complete: false, ...more });
-    expect(early(WALK.slice(0, 6))).toBe('incomplete');
-    expect(early([...WALK.slice(0, 2), WALK[4]])).toBe('wrong');
-    expect(early([...WALK.slice(0, 2), WALK[4], NOTIFICATION])).toBe('wrong');
-    expect(early(WALK.slice(0, 2), { late: [WALK[4]] })).toBe('wrong');
-    for (const note of [NOTIFICATION, `Slide 2 of 5 ${NOTIFICATION}`]) expect(early([...WALK.slice(0, 2), note, WALK[4]])).toBe('incomplete');
+    expect(early(WALK.slice(0, 5))).toBe('incomplete');
+    expect(early([...WALK.slice(0, 2), WALK[3]])).toBe('wrong');
+    expect(early([...WALK.slice(0, 2), WALK[3], NOTIFICATION])).toBe('wrong');
+    expect(early(WALK.slice(0, 2), { late: [WALK[3]] })).toBe('wrong');
+    for (const note of [NOTIFICATION, `Slide 2 of 5 ${NOTIFICATION}`]) expect(early([...WALK.slice(0, 2), note, WALK[3]])).toBe('incomplete');
     // A notification excuses the gap it stood in, and nothing later.
     for (const note of [NOTIFICATION, `Slide 2 of 5 ${NOTIFICATION}`]) {
       const save = WALK.indexOf('Save Herb omelette button');
       expect(verdict('good-widgets', 'walk', [note, ...WALK.filter((_, k) => k !== save)])).toBe('wrong');
       expect(verdict('good-widgets', 'walk', [...WALK.slice(0, save), note, ...WALK.slice(save + 1)])).toBe('incomplete');
     }
-    // Of several lists one is enough: either order of a button and its group.
-    for (const first of ['Next slide button', 'Recipes of the week group']) expect(verdict('good-widgets', 'next', [first], { complete: false })).toBe('incomplete');
   });
 
   test('late speech makes a row worse and never supplies what is missing', () => {
     expect(verdict('good-material', 'next', [NEXT], { late: ['Back button'] })).toBe('wrong');
-    expect(verdict('good-material', 'step', ['Next slide button'], { late: ['Slide 2 of 5'], state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'step', [], { late: ['Slide 2 of 5'], state: stepped })).toBe('wrong');
     expect(verdict('good-material', 'next', [NEXT], { late: [NEXT] })).toBe('wrong');
     expect(verdict('good-material', 'next', [NEXT], { late: [HINT] })).toBe('right');
     expect(verdict('good-material', 'next', [NEXT], { late: [NOTIFICATION] })).toBe('right');
@@ -636,12 +631,12 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     const text = 'You are currently on a selectable text, inside of web content.';
     expect(lone(2, text)).toBe('incomplete');
     expect(lone(1, HINT)).toBe('incomplete');
-    expect(lone(10, text)).toBe('incomplete');
+    expect(lone(8, text)).toBe('incomplete');
     // Not of the last stop, nor of any up to the next one that is required.
-    expect(lone(5, HINT)).toBe('wrong');
+    expect(lone(4, HINT)).toBe('wrong');
     expect(lone(2, 'You are currently on a slider, inside of web content.')).toBe('wrong');
     // Once words follow, late, a hint is of them again.
-    const after = (hint) => verdict('good-widgets', 'walk', [...WALK.slice(0, 3), GROUP_HINT], { lostAt: 3, late: [WALK[4], WALK[5], hint] });
+    const after = (hint) => verdict('good-widgets', 'walk', [...WALK.slice(0, 3), GROUP_HINT], { lostAt: 3, late: [WALK[3], WALK[4], hint] });
     expect(after(text)).toBe('incomplete');
     expect(after(GROUP_HINT)).toBe('wrong');
     // The hint of the words before it, in the same move.
@@ -651,7 +646,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('a stop is missing, and not passed over, after a hint alone that names its role; only in a walk', () => {
     expect(verdict('good-widgets', 'walk', WALK.slice(1), { before: HINT })).toBe('incomplete');
     expect(verdict('good-widgets', 'walk', [WALK[0], HINT, ...WALK.slice(2)])).toBe('incomplete');
-    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 4), GROUP_HINT, ...WALK.slice(5)])).toBe('incomplete');
+    expect(verdict('bad-dots-only', 'walk', SOUP.slice(1), { before: GROUP_HINT })).toBe('incomplete');
     for (const before of ['', 'Slide 2 of 5', `Next slide button ${HINT}`, NOTIFICATION, 'You are currently on a selectable text, inside of web content.']) {
       expect(verdict('good-widgets', 'walk', WALK.slice(1), { before }), before).toBe('wrong');
     }
@@ -676,7 +671,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('hints and notifications alone are incomplete, wherever the closing read falls among them', () => {
     const mixed = `Next slide button ${NOTIFICATION}`;
     const lost = { ...stepped, position: 'Slide 3 of 5' };
-    for (const [slug, key] of ALL.flatMap((s) => Object.keys(ROWS[s]).map((k) => [s, k])).filter(([, k]) => k !== 'turn')) {
+    for (const [slug, key] of ALL_ROWS.filter(([, k]) => k !== 'turn')) {
       for (const said of [[NOTIFICATION], [HINT, NOTIFICATION], [NOTIFICATION, HINT], [mixed], [HINT, mixed], [HINT], [GROUP_HINT, HINT, NOTIFICATION]]) {
         for (let k = 0; k <= said.length; k += 1) for (const over of [true, false]) {
           const [phrases, late] = [said.slice(0, k), said.slice(k)];
@@ -704,17 +699,61 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   });
 
   test('a walk can make three more moves than its longest list has stops', () => {
-    const longest = Math.max(...Object.values(ROWS).flatMap(({ walk }) => (walk ? walk.lists.map((l) => l.length) : [])));
+    const longest = Math.max(...Object.values(ROWS).map(({ walk }) => walk?.list.length ?? 0));
     expect(MOVES).toBe(longest + 3);
   });
 
-  test('every list of every row but the turn requires something, and the same as the row\'s other lists', () => {
-    const required = (list) => list.filter((i) => i.required).map((i) => i.form.source).sort();
-    for (const rows of Object.values(ROWS)) for (const [key, { lists }] of Object.entries(rows)) {
-      // The three ways to hear Next slide and its group hold the same words.
-      const words = lists.map((list) => required(list).join(' ').replace(/[\^$]/g, '').split(' ').sort().join(' '));
-      if (key !== 'turn') expect(words[0]).not.toBe('');
-      for (const w of words) expect(w).toBe(words[0]);
+  test('every row but the turn requires something', () => {
+    for (const [slug, rows] of Object.entries(ROWS)) for (const [key, { list }] of Object.entries(rows)) {
+      expect(list.some((i) => i.required), `${slug}-${key}`).toBe(key !== 'turn');
     }
+  });
+
+  // docs/evidence/C17/voiceover-web.md, as `[slug, key, phrases, late, page]`.
+  const RECORDED = readFileSync(new URL('../docs/evidence/C17/voiceover-web.md', import.meta.url), 'utf8').split('\n')
+    .map((line) => /^\| `(.+)-(next|step|walk|turn)` \| (.+?)(?: \[(Slide [^\]]+)\])? \(right: [^()]+\) \|$/.exec(line)).filter(Boolean)
+    .map(([, slug, key, said, page]) => {
+      const all = said === '(nothing new)' ? [] : said.split(' / ');
+      return [slug, key, all.filter((p) => !p.startsWith('later: ')), all.filter((p) => p.startsWith('later: ')).map((p) => p.slice(7)), page];
+    });
+  /** The page of a recorded row, as the walk reads it. */
+  const pageOf = (key, page) => {
+    if (page === undefined) return null;
+    const [seen, focus] = page.split('; focus on ');
+    const [from, to] = seen.split(', then ').map((s) => s.split(': ')).map(([position, slide]) => ({ position, slide }));
+    return key === 'turn' ? { arrived: true, from, ...to, focus } : { arrived: true, ...from, focus };
+  };
+
+  test('the recording has every row, and each is right', () => {
+    expect(RECORDED.map(([slug, key]) => `${slug}-${key}`)).toEqual(ALL_ROWS.map(([slug, key]) => `${slug}-${key}`));
+    for (const [slug, key, phrases, late, page] of RECORDED) {
+      expect(judge(slug, key, phrases, { late, state: pageOf(key, page) }).verdict, `${slug}-${key}`).toBe('right');
+    }
+  });
+
+  test('every stop and every form of the lists was heard, and what no recording heard is wrong', () => {
+    for (const [slug, key, phrases, late, page] of RECORDED) {
+      const { list } = ROWS[slug][key];
+      expect(phrases.map(speech).filter((p) => p !== '')).toEqual(list.map(({ form }) => expect.stringMatching(form)));
+      // The walk's first lists had these as well, from recordings of other techniques.
+      for (const cut of ['group', 'end of group', 'Next slide button']) for (let i = 0; i <= phrases.length; i += 1) {
+        const said = [...phrases.slice(0, i), cut, ...phrases.slice(i)];
+        expect(verdict(slug, key, said, { late, state: pageOf(key, page) }), `${slug}-${key}: ${said.join(' / ')}`).toBe('wrong');
+      }
+    }
+  });
+
+  test('a silent turn is right only if nothing can have been missed', () => {
+    const turn = (stood, unread, more = {}) => verdict('bad-no-stop', 'turn', [], { state: turned, stood, unread, ...more });
+    for (const stood of [HINT, '', NOTIFICATION]) {
+      expect(turn(stood, UNREAD_MS - 1)).toBe('right');
+      expect(turn(stood, UNREAD_MS)).toBe('incomplete');
+    }
+    for (const stood of [NEXT, `${NEXT} ${HINT}`, `${NEXT} ${NOTIFICATION}`]) for (const unread of [100, UNREAD_MS]) expect(turn(stood, unread), stood).toBe('incomplete');
+    expect(judge('bad-no-stop', 'turn', [], { state: turned, stood: HINT, unread: 140 }).reason).toBe('the slide changed with nothing done, with at most 140 ms unread');
+    // What is wrong is so all the same, and no other row turns on it.
+    expect(turn(NEXT, 9000, { state: { ...turned, focus: 'outside' } })).toBe('wrong');
+    expect(turn(HINT, 9000, { late: ['Slide 3 of 5'] })).toBe('wrong');
+    expect(verdict('good-widgets', 'step', ['Slide 2 of 5'], { state: stepped, stood: NEXT, unread: 9000 })).toBe('right');
   });
 });
