@@ -1,0 +1,312 @@
+the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:14 up 26 days, 16:30, 1 user, load averages: 4.25 5.62 6.28; bare osascript 40, 39, 40, 39, 40 ms
+C27 session 1, focus on Back: before the walk
+  sent 2026-12-25T16:14:28.079Z, returned after 3 ms, next command at 5930
+  listener: words 150-1440, words 1491-1596, words 1648-1744, words 1795-1886, empty 3125-3218, help 3560-3661
+  handed to the walk: nothing
+  its reads: 31, 0 more failed; 96 ms in the middle, slowest 1290 ms, begin of one to end of the next at most 1446 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, next to title: words heard
+  sent 2026-12-25T16:14:34.009Z, returned after 93 ms, next command at 3440
+  listener: words 52-143, help 2899-2991
+  handed to the walk: words 143, help 2991
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 111 ms, begin of one to end of the next at most 267 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, next to about: words heard
+  sent 2026-12-25T16:14:37.449Z, returned after 97 ms, next command at 3403
+  listener: words 52-141, help 3018-3116
+  handed to the walk: words 141, help 3116
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 108 ms, begin of one to end of the next at most 261 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, next to example: words heard
+  sent 2026-12-25T16:14:40.852Z, returned after 103 ms, next command at 3395
+  listener: words 51-142, help 2257-2361
+  handed to the walk: words 142, help 2361
+  its reads: 23, 0 more failed; 93 ms in the middle, slowest 113 ms, begin of one to end of the next at most 270 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, next to chart: words heard
+  sent 2026-12-25T16:14:44.247Z, returned after 88 ms, next command at 3628
+  listener: words 52-147, help 2407-2530
+  handed to the walk: words 147, help 2530
+  its reads: 24, 0 more failed; 95 ms in the middle, slowest 138 ms, begin of one to end of the next at most 293 ms
+  fast reader: help 3614-3621; 2 reads, 0 failed, at most 7 ms apart
+C27 session 1, next to q1: words heard
+  sent 2026-12-25T16:14:47.875Z, returned after 98 ms, next command at 3399
+  listener: words 51-134
+  handed to the walk: words 134
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 109 ms, begin of one to end of the next at most 264 ms
+  fast reader: words 127-3398; 491 reads, 0 failed, at most 62 ms apart
+C27 session 1, present, fast reader: next to q2: words heard
+  sent 2026-12-25T16:14:51.274Z, returned after 95 ms, next command at 4143
+  listener: words 51-142, help 3579-3692
+  handed to the walk: words 142, late help 3692
+  its reads: 28, 0 more failed; 95 ms in the middle, slowest 113 ms, begin of one to end of the next at most 267 ms
+  fast reader: words 120-3600, help 3608-3789, help 4063-4137; 571 reads, 0 failed, at most 274 ms apart
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:14:55.417Z, returned after 94 ms, next command at 3814
+  listener: words 51-141, help 3568-3674
+  handed to the walk: words 141, late help 3674
+  its reads: 26, 0 more failed; 95 ms in the middle, slowest 110 ms, begin of one to end of the next at most 261 ms
+  fast reader: words 117-3591, help 3598-3810; 541 reads, 0 failed, at most 122 ms apart
+C27 session 1, held, fast reader: next to q2: words heard
+  sent 2026-12-25T16:14:59.231Z, returned after 89 ms, next command at 4112
+  listener: words 51-145, empty 1932-2035, help 3566-3661
+  handed to the walk: words 145, late help 3661
+  its reads: 28, 0 more failed; 95 ms in the middle, slowest 105 ms, begin of one to end of the next at most 260 ms
+  fast reader: words 119-1951, empty 1959-3620, help 3627-3757; 553 reads, 0 failed, at most 15 ms apart
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:15:03.343Z, returned after 89 ms, next command at 3410
+  listener: words 51-141
+  handed to the walk: words 141
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 109 ms, begin of one to end of the next at most 269 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, present, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:15:06.753Z, returned after 89 ms, next command at 4140
+  listener: words 51-137, help 3615-3706
+  handed to the walk: words 137, late help 3706
+  its reads: 28, 0 more failed; 96 ms in the middle, slowest 108 ms, begin of one to end of the next at most 265 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:15:10.893Z, returned after 93 ms, next command at 3853
+  listener: words 51-140, help 3611-3708
+  handed to the walk: words 140, late help 3708
+  its reads: 26, 0 more failed; 95 ms in the middle, slowest 109 ms, begin of one to end of the next at most 263 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 1, held, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:15:14.746Z, returned after 110 ms, next command at 4084
+  listener: words 51-139, help 3546-3658
+  handed to the walk: words 139, late help 3658
+  its reads: 28, 0 more failed; 94 ms in the middle, slowest 112 ms, begin of one to end of the next at most 260 ms
+  fast reader: help 4037-4077; 7 reads, 0 failed, at most 8 ms apart
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:15:18.830Z, returned after 105 ms, next command at 3360
+  listener: words 51-144
+  handed to the walk: words 144
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 102 ms, begin of one to end of the next at most 249 ms
+  fast reader: words 127-3355; 470 reads, 0 failed, at most 133 ms apart
+C27 session 1, present, fast reader: next to q2: words heard
+  sent 2026-12-25T16:15:22.190Z, returned after 100 ms
+  listener: words 52-140, help 3556-3648
+  handed to the walk: words 140, late help 3648
+  its reads: 27, 0 more failed; 93 ms in the middle, slowest 107 ms, begin of one to end of the next at most 255 ms
+  fast reader: words 122-3609, help 3616-3742; 552 reads, 0 failed, at most 8 ms apart
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:15 up 26 days, 16:31, 1 user, load averages: 3.49 5.16 6.06; bare osascript 43, 40, 41, 38, 41 ms
+I07 try 1, present, fast reader, click: before the walk
+  sent 2026-12-25T16:15:30.986Z, returned after 7 ms, next command at 2812
+  listener: words 7-133, words 385-480
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 96 ms in the middle, slowest 126 ms, begin of one to end of the next at most 473 ms
+  fast reader: words 126-126, words 271-2807; 366 reads, 0 failed, at most 145 ms apart
+I07 try 1, present, fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:15:33.798Z, returned after 6 ms
+  listener: empty 52-149, help 2684-2802
+  handed to the walk: help 2802
+  its reads: 37, 0 more failed; 96 ms in the middle, slowest 118 ms, begin of one to end of the next at most 264 ms
+  fast reader: empty 74-74, words 81-81, empty 99-2717, help 2723-5534; 806 reads, 0 failed, at most 21 ms apart
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:15 up 26 days, 16:31, 1 user, load averages: 4.81 5.35 6.11; bare osascript 37, 35, 35, 37, 36 ms
+I07 try 2, held, fast reader, click: before the walk
+  sent 2026-12-25T16:15:44.161Z, returned after 10 ms, next command at 8310
+  listener: empty 10-125, words 376-1455, words 1706-1799, empty 3091-3184
+  handed to the walk: nothing
+  its reads: 34, 0 more failed; 96 ms in the middle, slowest 1079 ms, begin of one to end of the next at most 1445 ms
+  fast reader: empty 129-183, words 1453-1463, words 1599-3140, empty 3168-8304; 988 reads, 0 failed, at most 1270 ms apart
+I07 try 2, held, fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:15:52.471Z, returned after 3 ms
+  listener: words 52-151, help 2719-2831
+  handed to the walk: words 151, help 2831
+  its reads: 36, 0 more failed; 96 ms in the middle, slowest 134 ms, begin of one to end of the next at most 280 ms
+  fast reader: words 72-2721, help 2728-5419; 787 reads, 0 failed, at most 15 ms apart
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:31, 1 user, load averages: 4.03 5.13 6.01; bare osascript 41, 40, 40, 39, 40 ms
+I07 try 3, present, no fast reader, click: before the walk
+  sent 2026-12-25T16:16:02.778Z, returned after 5 ms, next command at 2840
+  listener: words 5-153, words 405-498
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 98 ms in the middle, slowest 148 ms, begin of one to end of the next at most 493 ms
+  no fast reader
+I07 try 3, present, no fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:16:05.618Z, returned after 3 ms
+  listener: empty 51-160, help 2711-2803
+  handed to the walk: help 2803
+  its reads: 37, 0 more failed; 95 ms in the middle, slowest 109 ms, begin of one to end of the next at most 260 ms
+  no fast reader
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:31, 1 user, load averages: 4.25 5.14 6.00; bare osascript 38, 35, 36, 34, 37 ms
+I07 try 4, held, no fast reader, click: before the walk
+  sent 2026-12-25T16:16:16.018Z, returned after 6 ms, next command at 8266
+  listener: words 6-113, words 364-461, empty 3037-3137, help 8012-8123
+  handed to the walk: nothing
+  its reads: 47, 0 more failed; 97 ms in the middle, slowest 111 ms, begin of one to end of the next at most 455 ms
+  no fast reader
+I07 try 4, held, no fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:16:24.284Z, returned after 3 ms
+  listener: words 52-151, help 2660-2765
+  handed to the walk: words 151, help 2765
+  its reads: 37, 0 more failed; 93 ms in the middle, slowest 105 ms, begin of one to end of the next at most 254 ms
+  no fast reader
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:32, 1 user, load averages: 4.61 5.15 5.99; bare osascript 38, 37, 37, 38, 38 ms
+I07 try 5, present, fast reader, click: before the walk
+  sent 2026-12-25T16:16:34.622Z, returned after 7 ms, next command at 2848
+  listener: words 7-174, words 425-518
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 96 ms in the middle, slowest 167 ms, begin of one to end of the next at most 511 ms
+  fast reader: words 173-179, words 243-2846; 371 reads, 0 failed, at most 64 ms apart
+I07 try 5, present, fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:16:37.470Z, returned after 3 ms
+  listener: empty 52-155, help 2720-2815
+  handed to the walk: help 2815
+  its reads: 36, 0 more failed; 95 ms in the middle, slowest 107 ms, begin of one to end of the next at most 254 ms
+  fast reader: empty 71-2721, help 2727-5357; 767 reads, 0 failed, at most 20 ms apart
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:32, 1 user, load averages: 4.94 5.21 5.99; bare osascript 40, 39, 39, 39, 39 ms
+I07 try 6, held, fast reader, click: before the walk
+  sent 2026-12-25T16:16:47.686Z, returned after 18 ms, next command at 8284
+  listener: empty 18-119, words 369-1453, words 1704-1800, empty 3080-3169
+  handed to the walk: nothing
+  its reads: 34, 0 more failed; 96 ms in the middle, slowest 1084 ms, begin of one to end of the next at most 1435 ms
+  fast reader: empty 110-184, words 1452-1462, words 1533-3098, empty 3121-8281; 998 reads, 0 failed, at most 1268 ms apart
+I07 try 6, held, fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:16:55.970Z, returned after 3 ms
+  listener: words 50-150, help 2694-2811
+  handed to the walk: words 150, help 2811
+  its reads: 36, 0 more failed; 96 ms in the middle, slowest 117 ms, begin of one to end of the next at most 263 ms
+  fast reader: words 59-2691, help 2699-5362; 777 reads, 0 failed, at most 16 ms apart
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:17 up 26 days, 16:32, 1 user, load averages: 4.65 5.13 5.95; bare osascript 39, 37, 37, 37, 36 ms
+I07 try 7, present, no fast reader, click: before the walk
+  sent 2026-12-25T16:17:06.154Z, returned after 7 ms, next command at 2417
+  listener: words 7-103
+  handed to the walk: nothing
+  its reads: 9, 0 more failed; 95 ms in the middle, slowest 98 ms, begin of one to end of the next at most 444 ms
+  no fast reader
+I07 try 7, present, no fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:17:08.571Z, returned after 4 ms
+  listener: words 52-150, empty 648-745, help 2689-2787
+  handed to the walk: words 150, help 2787
+  its reads: 37, 0 more failed; 95 ms in the middle, slowest 102 ms, begin of one to end of the next at most 253 ms
+  no fast reader
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:17 up 26 days, 16:32, 1 user, load averages: 4.97 5.17 5.95; bare osascript 36, 36, 34, 38, 39 ms
+I07 try 8, held, no fast reader, click: before the walk
+  sent 2026-12-25T16:17:18.896Z, returned after 5 ms, next command at 8377
+  listener: words 5-144, words 396-489, empty 3179-3273, help 8142-8235
+  handed to the walk: nothing
+  its reads: 48, 0 more failed; 94 ms in the middle, slowest 139 ms, begin of one to end of the next at most 484 ms
+  no fast reader
+I07 try 8, held, no fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:17:27.273Z, returned after 3 ms
+  listener: words 51-144, help 2680-2807
+  handed to the walk: words 144, help 2807
+  its reads: 37, 0 more failed; 93 ms in the middle, slowest 127 ms, begin of one to end of the next at most 274 ms
+  no fast reader
+the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:17 up 26 days, 16:33, 1 user, load averages: 5.38 5.26 5.96; bare osascript 40, 39, 38, 37, 38 ms
+I07 try 9, present, fast reader, click: before the walk
+  sent 2026-12-25T16:17:37.637Z, returned after 17 ms, next command at 2794
+  listener: words 17-118, words 369-471
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 97 ms in the middle, slowest 105 ms, begin of one to end of the next at most 454 ms
+  fast reader: words 112-251, words 258-379, words 385-2791; 375 reads, 0 failed, at most 65 ms apart
+I07 try 9, present, fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:17:40.431Z, returned after 4 ms
+  listener: empty 52-155, help 2708-2810
+  handed to the walk: help 2810
+  its reads: 37, 0 more failed; 94 ms in the middle, slowest 109 ms, begin of one to end of the next at most 268 ms
+  fast reader: empty 53-2702, help 2709-5518; 790 reads, 0 failed, at most 19 ms apart
+the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:17 up 26 days, 16:33, 1 user, load averages: 4.94 5.17 5.92; bare osascript 38, 37, 38, 37, 36 ms
+I07 try 10, held, fast reader, click: before the walk
+  sent 2026-12-25T16:17:52.138Z, returned after 17 ms, next command at 4170
+  listener: words 17-118, words 369-461, help 1759-1863
+  handed to the walk: nothing
+  its reads: 14, 0 more failed; 94 ms in the middle, slowest 110 ms, begin of one to end of the next at most 455 ms
+  fast reader: words 121-267, words 274-1755, empty 1778-1778, help 1786-4165; 580 reads, 0 failed, at most 57 ms apart
+I07 try 10, held, fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:17:56.308Z, returned after 4 ms
+  listener: words 52-149, help 2658-2754
+  handed to the walk: words 149, help 2754
+  its reads: 37, 0 more failed; 93 ms in the middle, slowest 107 ms, begin of one to end of the next at most 250 ms
+  fast reader: empty 55-55, words 63-2692, help 2699-5426; 774 reads, 0 failed, at most 19 ms apart
+the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:33, 1 user, load averages: 4.64 5.09 5.88; bare osascript 33, 34, 35, 35, 34 ms
+C27 session 2, focus on Back: before the walk
+  sent 2026-12-25T16:18:06.512Z, returned after 13 ms, next command at 5886
+  listener: empty 0-98, words 150-1448, words 1498-1596, words 1648-1742, words 1794-1896, empty 3105-3196, help 3536-3662
+  handed to the walk: nothing
+  its reads: 32, 0 more failed; 95 ms in the middle, slowest 1298 ms, begin of one to end of the next at most 1448 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, next to title: words heard
+  sent 2026-12-25T16:18:12.398Z, returned after 99 ms, next command at 3397
+  listener: words 52-136, help 2998-3106
+  handed to the walk: words 136, help 3106
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 114 ms, begin of one to end of the next at most 264 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, next to about: words heard
+  sent 2026-12-25T16:18:15.795Z, returned after 93 ms, next command at 3374
+  listener: words 52-139, help 3124-3225
+  handed to the walk: words 139, help 3225
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 104 ms, begin of one to end of the next at most 258 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, next to example: words heard
+  sent 2026-12-25T16:18:19.169Z, returned after 100 ms, next command at 3440
+  listener: words 51-142, help 2296-2396
+  handed to the walk: words 142, help 2396
+  its reads: 23, 0 more failed; 98 ms in the middle, slowest 103 ms, begin of one to end of the next at most 255 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, next to chart: words heard
+  sent 2026-12-25T16:18:22.609Z, returned after 101 ms, next command at 3612
+  listener: words 52-149, help 2456-2548
+  handed to the walk: words 149, help 2548
+  its reads: 24, 0 more failed; 98 ms in the middle, slowest 128 ms, begin of one to end of the next at most 271 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, next to q1: words heard
+  sent 2026-12-25T16:18:26.221Z, returned after 93 ms, next command at 3860
+  listener: words 53-139, help 3618-3714
+  handed to the walk: words 139, late help 3714
+  its reads: 26, 0 more failed; 98 ms in the middle, slowest 102 ms, begin of one to end of the next at most 254 ms
+  fast reader: help 10-117, words 124-3601, help 3608-3858; 526 reads, 0 failed, at most 136 ms apart
+C27 session 2, held, fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:30.081Z, returned after 98 ms, next command at 4171
+  listener: words 51-143, help 3641-3731
+  handed to the walk: words 143, late help 3731
+  its reads: 28, 0 more failed; 97 ms in the middle, slowest 117 ms, begin of one to end of the next at most 267 ms
+  fast reader: words 125-3629, help 3635-3830, help 4120-4168; 554 reads, 0 failed, at most 290 ms apart
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:34.252Z, returned after 98 ms, next command at 3396
+  listener: words 52-144
+  handed to the walk: words 144
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 108 ms, begin of one to end of the next at most 254 ms
+  fast reader: words 122-3395; 465 reads, 0 failed, at most 134 ms apart
+C27 session 2, present, fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:37.648Z, returned after 96 ms, next command at 4155
+  listener: words 51-141, empty 1996-2091, help 3615-3716
+  handed to the walk: words 141, late help 3716
+  its reads: 28, 0 more failed; 97 ms in the middle, slowest 111 ms, begin of one to end of the next at most 262 ms
+  fast reader: words 120-2029, empty 2045-3609, help 3616-3813; 537 reads, 0 failed, at most 20 ms apart
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:41.803Z, returned after 107 ms, next command at 3755
+  listener: words 53-141, help 3503-3606
+  handed to the walk: words 141, late help 3606
+  its reads: 25, 0 more failed; 98 ms in the middle, slowest 112 ms, begin of one to end of the next at most 261 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, held, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:45.558Z, returned after 106 ms, next command at 4080
+  listener: words 53-144, help 3554-3647
+  handed to the walk: words 144, late help 3647
+  its reads: 28, 0 more failed; 95 ms in the middle, slowest 100 ms, begin of one to end of the next at most 248 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:49.638Z, returned after 95 ms, next command at 3352
+  listener: words 52-140
+  handed to the walk: words 140
+  its reads: 23, 0 more failed; 94 ms in the middle, slowest 101 ms, begin of one to end of the next at most 248 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+C27 session 2, present, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:52.990Z, returned after 96 ms, next command at 4066
+  listener: words 52-140, help 3535-3633
+  handed to the walk: words 140, late help 3633
+  its reads: 28, 0 more failed; 93 ms in the middle, slowest 109 ms, begin of one to end of the next at most 255 ms
+  fast reader: help 4019-4060; 7 reads, 0 failed, at most 7 ms apart
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:57.056Z, returned after 94 ms, next command at 3733
+  listener: words 51-131, help 3503-3593
+  handed to the walk: words 131, late help 3593
+  its reads: 26, 0 more failed; 92 ms in the middle, slowest 108 ms, begin of one to end of the next at most 257 ms
+  fast reader: words 119-3591, help 3598-3730; 523 reads, 0 failed, at most 58 ms apart
+C27 session 2, held, fast reader: next to q2: words heard
+  sent 2026-12-25T16:19:00.789Z, returned after 93 ms
+  listener: words 51-138, help 3545-3641
+  handed to the walk: words 138, late help 3641
+  its reads: 27, 0 more failed; 94 ms in the middle, slowest 106 ms, begin of one to end of the next at most 255 ms
+  fast reader: words 119-3625, help 3632-3729; 530 reads, 0 failed, at most 12 ms apart

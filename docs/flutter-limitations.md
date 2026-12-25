@@ -317,6 +317,10 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-870](#fl-870) | Flutter has no chart widget: a chart is drawn, and gives assistive technology nothing until the app says what each point is | All | Confirmed (source read) |
+| [FL-871](#fl-871) | A chart redrawn through `CustomPainter(repaint:)` can keep the old semantics: they follow only when something else in the frame has the chart's part of the tree built again | All | Confirmed |
+| [FL-872](#fl-872) | A painted node drops `attributedLabel` and its like, and `customSemanticsActions`, without a word | All | Confirmed |
+| [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -1153,6 +1157,12 @@ yet), **Fixed in x.y** (verified on that version).
     status is a limitation for this. Nothing was measured: the simulator's
     large content viewer needs an accessibility text size and a long press
     that XCUITest's tests here do not make.
+  - Audio graphs (`AXChart` and `accessibilityChartDescriptor`), with which
+    VoiceOver plays a chart as sound and offers its data in a view of its
+    own. No Flutter widget or `Semantics` parameter reaches them, and the
+    iOS engine source has no match for either (searched at the pin for
+    C27, 2026-12-24). The iOS reference's Charts technique does not ask for
+    one, so C27's iOS status does not rest on it. Nothing was measured.
 - Effect: the iOS techniques for these features cannot be reproduced in
   Flutter without writing platform code, which is outside this project's
   rule that good examples use SDK mechanisms.
@@ -1219,6 +1229,10 @@ yet), **Fixed in x.y** (verified on that version).
   2 kg", read on Android, iOS, and the web as the two texts together. S08
   builds no description list example: nothing in the SDK marks a term or
   its description.
+- Charts, noted in C27 (2026-12-24): nor is there anything for the
+  graphics roles `graphics-document`, `graphics-object` and
+  `graphics-symbol`, which WAI-ARIA's Graphics Module gives for a chart and
+  its marks. C27's points are text with no role on every platform.
 - How to read this entry: these are roles Flutter has not added yet. Treat
   it as unfinished work in the framework, and re-check it whenever the
   pinned version changes.
@@ -1773,6 +1787,10 @@ yet), **Fixed in x.y** (verified on that version).
   [FL-027](#fl-027)). So for a progress bar, unlike the "Why it matters"
   above, the user hears the number twice; whether the name's copy of the
   value is the cause was not measured.
+- Text that is not a control (C27): a chart's point given the label "Q1"
+  and the value "20 orders, below target" is the text "Q1 20 orders, below
+  target" in Chromium, painted or from a `Semantics` widget (C27 probe,
+  fixtures p01 and p04).
 - Upstream issue: not searched yet (D25).
 
 ## FL-038
@@ -1845,6 +1863,14 @@ yet), **Fixed in x.y** (verified on that version).
   Android has no general hint for a view, so there is no exact place to put
   it; the cost is that a hint is a heavier thing on Android than on iOS, and
   should be short and used sparingly.
+- A value goes before the label in the same string, and TalkBack says it
+  first, as an utterance of its own. A chart's point with the label "Q1"
+  and the value "20 orders, below target" was read "20 orders, below
+  target", then "Q1", painted or from a `Semantics` widget (C27 probe,
+  `docs/evidence/probes/c27/android-talkback.md`, p01 and p04). One point
+  after another, "Q1" then comes just before the next quarter's number. As
+  one label it was read "Q1, 20 orders, below target" (p02), which is what
+  C27's points use.
 - Workaround: none. Keep hints short, and use one only where the name does
   not say what the control does.
 - Upstream issue: not searched yet (D25). This is probably intended.
@@ -5920,6 +5946,10 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: Flutter has not added a group role yet: no way
   to set Android's container title or iOS's semantic group container
   type, which TalkBack and VoiceOver were measured to speak (above).
+- Round a chart's points (C27 probe, fixture p12): TalkBack, and VoiceOver
+  on iOS, read the group's name, "Orders by quarter", as a stop of its own,
+  then each point without it. C27 puts a visible title above the chart and
+  no group round it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-330
@@ -6306,6 +6336,15 @@ yet), **Fixed in x.y** (verified on that version).
     in the source sets it back before the app is restarted). Each of them
     says so on screen: "Once opened, the app is marked as Arabic until
     restarted."
+- The same in C27's probe (iOS 27.2 simulator,
+  `docs/evidence/probes/c27/ios-language.txt`): the override does not have
+  to be on the screen that is shown. A `/` route with two Arabic overrides
+  on it, lying under an English screen opened by its URL, made VoiceOver
+  say that screen's button as "Switch زر"; with `/` empty it said "Switch
+  Button". Later launches did not have it: in the two launches after one
+  that had opened an Arabic fixture the button was "Switch Button". The
+  launch with the fixture was not itself listened to, so that the override
+  ended with that launch is inferred.
 - Upstream issue: not searched yet (D25).
 
 ## FL-361
@@ -12199,6 +12238,128 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-870
+
+**Flutter has no chart widget: a chart is drawn, and gives assistive technology nothing until the app says what each point is.**
+
+- Status: Confirmed (source read), Flutter 3.47.5, all platforms: no class
+  in `packages/flutter/lib/src` is a chart. That a drawing alone gives
+  nothing is asserted by C27's `bad-nothing-exposed` in the widget tests,
+  in the web, Android and iOS trees, and in VoiceOver's walks on iOS and on
+  the web.
+- WCAG: 1.1.1 Non-text Content.
+- What happens: the iOS reference repository's Charts technique starts from
+  Swift Charts, which gives each mark an accessibility element of its own,
+  and asks for a label and a value on it. In Flutter a chart is a
+  `CustomPaint`, or a package built on one (none was tried: this project
+  uses the SDK alone). Its painter has no semantics by default
+  (`semanticsBuilder` is null), so the chart is not in the semantics tree.
+- Effect: a chart drawn and left at that is silent. VoiceOver went from the
+  text above it to the text below it, on iOS and on the web in Chromium and
+  WebKit (`docs/evidence/C27/voiceover-ios.md` and `voiceover-web.md`,
+  `bad-nothing-exposed`).
+- Workaround, in the SDK: `CustomPainter.semanticsBuilder`, with one
+  `CustomPainterSemantics` for each data point, whose label says its name
+  and its value (C27 `good-data-points`, `good-series-shapes`), or one
+  label for the whole drawing and its data in text beside it (S02
+  `good-chart`).
+- Upstream issue: not searched yet (D25).
+
+## FL-871
+
+**A chart redrawn through `CustomPainter(repaint:)` can keep the old semantics: they follow only when something else in the frame has the chart's part of the tree built again.**
+
+- Status: Confirmed, Flutter 3.47.5. Found in the C27 probe
+  (`docs/evidence/probes/c27/`, fixtures p05 to p08, p23 and p24).
+  Asserted by C27's SDK-alone widget tests ("a repaint: listenable …") and
+  by `bad-stale-points` in the widget tests, in the web, Android and iOS
+  trees, and with TalkBack and VoiceOver on iOS and on the web. SDK source
+  read:
+  `RenderCustomPaint` adds `markNeedsPaint` as the painter's listener and
+  nothing that marks its semantics (`rendering/custom_paint.dart`).
+- WCAG: 1.1.1 Non-text Content (F20, an alternative that is not updated).
+- What happens: the `CustomPainter` documentation gives a `repaint`
+  listenable as one of "the most efficient" ways to repaint. When it
+  notifies, the chart is painted again, `semanticsBuilder` is not called,
+  and the points still say the old numbers. `shouldRebuildSemantics` is not
+  asked either: it is called only when the `CustomPaint` is given a new
+  painter.
+- It is not always seen, which makes it easy to miss. When something under
+  the same semantics node changes its layout in the same frame, such as a
+  text beside the chart whose words change, that node is built again and
+  the points with it, and they are right. In the probe a chart with a
+  changing text beside it healed itself in the widget test, in Chromium,
+  on Android and on iOS; the same chart in a `Semantics(container: true)`
+  of its own stayed at the old numbers, as did one whose neighbour changed
+  inside a box of fixed size (the last in the widget test alone).
+- Effect: what a screen reader says of a chart can be out of date while
+  the drawing is right, and whether it is depends on the widgets round it.
+- Workaround, in the SDK: give the `CustomPaint` a new painter with the new
+  data, through `setState` or a builder, and compare the data in
+  `shouldRepaint`, which `shouldRebuildSemantics` asks by default (C27
+  `good-data-points`). Keep `repaint:` for changes that do not alter what
+  the points say.
+- Upstream issue: not searched yet (D25).
+
+## FL-872
+
+**A painted node drops `attributedLabel` and its like, and `customSemanticsActions`, without a word.**
+
+- Status: Confirmed, Flutter 3.47.5. Found in the C27 probe
+  (`docs/evidence/probes/c27/`, fixtures p16, p17 and p22, with p18 as the
+  control). Asserted by C27's widget test "a painted node drops
+  attributedLabel, attributedValue, attributedHint and
+  customSemanticsActions, which Semantics keeps". SDK source read: the
+  function that turns a `CustomPainterSemantics` into a node
+  (`rendering/custom_paint.dart`) reads none of `attributedLabel`,
+  `attributedValue`, `attributedIncreasedValue`,
+  `attributedDecreasedValue`, `attributedHint` and
+  `customSemanticsActions`; the class's documentation does not say so.
+- WCAG: none shown to fail. A point whose only name is an
+  `attributedLabel` has no name, which would fail 1.1.1.
+- What happens: `CustomPainterSemantics.properties` is the same
+  `SemanticsProperties` class the `Semantics` widget takes. A point given
+  `attributedLabel: AttributedString('Q1')` has an empty label, in the
+  widget test and on all three platforms, with no assertion and no
+  warning. The same properties on a `Semantics` widget reach the node.
+- Effect: a point's label cannot carry a language or be spelled out
+  (`LocaleStringAttribute`, `SpellOutStringAttribute`), and a point can
+  have no custom action.
+- Workaround, in the SDK: `label`, `value` and `hint`, which are kept. For
+  the rest, a `Semantics` widget, which keeps them (the widget test above;
+  fixture p18 for `attributedLabel`). Laying one of each point's size over
+  the drawing was not tried.
+- Upstream issue: not searched yet (D25).
+
+## FL-873
+
+**The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children.**
+
+- Status: Confirmed (source read), Flutter 3.47.5: `semanticsBuilder`
+  returns a `List<CustomPainterSemantics>`, a `CustomPainterSemantics` has
+  no parameter for children, and `RenderCustomPaint` makes every one a
+  child of its own node (`rendering/custom_paint.dart`).
+- WCAG: 1.3.1 Info and Relationships is the criterion; no failure is
+  claimed.
+- What happens: `CustomPainterSemantics` has no parameter for points inside
+  a point, so a chart's points come as one list, whatever series they
+  belong to. A `Semantics(container: true, label:)` round a whole
+  `CustomPaint` is a named group on the web (C27 probe, fixture p12). Off
+  the web there is no named group: the name is a stop of its own before the
+  points ([FL-320](#fl-320); p12).
+- Not tried: a `CustomPaint` for each series, each in a labelled container
+  of its own; and `traversalParentIdentifier` and
+  `traversalChildIdentifier` on the points, which a painted node keeps
+  (source read). In S11's probe the same two identifiers put one widget's
+  node under another's ([FL-420](#fl-420), fixture r13). What a screen
+  reader makes of a series built either way was not measured.
+- Effect: as C27 builds it, the reader of a point has to hear its series
+  from the point.
+- Workaround, in the SDK: name the series in every point's label. C27
+  `good-series-shapes` has one point for each quarter that says both
+  ("Q1, this year 20, last year 45 orders").
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 

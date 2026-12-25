@@ -1,0 +1,198 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+==== p01
+p01  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p01  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p01  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p01  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p01  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p02
+p02  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p02  | android.view.View | desc="Q1, 20 orders, below target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p02  | android.view.View | desc="Q2, 35 orders, below target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p02  | android.view.View | desc="Q3, 50 orders, on target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p02  | android.view.View | desc="Q4, 80 orders, on target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p03
+p03  | android.view.View | desc="Q1, 20 orders, below target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 497, 468) children=0
+p03  | android.view.View | desc="Q2, 35 orders, below target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 468 - 497, 520) children=0
+p03  | android.view.View | desc="Q3, 50 orders, on target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 520 - 438, 573) children=0
+p03  | android.view.View | desc="Q4, 80 orders, on target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 573 - 438, 625) children=0
+==== p04
+p04  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 200, 573) children=0
+p04  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(200, 415 - 357, 573) children=0
+p04  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(357, 415 - 515, 573) children=0
+p04  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(515, 415 - 672, 573) children=0
+==== p05
+p05  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p05  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p05  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p05  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p05  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p05  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 678 - 217, 804) children=0
+p05 ACTION_CLICK returned true; p05 taps: 1
+p05 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p05 after  | android.view.View | desc="60 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p05 after  | android.view.View | desc="25 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p05 after  | android.view.View | desc="45 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p05 after  | android.view.View | desc="30 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p05 after  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 678 - 217, 804) children=0
+==== p06
+p06  | android.view.View | desc="Orders in 2025" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 290, 468) children=0
+p06  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=4
+p06  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 468 - 226, 730) children=0
+p06  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 468 - 410, 730) children=0
+p06  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 468 - 593, 730) children=0
+p06  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 468 - 777, 730) children=0
+p06  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 730 - 217, 856) children=0
+p06 ACTION_CLICK returned true; p06 taps: 1
+p06 after  | android.view.View | desc="Orders in 2024" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 290, 468) children=0
+p06 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=4
+p06 after  | android.view.View | desc="60 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 468 - 226, 730) children=0
+p06 after  | android.view.View | desc="25 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 468 - 410, 730) children=0
+p06 after  | android.view.View | desc="45 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 468 - 593, 730) children=0
+p06 after  | android.view.View | desc="30 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 468 - 777, 730) children=0
+p06 after  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 730 - 217, 856) children=0
+==== p07
+p07  | android.view.View | desc="Orders in 2025" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 290, 468) children=0
+p07  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=4
+p07  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 468 - 226, 730) children=0
+p07  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 468 - 410, 730) children=0
+p07  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 468 - 593, 730) children=0
+p07  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 468 - 777, 730) children=0
+p07  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 730 - 217, 856) children=0
+p07 ACTION_CLICK returned true; p07 taps: 1
+p07 after  | android.view.View | desc="Orders in 2024, the year before, which is a text that takes two lines or more on a phone and pushes the chart down" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 1038, 520) children=0
+p07 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 520 - 777, 783) children=4
+p07 after  | android.view.View | desc="60 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 520 - 226, 783) children=0
+p07 after  | android.view.View | desc="25 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 520 - 410, 783) children=0
+p07 after  | android.view.View | desc="45 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 520 - 593, 783) children=0
+p07 after  | android.view.View | desc="30 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 520 - 777, 783) children=0
+p07 after  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 783 - 217, 909) children=0
+==== p08
+p08  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p08  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p08  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p08  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p08  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p08  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 678 - 217, 804) children=0
+p08 ACTION_CLICK returned true; p08 taps: 1
+p08 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p08 after  | android.view.View | desc="60 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p08 after  | android.view.View | desc="25 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p08 after  | android.view.View | desc="45 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p08 after  | android.view.View | desc="30 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p08 after  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 678 - 217, 804) children=0
+==== p09
+p09  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p09  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(669, 452 - 701, 483) children=0
+p09  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(486, 531 - 517, 562) children=0
+p09  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(302, 570 - 333, 601) children=0
+p09  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(118, 609 - 150, 641) children=0
+==== p10
+p10  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p10  | android.view.View | desc="80 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(118, 452 - 150, 483) children=0
+p10  | android.view.View | desc="50 orders, on target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(302, 531 - 333, 562) children=0
+p10  | android.view.View | desc="35 orders, below target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(486, 570 - 517, 601) children=0
+p10  | android.view.View | desc="20 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(669, 609 - 701, 641) children=0
+==== p11
+p11  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p11  | android.view.View | desc="80 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p11  | android.view.View | desc="50 orders, on target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p11  | android.view.View | desc="35 orders, below target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p11  | android.view.View | desc="20 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p12
+p12  | android.view.View | desc="Orders by quarter" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 777, 678) children=1
+p12  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p12  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p12  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p12  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p12  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p13
+p13  | android.widget.ImageView | desc="Orders by quarter" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 777, 678) children=1
+p13  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p13  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p13  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p13  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p13  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p14
+p14  | android.widget.ImageView | desc="Bar chart: orders rose every quarter" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 777, 678) children=0
+==== p15
+==== p16
+p16  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p16  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 226, 678) children=0
+p16  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(226, 415 - 410, 678) children=0
+p16  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(410, 415 - 593, 678) children=0
+p16  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(593, 415 - 777, 678) children=0
+==== p17
+p17  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p17  | android.view.View | desc="Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p17  | android.view.View | desc="Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p17  | android.view.View | desc="Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p17  | android.view.View | desc="Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p18
+p18  | android.view.View | desc="Q1, 20 orders, below target" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 200, 573) children=0
+==== p19
+p19  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=1
+p19  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p19  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p19  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p19  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p19  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+==== p20
+p20  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=1
+p20  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p20  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p20  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p20  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p20  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p21
+p21  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p21  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(118, 609 - 150, 641) children=0
+p21  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(302, 570 - 333, 601) children=0
+p21  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(486, 531 - 517, 562) children=0
+p21  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(669, 452 - 701, 483) children=0
+==== p22
+p22  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p22  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p22  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p22  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p22  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+==== p23
+p23  | android.view.View | desc="Orders in 2025" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 290, 468) children=0
+p23  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=1
+p23  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=4
+p23  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 468 - 226, 730) children=0
+p23  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 468 - 410, 730) children=0
+p23  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 468 - 593, 730) children=0
+p23  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 468 - 777, 730) children=0
+p23  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 730 - 217, 856) children=0
+p23 ACTION_CLICK returned true; p23 taps: 1
+p23 after  | android.view.View | desc="Orders in 2024" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 290, 468) children=0
+p23 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=1
+p23 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 468 - 777, 730) children=4
+p23 after  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 468 - 226, 730) children=0
+p23 after  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 468 - 410, 730) children=0
+p23 after  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 468 - 593, 730) children=0
+p23 after  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 468 - 777, 730) children=0
+p23 after  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 730 - 217, 856) children=0
+==== p24
+p24  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=1
+p24  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p24  | android.view.View | desc="20 orders, below target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p24  | android.view.View | desc="35 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p24  | android.view.View | desc="50 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p24  | android.view.View | desc="80 orders, on target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p24  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 678 - 217, 804) children=0
+p24 ACTION_CLICK returned true; p24 taps: 1
+p24 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=1
+p24 after  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p24 after  | android.view.View | desc="60 orders, on target, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p24 after  | android.view.View | desc="25 orders, below target, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p24 after  | android.view.View | desc="45 orders, on target, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p24 after  | android.view.View | desc="30 orders, below target, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0
+p24 after  | android.widget.Button | desc="Switch" text="" state="" clickable=true focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 678 - 217, 804) children=0
+==== p25
+p25  | android.view.View | desc="" text="" state="" clickable=false focusable=false screenReaderFocusable=false importantForA11y=false Rect(42, 415 - 777, 678) children=4
+p25 p25-point-0 | android.view.View | desc="this year 20, last year 60 orders, Q1" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(42, 415 - 226, 678) children=0
+p25 p25-point-1 | android.view.View | desc="this year 35, last year 25 orders, Q2" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(226, 415 - 410, 678) children=0
+p25 p25-point-2 | android.view.View | desc="this year 50, last year 45 orders, Q3" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(410, 415 - 593, 678) children=0
+p25 p25-point-3 | android.view.View | desc="this year 80, last year 30 orders, Q4" text="" state="" clickable=false focusable=true screenReaderFocusable=false importantForA11y=true Rect(593, 415 - 777, 678) children=0

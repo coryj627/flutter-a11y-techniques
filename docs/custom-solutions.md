@@ -77,6 +77,7 @@ example is added without a decision.
 | [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
 | [C26 Progress indicator](#c26-progress-indicator) | 1 | 0 | 0 | 1 |
+| [C27 Charts](#c27-charts) | 2 | 0 | 0 | 2 |
 | [F01 Text fields and labels](#f01-text-fields-and-labels) | 3 | 0 | 0 | 3 |
 | [F02 Input instructions](#f02-input-instructions) | 3 | 0 | 0 | 3 |
 | [F03 Keyboard types](#f03-keyboard-types) | 4 | 0 | 0 | 4 |
@@ -128,7 +129,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 206 | 56 | 15 | 135 |
+| All | 208 | 56 | 15 | 137 |
 
 ## C01 Button
 
@@ -283,6 +284,18 @@ Nothing flagged.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-linear` | Nothing: `LinearProgressIndicator(value:, semanticsLabel:)`, the visible words in `ExcludeSemantics`, and the status line in `Semantics(liveRegion: true)` | `LinearProgressIndicator`; `Semantics.liveRegion` | A change of the bar's value is not announced ([FL-254](flutter-limitations.md#fl-254)), filled with the documented live region | R1, R2, R4, R5: iOS Progress Indicators, MDN: progress, ARIA progressbar, Understanding 4.1.3, ARIA25 | not custom |
+
+## C27 Charts
+
+Nothing flagged. Flutter has no chart widget
+([FL-870](flutter-limitations.md#fl-870)), so each chart is drawn; the
+points are text, with no role, state, focus, key or action, given through
+the property Flutter documents for a painter's semantics.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-data-points` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each bar; a `TextButton` with a focus outline through its own `style` | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); a faint focus tint on a `TextButton` ([FL-430](flutter-limitations.md#fl-430)), filled with its `style` | R1 to R6: iOS Charts, Android Compose Text Alternatives, W3C G95, F13 and F20, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
+| `good-series-shapes` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each quarter | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); one painter's points are a flat list ([FL-873](flutter-limitations.md#fl-873)), so each names both series | R1, R2, R3, R5: iOS Charts, Android Compose Text Alternatives, W3C G111, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
 
 ## F01 Text fields and labels
 
