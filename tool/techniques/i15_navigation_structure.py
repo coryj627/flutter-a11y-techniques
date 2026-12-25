@@ -81,8 +81,10 @@ VOICEOVER_IOS_METHOD = (
     "the Home screen to its end, where moving on gives the last utterance again; `-opened`: the cursor "
     "moved back to Orders, Orders pressed with `doubleTap()` at its place, and `currentSpeech()` read "
     "every 0.15 s for six seconds, every read judged; `-after`: one move forward and one back, which "
-    "show where the cursor is; `-orders`: the Orders screen walked the same way "
-    "from its first control. Every utterance is judged whole",
+    "show where the cursor is; `-pass1`: the cursor moved back as far as it goes, and forward to the "
+    "end of the Orders screen: the whole page, or the page with its new title passed over, as plain "
+    "UIKit does too (the spec, section 7), and the row says which; `-orders`: the same walk again, "
+    "always the whole page. Every utterance is judged whole",
     "Spoken",
 )
 

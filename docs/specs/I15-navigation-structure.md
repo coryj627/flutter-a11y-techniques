@@ -256,7 +256,7 @@ example is the shape of the first failed example of the ACT rule
 | L3 Android | Each screen's nodes in the order of the tree, with class, name, selected and heading. Tab through the whole screen and round to Back; Enter and Space, where focus is after each; Left and Right. |
 | L3 iOS | Each screen's destinations from left to right, with name and selected; the bar's place. Tab to each destination and to the page's button, Enter and Space, Left and Right, each shown by what opens. |
 | L4 TalkBack | On Home the title and each destination; Orders opened, and all that is said; the new title. Whole utterances (STRICT). TalkBack's focus after Orders is opened. |
-| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; one move on from Orders' place and one back, which show where the cursor is, since the last utterance is given however old it is; the whole Orders screen. |
+| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; one move on from Orders' place and one back, which show where the cursor is, since the last utterance is given however old it is; the Orders screen walked twice, the first walk in one of two forms, the whole screen or the screen with its new title passed over (section 7), and the row says which; the second always the whole screen. |
 | L4 VoiceOver web | Section 6.1. Not recorded yet. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
@@ -323,6 +323,33 @@ The probe is in
   first screen's ([FL-305](../flutter-limitations.md#fl-305)). With each
   destination a route of its own the title is said on Android, and focus
   goes to Back instead, on all three.
+- **The new title on iOS, on the first way back.** With Orders opened from
+  the bar by VoiceOver's moves, going back from the bar stops at the page's
+  last text, "Activations: 0", and goes no further. Forward from there
+  starts after the title. In `bad-no-bypass` the title met first is still
+  "Home". So it was in twelve openings of twelve on the speech test's own
+  path (`voiceover-ios_first_run.md`, `ios_back_swipe.txt`). The next way
+  back, after a walk forward, reaches the title and Back. The speech test
+  accepts the whole page or this form on the first walk, and nothing else;
+  on the second only the whole page.
+
+  It is no Flutter limitation, because plain UIKit does the same
+  (`ios_change.txt`). Where a UIKit page's views are replaced, the way back
+  stuck in five runs of six: in a `UITabBarController` with
+  `XCUIVoiceOverService`'s moves and with swipes, both times on the old
+  page's button; with new views and nothing posted, with both; with new
+  views and a layout change posted, with the service and not with swipes.
+  Where the views stay and get other texts it was right with both.
+
+  In that same probe Flutter's pages were read whole in thirteen openings
+  of thirteen, by the service and by swipes: the good example,
+  `bad-no-bypass`, a page whose nodes are kept, an `IndexedStack`, and a
+  route for each destination. Its path differs from the speech test's in
+  more than one thing (how the app was opened, how often Home was walked,
+  how the double tap was sent), and which one matters was not found. Swipes
+  were not tried on the path where Flutter's page sticks, and nothing was
+  measured on a real device. Earlier the cursor also reached the title
+  where Orders had been touched before it was opened (`ios_back_tap.txt`).
 - **Tab and a page that scrolls.** Without a `FocusTraversalGroup` round
   the page, Tab goes to the bar before the page's last controls once the
   page has scrolled ([FL-422](../flutter-limitations.md#fl-422)). The

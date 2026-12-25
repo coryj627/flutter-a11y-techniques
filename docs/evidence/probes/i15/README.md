@@ -62,6 +62,26 @@ How each platform was looked at, and the raw output:
   the Android tree and keyboard tests at 320 by 640
   (`android_320x640.sh.txt`, under the device lock).
 
+- **iOS, the way back to the new title**: three throwaway XCUITests run
+  under the device lock, after the first run of the speech test
+  (`voiceover-ios_first_run.md`) had missed the title of the Orders screen.
+  - `ProbeI15BackUITests.swift.txt`, output `ios_back_tap.txt`: Orders
+    touched before it is opened. The title is reached.
+  - `ProbeI15BackUITests2.swift.txt`, run by `ios_back_probe.sh.txt`, output
+    `ios_back_swipe.txt` (its moves are `XCUIVoiceOverService`'s; no swipe
+    was made): the speech test's own path, one thing changed at a time. The
+    title is missed unless Orders was touched first. After a walk forward
+    and a read of the tree the next way back reaches it.
+  - `ProbeI15BackUITests3.swift.txt`, run by `ios_change_probe.sh.txt`,
+    output `ios_change.txt`: moves by the service and by swipes sent through
+    SpringBoard, on Flutter (`probe_change.dart.txt`, fixtures a to e) and
+    on plain UIKit (`Native.swift.txt`, built by `build_native_ios.sh.txt`).
+    Runs 1 and 2 open nothing and show that both kinds of move work. UIKit
+    misses the title too. A comment in the file says that reading the tree
+    clears the fault: that was the guess when it was written, and is not
+    shown, since the first run of the speech test read the tree before its
+    moves and missed the title.
+
 What was not measured: VoiceOver on the web. TalkBack's command for the next
 heading: Meta+H, Alt+H and Meta+Alt+H did not move by heading (Meta+H opened
 the launcher). A screen reader on the drawer (p11, p12).
