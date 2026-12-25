@@ -91,6 +91,7 @@ VOICEOVER_WEB_METHOD = (
     "judged when its listening ends, silence included; what is said after that is marked `later`, "
     "and never makes the row right. VoiceOver's hints are shown and are no speech of a row: one "
     "on which only a hint was heard, late or not, is incomplete, as is one on which nothing was heard "
-    "after a hint that it would give too, and after the row's own words, "
+    "after a hint that it would give too, and one of `bad-focus-lost`'s `before` and `button` on which "
+    "only the button's tooltip and then the hint for a button were heard, and after the row's own words, "
     "late or not, a hint that names a role the row does not have is wrong"
 )

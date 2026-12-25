@@ -14,7 +14,7 @@ import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase } from './vo_helpers.js';
 import { speechEnd, waitLog } from './speech_end.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, ROWS, TIME_LIMIT, abortedRecord, commands, pageReaders, walk } from './i13_vo_walks.js';
+import { ALL, TIME_LIMIT, abortedRecord, commands, controlOf, pageReaders, walk } from './i13_vo_walks.js';
 
 const status = (page, slug) => page.locator(`[flt-semantics-identifier="i13-${slug}-status"]`);
 
@@ -32,7 +32,6 @@ for (const slug of ALL) {
     await expect(status(page, slug)).toHaveText('Nothing moved yet');
     await activateBrowser(browserName);
     await page.bringToFront();
-    const button = (name) => page.getByRole('button', { name, exact: true });
     const command = commands(voiceOver);
     const { listenForClick, readState } = pageReaders(page, slug);
     const results = await walk({
@@ -42,11 +41,8 @@ for (const slug of ALL) {
       // A real click, on inert text, puts keyboard focus in the page.
       click: () => page.getByRole('heading', { name: 'Example', level: 2 }).click(),
       focus: async (key) => {
-        const control = {
-          radio: () => page.getByRole('radio', { name: 'Lake loop', exact: true }), back: () => button('Back'),
-        }[key] ?? (() => button(ROWS[slug][key].name));
-        await control().focus();
-        if (key === 'back') await expect(control()).toBeFocused();
+        await controlOf(page, slug, key).focus();
+        if (key === 'back') await expect(controlOf(page, slug, key)).toBeFocused();
       },
       activate: async () => {
         // VoiceOver's cursor seems to take the pointer along. After the

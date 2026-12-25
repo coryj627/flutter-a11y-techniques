@@ -7,7 +7,7 @@
 // release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, HEADS, LOST_TITLE, ROWS, commands, judge, pageReaders } from './vo/i13_vo_walks.js';
+import { ALL as WALKED, HEADS, LOST_TITLE, ROWS, abortedRecord, commands, controlOf, judge, pageReaders } from './vo/i13_vo_walks.js';
 
 const TRAILS = ['Lake loop', 'Mill path', 'Fern walk', 'Ridge way'];
 const START = TRAILS.join(', ');
@@ -456,6 +456,24 @@ test.describe('keyboard (2.1.1, 2.4.3)', () => {
     });
   }
 
+  // The third recording's bad-drag-only lost an attempt so: with its tooltip
+  // shown Back's name is not "Back" alone.
+  test('the walk finds Back, and every button it gives focus, with its tooltip shown', async ({ page }) => {
+    for (const [slug, keys] of [['bad-drag-only', ['back']], ['bad-actions-only', ['back']], ['bad-focus-lost', ['before', 'button']], ...GOOD.map((s) => [s, ['radio', 'button']])]) {
+      await open(page, slug);
+      for (const key of keys) {
+        const control = controlOf(page, slug, key);
+        await expect(control).toHaveCount(1);
+        await control.hover();
+        if (key === 'back') await expect(button(page, 'Back')).toHaveCount(0);
+        else await page.waitForTimeout(1000);
+        await expect(control, `${slug} ${key}`).toHaveCount(1);
+        await control.focus({ timeout: 2000 });
+        await expect(control).toBeFocused();
+      }
+    }
+  });
+
   test('bad-focus-lost: after one move the browser\'s focus is on another trail\'s button, and the next Enter moves that trail', async ({ page }) => {
     await open(page, 'bad-focus-lost');
     await tabTo(page, 'Move Fern walk up');
@@ -623,6 +641,92 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
       // Nor does what is said later supply it.
       expect(verdict('bad-focus-lost', 'step', phrases, { state: other, late: [said] })).toBe('incomplete');
     }
+  });
+
+  // The third's (web-voiceover-third-recording.md): VoiceOver at the top, on what is round Back.
+  test('the third recording: "Back and 1 more item and 1 more item group" is the top of the page in bad-focus-lost\'s step, and nowhere else', () => {
+    const round = 'Back and 1 more item and 1 more item group';
+    const inStep = (phrases, more) => judge('bad-focus-lost', 'step', phrases, { state: other, ...more });
+    expect(inStep([round, said, tip, HINT])).toEqual({ verdict: 'right', reason: 'focus is on another trail\'s button; VoiceOver said the new place, and ended on "Move Lake loop down"' });
+    // An end too.
+    expect(inStep([said, round, HINT])).toEqual({ verdict: 'right', reason: `focus is on another trail's button; VoiceOver said the new place, and ended on "${round}"` });
+    expect(inStep([said, tip], { late: [round] }).verdict).toBe('right');
+    expect(inStep([read, 'Back', round, tip, HINT])).toEqual({ verdict: 'incomplete', reason: 'VoiceOver ended on "Move Lake loop down", and the new place was not heard' });
+    expect(inStep([round]).verdict).toBe('incomplete');
+    // Once, in these words, and not if focus stayed.
+    expect(inStep([round, said, round]).verdict).toBe('wrong');
+    expect(inStep([round, said, tip], { late: [round] }).verdict).toBe('wrong');
+    expect(inStep([round, said, tip], { state: { ...other, focus: 'Move Fern walk up' } }).verdict).toBe('wrong');
+    for (const p of ['Back and 2 more items and 1 more item group', 'Back and 1 more item and 2 more items group', 'Back and 1 more item group', 'Back and 1 more item and 1 more item',
+      'and 1 more item and 1 more item group', 'Lake loop and 1 more item and 1 more item group', `${round} group`, `${LOST_TITLE} and 1 more item and 1 more item group`]) {
+      expect(inStep([p, said, tip]).verdict, p).toBe('wrong');
+    }
+    let rows = 0;
+    for (const [slug, all] of Object.entries(ROWS)) for (const [key, row] of Object.entries(all)) {
+      if (row.free) continue;
+      rows += 1;
+      const more = row.state ? { state: { arrived: true, ...row.state } } : {};
+      const right = row.state ? [row.state.status] : { radio: ['Lake loop selected radio button'], walk: [...TRAILS, 'Nothing moved yet'] }[key] ?? [`${row.name} button`];
+      for (const phrases of [[round], [round, ...right], [...right, round]]) {
+        expect(verdict(slug, key, phrases, more), `${slug}-${key}: ${phrases.join(' / ')}`).toBe('wrong');
+      }
+      expect(verdict(slug, key, right, { ...more, late: [round] }), `${slug}-${key}, late`).toBe('wrong');
+    }
+    expect(rows).toBe(13);
+  });
+
+  test('bad-focus-lost: a button of which only its tooltip and a button\'s hint were heard is incomplete, never right', () => {
+    const reason = 'only the button\'s tooltip and the hint for a button were heard: it was reached, and its own words may be lost';
+    for (const [key, own, trail] of [['before', 'Move Lake loop down', 'Lake loop'], ['button', 'Move Fern walk up', 'Fern walk']]) {
+      const heard = (phrases, more) => judge('bad-focus-lost', key, phrases, more);
+      for (const hint of [HINT, 'You are currently on a button, group.']) {
+        for (const [phrases, late] of [[[own, hint], []], [[own], [hint]], [[`${own} ${hint}`], []], [[`${trail} group`, own, hint], []], [[own], [`${own} button`, hint]], [[own, hint], [`${own} button ${trail} group`]]]) {
+          expect(heard(phrases, { late }), [...phrases, '|', ...late].join(' / ')).toEqual({ verdict: 'incomplete', reason });
+        }
+      }
+      // With no hint once the wait is over, a hint for another role, one
+      // that came before the tooltip, or none for a button.
+      for (const [phrases, late] of [[[own], []], [[own], [`${own} button`]], [[HINT, own], []], [[own, SLIDER], []], [[own], [SLIDER]], [[own, HINT, SLIDER], []], [[own, HINT], [SLIDER]],
+        [[own, SLIDER, HINT], []], [[own, 'You are currently on a group.'], []], [[own, NOTIFICATION], ['Back', HINT]]]) {
+        expect(heard(phrases, { late }).verdict, [...phrases, '|', ...late].join(' / ')).toBe('wrong');
+      }
+      // Anything false with it, and a name that is not its tooltip.
+      for (const p of ['Back', 'group', own.replace('Move', 'Shift'), 'Move Mill path up button', `${own} link`, 'Back and 1 more item and 1 more item group']) {
+        expect(heard([own, p, HINT]).verdict, p).toBe('wrong');
+        expect(heard([own, HINT], { late: [p] }).verdict, `late: ${p}`).toBe('wrong');
+        expect(heard([p, HINT]).verdict, `alone: ${p}`).toBe('wrong');
+      }
+      // The hint may still come; silence is not final, and a fault is.
+      expect(heard([own], { settled: false }).verdict).toBe('incomplete');
+      expect(heard([own, SLIDER], { settled: false }).verdict).toBe('wrong');
+      expect(heard([own, `${own} button`, HINT]).verdict).toBe('right');
+    }
+    // A good example's button has no such row.
+    for (const slug of GOOD) expect(verdict(slug, 'button', [ROWS[slug].button.name, HINT])).toBe('wrong');
+  });
+
+  test('why an attempt stopped is told in fixed words, as Playwright words its errors, with no speech', () => {
+    const why = (message) => abortedRecord('chromium', 'bad-drag-only', message).replace('I13VO chromium bad-drag-only [aborted] | ', '');
+    for (const [message, words] of [
+      ['TimeoutError: locator.focus: Timeout 10000ms exceeded.\nCall log:\n  - waiting for getByRole(\'button\', { name: \'ZEBRA\', exact: true })', 'locator.focus: Timeout 10000ms exceeded'],
+      ['\u001b[31mTest timeout of 420000ms exceeded.\u001b[39m', 'Test timeout of 420000ms exceeded'],
+      ['Error: VoiceOver cannot be started', 'VoiceOver could not be started'],
+      ['Error: VoiceOver not running', 'VoiceOver was not running'],
+      ['Error: VoiceOver already running', 'VoiceOver was already running'],
+      ['Error: VoiceOver unable to move', 'VoiceOver did not take a command'],
+      ['Error: VoiceOver unable to perform action', 'VoiceOver did not take a command'],
+      ['Error: AppleScript failed: ZEBRA', 'AppleScript failed (its output not recorded)'],
+      ['Error: Command failed: /usr/bin/osascript -e ZEBRA', 'the browser could not be brought to the front'],
+      ['Error: locator.focus: Target page, context or browser has been closed\nZEBRA', 'the page or the browser was closed'],
+      ['Error: page.evaluate: Target crashed', 'the page or the browser was closed'],
+      ['Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost/ZEBRA', 'the page could not be opened'],
+      ['Error: expect(locator).toBeFocused() failed\n\nExpected: ZEBRA', 'a check of the page failed: toBeFocused'],
+      ['Error: bad-focus-lost-step: "ZEBRA" may not be heard here\n\nexpect(received).toBe(expected)', 'the row bad-focus-lost-step was not right: it says why'],
+      ['the test interrupted', 'the test interrupted'],
+      ['Error: ZEBRA: VoiceOver cannot be started', 'stopped on an error not recorded here (it may quote speech; see the run log)'],
+      ['Error: good-material-zebra: ZEBRA', 'stopped on an error not recorded here (it may quote speech; see the run log)'],
+      ['ZEBRA', 'stopped on an error not recorded here (it may quote speech; see the run log)'],
+    ]) expect(why(message), message).toBe(words);
   });
 
   // flutter-view, which has DOM focus for a moment, read by its role.

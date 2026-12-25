@@ -516,7 +516,8 @@ class I13Walk(unittest.TestCase):
         for step in (["Back", _BUTTON_HINT], [title, down[0], "Back", down[1], _BUTTON_HINT],
                      ["group", down[0], "Back", down[1], _BUTTON_HINT],
                      [down[0], "Fern walk is now 2 of 4", down[1], _BUTTON_HINT],
-                     ["group", "Fern walk is now 2 of 4", down[1], _BUTTON_HINT]):
+                     ["group", "Fern walk is now 2 of 4", down[1], _BUTTON_HINT],
+                     ["Back and 1 more item and 1 more item group", "Fern walk is now 2 of 4", down[1], _BUTTON_HINT]):
             with self.subTest(step=step):
                 got = walk("bad-focus-lost", says={"step": step})
                 self.assertEqual(verdicts(got["whole"]), {
@@ -656,6 +657,17 @@ class I13Walk(unittest.TestCase):
                 with self.subTest(row=f"{slug}-{key}"):
                     got = walk(slug, says={"radio": [_RADIO[0], _CHOSEN_HINT], key: []})
                     self.assertEqual(verdicts(got["whole"])[key], "wrong", got["whole"])
+
+    def test_a_button_heard_only_by_its_tooltip_and_its_hint_is_incomplete(self):
+        slider = "You are currently on a slider, inside of web content."
+        for key in ("before", "button"):
+            tip = RIGHT["bad-focus-lost"][key][1]
+            for says, late, verdict in (([tip, _BUTTON_HINT], None, "incomplete"), ([tip], _BUTTON_HINT, "incomplete"),
+                                        ([tip], None, "wrong"), ([tip, slider], None, "wrong"), ([tip], slider, "wrong")):
+                with self.subTest(key=key, says=says, late=late):
+                    got = walk("bad-focus-lost", says={key: says}, late={} if late is None else {key: late})
+                    self.assertEqual(verdicts(got["whole"])[key], verdict, got["whole"])
+                    (self.is_rescued if verdict == "incomplete" else self.fails)("bad-focus-lost", got["whole"], got["good"])
 
     def test_a_trail_whose_move_gave_no_words_is_not_passed_over(self):
         # Its words lost, and its hint equal to the one before, or heard.

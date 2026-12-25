@@ -137,7 +137,7 @@ const inRow = (trail, way) => {
 const rowButton = (trail, way, left) => {
   const it = inRow(trail, way);
   const out = [...(left ? [may(leaving(`${left} group`))] : []), may(it.into)];
-  return { name: it.name, roles: BUTTON_ROLES, lists: [
+  return { name: it.name, roles: BUTTON_ROLES, tooltip: it.tooltip, lists: [
     [...out, may(it.tooltip), must(it.read)],
     [...out, must(it.read), may(it.tooltip)],
   ] };
@@ -172,10 +172,10 @@ const oneList = {
  * `flutter-view`, the element round the page (safeRemoveSync), and some
  * milliseconds later it goes to the other trail's button: the web spec holds
  * both. VoiceOver may read that element, as a lone "group", and its cursor
- * can fall to the top of the page; whenever it did, the status line was not
- * heard: so in three of the recordings' five attempts. That is the defect
- * too, and nothing wrong with the page. But lost words look the same, so an
- * attempt without the new place is incomplete, never right.
+ * can fall to the top of the page: so in five of the recordings' eight
+ * attempts, and in four of the five the status line was not heard. That is
+ * the defect too, and nothing wrong with the page. But lost words look the
+ * same, so an attempt without the new place is incomplete, never right.
  * The row is judged by the page's state, by the new place said, and by where
  * VoiceOver ends: at that button or at the top.
  * `free`: all that may be heard, each once and in any order; but `before`
@@ -192,6 +192,9 @@ const lostStep = () => {
     // Not heard in those recordings: C16 heard the first, before its rows
     // ("Back Back An AppBar whose ..."); F05 the second.
     line(`Back Back ${LOST_TITLE}`), line('Back button'),
+    // The top read as one stop, Back and what is round it: once, in the
+    // third recording. In these words only.
+    line('Back and 1 more item and 1 more item group'),
   ];
   const ends = [tooltip, read, ...top];
   const before = line('group');
@@ -381,6 +384,22 @@ const equalHint = (row, before) => {
   return roles.length > 0 && roles.every(({ role }) => row.roles.includes(role));
 };
 const HINT_ALONE = 'nothing was said but a hint: no proof the capture was live';
+/**
+ * Whether a hint that names a button came after the row's tooltip in
+ * `phrases`. The tooltip is said after the button's own words, so both show
+ * that VoiceOver was on the button. A hint before it may be the row
+ * before's.
+ */
+const hintAfterTooltip = (row, phrases) => {
+  let shown = false;
+  for (const raw of phrases.filter((p) => !isSpoiled(p))) {
+    for (const { at, role } of rolesNamed(raw)) {
+      if ((shown || row.tooltip.test(speech(raw.slice(0, at)))) && /^button\b/.test(role)) return true;
+    }
+    shown ||= row.tooltip.test(speech(raw));
+  }
+  return false;
+};
 
 /** The capture by itself. With `complete: false` it is still running, or its state is not read yet: only what is already final is wrong. */
 function judgeCapture(slug, key, phrases, state, complete, unfinished) {
@@ -404,7 +423,7 @@ function judgeCapture(slug, key, phrases, state, complete, unfinished) {
   // A hint alone is no proof that this row was captured: it may be the row
   // before's, or the words before it may be lost.
   if (onlyHint(phrases)) return incomplete(HINT_ALONE);
-  return wrong(`not heard: ${missing.form.source}`);
+  return { ...wrong(`not heard: ${missing.form.source}`), nameOnly: said.some((p) => row.tooltip?.test(p)) };
 }
 
 /**
@@ -420,18 +439,25 @@ function judgeCapture(slug, key, phrases, state, complete, unfinished) {
  * VoiceOver's last phrase as the row's command was sent.
  */
 export function judge(slug, key, phrases, { late = [], state = null, complete = true, settled = true, cut = null, before = null } = {}) {
-  const { silent, ...alone } = judgeCapture(slug, key, phrases, state, complete && cut === null, cut ?? 'the capture did not finish');
+  const { silent, nameOnly, ...alone } = judgeCapture(slug, key, phrases, state, complete && cut === null, cut ?? 'the capture did not finish');
   if (silent && onlyHint(late)) return incomplete(HINT_ALONE);
   if (silent && late.every(isNotification) && equalHint(ROWS[slug][key], before)) {
     return incomplete('nothing new was said after a hint that this stop gives too: its words may be lost');
   }
   if (silent && !settled && cleanOf(late).length === 0) return incomplete('nothing was said yet');
-  if (alone.verdict === 'wrong') return alone;
+  if (alone.verdict === 'wrong' && !nameOnly) return alone;
   const [row, all] = [ROWS[slug][key], [...phrases, ...late]];
   const { fault } = best(row, all);
   if (fault) return wrong(`${fault}, after the capture`);
   const named = hintFault(row, all);
   if (named) return named;
+  // The button's own words are still required: this row is never right. A
+  // button that lost its role is told by its hint, and one whose words never
+  // come is incomplete in every attempt, so the run fails.
+  if (nameOnly && hintAfterTooltip(row, all)) {
+    return incomplete('only the button\'s tooltip and the hint for a button were heard: it was reached, and its own words may be lost');
+  }
+  if (nameOnly && !settled) return incomplete('only the button\'s tooltip was heard yet');
   if (alone.verdict !== 'right') return alone;
   if (late.some(isMixed)) return spoiled;
   // Where VoiceOver ended is where it was after all it said: never better
@@ -457,8 +483,34 @@ export function record(browser, slug, key, phrases, judged, { late = [], state =
   return `I13VO ${browser} ${slug}-${key} [verdict ${status}] | ${start}${said}${page} (${judged.verdict}: ${judged.reason})`;
 }
 
-/** The record of an attempt that stopped, with why in fixed words (abortReason). */
-export const abortedRecord = (browser, slug, error) => `I13VO ${browser} ${slug} [aborted] | ${abortReason(error)}`;
+/**
+ * Why an attempt stopped, by the class of its error, in fixed words: of the
+ * error's own text only a row's name or a check's is kept. Playwright puts
+ * the error's name before its message ("TimeoutError: locator.focus: ..."),
+ * which abortReason does not look past; the rest is abortReason's.
+ */
+const STOPS = [
+  [/^VoiceOver cannot be started\b/, () => 'VoiceOver could not be started'],
+  [/^VoiceOver (already|not) running\b/, (m) => `VoiceOver was ${m[1]} running`],
+  [/^VoiceOver unable to (?:move|click|perform (?:action|command))\b/, () => 'VoiceOver did not take a command'],
+  [/^Command failed: \/usr\/bin\/osascript\b/, () => 'the browser could not be brought to the front'],
+  [/^(?:\w+(?:\.\w+)*: )?(?:Target page, context or browser has been closed|Target crashed|Page crashed)/, () => 'the page or the browser was closed'],
+  [/^page\.goto: net::/, () => 'the page could not be opened'],
+  [/^expect\(\w+\)\.(?:not\.)?(to[A-Z][A-Za-z]*)\(/, (m) => `a check of the page failed: ${m[1]}`],
+];
+function stopReason(error) {
+  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '').replace(/^\w*Error: /, '');
+  const [name] = message.split(':');
+  const isRow = Object.entries(ROWS).some(([slug, rows]) => Object.keys(rows).some((key) => name === `${slug}-${key}`));
+  if (isRow) return `the row ${name} was not right: it says why`;
+  for (const [pattern, words] of STOPS) {
+    const m = message.match(pattern);
+    if (m) return words(m);
+  }
+  return abortReason(message);
+}
+/** The record of an attempt that stopped, with why in fixed words. */
+export const abortedRecord = (browser, slug, error) => `I13VO ${browser} ${slug} [aborted] | ${stopReason(error)}`;
 
 /** How long a row is listened to after its action, at least. */
 const MS = { step: 5000, walk: 1200 };
@@ -576,6 +628,16 @@ export async function walk({ browser, slug, log, end, wait, now = Date.now, clic
   settle();
   return results;
 }
+
+/**
+ * The control that a row, or 'back', gives DOM focus. While Back's tooltip is
+ * shown Back's name is not "Back" alone but "Back Back".
+ */
+export const controlOf = (page, slug, key) => {
+  if (key === 'radio') return page.getByRole('radio', { name: 'Lake loop', exact: true });
+  if (key === 'back') return page.getByRole('button', { name: /^Back(?: Back)?$/ });
+  return page.getByRole('button', { name: ROWS[slug][key].name, exact: true });
+};
 
 /**
  * The walk's reading of the page after a step, for Playwright's `page`.
