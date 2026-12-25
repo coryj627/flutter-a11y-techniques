@@ -369,7 +369,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     }
 
     @Test
-    fun talkBackSpeech() {
+    fun talkBackWalk() {
         fun stop(slug: String, name: String, before: () -> Unit = {}) =
             Stop(id(slug, name), before) { nodeInAnyWindow(id(slug, name)) }
         /** Presses the example's button before the stop, and lets TalkBack finish with the screen. */
