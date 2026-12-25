@@ -82,6 +82,6 @@ VOICEOVER_WEB_METHOD = (
     "or for a limit. "
     "A row closes three seconds after its move; what is said after that is still the row's (\"[late]\"). "
     "Every phrase is judged whole, and with it the page the shop shows once the row has closed. A wrong "
-    "phrase or reading fails for good; only an attempt cut short, or one that heard only a hint, with "
-    "nothing wrong so far is made again"
+    "phrase or reading fails for good; only an attempt cut short, or one that heard only a hint, or nothing new "
+    "after a hint that its own stop gives too, with nothing wrong so far is made again"
 )

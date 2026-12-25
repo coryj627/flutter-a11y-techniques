@@ -329,9 +329,14 @@ notification was read together with page speech, after which the row is
 recorded again.
 
 A row that heard only a hint or a notification is incomplete and is recorded
-again, also where the hint came after the row had closed in silence; one that
-heard nothing at all is wrong. The landmark's name is required on the
-way in and on the way out.
+again, also where the hint came after the row had closed in silence. One that
+heard nothing at all is wrong, with one exception: if the last phrase read
+before its move is a hint that its own stop would give too, as Home's is for
+Garden, the stop's words and the empty phrase after them can have fallen
+between two reads, and its hint then looks like no change. Such a row is
+incomplete, never right. The record of a silent row shows what was read last
+before its move, as "[before]". The landmark's name is required on the way in
+and on the way out.
 
 Every role a hint may name is one that a recording has: those of the first
 recording, and for a button "button, group" (S06) and "group" (C11).

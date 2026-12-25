@@ -34,8 +34,14 @@
 // before, read late: it is shown, and never stands for this row's speech. So
 // is a row that had heard nothing when it closed, and then only a hint. A
 // hint after the row's own words, late or not, is the row's: one that is not
-// true of it is wrong (fits). A row that heard nothing at all is wrong, unless
-// its move failed.
+// true of it is wrong (fits).
+//
+// A row that heard nothing at all is wrong, unless its move failed, or unless
+// the last phrase read before its move is a hint that its own stop would give
+// too (Home's, before Garden): if the stop's words and the empty phrase after
+// them fall between two reads, its hint looks like no change. Such a row is
+// incomplete (Codex, round 9). A silent row's record shows what was read last
+// before its move, as "[before]", and judge takes it again from there.
 
 import { withListener } from './listener.js';
 import { speechEnd } from './speech_end.js';
@@ -327,8 +333,15 @@ const onlyHint = (phrase) => phrase !== '' && speech(phrase) === '';
 /** Whether `phrase` holds VoiceOver's hint on a stop: a notification can hold one of its own. */
 const holdsHint = (phrase) => !isNotification(phrase) && HINT_SENTENCES.some((re) => phrase.search(re) >= 0);
 
-/** The verdict on what was heard at `row` of `slug`, once the row has closed. */
-export function judge(slug, row, heard) {
+/** Whether `phrase` is a hint alone, and each of its sentences one that the stop of `row` would give too. */
+const couldBeItsHint = (slug, row, phrase) => holdsHint(phrase) && onlyHint(phrase)
+  && HINT_SENTENCES.flatMap((re) => phrase.match(re) ?? []).every((sentence) => fits(slug, row, sentence));
+
+/**
+ * The verdict on what was heard at `row` of `slug`, once the row has closed.
+ * `before` is the last phrase read before its move.
+ */
+export function judge(slug, row, heard, before = '') {
   const final = finalWrong(slug, row, heard);
   if (final) return final;
   if (mixedNotification(heard)) {
@@ -338,6 +351,9 @@ export function judge(slug, row, heard) {
   if (lists.some((l) => same(l, heardOf(heard)))) return { verdict: 'right', reason: 'as expected' };
   if (heard.length > 0 && heard.every(onlyHint)) {
     return incomplete('only a hint or a notification was heard, record again');
+  }
+  if (heard.length === 0 && couldBeItsHint(slug, row, before)) {
+    return incomplete('nothing new was heard after a hint that this stop gives too, record again');
   }
   return wrong(`${heardOf(heard).length === 0 ? 'nothing was heard; ' : ''}expected ${shownLists(lists)}`);
 }
@@ -385,8 +401,9 @@ export function lateVerdict(slug, row, heard, judged, late) {
   return judged;
 }
 
-/** How a phrase said after its row's closing read is shown in a record. */
+/** How a phrase said after its row's closing read is shown in a record, and the one that stood before a silent row's move. */
 const LATE = '[late] ';
+const BEFORE = '[before] ';
 
 /** What is held for a row until it is printed: a wrong or spoiled verdict as it is, anything else incomplete. */
 const heldOf = (judged) => (judged.verdict === 'wrong' || judged.verdict === 'incomplete-notification'
@@ -410,7 +427,12 @@ const heldOf = (judged) => (judged.verdict === 'wrong' || judged.verdict === 'in
 export async function walk({ browser, slug, log, start, readPhrase, wait, now = Date.now, note, move, observe }) {
   const verdicts = [];
   let settle = () => {};
-  const end = speechEnd({ readPhrase, now, note });
+  let last = ''; // the last phrase read
+  const end = speechEnd({ now, note, readPhrase: async () => {
+    const phrase = await readPhrase();
+    last = String(phrase ?? '').replace(/\s+/g, ' ').trim();
+    return phrase;
+  } });
   await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
     const finished = () => end.finished(() => ear.quiet(1, 1));
     for (const step of start) {
@@ -422,24 +444,28 @@ export async function walk({ browser, slug, log, start, readPhrase, wait, now = 
       const late = [];
       const seen = {};
       const names = Object.keys(stateOf(slug, row));
+      let before = ''; // the last phrase read before the move
       let closed = null; // the verdict on the row's speech as it closed
       const verdict = () => {
         const judged = closed ? lateVerdict(slug, row, heard, closed, late) : judgeSoFar(slug, row, [...heard, ...late]);
         return rowVerdict(slug, row, judged, seen, names.every((name) => name in seen));
       };
-      const recordOf = (judged) =>
-        rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), judged);
+      const recordOf = (judged) => {
+        const silent = heard.length === 0 && before !== '' ? [BEFORE + before, ...(late.length === 0 ? [shownOf([])] : [])] : [];
+        return rowRecord(browser, slug, row, [...silent, ...heard, ...late.map((p) => LATE + p)], stateText(seen), judged);
+      };
       const hold = () => log.hold(row, recordOf(heldOf(verdict())));
       await ear.row((phrase, isLate) => {
         (isLate ? late : heard).push(phrase);
         hold();
       }, end.command(() => {
+        before = last;
         settle();
         settle = () => {};
         hold();
         return move();
       }), LISTEN_MS);
-      closed = judge(slug, row, heard);
+      closed = judge(slug, row, heard, before);
       hold();
       for (const name of names) {
         seen[name] = await observe[name]();

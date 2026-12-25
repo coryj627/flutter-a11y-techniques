@@ -636,6 +636,63 @@ console.log(JSON.stringify(w.ALL.map((x) => [w.rowsOf(x).length,
                     self.assertIn("[late] You are currently on", line)
                     self.assert_rescued(got, "good-material")
 
+    def test_words_lost_before_a_hint_equal_to_the_last_are_incomplete(self):
+        # Codex, round 9: the words and the empty phrase between two reads.
+        for slug, row, before in [(s, "garden", "home") for s in SLUGS] + [("bad-current-looks-only", "current", "garden")]:
+            own = EXPECTED[slug][row][0][0]
+            for says in ([[own, 125], ["", 135], [HINT, 145]], []):
+                with self.subTest(slug=slug, row=row, says=says):
+                    got = walk(slug=slug, rows={before: [[EXPECTED[slug][before][0][0], 100], [HINT, 900]], row: says})
+                    self.assertIsNone(got["error"])
+                    line = first_line(got, slug, row)
+                    self.assertIn("[verdict incomplete]", line)
+                    self.assertIn(f" | [before] {HINT} / (nothing new) [page: Watering cans]", line)
+                    self.assert_rescued(got, slug)
+                    self.assertEqual({r: v for r, v in got["verdicts"].items() if v != "right"}, {row: "incomplete"})
+
+    def test_a_silent_row_after_another_stops_hint_is_wrong(self):
+        for slug in SLUGS:
+            rows = list(EXPECTED[slug])
+            for before, row in zip(rows, rows[1:]):
+                if (row == "garden") or (slug, row) == ("bad-current-looks-only", "current"):
+                    continue  # After a button's hint, a button: the test above.
+                with self.subTest(slug=slug, row=row):
+                    hint = own_hint(slug, before)
+                    got = walk(slug=slug, rows={before: [[EXPECTED[slug][before][0][0], 100], [hint, 900]], row: []})
+                    self.assert_fails(got, slug, row)
+                    self.assertIn(f"[before] {hint} / (nothing new)", first_line(got, slug, row))
+
+    def test_what_was_heard_after_an_equal_hint_is_judged_as_ever(self):
+        home = [["Home button 1 of 3", 100], [HINT, 900]]
+        for says in ([["Garden button", 100]], [["Garden", 100], ["", 200], [HINT, 300]]):
+            with self.subTest(says=says):
+                self.assert_fails(walk(rows={"home": home, "garden": says}), "good-material", "garden")
+        got = walk(rows={"home": home, "garden": []}, during={"garden": [["Back button", 50]]}, pageMs=400)
+        self.assert_fails(got, "good-material", "garden")
+        self.assertIn(f"[before] {HINT} / [late] Back button", first_line(got, "good-material", "garden"))
+        # Its own words, late: not the silence of a lost stop any more, and still not right.
+        got = walk(rows={"home": home, "garden": []}, during={"garden": [["Garden button 2 of 3", 50]]}, pageMs=400)
+        self.assertIn("[verdict incomplete]", first_line(got, "good-material", "garden"))
+
+    def test_a_record_judged_again_gives_its_verdict(self):
+        home = [["Home button 1 of 3", 100], [HINT, 900]]
+        for rows, during in [({"home": home, "garden": []}, {}), ({"garden": [], "current": []}, {}), ({"title": []}, {}),
+                             ({"garden": [[HINT, 100]]}, {}), ({"garden": []}, {"garden": [[HINT, 50]]}),
+                             ({"home": home, "garden": []}, {"garden": [["Back button", 50]]}),
+                             ({"list-end": [["end of list", 100], [CLICK, 900]]}, {})]:
+            got = walk(rows=rows, during=during, pageMs=400)
+            self.assertEqual(len(got["own"]), 9)
+            for line in got["own"]:
+                row, verdict, spoken = re.search(r"good-material-(\S+) \[verdict (\S+)\] \[attempt 1\] \| (.*) \[page: Watering cans\]", line).groups()
+                parts = [p for p in spoken.split(" / ") if p != "(nothing new)"]
+                before = "".join(p.removeprefix("[before] ") for p in parts if p.startswith("[before] "))
+                late = [p.removeprefix("[late] ") for p in parts if p.startswith("[late] ")]
+                heard = [p for p in parts if not p.startswith("[")]
+                with self.subTest(line=line):
+                    again = node("const [r, h, l, b] = %s; const s = 'good-material';\n"
+                                 "console.log(w.lateVerdict(s, r, h, w.judge(s, r, h, b), l).verdict);" % json.dumps([row, heard, late, before]))
+                    self.assertEqual(again, verdict)
+
     def test_the_last_rows_hint_is_waited_for(self):
         got = walk(rows={"text": [["Three cans are in stock.", 100], [HINT, 4200]]})
         self.assert_fails(got, "good-material", "text")
