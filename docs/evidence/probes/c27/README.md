@@ -116,20 +116,64 @@ How each platform was looked at, and the raw output:
   was meant as a control in p19's launch, but `XCUIApplication.open(url)`
   launches the app each time, so the output's words for it are wrong.
 
-## The lost words on the web (not run yet)
+## The lost words on the web
 
 On 2026-12-25 several web VoiceOver recordings lost a stop's own words and
 heard only VoiceOver's help for it: C27's second and I07's second. The
-`phrase_probe*.txt` files look for the cause: I07's start ten times and C27's
-move from Q1 to Q2 ten times, in Chromium, half with the walks' waits and
-half with the next command held until the help has come. Every read of
-VoiceOver's last phrase is written down with its times, and in some tries a
-second reader asks for it every few milliseconds. A phrase that is not of
-these pages is written as its length only.
+`phrase_probe*.txt` files look for the cause, in Chromium: I07's start (a
+click, a wait for quiet, then DOM focus on the slider) ten times, each with
+VoiceOver started anew, and C27's move from Q1 to Q2 ten times, in two
+sessions. Half the tries have the walks' waits of that day ("present"), half
+hold the command until the help for the stop before has come, or 8 seconds
+("held"). Every read of VoiceOver's last phrase is written down with its
+times, and in six tries of ten a second reader ("fast") asks for it every few
+milliseconds. A phrase with a word that is not of these pages is written as
+its length only.
 
-It takes over the Mac's screen and speech for about five minutes. To run
-it, copy the four files to `web_tests/vo/` under the names
-`c27_phrase_probe.mjs`, `c27_phrase_probe_vo.spec.js`,
+Run on 2026-12-25, 11:14 to 11:19, macOS 27.2.1: `phrase_probe-summary.txt`,
+six lines a stop, and `phrase_probe-reads.txt`, every read. Stops whose words
+the walk's reader did not hear:
+
+| | present waits | held |
+| --- | --- | --- |
+| I07's start | 4 of 5 | 0 of 5 |
+| C27's Q1 to Q2 | 0 of 5 | 0 of 5 |
+
+What the reads show:
+
+- **I07, present.** The focus was sent 2.4 to 2.9 seconds after the click,
+  with a phrase of 162 characters (the click's) still the last. In four tries
+  the last phrase was empty within 0.2 s of the focus. The fast reader ran in
+  three of them: it saw "Medium slider Text size group" for less than 20 ms
+  in one and never in two. In the fifth (try 7) the words came, stood for
+  about 0.6 s and were then emptied, about 3.1 seconds after the click; that
+  try was heard right only because a read came first. The slider's help came
+  2.7 seconds after the focus in all five.
+- **I07, held.** The words stood until their help, in all five.
+- **Why is not known.** VoiceOver may drop words that come while it is still
+  saying others, or something may clear the last phrase about 3 seconds after
+  a click, whatever stands there. Waiting for the help keeps clear of both.
+- **An empty phrase does not mean that VoiceOver has finished.** After Q2 it
+  came at 2.0 seconds in two tries, and the help at 3.6 seconds, as in the
+  tries without one. After I07's click it came at 3.1 seconds, and the help
+  at 8.0 in the two tries that waited long enough to hear it.
+- **When the help comes**, from the first read of the words: 1.7 seconds after
+  "Back", 7.6 after the 162 characters: about 37 ms a character and 1.6
+  seconds. After "Q1, this year 20, last year 45 orders" about 3.5 seconds,
+  51 ms a character.
+- **The reads are not the cause.** One took 95 ms in the middle and 138 ms at
+  most within the rows, against 33 to 43 ms for an AppleScript that asks
+  nothing. Four took 1.1 to 1.3 seconds, each just after a click or the focus
+  on Back, before any row.
+- **C27.** Nothing was lost, so what lost four rows of its second recording is
+  still a guess.
+
+`web_tests/vo/speech_end.js` is what the walks wait with since then.
+
+The probe takes over the Mac's screen and speech for five minutes. To run it
+again, copy `phrase_probe.mjs.txt`, `phrase_probe_vo.spec.js.txt`,
+`phrase_probe.config.js.txt` and `phrase_probe_dry.mjs.txt` to
+`web_tests/vo/` as `c27_phrase_probe.mjs`, `c27_phrase_probe_vo.spec.js`,
 `c27_phrase_probe.config.js` and `c27_phrase_probe_dry.mjs`; then, in
 `web_tests/vo` and holding the device lock (`tool/with_devices.py`),
 `npx playwright test -c c27_phrase_probe.config.js` with

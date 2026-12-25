@@ -29,7 +29,8 @@ WALK = ["Example heading level 2", Q1, "Q2, this year 35, last year 15 orders", 
 
 # One run. `stops`: { words, help (default HELP; null for none), speaks (ms,
 # default 50 a character), helpAfter (ms after that, default 1600), empty (ms
-# after the command, a cleared phrase, the words not said again) }. `drops`:
+# after the command, a cleared phrase, the words not said again), more ({
+# after, words, speaks }: more words that long after the help) }. `drops`:
 # the words of a command sent while the stop before is being said stand 15 ms.
 # `waits`: whether finished() comes before each command. `old`: no listener.
 RUNNER = r"""
@@ -39,19 +40,24 @@ __STAND_IN__
 async function run(sc) {
   const vo = standIn({ pollMs: 50, readMs: sc.readMs ?? 95, looks: sc.looks ?? 'end', fail: sc.fail ?? null, failAll: sc.failAll ?? null });
   const notes = []; const sent = []; const waited = []; const rows = sc.stops.map(() => ({ heard: [], late: [] }));
-  let speaking = 0; let pending = [];
+  let speaking = []; let pending = [];
   // What a new stop cuts short is not said: `said` gives the last that still holds.
   const said = () => pending.filter((p) => p.at <= vo.now()).at(-1)?.phrase ?? 'before';
   const go = (i) => {
-    const { words, help = __HELP__, speaks = 50 * words.length, helpAfter = 1600, empty } = sc.stops[i];
+    const { words, help = __HELP__, speaks = 50 * words.length, helpAfter = 1600, empty, more } = sc.stops[i];
     const t = vo.now(); sent.push(t);
-    const dropped = sc.drops && t < speaking;
+    const dropped = sc.drops && speaking.some(([from, to]) => from <= t && t < to);
     pending = pending.filter((p) => p.at <= t);
     pending.push({ at: t + 20, phrase: words });
     if (dropped) pending.push({ at: t + 35, phrase: '' });
     if (empty) pending.push({ at: t + empty, phrase: '' });
     if (help !== null) pending.push({ at: t + speaks + helpAfter, phrase: help });
-    speaking = t + speaks;
+    speaking = [[t, t + speaks]];
+    if (more) {
+      const from = t + 20 + speaks + helpAfter + more.after;
+      pending.push({ at: from, phrase: more.words }, { at: from + more.speaks + helpAfter, phrase: help });
+      speaking.push([from, from + more.speaks]);
+    }
   };
   const raw = vo.call('read', said, sc.readMs ?? 95);
   const end = s.speechEnd({ readPhrase: raw, now: vo.now, note: (n) => { notes.push(n); } });
@@ -137,12 +143,13 @@ class SpeechEnd(unittest.TestCase):
         got = self.one(stops=stops(WALK[:3], speaks=3500, helpAfter=1000))
         for a, b in zip(got["sent"], got["sent"][1:]):
             self.assertGreaterEqual(b - a, 4500)
-            self.assertLess(b - a, 4500 + 400)
+            self.assertLess(b - a, 4500 + 600)  # the read that hears it, one more, and row()'s own
         self.assertEqual([r["late"] for r in got["rows"]], [[HELP], [HELP], []])
 
     def test_help_within_the_row_costs_no_more_than_a_read(self):
         without, with_ = runs([{"stops": stops(["One", "Two", "Three"], helpAfter=1000), "waits": w} for w in (False, True)])
         self.assertLessEqual(with_["end"] - without["end"], 2 * 2 * 145)
+        self.assertEqual([r["late"] for r in with_["rows"]], [[], [], []])
 
     def test_no_help_at_all_ends_at_the_limit_with_a_note_and_fails_nothing(self):
         got = self.one(stops=stops(WALK, help=None))
@@ -211,7 +218,7 @@ const failed = await end.readPhrase().then(() => null, (e) => e.message);
 const at = clock; setTimeout(() => {}, 0); said = 'Q1';
 let n = 0; const done = await end.finished(async () => { if (++n === 10) said = HELP; await step(); });
 out = [failed, done, n];"""))
-        self.assertEqual(got, ["a read failed", True, 10])
+        self.assertEqual(got, ["a read failed", True, 11])
         # With the listener: a failed read anywhere fails the walk as it did, and
         # nothing hangs, also when every read fails and it gives up.
         full = self.one(stops=stops(WALK[:3]))
@@ -220,17 +227,18 @@ out = [failed, done, n];"""))
         self.assertEqual({g["error"] for g in got} - {None}, {"read failed", "wait failed"})
         self.assertEqual(got[-1]["error"], "read failed")
 
-    def test_nothing_said_is_waited_for_three_seconds_and_old_help_does_not_count(self):
+    def test_after_a_silent_command_the_limit_is_the_words_before_not_the_help(self):
         got = node(self.by_hand("""
 const quiet = await end.finished(step); const at = clock;
 await end.command(() => { said = HELP; })();
 const old = await end.finished(step);
 out = [quiet, at, old, clock - at, notes];"""))
-        self.assertEqual(got, [False, 3100, False, 3000, ["no help 3000 ms after the command, no words"] * 2])
+        # `before`, 6 characters, is what stood at the first command: 3450 ms, in steps of 100 from 100.
+        self.assertEqual(got, [False, 3600, False, 3500, ["no help 3500 ms after the command, no new words, the last 6 characters"] * 2])
 
     def test_words_and_help_in_one_phrase_end_the_wait(self):
         got = node(self.by_hand("said = `Q1. ${HELP}`; await step(); const at = clock; out = [await end.finished(step), clock - at];"))
-        self.assertEqual(got, [True, 0])
+        self.assertEqual(got, [True, 100])  # one read more
 
     def test_words_after_the_help_are_waited_out_too(self):
         got = node(self.by_hand("""
@@ -246,32 +254,33 @@ await read('Q1'); const slow = end.readPhrase(); await end.command(() => {})(); 
 await read('Q2'); let steps = 0;
 const done = await end.finished(async () => { clock += 100; steps += 1; await read(steps < 5 ? 'Q2' : 'You are currently on a link.'); });
 console.log(JSON.stringify([done, steps]));""")
-        self.assertEqual(got, [True, 5])
+        self.assertEqual(got, [True, 6])  # the fifth reads the help, the sixth nothing new
 
     def test_a_command_forgets_the_stop_before(self):
-        # Its words, its help, and what a read under way at the command gave.
+        # Its help, and what a read under way at the command gave; of its words
+        # the length alone counts, for the limit, since they may be said again.
         got = node(self.by_hand("""
 said = 'Q1, a stop of many more words'; await step(); said = HELP; await step(); await end.command(() => {})();
 const at = clock; out = [await end.finished(step), clock - at];
 said = 'Q2, a stop of many more words'; await step(); await end.command(() => {})();
 const then = clock; out.push(await end.finished(step), clock - then);"""))
-        self.assertEqual(got, [False, 3000, False, 3000])
+        self.assertEqual(got, [False, 3000 + 75 * len('Q1, a stop of many more words') + 25] * 2)  # in steps of 100
         got = node(f"import * as s from {json.dumps(SPEECH_END)};\n" + """
 let clock = 0; let give; const end = s.speechEnd({ now: () => clock, readPhrase: () => new Promise((r) => { give = r; }) });
 const read = async (p) => { const r = end.readPhrase(); give(p); return r; };
 await read('Q1'); const slow = end.readPhrase(); await end.command(() => {})(); give('Q1, more'); await slow;
 let steps = 0; const says = ['You are currently on a link.', 'Q2', 'Q2', 'You are currently on a link.'];
-const done = await end.finished(async () => { clock += 100; await read(says[steps++]); });
+const done = await end.finished(async () => { clock += 100; await read(says[Math.min(steps++, 3)]); });
 console.log(JSON.stringify([done, steps]));""")
-        self.assertEqual(got, [True, 4])
+        self.assertEqual(got, [True, 5])
 
     def test_what_stood_before_the_first_command_is_no_stops(self):
         got = node(f"import * as s from {json.dumps(SPEECH_END)};\n" + """
-let clock = 0; let said = 'Something long said before the walk'; const end = s.speechEnd({ now: () => clock, readPhrase: async () => said });
+let clock = 0; let said = 'Something long said before the walk.'; const end = s.speechEnd({ now: () => clock, readPhrase: async () => said });
 await end.readPhrase(); said = 'You are currently on a link.';
 const done = await end.finished(async () => { clock += 100; await end.readPhrase(); });
 console.log(JSON.stringify([done, clock]));""")
-        self.assertEqual(got, [False, 3000])
+        self.assertEqual(got, [False, 3000 + 75 * 36])
 
     def test_reads_and_commands_give_what_they_gave(self):
         got = node(self.by_hand("said = ' Q1,\\n 20 orders '; out = [await end.readPhrase(), await end.command(async (x) => x + 1)(2)];"))
@@ -294,10 +303,104 @@ console.log(JSON.stringify([done, clock]));""")
             self.assertEqual(after["heard"], before["heard"])
         self.assertEqual([r["late"] for r in b["rows"][:-1]], [[] if HELP in r["heard"] else [HELP] for r in b["rows"][:-1]])
 
-    def test_the_longest_wait_of_a_walk(self):
+    def test_words_that_come_as_the_wait_ends_are_waited_out(self):
+        # Codex, round 1: the help had been read, and a read was under way as
+        # finished() was called, which brought more words. By hand, and at
+        # every moment round the help with the listener.
+        got = node(f"import * as s from {json.dumps(SPEECH_END)};\n" + """
+const HELP = 'You are currently on a link.';
+let clock = 0; let give; const end = s.speechEnd({ now: () => clock, readPhrase: () => new Promise((r) => { give = r; }) });
+const read = async (p) => { const r = end.readPhrase(); give(p); return r; };
+await read('before'); await end.command(() => {})(); await read('Q1'); await read(HELP);
+let pending = end.readPhrase(); let steps = 0; let over = null;
+const done = end.finished(async () => {
+  steps += 1; clock += 100;
+  if (steps === 1) { give('and more'); await pending; }
+  await read(steps < 9 ? 'and more' : HELP);
+}).then(() => { over = steps; });
+await done; console.log(JSON.stringify(over));""")
+        self.assertEqual(got, 10)
+        for looks in ("start", "end"):
+            more = [runs([{"stops": [{"words": Q1, "more": {"after": d, "words": "and more", "speaks": 1500}}, {"words": "The end"}],
+                           "drops": True, "waits": True, "looks": looks}])[0] for d in range(0, 800, 15)]
+            # What came a read and a wait before the command, or earlier, was waited out.
+            for d, g in zip(range(0, 800, 15), more):
+                came = g["sent"][0] + 20 + 50 * len(Q1) + 1600 + d
+                if came < g["sent"][1] - 2 * 145:
+                    self.assertGreaterEqual(g["sent"][1], came + 1500, d)
+                    self.assertEqual(lost(g, [Q1, "The end"]), [], d)
+            self.assertGreater(sum(g["sent"][1] > 6000 for g in more), 10)
+
+    def test_one_more_whole_read_ends_the_wait_and_nothing_less(self):
+        # What the read brings: new words with their help in one phrase, the
+        # words of the stop before, or a failure and then new words.
+        for brings, steps in ((["`and more. ${HELP}`"], 2), (["'before'", "HELP"], 3), (["fail", "'and more'", "HELP"], 4),
+                              (["fail", "fail", "HELP"], 3)):
+            got = node(self.by_hand(f"""
+said = 'Q1'; await step(); said = HELP; await step(); let n = 0;
+const brings = [{", ".join("() => { fails = 1; }" if b == "fail" else f"() => {{ said = {b}; }}" for b in brings)}];
+const done = await end.finished(async () => {{ brings[n]?.(); n += 1; await step(); }}); out = [done, n];"""))
+            self.assertEqual(got, [True, steps], brings)
+        # A read that began before the wait does not count, though another has begun since.
+        got = node(f"import * as s from {json.dumps(SPEECH_END)};\n" + """
+const HELP = 'You are currently on a link.'; const give = [];
+const end = s.speechEnd({ now: () => 0, readPhrase: () => new Promise((r) => { give.push(r); }) });
+const read = async (p) => { const r = end.readPhrase(); give.pop()(p); return r; };
+await read('before'); await end.command(() => {})(); await read('Q1'); await read(HELP);
+const before = end.readPhrase(); const answer = give.pop(); let during; let n = 0;
+await end.finished(async () => {
+  n += 1;
+  if (n === 1) { during = end.readPhrase(); answer(HELP); await before; }
+  else if (n === 2) { const late = read(HELP); give.pop()('and more'); await during; await late; }
+  else await read(HELP);
+});
+console.log(JSON.stringify(n));""")
+        self.assertEqual(got, 4)
+
+    def test_help_read_at_the_limit_is_help(self):
+        got = node(self.by_hand("""
+said = 'Q1'; await step(); const due = clock + 3150;
+const done = await end.finished(async () => { if (clock + 100 >= due) said = HELP; await step(); }); out = [done, notes];"""))
+        self.assertEqual(got, [True, []])
+
+    def test_what_a_read_under_way_at_the_command_gave_is_no_words(self):
+        got = node(f"import * as s from {json.dumps(SPEECH_END)};\n" + """
+let clock = 0; let give; const end = s.speechEnd({ now: () => clock, readPhrase: () => new Promise((r) => { give = r; }) });
+const read = async (p) => { const r = end.readPhrase(); give(p); return r; };
+await read('Q1'); const slow = end.readPhrase(); await end.command(() => {})(); give('Q0'); await slow;
+const done = await end.finished(async () => { clock += 100; await read(clock < 500 ? 'Q1' : 'You are currently on a link.'); });
+console.log(JSON.stringify(done));""")
+        self.assertEqual(got, False)
+
+    def test_old_words_with_their_help_after_the_limit_are_not_the_new_stops(self):
+        # Codex, round 1.
+        for late in ("`Old stop. ${HELP}`", "'Old stop'", "`Old stop ${HELP}`"):
+            got = node(self.by_hand(f"""
+said = 'Old stop'; await step(); const first = await end.finished(step);
+await end.command(() => {{ said = {late}; }})(); let n = 0;
+const second = await end.finished(async () => {{ n += 1; if (n === 5) said = 'Q2'; if (n === 9) said = HELP; await step(); }});
+out = [first, second, n];"""))
+            self.assertEqual(got, [False, True, 10], late)
+
+    def test_the_same_long_words_twice_are_waited_out(self):
+        # Codex, round 1: the second is not heard, as ever, and the stop after it is.
+        texts = [LONG, LONG, "The end"]
+        got = self.one(stops=stops(texts, help=None), drops=True)
+        self.assertEqual(lost(got, texts), [1])
+        self.assertGreaterEqual(got["sent"][2] - got["sent"][1], 3000 + 75 * len(LONG))
+        self.assertEqual(got["notes"][1].split(", ")[1:], ["no new words", f"the last {len(LONG)} characters"])
+
+    def test_the_longest_wait_is_the_most_a_walk_waits(self):
+        # Without any help, and with a silent press after each text.
+        texts = [t for text in WALK for t in (text, text)]
+        got = self.one(stops=[{"words": t, "help": None} for t in texts] + [{"words": "x", "help": None}])
+        took = got["sent"][-1] - got["sent"][0]
+        most = node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(s.longestWait({json.dumps(texts)}));")
+        self.assertLessEqual(took, most)
+        self.assertGreater(took, most - 500 * len(texts))
         self.assertEqual(node(f"import * as s from {json.dumps(SPEECH_END)};\n"
                               f"console.log(JSON.stringify([s.longestWait({json.dumps(WALK)}), s.limitFor(253)]));"),
-                         [sum(3000 + 75 * len(t) for t in WALK), 21975])
+                         [sum(3500 + 75 * len(t) for t in WALK), 21975])
 
     def test_the_note_is_written_beside_the_runs_log(self):
         with tempfile.TemporaryDirectory() as root:
