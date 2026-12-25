@@ -132,7 +132,9 @@ ButtonStyle ringed(ColorScheme colors, {BorderSide? side}) => ButtonStyle(
   ),
 );
 
-/// Gives [node] the keyboard's focus and scrolls until all of it is in view.
+/// Gives [node] the keyboard's focus and scrolls until all of it is in view:
+/// what has focus, which for a Material button is what is drawn. The empty
+/// room that makes its touch target 48 pixels high on a phone can stay out.
 /// By default Tab scrolls only towards the end and Shift+Tab only towards
 /// the start, so focus goes out of sight in a view that was scrolled past
 /// the next control (docs/flutter-limitations.md, FL-826). The end first and

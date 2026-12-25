@@ -111,12 +111,73 @@ bool _onBack() {
               null);
 }
 
-/// Whether all of [inner] is inside [outer], to a pixel.
-bool _inside(Rect inner, Rect outer) =>
-    inner.top >= outer.top - 1 &&
-    inner.bottom <= outer.bottom + 1 &&
-    inner.left >= outer.left - 1 &&
-    inner.right <= outer.right + 1;
+/// How much of something is in view.
+enum _Seen { whole, cut, none }
+
+/// How much of [part], a control's full rectangle, is inside every one of
+/// [clips], to a pixel.
+_Seen _seen(Rect part, List<Rect> clips) {
+  final left = clips.fold(part, (a, b) => a.intersect(b));
+  if (part.isEmpty || left.width <= 0 || left.height <= 0) return _Seen.none;
+  return left.width >= part.width - 1 && left.height >= part.height - 1
+      ? _Seen.whole
+      : _Seen.cut;
+}
+
+/// Whether [part] is out of [view] because the view was scrolled: the view
+/// itself is all in view, inside [clips].
+bool _scrolledAway(Rect part, Rect view, List<Rect> clips) =>
+    _seen(view, clips) == _Seen.whole && _seen(part, [view]) == _Seen.none;
+
+/// Whether the stretches [pieces] of something, each from and to, are
+/// together all of its [height], to a pixel.
+bool _coverAll(List<(double, double)> pieces, double height) {
+  var reach = 0.0;
+  for (final (from, to) in [...pieces]..sort((a, b) => a.$1.compareTo(b.$1))) {
+    if (from <= reach + 1) reach = math.max(reach, to);
+  }
+  return reach >= height - 1;
+}
+
+Rect _screen(WidgetTester tester) =>
+    Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+
+Rect _rect(BuildContext context) {
+  final box = context.findRenderObject()! as RenderBox;
+  return MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+}
+
+/// What clips [context]: the scroll views round it, the nearest first, and
+/// the screen.
+List<Rect> _clips(WidgetTester tester, BuildContext context) => [
+  for (
+    var view = Scrollable.maybeOf(context);
+    view != null;
+    view = Scrollable.maybeOf(view.context)
+  )
+    _rect(view.context),
+  _screen(tester),
+];
+
+/// How much of what [finder] finds is in view.
+_Seen _seenOf(WidgetTester tester, Finder finder) =>
+    _seen(tester.getRect(finder), _clips(tester, tester.element(finder)));
+
+/// How much of what has focus is in view.
+_Seen _focusSeen(WidgetTester tester) {
+  final node = FocusManager.instance.primaryFocus!;
+  return _seen(node.rect, _clips(tester, node.context!));
+}
+
+/// Whether what has focus is out of its own scroll view, by its scrolling.
+bool _focusScrolledAway(WidgetTester tester) {
+  final node = FocusManager.instance.primaryFocus!;
+  final [view, ...round] = _clips(tester, node.context!);
+  return _scrolledAway(node.rect, view, round);
+}
 
 /// The rectangle of the scroll view round [finder].
 Rect _view(WidgetTester tester, Finder finder) => tester.getRect(
@@ -149,6 +210,67 @@ void main() {
       isEmpty,
       reason: 'no good example is a custom solution',
     );
+  });
+
+  test('the checks of what is in view tell all of a control from a piece of '
+      'it, and from what an edge round its view cuts', () {
+    const view = Rect.fromLTWH(16, 200, 288, 240);
+    const page = Rect.fromLTWH(0, 56, 320, 500);
+    const screen = Rect.fromLTWH(0, 0, 320, 640);
+    const wide = Rect.fromLTWH(-900, -900, 3000, 3000);
+    const round = [view, page, screen];
+    for (final size in const [Size(200, 96), Size(110, 48)]) {
+      final Size(width: w, height: h) = size;
+      _Seen seen(double left, double top, [List<Rect> clips = round]) =>
+          _seen(Offset(left, top) & size, clips);
+      expect(seen(28, 300), _Seen.whole, reason: '$size');
+      expect(seen(16, 200), _Seen.whole, reason: "$size, at the view's corner");
+      for (final (side, left, top) in [
+        ('left', -4.0, 300.0),
+        ('right', 304 - w + 20, 300.0),
+        ('top', 28.0, 180.0),
+        ('bottom', 28.0, 440 - h + 20),
+      ]) {
+        for (final (what, clips) in const [
+          ('view', round),
+          ('page round it', [wide, view, wide]),
+          ('screen', [wide, view]),
+        ]) {
+          final reason = "$size past the $what's $side";
+          expect(seen(left, top, clips), _Seen.cut, reason: reason);
+        }
+      }
+      for (final (left, top) in [
+        (-200.0, 300.0),
+        (304.0, 300.0),
+        (28.0, 100.0),
+        (28.0, 440.0),
+      ]) {
+        expect(seen(left, top), _Seen.none, reason: '$size at $left, $top');
+      }
+      const below = Rect.fromLTWH(16, 700, 288, 240);
+      expect(
+        seen(28, 750, const [below, screen]),
+        _Seen.none,
+        reason: '$size in a view off the screen',
+      );
+      final part = const Offset(28, 1000) & size;
+      expect(_scrolledAway(part, view, const [page, screen]), isTrue);
+      expect(_scrolledAway(part, below, const [screen]), isFalse);
+      expect(
+        _scrolledAway(part, const Rect.fromLTWH(16, 500, 288, 240), round),
+        isFalse,
+        reason: 'the view is half off the page',
+      );
+      final piece = Offset(28, 201 - h) & size;
+      expect(_scrolledAway(piece, view, const [page, screen]), isFalse);
+    }
+    expect(_seen(Rect.zero, const [screen]), _Seen.none);
+    expect(_coverAll([(72, 96), (0, 72)], 96), isTrue);
+    expect(_coverAll([(0, 40), (72, 96)], 96), isFalse);
+    expect(_coverAll([(0, 72)], 96), isFalse);
+    expect(_coverAll([(24, 96)], 96), isFalse);
+    expect(_coverAll([], 96), isFalse);
   });
 
   group('every example', () {
@@ -211,9 +333,8 @@ void main() {
         Future<void> through(String where) async {
           final seen = <String>{};
           for (var i = 0; i < 12; i++) {
-            final view = _view(tester, _part(slug, 'booking'));
             for (final name in _screenParts) {
-              if (_inside(tester.getRect(_part(slug, name)), view)) {
+              if (_seenOf(tester, _part(slug, name)) == _Seen.whole) {
                 seen.add(name);
               }
             }
@@ -337,11 +458,8 @@ void main() {
         expect(
           // What takes focus, without the room round it that makes the
           // button's touch target 48 pixels high.
-          _inside(
-            FocusManager.instance.primaryFocus!.rect,
-            _view(tester, _part(slug, 'booking')),
-          ),
-          isTrue,
+          _focusSeen(tester),
+          _Seen.whole,
           reason: '$id is in view',
         );
       }
@@ -360,21 +478,35 @@ void main() {
       await _press(tester, LogicalKeyboardKey.tab);
       expect(_focused(), 'i14-$slug-save-booking');
       final box = _terms(tester, slug);
-      final seen = <String>{};
+      // A part may be cut at one stop and go on at the next: what is seen of
+      // each, from its top.
+      final view = _view(tester, _part(slug, 'booking'));
+      expect(_seen(view, [_screen(tester)]), _Seen.whole);
+      final seen = {for (final part in terms) part.$1: <(double, double)>[]};
+      Rect partRect(String name) =>
+          tester.getRect(_part(slug, name.toLowerCase()));
       for (var i = 0; i < 12; i++) {
-        final view = _view(tester, _part(slug, 'booking'));
-        for (final part in terms) {
-          final text = find.descendant(
-            of: _part(slug, part.$1.toLowerCase()),
-            matching: find.text(part.$2),
-          );
-          if (_inside(tester.getRect(text), view)) seen.add(part.$1);
+        for (final name in seen.keys) {
+          final part = partRect(name);
+          expect(part.left, greaterThanOrEqualTo(view.left));
+          expect(part.right, lessThanOrEqualTo(view.right));
+          if (_seen(part, [view]) == _Seen.none) continue;
+          seen[name]!.add((
+            math.max(0, view.top - part.top),
+            math.min(part.height, view.bottom - part.top),
+          ));
         }
         if (box.pixels == box.maxScrollExtent) break;
         await _press(tester, LogicalKeyboardKey.pageDown);
       }
       expect(box.pixels, box.maxScrollExtent);
-      expect(seen, {for (final part in terms) part.$1});
+      for (final MapEntry(key: name, value: pieces) in seen.entries) {
+        expect(
+          _coverAll(pieces, partRect(name).height),
+          isTrue,
+          reason: 'all of $name: $pieces',
+        );
+      }
     }, variant: _phones);
 
     testWidgets('bad-text-box: Tab goes past the box to Continue and back, '
@@ -432,7 +564,7 @@ void main() {
         expect(_focused(), id);
         final card = tester.getRect(byId(id));
         expect(card.width, lessThanOrEqualTo(288));
-        expect(_inside(card, _view(tester, byId(id))), isTrue, reason: id);
+        expect(_seenOf(tester, byId(id)), _Seen.whole, reason: id);
       }
       await _press(tester, LogicalKeyboardKey.enter);
       expect(find.text('Chosen boat: Hazel'), findsOneWidget);
@@ -556,20 +688,20 @@ void main() {
         await _press(tester, LogicalKeyboardKey.tab);
         expect(_focused(), 'i14-$slug-save-booking');
         await scroll(toEnd: true);
-        expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+        expect(_focusScrolledAway(tester), isTrue, reason: 'scrolled away');
         for (final part in terms.skip(1)) {
           await _press(tester, LogicalKeyboardKey.tab);
           expect(_focused(), 'i14-$slug-save-${part.$1.toLowerCase()}');
-          expect(_inside(focus(), view), isTrue, reason: 'Tab, ${part.$1}');
+          expect(_focusSeen(tester), _Seen.whole, reason: 'Tab, ${part.$1}');
         }
         await scroll(toEnd: false);
-        expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+        expect(_focusScrolledAway(tester), isTrue, reason: 'scrolled away');
         for (final part in terms.reversed.skip(1)) {
           await shiftTab(tester);
           expect(_focused(), 'i14-$slug-save-${part.$1.toLowerCase()}');
           expect(
-            _inside(focus(), view),
-            isTrue,
+            _focusSeen(tester),
+            _Seen.whole,
             reason: 'Shift+Tab, ${part.$1}',
           );
         }
@@ -624,14 +756,11 @@ void main() {
                 : await shiftTab(tester);
             expect(_focused(), save);
             expect(
-              _inside(focus(), tester.getRect(boxed)),
-              isTrue,
-              reason: '$save in the box',
-            );
-            expect(
-              _inside(focus(), pageView),
-              isTrue,
-              reason: '$save on the page: ${focus()} of $pageView',
+              _focusSeen(tester),
+              _Seen.whole,
+              reason:
+                  '$save in the box and on the page: ${focus()} of '
+                  '${tester.getRect(boxed)} and $pageView',
             );
           }
         },
@@ -655,18 +784,18 @@ void main() {
       await _press(tester, LogicalKeyboardKey.tab);
       expect(_focused(), 'i14-$slug-alder');
       await wheel(tester, view.center, row, toEnd: true);
-      expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+      expect(_focusScrolledAway(tester), isTrue, reason: 'scrolled away');
       for (final boat in ['birch', 'cedar', 'elm', 'fern', 'hazel']) {
         await _press(tester, LogicalKeyboardKey.tab);
         expect(_focused(), 'i14-$slug-$boat');
-        expect(_inside(focus(), view), isTrue, reason: 'Tab, $boat');
+        expect(_focusSeen(tester), _Seen.whole, reason: 'Tab, $boat');
       }
       await wheel(tester, view.center, row, toEnd: false);
-      expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+      expect(_focusScrolledAway(tester), isTrue, reason: 'scrolled away');
       for (final boat in ['fern', 'elm', 'cedar', 'birch', 'alder']) {
         await shiftTab(tester);
         expect(_focused(), 'i14-$slug-$boat');
-        expect(_inside(focus(), view), isTrue, reason: 'Shift+Tab, $boat');
+        expect(_focusSeen(tester), _Seen.whole, reason: 'Shift+Tab, $boat');
       }
     }, variant: _phones);
 
@@ -735,16 +864,19 @@ void main() {
         (tester) async {
           final box = await pumpBox(tester, inBox: inBox, onPage: onPage);
           final view = _view(tester, find.text('in1'));
+          void expectFocus(bool inView, String reason) => inView
+              ? expect(_focusSeen(tester), _Seen.whole, reason: reason)
+              : expect(_focusScrolledAway(tester), isTrue, reason: reason);
           await _press(tester, LogicalKeyboardKey.tab);
           expect(_focused(), 'i14-before');
           await wheel(tester, view.center, box, toEnd: true);
           await _press(tester, LogicalKeyboardKey.tab);
           expect(_focused(), 'i14-in1');
-          expect(_inside(focus(), view), outside, reason: 'Tab into the box');
+          expectFocus(outside, 'Tab into the box');
           await wheel(tester, view.center, box, toEnd: true);
           await _press(tester, LogicalKeyboardKey.tab);
           expect(_focused(), 'i14-in2');
-          expect(_inside(focus(), view), inside, reason: 'Tab in the box');
+          expectFocus(inside, 'Tab in the box');
           for (var i = 3; i <= 9; i++) {
             await _press(tester, LogicalKeyboardKey.tab);
           }
@@ -752,15 +884,11 @@ void main() {
           await wheel(tester, view.center, box, toEnd: false);
           await shiftTab(tester);
           expect(_focused(), 'i14-in8');
-          expect(_inside(focus(), view), outside, reason: 'Shift+Tab into it');
+          expectFocus(outside, 'Shift+Tab into it');
           await wheel(tester, view.center, box, toEnd: false);
           await shiftTab(tester);
           expect(_focused(), 'i14-in7');
-          expect(
-            _inside(focus(), view),
-            inside,
-            reason: 'Shift+Tab in the box',
-          );
+          expectFocus(inside, 'Shift+Tab in the box');
         },
         variant: _phones,
       );
@@ -770,6 +898,7 @@ void main() {
         'view, with Tab and with Shift+Tab', (tester) async {
       final box = await pumpBox(tester, inBox: true, onPage: true, height: 300);
       final view = _view(tester, find.text('in1'));
+      expect(_seen(view, [_screen(tester)]), _Seen.whole);
       await _press(tester, LogicalKeyboardKey.tab);
       for (var i = 1; i <= 3; i++) {
         await _press(tester, LogicalKeyboardKey.tab);

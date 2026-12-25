@@ -204,12 +204,39 @@ Not built:
 | --- | --- |
 | L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. After the wheel, and in the box after the scroll keys, Tab and Shift+Tab bring each control into view; which groups need the callback, that a control taller than the view shows its start, and, at 320 by 568 with 200% text, that focus is in the page's view as well as the box's (FL-826). The other three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control, and a read-only `TextField` scrolled to its last line and back with its text in the semantics (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
 | L3, a screen of text | On the web and iOS: the first key moves the text, all of the last part comes into view, and the way back. That every part between them is shown is checked by L1, and on Android here too. |
-| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Tab and Shift+Tab after the scroll keys and after the wheel (FL-826). "All of it is in view" is a size as well as a place: the element is cut to its view, so a piece of it also ends inside. Both its width and its height are compared with a table of the controls' full sizes, inside every element that clips it and the viewport; one test holds the table to the pages at 320x420, 320x568, 768x640 and 1280x720, and one shows that pieces, and what is outside a view or the viewport, are rejected. "Scrolled away" is about the box or the row: it is at its end, itself all in the viewport, and the control is outside it. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
-| L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. Tab and Shift+Tab after Page Down and Page Up in the box, and after taps on the track in the row (FL-826). |
-| L3 iOS | The keys, Tab and taps of L1 with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control; Tab and Shift+Tab after the box was scrolled with them and the row with taps on its track (FL-826). On the screens of text the rounds are after no Tab, one and two: which button has focus after each is checked by L1 and not here, as XCUITest does not see focus and both buttons close the screen. |
+| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view, and it is the only view that scrolls sideways. Tab and Shift+Tab after the scroll keys and after the wheel (FL-826). "All of it is in view" is a size as well as a place: the element is cut to its view, so a piece of it also ends inside. Both its width and its height are compared with a table of the controls' full sizes, inside every element that clips it and the viewport; one test holds the table to the pages at 320x420, 320x568, 768x640 and 1280x720, and one shows that pieces, and what is outside a view or the viewport, are rejected. "Scrolled away" is about the box or the row: it is at its end, itself all in the viewport, and the control is outside it. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
+| L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. Tab and Shift+Tab after Page Down and Page Up in the box, and after taps on the track in the row (FL-826). "In view" is by the rule under this table. |
+| L3 iOS | The keys, Tab and taps of L1 with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control, "in view" by the same rule; Tab and Shift+Tab after the box was scrolled with them and the row with taps on its track (FL-826). On the screens of text the rounds are after no Tab, one and two: which button has focus after each is checked by L1 and not here, as XCUITest does not see focus and both buttons close the screen. |
 | L4 TalkBack | The button that opens a screen, then the screen's name and Back as it opens; its first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
 | L4 VoiceOver iOS | Each walk forward from the title or the heading to the line after the text: a stop with no speech, then every part in view when it opened, in order and whole, then what follows. That the walk leaves out parts out of view is asserted too, as FL-823's measurement, so that a change is noticed. |
 | L4 VoiceOver web | Section 6.1. |
+
+**What "in view" means in every layer.** All of a control is in view when
+it is as wide and as high as its full size, to 1 or 2 pixels, inside every
+scroll view round it and the screen. Android, iOS and the browser give a
+control that an edge cuts the rectangle of what is left of it, so its place
+alone proves nothing: its full size comes from a table measured where the
+control was clear of every edge (Android at 411 and 320 dp wide, iOS at 402
+points, the web at four windows), and a control larger than its entry fails
+too. In the widget tests the rectangle is never cut, and its place is the
+proof.
+
+One control has a rectangle larger than what is drawn. A Save button is
+drawn 40 dp high in a touch target of 48 (Material's `TextButton` and
+`MaterialTapTargetSize.padded`), with 4 dp of empty room above it and below.
+`focusInView` brings what has focus into view, which is the drawn button
+with its ring, flush with the edge of the box, so up to 4 dp of the empty
+room can stay out: 44 of the 48 were left on both phones. That is what the
+phone tests accept, past the upper or the lower edge of the box alone, and
+half a dp more for rounding; they also check that an uncut Save button is 48
+high. On the web the button is 32 high with no room round it.
+
+A control is "scrolled away" when it has no piece in its scroll view,
+and that view is there and all on the screen: a control that is not found
+proves nothing by itself. "Every part comes into view" adds up the pieces
+seen at each stop, so a part cut at one stop has to go on at the next. Each
+layer runs these checks on rectangles with known answers as well: cut from
+each side, past each edge, off the screen, and whole.
 
 The defects are the keyboard's, so a screen reader reads the bad examples
 as it does the good ones; their transcripts are there to show that, and

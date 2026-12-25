@@ -20,9 +20,155 @@
 // widget tests.
 //
 // Flutter cuts a part's frame to the scroll view it is in, so a part that is
-// partly out of view still ends inside it: only the room under the last part,
-// or the height of a button, says that all of it is in view.
+// partly out of view still ends inside it, and gives one that is out of view
+// an empty frame. What says that all of a part is in view is its full size,
+// both ways, from the table here, inside every scroll view and the screen
+// (`Sight`).
 import XCTest
+
+// #region sight
+/// The checks of what is in view, on rectangles.
+private enum Sight {
+  /// How far from its full size a control may be, in points.
+  static let near: CGFloat = 2
+
+  /// What of `part` is inside every one of `clips`; nil for nothing.
+  static func inside(_ part: CGRect, _ clips: [CGRect]) -> CGRect? {
+    var (left, top, right, bottom) = (part.minX, part.minY, part.maxX, part.maxY)
+    for c in clips {
+      left = max(left, c.minX)
+      top = max(top, c.minY)
+      right = min(right, c.maxX)
+      bottom = min(bottom, c.maxY)
+    }
+    return right > left && bottom > top ? CGRect(x: left, y: top, width: right - left, height: bottom - top) : nil
+  }
+
+  /// Whether `part` is as large as the whole control, `full`, and all of it
+  /// inside every one of `clips`.
+  static func isWhole(_ part: CGRect, _ full: CGSize, _ clips: [CGRect]) -> Bool {
+    guard abs(part.width - full.width) <= near, abs(part.height - full.height) <= near else { return false }
+    guard let seen = inside(part, clips) else { return false }
+    return seen.width >= full.width - near && seen.height >= full.height - near
+  }
+
+  /// The same for the last part of a text, with some of the 8 points of room
+  /// under it in its `view` too.
+  static func isWholeAtTheEnd(_ part: CGRect, _ full: CGSize, view: CGRect, _ clips: [CGRect]) -> Bool {
+    isWhole(part, full, clips + [view]) && part.maxY <= view.maxY - 4
+  }
+
+  /// Whether `part` (nil: not in the tree) is out of `view` because the view
+  /// was scrolled: the view is all inside `clips`, so nothing is out of sight
+  /// by an edge round it, and the part has no piece in it.
+  static func isScrolledAway(_ part: CGRect?, view: CGRect, _ clips: [CGRect]) -> Bool {
+    guard isWhole(view, view.size, clips) else { return false }
+    guard let part else { return true }
+    return inside(part, [view]) == nil
+  }
+
+  /// A Save button is a `TextButton`: Material draws it 40 points high
+  /// (`TextButton`'s `minimumSize`) and gives it a touch target of 48
+  /// (`MaterialTapTargetSize.padded`), which is its frame. So there are 4
+  /// points above what is drawn, and 4 below, with nothing in them.
+  static let target: CGFloat = 48
+
+  /// Whether all that is drawn of a Save button `width` wide is in view:
+  /// what takes focus and has the ring round it. Up to 4 points of the empty
+  /// room may be out of `view`, past its upper edge or its lower one, not
+  /// both, and past no other edge. Nothing more is allowed for but half a
+  /// point.
+  static func isDrawnWhole(_ part: CGRect, width: CGFloat, view: CGRect, _ clips: [CGRect]) -> Bool {
+    guard let seen = inside(part, clips + [view]) else { return false }
+    guard abs(part.width - width) <= near, seen.width >= width - near, part.height <= target + 0.5 else { return false }
+    if seen.height >= target - 0.5 { return true }
+    let atTop = abs(seen.minY - view.minY) <= 0.5
+    let atBottom = abs(seen.maxY - view.maxY) <= 0.5
+    return seen.height >= target - 4 - 0.5 && atTop != atBottom
+  }
+
+  /// Each case with whether it is right and what the check says of it.
+  static func cases() -> [(why: String, right: Bool, said: Bool)] {
+    let screen = CGRect(x: 0, y: 0, width: 402, height: 874)
+    let page = CGRect(x: 0, y: 118, width: 402, height: 512)
+    let view = CGRect(x: 16, y: 258, width: 370, height: 240)
+    let wide = CGRect(x: -900, y: -900, width: 3000, height: 3000)
+    let round = [view, page, screen]
+    var out: [(why: String, right: Bool, said: Bool)] = []
+    for (what, full) in [("card", CGSize(width: 200, height: 96)), ("button", CGSize(width: 117, height: 48))] {
+      let (w, h) = (full.width, full.height)
+      func check(_ why: String, _ right: Bool, _ part: CGRect, _ clips: [CGRect]? = nil) {
+        out.append(("\(what) \(why)", right, isWhole(part, full, clips ?? round)))
+      }
+      check("whole", true, CGRect(x: 28, y: 300, width: w, height: h))
+      check("whole, to the point", true, CGRect(x: 28, y: 300, width: w - 1, height: h + 1))
+      check("whole, at the view's corner", true, CGRect(x: 16, y: 258, width: w, height: h))
+      // Cut, as Flutter gives it.
+      check("cut from the left", false, CGRect(x: 16, y: 300, width: w - 30, height: h))
+      check("cut from the right", false, CGRect(x: 386 - w + 30, y: 300, width: w - 30, height: h))
+      check("cut from above", false, CGRect(x: 28, y: 258, width: w, height: 10))
+      check("cut from below", false, CGRect(x: 28, y: 488, width: w, height: 10))
+      // The whole of it, past an edge of its view, of the page round it, and
+      // of the screen.
+      for (side, x, y) in [("left", -4, 300), ("right", 386 - w + 20, 300), ("top", 28, 238), ("bottom", 28, 498 - h + 20)] as [(String, CGFloat, CGFloat)] {
+        let part = CGRect(x: x, y: y, width: w, height: h)
+        check("past the view's \(side)", false, part)
+        check("past the page's \(side)", false, part, [wide, view, wide])
+        check("past the screen's \(side)", false, part, [wide, view])
+      }
+      check("off the screen, in a view that is", false, CGRect(x: 28, y: 900, width: w, height: h), [CGRect(x: 16, y: 900, width: 370, height: 240), screen])
+      check("larger than the table has it, across", false, CGRect(x: 28, y: 300, width: w + 10, height: h))
+      check("larger than the table has it, down", false, CGRect(x: 28, y: 300, width: w, height: h + 10))
+      check("with an empty frame", false, .zero)
+    }
+    // A Save button in the box, which is 258 to 498; `in` is another box.
+    func drawn(_ why: String, _ right: Bool, _ y: CGFloat, _ height: CGFloat, x: CGFloat = 28, width: CGFloat = 117, in box: CGRect? = nil, page: CGRect? = nil) {
+      out.append(("drawn button \(why)", right, isDrawnWhole(CGRect(x: x, y: y, width: width, height: height), width: 117, view: box ?? view, [page ?? CGRect(x: 0, y: 118, width: 402, height: 512), screen])))
+    }
+    drawn("and its target whole", true, 300, 48)
+    drawn("whole, its target cut by 4 at the top", true, 258, 44)
+    drawn("whole, its target cut by 4 at the bottom", true, 454, 44)
+    drawn("whole, its target 4 past the top", true, 254, 48)
+    drawn("whole, its target 4 past the bottom", true, 454, 48)
+    drawn("cut by 6 at the top", false, 258, 42)
+    drawn("cut by 6 at the bottom", false, 456, 42)
+    drawn("6 past the top", false, 252, 48)
+    drawn("6 past the bottom", false, 456, 48)
+    drawn("cut by 5 at the top", false, 258, 43)
+    drawn("cut by 4 at both edges", false, 300, 40, in: CGRect(x: 16, y: 300, width: 370, height: 40))
+    drawn("cut by 2 at both edges", false, 300, 44, in: CGRect(x: 16, y: 300, width: 370, height: 44))
+    drawn("cut by 4 with no edge there", false, 300, 44)
+    drawn("cut by 4 at the page's edge, not the box's", false, 270, 44, page: CGRect(x: 0, y: 270, width: 402, height: 360))
+    drawn("4 past the page's edge, not the box's", false, 266, 48, page: CGRect(x: 0, y: 270, width: 402, height: 360))
+    drawn("in a box below the screen", false, 950, 48, in: CGRect(x: 16, y: 900, width: 370, height: 240), page: CGRect(x: 0, y: 118, width: 402, height: 2000))
+    drawn("4 off one side", false, 300, 48, width: 113)
+    drawn("4 past the box's side", false, 300, 48, x: 12)
+    drawn("higher than its target", false, 300, 50)
+    let text = CGSize(width: 346, height: 96)
+    func last(_ why: String, _ right: Bool, _ part: CGRect) {
+      out.append(("last part \(why)", right, isWholeAtTheEnd(part, text, view: view, [page, screen])))
+    }
+    last("whole", true, CGRect(x: 28, y: 394, width: 346, height: 96))
+    last("without its room", false, CGRect(x: 28, y: 402, width: 346, height: 96))
+    last("cut from above, its room in view", false, CGRect(x: 28, y: 450, width: 346, height: 40))
+    last("cut from the side", false, CGRect(x: 28, y: 394, width: 300, height: 96))
+    func away(_ why: String, _ right: Bool, _ part: CGRect?, of: CGRect? = nil) {
+      out.append(("scrolled away: \(why)", right, isScrolledAway(part, view: of ?? view, [page, screen])))
+    }
+    away("not in the tree", true, nil)
+    away("an empty frame", true, .zero)
+    away("above", true, CGRect(x: 28, y: 100, width: 117, height: 48))
+    away("below", true, CGRect(x: 28, y: 510, width: 117, height: 48))
+    away("to the left", true, CGRect(x: -200, y: 300, width: 200, height: 96))
+    away("to the right", true, CGRect(x: 386, y: 300, width: 200, height: 96))
+    away("a piece is in view", false, CGRect(x: 28, y: 258, width: 117, height: 1))
+    away("in view", false, CGRect(x: 28, y: 300, width: 117, height: 48))
+    away("an empty frame, and the view off the screen", false, .zero, of: CGRect(x: 16, y: 900, width: 370, height: 240))
+    away("not in the tree, and the view half off the page", false, nil, of: CGRect(x: 16, y: 500, width: 370, height: 240))
+    return out
+  }
+}
+// #endregion
 
 final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   static let technique = "I14"
@@ -31,6 +177,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   private static let cards = "good-sideways-cards"
   private static let screens = ["good-material", "good-cupertino", "bad-own-controller"]
   private static let parts = ["booking", "boarding", "luggage", "animals", "weather", "refunds"]
+  private static let moreParts = ["vehicles", "food", "lost", "safety", "groups", "contact"]
   private static let boats = ["alder", "birch", "cedar", "elm", "fern", "hazel"]
 
   override func setUp() {
@@ -38,6 +185,75 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   }
 
   private func part(_ slug: String, _ name: String) -> XCUIElement { element("i14-\(slug)-\(name)") }
+
+  /// Full sizes in points at the default text size, measured on the iPhone 17
+  /// simulator, which is CI's phone too, where each control was clear of every
+  /// edge. A control that changed size fails too. The last part is as wide as
+  /// the window lets it be, so its size is that of a window 402 wide.
+  private static let card = CGSize(width: 200, height: 96)
+  private static let saves: [String: CGFloat] = ["booking": 116.1, "boarding": 122, "luggage": 120, "animals": 114.7, "weather": 117.9, "refunds": 117]
+  private static let lastPart = CGSize(width: 378, height: 96)
+
+  private func fullSize(_ slug: String, _ name: String) -> CGSize {
+    if slug == Self.cards { return Self.card }
+    if name.hasPrefix("save-"), let wide = Self.saves[String(name.dropFirst(5))] { return CGSize(width: wide, height: Sight.target) }
+    XCTAssertEqual(name, "contact", "a full size is known")
+    XCTAssertEqual(window().width, 402, "\(name)'s full size is known in a window 402 wide")
+    return Self.lastPart
+  }
+
+  private func window() -> CGRect { app.windows.firstMatch.frame }
+
+  /// The scroll views on the screen, each inside the one before it: the page
+  /// and the example's own, or the example's alone on a screen of its own.
+  private func views() -> [CGRect] { app.scrollViews.allElementsBoundByIndex.map(\.frame) }
+
+  /// The part's frame, or nil if it is not in the tree.
+  private func frame(_ slug: String, _ name: String) -> CGRect? {
+    let e = part(slug, name)
+    return e.exists ? e.frame : nil
+  }
+
+  /// Whether all of the card, or all that is drawn of the Save button, is in
+  /// view.
+  private func whole(_ slug: String, _ name: String) -> Bool {
+    guard let frame = frame(slug, name) else { return false }
+    if name.hasPrefix("save-") {
+      let all = views()
+      guard let box = all.last else { return false }
+      return Sight.isDrawnWhole(frame, width: fullSize(slug, name).width, view: box, all.dropLast() + [window()])
+    }
+    return Sight.isWhole(frame, fullSize(slug, name), views() + [window()])
+  }
+
+  /// Whether all of the last part of a screen of text is in view.
+  private func wholeAtTheEnd(_ slug: String) -> Bool {
+    guard let frame = frame(slug, "contact"), let view = views().last else { return false }
+    return Sight.isWholeAtTheEnd(frame, fullSize(slug, "contact"), view: view, views() + [window()])
+  }
+
+  /// Whether the part is scrolled out of the example's view, which must still
+  /// be there with another part, `there`, in it.
+  private func scrolledAway(_ slug: String, _ name: String, there: String) -> Bool {
+    let all = views()
+    guard let view = all.last, let other = frame(slug, there), Sight.inside(other, all) != nil else { return false }
+    return Sight.isScrolledAway(frame(slug, name), view: view, all.dropLast() + [window()])
+  }
+
+  /// Whether the text has moved from `start` (see `top`): the screen is still
+  /// there, with `outside` where it was and some part of the text in view. A
+  /// screen that closed has not moved its text.
+  private func moved(_ slug: String, from start: CGFloat, outside: (name: String, frame: CGRect)) -> Bool {
+    guard top(slug) != start, frame(slug, outside.name) == outside.frame else { return false }
+    let all = views()
+    return (Self.parts + Self.moreParts).contains { name in frame(slug, name).map { Sight.inside($0, all) != nil } ?? false }
+  }
+
+  /// The checks of what is in view: a piece of a control, and what an edge
+  /// round it cuts, are refused.
+  func testAPieceOfAControlIsNotAllOfIt() {
+    XCTAssertEqual(Sight.cases().filter { $0.right != $0.said }.map(\.why), [], "cases the checks have wrong")
+  }
 
   /// Opens the example, on its own screen where it has one; with `keys`,
   /// with the key log shown and the modifiers warmed up.
@@ -102,23 +318,17 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   }
 
   /// Command+Down until all of the last part is in view, and Command+Up back
-  /// to the start. The part has 8 points of room under it and the text's view
-  /// ends 8 or 9 above Done: cut off, the part ends at 8 or 9 above Done, and
-  /// whole, at 16 or 17.
+  /// to the start.
   private func scrollToTheEndAndBack(_ slug: String, _ when: String) {
     let start = top(slug)
-    let done = part(slug, "done").frame.minY
+    let done = (name: "done", frame: part(slug, "done").frame)
     var presses = 0
-    func ended() -> Bool {
-      let contact = part(slug, "contact")
-      return contact.exists && contact.frame.maxY <= done - 12 && contact.frame.height > 20
-    }
-    XCTAssertFalse(ended(), "\(slug): the last part is out of view at the start")
+    XCTAssertTrue(scrolledAway(slug, "contact", there: "booking"), "\(slug): the last part is out of view at the start")
     lineDown()
-    XCTAssertNotEqual(top(slug), start, "\(slug), \(when): Command+Down moves the text")
+    XCTAssertTrue(moved(slug, from: start, outside: done), "\(slug), \(when): Command+Down moves the text")
     presses += 1
-    while !ended() && presses < 40 { lineDown(); presses += 1 }
-    XCTAssertTrue(ended(), "\(slug), \(when): all of the last part comes into view")
+    while !wholeAtTheEnd(slug) && presses < 40 { lineDown(); presses += 1 }
+    XCTAssertTrue(wholeAtTheEnd(slug), "\(slug), \(when): all of the last part comes into view")
     var back = 0
     while top(slug) != start && back < 45 { lineUp(); back += 1 }
     XCTAssertEqual(top(slug), start, "\(slug), \(when): Command+Up goes back to the start")
@@ -147,6 +357,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     let slug = "bad-own-controller"
     open(slug, keys: true)
     let start = top(slug)
+    let done = (name: "done", frame: part(slug, "done").frame)
     for when in ["just opened", "after one Tab", "after two Tabs"] {
       if when != "just opened" { tab() }
       for _ in 0..<2 {
@@ -156,7 +367,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     }
     app.swipeUp()
     usleep(1_500_000)
-    XCTAssertNotEqual(top(slug), start, "a finger scrolls it")
+    XCTAssertTrue(moved(slug, from: start, outside: done), "a finger scrolls it")
     enter()
     XCTAssertTrue(part(slug, "open").waitForExistence(timeout: 5), "Enter closes the screen")
   }
@@ -164,13 +375,13 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   func testGoodControlsInsideIsScrolledByTabAndByTheScrollKeys() {
     let slug = "good-controls-inside"
     open(slug, keys: true)
-    let start = top(slug)
-    let end = part(slug, "continue").frame.minY
+    // Clear of every edge as the example opens: its touch target is all there.
+    XCTAssertEqual(part(slug, "save-booking").frame.height, Sight.target, accuracy: 0.5, "an uncut Save button's frame")
     tab()
     for name in Self.parts {
       tab()
-      let button = part(slug, "save-\(name)")
-      XCTAssertTrue(button.exists && button.frame.height >= 40 && button.frame.maxY <= end + 1 && button.frame.minY >= start - 8, "all of \(name)'s button is in the box: \(button.frame)")
+      print("I14SEEN Tab, save-\(name): \(part(slug, "save-\(name)").frame) in \(views())")
+      XCTAssertTrue(whole(slug, "save-\(name)"), "all of \(name)'s button is in the box: \(part(slug, "save-\(name)").frame)")
       enter()
       expectLastPressed(slug, "Save \(name.capitalized)")
     }
@@ -182,15 +393,9 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     tab()
     tab()
     var presses = 0
-    func ended() -> Bool {
-      // A button out of view has an empty frame (FL-823), and one partly
-      // in view a low one: its height says that all of it is in the box.
-      let last = part(slug, "save-refunds")
-      return last.exists && last.frame.height >= 40 && last.frame.maxY <= end + 1
-    }
-    XCTAssertFalse(ended(), "the last button is out of view at the start")
-    while !ended() && presses < 30 { lineDown(); presses += 1 }
-    XCTAssertTrue(ended(), "the end of the last part comes into the box")
+    XCTAssertTrue(scrolledAway(slug, "save-refunds", there: "save-booking"), "the last button is out of view at the start")
+    while !whole(slug, "save-refunds") && presses < 30 { lineDown(); presses += 1 }
+    XCTAssertTrue(whole(slug, "save-refunds"), "the end of the last part comes into the box")
     XCTAssertGreaterThan(presses, 0)
     print("I14KEYS \(slug): Command+Down \(presses) times to the end")
     enter()
@@ -208,26 +413,24 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     let slug = "good-controls-inside"
     open(slug, keys: true)
     let start = top(slug)
-    let end = part(slug, "continue").frame.minY
-    func whole(_ name: String) -> Bool {
-      let button = part(slug, "save-\(name)")
-      return button.exists && button.frame.height >= 40 && button.frame.maxY <= end + 1 && button.frame.minY >= start - 8
-    }
     let names = back ? Self.parts.reversed() : Self.parts
     // To Back, and to the first button, or on to the last.
     for _ in 0...(back ? names.count : 1) { tab() }
     enter()
     expectLastPressed(slug, "Save \(names[0].capitalized)")
+    XCTAssertTrue(whole(slug, "save-\(names[0])"), "before the scroll keys")
     var presses = 0
     if back {
       while top(slug) != start && presses < 40 { lineUp(); presses += 1 }
     } else {
-      while !whole("refunds") && presses < 30 { lineDown(); presses += 1 }
+      while !whole(slug, "save-refunds") && presses < 30 { lineDown(); presses += 1 }
     }
-    XCTAssertTrue(whole(names.last!) && !whole(names[0]), "the button with focus is scrolled away")
+    XCTAssertTrue(whole(slug, "save-\(names.last!)"), "the box is at its other end")
+    XCTAssertTrue(scrolledAway(slug, "save-\(names[0])", there: "save-\(names.last!)"), "the button with focus is scrolled away")
     for name in names.dropFirst() {
       if back { shiftTab() } else { tab() }
-      XCTAssertTrue(whole(name), "\(back ? "Shift+Tab" : "Tab"): all of \(name)'s button is in the box")
+      print("I14SEEN \(back ? "Shift+Tab" : "Tab"), save-\(name): \(part(slug, "save-\(name)").frame) in \(views())")
+      XCTAssertTrue(whole(slug, "save-\(name)"), "\(back ? "Shift+Tab" : "Tab"): all of \(name)'s button is in the box")
       enter()
       expectLastPressed(slug, "Save \(name.capitalized)")
     }
@@ -242,26 +445,24 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     open(Self.cards, keys: true)
     let screen = app.windows.firstMatch.frame
     let first = part(Self.cards, "alder").frame
-    func whole(_ boat: String) -> Bool {
-      let card = part(Self.cards, boat)
-      return card.exists && card.frame.width >= 199 && card.frame.minX >= first.minX - 1 && card.frame.maxX <= screen.maxX - first.minX + 1
-    }
     let boats = back ? Self.boats.reversed() : Self.boats
     for _ in 0...(back ? boats.count : 1) { tab() }
     enter()
     XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: \(boats[0].capitalized)", "before the track")
+    XCTAssertTrue(whole(Self.cards, boats[0]), "before the track")
     // The bar is the last 16 of the 40 points under the cards.
     var taps = 0
-    while !whole(boats.last!) && taps < 9 {
+    while !whole(Self.cards, boats.last!) && taps < 9 {
       app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         .withOffset(CGVector(dx: back ? first.minX + 6 : screen.maxX - first.minX - 6, dy: first.maxY + 40 - 8)).tap()
       usleep(900_000)
       taps += 1
     }
-    XCTAssertTrue(whole(boats.last!) && !whole(boats[0]), "the card with focus is scrolled away")
+    XCTAssertTrue(whole(Self.cards, boats.last!), "the row is at its other end")
+    XCTAssertTrue(scrolledAway(Self.cards, boats[0], there: boats.last!), "the card with focus is scrolled away")
     for boat in boats.dropFirst() {
       if back { shiftTab() } else { tab() }
-      XCTAssertTrue(whole(boat), "\(back ? "Shift+Tab" : "Tab"): all of \(boat) is in view")
+      XCTAssertTrue(whole(Self.cards, boat), "\(back ? "Shift+Tab" : "Tab"): all of \(boat) is in view")
       enter()
       XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: \(boat.capitalized)", back ? "Shift+Tab" : "Tab")
     }
@@ -275,6 +476,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     /// The box against the line after it, as the page may scroll too.
     func inBox() -> CGFloat { (top(slug) - top(slug, "continue")).rounded() }
     let start = inBox()
+    let booking = top(slug)
     for stop in ["nothing", "Back", "Continue"] {
       if stop != "nothing" { tab() }
       for _ in 0..<2 {
@@ -285,10 +487,11 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     enter()
     expectLastPressed(slug, "Continue")
     XCTAssertEqual(inBox(), start)
+    let after = (name: "continue", frame: part(slug, "continue").frame)
     let from = part(slug, "continue").coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 40, dy: -60))
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -120)))
     usleep(1_500_000)
-    XCTAssertNotEqual(inBox(), start, "a finger scrolls it")
+    XCTAssertTrue(moved(slug, from: booking, outside: after), "a finger scrolls it")
     // The whole round: the stop after Continue is Back, which Enter presses.
     tab()
     enter()
@@ -297,12 +500,10 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
 
   func testSidewaysCardsAreReachedByTab() {
     open(Self.cards, keys: true)
-    let screen = app.windows.firstMatch.frame
     tab()
     for boat in Self.boats {
       tab()
-      let card = part(Self.cards, boat)
-      XCTAssertTrue(card.exists && card.frame.minX >= 0 && card.frame.maxX <= screen.maxX && card.frame.width >= 199, "\(boat) is wholly in view: \(card.frame)")
+      XCTAssertTrue(whole(Self.cards, boat), "\(boat) is wholly in view: \(part(Self.cards, boat).frame)")
       enter()
       XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: \(boat.capitalized)")
     }
@@ -320,16 +521,12 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
         .withOffset(CGVector(dx: x, dy: first.maxY + 40 - 8)).tap()
       usleep(900_000)
     }
-    func whole(_ boat: String) -> Bool {
-      let card = part(Self.cards, boat)
-      return card.exists && card.frame.width >= 199 && card.frame.minX >= first.minX - 1 && card.frame.maxX <= screen.maxX - first.minX + 1
-    }
     var on = 0
-    while !whole("hazel") && on < 9 { tapTrack(screen.maxX - first.minX - 6); on += 1 }
-    XCTAssertTrue(whole("hazel"), "taps on the track bring the last card into view")
+    while !whole(Self.cards, "hazel") && on < 9 { tapTrack(screen.maxX - first.minX - 6); on += 1 }
+    XCTAssertTrue(whole(Self.cards, "hazel"), "taps on the track bring the last card into view")
     var back = 0
-    while !whole("alder") && back < 9 { tapTrack(first.minX + 6); back += 1 }
-    XCTAssertTrue(whole("alder"), "and taps at its other end the first")
+    while !whole(Self.cards, "alder") && back < 9 { tapTrack(first.minX + 6); back += 1 }
+    XCTAssertTrue(whole(Self.cards, "alder"), "and taps at its other end the first")
     print("I14TRACK \(on) taps on, \(back) back")
     XCTAssertGreaterThan(on, 0)
     XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: none", "no card took a tap")
@@ -398,7 +595,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
     let voiceOver = XCUIDevice.shared.voiceOverService
     continueAfterFailure = true
-    let names = Self.parts + ["vehicles", "food", "lost", "safety", "groups", "contact"]
+    let names = Self.parts + Self.moreParts
     for slug in Self.screens {
       open(slug)
       let least = inView(slug, names)

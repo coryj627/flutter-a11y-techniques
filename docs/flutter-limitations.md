@@ -12519,7 +12519,10 @@ yet), **Fixed in x.y** (verified on that version).
   gives focus and calls `Scrollable.ensureVisible` with both policies, the
   end first and the start second, so that a control taller than the view
   shows its start (`focusInView` in I14's examples; asserted by I14's
-  widget, web, Android and iOS tests, both directions).
+  widget, web, Android and iOS tests, both directions). It brings in what
+  has focus. For a Material button on a phone that is the drawn button, 40
+  high, and up to 4 of the empty room above or below it that makes its
+  touch target 48 can stay out of view.
 - **It calls the pair twice.** Each call goes once through every scroll
   view round the control, from the inside out, under one policy. With the
   pair called once, the start policy moved the box and so pushed the

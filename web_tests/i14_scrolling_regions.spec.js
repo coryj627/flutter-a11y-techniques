@@ -544,6 +544,12 @@ test('at 320 pixels nothing but the row of cards scrolls sideways (1.4.10)', asy
     const out = await page.evaluate(() => [...document.querySelectorAll('[flt-semantics-identifier^="i14-"]')]
       .filter((e) => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; })
       .map((e) => e.getAttribute('flt-semantics-identifier')));
+    // A part cut by the edge is given as what is in view of it, so its
+    // rectangle alone would not say that there is more: the views that
+    // scroll sideways are counted as well.
+    const sideways = await page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
+      .filter((e) => /scroll|hidden/.test(getComputedStyle(e).overflowX)).length);
+    expect(sideways, `${slug}: views that scroll sideways`).toBe(slug === 'good-sideways-cards' ? 1 : 0);
     if (slug === 'good-sideways-cards') expect(out.length, 'the control: cards past the edge are seen').toBeGreaterThan(2);
     else expect(out, slug).toEqual([]);
   }
