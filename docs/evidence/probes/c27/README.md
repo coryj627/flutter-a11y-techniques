@@ -115,3 +115,23 @@ How each platform was looked at, and the raw output:
   p19's own launch was not listened to in that run. The first of the two
   was meant as a control in p19's launch, but `XCUIApplication.open(url)`
   launches the app each time, so the output's words for it are wrong.
+
+## The lost words on the web (not run yet)
+
+On 2026-12-25 several web VoiceOver recordings lost a stop's own words and
+heard only VoiceOver's help for it: C27's second and I07's second. The
+`phrase_probe*.txt` files look for the cause: I07's start ten times and C27's
+move from Q1 to Q2 ten times, in Chromium, half with the walks' waits and
+half with the next command held until the help has come. Every read of
+VoiceOver's last phrase is written down with its times, and in some tries a
+second reader asks for it every few milliseconds. A phrase that is not of
+these pages is written as its length only.
+
+It takes over the Mac's screen and speech for about five minutes. To run
+it, copy the four files to `web_tests/vo/` under the names
+`c27_phrase_probe.mjs`, `c27_phrase_probe_vo.spec.js`,
+`c27_phrase_probe.config.js` and `c27_phrase_probe_dry.mjs`; then, in
+`web_tests/vo` and holding the device lock (`tool/with_devices.py`),
+`npx playwright test -c c27_phrase_probe.config.js` with
+`FLUTTER_A11Y_VOICEOVER_RUN=1` and `PROBE_I07_BUILD` naming a `build/web`
+that has I07. `c27_phrase_probe_dry.mjs` runs the same without VoiceOver.
