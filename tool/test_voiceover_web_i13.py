@@ -501,7 +501,7 @@ class I13Walk(unittest.TestCase):
                 self.assertEqual(sorted(got["rows"]), sorted(RIGHT[slug]))
                 self.assertGreater(got["ran"], 500)
 
-    def test_a_throughthat_fails_with_nothing_heard_is_no_silence(self):
+    def test_a_command_that_fails_with_nothing_heard_is_no_silence(self):
         for slug, key in ROWS:
             with self.subTest(row=f"{slug}-{key}"):
                 got = walk(slug, says={key: []}, failsAfter=key)
@@ -509,7 +509,7 @@ class I13Walk(unittest.TestCase):
                 self.assertIn("[aborted]", got["whole"][-1])
                 self.is_rescued(slug, got["whole"], got["good"])
 
-    def test_a_wrong_phrase_after_a_throughthat_failed(self):
+    def test_a_wrong_phrase_after_a_command_that_failed(self):
         got = walk("good-material", says={"step": [STRAY]}, failsAfter="step", after=2000)
         self.assertEqual(verdicts(got["whole"])["step"], "wrong")
         self.fails("good-material", got["whole"], got["good"])
