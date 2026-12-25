@@ -83,7 +83,8 @@ def key_of(name):
 # the end of its command (default: its row's first form); `during`, what is
 # said while a step's command, or "refocus", still runs, which then takes one
 # poll for each; `failsAfter`, the step whose command fails once it has run
-# so long, and `lastWords`, what is said just before that; `late`, what is
+# so long, `lastWords`, what is said just before that, and `then`, what is
+# said from then on, one a poll; `late`, what is
 # said after a step's closing read; `quiet`, what is said while the walk
 # waits for quiet after the start; '' anywhere is a phrase cleared; `state`
 # (by default the key arrived) and `focus`, what those readings return;
@@ -144,6 +145,8 @@ async function run(fail, more = {}) {
     await during(n);
     if (sc.failsAfter === n) {
       if (sc.lastWords !== undefined) vo.say(sc.lastWords);
+      sayAll(sc.then ?? []);
+      if (sc.late?.[n] !== undefined) sayAll([sc.late[n]], msOf(n));
       throw new Error(sc.error ?? `${name} failed`);
     }
     sayAll([...(n === 'CHANGE' ? spoken : []), ...(sc.phrases?.[n] ?? [rowNamed(n).forms[0]])]);
@@ -247,7 +250,8 @@ if (sc.mode === 'sweep') {
       }
       const row = rowOf(got.vo.calls, isAction, insert);
       const last = got.vo.calls.filter((c) => c.name !== 'read' && c.name !== 'wait').at(-1);
-      if (row === null && last && at <= last.ended) say('no read heard it');
+      // Every row, its command failed or not, is listened to for 2 s or more.
+      if (row === null && last && at <= last.ended + (last.name === 'readState' ? 0 : 2000)) say('no read heard it');
       const want = row === null || row < 0 ? [] : [names[row]];
       if (found.join() !== want.join()) say(`in ${found}, not ${want}`);
       if (want.length && verdict[keyOf(want[0])] !== 'wrong') say('not wrong');
@@ -538,6 +542,28 @@ class SpeechWhileACommandRuns(WalkCase):
     def test_wrong_just_before_a_command_fails_is_wrong(self):
         self.each(lambda row, n: {"during": {n: [row["needs"]]}, "failsAfter": n, "lastWords": WRONG},
                   lambda slug, name, got: self.assert_fails(got, slug, key_of(name)))
+
+    def test_wrong_after_a_command_has_failed_is_wrong(self):
+        # Codex, round 7: the key may have been sent. In the listening time,
+        # up to its last wait, and late, after the closing read.
+        def polls(n):
+            return 60 if n in ("START", "CHANGE") else 40
+        for then in (lambda row, n: [WRONG], lambda row, n: [row["needs"], WRONG, row["hints"][0]],
+                     lambda row, n: [""] * (polls(n) - 1) + [WRONG]):
+            self.each(lambda row, n: {"failsAfter": n, "then": then(row, n)},
+                      lambda slug, name, got: self.assert_fails(got, slug, key_of(name)))
+
+        def check(slug, name, got):
+            line = [l for l in first_attempt(got) if f" {slug}-{key_of(name)} [" in l][-1]
+            self.assertIn(f"[late] {WRONG}", line)
+            self.assert_fails(got, slug, key_of(name))
+        self.each(lambda row, n: {"failsAfter": n, "then": [row["needs"]], "late": {n: WRONG}}, check)
+
+    def test_right_after_a_command_has_failed_is_rescued(self):
+        def check(slug, name, got):
+            self.assertNotIn("wrong", verdicts(got).values(), got["lines"])
+            self.assert_rescued(got, slug, key_of(name))
+        self.each(lambda row, n: {"failsAfter": n, "then": [row["needs"]]}, check)
 
     def test_right_and_then_a_failing_command_is_rescued(self):
         def check(slug, name, got):

@@ -9,9 +9,9 @@
 // which tool/test_voiceover_web_i07.py runs with stand-ins that are slow or
 // fail at each step. From its first step until after its last, listener.js
 // reads VoiceOver beside every await below: each phrase is held (keepAttempts'
-// log.hold) with its row as it is read, a closing read ends each row, and
-// after a failure there is one more read before it is thrown. So what is
-// left to hold is what the page showed:
+// log.hold) with its row as it is read, and a closing read ends each row,
+// also where its command failed, which is thrown only then. So what is left
+// to hold is what the page showed:
 //
 //   await                           then held or printed
 //   goto to waitUntilQuiet          nothing: there is no row yet

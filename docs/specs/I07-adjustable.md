@@ -196,8 +196,8 @@ in a record:
 from before the first step until after the last, whatever the walk is
 awaiting. A phrase belongs to the row whose focus, key or move had begun when
 the read that heard it began. A row's listening time counts from the end of
-that call, and ends with one more read. After a failure the attempt cannot be
-right, and what was heard until then still counts.
+that call, also of one that failed, and ends with one more read. After a
+failure the attempt cannot be right, and what was heard still counts.
 
 The change is judged in this order: wrong speech; a count, or a value for
 that count, that the slider cannot have; too few changes after a key that
