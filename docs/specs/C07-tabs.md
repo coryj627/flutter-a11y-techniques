@@ -191,7 +191,7 @@ buttons, the panel's button and the two lines have one.
 | L3 Android | Each tab's name, place and selected state, no role description and the class of a node with no role, no list round it, and no role on the bar or its scroll view (FL-850, FL-854); `bad-no-selected-state`'s `Button`s, none selected; the group; the panel named, with no role, its parts apart and its heading a heading; `bad-panel-merged`'s one heading; clicks; the keyboard as in L1, both ends of the bar at a phone's width; the whole round of Tab in `bad-cupertino-tab-bar` |
 | L3 iOS | Each tab's label and selected state, neither a button nor a tab to XCUITest, no tab bar (FL-850, FL-854); `bad-no-selected-state`'s buttons, none selected; the label and the panel's parts, each once; `bad-panel-merged`'s one element; taps; the keyboard, both ends of the bar included, each stop named by what Space opens there |
 | L4 TalkBack | The group, the first three tabs, the panel, its heading and first text, and the second tab opened with TalkBack's focus on it, whole utterances, and where that focus then is: on the tab, or on Back in `bad-cupertino-tab-bar` (FL-854) |
-| L4 VoiceOver iOS | The open tab, the move back, each tab and the panel's parts, each utterance whole; then the second tab opened by XCUITest's double tap: that nothing new is said, the "Showing:" line, and one move forward and one back, which show the cursor is still on the tab; in `bad-cupertino-tab-bar` "Back Button" and nothing else (FL-854) |
+| L4 VoiceOver iOS | The open tab, the move back, each tab and the panel's parts, each utterance whole; then the second tab opened by XCUITest's double tap: that nothing new is said, the "Showing:" line, and one move forward and one back, which show the cursor is still on the tab, then the moves on into the panel just opened, and from the last tab straight into its panel; in `bad-cupertino-tab-bar` "Back Button" and nothing else (FL-854) |
 | L4 VoiceOver web | The open tab given focus, the move back to the group, each tab in turn, the last tab opened with VO-Space after VoiceOver's hint on it (with the "Showing:" line and a judged move back as proof that the capture was live), then the open tab, the panel and its parts, each phrase judged whole (`web_tests/vo/c07_vo_walks.js`; the walk run with stand-ins in `tool/test_voiceover_web_c07.py`). **Not recorded yet** |
 
 What the web VoiceOver judge requires and what it only allows. No web
@@ -313,7 +313,13 @@ for the open tab and for the others alike. After XCUITest's double tap
 VoiceOver said nothing new, for the native bar too; that tap is not
 VoiceOver's own gesture, so it is no evidence of what a user's double tap
 says. Where the cursor then is, one move forward and one back show: on the
-tab, but in `bad-cupertino-tab-bar` on Back.
+tab, but in `bad-cupertino-tab-bar` on Back. From the tab the moves go on
+forward into the panel just opened, and straight into it when the last tab is
+the one opened: in the four examples with their tabs above the panel, each
+time, VoiceOver read the new panel's own words, whole and in order, and
+nothing of the old one ("Activity", "This week Heading"). That is one run,
+moving forward only; moving back into a panel that has just changed was not
+driven.
 
 TalkBack (`docs/evidence/C07/talkback-android.md`): "selected. / Overview
 Tab 1 of 3", "Activity Tab 2 of 3", with no role; native views given a
