@@ -265,7 +265,7 @@ and F18's named groups, C18's text, buttons and tappable card). They are now
 cut to what was heard, one for each stop. Any other is wrong until a recording
 shows it: an unnamed "group" or "end of group", the button and its group in two
 phrases, and "Next slide button" said again in `step` or `turn`. The recording,
-judged again so, is right in every row, which
+judged again so, is right in every row but `turn` (below), which
 `web_tests/c17_carousel.spec.js` holds.
 
 `turn` is the one row that is right on silence. The last phrase before it was
@@ -273,12 +273,22 @@ the button's hint. If words and that same hint were said between two reads,
 nothing would look new. So the walk measures how long at most something could
 have been said unread, from the read before the row until the row is settled.
 Silence is right only below 1.5 s: a stop's words stood for 1.7 s at least
-before their hint in C27's probe (`UNREAD_MS`). Nor may words have been the
-last thing read before the row, since the same words again are not seen as
-new. In both cases the row is incomplete.
+before their hint in C27's probe (`UNREAD_MS`). A hint of the button's may
+therefore come late. Nor may words have been the last thing read before the
+row, since the same words again are not seen as new. And no notification may
+have been read from then on: one can take the place of words at any moment, 40
+ms after them too. In each of these cases the row is incomplete.
+
+A record says all that its verdict rests on beside what was heard: for `turn`
+what the last read before it gave, and the time unread ("before it a hint, and
+then at most 240 ms unread"); for a row that is not right, how its last moves
+went and where the attempt stopped. A transcript is judged again from that and
+nothing else (`judgeAgain`), and must give the same verdict in the same words.
+`tool/test_voiceover_web_c17.py` holds that for 3000 made-up walks, and that a
+change to one record is caught.
 
 The recording was made before the walk had this, and how far apart its reads
-were was not measured. Its silence rests on two other things. In the two
+were was not measured: judged again, its `turn` is incomplete for that. Its silence rests on two other things. In the two
 steps "Slide 2 of 5" was followed by no hint, so there is no sign that the
 hint would come after an announcement and hide it. And the web test finds
 nothing written to the live region while the slides of `bad-no-stop` change.

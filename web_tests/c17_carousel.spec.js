@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, MOVES, ROWS, UNREAD_MS, commands, focusBack, judge, speech } from './vo/c17_vo_walks.js';
+import { ALL as WALKED, MOVES, ROWS, UNREAD_MS, commands, focusBack, judge, judgeAgain, readBack, record, speech } from './vo/c17_vo_walks.js';
 
 const SLIDES = [
   ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
@@ -458,6 +458,8 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
   const lost = { arrived: false, position: 'Slide 1 of 5', slide: 'Lentil soup', focus: 'Next slide' };
   const turned = { arrived: true, from: { position: 'Slide 1 of 5', slide: 'Lentil soup' }, position: 'Slide 2 of 5', slide: 'Herb omelette', focus: 'Next slide' };
   const NEXT = 'Next slide button Recipes of the week group';
+  /** Of a turn: the last read before it gave the button's hint, and the reads were close together. */
+  const CLOSE = { stood: HINT, unread: 140 };
   const verdict = (...args) => judge(...args).verdict;
   const ALL_ROWS = Object.entries(ROWS).flatMap(([slug, rows]) => Object.keys(rows).map((key) => [slug, key]));
   const WALK = ['Previous slide button', 'Next slide button', 'Slide 2 of 5', 'Herb omelette group', 'Three eggs and chives. Ready in 10 minutes.', 'Save Herb omelette button', 'end of Herb omelette group', 'end of Recipes of the week group', 'Saved: none'];
@@ -511,12 +513,12 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
     const slide = 'Lentil soup Red lentils and cumin. Ready in 30 minutes.';
     expect(verdict('bad-tappable-slides', 'walk', ['Slide 1 of 5', `${slide} button`])).toBe('right');
     expect(verdict('bad-tappable-slides', 'walk', ['Slide 1 of 5', slide])).toBe('wrong');
-    expect(verdict('bad-no-stop', 'turn', [], { state: turned })).toBe('right');
-    expect(verdict('bad-no-stop', 'turn', [HINT], { state: turned })).toBe('right');
+    expect(verdict('bad-no-stop', 'turn', [], { ...CLOSE, state: turned })).toBe('right');
+    expect(verdict('bad-no-stop', 'turn', [HINT], { ...CLOSE, state: turned })).toBe('right');
     for (const fault of [{ position: 'Slide 1 of 5' }, { slide: 'Lentil soup' }, { slide: '' }, { focus: 'outside' }]) {
-      expect(verdict('bad-no-stop', 'turn', [], { state: { ...turned, ...fault } }), JSON.stringify(fault)).toBe('wrong');
+      expect(verdict('bad-no-stop', 'turn', [], { ...CLOSE, state: { ...turned, ...fault } }), JSON.stringify(fault)).toBe('wrong');
     }
-    expect(verdict('bad-no-stop', 'turn', ['Slide 2 of 5'], { state: turned })).toBe('wrong');
+    expect(verdict('bad-no-stop', 'turn', ['Slide 2 of 5'], { ...CLOSE, state: turned })).toBe('wrong');
   });
 
   test('what is wrong is wrong beside a notification; a notification alone proves nothing', () => {
@@ -603,8 +605,8 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
 
   test('a turn whose slide is not its position\'s is read again, and then judged', () => {
     const gap = { ...turned, position: 'Slide 3 of 5' };
-    const then = (position, slide) => verdict('bad-no-stop', 'turn', [], { state: { ...gap, again: [{ position, slide, focus: 'Next slide' }] } });
-    expect(verdict('bad-no-stop', 'turn', [], { state: gap })).toBe('incomplete');
+    const then = (position, slide) => verdict('bad-no-stop', 'turn', [], { ...CLOSE, state: { ...gap, again: [{ position, slide, focus: 'Next slide' }] } });
+    expect(verdict('bad-no-stop', 'turn', [], { ...CLOSE, state: gap })).toBe('incomplete');
     expect(then('Slide 3 of 5', 'Bean chilli')).toBe('right');
     expect(then('Slide 3 of 5', 'Herb omelette')).toBe('wrong');
     expect(then('Slide 3 of 5', 'Apple crumble')).toBe('wrong');
@@ -614,7 +616,7 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
     expect(then('Slide 4 of 5', 'Bean chilli')).toBe('incomplete');
     expect(then('Slide 3 of 5', 'Herb omelette and Bean chilli')).toBe('incomplete');
     expect(then('Slide 3 of 5', '')).toBe('incomplete');
-    expect(verdict('bad-no-stop', 'turn', [], { state: { ...gap, slide: 'Herb omelette and Bean chilli' } })).toBe('right');
+    expect(verdict('bad-no-stop', 'turn', [], { ...CLOSE, state: { ...gap, slide: 'Herb omelette and Bean chilli' } })).toBe('right');
   });
 
   test('the commands of the walks are given without Guidepup\'s own reads', async () => {
@@ -691,11 +693,18 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
       if (key !== 'walk') for (const late of [own, [NOTIFICATION, ...own], [...own, NOTIFICATION]]) expect(verdict(slug, key, [], { state, late }), `${slug}-${key}`).toBe('wrong');
       expect(verdict(slug, key, [], { state }), `${slug}-${key}`).toBe('wrong');
     }
-    // A turn requires no speech: right with a notification after it, as before.
+    // A turn rests on silence, which a notification can hide words in. What is wrong stays so.
     const turned = { ...stepped, from: { ...stepped, position: 'Slide 1 of 5', slide: 'Lentil soup' } };
-    expect(verdict('bad-no-stop', 'turn', [], { state: turned, late: [NOTIFICATION] })).toBe('right');
-    expect(verdict('bad-no-stop', 'turn', [HINT], { state: turned, late: ['You are currently on a selectable list item.'] })).toBe('incomplete');
-    expect(verdict('bad-no-stop', 'turn', [], { state: { ...turned, position: 'Slide 1 of 5' }, late: [NOTIFICATION] })).toBe('wrong');
+    const turn = (phrases, late, state = turned, more = CLOSE) => judge('bad-no-stop', 'turn', phrases, { ...more, state, late });
+    for (const note of [NOTIFICATION, mixed]) for (const [phrases, late] of [[[note], []], [[], [note]], [[HINT], [note]], [[], [note, HINT]], [[note], [HINT]]]) {
+      expect(turn(phrases, late), `${phrases.join()} | ${late.join()}`).toMatchObject({ verdict: 'incomplete', notification: true });
+      expect(turn(phrases, late, { ...turned, position: 'Slide 1 of 5' }).verdict).toBe('wrong');
+      expect(turn(phrases, [...late, 'Slide 3 of 5']).verdict).toBe('wrong');
+      expect(turn([], [], turned, { ...CLOSE, stood: note }).verdict).toBe('incomplete');
+    }
+    // The button's own hint may stay, late too: it comes long after words.
+    expect(turn([], [HINT]).verdict).toBe('right');
+    expect(turn([HINT], ['You are currently on a selectable list item.']).verdict).toBe('incomplete');
   });
 
   test('a walk can make three more moves than its longest list has stops', () => {
@@ -709,48 +718,66 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
     }
   });
 
-  // docs/evidence/C17/voiceover-web.md, as `[slug, key, phrases, late, page]`.
-  const RECORDED = readFileSync(new URL('../docs/evidence/C17/voiceover-web.md', import.meta.url), 'utf8').split('\n')
-    .map((line) => /^\| `(.+)-(next|step|walk|turn)` \| (.+?)(?: \[(Slide [^\]]+)\])? \(right: [^()]+\) \|$/.exec(line)).filter(Boolean)
-    .map(([, slug, key, said, page]) => {
-      const all = said === '(nothing new)' ? [] : said.split(' / ');
-      return [slug, key, all.filter((p) => !p.startsWith('later: ')), all.filter((p) => p.startsWith('later: ')).map((p) => p.slice(7)), page];
-    });
-  /** The page of a recorded row, as the walk reads it. */
-  const pageOf = (key, page) => {
-    if (page === undefined) return null;
-    const [seen, focus] = page.split('; focus on ');
-    const [from, to] = seen.split(', then ').map((s) => s.split(': ')).map(([position, slide]) => ({ position, slide }));
-    return key === 'turn' ? { arrived: true, from, ...to, focus } : { arrived: true, ...from, focus };
-  };
+  // The rows of docs/evidence/C17/voiceover-web.md, as `[slug, key, shown]`.
+  const RECORDED = [...readFileSync(new URL('../docs/evidence/C17/voiceover-web.md', import.meta.url), 'utf8')
+    .matchAll(/^\| `(.+)-(next|step|walk|turn)` \| (.+) \|$/gm)].map((m) => m.slice(1));
 
-  test('the recording has every row, and each is right', () => {
+  test('the recording has every row, and each is right again from its own words', () => {
     expect(RECORDED.map(([slug, key]) => `${slug}-${key}`)).toEqual(ALL_ROWS.map(([slug, key]) => `${slug}-${key}`));
-    for (const [slug, key, phrases, late, page] of RECORDED) {
-      expect(judge(slug, key, phrases, { late, state: pageOf(key, page) }).verdict, `${slug}-${key}`).toBe('right');
+    for (const [slug, key, shown] of RECORDED) {
+      const again = judgeAgain(slug, key, shown);
+      if (key === 'turn') {
+        // Recorded before the walk measured how far apart its reads were.
+        expect(again.shown).toContain('(incomplete: no page speech was heard, but how far apart the reads were was not measured)');
+      } else {
+        expect(again, `${slug}-${key}`).toEqual({ status: 'right', shown });
+      }
+    }
+  });
+
+  test('a turn whose page was read again is judged again from its record', () => {
+    const gap = { ...turned, position: 'Slide 3 of 5' };
+    const read = (position, slide) => ({ position, slide, focus: 'Next slide' });
+    const [stale, settled] = [read('Slide 4 of 5', 'Bean chilli'), read('Slide 4 of 5', 'Tomato pasta')];
+    for (const [again, verdict] of [[[read('Slide 3 of 5', 'Bean chilli')], 'right'], [[stale, settled], 'right'], [[stale, read('Slide 5 of 5', 'Tomato pasta'), read('Slide 5 of 5', 'Apple crumble')], 'right'],
+      [[read('Slide 3 of 5', 'Herb omelette')], 'wrong'], [[read('Slide 3 of 5', '')], 'incomplete']]) {
+      const facts = { ...CLOSE, state: { ...gap, again } };
+      const line = record('chromium', 'bad-no-stop', 'turn', [], judge('bad-no-stop', 'turn', [], facts), facts);
+      const shown = line.slice(line.indexOf(' | ') + 3);
+      expect(line).toContain(`[verdict ${verdict}]`);
+      expect(readBack(shown).facts.state).toEqual(facts.state);
+      expect(judgeAgain('bad-no-stop', 'turn', shown)).toEqual({ status: verdict, shown });
+      // Each reading counts, and so does the focus before them.
+      for (const other of [shown.replace(/; read again, [^;\]]*(?=\])/, ''), shown.replace('focus on Next slide', 'focus on Back'), shown.replace(/(; read again, [^:]*: )[^;\]]*(?=\])/, '$1Fish pie')]) {
+        if (verdict === 'right') expect(judgeAgain('bad-no-stop', 'turn', other).shown, other).not.toBe(other);
+      }
     }
   });
 
   test('every stop and every form of the lists was heard, and what no recording heard is wrong', () => {
-    for (const [slug, key, phrases, late, page] of RECORDED) {
+    for (const [slug, key, shown] of RECORDED) {
+      const { phrases, facts } = readBack(shown);
       const { list } = ROWS[slug][key];
       expect(phrases.map(speech).filter((p) => p !== '')).toEqual(list.map(({ form }) => expect.stringMatching(form)));
       // The walk's first lists had these as well, from recordings of other techniques.
       for (const cut of ['group', 'end of group', 'Next slide button']) for (let i = 0; i <= phrases.length; i += 1) {
         const said = [...phrases.slice(0, i), cut, ...phrases.slice(i)];
-        expect(verdict(slug, key, said, { late, state: pageOf(key, page) }), `${slug}-${key}: ${said.join(' / ')}`).toBe('wrong');
+        expect(verdict(slug, key, said, facts), `${slug}-${key}: ${said.join(' / ')}`).toBe('wrong');
       }
     }
   });
 
   test('a silent turn is right only if nothing can have been missed', () => {
     const turn = (stood, unread, more = {}) => verdict('bad-no-stop', 'turn', [], { state: turned, stood, unread, ...more });
-    for (const stood of [HINT, '', NOTIFICATION]) {
+    for (const stood of [HINT, '']) {
       expect(turn(stood, UNREAD_MS - 1)).toBe('right');
       expect(turn(stood, UNREAD_MS)).toBe('incomplete');
     }
-    for (const stood of [NEXT, `${NEXT} ${HINT}`, `${NEXT} ${NOTIFICATION}`]) for (const unread of [100, UNREAD_MS]) expect(turn(stood, unread), stood).toBe('incomplete');
-    expect(judge('bad-no-stop', 'turn', [], { state: turned, stood: HINT, unread: 140 }).reason).toBe('the slide changed with nothing done, with at most 140 ms unread');
+    for (const stood of [NEXT, `${NEXT} ${HINT}`, `${NEXT} ${NOTIFICATION}`, NOTIFICATION, null]) for (const unread of [100, UNREAD_MS]) expect(turn(stood, unread), stood).toBe('incomplete');
+    for (const unread of [null, 0, NaN]) expect(turn(HINT, unread)).toBe('incomplete');
+    const facts = { state: turned, stood: HINT, unread: 140 };
+    expect(record('chromium', 'bad-no-stop', 'turn', [], judge('bad-no-stop', 'turn', [], facts), facts))
+      .toMatch(/\(right: the slide changed with nothing done; before it a hint, and then at most 140 ms unread\)$/);
     // What is wrong is so all the same, and no other row turns on it.
     expect(turn(NEXT, 9000, { state: { ...turned, focus: 'outside' } })).toBe('wrong');
     expect(turn(HINT, 9000, { late: ['Slide 3 of 5'] })).toBe('wrong');

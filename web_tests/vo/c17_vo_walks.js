@@ -47,10 +47,14 @@
 // Silence is right in a turn only if words could not have come unseen.
 // listener.js hands on only what differs from the phrase before. So the last
 // read before the row must have given a hint or nothing: words that stood then
-// could be said again unheard. And from that read until the row is settled the
+// could be said again unheard. From that read until the row is settled the
 // reads must have been close together (UNREAD_MS): else words, and the same
-// hint again after them, could have come between two of them. Otherwise the
-// turn is incomplete.
+// hint again after them, could have come between two of them. And no
+// notification may have been heard from that read on, in time or late: one can
+// take the place of words at any moment. Otherwise the turn is incomplete.
+//
+// A record holds all that its verdict rests on (record), so that a transcript
+// can be judged again from its own words (judgeAgain).
 //
 // A hint is never taken for the row's speech. Before any, it may belong to
 // the row before, and is only shown; after it, or late, it is wrong if it
@@ -314,10 +318,26 @@ function roleFault(row, phrases, lostAt) {
  * there; one alone after a click took 1.3 s.
  */
 export const UNREAD_MS = 1500;
+const hasNotification = (phrase) => isNotification(phrase) || isMixed(phrase);
+/** What the last read before a turn gave, as its record says it, each with a phrase that is judged the same. */
+const STOOD = {
+  'a read that gave nothing': '',
+  'a hint': 'You are currently on a button.',
+  'a notification': 'Claude, group To open the notifications menu, press Control-Option-N.',
+  words: 'words',
+};
+const stoodAs = (phrase) => {
+  if (phrase === '') return 'a read that gave nothing';
+  if (hasNotification(phrase)) return 'a notification';
+  return speech(phrase) === '' ? 'a hint' : 'words';
+};
 /** Why a turn in which nothing of the page was heard may not have been silent, or null. */
 function unheardIn({ stood, unread }) {
-  if (stood !== null && speech(stood) !== '') return 'the last words from before the row may have been said again';
-  if (unread !== null && unread >= UNREAD_MS) return 'the reads were so far apart that words and the same hint again may have been missed';
+  if (stood === null || !(unread > 0)) return 'how far apart the reads were was not measured';
+  const kind = stoodAs(stood);
+  if (kind === 'a notification') return 'a notification stood before the row, and may have hidden words';
+  if (kind === 'words') return 'the last words from before the row may have been said again';
+  if (unread >= UNREAD_MS) return 'the reads were so far apart that words and the same hint again may have been missed';
   return null;
 }
 
@@ -335,7 +355,11 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
   if (missing === null && unheard !== null) return incomplete(`not heard, after a hint that may be its own: ${unheard.form.source}`);
   if (missing === null) {
     if (key === 'turn') {
-      // A hint of the button's is no speech of the page's; one that names
+      // The row rests on silence, and a notification may have taken the place
+      // of words, now or in the wait after it (judge).
+      if (phrases.some(isNotification)) return spoiled;
+      // A hint of the button's may stay, late too: it comes 1.7 s or more after
+      // words, which the time unread rules out. One that names
       // something else is not understood.
       if (said.length === 0 && phrases.some((p) => hintFault(p, BUTTON))) return incomplete('only a hint was heard, and not the button\'s');
       if (state && unpaired(state)) {
@@ -344,7 +368,7 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
       }
       const unsure = unheardIn({ stood, unread });
       if (unsure) return incomplete(`no page speech was heard, but ${unsure}`);
-      return { verdict: 'right', reason: `the slide changed with nothing done${unread === null ? '' : `, with at most ${unread} ms unread`}` };
+      return { verdict: 'right', reason: 'the slide changed with nothing done' };
     }
     return { verdict: 'right', reason: 'as expected' };
   }
@@ -360,6 +384,9 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
   return wrong(said.length === 0 && phrases.length === 0 ? 'nothing was said' : `not heard: ${missing.form.source}`);
 }
 
+/** What a row's verdict rests on beside its phrases, as `judge` takes it. */
+const FACTS = { late: [], state: null, lostAt: null, before: '', silent: false, over: true, complete: true, stood: null, unread: null };
+
 /**
  * Judges the row `key` of `slug` on `phrases`, what was said until it
  * closed, and `late`, what was said after. `state` is what was read from the
@@ -374,14 +401,14 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
  * `over`: whether the wait after the row is over. For a turn, `stood`: what
  * the last read before the row gave, a hint and '' too, and `unread`: the
  * longest time, in ms, for which something could have been said unread since
- * then (null for either: not known). With
+ * then; without either silence is not right. With
  * `complete: false` the row, or its state, is not finished, and only what is
  * already final is judged.
  */
-export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, over = true, complete = true, stood = null, unread = null } = {}) {
+export function judge(slug, key, phrases, facts = {}) {
+  const { late, state, lostAt, before, silent, over, complete, stood, unread } = { ...FACTS, ...facts };
   // Nothing but hints and notifications, in a row that requires speech: where
-  // the closing read fell among them says nothing. A turn requires none, and is
-  // right with a notification after it.
+  // the closing read fell among them says nothing.
   const all = [...phrases, ...late];
   if (late.length > 0 && cleanOf(all).length === 0 && ROWS[slug][key].list.some(({ required }) => required)) {
     return judge(slug, key, all, { state, lostAt, before, silent, over, complete });
@@ -393,8 +420,9 @@ export function judge(slug, key, phrases, { late = [], state = null, lostAt = nu
   const role = roleFault(ROWS[slug][key], all, lostAt);
   if (role) return role;
   if (alone.verdict !== 'right') return alone;
+  if (key === 'turn' && late.some(hasNotification)) return spoiled;
   // Of a turn nothing need be said, so nothing gave the hint its stop.
-  if (key === 'turn' && late.some((p) => !isMixed(p) && !isNotification(p) && hintFault(p, BUTTON))) {
+  if (key === 'turn' && late.some((p) => hintFault(p, BUTTON))) {
     return incomplete('a hint was heard after the row, and not the button\'s');
   }
   return late.some(isMixed) ? spoiled : alone;
@@ -425,18 +453,81 @@ export const commands = (voiceOver) => ({
   previous: () => voiceOver.previous(COMMAND),
 });
 
-/** The record of one judged row, its status in a field that no speech can fake. */
-export function record(browser, slug, key, phrases, judged, { late = [], state = null } = {}) {
-  const status = judged.notification ? 'incomplete-notification' : judged.verdict;
-  // A notification's text is not the app's, and is never written down.
-  const written = (p) => (isNotification(p) || isMixed(p) ? '(a notification, left out)' : p);
-  const said = [...phrases.map(written), ...late.map((p) => `later: ${written(p)}`)].join(' / ') || '(nothing new)';
+// A notification's text is not the app's, and is never written down.
+const ALONE = '(a notification, left out)';
+const MIXED = '(a notification read together with page speech, left out)';
+const LATER = 'later: ';
+const BEFORE_ITS_END = 'stopped before its end';
+const IN_THE_WAIT = 'stopped in the wait after it';
+
+/** What the verdict on a row rests on beside what its record shows: of a turn always, of another row unless it is right. */
+function restsOn(key, phrases, judged, { lostAt, before, silent, over, complete, stood, unread }) {
+  const told = [];
+  if (key === 'turn' && stood !== null) told.push(`before it ${stoodAs(stood)}, and then at most ${unread} ms unread`);
+  if (judged.verdict !== 'right') {
+    const role = roleOfHint(before);
+    if (key !== 'turn' && role) told.push(`before it a hint of "${role}"`);
+    if (lostAt !== null) told.push(`its last move brought no words, only the last ${phrases.length - lostAt} here`);
+    if (silent) told.push(`its last ${SILENT} moves brought nothing`);
+    if (!complete) told.push(BEFORE_ITS_END);
+    else if (!over) told.push(IN_THE_WAIT);
+  }
+  return told.map((t) => `; ${t}`).join('');
+}
+
+/** A judged row as a transcript shows it; `facts` as `judge` took them. */
+function shownRow(key, phrases, judged, facts) {
+  const { late, state } = facts;
+  const written = (p) => (isNotification(p) ? ALONE : isMixed(p) ? MIXED : p);
+  const said = [...phrases.map(written), ...late.map((p) => LATER + written(p))].join(' / ') || '(nothing new)';
   const seen = (r) => `${r.position}: ${r.slide}`;
   const from = state?.from === undefined ? '' : `${seen(state.from)}, then `;
   // Of the readings after, only the slide and the position are judged.
   const again = (state?.again ?? []).map((r) => `; read again, ${seen(r)}`).join('');
-  const page = state === null ? '' : ` [${from}${seen(state)}; focus on ${state.focus}${again}]`;
-  return `C17VO ${browser} ${slug}-${key} [verdict ${status}] | ${said}${page} (${judged.verdict}: ${judged.reason})`;
+  const page = state === null ? '' : ` [${from}${seen(state)}; focus on ${state.focus}${again}${state.arrived ? '' : '; no click came'}]`;
+  return `${said}${page} (${judged.verdict}: ${judged.reason}${restsOn(key, phrases, judged, facts)})`;
+}
+
+const statusOf = (judged) => (judged.notification ? 'incomplete-notification' : judged.verdict);
+/** The record of one judged row, its status in a field that no speech can fake. */
+export const record = (browser, slug, key, phrases, judged, facts = {}) =>
+  `C17VO ${browser} ${slug}-${key} [verdict ${statusOf(judged)}] | ${shownRow(key, phrases, judged, { ...FACTS, ...facts })}`;
+
+/** A row as `shownRow` wrote it, read back: its `phrases`, and the `facts` that `judge` takes. */
+export function readBack(shown) {
+  const [, said, page, , reason] = /^(.*?)(?: \[([^\]]*)\])? \((right|wrong|incomplete): (.*)\)$/s.exec(shown);
+  const all = said === '(nothing new)' ? [] : said.split(' / ');
+  const phrase = (p) => ({ [ALONE]: STOOD['a notification'], [MIXED]: `words ${STOOD['a notification']}` })[p] ?? p;
+  const phrases = all.filter((p) => !p.startsWith(LATER)).map(phrase);
+  const late = all.filter((p) => p.startsWith(LATER)).map((p) => phrase(p.slice(LATER.length)));
+  let state = null;
+  if (page !== undefined) {
+    const [, then, now, focus, again, lost] = /^(?:(.*?), then )?(.*?); focus on (.*?)((?:; read again, .*?)*)(; no click came)?$/.exec(page);
+    const seen = (text) => ({ position: text.split(': ')[0], slide: text.split(': ').slice(1).join(': ') });
+    state = { ...seen(now), focus, arrived: lost === undefined };
+    if (then !== undefined) state.from = seen(then);
+    if (again !== '') state.again = again.split('; read again, ').slice(1).map((text) => ({ ...seen(text), focus }));
+  }
+  const [, stood, unread, role, lone, silent, stopped] = TOLD.exec(reason);
+  return { phrases, facts: { ...FACTS, late, state, ...(stood && { stood: STOOD[stood], unread: Number(unread) }),
+    before: role ? `You are currently on a ${role}.` : '', lostAt: lone ? phrases.length - Number(lone) : null,
+    silent: silent !== undefined, complete: stopped !== BEFORE_ITS_END, over: stopped === undefined } };
+}
+/** What restsOn adds to a reason, in its order. */
+const TOLD = new RegExp(`^.*?(?:; before it (${Object.keys(STOOD).join('|')}), and then at most (\\d+) ms unread)?`
+  + '(?:; before it a hint of "([^"]*)")?(?:; its last move brought no words, only the last (\\d+) here)?'
+  + `(; its last \\d+ moves brought nothing)?(?:; (${BEFORE_ITS_END}|${IN_THE_WAIT}))?$`, 's');
+
+/**
+ * A row of a transcript judged again from its own words and nothing else: its
+ * `status`, and how it is then shown. Unless both are as they were, the row's
+ * verdict, its reason or what it is said to rest on is not the walk's.
+ */
+export function judgeAgain(slug, key, shown) {
+  const { phrases, facts } = readBack(shown);
+  const judged = judge(slug, key, phrases, facts);
+  const again = facts.over ? judged : heldOf(judged);
+  return { status: statusOf(again), shown: shownRow(key, phrases, again, facts) };
 }
 
 /** The record of an attempt that stopped, with why in fixed words (abortReason). */
@@ -528,9 +619,14 @@ export async function walk({
     let mark = 0; // where the phrases of the last move begin
     // Whether the last move brought phrases, and no page speech in them.
     const lost = () => moves > 0 && phrases.length > mark && phrases.slice(mark).every((p) => speech(p) === '');
-    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, over, complete, stood, unread: unread() });
-    const shown = (judged) => record(browser, slug, key, phrases, judged, { late, state });
-    const hold = () => log.hold(key, shown(heldOf(verdict())));
+    // `verdict` is judge's on the row as it is now, and `line` its record.
+    const judgedNow = (final) => {
+      const facts = { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, over, complete, stood, unread: unread() };
+      const judged = judge(slug, key, phrases, facts);
+      const verdict = final ? judged : heldOf(judged);
+      return { verdict, line: record(browser, slug, key, phrases, verdict, facts) };
+    };
+    const hold = () => log.hold(key, judgedNow(false).line);
     // Whether no further move comes: what is late then is the row's end.
     const ended = () => key !== 'walk' || moves === MOVES || silent === SILENT || lost()
       || phrases.some((p) => until.test(speech(p)) || isNotification(p) || isMixed(p));
@@ -593,8 +689,9 @@ export async function walk({
     }
     settle = () => {
       over = true;
-      results[key] = verdict();
-      log.print(shown(results[key]), key);
+      const { verdict, line } = judgedNow(true);
+      results[key] = verdict;
+      log.print(line, key);
     };
     await ear.quiet(2000, 10000);
     return state?.arrived !== false;

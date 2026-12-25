@@ -12,6 +12,8 @@ and the retry rescues it. No process is started for the tool, as in
 tool/test_voiceover_web_attempt_records.py, whose helpers are used."""
 import json
 import os
+import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -492,8 +494,7 @@ class TheWalk(WalkCase):
                 got = run("bad-no-stop", **more)
                 self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
                 self.assert_rescued(got, "bad-no-stop")
-        for late in (other, NOTIFICATION):
-            self.assertEqual(verdicts(run("bad-no-stop", late={"turn": late}))["turn"], "right")
+        self.assertEqual(verdicts(run("bad-no-stop", late={"turn": other}))["turn"], "right")
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -1109,7 +1110,188 @@ class ASilentTurn(WalkCase):
                 self.assert_rescued(got, self.slug)
 
     def test_the_transcript_says_how_far_apart_the_reads_were(self):
-        self.assertRegex(run(self.slug)["lines"][-1], r"nothing done, with at most \d+ ms unread\)$")
+        self.assertRegex(run(self.slug)["lines"][-1], r"nothing done; before it a hint, and then at most \d+ ms unread\)$")
+
+    def test_a_notification_may_have_taken_the_place_of_words(self):
+        """Codex: words, and 40 ms later a notification, between two reads
+        that are close together, at any time until the turn is settled."""
+        words, mixed = "Slide 3 of 5", f"Slide 3 of 5 {NOTIFICATION}"
+        for note in (NOTIFICATION, mixed):
+            said = [{"slug": self.slug, "hearMs": 95, "turnAt": [[words, at], [note, at + 40]]} for at in range(20, 7000, 110)]
+            hidden = 0
+            for sc, got in zip(said, run_all(said)):
+                with self.subTest(at=sc["turnAt"][0][1], note=note):
+                    line = got["lines"][-1]
+                    if words in line:
+                        self.assert_fails(got, self.slug, "turn")
+                    elif "(a notification" in line:
+                        hidden += 1
+                        self.assertEqual(verdicts(got)["turn"], "incomplete-notification", got["lines"])
+                        self.assert_rescued(got, self.slug)
+            self.assertGreater(hidden, 10)
+            # One that stands before the turn, and one beside what is wrong.
+            got = run(self.slug, say={"next": [*NEXT, NOTIFICATION]})
+            self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
+            self.assertIn("a notification stood before the row", got["lines"][-1])
+            self.assert_fails(run(self.slug, late={"turn": note}, state={"position": "Slide 1 of 5"}), self.slug, "turn")
+            self.assert_fails(run(self.slug, turnAt=[[words, 1000], [note, 3000]]), self.slug, "turn")
+
+
+SAID_ANYWHERE = ["", HINT, ON["button"][1], ON["group"][1], ON["text"][0], *OTHER[:4], NOTIFICATION, f"Next slide button {NOTIFICATION}",
+                 WRONG, "group", "Slide 2 of 5", "Next slide button"]
+
+
+def made_up(slug, rng):
+    """A scenario in which much is lost, said again, late, spoiled, slow or cut short."""
+    odd = rng.choice([0, 0.1, 0.3])
+    hinted = rng.random() < 0.8
+    out = {"slug": slug, "hearMs": rng.choice([20, 95, 95, 300]), "say": {}, "late": {}, "slowReads": {}}
+
+    def stop(phrase):
+        said = [phrase, *([ON[stop_of(phrase)][0]] if hinted else [])]
+        if rng.random() < odd:
+            said = [p for p in said if rng.random() < 0.5]
+            said[rng.randrange(len(said) + 1):0] = [rng.choice(SAID_ANYWHERE) for _ in range(rng.randrange(3))]
+        return said
+
+    for key, own in RIGHT[slug].items():
+        if key == "walk":
+            out["say"][key] = [stop(p) for p in own][:rng.choice([99, 99, 99, rng.randrange(1, len(own) + 1)])]
+        else:
+            out["say"][key] = stop(own[0]) if own else [rng.choice(SAID_ANYWHERE)] * (rng.random() < odd)
+        if rng.random() < odd:
+            some = [rng.choice(SAID_ANYWHERE) for _ in range(rng.choice([1, 1, 2]))]
+            out["late"][key] = some[0] if key == "turn" else some
+        if rng.random() < odd / 2:
+            out["slowReads"][key] = [rng.randrange(0, 7000, 100), rng.choice([700, 1200, 1500, 2500]), rng.choice([1, 1, 2])]
+    page = [{"position": "Slide 3 of 5"}, {"focus": "Back"}, {"slide": "Herb omelette and Bean chilli"}, {"slide": ""}]
+    if "step" in RIGHT[slug] and rng.random() < odd:
+        out["state"] = rng.choice([*page, {"arrived": False, "position": "Slide 1 of 5", "slide": "Lentil soup"}])
+    if "turn" in RIGHT[slug]:
+        if rng.random() < 0.5:
+            out["state"] = rng.choice([page[0], *page])
+            out["again"] = [rng.choice([{"position": f"Slide {n} of 5", "slide": name}, {"position": f"Slide {n} of 5"}])
+                            for n, name in ((3, "Bean chilli"), (4, rng.choice(["Bean chilli", "Tomato pasta"])), (5, "Apple crumble"))][rng.randrange(3):]
+        if rng.random() < odd:
+            at = rng.randrange(0, 8000, 20)
+            out["turnAt"] = [[rng.choice(["Slide 3 of 5", HINT]), at], [rng.choice(SAID_ANYWHERE), at + rng.choice([40, 2000])]]
+    if rng.random() < 0.25:
+        out["failAt"] = rng.randrange(20, 900)
+    elif "next" in RIGHT[slug] and rng.random() < 0.05:
+        out["failsAfter"] = "next"
+    elif "next" in RIGHT[slug] and rng.random() < 0.05:
+        out["say"]["next"] = [*NEXT, rng.choice([HINT, NOTIFICATION])]
+        if "step" in RIGHT[slug]:
+            out["say"]["step"] = []
+            out["late"].pop("step", None)
+    return out
+
+
+def recorded(text):
+    """Every row of a transcript, those of the Retried section with their status: (slug, key, status, shown)."""
+    shown, _, again = text.partition("## Retried")
+    rows = [(slug, key, "right" if "(right: " in body else None, body)
+            for slug, key, body in re.findall(r"^\| `([\w-]+)-(next|step|walk|turn)` \| (.*) \|$", shown, re.M)]
+    for slug, key, table in re.findall(r"^### `([\w-]+)-(next|step|walk|turn)` \(chromium\)\n(.*?)(?=^### |\Z)", again, re.M | re.S):
+        for verdict, status, body in re.findall(r"^\| \d+ \| (\w+)(?: \(([\w-]+)\))? \| (.*) \|$", table, re.M):
+            rows.append((slug, key, status or verdict, body))
+    return rows
+
+
+def unlike(rows):
+    """Those of `rows` that are not the same, status and all, when judged again from their own words."""
+    code = (f"import {{ judgeAgain }} from {json.dumps(WALKS)};"
+            f"console.log(JSON.stringify({json.dumps([[r[0], r[1], r[3]] for r in rows])}.map(([slug, key, shown]) => {{ const a = judgeAgain(slug, key, shown); return [a.status, a.shown]; }})));")
+    out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True, timeout=60)
+    return [(row, again) for row, again in zip(rows, json.loads(out.stdout), strict=True) if [row[2], row[3]] != again]
+
+
+@unittest.skipUnless(NODE, "needs node")
+class JudgedAgain(WalkCase):
+    """What the walk records, written by tool/voiceover_web.py, gives the same
+    verdict and reason when it is judged again from its own words alone."""
+
+    EACH = 500
+    RESTS = re.compile(r"; before it (?:a read that gave nothing|a hint|words|a notification), and then at most (\d+) ms unread")
+
+    @classmethod
+    def setUpClass(cls):
+        rng = random.Random("C17")
+        tried = [made_up(slug, rng) for slug in RIGHT for _ in range(cls.EACH)]
+        clean = {slug: [x.replace("[attempt 1]", "[attempt 2]") for x in run(slug)["lines"]] for slug in RIGHT}
+        cls.rows = []
+        for sc, got in zip(tried, run_all(tried), strict=True):
+            printed = [x for x in got["lines"] if " [verdict " in x]
+            text, _ = generate("C17", got["lines"] + clean[sc["slug"]], returncode=0, failed=[sc["slug"]])
+            rows = recorded(text)
+            missed = [x for x in printed if not any(x.endswith(f"| {shown}") and f"[verdict {status}]" in x for _, _, status, shown in rows)]
+            assert not missed, (missed, text)
+            cls.rows += rows
+        cls.rows = sorted(set(cls.rows), key=str)
+
+    def test_the_same_verdict_and_reason(self):
+        self.assertEqual(unlike(self.rows)[:3], [])
+
+    def test_the_made_up_walks_have_all_there_is(self):
+        counts = {what: sum(what in f"{status} | {shown}" for _, _, status, shown in self.rows) for what in (
+            "right | ", "wrong | ", "incomplete | ", "incomplete-notification | ", "later: ", "(a notification, left out)", "(a notification read together",
+            "read again", "no click came", "before it a read that gave nothing", "before it a hint, ", "before it words", "before it a notification",
+            "before it a hint of ", "brought no words", "moves brought nothing", "stopped before its end", "stopped in the wait after it", "so far apart",
+            "may have been said again", "may have hidden words", "passed over", "may not be heard here", "after the row", "names a role that is not here",
+            "after a hint that may be its own", "after a hint that this stop would give too", "not the button's", "not its position's")}
+        counts["right turns read again"] = sum(key == "turn" and status == "right" and "read again" in shown for _, key, status, shown in self.rows)
+        self.assertEqual({}, {what: n for what, n in counts.items() if n < 3}, counts)
+
+    def test_a_change_to_one_record_is_caught(self):
+        ends = [(row, re.search(r" \((right|wrong|incomplete): (.*?)((?:; (?:before it|its last|stopped) .*)?)\)$", row[3])) for row in self.rows]
+        reasons = sorted({end[1] + ": " + end[2] for _, end in ends})
+        rng = random.Random("C17, changed")
+        changed = []
+        for (slug, key, status, shown), end in ends:
+            head = shown[:end.start()]
+            for other in ("right", "wrong", "incomplete", "incomplete-notification"):
+                if other != status:
+                    changed.append((slug, key, other, shown))
+            for other in rng.sample(reasons, 4):
+                if other != f"{end[1]}: {end[2]}":
+                    changed.append((slug, key, status, f"{head} ({other}{end[3]})"))
+
+            def change(old, new, of=shown):
+                self.assertIn(old, of)
+                changed.append((slug, key, status, of.replace(old, new, 1)))
+
+            # What the verdict is said to rest on.
+            for reason, rest in (("after a hint that this stop would give too", r"; before it a hint of \"[^\"]*\""), ("moves in a row", r"; its last \d moves brought nothing"),
+                                 ("the last move brought nothing but a hint", r"; its last move brought no words, only the last \d+ here"),
+                                 ("the row did not end", r"; stopped [a-z ]+")):
+                if end[1] == "incomplete" and reason in end[2]:
+                    change(re.search(rest, end[3])[0], "")
+            told = self.RESTS.search(end[3])
+            if told and status == "right":
+                for ms in ("0", "1500", "99999", "0" + told[1]):
+                    change(f"at most {told[1]} ms", f"at most {ms} ms")
+                for kind in ("words", "a notification", "a hint of \"button\""):
+                    change(told[0], re.sub("before it [a-z ]+,", f"before it {kind},", told[0]))
+                change(told[0], "")
+            if status != "right":
+                continue
+            # What was heard, and what was in the page.
+            said, _, page = head.partition(" [")
+            phrases = [] if said == "(nothing new)" else said.split(" / ")
+            for i, phrase in enumerate(phrases):
+                if not phrase.startswith(("later: ", "end of ", "heading ", "Bad example", "Defect", "You are ", "To ", "(")):
+                    changed.append((slug, key, status, shown.replace(said, " / ".join(phrases[:i] + phrases[i + 1:]) or "(nothing new)", 1)))
+            for i in range(len(phrases) + 1):
+                late = "later: " if any(p.startswith("later: ") for p in phrases[:i]) or i == len(phrases) else ""
+                changed.append((slug, key, status, shown.replace(said, " / ".join([*phrases[:i], late + WRONG, *phrases[i:]]), 1)))
+            if page:
+                change("focus on Next slide", "focus on Back")
+                # Of a turn the readings: the first whose slide or position did not change.
+                now = page.split(", then ")[-1].split(";")[0]
+                change(f"{now}; focus", f"{'Slide 1 of 5: Lentil soup' if key == 'turn' else 'Slide 3 of 5: Bean chilli'}; focus")
+        self.assertGreater(len(changed), 5000)
+        caught = {id(row) for row, _ in unlike(changed)}
+        self.assertEqual([row for row in changed if id(row) not in caught][:3], [])
 
 
 @unittest.skipUnless(NODE, "needs node")
