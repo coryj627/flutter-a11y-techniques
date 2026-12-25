@@ -31,6 +31,11 @@ HINTS = [HINT,
          "You are currently on a selectable text, inside of web content." + LEAVE,
          "You are currently on a heading level 1, inside of web content." + LEAVE,
          "You are currently on a group, inside of web content." + LEAVE,
+         # A list's hint names two key commands (S08's recording).
+         "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow.",
+         "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow",
+         "You are currently on a list, inside of web content. To move between items in this list, press "
+         "Control-Option-Right Arrow or Control-Option-Left Arrow." + LEAVE,
          "You are currently on a radio button, 3 of 5. To select this option, press Control-Option-Space. "
          "Press Control-Option-Command-Slash to bring up the more content menu."]
 NOTIFICATION = "Claude, Done, all finished group To open the notifications menu, press Control-Option-N."
@@ -105,6 +110,8 @@ class WholePhrasesOnly(unittest.TestCase):
                 self.assertEqual(judge("good-navigation-bar", "text", [hint]), "incomplete")
                 self.assertEqual(judge("good-navigation-bar", "orders", ["Orders tab, 2 of 3 " + hint]), "right")
                 self.assertEqual(judge("good-navigation-bar", "orders", ["Orders button " + hint]), "wrong")
+                self.assertEqual(judge("good-navigation-bar", "orders", [hint + " Orders tab, 2 of 3"]), "right")
+                self.assertEqual(judge("good-navigation-bar", "orders", [hint + " Orders button"]), "wrong")
 
     def test_silence_is_right_only_where_a_phrase_said_again_would_be_new(self):
         for before in HINTS:
