@@ -367,7 +367,17 @@ between two reads. Any other that heard nothing is wrong, but `opened` in
 itself is required whole in `back`. Words said again with nothing read between
 look like no speech. So nothing new there is right only where the last read
 before the command gave VoiceOver's hint, or nothing, since the same words after
-either are new. A hint can come late, or not at all (F18, F14, F05, and one row
+either are new. After the hint there is one more condition. The button's hint is
+the same before and after, so if the words and the hint were said again between
+two reads, nothing would look new. The walk therefore measures how long at most
+something could have been said unread, from the read before the command until the
+row is settled. Silence is right only below 1.5 s, which is less than a stop's
+words stand before its hint (1.7 s for the shortest known, about 2.1 s for
+"Orders button"; `WORDS_STAND_MS`). Otherwise the row is incomplete. The two
+recordings were made before the walk had this, and how far apart their reads were
+was not measured. So "nothing" in `bad-no-current-opened` rests on the reads
+having been as close as in C27's probe, where one within a row took 138 ms at
+most. A hint can come late, or not at all (F18, F14, F05, and one row
 here), so after `focused` the walk waits up to five seconds more for one, or for
 an empty read. With neither, the row is incomplete.
 

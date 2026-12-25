@@ -31,8 +31,10 @@
 // its phrase missing. Only `opened` in bad-no-current requires nothing:
 // VoiceOver said nothing there. That silence is right only if a word said
 // again would have been heard as new, so that nothing can have been said
-// unheard: if the last read before the command gave VoiceOver's hint, or
-// nothing (listener.js counts the same words after an empty read as new).
+// unheard: if the last read before the command gave nothing (listener.js
+// counts the same words after an empty read as new), or gave VoiceOver's hint
+// and the reads were close enough together (WORDS_STAND_MS). Were they not,
+// the words and the same hint again could have come between two of them.
 // Otherwise the row is incomplete. Recordings heard a hint late, or none, on
 // some controls (F18, F14, F05, and one row of the second recording here), so
 // after `focused` the walk waits up to five seconds more for a hint or an
@@ -421,15 +423,29 @@ const againIsNew = (before) => before !== null && speech(before) === '';
 const givesToo = (slug, row, before) => /^You are currently /.test(before ?? '') && speech(before) === ''
   && hintFault(slug, row, [], [before]) === null;
 
+/**
+ * How long a stop's words stand before its hint takes their place, at least,
+ * with room to spare. As speech_end.js has it from the probe of the lost words
+ * (docs/evidence/probes/c27/README.md): the hint came 1.7 s after the shortest
+ * words, of 4 characters, and as a rule 1.6 s and 37 ms a character after
+ * them: 2.1 s for "Orders button". There a read took 138 ms at most within a
+ * row; the slowest of all, 1.3 s, was one alone after a click, and from its
+ * neighbour's beginning to its end were 1446 ms. So one such read is no reason
+ * to record again, and two on end are.
+ */
+export const WORDS_STAND_MS = 1500;
+
 /** Whether something was said in `phrases`, and none of it was the page's. */
 const onlyHints = (phrases) => phrases.some(onlyHint) && heardOf(phrases).length === 0;
 const HINT_ALONE = incomplete('only a hint or a notification was heard, record again');
 
 /**
  * The verdict on what was heard at `row` of `slug`, once the capture has
- * ended; `before` is what the last read before the row's command gave.
+ * ended; `before` is what the last read before the row's command gave, and
+ * `unread` the longest time, in ms, for which something could have been said
+ * unread since then (walkAll), or null if that was not measured.
  */
-export function judge(slug, row, heard, before = null) {
+export function judge(slug, row, heard, before = null, unread = null) {
   const final = finalWrong(slug, row, heard);
   if (final) return final;
   if (mixedNotification(heard)) {
@@ -438,7 +454,12 @@ export function judge(slug, row, heard, before = null) {
   if (onlyHints(heard)) return HINT_ALONE;
   const lists = EXPECTED[slug][row];
   if (lists.some((l) => same(l, heardOf(heard)))) {
-    if (heardOf(heard).length > 0 || againIsNew(before)) return { verdict: 'right', reason: 'as expected' };
+    if (heardOf(heard).length > 0 || before === '') return { verdict: 'right', reason: 'as expected' };
+    if (againIsNew(before)) {
+      if (unread === null) return { verdict: 'right', reason: 'as expected' };
+      if (unread < WORDS_STAND_MS) return { verdict: 'right', reason: `as expected, with at most ${unread} ms unread` };
+      return incomplete('nothing new was heard, but the reads were so far apart that words and the same hint again may have been missed, record again');
+    }
     return incomplete('nothing new was heard, but the last words from before the command may have been said again, record again');
   }
   if (heard.length === 0 && givesToo(slug, row, before)) {
@@ -534,9 +555,18 @@ export async function walkAll({
   let settle = () => 'stop'; // prints the row before; gives where it left the cursor
   let last = null; // what the last read gave, '' too; null before the first
   let reads = 0;
+  // A read looks at VoiceOver at some time between its beginning and its end.
+  // So what is said can go unread from the beginning of one that gave a phrase
+  // to the end of the next that does.
+  let looked = null; // when the latest that gave a phrase began
+  let longest = 0; // the longest such time since the row's command
+  const unread = () => Math.max(longest, now() - (looked ?? now()));
   const read = async () => {
     reads += 1;
+    const began = now();
     const phrase = await end.readPhrase();
+    longest = unread();
+    looked = began;
     last = String(phrase ?? '').replace(/\s+/g, ' ').trim();
     return phrase;
   };
@@ -559,12 +589,14 @@ export async function walkAll({
       const late = [];
       const seen = {};
       let before = null;
-      let judged = null; // null until the row has closed
+      let closed = false;
       let over = false; // whether the wait after the row is
       const names = () => Object.keys(stateOf(slug, row));
       const recordOf = () => {
-        const speech = lateVerdict(slug, row, heard, judged ?? judgeSoFar(slug, row, heard), late, over);
-        const verdict = rowVerdict(slug, row, speech, seen, judged !== null && names().every((name) => name in seen));
+        // Judged anew each time: how long nothing was read can grow until the row is settled.
+        const judged = closed ? judge(slug, row, heard, before, unread()) : judgeSoFar(slug, row, heard);
+        const speech = lateVerdict(slug, row, heard, judged, late, over);
+        const verdict = rowVerdict(slug, row, speech, seen, closed && names().every((name) => name in seen));
         return { verdict, line: rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), verdict) };
       };
       const hold = () => log.hold(row, recordOf().line);
@@ -579,6 +611,7 @@ export async function walkAll({
           lost = true;
           throw new Error(LOST);
         }
+        longest = 0;
         waited = () => {
           over = true;
           hold();
@@ -593,7 +626,7 @@ export async function walkAll({
         };
         return command(row)();
       }), listenMs(row));
-      judged = judge(slug, row, heard, before);
+      closed = true;
       hold();
       for (const name of names()) {
         seen[name] = await observe[name]();

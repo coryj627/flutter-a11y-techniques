@@ -129,10 +129,13 @@ judge did not know. A tab's hint calls it "a tab, group, 2 of 3" or "a selected
 tab, group, 1 of 3", and Home, as the cursor goes on to it from the navigation
 landmark, is "Home selected tab, group, 1 of 3". The landmark was a stop of its
 own, "navigation". The second recording, with both allowed, passed and is the
-technique's transcript, `docs/evidence/I15/voiceover-web.md`. It heard the same
-words in every row. Only two hints differ: Home's after the landmark in
-`bad-order-changes` came in time and not late, and `bad-no-current-account` had
-none.
+technique's transcript, `docs/evidence/I15/voiceover-web.md`. The final tables of
+the two have the same words in every row, and differ in two hints: Home's after
+the landmark in `bad-order-changes` came late in the first and in time in the
+second, and `bad-no-current-account` had none in the second. In the first's
+other attempts too only the time of the hint on `entered` differs: over all of
+them it came late in three of six, attempt 2 of `good-navigation-bar` and two of
+`bad-order-changes`.
 
 The walk's lists were then cut to what the two heard. Judged again so, every row
 of both is right: 152 rows in the first (the 72 that were wrong, each of them a

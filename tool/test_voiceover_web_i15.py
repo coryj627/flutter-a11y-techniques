@@ -697,7 +697,9 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
 # `state`, readings that are not as expected; `fail`, the number of the call
 # that throws; `insert` and `slow` as the stand-in's; `at`, by row, [phrase, ms from the end of its
 # command] pairs in place of `phrases`; `ticks`, whether the walk's clock moves
-# on by 1 ms each time it is read; `deafAfter`, the row after whose
+# on by 1 ms each time it is read; `slowReads`, by row, [ms from the end of its
+# command, how long the first read that begins then takes, how many such];
+# `deafAfter`, the row after whose
 # page readings every read of VoiceOver fails. And `landmark`: VoiceOver's
 # cursor goes from stop to stop, one a move, whatever row the walk takes it
 # for, until Orders is given focus; "a stop": the navigation landmark is one
@@ -766,6 +768,8 @@ async function run(fail, more = {}) {
     const done = now;
     now = row;
     if (done && !lines.some((l) => l.includes(`-${done} [verdict `))) throw new Error('the row before was not printed first');
+    const slow = sc.slowReads?.[row];
+    if (slow) slowed = { from: vo.now() + slow[0], ms: slow[1], left: slow[2] ?? 1 };
     const during = sc.during?.[row] ?? [];
     sayAll(during);
     if (during.length) await vo.sleep(during.length * poll);
@@ -789,7 +793,12 @@ async function run(fail, more = {}) {
       deaf ||= sc.deafAfter === now && k === 'focus';
       return sc.state?.[now]?.[k] ?? w.stateOf(slug, now)[k];
     })]));
+  let slowed = null; // { from, ms, left } for the row that is walked
   const readPhrase = async () => {
+    if (slowed && slowed.left > 0 && vo.now() >= slowed.from) {
+      slowed.left -= 1;
+      await vo.sleep(slowed.ms);
+    }
     const phrase = await vo.readPhrase();
     if (deaf) throw new Error('VoiceOver cannot be read');
     return phrase;
@@ -1157,6 +1166,64 @@ class TheWalkItself(WalkCase):
         # The control: with its state said there, the row needs no hint before it.
         got = run("good-navigation-bar", at={"focused": [["Orders tab, 2 of 3", 300]], "opened": [["selected", 300]]})
         self.assertEqual(verdicts(got), all_right("good-navigation-bar"), got["lines"])
+
+    # In bad-no-current VoiceOver gives the same hint before and after Orders is
+    # opened, and nothing else was heard there. Codex, round 7.
+    def test_words_that_the_reads_may_have_missed_are_no_silence(self):
+        slug, words = "bad-no-current", "Orders button"
+        # The reads of 2.5 s, and the words at each moment between two of them.
+        times = range(0, 2600, 100)
+        said = [{"readMs": 2500, "at": {"opened": [[words, 300 + ms], [hint(slug, "focused"), 2000 + ms]]}} for ms in times]
+        missed = 0
+        for ms, got in zip(times, run_all(slug, said)):
+            with self.subTest(ms=ms):
+                line = line_of(got, slug, "opened")
+                missed += words not in line
+                verdict = "wrong" if words in line else "incomplete"
+                self.assertEqual(verdicts(got), {**all_right(slug), "opened": verdict}, got["lines"])
+                if verdict == "incomplete":
+                    self.assertIn("the reads were so far apart", line)
+                    self.assert_rescued(got, slug)
+        self.assertGreater(missed, 5)
+        # The same with reads as they were in the probe: the words are heard.
+        said = [{"readMs": 95, "at": {"opened": [[words, 300 + ms], [hint(slug, "focused"), 2000 + ms]]}} for ms in range(0, 200, 20)]
+        for got in run_all(slug, said):
+            self.assertEqual(verdicts(got), {**all_right(slug), "opened": "wrong"}, got["lines"])
+
+    def test_silence_is_right_only_where_the_reads_were_close_together(self):
+        slug = "bad-no-current"
+        empty = {"focused": [[own(slug, "focused"), 300], ["", 1500]]}
+        for said, verdict in [
+                ({}, "right"),
+                # One read as slow as the probe's slowest; one slower; two on end.
+                ({"slowReads": {"opened": [2000, 1200]}}, "right"), ({"slowReads": {"opened": [2000, 1500]}}, "incomplete"),
+                ({"slowReads": {"opened": [2000, 700, 2]}}, "incomplete"), ({"slowReads": {"opened": [2000, 2500]}}, "incomplete"),
+                # As the command is given, as the row closes, and in the wait after it.
+                ({"slowReads": {"opened": [0, 2500]}}, "incomplete"), ({"slowReads": {"opened": [4900, 2500]}}, "incomplete"),
+                ({"slowReads": {"opened": [5300, 2500]}}, "incomplete"),
+                ({"slowReads": {"opened": [5400, 2500]}}, "incomplete"),
+                # In the row before, over by then: no matter.
+                ({"slowReads": {"focused": [500, 2500]}}, "right"),
+                # After an empty read the words again would have been new.
+                ({"at": empty, "slowReads": {"opened": [2000, 2500]}}, "right")]:
+            with self.subTest(said=said):
+                got = run(slug, readMs=95, **said)
+                self.assertEqual(verdicts(got), {**all_right(slug), "opened": verdict}, got["lines"])
+        # A read under way when the command is given counts from its beginning.
+        for at, got in zip(range(0, 4000, 200), run_all(slug, [
+                {"readMs": 95, "at": {"focused": [["Orders button", 300], [hint(slug, "focused"), 900]]}, "slowReads": {"focused": [5000 + at, 2500]}}
+                for at in range(0, 4000, 200)])):
+            with self.subTest(at=at):
+                self.assertNotIn("wrong", verdicts(got).values(), got["lines"])
+
+    def test_only_one_row_can_be_right_with_nothing_heard(self):
+        # Nor any on a hint alone, however the reads were.
+        cases = [[slug, row, heard, before, unread] for slug in SLUGS for row in EXPECTED[slug]
+                 for heard, before in (([], hint(slug, row)), ([], HINT), ([], ""), ([hint(slug, row)], HINT), ([hint(slug, row)], ""), ([NOTIFICATION], ""))
+                 for unread in (None, 200, 1499, 1500)]
+        right = [c for c, verdict in zip(cases, judge_each(cases), strict=True) if verdict == "right"]
+        self.assertEqual({(c[0], c[1], len(c[2])) for c in right}, {("bad-no-current", "opened", 0)})
+        self.assertEqual({(c[3] == "", c[4]) for c in right}, {(True, None), (True, 200), (True, 1499), (True, 1500), (False, None), (False, 200), (False, 1499)})
 
     def test_the_wait_for_the_hint_ends_with_it(self):
         words = [own("good-navigation-bar", "focused"), 300]
