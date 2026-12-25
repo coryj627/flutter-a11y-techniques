@@ -476,6 +476,33 @@ class TheWalk(WalkCase):
         self.each(scenarios, check)
         self.assertGreater(sum(sc["expect"] == "incomplete" for sc in scenarios), 20)
 
+    def test_a_row_with_no_page_speech_is_not_wrong_for_help_that_comes_late(self):
+        """Codex, round 6: a notification alone, or a hint alone, in the row,
+        and then, late, help for a role that the stop does not have. As if it
+        had come in time, it is incomplete, and a passing retry rescues it.
+        Page speech that comes late, the row's own too, is still wrong, and so
+        is a wrong reading. Never right."""
+        scenarios = []
+        for slug, r in every_row():
+            for heard in ([NOTE], [help_for(role_of(slug, r))], [help_for(role_before(slug, r))], [NOTE, help_for("slider")], [MIXED]):
+                again = "incomplete-notification" if MIXED in heard else "incomplete"
+                for late, seen, verdict in ((help_for("slider"), {}, again), (help_for("heading level 3"), {}, again),
+                                            (help_for(role_of(slug, r)), {}, again), (NOTE, {}, again), (MIXED, {}, "incomplete-notification"),
+                                            (WRONG, {}, "wrong"), (want(slug, r)[0], {}, "wrong"),
+                                            (f"{WRONG} {help_for('slider')}", {}, "wrong"), (help_for("slider"), {"focus": "nowhere"}, "wrong")):
+                    if late != heard[-1]:
+                        scenarios.append({"slug": slug, "phrases": {r: heard}, "late": {r: late}, "seen": {r: seen}, "expect": verdict})
+
+        def check(sc, got):
+            (r, heard), = sc["phrases"].items()
+            record = record_of(got, sc["slug"], r)
+            self.assertIn(f"[verdict {sc['expect']}]", record)
+            if sc["expect"] == "incomplete" and NOTE in heard:
+                self.assertIn("only a notification, or that and a hint, was heard", record)
+            self.assert_result(got, sc["slug"], "FAIL" if sc["expect"] == "wrong" else "PASS")
+
+        self.each(scenarios, check)
+
     def test_a_command_that_fails(self):
         """Its row is listened to all the same. Nothing heard, or right
         speech, in its time or late, is incomplete, and rescued: never a
@@ -1124,10 +1151,18 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
                          late={"elm": WRONG}, observe={"in": "elm", "phrase": WRONG})
         self.assertIsNone(got["firstWrong"])
 
+    def test_counting_a_notification_or_a_hint_as_speech_makes_a_late_hint_wrong(self):
+        for heard in (NOTE, help_for("button")):
+            row = {"slug": "good-sideways-cards", "phrases": {"elm": [heard]}, "late": {"elm": help_for("slider")}}
+            with self.subTest(heard=heard):
+                got = self.with_mutant(lambda path: run_all([row], walks=path)[0],
+                                       "heardOf(heard.filter((p) => mixedNotification([p]) === null)).length === 0", "heard.length === 0")
+                self.assertIn("[verdict wrong]", record_of(got, "good-sideways-cards", "elm"))
+
     def test_silence_that_is_final_as_the_row_closes_makes_a_late_hint_wrong(self):
         late = {"slug": "good-sideways-cards", "phrases": {"elm": []}, "late": {"elm": help_for("button")}}
-        for old, new, verdict in (("const silent = closed &&", "const silent = false && closed &&", "wrong"),
-                                  ("silent ? late : heard", "heard", "wrong"), ("const silent = closed &&", "const silent = closed &&", "incomplete")):
+        for old, new, verdict in (("closed && (ended || heard.length > 0)", "closed", "wrong"),
+                                  ("silent ? [...heard, ...late] : heard", "heard", "wrong"), ("const silent = closed &&", "const silent = closed &&", "incomplete")):
             with self.subTest(new=new):
                 got = self.with_mutant(lambda path: run_all([late], walks=path)[0], old, new)
                 self.assertIn(f"[verdict {verdict}]", record_of(got, "good-sideways-cards", "elm"))

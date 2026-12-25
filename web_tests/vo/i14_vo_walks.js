@@ -359,7 +359,7 @@ export function judge(slug, row, heard, browser, before = null) {
   const shown = words ? OPENING_SHOWN : shownLists(lists);
   const said = heardOf(heard);
   if (words ? /\bBack\b/.test(said.at(-1) ?? '') : lists.some((l) => same(l, said))) return { verdict: 'right', reason: 'as expected' };
-  if (heard.length > 0 && said.length === 0) return { verdict: 'incomplete', reason: `only a hint was heard; expected ${shown}` };
+  if (heard.length > 0 && said.length === 0) return { verdict: 'incomplete', reason: `only ${heard.some(isNotification) ? 'a notification, or that and a hint,' : 'a hint'} was heard; expected ${shown}` };
   if (heard.length === 0 && sameHint(slug, row, before)) return { verdict: 'incomplete', reason: `nothing new was heard after a hint that this stop gives too; expected ${shown}` };
   return wrong(heard.length === 0 ? `nothing was heard; expected ${shown}` : `expected ${shown}`);
 }
@@ -391,8 +391,8 @@ export const LATE = '[late] ';
  * The fault in `late`, the phrases heard after the row had closed, or null:
  * anything but VoiceOver's hints is page speech that came after the row's
  * window, and wrong, and so is help for a role the row's stop does not have
- * (hintFault), unless the row was `silent` when it closed: help alone says
- * nothing against it, late or not; a notification read together with page speech cannot be
+ * (hintFault), unless the row was `silent`, with no page speech heard when
+ * it closed: help alone says nothing against it, late or not; a notification read together with page speech cannot be
  * told apart (mixedNotification), so the row is to be recorded again.
  */
 export function lateFault(slug, row, late, silent = false) {
@@ -416,13 +416,14 @@ export function lateFault(slug, row, late, silent = false) {
  * and a retry may rescue right speech with a failure after it. A row that
  * never closed, since something failed within it, has no late speech and no
  * silence to judge: only a wrong phrase makes it wrong. Silence is final only
- * once the walk has gone on: a row that had heard nothing when it closed, and
- * whose hint then comes late, is what it would be with the hint in time.
+ * once the walk has gone on. A row in which no page speech was heard when it
+ * closed (nothing, or hints and notifications alone) is judged with what came
+ * late as if that had come in time, but that page speech is still late.
  */
 export function rowVerdict(slug, browser, { row, before, heard, late, seen, closed, ended }) {
-  const silent = closed && heard.length === 0;
-  const spoken = closed && (ended || !silent)
-    ? judge(slug, row, silent ? late : heard, browser, before)
+  const silent = closed && heardOf(heard.filter((p) => mixedNotification([p]) === null)).length === 0;
+  const spoken = closed && (ended || heard.length > 0)
+    ? judge(slug, row, silent ? [...heard, ...late] : heard, browser, before)
     : judgeSoFar(slug, row, [...heard, ...late], browser);
   const found = [spoken, judgeState(slug, row, seen), closed ? lateFault(slug, row, late, silent) : null].filter((v) => v !== null);
   return found.find((v) => v.verdict === 'wrong')
