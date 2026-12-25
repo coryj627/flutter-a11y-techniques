@@ -40,11 +40,12 @@ NOTE = "Claude, Review complete, Your run finished group To open the notificatio
 
 def node(code, limit=300):
     """What node prints for `code`, in a process group of its own, which is
-    stopped whole at the limit: a walk that hangs leaves nothing running."""
-    with subprocess.Popen([NODE, "--input-type=module", "-e", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                          text=True, start_new_session=True) as run:
+    stopped whole at the limit: a walk that hangs leaves nothing running. The
+    code goes in on stdin: Linux allows one argument 128 KiB, and it is more."""
+    with subprocess.Popen([NODE, "--input-type=module", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True, encoding="utf-8", start_new_session=True) as run:
         try:
-            out, err = run.communicate(timeout=limit)
+            out, err = run.communicate(code, timeout=limit)
         except subprocess.TimeoutExpired:
             os.killpg(run.pid, signal.SIGKILL)
             raise
