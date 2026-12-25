@@ -1,0 +1,339 @@
+"""web_tests/vo/listener.js, the one poller that listens to VoiceOver for the
+whole of a web VoiceOver walk, run with node under a stand-in clock.
+
+The property: a phrase that stands for one wait and one read is never lost,
+at whatever moment of the walk it is said, and belongs to the row whose
+action had begun when the read that heard it began. A small walk (three
+rows, a pause for quiet, a reading of the page) is run with a phrase said at
+each moment in turn, in steps shorter than a poll, and with each of its
+awaits in turn slow, longer than a listening time, and in turn failing.
+Where each phrase should be is worked out from the times of the calls alone.
+
+STAND_IN is also what tool/test_voiceover_web_i07.py uses."""
+import json
+import os
+import subprocess
+import unittest
+
+from test_voiceover_web_attempt_records import NODE, VO
+
+LISTENER = os.environ.get("VO_LISTENER", os.path.join(VO, "listener.js"))
+
+# A clock that moves only when everything else has come to rest, and
+# VoiceOver and the page as calls that take time on it. `told` holds what
+# VoiceOver says and when; `insert`, { at, phrase }, is said over that for
+# `stands` ms and then cleared, and what it covers or cuts short is said
+# after it (`phrase` may be a function of the calls so far). Each call is logged with the times it was made and answered (a
+# read gives what stands at its end or, `early`, at its start), the nth of all may fail, or, if it is
+# neither a read nor a wait, be `slow` ms slower.
+STAND_IN = r"""
+function standIn({ pollMs = 50, readMs = 0, early = false, fail = null, failAll = null, slow = null, insert = null, error = null } = {}) {
+  let clock = 0; let timers = []; let order = 0;
+  const calls = []; const told = [];
+  const sleep = (ms) => new Promise((resolve) => { timers.push({ at: clock + ms, n: order++, resolve }); });
+  const say = (phrase, after = 0) => { told.push({ at: clock + after, phrase }); };
+  const spoken = () => {
+    const until = insert ? insert.at + insert.stands : 0;
+    if (insert && clock >= insert.at && clock < until) return typeof insert.phrase === 'function' ? insert.phrase(calls) : insert.phrase;
+    let phrase = 'before'; let at = -Infinity;
+    for (const t of told) {
+      if (t.at <= clock && t.at >= at) ({ phrase, at } = t);
+    }
+    return insert && clock >= until && at <= insert.at - insert.stands ? '' : phrase;
+  };
+  const call = (name, fn, ms = 0) => async (...args) => {
+    const c = { name, began: clock, ended: null, failed: false };
+    const n = calls.push(c) - 1;
+    const poll = name === 'read' || name === 'wait';
+    const took = ms + (!poll && slow?.call === n ? slow.ms : 0);
+    const stood = name === 'read' && early ? [fn()] : null;
+    if (took > 0) await sleep(took);
+    try {
+      if (fail === n || failAll === name) throw new Error(error ?? `${name} failed`);
+      c.gave = stood ? stood[0] : await fn(...args);
+      return c.gave;
+    } catch (e) {
+      c.failed = true;
+      throw e;
+    } finally {
+      c.ended = clock;
+    }
+  };
+  // Runs `promise` out, moving the clock to the next timer whenever nothing else can go on.
+  const run = async (promise) => {
+    let settled = false;
+    const end = () => { settled = true; };
+    promise.then(end, end);
+    for (let steps = 0; ; steps++) {
+      await new Promise((resolve) => { setImmediate(resolve); });
+      if (settled) return promise;
+      if (timers.length === 0 || steps > 100000) throw new Error(`the walk never ends: ${JSON.stringify(calls.slice(-5))}`);
+      const next = timers.reduce((a, b) => (b.at < a.at || (b.at === a.at && b.n < a.n) ? b : a));
+      timers = timers.filter((t) => t !== next);
+      clock = next.at;
+      next.resolve();
+    }
+  };
+  return {
+    calls, sleep, say, call, run, now: () => clock,
+    readPhrase: call('read', spoken, readMs), wait: call('wait', () => {}, pollMs),
+  };
+}
+// The row, counted from 0, that a phrase inserted at a moment should be in:
+// that of the last call with isAction(call) made before the read that first
+// hears it. null: none hears it; -1: none had begun.
+function rowOf(calls, isAction, insert, early = false) {
+  const at = (c) => (early ? c.began : c.ended);
+  const read = calls.findIndex((c) => c.name === 'read' && !c.failed && at(c) >= insert.at && at(c) < insert.at + insert.stands);
+  if (read < 0) return null;
+  return calls.slice(0, read).filter(isAction).length - 1;
+}
+"""
+
+# The small walk. Rows 'one', 'two' and 'three'; what each command brings is
+# said 100 ms after it.
+WALK = r"""
+import { withListener } from __LISTENER__;
+__STAND_IN__
+async function walkOf(o = {}) {
+  const vo = standIn(o);
+  const heard = [];
+  let inRead = false; const beside = [];
+  const readPhrase = async () => { inRead = true; try { return await vo.readPhrase(); } finally { inRead = false; } };
+  const act = (name) => vo.call('act', async () => { vo.say(name, 100); return name; }, 20);
+  const row = (ear, name, ms) => ear.row((phrase, late) => heard.push([name, phrase, late]), () => {
+    if (inRead) beside.push(name);
+    return act(name)();
+  }, ms);
+  let error = null; let gave = null; let body = null;
+  try {
+    gave = await vo.run(withListener({ readPhrase, wait: vo.wait, now: vo.now }, async (ear) => {
+      try {
+        const first = await row(ear, 'one', 2000);
+        await ear.quiet(1200, 6000);
+        await row(ear, 'two', 1500);
+        await vo.call('page', () => {}, 30)();
+        await row(ear, 'three', 2000);
+        return first;
+      } finally {
+        body = vo.now();
+      }
+    }));
+  } catch (e) { error = e.message; }
+  const n = vo.calls.length;
+  for (let i = 0; i < 20; i++) await new Promise((resolve) => { setImmediate(resolve); });
+  return { heard, beside, error, gave, body, calls: vo.calls, after: vo.calls.length - n, end: vo.now() };
+}
+"""
+
+
+def node(code):
+    code = WALK.replace("__LISTENER__", json.dumps(LISTENER)).replace("__STAND_IN__", STAND_IN) + code
+    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=False,
+                         timeout=120)
+    if out.returncode:
+        raise AssertionError(out.stderr[-3000:] or f"node ended with {out.returncode}")
+    return json.loads(out.stdout)
+
+
+def walk(**options):
+    return node(f"console.log(JSON.stringify(await walkOf({json.dumps(options)})));")
+
+
+# Every moment, for every call of the walk slow and failing in turn: what is
+# not as it should be. A failed read costs one poll, so the phrase then
+# stands for two.
+SWEEP = r"""
+const poll = { pollMs: 500, readMs: 100, early: __EARLY__ };
+const plain = await walkOf(poll);
+const own = ['one', 'two', 'three'];
+const ways = [{}];
+plain.calls.forEach((c, n) => {
+  ways.push({ fail: n });
+  if (c.name === 'act' || c.name === 'page') ways.push({ slow: { call: n, ms: 4000 } });
+});
+const bad = []; let ran = 0; let owned = 0; const by = {};
+for (const way of ways) {
+  const stands = way.fail !== undefined && plain.calls[way.fail].name === 'read' ? 1200 : 600;
+  for (let at = 0, end = 0; at <= end; at += 170) {
+    const insert = { at, phrase: 'X', stands };
+    const got = await walkOf({ ...poll, ...way, insert });
+    end = got.end;
+    ran += 1;
+    const say = (what) => bad.push([what, way, at, got.heard, got.error]);
+    const xs = got.heard.filter(([, phrase]) => phrase === 'X');
+    const row = rowOf(got.calls, (c) => c.name === 'act', insert, poll.early);
+    // The first read may be the one that fails: then nothing stood before.
+    if (row === null && at <= got.body) say('no read heard it');
+    // A failed read or wait cuts no row short.
+    const act = got.calls.filter((c) => c.name === 'act').at(-1);
+    if (act && !act.failed && got.calls.at(-1).ended < act.ended + 1500) say('cut short');
+    if (xs.length !== (row === null || row < 0 ? 0 : 1)) say('not heard once');
+    if (xs.length && xs[0][0] !== own[row]) say('in the wrong row');
+    if (xs.length) { owned += 1; by[`${xs[0][0]} ${xs[0][2]}`] = true; }
+    if (got.beside.length) say('an action beside a read');
+    if (got.after) say('still reading after the walk');
+    if ((got.error !== null) !== (way.fail !== undefined)) say('the failure');
+    // Each command whose own words came and whose row went on brought them.
+    if (got.error === null && own.some((o) => got.heard.filter(([r, p, late]) => r === o && p === o && !late).length < 1)) say('own words');
+  }
+}
+console.log(JSON.stringify({ ran, owned, ways: ways.length, by, bad: bad.slice(0, 5), nBad: bad.length }));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class NothingSaidIsLost(unittest.TestCase):
+    def test_at_any_moment_with_any_call_slow_or_failing(self):
+        for early in ("false", "true"):
+            with self.subTest(early=early):
+                got = node(SWEEP.replace("__EARLY__", early))
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                # It looked: at every row, in its time and late.
+                self.assertGreater(got["ran"], 1500)
+                self.assertGreater(got["owned"], 1000)
+                self.assertEqual(set(got["by"]), {f"{r} {l}" for r in ("one", "two", "three") for l in ("true", "false")})
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheRules(unittest.TestCase):
+    def reads(self, got):
+        return [c for c in got["calls"] if c["name"] == "read"]
+
+    def test_a_plain_walk(self):
+        got = walk()
+        self.assertEqual(got["heard"], [[r, r, False] for r in ("one", "two", "three")])
+        self.assertIsNone(got["error"])
+        self.assertEqual(got["gave"], "one", "what the action and the walk returned")
+
+    def test_a_row_ends_with_a_read_begun_after_its_listening_time(self):
+        # From the end of its command, however slow: said in the last wait,
+        # a phrase is the row's; said after its last read, it is late.
+        for slow in (None, {"call": 2, "ms": 3000}):
+            got = walk()
+            n = [i for i, c in enumerate(got["calls"]) if c["name"] == "act"][0]
+            options = {} if slow is None else {"slow": {**slow, "call": n}}
+            ended = walk(**options)["calls"][n]["ended"]
+            # The first read at or after the end of the listening time.
+            closing = next(c["began"] for c in self.reads(walk(**options)) if c["began"] >= ended + 2000)
+            self.assertLess(closing, ended + 2000 + 50)
+            for at, late in ((closing - 49, False), (closing, False), (closing + 1, True)):
+                with self.subTest(slow=slow, at=at):
+                    got = walk(**options, insert={"at": at, "phrase": "X", "stands": 50})
+                    self.assertIn(["one", "X", late], got["heard"])
+
+    def test_the_same_words_are_new_after_an_empty_read_only(self):
+        # `insert` clears the phrase that stood before it.
+        got = walk(insert={"at": 1000, "phrase": "", "stands": 50})
+        self.assertEqual([p for r, p, _ in got["heard"] if r == "one"], ["one"], "an empty read is no phrase")
+        got = walk(insert={"at": 1000, "phrase": "one", "stands": 50})
+        self.assertEqual([p for r, p, _ in got["heard"] if r == "one"], ["one"], "the same words, nothing between")
+        got = node("""
+const said = ['base', 'base', 'a', 'a', '', 'a', '  b\\n c ', null, 'base'];
+const heard = [];
+let n = 0;
+await withListener({ readPhrase: async () => said[Math.min(n++, 8)], wait: async () => {}, now: () => n }, async (ear) => {
+  await ear.row((p) => heard.push(p), () => {}, 10);
+});
+console.log(JSON.stringify(heard));""")
+        self.assertEqual(got, ["a", "a", "b c", "base"])
+
+    def test_the_first_read_is_nobodys(self):
+        got = walk(insert={"at": 0, "phrase": "X", "stands": 200})
+        self.assertNotIn("X", [p for _, p, _ in got["heard"]])
+
+    def test_quiet_waits_for_the_last_change_and_no_longer_than_its_limit(self):
+        def times(**o):
+            acts = [c for c in walk(**o)["calls"] if c["name"] == "act"]
+            return acts[0]["ended"] + 2000, acts[1]["began"]
+        closed, then = times()
+        self.assertTrue(1200 <= then - closed <= 1400, then - closed)
+        closed, then = times(insert={"at": 3000, "phrase": "X", "stands": 100})
+        self.assertTrue(3000 + 100 + 1200 <= then <= 3000 + 100 + 1200 + 200, then)
+        got = node("""
+let n = 0;
+let took;
+await withListener({ readPhrase: async () => String(n), wait: async () => { n += 50; }, now: () => n }, async (ear) => {
+  const from = n; await ear.quiet(1200, 6000); took = n - from;
+});
+console.log(JSON.stringify(took));""")
+        self.assertTrue(6000 <= got <= 6100, got)
+
+    def test_the_first_failure_is_thrown_after_the_row_and_one_more_read(self):
+        plain = walk()["calls"]
+        acts = [i for i, c in enumerate(plain) if c["name"] == "act"]
+        for name in ("read", "wait"):
+            with self.subTest(name):
+                n = next(i for i, c in enumerate(plain) if i > acts[1] and c["name"] == name)
+                got = walk(fail=n)
+                self.assertEqual(got["error"], f"{name} failed")
+                self.assertEqual(len([c for c in got["calls"] if c["name"] == "act"]), 2, "the next row does not begin")
+                self.assertIn(["two", "two", False], got["heard"])
+        # One that failed once a row had closed: the next does not begin.
+        closed = max(i for i, c in enumerate(plain) if i < acts[1] and c["name"] == "read") - 1
+        for n in (closed, closed + 1):
+            got = walk(fail=n)
+            self.assertIsNotNone(got["error"])
+            self.assertEqual(len([c for c in got["calls"] if c["name"] == "act"]), 1)
+        # One that failed within a row: that row throws, not a later one.
+        got = node("""
+let n = 0; let said = null;
+await withListener({ readPhrase: async () => { n += 1; if (n === 4) throw new Error('read'); return ''; }, wait: async () => {}, now: () => n },
+  async (ear) => { try { await ear.row(() => {}, () => {}, 5); } catch (e) { said = e.message; } }).catch(() => {});
+console.log(JSON.stringify(said));""")
+        self.assertEqual(got, "read")
+        for n, name in ((acts[1], "act"), (next(i for i, c in enumerate(plain) if c["name"] == "page"), "page")):
+            with self.subTest(name):
+                got = walk(fail=n)
+                self.assertEqual(got["error"], f"{name} failed")
+                self.assertGreaterEqual(self.reads(got)[-1]["began"], got["calls"][n]["ended"])
+        got = node("""
+const at = [];
+let n = 0;
+try {
+  await withListener({ readPhrase: async () => { n += 1; if (n === 3) throw new Error('first'); return ''; }, wait: async () => {}, now: () => n },
+    async (ear) => { await ear.row(() => {}, async () => { while (n < 6) await null; throw new Error('second'); }, 5); });
+} catch (e) { at.push(e.message); }
+console.log(JSON.stringify(at));""")
+        self.assertEqual(got, ["first"])
+
+    def test_a_handler_that_throws_fails_the_walk(self):
+        got = node("""
+let n = 0; let said = null; const heard = [];
+try {
+  await withListener({ readPhrase: async () => String(n), wait: async () => { n += 1; }, now: () => n },
+    (ear) => ear.row((p) => { heard.push(p); if (heard.length === 1) throw new Error('handler'); }, () => {}, 5));
+} catch (e) { said = e.message; }
+console.log(JSON.stringify([said, heard.length > 3]));""")
+        self.assertEqual(got, ["handler", True])
+
+    def test_it_gives_up_when_every_read_or_every_wait_fails(self):
+        for name in ("read", "wait"):
+            with self.subTest(name):
+                got = walk(failAll=name)
+                self.assertEqual(got["error"], f"{name} failed")
+                self.assertLessEqual(len([c for c in got["calls"] if c["name"] == name]), 3)
+                self.assertEqual(got["after"], 0)
+        # While a command still runs: that is awaited, and then thrown.
+        got = node("""
+const got = [];
+for (const name of ['readPhrase', 'wait']) {
+  const vo = standIn();
+  let broken = false; let ended = false; let error = null; let tries = 0;
+  const failing = async () => {
+    if (!broken) return vo[name]();
+    if (++tries > 50) await vo.sleep(1000);
+    throw new Error('gone');
+  };
+  try {
+    await vo.run(withListener({ readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now, [name]: failing },
+      (ear) => ear.row(() => {}, async () => { broken = true; await vo.sleep(5000); ended = true; }, 2000)));
+  } catch (e) { error = e.message; }
+  got.push([tries, ended, error, vo.now() < 5200]);
+}
+console.log(JSON.stringify(got));""")
+        self.assertEqual(got, [[3, True, "gone", True]] * 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
