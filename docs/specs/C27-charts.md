@@ -181,7 +181,7 @@ What the web VoiceOver judge requires, and what it lets by
 
 | At a row | Required | Allowed beside it, never in its place |
 | --- | --- | --- |
-| Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help, where it names the role of the row's own stop and no other ("You are currently on a …", also with a place, ", 3 of 5", and "inside of web content"), or names no role ("To exit this web area, …"; "Press Control-Option-Command-Slash …"); a macOS notification alone. Help that names any other role makes the row wrong, after the row's words, in one phrase with them, or late, and so does a sentence that names one by how to act on it ("To move between items in this list, …"). The help that is right for the stop before is shown and not judged when it is the first thing heard: it can come after the wait for it has ended. A row where only allowed help was heard is incomplete and recorded again. A notification read together with page speech, during the row or after it, spoils the row, unless what was heard clean is wrong: a wrong phrase, one said twice, or one out of order |
+| Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help, where it names the role of the row's own stop and no other ("You are currently on a …", also with a place, ", 3 of 5", and "inside of web content"), or names no role ("To exit this web area, …"; "Press Control-Option-Command-Slash …"); a macOS notification alone. Help that names any other role makes the row wrong, after the row's words, in one phrase with them, or late, and so does a sentence that names one by how to act on it ("To move between items in this list, …"). The help that is right for the stop before is shown and not judged when it is the first thing heard: it can come after the wait for it has ended. A whole notification before that help, or in it, changes nothing. A row where only allowed help was heard is incomplete and recorded again. A notification read together with page speech, during the row or after it, spoils the row, unless what was heard clean is wrong: a wrong phrase, one said twice, or one out of order |
 | A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts, and C27's second, which failed |
 | A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | A heading's help with its own level; the button's, and "To click this button, press Control-Option-Space". Before the title it is the Back button's help that is left out when it is the first thing heard; the words "Back button" there make the row wrong |
 
@@ -200,9 +200,9 @@ Silence is wrong once that wait is over, but for one case: when the last thing
 heard before the move was a hint that this stop gives too, its words can have
 been missed and its hint cannot be told from the one before, so the row is
 incomplete. So is a row where only a hint that is right for its stop was
-heard, and a row that heard nothing in its time and then, late, a hint of any
-role: with no words heard, nothing shows which stop it is about. Once a row is
-wrong, nothing later makes it anything else; a row whose move failed is wrong
+heard, and a row that heard nothing in its time, or only a whole notification,
+and then, late, a hint of any role: with no words heard, nothing shows which
+stop it is about. Once a row is wrong, nothing later makes it anything else; a row whose move failed is wrong
 only if what was heard is. The same words after an empty read were said again;
 said again with no empty read between, they cannot be told from silence. A stop
 too many is heard only before the last row: the walk does not move past it, and

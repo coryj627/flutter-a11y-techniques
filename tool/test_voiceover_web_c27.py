@@ -93,7 +93,8 @@ def verdicts(cases, judge="judge"):
 # `takes`, by row, how many polls the move lasts; `fails`, the row whose move
 # fails once it has lasted that long; `startDelay`, how much later (ms) Back is
 # said; `noBackHelp`, its help is not, so that the wait after it ends at its
-# limit; `late`, by row, what is said once the row has closed; `seen`, by row,
+# limit; `late`, by row, what is said once the row has closed
+# (`lateBy` ms after that); `seen`, by row,
 # what the page's reading gives; `readTakes`, by row, how many polls that
 # lasts, and `readFails`, the row whose reading then fails; `help`, { own,
 # after, afterOf, drops }: each row's phrase is said `own` ms after its move
@@ -158,7 +159,7 @@ async function run(sc, fail = null, more = {}) {
         })();
       } else sayAll(sc.phrases?.[row] ?? [own], sc.delay?.[row] ?? 0);
       const takes = (sc.takes?.[row] ?? 0) * poll;
-      if (sc.late?.[row] !== undefined) sayAll([sc.late[row]], takes + w.LISTEN_MS);
+      if (sc.late?.[row] !== undefined) sayAll([sc.late[row]], takes + w.LISTEN_MS + (sc.lateBy ?? 0));
       if (takes) await vo.sleep(takes);
       if (sc.fails === row) throw new Error('the move failed');
     }),
@@ -460,10 +461,13 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
     def test_a_false_hint_after_the_last_rows_time_is_heard(self):
         # After its 3 s, while the walk waits for the last stop's help.
         walk = "good-series-shapes"
-        for hint, verdict in ((HELP["switch"], "wrong"), (TEXT_HELP, "right")):
-            [lines] = once([{"walk": walk, "late": {"last-year": hint}}])
-            self.assertEqual(verdict_of(lines, walk, "last-year"), verdict)
-            self.assertTrue(any(f"-last-year [verdict {verdict}] [attempt 1]" in l and f"[late] {hint}" in l for l in lines))
+        # At once the listener's own last read would hear it, without a wait.
+        for by in (0, 200, 500):
+            for hint, verdict in ((HELP["switch"], "wrong"), (TEXT_HELP, "right")):
+                with self.subTest(by=by, hint=hint):
+                    [lines] = once([{"walk": walk, "late": {"last-year": hint}, "lateBy": by}])
+                    self.assertEqual(verdict_of(lines, walk, "last-year"), verdict)
+                    self.assertIn(f"[late] {hint}", row_line(lines, walk, "last-year"))
 
     def test_a_wait_reads_though_the_clock_ticks_between_two_looks_at_it(self):
         # I14's first recording lost an attempt so: a pause of 1 ms was over
@@ -701,18 +705,22 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                     self.assertEqual(run_result(lines, walk), ("FAIL", 1))
 
     def test_the_hints_of_a_list_item_and_of_a_chosen_radio_button_are_wrong_on_every_row(self):
-        # Heard in I16's and I13's first recordings. C27 has neither, and the
-        # helpers' pattern, which takes one word for a role, cuts both in two.
+        # Heard in I16's and I13's first recordings. C27 has neither. The
+        # helpers' pattern (HINT_SENTENCES), which the judge once used, cuts
+        # these two in two, and takes the other forms out whole: so each is
+        # to be wrong as it was heard, and not for what is left of it.
         walk = "good-data-points"
         rows = expected()[walk]
         item, radio = "You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4."
-        for help_ in (item, radio, item[:-1] + ", inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."):
+        for help_ in (item, radio, item[:-1] + ", inside of web content.", "You are currently on a list, inside of web content.",
+                      "You are currently on a radio button.", "To select this option, press Control-Option-Space."):
             for row, own in rows.items():
                 for scenario in ({"phrases": {row: [own, help_]}}, {"phrases": {row: [f"{own}. {help_}"]}},
                                  {"phrases": {row: [help_, own]}}, {"late": {row: help_}}):
                     with self.subTest(row=row, scenario=scenario):
                         [lines] = once([{"walk": walk, **scenario}])
                         self.assertEqual(verdict_of(lines, walk, row), "wrong", lines)
+                        self.assertIn(help_, row_line(lines, walk, row).split("(wrong: ", 1)[1])
                         self.assertEqual(run_result(lines, walk), ("FAIL", 1))
 
     def test_help_may_name_only_the_role_of_its_own_stop(self):
@@ -769,6 +777,49 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 said = (scenario.get("phrases") or scenario["late"])["title"]
                 for phrase in [said] if isinstance(said, str) else said:
                     self.assertIn(phrase, row_line(lines, walk, "title"))
+
+    def test_a_whole_notification_does_not_end_the_help_of_the_stop_before(self):
+        # Before that help, between two phrases of it, and after it, at every
+        # change of role and at the title.
+        walk = "good-data-points"
+        rows = expected()[walk]
+        before = dict(zip(list(rows)[1:], rows))
+        slider = "You are currently on a slider."
+        cases = []
+        for row in ("title", "about", "example", "chart", "switch", "q2"):
+            own = rows[row]
+            theirs = HELP.get(before[row], TEXT_HELP) if row in before else BUTTON_HELP
+            other = theirs.split(", inside")[0] + "."
+            starts = ([NOTE, theirs], [theirs, NOTE, other], [theirs, NOTE], [NOTE, theirs, NOTE])
+            for start in starts:
+                cases += [(row, [*start, own], {}, "right"), (row, [*start, own], {"takes": {row: 8}}, "right"), (row, start, {}, "incomplete"),
+                          (row, start, {"takes": {row: 8}, "fails": row}, "incomplete"),
+                          # Help of a third role beside it, and page speech.
+                          (row, [*start, slider, own], {}, "wrong"), (row, [slider, *start, own], {}, "wrong"),
+                          (row, [*start, own, slider], {}, "wrong"), (row, [*start, "Wrong words", own], {}, "wrong"),
+                          (row, [*start, own], {"late": {row: slider}}, "wrong")]
+            if row != "q2":  # the same role: there it is right after the row's words too
+                cases += [(row, [NOTE, own, theirs], {}, "wrong"), (row, [own, NOTE, theirs], {}, "wrong")]
+            # One read together with page speech spoils the row, as ever.
+            cases += [(row, [MIXED, own], {}, "incomplete-notification"), (row, [theirs, MIXED, own], {}, "incomplete-notification"),
+                      (row, [NOTE, theirs, MIXED, own], {}, "incomplete-notification"),
+                      (row, [NOTE, theirs, f"{own} {NOTE}"], {}, "incomplete-notification")]
+        got = once([{"walk": walk, "noBackHelp": True, "phrases": {row: phrases}, **more} for row, phrases, more, _ in cases])
+        for (row, phrases, more, verdict), lines in zip(cases, got):
+            with self.subTest(row=row, phrases=phrases, more=more):
+                self.assertEqual(verdict_of(lines, walk, row), verdict, lines)
+                self.assertEqual(run_result(lines, walk), ("FAIL", 1) if verdict == "wrong" else ("PASS", 0))
+                self.assertIn(" / ".join(phrases), row_line(lines, walk, row))
+
+    def test_a_row_that_heard_only_a_notification_is_silent_for_late_help(self):
+        # As a row that heard nothing: no words show which stop it is about.
+        walk = "good-data-points"
+        cases = [(row, late, verdict) for row in expected()[walk]
+                 for late, verdict in (("You are currently on a slider.", "incomplete"), (HELP["switch"], "incomplete"), (TEXT_HELP, "incomplete"),
+                                       ("You are currently on a slider. Garden", "wrong"), ("Wrong words", "wrong"))]
+        for (row, late, verdict), lines in zip(cases, once([{"walk": walk, "phrases": {row: [NOTE]}, "late": {row: late}} for row, late, _ in cases])):
+            with self.subTest(row=row, late=late):
+                self.assertEqual(verdict_of(lines, walk, row), verdict, lines)
 
     def test_every_rows_role_is_the_one_its_phrase_says(self):
         for walk, rows in expected().items():

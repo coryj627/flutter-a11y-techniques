@@ -379,7 +379,7 @@ const ONLY_THE_SAME_HINT = { verdict: 'incomplete', reason: 'nothing new was hea
 const anyHelpOnly = (phrase) => mixedNotification([phrase]) === null && (isHint(phrase) || wordsIn(phrase) === '');
 /**
  * What is judged of `late`, heard after a row closed. If the row had heard
- * nothing (`silent`), VoiceOver's help alone leaves it incomplete, whatever
+ * nothing, or whole notifications only (`silent`), VoiceOver's help alone leaves it incomplete, whatever
  * role it names: with no words heard, nothing shows which stop it is about.
  */
 const lateToJudge = (silent, late) => (silent ? late.filter((p) => !anyHelpOnly(p)) : late);
@@ -413,10 +413,13 @@ export function lateFault(row, late) {
  * same sentence after the row's own phrase, or late, is about this stop,
  * and is judged, and so is help that names a role `from` does not have. The
  * first row follows the Back button (`from` BACK), whose help is left out by
- * the same rule; its words are not, there or anywhere.
+ * the same rule; its words are not, there or anywhere. A whole notification
+ * can stand before that help or in it: it does not end it, and is no speech
+ * either. One read together with page speech does end it, and is judged. The
+ * row's record shows every phrase, those left out here too.
  */
 function withoutHelpBefore(from, phrases) {
-  const start = phrases.findIndex((p) => !helpOnly(from, p));
+  const start = phrases.findIndex((p) => !isNotification(p) && !helpOnly(from, p));
   return start === -1 ? [] : phrases.slice(start);
 }
 
@@ -451,7 +454,7 @@ export function rowOfWalk({ browser, walk, row, from, standing, log }) {
   let done = false;
   let last = null; // { record, verdict }
   const verdictNow = () => {
-    const later = lateToJudge(heard.length === 0, late);
+    const later = lateToJudge(heard.every(isNotification), late);
     if (judged === null) return judgeSoFar(walk, row, withoutHelpBefore(from, [...heard, ...later]));
     const verdict = rowVerdict(walk, judged, seen, done);
     return verdict.verdict === 'wrong' ? verdict : (lateFault(row, later) ?? verdict);
