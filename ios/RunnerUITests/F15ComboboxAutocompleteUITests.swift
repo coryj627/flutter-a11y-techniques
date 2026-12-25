@@ -426,13 +426,25 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
         while !typed && Date().timeIntervalSince(start) < 4 { typed = (field.value as? String) == "l" }
       }
       if !typed { report("NOT TYPED \(slug) launch \(launches)"); continue }
-      if launches == 1 && budget < 200 { ask("probe.dump"); sleep(3) }
-      for n in 1...6 {
+      if budget < 200 {
+        // The short job: does an update that names an unknown child empty
+        // the tree by itself?
+        ask("probe.dump"); sleep(2)
+        for n in 1...40 {
+          ask("probe.poison")
+          usleep(1_200_000)
+          let left = app.textFields.count
+          if left == 0 || n % 10 == 0 { report("POISON launch \(launches) try \(n)") }
+          if left == 0 { ask("probe.dump"); sleep(2); break }
+        }
+        continue
+      }
+      for n in 1...8 {
         app.typeKey(n % 2 == 1 ? "o" : XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
         keys += 1
         let start = Date()
         var gone = false
-        while Date().timeIntervalSince(start) < 3 {
+        while Date().timeIntervalSince(start) < 2.2 {
           let f = app.textFields.count
           _ = app.keyboards.count
           if f == 0 { gone = true; break }

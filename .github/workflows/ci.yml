@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { copy: smoke, seconds: 90 }
+          - { copy: smoke, seconds: 150 }
           - { copy: a, seconds: 2700 }
           - { copy: b, seconds: 2700 }
           - { copy: c, seconds: 2700 }

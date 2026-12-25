@@ -58,6 +58,9 @@ enum AXProbe {
     }
     listen("probe.layoutChanged") { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
     listen("probe.screenChanged") { UIAccessibility.post(notification: .screenChanged, argument: nil) }
+    listen("probe.poison") {
+      FileManager.default.createFile(atPath: NSTemporaryDirectory() + "axprobe-poison", contents: nil)
+    }
     listen("probe.reset") {
       guard let v = flutterView() else { return }
       let list = v.accessibilityElements
