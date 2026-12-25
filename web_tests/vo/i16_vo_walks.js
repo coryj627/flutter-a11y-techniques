@@ -19,9 +19,11 @@
 // test holds this), so a cursor that did not move is a row with its phrase
 // missing.
 //
-// A move is sent with `{ capture: false }` (moveNext): with Guidepup's own
+// VoiceOver is read beside the move and not only after it (capture), and the
+// move is sent with `{ capture: false }` (moveNext): with Guidepup's own
 // capture on, next() returns only after it has polled for speech, and what
-// was said and replaced meanwhile would never be read here.
+// is said and replaced meanwhile would never be read. Guidepup's log is not
+// used: it holds one sample.
 //
 // A row in which only a hint or a notification was heard is incomplete: the
 // reader missed the stop's own speech. That hint can be the one of the row before,
@@ -230,22 +232,25 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
- * awaits `wait()` in turn until `ms` have passed. Returns the new phrases and
- * the last read: a phrase is new when it is not the one read just before it,
- * the first compared with `before`, the phrase from before the action. So
- * only unchanged reads are left out, and speech that goes on, or goes
- * quiet, and comes back to a phrase is kept. `onPhrase(phrases)` is called on
- * every new phrase, synchronously, before the next wait or read: the walk
- * holds the row's verdict there, so that a wrong phrase is kept even if the
- * polling or a later read throws.
+ * Starts `action` and, beside it and not after it, reads VoiceOver's last
+ * phrase with `readPhrase()` and awaits `wait()` in turn, until `ms` have
+ * passed since the action ended. Returns the new phrases and the last read: a
+ * phrase is new when it is not the one read just before it, the first
+ * compared with `before`, the phrase from before the action. So only
+ * unchanged reads are left out, and speech that goes on, or goes quiet, and
+ * comes back to a phrase is kept. `onPhrase(phrases)` is called on every new
+ * phrase, synchronously, before the next wait or read: the walk holds the
+ * row's verdict there, so that a wrong phrase is kept even if the polling, a
+ * later read or the action itself throws. An action that failed is thrown
+ * on, once the read that was under way has been held.
  */
 export async function capture({ before, readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
-  await action();
   const heard = [];
   let last = before;
-  const end = now() + ms;
-  while (now() < end) {
+  let end = null;
+  let failed = null;
+  (async () => action())().then(() => { end = now() + ms; }, (error) => { failed = { error }; });
+  while (failed === null && (end === null || now() < end)) {
     const phrase = tidy(await readPhrase());
     if (phrase && phrase !== last) {
       heard.push(phrase);
@@ -254,6 +259,7 @@ export async function capture({ before, readPhrase, wait, action, ms, onPhrase =
     last = phrase;
     await wait();
   }
+  if (failed) throw failed.error;
   return { heard, last };
 }
 

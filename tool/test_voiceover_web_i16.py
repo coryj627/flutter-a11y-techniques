@@ -149,7 +149,7 @@ class NothingSaidVanishes(unittest.TestCase):
         return json.loads(node(
             f"const reads = {json.dumps(reads)}; let i = 0; let t = 0;\n"
             f"const got = await w.capture({{ before: {json.dumps(before)}, ms: reads.length, now: () => t,\n"
-            "  action: async () => {}, readPhrase: async () => reads[i++], wait: async () => { t += 1; } });\n"
+            "  action: async () => {}, readPhrase: async () => reads[Math.min(i++, reads.length - 1)], wait: async () => { t += 1; } });\n"
             "console.log(JSON.stringify(got));"))
 
     def test_only_unchanged_reads_are_left_out(self):
@@ -157,24 +157,64 @@ class NothingSaidVanishes(unittest.TestCase):
         self.assertEqual(self.capture("A", ["A", "", "A"]), {"heard": ["A"], "last": "A"})
         self.assertEqual(self.capture("A", ["B", "", "B"]), {"heard": ["B", "B"], "last": "B"})
 
-    def move(self, call, says):
-        # A stand-in for Guidepup's VoiceOver, on a clock of 50 ms steps: it
-        # says a phrase of `says` every 100 ms from the key on, and next()
-        # returns 300 ms later unless it is told not to capture.
+    def move(self, action, says):
+        # A stand-in for VoiceOver on a clock of 50 ms steps, which says a
+        # phrase of `says` every 100 ms from the key on. slow() is a command
+        # that returns 300 ms after its key, fails() one that then fails. The
+        # walk's own waits move the clock; slow() moves it itself when nobody
+        # reads beside it, so that such a walk fails here and does not hang.
+        # Judged, held and printed as the walk does, then a passing retry.
         return json.loads(node(
-            f"const says = {json.dumps(says)}; let t = 0; let sent = null;\n"
-            "const voiceOver = { next: async (o) => { sent = t; if (o?.capture !== false) t += 300; } };\n"
+            f"import {{ keepAttempts }} from {json.dumps(os.path.join(VO, 'vo_attempts.js'))};\n"
+            f"const says = {json.dumps(says)}; let t = 0; let sent = null; const [slug, row] = ['good-material', 'garden'];\n"
+            "const slow = async () => { sent = t; for (let n = 0; t < sent + 300; n++) { await null; if (n > 9999) t += 50; } };\n"
+            "const fails = async () => { await slow(); throw new Error('the command failed'); };\n"
+            "const asked = []; const voiceOver = { next: async (o) => { asked.push(o); await slow(); } };\n"
             "const last = () => (sent === null ? 'before' : says[Math.min(Math.floor((t - sent) / 100), says.length - 1)]);\n"
-            "const got = await w.capture({ before: 'before', ms: 3000, now: () => t,\n"
-            f"  action: () => {call}, readPhrase: async () => last(), wait: async () => {{ t += 50; }} }});\n"
-            "console.log(JSON.stringify(got.heard));"))
+            "const lines = []; const log0 = console.log; console.log = (l) => lines.push(String(l));\n"
+            "let hook = null; let retry = 0; let error = null; let ended = null;\n"
+            "const begin = keepAttempts({ afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) }, w.abortedRecord);\n"
+            "const log = begin('chromium', slug);\n"
+            "try {\n"
+            "  const { settle } = await w.walkRow({ browser: 'chromium', slug, row, log, before: 'before', ms: 3000, now: () => t,\n"
+            f"    action: {action}, readPhrase: async () => last(), wait: async () => {{ t += 50; }},\n"
+            "    observe: { page: async () => 'Watering cans' } });\n"
+            "  ended = t - sent; settle(last());\n"
+            "} catch (e) { error = e.message; }\n"
+            "await hook({}, { status: 'failed', error: { message: error ?? 'the test failed' } });\n"
+            "retry = 1;\n"
+            "for (const s of w.ALL) {\n"
+            "  const l = begin('chromium', s);\n"
+            "  for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);\n"
+            "  l.done(); await hook({}, { status: 'passed' });\n"
+            "}\n"
+            "console.log = log0;\n"
+            "console.log(JSON.stringify({ lines, error, ended, asked }));"))
 
-    def test_what_is_said_while_a_command_runs_is_read(self):
-        says = ["Back button", "Garden button 2 of 3"]
-        self.assertEqual(self.move("w.moveNext(voiceOver)", says), says)
-        self.assertEqual(judge("good-material", "garden", says), "wrong")
-        # The control: with Guidepup's capture on, the wrong phrase is lost.
-        self.assertEqual(self.move("voiceOver.next()", says), says[1:])
+    def test_what_is_said_while_a_command_runs_is_judged(self):
+        right, old_hint = "Garden button 2 of 3", "You are currently on a button, inside of web content."
+        for action, says, verdict, passes in [
+                ("slow", ["Back button", right], "wrong", False),
+                ("slow", [right, old_hint], "right", True),
+                ("slow", [old_hint, right], "right", True),
+                ("slow", [right, "", right], "wrong", False),
+                ("fails", ["Back button", right], "wrong", False),
+                ("fails", [right], "incomplete", True)]:
+            with self.subTest(action=action, says=says):
+                got = self.move(action, says)
+                first = [l for l in got["lines"] if "[attempt 1]" in l and "good-material-garden" in l]
+                self.assertEqual(len(first), 1, got["lines"])
+                self.assertIn(f"[verdict {verdict}]", first[0])
+                self.assertEqual(got["error"], "the command failed" if action == "fails" else None)
+                text, _ = generate("I16", got["lines"], returncode=0, failed=["good-material"])
+                self.assertTrue(result(text).startswith("Result: PASS" if passes else "Result: FAIL"), result(text))
+
+    def test_the_listening_time_counts_from_the_end_of_the_command(self):
+        self.assertGreaterEqual(self.move("slow", ["Garden button 2 of 3"])["ended"], 3300)
+
+    def test_a_move_turns_guidepups_own_capture_off(self):
+        got = self.move("() => w.moveNext(voiceOver)", ["Garden button 2 of 3"])
+        self.assertEqual(got["asked"], [{"capture": False}])
 
     def test_the_spec_sends_no_command_but_moveNext(self):
         with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
@@ -348,8 +388,11 @@ const missing = []; const early = []; let stopped = null;
 for (let i = 0; i < full.calls.length; i++) {
   const got = await run(i);
   const wrong = got.lines.some((l) => l.includes('[attempt 1]') && l.includes('[verdict wrong]'));
-  if (seen !== null && i > seen && !wrong) missing.push([i, ...full.calls[i]]);
-  if ((seen === null || i <= seen) && wrong) early.push([i, ...full.calls[i]]);
+  // The walk reads beside its command: with a failing command the read that
+  // was under way is still made, so each run is held to what it saw itself.
+  const saw = sc.kind === 'missing' ? i > seen : got.seen !== null;
+  if (saw && !wrong) missing.push([i, ...full.calls[i]]);
+  if (!saw && wrong) early.push([i, ...full.calls[i]]);
   if (i === (seen ?? 0) + 1) stopped = got.lines;
 }
 console.log(JSON.stringify({ n: full.calls.length, seen, firstWrong: full.firstWrong, missing, early, lines: stopped ?? full.lines }));
