@@ -66,6 +66,8 @@ final class ProbeC27UITests: XCTestCase {
     }
     func walk(_ id: String, _ when: String) throws {
       try vo.enable()
+      // Off again however the walk ends (added after the run).
+      defer { try? vo.disable() }
       var heard: [String] = []
       for _ in 0..<16 {
         let s = say()
@@ -73,7 +75,6 @@ final class ProbeC27UITests: XCTestCase {
         if s.hasPrefix("\(id) taps") { break }
       }
       log("VO \(id) \(when): \(heard.joined(separator: " / "))")
-      try vo.disable()
     }
     for id in ids {
       open(id)

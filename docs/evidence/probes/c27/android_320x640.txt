@@ -1,5 +1,5 @@
 during the run: Physical size: 1080x2424 Override size: 320x640  Physical density: 420 Override density: 160 
 > Task :app:connectedDebugAndroidTest
-BUILD SUCCESSFUL in 1m 27s
+BUILD SUCCESSFUL in 1m 32s
 after reset: Physical size: 1080x2424  Physical density: 420 
-From the run's result file: tests="11" failures="0" errors="0" skipped="1" (the skipped one is talkBackWalk, which needs TalkBack on)
+From the run's result file: tests="12" failures="0" errors="0" skipped="1" (the skipped one is talkBackWalk, which needs TalkBack on)

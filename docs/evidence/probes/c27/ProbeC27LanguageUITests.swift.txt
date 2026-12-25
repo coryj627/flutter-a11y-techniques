@@ -21,6 +21,8 @@ final class ProbeC27LanguageUITests: XCTestCase {
     guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
     let vo = XCUIDevice.shared.voiceOverService
     try vo.enable()
+    // Off again however the walk ends (added after the run).
+    defer { try? vo.disable() }
     var heard: [String] = []
     for _ in 0..<16 {
       let s: String
@@ -28,7 +30,6 @@ final class ProbeC27LanguageUITests: XCTestCase {
       heard.append(s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " "))
       if heard.last!.hasPrefix("\(id) taps") { break }
     }
-    try vo.disable()
     log("\(id) \(when): \(heard.joined(separator: " / "))")
     #else
     throw XCTSkip("needs Xcode 27")
