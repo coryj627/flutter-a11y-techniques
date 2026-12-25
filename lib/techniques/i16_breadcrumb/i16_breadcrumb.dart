@@ -12,21 +12,29 @@ final i16Breadcrumb = Technique(
       'current page: a list of the pages above it, in order, each of which '
       'opens its page, and the current page last.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.limitation(
-      'Nothing says that the trail is a landmark (limitation FL-019): its '
-      'name is a stop of its own before the crumbs (FL-320). The list has no '
-      'size (FL-311).',
+    AppPlatform.android: PlatformStatus.applies(
+      note:
+          'TalkBack reads the name "Breadcrumb", "In list", each crumb as a '
+          'button and the current page as text, in order. The good examples '
+          'also meet smaller limitations: nothing says that the trail is a '
+          'landmark (FL-019), its name is a stop of its own (FL-320), and '
+          'the list has no size (FL-311).',
     ),
-    AppPlatform.ios: PlatformStatus.limitation(
-      'Nothing says that the trail is a landmark (limitation FL-019) or that '
-      'the crumbs are a list (FL-310): its name is a stop of its own before '
-      'the crumbs (FL-320).',
+    AppPlatform.ios: PlatformStatus.applies(
+      note:
+          'VoiceOver reads the name "Breadcrumb", each crumb as a button and '
+          'the current page as text, in order. The good examples also meet '
+          'smaller limitations: nothing says that the trail is a landmark '
+          '(FL-019) or that the crumbs are a list (FL-310), and the name is '
+          'a stop of its own (FL-320).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
-      'Flutter has no link widget (limitation FL-221) and no breadcrumb '
-      'widget (FL-840): the crumbs are buttons, not links. The landmark, its '
-      'name, the list, the order and the Tab key work. The Cupertino example '
-      'also meets a limitation of its buttons: Enter does nothing (FL-002).',
+      'No Flutter widget makes a link (limitation FL-221), and there is no '
+      'breadcrumb widget (FL-840), so the crumbs are buttons. A link can be '
+      'made by hand with Semantics(link: true, linkUrl:), as C03 does. The '
+      'landmark, its name, the list, the order and the Tab key work. The '
+      'Cupertino example also meets a limitation of its buttons: Enter does '
+      'nothing (FL-002).',
     ),
   },
   wcag: const [

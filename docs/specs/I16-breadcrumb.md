@@ -28,34 +28,38 @@ signs between the names are not read.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Limitation | Limitation | Limitation |
+| Applies | Applies | Limitation |
 
-- **Web.** The crumbs have to be links (R3). Flutter has no link widget
-  ([FL-221](../flutter-limitations.md#fl-221)) and no breadcrumb widget
-  ([FL-840](../flutter-limitations.md#fl-840)), so they are buttons. The
-  status rests on this one requirement. The landmark, its name, the list,
+- **Web.** The crumbs have to be links (R3). No Flutter widget makes a link
+  ([FL-221](../flutter-limitations.md#fl-221)), and there is no breadcrumb
+  widget ([FL-840](../flutter-limitations.md#fl-840)), so the crumbs are
+  buttons. A link can be made by hand with `Semantics(link: true, linkUrl:)`,
+  as C03 does (section 4.1). [C03](C03-stand-alone-link.md) applies on the web
+  because its good links are kept as flagged custom solutions
+  ([the register](../custom-solutions.md#c03-stand-alone-link)), and I16 has
+  no custom example, so here the shortfall of Flutter's own widgets is a
+  limitation. The status rests on this one requirement. The landmark, its name, the list,
   the order and the Tab key work. `good-cupertino` also meets a limitation of
   its buttons: Enter does nothing
   ([FL-002](../flutter-limitations.md#fl-002)).
-- **Android.** Nothing says that the trail is a landmark (R1;
-  [FL-019](../flutter-limitations.md#fl-019)): its name is a stop of its own
-  before the crumbs ([FL-320](../flutter-limitations.md#fl-320)). The list
-  has no size ([FL-311](../flutter-limitations.md#fl-311)). Expected.
-- **iOS.** Nothing says that the trail is a landmark (R1;
-  [FL-019](../flutter-limitations.md#fl-019)) or that the crumbs are a list
-  (R2; [FL-310](../flutter-limitations.md#fl-310)): its name is a stop of its
-  own before the crumbs ([FL-320](../flutter-limitations.md#fl-320)).
-  Expected.
-
-**The two mobile statuses are not final.** Every source for this pattern is
-a web document. Whether a requirement found only in a web document counts
-against Android and iOS is a decision the owner has not made (C17 asks the
-same). If it does not count, both platforms are "applies" once the
-measurements are in.
+- **Android.** Every requirement counted there is met (section 4). TalkBack
+  reads the name "Breadcrumb", "In list", each crumb as a button and the
+  current page as text, in order. The good examples also meet three smaller
+  limitations: nothing says that the trail is a landmark
+  ([FL-019](../flutter-limitations.md#fl-019)), its name is a stop of its own
+  before the crumbs ([FL-320](../flutter-limitations.md#fl-320)), and the list
+  has no size ([FL-311](../flutter-limitations.md#fl-311)).
+- **iOS.** Every requirement counted there is met (section 4). VoiceOver reads
+  the name "Breadcrumb", each crumb as a button and the current page as text,
+  in order. The good examples also meet three smaller limitations: nothing
+  says that the trail is a landmark
+  ([FL-019](../flutter-limitations.md#fl-019)) or that the crumbs are a list
+  ([FL-310](../flutter-limitations.md#fl-310)), and the name is a stop of its
+  own ([FL-320](../flutter-limitations.md#fl-320)).
 
 By the owner's rule of 2026-11-23, a platform with a limitation has no good
-example: the two examples called good meet every requirement but those marked
-"no" in section 4.
+example: the two examples called good are right on Android and iOS, and on
+the web they meet every requirement but those marked "no" in section 4.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -84,15 +88,36 @@ a name and a role. What is not met is the pattern.
 | R6 | The separators are not read | APG: Breadcrumb example |
 
 The Android and iOS reference repositories of this project have no
-breadcrumb page, so no requirement comes from them.
+breadcrumb page. Every source above is a web document, but the parts are not
+all asked by the web alone:
+
+- **Counted on every platform**, because WCAG asks for them of any content:
+  that the trail can be known for what it is (the name in R1; 1.3.1), the
+  order (R2; 1.3.1), that the current page is not one more control and comes
+  last (R4), the keyboard (R5; 2.1.1), and that separators are not read (R6).
+- **Not counted on Android and iOS**, because for a breadcrumb trail only a
+  web document asks for them: the landmark role (R1), the list (R2) and links
+  (R3). They are recorded here and give no limitation status there. F17 set
+  this (its section 2) and C07 follows it.
+
+The list is the closest of the three. The Android reference repositories ask
+that content shown as a list be one, with its size
+([S08](S08-list-semantics.md), R2 and R3), and S08 is a limitation on both
+platforms for it. A trail is not shown as a list: it is a path, one line with
+arrows. That it should be a list as well comes from the APG and G65 alone.
+UIKit does have a landmark container type, which Flutter does not set
+([FL-019](../flutter-limitations.md#fl-019)); no source of this project asks
+for it.
 
 Met by the good examples:
 
-| | Web | Android (expected) | iOS (expected) |
+| | Web | Android | iOS |
 | --- | --- | --- | --- |
-| R1 landmark and name | yes | the name yes, the landmark **no** ([FL-019](../flutter-limitations.md#fl-019)) | the same |
-| R2 list, order | yes | yes, with no size ([FL-311](../flutter-limitations.md#fl-311)) | the order yes, the list **no** ([FL-310](../flutter-limitations.md#fl-310)) |
-| R3 links | **no**: buttons ([FL-221](../flutter-limitations.md#fl-221)) | buttons | buttons |
+| R1 the name | yes | yes, a stop of its own ([FL-320](../flutter-limitations.md#fl-320)) | the same |
+| R1 the landmark | yes | not counted: no ([FL-019](../flutter-limitations.md#fl-019)) | not counted: no |
+| R2 the order | yes | yes | yes |
+| R2 the list | yes | not counted: yes, with no size ([FL-311](../flutter-limitations.md#fl-311)) | not counted: no ([FL-310](../flutter-limitations.md#fl-310)) |
+| R3 links | **no**: buttons ([FL-221](../flutter-limitations.md#fl-221)) | not counted: buttons | not counted: buttons |
 | R4 the current page | yes: last, text, no control | yes | yes |
 | R5 keyboard | `good-material` yes; `good-cupertino` with Space, not Enter ([FL-002](../flutter-limitations.md#fl-002)) | yes | yes |
 | R6 separators | yes | yes | yes |
@@ -102,6 +127,58 @@ asked, and the examples give nothing more. MDN's page on `nav` has the same
 form. `Semantics(selected: true)` is all that Flutter offers here, and on the
 web it is `aria-current="true"`, not `"page"`
 ([FL-201](../flutter-limitations.md#fl-201)).
+
+### 4.1 What in the SDK could make a crumb a link on the web
+
+Flutter 3.47.5. "Tried" is a run in Chromium in I16's probe: p10 to p16
+([web.txt](../evidence/probes/i16/web.txt)) and q01 to q12
+([web-links.txt](../evidence/probes/i16/web-links.txt)). Each control was
+clicked, clicked with no pointer events, pressed with Enter and with Space,
+and, for q01 to q12, clicked with Command held. "Does nothing" of a handler
+means that it opens no page: on the web the browser follows the address, and
+an app would open the page itself elsewhere.
+
+How the list was made: the SDK's source was searched for a class with "Link"
+or "Breadcrumb" in its name, and for every place that sets the link flag.
+Material, Cupertino and the widgets layer have no such widget (`LayerLink` is
+for overlays). The flag is set by `Semantics(link:)`, by `CustomPaint`'s
+semantics, and by a `TextSpan` with a recognizer, and nowhere else.
+
+| Candidate | Tried | Result |
+| --- | --- | --- |
+| `TextButton` | p10 | A button |
+| `TextButton(isSemanticButton: null)` | p11 | A button: the engine gives the role ([FL-006](../flutter-limitations.md#fl-006)) |
+| `Semantics(link: true, linkUrl:)` merged with a `TextButton` that opens the page | p12, p15 | One `<a href>`. A click ends where it began, a DOM click keeps the old address, Enter and Space are the app's |
+| The same, not merged | p14 | A button inside the link; opens the same |
+| `Semantics(link: true)` with no address, merged with a `TextButton` | p13 | An `<a>` with no `href` |
+| `Semantics(link:, linkUrl:)` merged with a `TextButton` whose handler does nothing | q03 | One `<a href>`. A click follows it once; Enter does not follow it |
+| The same round an `InkWell`, or a `ListTile` | q04, q05 | As q03 |
+| C03's `MaterialLink`: q04 with key bindings | p16 | A link that works: a click and Enter each follow it once, Space does nothing |
+| `Semantics(link:, linkUrl:)` round a `CupertinoButton` that opens the page | q02 | A click and Enter end where they began, as p12's click |
+| **`Semantics(link:, linkUrl:)` round a `CupertinoButton` whose handler does nothing** | q01 | **A link that works, with no key bindings:** one `<a href>`; a click, a DOM click and Enter each follow it once, Command-click opens a tab, Space opens nothing |
+| The same round a `CupertinoListTile`, a `GestureDetector`, a `FocusableActionDetector`, a `Focus`, or a `Text` alone | q06 to q10 | As q01. Whether keyboard focus shows on them was not looked at |
+| `TextSpan` with a recognizer | q11 | An `<a>` with no `href`; Tab does not reach it ([FL-240](../flutter-limitations.md#fl-240)) |
+| `Semantics(link: true)` round an `IconButton`, no address, not merged | q12 | A button |
+| `ElevatedButton`, `FilledButton`, `OutlinedButton` | no | Not tried. They share `TextButton`'s base class (`ButtonStyleButton`, source read) |
+| `CustomPaint` with a `semanticsBuilder` | no | Not tried. It draws; focus and keys would be built by hand |
+| `HtmlElementView` with an `<a>` | no | Not tried. Ruled out by D31: it is for embedding content |
+| `Link` of `url_launcher` | no | Not tried here. A plugin, ruled out by D30. C03 read its source: `Semantics(link:, linkUrl:)` and a platform view with an `<a>` over it ([FL-013](../flutter-limitations.md#fl-013)) |
+
+**A whole trail of q01 crumbs** was tried in an app whose pages follow the
+address (`MaterialApp.router`, the router lines of the same file). From the
+deepest page, a click, a DOM click and Enter on "Home" each showed Home with
+no page under it, and a click on "Garden" showed Garden with Home under it:
+no second copy. The browser's Back returned to the deepest page. With
+`Navigator` and named routes, as in the probe's other pages, the browser's
+new address puts a new page on top.
+
+Not covered for any of these: what a screen reader says, how keyboard focus
+looks, Android and iOS, and the Widgetbook. (On the phones C03 has a `CupertinoButton` in a link there:
+"Button Link" in VoiceOver, [FL-221](../flutter-limitations.md#fl-221).)
+
+So no Flutter widget makes a link, and one can be made by hand with
+documented parameters. The examples do not use q01, for the
+reason in section 8; [C03](C03-stand-alone-link.md) shows links made this way.
 
 Flutter references for the mechanisms used:
 
@@ -147,10 +224,9 @@ place under the title do, to someone who sees them.
 
 ### Not built
 
-- **Crumbs that are links.** A link needs its own handling of Enter and Space
-  on the web (C03's `BrowserKeys`), which is a custom solution. The
-  principal's decision of 2026-12-24. The probe looked for a way without it
-  and found none (section 7).
+- **Crumbs that are links.** The link role would be given by hand, which is
+  a custom solution: the principal's decision of 2026-12-24. The probe found
+  one that needs no key bindings (section 4.1, q01).
 - **A widgets-layer example.** The widgets layer has no button; a crumb there
   would be built by hand. C03 has the hand-built link.
 - **Separators that are read.** [S12](S12-hiding-content.md) and
@@ -221,8 +297,8 @@ the web only.
   Alone it changes nothing on the web, which gives any node that can be
   tapped the button role (p11). With a link merged round it, it is one
   `<a href>` (p12), which a mouse click follows twice, ending where it began
-  ([FL-013](../flutter-limitations.md#fl-013)). So Flutter's own widgets give
-  no crumb that is a link and works.
+  ([FL-013](../flutter-limitations.md#fl-013)). Other ways to a link are in
+  section 4.1.
 - **The name with no role** is a `group` (p09); **the role with no name** is a
   landmark called nothing (p08).
 - **A second navigation landmark** must have a name as well: Flutter's debug
@@ -243,6 +319,9 @@ The principal's, 2026-12-24, unless marked:
 
 - The crumbs are the framework's own buttons. No role is given to a control
   by hand.
+- What only a web document asks for is not counted on Android and iOS
+  (section 4), so both are "applies". The owner confirms the two statuses at
+  the hand-off.
 - `isSemanticButton` is a measurement for the log, and in no example.
 - `aria-current="true"` where the APG has `"page"` is no unmet requirement,
   since the current page is not a link. FL-201 records it.

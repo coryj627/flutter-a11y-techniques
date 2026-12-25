@@ -42,6 +42,12 @@ How each platform was looked at, and the raw output:
   click, Enter and Space open, with the address, the history's length, what
   the page shows, and the same after Back. Output: `web.txt`. A key's or a
   click's line reads "before -> after -> back".
+- **Web, round 2** (`probe_links.dart.txt`, `i16_links.spec.js.txt`, output
+  `web-links.txt`): what else in the SDK could make a crumb a link. q01 to
+  q12, one control each, and a trail of links in an app whose pages follow
+  the address. The spec's section 4.1 has the results in a table.
+  Not covered: any screen reader, how focus looks, Android and iOS, and the
+  Widgetbook.
 - **The Widgetbook**: `i16_widgetbook.spec.js.txt`, run once on the finished
   examples (4 passed). In each example the shop opens, Garden and Home go up,
   and Back leaves the shop, with the Widgetbook's page and address as before.
