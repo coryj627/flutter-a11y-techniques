@@ -7,8 +7,10 @@ import '../../catalog/test_id.dart';
 // its documented parameters. No scroll view takes keyboard focus or has a
 // parameter for it (docs/flutter-limitations.md, FL-820), so what a key can
 // scroll depends on what is round the view (`primary: true`, the screen's
-// main view) or inside it (a control that takes focus). A box of text alone
-// has neither: that is bad-text-box, and there is no good example of it.
+// main view) or inside it (a control that takes focus). A scroll view with
+// text alone has neither: that is bad-text-box. Widgets that are not scroll
+// views and take focus with text in them are in FL-820 too, with what each
+// lacks; none is an example here.
 
 // #region shared
 /// The parts of the fictional Larkspur Ferry's terms.

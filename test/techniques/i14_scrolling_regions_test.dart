@@ -659,6 +659,48 @@ void main() {
       );
     }
 
+    testWidgets('a SelectionArea in a scroll view takes focus and throws the '
+        'box to its end, and Page Up and Page Down then move it', (
+      tester,
+    ) async {
+      final node = FocusNode();
+      final own = ScrollController();
+      addTearDown(node.dispose);
+      addTearDown(own.dispose);
+      await pumpBetween(
+        tester,
+        SizedBox(
+          height: 160,
+          child: FocusTraversalGroup(
+            child: SingleChildScrollView(
+              controller: own,
+              child: SelectionArea(focusNode: node, child: Text(terms)),
+            ),
+          ),
+        ),
+      );
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-before');
+      expect(own.offset, 0);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(node.hasPrimaryFocus, isTrue);
+      final end = own.position.maxScrollExtent;
+      expect(own.offset, end);
+      for (final key in [
+        LogicalKeyboardKey.pageUp,
+        LogicalKeyboardKey.pageDown,
+      ]) {
+        for (var i = 0; i < 20; i++) {
+          final before = own.offset;
+          await _press(tester, key);
+          expect((own.offset - before).abs(), lessThan(160));
+        }
+        expect(own.offset, key == LogicalKeyboardKey.pageUp ? 0 : end);
+      }
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-after');
+    }, variant: _phones);
+
     testWidgets('SelectableText with no focusNode is passed by Tab', (
       tester,
     ) async {

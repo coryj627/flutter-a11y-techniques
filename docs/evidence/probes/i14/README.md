@@ -24,7 +24,10 @@ route of the real app under the same line, which is how V06's
 | `b5`, `b5n` | A lazy list whose next button is item 20; the same, all of it built |
 | `b6` | V06's table |
 | `b7` | The same parts in a column, not in a box |
+| `b4g` | `b4` in a `FocusTraversalGroup` |
 | `b8` | The box of text in a `Focus` with a ring drawn by hand |
+| `f1`, `f1c`, `f2` | `SelectableText` of six lines: with a `focusNode`; the same with `showCursor`; with no `focusNode` |
+| `f3`, `f4` | A read-only `TextField` and a read-only `CupertinoTextField` of six lines |
 | `d1`, `d2` | A sideways row of cards; the same in a right-to-left layout |
 | `t1` to `t4` | A sideways row in a `RawScrollbar` with everything on; a `Scrollbar` always shown; a `Scrollbar` with `interactive` and a track; a `CupertinoScrollbar` |
 | `t5` | Cards that are `ListTile`s, in a `RawScrollbar` |
@@ -32,11 +35,15 @@ route of the real app under the same line, which is how V06's
 | File | What |
 | --- | --- |
 | `probe.dart.txt` | The fixtures |
-| `i14_probe.spec.js.txt`, `i14probe.config.js.txt` | The web probe (Playwright, Chromium; rounds 3 and 4 also WebKit) |
+| `i14_probe.spec.js.txt`, `i14probe.config.js.txt` | The web probe (Playwright, Chromium; rounds 3 to 6 also WebKit) |
 | `web1.txt` | Web, round 1: the keys at each stop, V06's table, the order of Tab, a key at the end of a box, and a plain HTML scroller |
 | `web2.txt` | Web, round 2: `a7` to `a9`, `b9`, `b2g`, the app's own technique page, clicks on the track, and the wheel followed by `scrollIntoView` |
 | `web3.txt` | Web, round 3, Chromium and WebKit: does the browser stop on the scroller itself |
 | `web4.txt` | Web, round 4, Chromium and WebKit: a card cut by the edge of its view (FL-825, FL-564) |
+| `web5.txt` | Web, round 5, Chromium and WebKit: the text widgets `f1` to `f4`, with `b1` as the control: their element, the order of Tab, and how far each key moves them |
+| `web6.txt` | Web, round 6, Chromium and WebKit: the keys with focus on the `SelectionArea` (`b4`, `b4g`) and the hand-built `Focus` (`b8`), and which parts' text is in the page |
+| `text_keys_test.dart.txt`, `text_keys.txt` | The text widgets on the framework's Android and iOS key maps |
+| `selection_area_test.dart.txt`, `selection_area.txt` | A `SelectionArea` in a scroll view on the same maps, with and without a `FocusTraversalGroup` |
 | `ProbeI14Test.kt.txt`, `android_probe.sh.txt`, `ProbeNativeActivity.kt.txt` | The Android probe, and a native screen to compare with |
 | `android.txt` | Android: the keys (a hardware keyboard made with `uinput`), the order of Tab, native views, scroll actions, taps on the track, and V06's table at 320 by 640 |
 | `android_talkback.py.txt`, `android-talkback.md`, `android-talkback-markers.txt` | TalkBack's "next" command, sent with its keyboard shortcut, through `b7`, `b1`, `d1` and the native screen: what was said, and where each view had scrolled to |

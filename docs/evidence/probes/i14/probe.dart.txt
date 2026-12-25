@@ -373,6 +373,12 @@ class _FixtureState extends State<Fixture> {
         return _box(
           SingleChildScrollView(child: SelectionArea(child: text(8))),
         );
+      case 'b4g': // b4 in a FocusTraversalGroup
+        return _box(
+          FocusTraversalGroup(
+            child: SingleChildScrollView(child: SelectionArea(child: text(8))),
+          ),
+        );
       case 'b5': // a lazy list whose next button is far below
         return _box(
           ListView.builder(

@@ -35,9 +35,17 @@ with a single tap as well as a swipe.
 - **All three.** A part that scrolls should be a keyboard stop of its own
   (R2), and must be one when it holds text and nothing else (R1). No
   Flutter scroll view takes focus and none has a parameter for it
-  ([FL-820](../flutter-limitations.md#fl-820)), so a box of text alone on
-  a page cannot be scrolled with a keyboard. The good examples stay
-  within what works: a screen of text, and a box with controls in it.
+  ([FL-820](../flutter-limitations.md#fl-820)). The good examples meet R1
+  in two ways: a screen of text, and a box with controls in it.
+- **Web, a box of text alone.** Each widget that takes focus with text in
+  it lacks one of R1's two conditions (section 4). A `SelectionArea` in
+  the scroll view has its text in the page and the page keys scroll it;
+  it shows no focus and does not tell the page that it has it (FL-820). A
+  read-only `TextField` shows its focus and scrolls; its text is not in
+  the page until it is first focused
+  ([FL-632](../flutter-limitations.md#fl-632)). A `SelectableText` with a
+  `focusNode` scrolls; it is an empty, disabled field that shows no focus
+  ([FL-245](../flutter-limitations.md#fl-245)).
 - **All three.** A scroll key goes to the nearest scroll view round the
   focused control and no further
   ([FL-821](../flutter-limitations.md#fl-821)): with focus on a card of a
@@ -104,11 +112,11 @@ How each applies:
 
 | # | Requirement | Source |
 | --- | --- | --- |
-| R1 | The part that scrolls, or something in it, takes keyboard focus, and keys then bring all of it into view | [ACT 0ssw9k](https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/), [iOS: Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md) (with Full Keyboard Access a scroll view needs a control in or after it), [Understanding 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) |
+| R1 | The part that scrolls, or something in it, takes keyboard focus, and keys then bring all of it into view. Two conditions: its text stays readable to a screen reader, and focus on it can be seen | [ACT 0ssw9k](https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/), [iOS: Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md) (with Full Keyboard Access a scroll view needs a control in or after it), [Understanding 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html); the conditions: WCAG [4.1.2](https://www.w3.org/TR/WCAG22/#name-role-value) and [1.3.1](https://www.w3.org/TR/WCAG22/#info-and-relationships), and [2.4.7](https://www.w3.org/TR/WCAG22/#focus-visible) |
 | R2 (Android) | The part is a focus stop of its own, with an indicator that can be seen, also when a control is in it | [Android Compose: Scrolling Columns](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/interactions/ScrollingColumns.md) (2.1.1, 2.4.3, 2.4.7), and no other source: ACT 0ssw9k passes a part with a control in it, and iOS: Scroll Views asks for a control in or after the part and warns that one made focusable keeps focus from the controls in it. Not met: FL-820 |
 | R3 | Sideways scrolling only for content that needs two dimensions, or for pieces that each fit 320 pixels | [iOS: Horizontal Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/HorizontalScrollViews.md) (1.4.10), [Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
 | R4 | What scrolls sideways can also be moved with single taps | iOS: Horizontal Scroll Views (2.5.1), [Understanding 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) |
-| R5 | A region that takes focus on the web has a role and a name | [MDN: overflow, accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow#accessibility). Does not arise: no region takes focus (FL-820) |
+| R5 | A region that takes focus on the web has a role and a name | [MDN: overflow, accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow#accessibility). Does not arise in the examples: no region takes focus (FL-820) |
 
 What a screen reader does with a scroll view has no requirement in the
 sources; it is measured in section 7 and not claimed.
@@ -153,10 +161,11 @@ primary one.
 Not built:
 
 - **A box of text that takes focus.** No scroll widget can be told to.
-  `SelectionArea` round the text and a `Focus` with a ring drawn by hand
-  both make a stop, and both fell short in the probe (section 7), and the
-  second is a hand-built control, which this project does not present as
-  a technique. FL-820 has the detail.
+  `SelectionArea`, a read-only `TextField` and `SelectableText` take focus
+  and the keys move their text; what each lacks is in section 7 and
+  FL-820. A `Focus` with a ring drawn by hand, or a border drawn from the
+  `SelectionArea`'s `focusNode`, is a hand-built control, which this
+  project does not present as a technique.
 - **A bad sideways row.** A row of plain images that Tab passes is
   `bad-text-box` on the other axis; a row of text that ought to wrap is
   V06 `bad-scroll-row`.
@@ -265,9 +274,14 @@ The probe, its fixtures and its raw output are in
 - **A native Android `ScrollView`** with text alone took focus on Tab and
   scrolled with the keys, on the same emulator: FL-820 is Flutter's gap
   there and not Android's.
-- **`SelectionArea` and a hand-built `Focus`** made the box a stop, on
-  every platform after the button that follows the box, and threw the box
-  to its end (FL-820).
+- **Widgets that are not scroll views** (FL-820; web, Chromium and
+  WebKit). `SelectionArea`, a read-only `TextField` and `SelectableText`
+  with a `focusNode` take focus, and Page Down and Page Up brought every
+  line into view and back; Tab passed the same text in a scroll view. In
+  the page at rest, with nothing focused, only the `SelectionArea`'s text
+  was there. Only the `TextField` showed that it had focus.
+  `SelectionArea` and a hand-built `Focus` came after the button that
+  follows the box, on every platform, and threw the box to its end.
 - **Tab in and out of a box.** With no `FocusTraversalGroup`, Tab went from
   the box's first button to the button after the box and back into the box,
   over and over, on all three platforms (FL-422). `good-controls-inside`

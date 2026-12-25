@@ -1,0 +1,62 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// I14 probe, round 6, on the framework's key maps: a SelectionArea inside a
+// box's scroll view, with focus on it (docs/evidence/probes/i14/selection_area.txt).
+void main() {
+  const variant = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
+  for (final group in [false, true]) {
+    testWidgets('SelectionArea, group=$group', (tester) async {
+      final node = FocusNode(debugLabel: 'area');
+      final own = ScrollController();
+      final page = ScrollController();
+      Widget box = SingleChildScrollView(
+        controller: own,
+        child: SelectionArea(
+          focusNode: node,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var i = 1; i <= 40; i++) SizedBox(height: 20, child: Text('Line $i of the fictional terms')),
+          ]),
+        ),
+      );
+      if (group) box = FocusTraversalGroup(child: box);
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(controller: page, child: Column(children: [
+        TextButton(onPressed: () {}, child: const Text('Before')),
+        SizedBox(height: 160, child: box),
+        TextButton(onPressed: () {}, child: const Text('After')),
+        const SizedBox(height: 1200),
+      ])))));
+      String at() => '${own.offset.toStringAsFixed(0)}/${page.offset.toStringAsFixed(0)}';
+      String who() {
+        if (node.hasPrimaryFocus) return 'area';
+        final c = FocusManager.instance.primaryFocus?.context;
+        final b = c?.findAncestorWidgetOfExactType<TextButton>();
+        return b == null ? 'other' : ((b.child! as Text).data!);
+      }
+      final name = '${defaultTargetPlatform.name} group=$group';
+      for (var i = 1; i <= 5; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        debugPrint('I14T $name Tab $i: ${who()} box/page=${at()}');
+      }
+      node.requestFocus();
+      await tester.pumpAndSettle();
+      Future<void> run(String what, Future<void> Function() press, int n) async {
+        final out = <String>[];
+        for (var i = 0; i < n; i++) { await press(); await tester.pumpAndSettle(); out.add(at()); }
+        debugPrint('I14T $name focus=${who()} max=${own.position.maxScrollExtent.toStringAsFixed(0)} $what: ${out.join(' ')}');
+      }
+      Future<void> Function() key(LogicalKeyboardKey k) => () async { await tester.sendKeyEvent(k); };
+      Future<void> Function() cmd(LogicalKeyboardKey k) => () async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft); await tester.sendKeyEvent(k); await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft); };
+      await run('Page Up', key(LogicalKeyboardKey.pageUp), 7);
+      await run('Page Down', key(LogicalKeyboardKey.pageDown), 7);
+      await run('Page Up', key(LogicalKeyboardKey.pageUp), 7);
+      await run('Command+Down', cmd(LogicalKeyboardKey.arrowDown), 4);
+      await run('Command+Up', cmd(LogicalKeyboardKey.arrowUp), 4);
+      node.dispose(); own.dispose(); page.dispose();
+    }, variant: variant);
+  }
+}

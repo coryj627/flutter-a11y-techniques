@@ -315,7 +315,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
-| [FL-820](#fl-820) | No scroll view takes keyboard focus, and none has a parameter for it: a box of text on a page cannot be scrolled with a keyboard | Android, iOS, Web | Confirmed |
+| [FL-820](#fl-820) | No scroll view takes keyboard focus, and none has a parameter for it | Android, iOS, Web | Confirmed |
 | [FL-821](#fl-821) | A scroll key goes only to the nearest scroll view round the focused control, whichever way that one scrolls, and is used up there even when it moves nothing | Android, iOS, Web | Confirmed |
 | [FL-822](#fl-822) | On iOS a tap on the track of a `Scrollbar` or a `CupertinoScrollbar` moves nothing | iOS | Confirmed |
 | [FL-823](#fl-823) | On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view | iOS | Observed |
@@ -3700,8 +3700,9 @@ yet), **Fixed in x.y** (verified on that version).
 
 **On the web `SelectableText` is an empty, disabled text field: its text and its links are not in the page.**
 
-- Status: Observed, Flutter 3.47.5, Chromium, in the C04 probe only
-  (fixture r07, `docs/evidence/probes/c04/web.txt`). On Android and iOS the
+- Status: Observed, Flutter 3.47.5, in the C04 probe (Chromium, fixture
+  r07, `docs/evidence/probes/c04/web.txt`) and the I14 probe (Chromium and
+  WebKit, below). On Android and iOS the
   same fixture's words and links are nodes as a `Text.rich`'s are
   ([FL-240](#fl-240)).
 - What happens: `SelectableText.rich` with two link spans is a
@@ -3710,6 +3711,12 @@ yet), **Fixed in x.y** (verified on that version).
   its words or its links.
 - WCAG: 1.3.1 and 4.1.2 for its links, as candidates; nothing is claimed,
   as no example was built and no screen reader was run on it.
+- With keyboard focus, in the I14 probe (2026-12-24, fixtures `f1`, `f1c`
+  and `f2`, `docs/evidence/probes/i14/web5.txt`): given a `focusNode` and
+  `maxLines`, a plain `SelectableText` takes Flutter's focus and the page
+  keys scroll it. Its `<textarea>` then gets the text as its value and
+  stays `disabled`, and the browser's focus stays on the button before it.
+  Focus changed 0 pixels on the screen, also with `showCursor: true`.
 - Why it matters: selectable text with links in it is not exposed at all
   on the web.
 - Workaround: none tried. C04's links are in a `Text.rich`, which is not
@@ -9698,6 +9705,12 @@ yet), **Fixed in x.y** (verified on that version).
   buttons, a reset, a value loaded later.
 - Reproduce: F12 `good-material` on the web.
 - Workaround: none found through the widget's parameters.
+- The same with a read-only field, in the I14 probe (2026-12-24, fixtures
+  `f3` and `f4`, `docs/evidence/probes/i14/web5.txt`, Chromium and WebKit):
+  a `TextField` and a `CupertinoTextField` with `readOnly: true`, holding
+  text to read, are a `<textarea>` that is empty and not `readonly` until
+  first focused. Focused, it has the text and is `readonly`. What VoiceOver
+  says of it was not measured.
 - The same in F05 (Redundant entry): a value the app carries forward or
   copies is not in the page until the field is focused, so it is not
   offered as WCAG 3.3.7 asks to anything that reads the page without
@@ -12131,13 +12144,15 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-820
 
-**No scroll view takes keyboard focus, and none has a parameter for it: a box of text on a page cannot be scrolled with a keyboard.**
+**No scroll view takes keyboard focus, and none has a parameter for it.**
 
 - Status: Confirmed, Flutter 3.47.5. Asserted by I14's widget tests
   "FL-820: no scroll view takes keyboard focus", for a
   `SingleChildScrollView`, a `ListView`, a `GridView`, a
-  `CustomScrollView`, a `PageView`, and a `SingleChildScrollView` in a
-  `Scrollbar`, each written to fail when Tab stops on one; and with real
+  `CustomScrollView`, a `PageView`, a `ListView` in a `Scrollbar`, a
+  `NestedScrollView`, a `DraggableScrollableSheet`, a `ListWheelScrollView`
+  and an `InteractiveViewer`, each written to fail when Tab stops on one;
+  and with real
   keys on I14 `bad-text-box` by its web, Android and iOS tests. Framework
   source read: `widgets/scroll_view.dart`, `widgets/scrollable.dart`,
   `widgets/page_view.dart`. Found in the I14 probe
@@ -12173,21 +12188,54 @@ yet), **Fixed in x.y** (verified on that version).
   page and was reached this way in Chromium at 360 pixels wide, and
   scrolled with the Right arrow. Not a workaround: it depends on what
   follows, on the browser, and shows nothing.
-- Effect: someone who uses a keyboard reads the first lines of the box and
-  no more.
-- Workaround: none as a parameter. What works within the framework:
+- Effect: someone who uses a keyboard reads the first lines of a box that
+  holds only text in a scroll view, and no more.
+- Workaround: none as a parameter of a scroll view. What I14 uses:
   - The text as the screen's primary scroll view, on a screen of its own
     (I14 `good-material`, `good-cupertino`).
   - Controls that belong in the box, near enough to each other that the
     keys reach all of the text between them (I14 `good-controls-inside`).
   - The box made as tall as its text, so that the page scrolls.
-- Tried in the probe, and not used:
-  - `SelectionArea` round the text (`b4`) is a Tab stop. Tab came to it
-    after the button that follows the box, focus threw the box to its end
-    (674 of 674 pixels), and nothing showed that it had focus.
-  - `Focus` round the text, with a ring drawn by hand (`b8`): the same
-    order and the same jump to the end; and it is a hand-built control,
-    which would also need a role and a name on the web.
+- Not scroll views, but widgets of the SDK that take focus and move a box
+  of text. Each was put between two buttons, with the same text in a plain
+  scroll view (`b1`) as the control: Tab passed that one, and no key moved
+  it. On the web, in Chromium and WebKit with the same results (fixtures
+  and `web5.txt`, `web6.txt` in `docs/evidence/probes/i14/`; what VoiceOver
+  on the web says was not measured for any of them):
+  - `SelectionArea` inside the box's scroll view (`b4`). With focus on it
+    Page Down and Page Up moved the box to its end and back, 126 of its 158
+    pixels at a time, so every line was shown; the arrow keys, Home and End
+    did not move it. All of its text is in the page. Focus shows nothing on
+    the screen, and the page is not told of it: the browser's focus stayed
+    on the control before (Chromium, `web1.txt`), as `SelectableRegion` gives its
+    focus with `includeSemantics: false`
+    (`widgets/selectable_region.dart`), and the region has no role or name.
+    Taking focus threw the box to its end, 674 of 674 pixels, so a reader
+    starts at the last line. It is two stops of Tab. They came after the
+    button that follows the box, and between the two buttons when the box
+    was in a `FocusTraversalGroup` (`b4g`).
+  - A read-only `TextField` with `maxLines` (`f3`). One stop, which shows
+    that it has focus, and Page Down and Page Up brought every line into
+    view, 115 of 144 pixels at a time. Its text is not in the page until it
+    is first focused ([FL-632](#fl-632)). A read-only `CupertinoTextField`
+    (`f4`) does the same; focus changed no pixel of it.
+  - `SelectableText` with `maxLines` and a `focusNode` of the app's (`f1`;
+    without the `focusNode`, `f2`, Tab passes it). One stop, and Page Down
+    and Page Up brought every line into view, 96 of 120 pixels at a time.
+    Focus changed no pixel, with `showCursor: true` neither, and its
+    element is an empty, disabled text field ([FL-245](#fl-245)).
+  - On Android's key map the page keys move the caret of the two kinds of
+    field, and Tab leaves the caret at the end of the text: the first Page
+    Down goes to the end, and Page Up can pass over a line. Arrow Up shows
+    every line. On iOS's map the page keys move the text by 80% of the box
+    (widget tests, `text_keys.txt`).
+  - None is an I14 example. A border drawn by the app while the
+    `SelectionArea`'s `focusNode` has focus is possible, is hand-built, was
+    not tried, and would not repair the missing browser focus.
+- `Focus` round the text, with a ring drawn by hand (`b8`), took focus and
+  the keys moved the box, with the same order and the same jump to the end.
+  It is a hand-built control, which would also need a role and a name on
+  the web, and is not used.
 - C17 Carousel meets the same with `PageView` (FL-463) and `CarouselView`.
 - Upstream issue: not searched yet (D25).
 

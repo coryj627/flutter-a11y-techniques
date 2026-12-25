@@ -11,8 +11,7 @@ final i14ScrollingRegions = Technique(
       'Everything in a part of the screen that scrolls can be brought into '
       'view with a keyboard, and with a single tap where it scrolls '
       'sideways. A screen of text is its route\'s primary scroll view; a box '
-      'on a page has controls in it that take focus. A box of text alone '
-      'cannot be scrolled from a keyboard in Flutter.',
+      'on a page has controls in it that take focus.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
       'No scroll view takes keyboard focus, and none has a parameter for '
@@ -36,9 +35,14 @@ final i14ScrollingRegions = Technique(
       'in an element with no name (limitation FL-303).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
-      'No scroll view takes keyboard focus, and none has a parameter for '
-      'it, so a box of text with no control in it cannot be scrolled with '
-      'a keyboard (limitation FL-820). A scroll key goes only to the '
+      'The good examples, a screen of text and a box with controls in it, '
+      'scroll with the keyboard. For a box of text alone, no scroll view '
+      'takes focus or has a parameter for it, and each text widget that '
+      'does take focus lacks something. A SelectionArea shows no focus and '
+      'does not tell the page that it has it (limitation FL-820). A '
+      'read-only TextField has no text in the page until it is focused '
+      '(limitation FL-632). A SelectableText is an empty, disabled field '
+      'that shows no focus (limitation FL-245). A scroll key goes only to the '
       'nearest scroll view round the focused control, and is used up there '
       'when that one scrolls the other way or is at its end (limitation '
       'FL-821). In good-cupertino Space presses Done and Enter does not '

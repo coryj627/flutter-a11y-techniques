@@ -244,3 +244,36 @@ test('round 5: SelectableText and read-only fields', async ({ page, browserName 
     }
   }
 });
+
+// Round 6, also in WebKit: a SelectionArea inside the box's scroll view, with
+// focus on it. Do the keys then scroll the box, is its text in the page, and
+// is it seen that it has focus?
+test('round 6: the keys with focus on a SelectionArea', async ({ page, browserName }) => {
+  const pair = async () => { const m = (await status(page)).match(/V0=(\d+)\/\d+ V1=(\d+)\/(\d+)/); return m ? { page: +m[1], y: +m[2], max: +m[3] } : null; };
+  const inPage = (id) => page.evaluate((id) => document.querySelector('flutter-view').ownerDocument.querySelectorAll('flt-semantics').length
+    && [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => [...document.querySelectorAll('flt-semantics, flt-semantics span')].some((e) => (e.textContent + (e.getAttribute('aria-label') ?? '')).includes(`${id} part ${i}.`))).join(','), id);
+  for (const id of ['b1', 'b4', 'b4g', 'b8']) {
+    await open(page, `/${id}`);
+    say(`${browserName} ${id} at rest, parts whose text is in the page: ${await inPage(id)}`);
+    await page.screenshot({ path: `../build/i14_logs/web6-${browserName}-${id}-rest.png` });
+    let stop = 0;
+    for (let i = 1; i <= 6; i++) {
+      await press(page, 'Tab');
+      const line = await status(page);
+      say(`${browserName} ${id} Tab ${i} || ${line}`);
+      const f = line.match(/f=(\S+)/)?.[1] ?? '';
+      if (!stop && i > 1 && !/^(Back|none|scope|route)|before|after/.test(f)) stop = i;
+    }
+    if (!stop) { say(`${browserName} ${id}: no stop on the box`); continue; }
+    await open(page, `/${id}`);
+    for (let i = 0; i < stop; i++) await press(page, 'Tab');
+    say(`${browserName} ${id} on the box after ${stop} Tab || ${await status(page)}`);
+    for (const [key, times] of [['PageUp', 9], ['PageDown', 9], ['PageUp', 9], ['ArrowDown', 16], ['ArrowUp', 16], ['End', 1], ['Home', 1]]) {
+      const ys = [];
+      for (let i = 0; i < times; i++) { await page.keyboard.press(key); await page.waitForTimeout(400); const p = await pair(); ys.push(`${p?.y}${p?.page ? `(page ${p.page})` : ''}`); }
+      say(`${browserName} ${id} on the box: ${key} x${times}: ${ys.join(' ')} of ${(await pair())?.max}`);
+    }
+    say(`${browserName} ${id} on the box, back at the start || ${await status(page)}`);
+    await page.screenshot({ path: `../build/i14_logs/web6-${browserName}-${id}-focused.png` });
+  }
+});
