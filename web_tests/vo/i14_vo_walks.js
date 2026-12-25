@@ -215,6 +215,40 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
  */
 export const isHint = (phrase) => speech(phrase) === '';
 
+const BUTTON_ROLES = ['button', 'button, group', 'group'];
+
+/** The roles VoiceOver's help may name for the row's own stop. */
+function rolesOf(slug, row) {
+  if (isButton(slug, row)) return BUTTON_ROLES;
+  const heading = /^heading level \d/.exec(EXPECTED[slug][row].chromium[0][0]);
+  return heading ? [heading[0]] : ['selectable text'];
+}
+
+/** The roles named in `phrase` by the first of HINT_SENTENCES. */
+const rolesNamed = (phrase) => (isNotification(phrase) ? [] : phrase.match(HINT_SENTENCES[0]) ?? [])
+  .map((hint) => hint.replace(/^You are currently (?:on|in) (?:a|an) /, '').replace(/(?:, inside of .*)?(?:, \d+ of \d+)?\.?$/, ''));
+
+/**
+ * The fault in the help in `phrases`, as they were heard at `row`, or null:
+ * help that names a role the row's stop does not have contradicts the row's
+ * own speech, before it or after it. The help of the row before (for the
+ * first row, of the button the walk starts from) may still come, in phrases
+ * of its own, before this row's speech, and not after it or `late`. Until
+ * the row's own speech has come, help alone says nothing against it.
+ */
+function hintFault(slug, row, phrases, late = false) {
+  const rows = rowsOf(slug);
+  const own = rolesOf(slug, row);
+  const before = row === rows[0] ? BUTTON_ROLES : rolesOf(slug, rows[rows.indexOf(row) - 1]);
+  const speaks = late ? 0 : phrases.findIndex((p) => !isHint(p));
+  if (speaks === -1) return null;
+  for (const [i, phrase] of phrases.entries()) {
+    const role = rolesNamed(phrase).find((r) => !own.includes(r) && !(i < speaks && before.includes(r)));
+    if (role !== undefined) return wrong(`help for "${role}" at a stop that is ${own.map((r) => `"${r}"`).join(' or ')}: "${phrase}"`);
+  }
+  return null;
+}
+
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
 /** Whether `a` is `b` with none, some, or all of its phrases left out. */
@@ -235,16 +269,17 @@ const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
  * the first such phrase is the start of none of them. Either stays true as
  * phrases are added, so a wrong verdict never turns into anything else. An
  * opening in Chromium is wrong at a phrase with any other word than OPENING
- * has.
+ * has. Help that contradicts the row's own speech is wrong too (hintFault).
  */
 function finalWrong(slug, row, phrases, browser) {
   const lists = listsOf(slug, row, browser);
   if (!lists) return wrong(`no expected speech for ${slug} ${row} in ${browser}`);
   const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
-  const clean = heardOf(phrases.filter((p) => mixedNotification([p]) === null));
+  const unmixed = phrases.filter((p) => mixedNotification([p]) === null);
+  const clean = heardOf(unmixed);
   if (byWords(row, browser)) {
     const other = clean.find((p) => !OPENING.test(p));
-    return other === undefined ? null : wrong(`"${other}" is more than ${OPENING_SHOWN}`);
+    return other === undefined ? hintFault(slug, row, unmixed) : wrong(`"${other}" is more than ${OPENING_SHOWN}`);
   }
   const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
   if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
@@ -253,7 +288,7 @@ function finalWrong(slug, row, phrases, browser) {
   if (!lists.some((l) => isWithin(clean, l))) return wrong(`out of order or said twice; expected ${shownLists(lists)}`);
   const before = heardOf(firstMixed === -1 ? phrases : phrases.slice(0, firstMixed));
   if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
-  return null;
+  return hintFault(slug, row, unmixed);
 }
 
 /**
@@ -316,12 +351,16 @@ export const LATE = '[late] ';
 /**
  * The fault in `late`, the phrases heard after the row had closed, or null:
  * anything but VoiceOver's hints is page speech that came after the row's
- * window, and wrong; a notification read together with page speech cannot be
+ * window, and wrong, and so is help for a role the row's stop does not have
+ * (hintFault); a notification read together with page speech cannot be
  * told apart (mixedNotification), so the row is to be recorded again.
  */
 export function lateFault(slug, row, late) {
-  const stray = heardOf(late.filter((p) => mixedNotification([p]) === null))[0];
+  const unmixed = late.filter((p) => mixedNotification([p]) === null);
+  const stray = heardOf(unmixed)[0];
   if (stray !== undefined) return wrong(`then, late, "${stray}"`);
+  const contradicts = hintFault(slug, row, unmixed, true);
+  if (contradicts) return wrong(`then, late, ${contradicts.reason}`);
   const mixed = mixedNotification(late);
   return mixed === null ? null
     : { verdict: 'incomplete-notification', reason: `then, late, a notification was read together with page speech, record again: "${mixed}"` };

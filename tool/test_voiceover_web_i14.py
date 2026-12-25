@@ -54,6 +54,30 @@ def node(code, limit=300):
     return out.strip()
 
 
+INSIDE = ", inside of web content. "
+LEAVE = "To exit this web area, press Control-Option-Shift-Up Arrow."
+
+
+def help_for(role):
+    """VoiceOver's help at a stop with `role`."""
+    act = f"To click this {role}, press Control-Option-Space. " if role.startswith("button") else ""
+    return f"You are currently on a {role}{INSIDE}{act}{LEAVE}"
+
+
+def role_of(slug, r):
+    """The role VoiceOver's help names at row `r`: a button's, a heading's or a text's."""
+    said = want(slug, r)[0]
+    if said.endswith(" button"):
+        return "button"
+    return " ".join(said.split()[:3]) if said.startswith("heading level ") else "selectable text"
+
+
+def role_before(slug, r):
+    """The same for the row before; the walk starts from a button."""
+    rows = list(expected()[slug])
+    return "button" if r == rows[0] else role_of(slug, rows[rows.index(r) - 1])
+
+
 def call(walks, expr):
     """The JSON of `expr`, evaluated with the walks module as `w`."""
     return json.loads(node(f"import * as w from {json.dumps(walks)};\nconsole.log(JSON.stringify({expr}));\n")
@@ -375,15 +399,16 @@ class TheWalk(WalkCase):
         scenarios = []
         for slug, rows in expected().items():
             said = {r: rows[r]["chromium"][0] for r in rows}
-            help_ = {r: BUTTON_HELP for r in rows}
+            help_ = {r: help_for(role_of(slug, r)) for r in rows}
+            before = {r: help_for(role_before(slug, r)) for r in rows}
             scenarios += [{"slug": slug, **s} for s in (
                 {}, *({"delay": ms, "late": help_} for ms in (0, 700, 1900, 2900)),
                 {"during": said, "phrases": {r: [] for r in rows}},
-                {"during": said, "phrases": {r: [BUTTON_HELP] for r in rows}},
-                {"during": {r: [BUTTON_HELP] for r in rows}},
-                {"phrases": {r: [BUTTON_HELP, *p] for r, p in said.items()}},
-                {"phrases": {r: [f"{p[0]} {BUTTON_HELP}"] for r, p in said.items()}},
-                {"phrases": {r: [*p, "", BUTTON_HELP] for r, p in said.items()}, "late": {r: NOTE for r in rows}})]
+                {"during": said, "phrases": {r: [help_[r]] for r in rows}},
+                {"during": {r: [before[r]] for r in rows}},
+                {"phrases": {r: [before[r], *p, help_[r]] for r, p in said.items()}},
+                {"phrases": {r: [f"{p[0]} {help_[r]}"] for r, p in said.items()}},
+                {"phrases": {r: [*p, "", help_[r]] for r, p in said.items()}, "late": {r: NOTE for r in rows}})]
         self.each(scenarios, self.assert_right)
 
     def test_what_is_said_and_replaced_while_a_command_runs_is_heard(self):
@@ -426,13 +451,36 @@ class TheWalk(WalkCase):
         self.each(scenarios, check)
 
     def test_a_row_with_only_help_is_incomplete_and_a_wrong_reading_makes_it_wrong(self):
+        # Whatever role the help names.
         for seen, verdict in (({}, "incomplete"), ({"focus": "nowhere"}, "wrong")):
             def check(sc, got):
                 r, = sc["phrases"]
                 self.assertIn(f"[verdict {verdict}]", record_of(got, sc["slug"], r))
 
-            self.each([{"slug": slug, "phrases": {r: [BUTTON_HELP]}, "seen": {r: seen}}
-                       for slug, r in every_row()], check)
+            self.each([{"slug": slug, "phrases": {r: [help_for(role)]}, "seen": {r: seen}}
+                       for slug, r in every_row() for role in {role_of(slug, r), role_before(slug, r), "slider"}], check)
+
+    def test_help_that_contradicts_the_row_is_wrong_in_it_and_late(self):
+        """After the row's own speech, in its time or late, only its own
+        role; before it, that of the row before as well. A retry in which
+        everything is right does not rescue it."""
+        scenarios = []
+        for slug, r in every_row():
+            right = want(slug, r)
+            for role in ("slider", "heading level 3", "button", "selectable text", "heading level 1"):
+                own, before, help_ = role == role_of(slug, r), role == role_before(slug, r), help_for(role)
+                for ok, sc in ((own, {"phrases": {r: [*right, help_]}}), (own, {"late": {r: help_}}),
+                               (own, {"phrases": {r: [f"{right[0]} {help_}"]}}),
+                               (own or before, {"phrases": {r: [help_, *right]}}),
+                               (own or before, {"during": {r: [help_]}})):
+                    scenarios.append({"slug": slug, **sc, "expect": "right" if ok else "wrong"})
+
+        def check(sc, got):
+            r, = sc.get("phrases") or sc.get("late") or sc["during"]
+            self.assertIn(f"[verdict {sc['expect']}]", record_of(got, sc["slug"], r))
+            self.assert_result(got, sc["slug"], "PASS" if sc["expect"] == "right" else "FAIL")
+
+        self.each(scenarios, check)
 
     def test_a_row_is_printed_when_the_next_one_begins(self):
         # Speech read in the last read before the next command is in it.
@@ -454,11 +502,11 @@ class TheWalk(WalkCase):
             names = list(rows)
             for i, r in enumerate(names):
                 right = want(slug, r)
-                late = {"nothing": None, "a notification": NOTE, "mixed": MIXED, "a hint": BUTTON_HELP,
+                late = {"nothing": None, "a notification": NOTE, "mixed": MIXED, "a hint": help_for(role_of(slug, r)),
                         "the next row's": want(slug, names[(i + 1) % len(names)])[0]}
                 for how, phrases in (("right", right), ("silent", []), ("a wrong phrase", [WRONG]),
                                      # Back said twice is one opening's form in Chromium.
-                                     ("said twice", [*right, BUTTON_HELP, *(["Fern button"] if r == "opened" else right)])):
+                                     ("said twice", [*right, help_for(role_of(slug, r)), *(["Fern button"] if r == "opened" else right)])):
                     for kind, phrase in late.items():
                         verdict = ("wrong" if how != "right" or kind == "the next row's"
                                    else "incomplete-notification" if kind == "mixed" else "right")
@@ -560,23 +608,42 @@ class TheJudge(unittest.TestCase):
 
     def test_both_forms_of_the_hints_are_hints_only(self):
         more = "Press Control-Option-Command-Slash to bring up the more content menu."
-        for role in ("button", "selectable text", "text", "group", "heading level 1"):
-            for inside in ("", ", inside of web content", ", 3 of 5", f". {more}"):
-                hint = f"You are currently on a {role}{inside}".removesuffix(".") + "."
-                with self.subTest(hint=hint):
-                    self.assertEqual(judge("good-material", "booking", [*want("good-material", "booking"), hint]), "right")
-                    self.assertEqual(judge("good-material", "booking", [hint]), "incomplete")
+        rows = {"button": ("good-sideways-cards", "fern"), "button, group": ("good-cupertino", "opened"), "group": ("good-sideways-cards", "fern"),
+                "heading level 1": ("good-material", "title"), "selectable text": ("good-material", "booking")}
+        for role, (slug, r) in rows.items():
+            for inside in ("", ", inside of web content", ", 3 of 5", ", inside of web content, 3 of 5", f". {more}"):
+                for on in ("on", "in"):
+                    hint = f"You are currently {on} a {role}{inside}".removesuffix(".") + "."
+                    with self.subTest(hint=hint):
+                        self.assertEqual(judge(slug, r, [*want(slug, r), hint]), "right")
+                        self.assertEqual(judge(slug, r, [hint]), "incomplete")
+
+    def test_an_empty_group_and_its_help_as_c09_recorded_them(self):
+        # docs/evidence/C09/voiceover-web.md, in Chromium.
+        help_ = "You are currently on a group. To interact with items in this group, press Control-Option-Shift-Down Arrow."
+        self.assertEqual(judge("good-material", "opened", ["empty group", help_, "Back Back", "Back"]), "right")
+
+    def test_the_help_of_the_row_before_comes_in_phrases_of_its_own(self):
+        text, before = want("good-material", "booking")[0], help_for("heading level 1")
+        self.assertEqual(judge("good-material", "booking", [before, text]), "right")
+        self.assertEqual(judge("good-material", "booking", [f"{before} {text}"]), "wrong")
+        self.assertEqual(judge("good-material", "booking", [before, text, before]), "wrong")
+        # A notification alone is no speech of the row's, and what was read
+        # together with one is not judged by its help.
+        self.assertEqual(judge("good-material", "booking", [NOTE, before, text]), "right")
+        self.assertEqual(judge("good-material", "booking", [f"{MIXED} {help_for('slider')}", text]), "incomplete-notification")
+        # So far, help alone is not wrong; with the row's speech it is.
+        self.assertEqual(judge_so_far("good-material", "booking", [help_for("slider")]), "incomplete")
+        self.assertEqual(judge_so_far("good-material", "booking", [help_for("slider"), text]), "wrong")
 
     def test_the_hint_of_a_list_has_two_commands(self):
         # As recorded in docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt.
-        birch = want("good-sideways-cards", "birch")
+        # No row of I14 is in a list: what is left of a phrase is what counts.
         move = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
-        for hint in (move, f"{move}.", f"You are currently on a list, inside of web content. {move}."):
-            with self.subTest(hint=hint):
-                self.assertEqual(judge("good-sideways-cards", "birch", [*birch, hint]), "right")
-                self.assertEqual(judge("good-sideways-cards", "birch", [f"{hint} {birch[0]}"]), "right")
-                self.assertEqual(judge("good-sideways-cards", "birch", [hint]), "incomplete")
-                self.assertEqual(judge("good-sideways-cards", "birch", [*birch, f"{hint} Fern button"]), "wrong")
+        for hint in (move, f"{move}.", f"You are currently on a list, inside of web content. {move}", f"You are currently on a list, inside of web content. {move}."):
+            for phrase, left in ((hint, ""), (f"{hint} Birch button", "Birch button"), (f"Birch button {hint}", "Birch button")):
+                with self.subTest(phrase=phrase):
+                    self.assertEqual(call(WALKS, f"w.speech({json.dumps(phrase)})"), left)
 
     def test_a_row_is_not_the_next_ones(self):
         for slug, rows in expected().items():
