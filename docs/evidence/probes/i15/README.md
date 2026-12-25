@@ -83,10 +83,48 @@ How each platform was looked at, and the raw output:
     shown, since the first run of the speech test read the tree before its
     moves and missed the title.
 
+## Second round (2026-12-25)
+
+Two more throwaway apps, after the review of the branch.
+
+- **A link flag given by hand, on the web** (`probe_link.dart.txt`,
+  `i15_link_probe.spec.js.txt`, `i15linkprobe.config.js.txt`; output
+  `web_link.txt`, Chromium on macOS): `Semantics(link: true, linkUrl:)`
+  round a `NavigationRail`'s label (l01), a `NavigationDrawer`'s label
+  (l02), a `BottomNavigationBarItem`'s icon (l03) and a
+  `NavigationDestination`'s icon (l04); l05 to l07 are l01 to l03 without
+  it. The elements, Chromium's tree, Tab, Enter, Space, a mouse click and
+  `click()`. "(no page)" after a click is the app started again at the
+  link's address, its semantics not turned on.
+- **The list role round a bar, on Android** (`probe_list.dart.txt`,
+  `ProbeI15ListTest.kt.txt`, run by `probe_list_android.py.txt` under the
+  device lock; output `android-list-tree.txt`, `android-list-talkback.md`,
+  `android-list-talkback-markers.txt`): `role: SemanticsRole.list` on a
+  container round the destinations, as C07's probe has it round a `TabBar`.
+
+| # | The destinations | List role | Navigation landmark |
+| --- | --- | --- | --- |
+| q01 | `NavigationBar` | yes, no name | yes, as the good example |
+| q02 | `NavigationBar` | yes, no name | no |
+| q03 | `NavigationBar`: the good example as it is | no | yes |
+| q04 | `NavigationBar` | yes, named "Main" | no |
+| q05 | three `TextButton`s, each a list item: a control TalkBack announces | yes, named "Main" | no |
+| q06 | three `TextButton`s: the same without items or name | yes, no name | yes |
+| q07 | `BottomNavigationBar` | yes, no name | yes |
+| q08 | `BottomNavigationBar` | no | yes |
+| q09 | `NavigationRail` | yes, no name | yes |
+| q10 | `NavigationDrawer` | yes, no name | yes |
+| q11 | `BottomNavigationBar` | yes, no name | no |
+| q12 | `NavigationDrawer` | no | yes |
+
+  The same fixtures in Chromium (`i15_list_probe.spec.js.txt`,
+  `i15listprobe.config.js.txt`, output `web_list.txt`): the elements with a
+  role or a name, and Chromium's own tree.
+
 What was not measured: VoiceOver on the web. TalkBack's command for the next
 heading: Meta+H, Alt+H and Meta+Alt+H did not move by heading (Meta+H opened
-the launcher). A screen reader on the drawer (p11, p12).
+the launcher). A screen reader on the drawer with the button role (p12).
 
 The results are in FL-019, FL-305, FL-420, FL-422, FL-563, FL-830 and FL-831
 of the [limitations log](../../../flutter-limitations.md), and in the
-[spec](../../../specs/I15-navigation-structure.md), sections 2 and 7.
+[spec](../../../specs/I15-navigation-structure.md), sections 2, 4.1 and 7.

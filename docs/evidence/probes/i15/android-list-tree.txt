@@ -1,0 +1,254 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+==== q01
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q01-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.view.View id= children=1 name="" 
+                  android.widget.ListView id= children=1 name="" 
+                    android.view.View id= children=3 name="" 
+                      android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                      android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                      android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q02
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q02-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.widget.ListView id= children=1 name="" 
+                  android.view.View id= children=3 name="" 
+                    android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                    android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                    android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q03
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q03-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.view.View id= children=1 name="" 
+                  android.view.View id= children=3 name="" 
+                    android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                    android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                    android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q04
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q04-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.widget.ListView id= children=1 name="Main" 
+                  android.view.View id= children=3 name="" 
+                    android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                    android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                    android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q05
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q05-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.widget.ListView id= children=3 name="Main" 
+                  android.view.View id= children=1 name="" 
+                    android.widget.Button id= children=0 name="Home" clickable
+                  android.view.View id= children=1 name="" 
+                    android.widget.Button id= children=0 name="Orders" clickable
+                  android.view.View id= children=1 name="" 
+                    android.widget.Button id= children=0 name="Account" clickable
+==== q06
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q06-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.view.View id= children=1 name="" 
+                  android.widget.ListView id= children=3 name="" 
+                    android.widget.Button id= children=0 name="Home" clickable
+                    android.widget.Button id= children=0 name="Orders" clickable
+                    android.widget.Button id= children=0 name="Account" clickable
+==== q07
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q07-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.view.View id= children=1 name="" 
+                  android.widget.ListView id= children=3 name="" 
+                    android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                    android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                    android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q08
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q08-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.view.View id= children=3 name="" 
+                  android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                  android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                  android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q09
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=1 name="" 
+                  android.widget.ListView id= children=1 name="" 
+                    android.view.View id= children=3 name="" 
+                      android.view.View id= children=0 name="Home\nTab 1 of 3" clickable selected
+                      android.view.View id= children=0 name="Orders\nTab 2 of 3" clickable
+                      android.view.View id= children=0 name="Account\nTab 3 of 3" clickable
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q09-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+==== q10
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=1 name="" 
+                  android.widget.ListView id= children=1 name="" 
+                    android.view.View id= children=1 name="" 
+                      android.view.View id= children=1 name="" 
+                        android.view.View id= children=3 name=""  collection=3x1
+                          android.view.View id= children=1 name=""  item=0,0
+                            android.view.View id= children=0 name="Home\nTab 1 of 3" clickable selected
+                          android.view.View id= children=1 name=""  item=1,0
+                            android.view.View id= children=0 name="Orders\nTab 2 of 3" clickable
+                          android.view.View id= children=1 name=""  item=2,0
+                            android.view.View id= children=0 name="Account\nTab 3 of 3" clickable
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q10-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+==== q11
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q11-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
+                android.widget.ListView id= children=3 name="" 
+                  android.widget.Button id= children=0 name="Home\nTab 1 of 3" clickable selected
+                  android.widget.Button id= children=0 name="Orders\nTab 2 of 3" clickable
+                  android.widget.Button id= children=0 name="Account\nTab 3 of 3" clickable
+==== q12
+android.widget.FrameLayout id=- children=1 name="" 
+  android.widget.LinearLayout id=- children=1 name="" 
+    android.widget.FrameLayout id=android:id/content children=1 name="" 
+      android.widget.FrameLayout id=- children=1 name="" 
+        android.view.View id= children=1 name="" 
+          android.view.View id= children=1 name="" 
+            android.view.View id= children=1 name="" 
+              android.view.View id= children=3 name="" 
+                android.view.View id= children=2 name="" 
+                  android.widget.Button id= children=0 name="Back" clickable
+                  android.view.View id= children=0 name="Home title" heading
+                android.view.View id= children=1 name="" 
+                  android.view.View id= children=1 name="" 
+                    android.view.View id= children=1 name="" 
+                      android.view.View id= children=3 name=""  collection=3x1
+                        android.view.View id= children=1 name=""  item=0,0
+                          android.view.View id= children=0 name="Home\nTab 1 of 3" clickable selected
+                        android.view.View id= children=1 name=""  item=1,0
+                          android.view.View id= children=0 name="Orders\nTab 2 of 3" clickable
+                        android.view.View id= children=1 name=""  item=2,0
+                          android.view.View id= children=0 name="Account\nTab 3 of 3" clickable
+                android.view.View id= children=2 name="" 
+                  android.view.View id=q12-text children=0 name="Home screen text." 
+                  android.widget.Button id= children=0 name="Page button" clickable
