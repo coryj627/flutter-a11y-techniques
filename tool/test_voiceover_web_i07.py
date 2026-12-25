@@ -222,8 +222,10 @@ const seenIn = (calls) => {
     return after !== undefined && first < 0 ? -1 : heard(phrase, first);
   }
   if (silence === undefined) return -1;
+  // A row is judged silent just before the next command: the wait after it is over.
+  if (silence !== 'CHANGE') return calls.indexOf(calls.filter((c) => COMMANDS.includes(c.name))[names.indexOf(silence) + 1] ?? null) - 1;
   // The change is judged silent once the move back has closed.
-  const n = names.indexOf(silence) + (silence === 'CHANGE' ? 1 : 0);
+  const n = names.indexOf(silence) + 1;
   const from = calls.filter((c) => COMMANDS.includes(c.name))[n];
   if (!from) return -1;
   const at = calls.findIndex((c, i) => i > calls.indexOf(from) && c.name === 'read' && c.began >= from.ended + msOf(names[n]));
@@ -778,6 +780,7 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
                 with self.subTest(slug=slug, step=name):
                     got = run(slug, phrases={**said, name: []})
                     self.assertEqual(verdicts(got)[key], "incomplete" if same else "wrong", got["lines"])
+                    (self.assert_rescued if same else self.assert_fails)(got, slug, key_of(name))
                     # Never without that hint, nor where it is not the last phrase.
                     for phrases in ([row_of(slug, before)["needs"]], [*said[before], ""]):
                         got = run(slug, phrases={before: phrases, name: []})
@@ -794,6 +797,43 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
         self.assertEqual(equal, {"good-material": ["CHANGE"], "bad-stuck-step": ["CHANGE"],
                                  "good-cupertino": ["CHANGE", "MOVE4"], "bad-next-value": ["CHANGE", "MOVE4"],
                                  "bad-no-adjust": ["MOVE2"]})
+
+    def test_silence_is_final_only_once_the_wait_after_the_row_is_over(self):
+        # Codex, round 13: "Smaller button" falls between two reads and its
+        # hint comes 2.8 s after the move, which is after the row's 2 s.
+        for slug in SLUGS:
+            for name in names(slug):
+                row, key = row_of(slug, name), key_of(name)
+                ms = 3400 if name in ("START", "CHANGE") else 2800
+                for focus in ([True], [False, True]) if name == "CHANGE" else ([True],):
+                    # `quiet` empty: no hint before the change that is its own too.
+                    silent = {"phrases": {name: []}, "focus": focus, "quiet": []}
+                    with self.subTest(slug=slug, step=name, focus=focus):
+                        got = run(slug, later={name: [ms, row["hints"][0]]}, **silent)
+                        if slug == "bad-stuck-step" and name == "CHANGE" and not focus[0]:
+                            self.assertEqual(verdicts(got), right_walk(slug), got["lines"])  # by its state alone
+                            continue
+                        self.assertEqual(verdicts(got)[f"{slug}-{key}"], "incomplete", got["lines"])
+                        self.assert_rescued(got, slug, key)
+                        # Nothing at all, or its words late, then its hint or not, or a wrong phrase with the hint.
+                        for more in ({}, {"later": {name: [ms, row["needs"]]}}, {"later": {name: [ms, WRONG]}},
+                                     {"late": {name: row["needs"]}, "later": {name: [ms, row["hints"][0]]}},
+                                     {"late": {name: WRONG}, "later": {name: [ms, row["hints"][0]]}},
+                                     {"late": {name: row["hints"][0]}, "later": {name: [ms, WRONG]}}):
+                            got = run(slug, **silent, **more)
+                            self.assertEqual(verdicts(got)[f"{slug}-{key}"], "wrong", (more, got["lines"]))
+                            self.assert_fails(got, slug, key)
+
+    def test_silence_is_not_final_if_the_wait_after_the_row_fails(self):
+        slug = "good-cupertino"
+        for name, before in (("BACK", "previous"), ("MOVE3", "next")):
+            calls = run(slug, phrases={name: []})["calls"]
+            at = [i for i, c in enumerate(calls) if c == before][0 if name == "BACK" else 2]
+            # In the wait: after the row's 40 polls, before the next command.
+            for more, want in (({}, "assert_rescued"), ({"late": {name: WRONG}}, "assert_fails")):
+                with self.subTest(step=name, **more):
+                    got = run(slug, phrases={name: []}, fail=("wait", calls[:at].count("wait") + 45), **more)
+                    getattr(self, want)(got, slug, key_of(name))
 
     def test_every_hint_of_the_table_ends_a_wait(self):
         hints = sorted({h for slug in SLUGS for name in names(slug) for h in row_of(slug, name)["hints"]})
@@ -1193,6 +1233,10 @@ class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
                     **lost, "refocus": READINGS[:1], "phrases": {name: []}}))
         return out
 
+    # Those in which nothing of the row's own was heard.
+    SILENT = ("silence", "silence, focus given again", "the old value alone, focus given again",
+              "the hint of the row before alone")
+
     @staticmethod
     def lates(slug, name):
         """(what, phrase) for each kind of late phrase; None for nothing."""
@@ -1215,6 +1259,11 @@ class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
             for (name, wrong, late), got in zip([c[0] for c in cases], run_all(slug, [c[1] for c in cases])):
                 with self.subTest(slug=slug, step=name, capture=wrong, late=late):
                     n += 1
+                    if wrong in self.SILENT and late.startswith("a hint"):
+                        # Not finished, then: as if the hint had come in time.
+                        self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "incomplete")
+                        self.assert_rescued(got, slug, key_of(name))
+                        continue
                     self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong")
                     self.assert_fails(got, slug, key_of(name))
         self.assertGreater(n, 600)
@@ -1268,9 +1317,9 @@ class EveryAwaitOfTheWalkFails(WalkCase):
     def check(self, slug, key, **scenario):
         got = run(slug, mode="sweep", pollMs=250, **scenario)
         self.assertGreater(got["seen"], 0, got)
-        # A row found silent is judged when its closing read has ended, just
-        # after the listener has called its next wait: before the next read.
-        self.assertEqual(got["firstWrong"], got["seen"] + ("silence" in scenario["observe"]), "held at once")
+        # The change found silent is judged when the closing read of the move
+        # back has ended, just after the listener has called its next wait.
+        self.assertEqual(got["firstWrong"], got["seen"] + (scenario["observe"].get("silence") == "CHANGE"), "held at once")
         self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
         self.assertEqual(got["early"], [], "a wrong record before its observation")
         self.assert_fails(got, slug, key)

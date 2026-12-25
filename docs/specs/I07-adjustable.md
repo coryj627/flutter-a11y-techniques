@@ -189,8 +189,10 @@ in a record:
   changed; the row is then incomplete.
 - "[late]": a phrase that came after a row's capture had ended. It is judged
   with that row, which it can make worse; it never supplies what the row
-  requires. A capture that was wrong when it ended, silence included, stays
-  wrong whatever is said later, a notification too.
+  requires. Only the row's own hint, where nothing had been heard when the
+  capture ended, counts as if it had come in time: the row is incomplete. So
+  silence is final once the wait after the row is over. A capture that heard
+  something wrong stays wrong whatever is said later, a notification too.
 
 `web_tests/vo/listener.js` reads VoiceOver's last phrase, with a pause of 50 ms,
 from before the first step until after the last, whatever the walk is

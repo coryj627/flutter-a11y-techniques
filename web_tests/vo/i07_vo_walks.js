@@ -33,9 +33,11 @@
 // an action, a time listened for from its end, and a closing read. Its
 // phrases are those read from its action on; those after its closing read,
 // until the next row's action or the end of the walk, are late: they can
-// make their row worse, and never supply an announcement it missed. A row
-// that was wrong when it closed, silent or not, stays wrong whatever is
-// said later: a notification does not make it "record again".
+// make their row worse, and never supply an announcement it missed. Only its
+// hint counts, for a row that had heard nothing when it closed, as if it had
+// come in time; so silence is final once the wait after the row is over. A
+// row that heard something wrong stays wrong whatever is said later: a
+// notification does not make it "record again".
 //
 // The first thing heard can be the hint of the row before. It is shown,
 // marked, and not judged: it can make its row neither right nor wrong.
@@ -255,19 +257,32 @@ export function faults(phrases, row, what) {
 /**
  * What was heard of a row: `standing`, VoiceOver's last phrase as read
  * before its action; `before`, the hint of the row before, where that came
- * first; `phrases`, what was said in its capture; and `late`, what was said
- * after the capture ended.
+ * first; `phrases`, what was said in its capture; `late`, what was said
+ * after the capture ended; and `over`, whether nothing more can be heard of
+ * it: the wait after it has ended.
  */
-export const heardNothing = () => ({ standing: '', before: [], phrases: [], late: [] });
+export const heardNothing = () => ({ standing: '', before: [], phrases: [], late: [], over: false });
+
+/**
+ * `heard`, for a row in whose capture the page said nothing, and of which
+ * the first thing heard later was its own hint, as it would be had that hint
+ * come in time; any other as it is.
+ */
+function inTime(heard, row) {
+  const at = heard.late.findIndex((p) => !isNotification(p));
+  if (pageSpeech(heard.phrases).length > 0 || at < 0 || !isOneOf(heard.late[at], row.hints)) return heard;
+  return { ...heard, phrases: [...heard.phrases, ...heard.late.slice(0, at + 1)], late: heard.late.slice(at + 1) };
+}
 
 /** What is already final in a row's capture and its late speech (faults). */
 const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late], row, what);
 
 /**
  * Judges a complete capture of a row, first by itself, then with what was
- * said after it (`late`). A capture that is wrong by itself, silence
- * included, stays wrong whatever is said later, a notification too; late
- * speech can only make the verdict worse (faults).
+ * said after it (`late`). A capture that is wrong by itself stays wrong
+ * whatever is said later, a notification too; late speech can only make the
+ * verdict worse (faults). Silence is wrong only once the row is `over`, and
+ * not if its hint came late (inTime).
  *
  * By itself: nothing final wrong (faults), and one of the row's `forms`
  * among the phrases heard. Where it is missing, a capture that heard only the
@@ -276,7 +291,8 @@ const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late],
  * row gives too, silence is incomplete: if the row's words and the empty
  * phrase after them fall between two reads, its hint looks like no change.
  */
-export function judgeRow(heard, row, what) {
+export function judgeRow(found, row, what) {
+  const heard = inTime(found, row);
   const alone = judgeCapture(heard, row, what);
   if (isWrong(alone)) return alone;
   return faultsOf(heard, row, what) ?? alone;
@@ -288,6 +304,7 @@ function judgeCapture(heard, row, what) {
   if (f) return f;
   const said = pageSpeech(heard.phrases);
   if (said.length === 0) {
+    if (!heard.over) return incomplete(`${what}: nothing was heard before the wait after it ended`);
     return heard.before.length === 0 && isOneOf(heard.standing, row.hints)
       ? incomplete(`${what}: nothing new was heard after a hint that this row gives too, record again`)
       : wrong(`${what}: nothing was said`);
@@ -382,7 +399,7 @@ export function judgeChange(slug, heard, { focus = { lost: null, atKey: null }, 
   const old = oldAt(slug, heard);
   const stateOnly = focus.lost === true && isOneOf(row.forms[0], oldReadings(slug));
   // Its own phrases: without the old readings that are no fault here.
-  const own = focus.lost === true || state?.arrived !== true ? without(heard, old) : heard;
+  const own = inTime(focus.lost === true || state?.arrived !== true ? without(heard, old) : heard, row);
   const f = faultsOf(own, row, what);
   if (f && isWrong(f)) return f;
   if (state !== null) {
@@ -466,8 +483,9 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
  * before every key, so a wait there could lose it once more.
  *
  * Every observation is judged and held at once: each phrase, late or not,
- * with its row; each row again when it closes; each reading of focus and
- * the state as they return; the change again once the move back has closed.
+ * with its row; each row again when it closes, and when the wait after it is
+ * over; each reading of focus and the state as they return; the change again
+ * once the move back has closed.
  * A row is printed whole once nothing more can be heard of it: the start
  * and the move back before the next action; the change, whose late speech
  * was heard before the move back, when that has closed; the moves when the
@@ -489,7 +507,7 @@ export async function walk({
   };
   // Until VoiceOver has finished with the last command's stop.
   const finished = (ear) => end.finished(() => ear.quiet(1, 1));
-  // Prints the row before, once nothing more can be heard of it.
+  // Judges the row before again and prints it, once nothing more can be heard of it.
   let settle = () => {};
   /**
    * One row of the listener's, once VoiceOver has finished with the stop
@@ -523,7 +541,11 @@ export async function walk({
     await listen(ear, { heard: done.heard, hold, action, ms, after, row: forms[key] });
     closed = true;
     hold();
-    settle = () => log.print(record(browser, `${slug}-${key}`, done.heard, done.judged), key);
+    settle = () => {
+      done.heard.over = true;
+      hold();
+      log.print(record(browser, `${slug}-${key}`, done.heard, done.judged), key);
+    };
     return done;
   };
 
@@ -566,6 +588,7 @@ export async function walk({
     const start = await plain(ear, 'start', end.command(focusStart), 3000, judgeStart, null);
     if (changes(slug)) {
       await listen(ear, { heard: change, hold: holdChange, action: changeTheSlider, ms: 3000 });
+      settle = () => { change.over = true; };
       state = await readState();
       holdChange();
     }
@@ -587,10 +610,15 @@ export async function walk({
       await listen(ear, { heard: move, hold, action, ms: 2000, after: i === 0 ? forms.back : forms.moves[i - 1], row: forms.moves[i] });
       open = false;
       hold();
+      settle = () => {
+        move.over = true;
+        hold();
+      };
     }
     await finished(ear);
     return { start, back };
   });
+  settle();
   const onMoves = judgeMoves(slug, moves);
   log.print(movesRecord(browser, slug, moves, onMoves), 'moves');
   log.done();
