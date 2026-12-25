@@ -159,11 +159,13 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
   }
 
   // What VoiceOver reads from Next slide on, by moveForward(), after a double
-  // tap on it.
-  private static let slide = [
-    "Slide 2 of 5", "Herb omelette", "Three eggs and chives. Ready in 10 minutes.",
-    "Save Herb omelette Button", "Saved: none",
-  ]
+  // tap on it. In the two examples made of a CarouselView one move after the
+  // position gives no speech (docs/evidence/probes/c17/ios.txt); a second
+  // such move, or one anywhere else, fails.
+  private static func slide(_ slug: String) -> [String] {
+    ["Slide 2 of 5"] + (slug == "good-material" ? [VoiceOverWalk.silent] : [])
+      + ["Herb omelette", "Three eggs and chives. Ready in 10 minutes.", "Save Herb omelette Button", "Saved: none"]
+  }
 
   /// L4. With VoiceOver on, tap() moves its cursor to Next slide, which it
   /// reads; a double tap presses it, and what VoiceOver says by itself over
@@ -177,7 +179,13 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
     let voiceOver = XCUIDevice.shared.voiceOverService
     func now() -> String { VoiceOverWalk.normalized((try? voiceOver.currentSpeech().utterance) ?? VoiceOverWalk.silent) }
-    func forward() -> String { VoiceOverWalk.normalized((try? voiceOver.moveForward().utterance) ?? VoiceOverWalk.silent) }
+    // Only the service's own "no speech" is a silent stop; any other error is
+    // written as one, which no expected list holds.
+    func forward() -> String {
+      do { return VoiceOverWalk.normalized(try voiceOver.moveForward().utterance) } catch let error as NSError {
+        return VoiceOverWalk.isNoSpeech(error) ? VoiceOverWalk.silent : "(error \(error.code))"
+      }
+    }
     /// Every change of what VoiceOver last said over `seconds`, after `first`.
     func listen(_ seconds: Double, after first: String) -> [String] {
       var heard: [String] = []
@@ -212,10 +220,10 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
       XCTAssertEqual(onButton, "Next slide Button", slug)
       if slug == "bad-dots-only" {
         XCTAssertEqual(after, [], slug)
-        XCTAssertEqual(read, Array(Self.slide.dropFirst()), slug)
+        XCTAssertEqual(read, Array(Self.slide(slug).dropFirst()), slug)
       } else {
         XCTAssertEqual(after, ["Slide 2 of 5"], slug)
-        XCTAssertEqual(read, Self.slide, slug)
+        XCTAssertEqual(read, Self.slide(slug), slug)
       }
     }
     for slug in ["bad-swipe-only", "bad-tappable-slides"] {
@@ -226,12 +234,12 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
       position(slug).tap()
       sleep(2)
       let first = now()
-      let read = slug == "bad-swipe-only" ? walk(until: "Saved: none") : [forward()]
+      let read = slug == "bad-swipe-only" ? walk(until: "Saved: none") : [forward(), forward()]
       try voiceOver.disable()
       print("C17VO \(slug) | \(([first] + read).joined(separator: " / "))")
       XCTAssertEqual([first] + read, slug == "bad-swipe-only"
         ? ["Slide 1 of 5", "Lentil soup", "Red lentils and cumin. Ready in 30 minutes.", "Save Lentil soup Button", "Saved: none"]
-        : ["Slide 1 of 5", "Lentil soup Red lentils and cumin. Ready in 30 minutes."], slug)
+        : ["Slide 1 of 5", VoiceOverWalk.silent, "Lentil soup Red lentils and cumin. Ready in 30 minutes."], slug)
     }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27")
