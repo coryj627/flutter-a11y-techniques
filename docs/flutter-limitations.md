@@ -12282,8 +12282,10 @@ yet), **Fixed in x.y** (verified on that version).
     parts 1 and 2 and went on to the button after the box. Moving back
     from that button entered the box at part 2, the last in view, not at
     part 8.
-  - After the box was scrolled by a drag, moving forward and back read
-    parts 2 and 3, the ones then in view.
+  - A drag left part 3 whole in view and the edges of parts 2 and 4.
+    Moving forward read parts 2 and 3 and not 4: the box had scrolled to
+    show part 2 whole, which took part 4 out of view. Moving back read
+    parts 3 and 2.
   - The parts left out were in XCUITest's tree, with an empty frame
     (0 by 0). In the `ListView`, parts further down were not in the tree
     at all, not being built yet (FL-011).
@@ -12299,7 +12301,8 @@ yet), **Fixed in x.y** (verified on that version).
   the superclass's, not its place on the page, which fits the empty frame
   seen. Whether the empty frame is why the move leaves it out was not
   tested.
-- The boundary: what is partly in view is read. C07
+- The boundary: what is partly in view when the move is made is read, and
+  the view scrolls to show it whole (part 2 above). C07
   `good-scrollable-icons`, a `TabBar(isScrollable: true)` wider than the
   screen, had its fifth and last tab read
   (`docs/evidence/C07/voiceover-ios.md`). Laid out in a widget test at the
