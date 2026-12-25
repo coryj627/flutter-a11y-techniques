@@ -1132,8 +1132,11 @@ class SpeechForGivingFocusAgain(WalkCase):
                 self.assertEqual(verdict, want, line)
 
     def test_bad_stuck_step_with_focus_kept_must_still_be_read(self):
-        verdict, line, _ = self.change("bad-stuck-step", focus=[True], phrases={"CHANGE": []})
-        self.assertEqual(verdict, "wrong", line)
+        # Silence is wrong, and only incomplete after the start's hint, which
+        # the change gives too.
+        for quiet, want in (([], "wrong"), (row_of("bad-stuck-step", "START")["hints"][:1], "incomplete")):
+            verdict, line, _ = self.change("bad-stuck-step", focus=[True], phrases={"CHANGE": []}, quiet=quiet)
+            self.assertEqual(verdict, want, line)
         verdict, line, _ = self.change("bad-stuck-step", focus=[True])
         self.assertEqual(verdict, "right", line)
         self.assertNotIn("not shown", line)
@@ -1184,7 +1187,8 @@ class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
                 out.append(("nothing changed, focus read off the slider", {
                     "focus": [False, False], "state": NOTHING_CHANGED}))
                 out.append(("the old value alone, focus kept", {"phrases": {name: READINGS[:1]}}))
-                out.append(("silence, focus given again", {**lost, "phrases": {name: []}}))
+                # Not after the start's hint: that would be incomplete.
+                out.append(("silence, focus given again", {**lost, "quiet": [], "phrases": {name: []}}))
                 out.append(("the old value alone, focus given again", {
                     **lost, "refocus": READINGS[:1], "phrases": {name: []}}))
         return out
