@@ -596,11 +596,13 @@ console.log(JSON.stringify(asked));"""))
         waits = json.loads(node(f"""const s = await import({json.dumps(os.path.join(VO, "speech_end.js"))});
 console.log(JSON.stringify(w.ALL.map((x) => [w.rowsOf(x).length,
   s.longestWait([...w.rowsOf(x).map((r) => w.EXPECTED[x][r][0][0]), 'Back button', 'Back button'])])));"""))
-        # The sum in the spec's comment, and 180 s in playwright.config.js.
-        self.assertEqual(max(wait for _, wait in waits), 54400)
-        self.assertEqual(max(wait + 3000 * rows + 4 * 10000 for rows, wait in waits), 121400)
-        with open(os.path.join(VO, "playwright.config.js")) as f:
-            self.assertRegex(f.read(), r"\btimeout: 3 \* 60 \* 1000,")
+        # The sum in the spec's comment, and the limit it sets.
+        self.assertEqual(max(wait for _, wait in waits), 93450)
+        self.assertEqual(max(wait + 3000 * rows + 4 * 10000 for rows, wait in waits), 160450)
+        with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
+            spec = f.read()
+        self.assertIn("const LIMIT_MS = 4 * 60 * 1000;", spec)
+        self.assertEqual(spec.count("test.setTimeout(LIMIT_MS);"), 1)
 
     def test_what_is_said_before_the_first_move_is_no_rows(self):
         got = walk()
@@ -661,6 +663,11 @@ console.log(JSON.stringify(w.ALL.map((x) => [w.rowsOf(x).length,
                     got = walk(slug=slug, rows={before: [[EXPECTED[slug][before][0][0], 100], [hint, 900]], row: []})
                     self.assert_fails(got, slug, row)
                     self.assertIn(f"[before] {hint} / (nothing new)", first_line(got, slug, row))
+
+    def test_a_hint_read_together_with_words_does_not_excuse_silence(self):
+        # A hint alone would differ from it, and be heard.
+        got = walk(rows={"home": [[f"Home button 1 of 3 {HINT}", 100]], "garden": []})
+        self.assert_fails(got, "good-material", "garden")
 
     def test_what_was_heard_after_an_equal_hint_is_judged_as_ever(self):
         home = [["Home button 1 of 3", 100], [HINT, 900]]

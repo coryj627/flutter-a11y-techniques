@@ -293,10 +293,10 @@ and every other form that had been expected is gone. It failed for two things:
   else.
 - **Three attempts that stopped before their first row.** Back's tooltip was
   open, Chromium then names the button "Back" twice, and the test waited for a
-  button named exactly "Back" until its three minutes were up. An attempt that
-  walks takes about 45 to 55 seconds, VoiceOver's start included, so the limit
-  stays. The pointer is now moved off Back before the start, and Back is
-  looked for by a name that holds with the tooltip open, for ten seconds.
+  button named exactly "Back" until its three minutes were up; the attempts
+  that walked took 44 to 53 seconds, VoiceOver's start included. The pointer
+  is now moved off Back before the start, and Back is looked for by a name
+  that holds with the tooltip open, for ten seconds.
 
 No status in this technique rests on this table.
 
