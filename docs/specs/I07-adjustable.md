@@ -199,6 +199,15 @@ the read that heard it began. A row's listening time counts from the end of
 that call, also of one that failed, and ends with one more read. After a
 failure the attempt cannot be right, and what was heard still counts.
 
+Each command waits for VoiceOver's hint for the stop before, or a limit
+(`web_tests/vo/speech_end.js`). Without that wait the start lost its words in
+four attempts of the second recording
+(`docs/evidence/probes/i07/web-voiceover-second-recording.md`). The one
+exception is the key where focus had been given again: it follows at once.
+Focus is read after the wait. In both recordings it had left the slider
+before every key, so a wait between giving it again and the key could lose it
+once more. In both, the new value was heard after every key that changed it.
+
 The change is judged in this order: wrong speech; a count, or a value for
 that count, that the slider cannot have; too few changes after a key that
 arrived (wrong); focus off the slider at the key, or a key that did not
@@ -227,7 +236,8 @@ DOM focus had left the slider before every key (FL-127), and every key then
 arrived.
 
 **The new value alone, "Large", is allowed in the change**, of the three
-examples the key changes, and nowhere else. The recording failed on it once.
+examples the key changes, and nowhere else. The recording failed on it once;
+the second heard it once too, in `bad-next-value`.
 VoiceOver may announce a change so while its cursor stays on the slider: the
 person hears what this row is about, and the start and the first move are
 judged for the role. The state must show the change as well. The old value alone,

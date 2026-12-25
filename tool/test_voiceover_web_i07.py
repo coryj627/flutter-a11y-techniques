@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +32,7 @@ from test_vo_listener import STAND_IN  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
 SLIDERS = ["good-material", "good-cupertino", "bad-stuck-step", "bad-next-value"]
+LONGEST_MS = 66_000  # the longest walk with no hint at all, as the spec says beside its time limit
 MOVED = ("good-material", "good-cupertino", "bad-next-value")  # those the key changes
 SLUGS = [*SLIDERS, "bad-no-adjust"]
 WALKS = os.environ.get("I07_WALKS", os.path.join(VO, "i07_vo_walks.js"))
@@ -81,13 +83,14 @@ def key_of(name):
 # example, once whole (`fail` null) or with one awaited call failing, on the
 # clock of tool/test_vo_listener.py, then a retry in which everything is
 # right. The scenario: `phrases`, what each step named says, one a poll from
-# the end of its command (default: its row's first form); `during`, what is
+# the end of its command (default: its row's first form, and in the two modes
+# below its hint three polls later, so that the waits are short); `during`, what is
 # said while a step's command, or "refocus", still runs, which then takes one
 # poll for each; `failsAfter`, the step whose command fails once it has run
 # so long, `lastWords`, what is said just before that, and `then`, what is
 # said from then on, one a poll; `late`, what is
 # said after a step's closing read; `quiet`, what is said while the walk
-# waits for quiet after the start; '' anywhere is a phrase cleared; `state`
+# waits, after the start, for the next command; '' anywhere is a phrase cleared; `state`
 # (by default the key arrived) and `focus`, what those readings return;
 # `refocus`, what is said for giving focus again, before what the change
 # says; `fail`, the number of the call that throws; `error`, its message;
@@ -141,8 +144,27 @@ async function run(fail, more = {}) {
     sayAll(phrases);
     if (phrases.length) await vo.sleep(phrases.length * poll);
   };
+  // A VoiceOver that takes words back (`takesBack`: what it says for the
+  // click). `speaks`: from when, until when, the last stop is being said,
+  // its hint included; `pause`, before its hint, in ms; `noHints`. `noWait`: the
+  // number of the step whose wait is left out (without_a_wait's walk).
+  let nWaits = 0;
+  globalThis.waits = () => nWaits++ !== sc.noWait;
+  const taken = []; let speaks = [0, 0]; let queue = [];
+  const stop = (n, words, hint) => {
+    const t = vo.now();
+    const lost = t > speaks[0] + 20 && t < speaks[1];
+    if (lost) taken.push(n);
+    const over = t + 100 + (lost ? 1600 : 50 * words.length + (sc.pause ?? 1600));
+    queue = queue.filter((q) => q.at <= t);
+    // Between two reads, 50 ms apart: words taken back are not seen.
+    queue.push({ at: t + 110, phrase: words }, ...(lost ? [{ at: t + 125, phrase: '' }] : []),
+      ...(sc.noHints ? [] : [{ at: over, phrase: hint }]));
+    speaks = [t + 100, sc.noHints ? t : over];
+  };
   const command = (name) => vo.call(name, async () => {
     const n = names[++step];
+    if (sc.takesBack) return stop(n, rowNamed(n).forms[0], rowNamed(n).hints[0]);
     await during(n);
     if (sc.failsAfter === n) {
       if (sc.lastWords !== undefined) vo.say(sc.lastWords);
@@ -150,18 +172,24 @@ async function run(fail, more = {}) {
       if (sc.late?.[n] !== undefined) sayAll([sc.late[n]], msOf(n));
       throw new Error(sc.error ?? `${name} failed`);
     }
-    sayAll([...(n === 'CHANGE' ? spoken : []), ...(sc.phrases?.[n] ?? [rowNamed(n).forms[0]])]);
+    const words = rowNamed(n).forms[0];
+    const usual = sc.mode ? [words, words, words, rowNamed(n).hints[0]] : [words];
+    sayAll([...(n === 'CHANGE' ? spoken : []), ...(sc.phrases?.[n] ?? usual)]);
     if (sc.late?.[n] !== undefined) sayAll([sc.late[n]], msOf(n));
     if (n === 'START') sayAll(sc.quiet ?? [], msOf(n));
   });
+  const notes = [];
+  const readPhrase = sc.takesBack ? vo.call('read', () => queue.filter((q) => q.at <= vo.now()).at(-1)?.phrase ?? 'before') : vo.readPhrase;
   let error = 'an expectation failed';
   try {
     await vo.run(w.walk({
-      browser: 'chromium', slug, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait,
+      browser: 'chromium', slug, log, now: vo.now, readPhrase, wait: vo.wait,
+      click: vo.call('click', () => { if (sc.takesBack) stop('CLICK', sc.takesBack, 'You are currently on web content.'); }),
+      note: (n) => { notes.push(n); },
       focusStart: command('focus'), pressKey: command('key'), previous: command('previous'), next: command('next'),
       readState: vo.call('readState', () => ({ arrived: true, ...(sc.state ?? w.STATE[slug]) })),
       readFocus: vo.call('readFocus', () => sc.focus?.[nFocus++] ?? true),
-      refocus: vo.call('refocus', async () => { spoken = sc.refocus ?? []; await during('refocus'); }),
+      refocus: vo.call('refocus', async () => { if (sc.takesBack) return stop('REFOCUS', 'Medium slider', f.start.hints[0]); spoken = sc.refocus ?? []; await during('refocus'); }),
     }));
   } catch (e) { error = e.message; }
   await hook({}, { status: 'failed', error: { message: error } });
@@ -173,9 +201,9 @@ async function run(fail, more = {}) {
     await hook({}, { status: 'passed' });
   }
   console.log = log0;
-  return { lines, vo, firstWrong, end: vo.now() };
+  return { lines, vo, firstWrong, end: vo.now(), taken, notes };
 }
-const out = (r) => ({ lines: r.lines, calls: r.vo.calls.map((c) => c.name), times: r.vo.calls, firstWrong: r.firstWrong });
+const out = (r) => ({ lines: r.lines, calls: r.vo.calls.map((c) => c.name), times: r.vo.calls, firstWrong: r.firstWrong, taken: r.taken, notes: r.notes });
 const isWrong = (r) => r.lines.some((l) => l.includes('[attempt 1]') && l.includes('[verdict wrong]'));
 // The step a call is in: the change's begins with the first reading of focus.
 const isAction = (c, i, calls) => ['focus', 'previous', 'next'].includes(c.name)
@@ -275,16 +303,30 @@ if (sc.mode === 'sweep') {
 """
 
 
-def run_all(slug, scenarios):
+def without_a_wait(folder):
+    """A copy of the walks file in `folder` that asks before each wait whether to make it."""
+    with open(WALKS, encoding="utf-8") as f:
+        code = f.read()
+    wait = "    await end.finished(() => ear.quiet(1, 1));"
+    assert code.count(wait) == 1 and code.count("end.finished(") == 1, "each row's wait is in one place"
+    path = os.path.join(folder, "walks.mjs")
+    with open(path, "w", encoding="utf-8") as f:
+        # Left out, a short pause instead, for the click to be spoken of.
+        f.write(code.replace(wait, f"    if (globalThis.waits()) {wait.strip()} else await ear.quiet(300, 300);")
+                .replace("from './", f"from '{VO}/"))
+    return path
+
+
+def run_all(slug, scenarios, walks=WALKS):
     """What each of `scenarios` gave, all run by one node process."""
-    code = (RUNNER.replace("__WALKS__", json.dumps(WALKS)).replace("__ATTEMPTS__", json.dumps(ATTEMPTS))
+    code = (RUNNER.replace("__WALKS__", json.dumps(walks)).replace("__ATTEMPTS__", json.dumps(ATTEMPTS))
             .replace("__STAND_IN__", STAND_IN)
             .replace("__SCENARIOS__", json.dumps([{"slug": slug, **s} for s in scenarios])))
     return [json.loads(line) for line in node(code)]
 
 
-def run(slug, **scenario):
-    return run_all(slug, [scenario])[0]
+def run(slug, walks=WALKS, **scenario):
+    return run_all(slug, [scenario], walks)[0]
 
 
 def first_attempt(got):
@@ -526,7 +568,7 @@ class TheWalkItself(WalkCase):
         # After the capture, too: the row before the move said again.
         got = run(slug, phrases={"BACK": ["Text size group", ""]}, late={"BACK": before})
         self.assertEqual(verdicts(got)[f"{slug}-back"], "wrong")
-        # And while the walk waits for quiet: shown, if no fault.
+        # And while the walk waits after it: shown, if no fault.
         got = run(slug, quiet=["", row_of(slug, "START")["needs"]])
         self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
         self.assertIn(f"[late] {row_of(slug, 'START')['needs']}", got["lines"][0])
@@ -670,6 +712,77 @@ class SpeechWhileACommandRuns(WalkCase):
 
 
 @unittest.skipUnless(NODE, "needs node")
+class EachCommandWaitsForTheStopBefore(WalkCase):
+    """web_tests/vo/speech_end.js in I07's walk, with a VoiceOver made up
+    for it (`takesBack`): it says a stop at 50 ms a character and gives its
+    hint 1.6 s later; the words of a command sent before that hint, and
+    after it began to speak, are taken back after 15 ms, and only their hint
+    is heard. That is what the second recording's start looked like
+    (docs/evidence/probes/i07/), not a claim on how VoiceOver works."""
+
+    WEB_AREA = "Adjustable (increase / decrease) example " * 4 + "web content"
+
+    LONG_PAUSE = 2900  # with 50 ms a character, more than any row and less than any limit
+
+    def test_no_words_are_lost_and_no_wait_ends_at_its_limit(self):
+        # A wait that is not told of a command, or of a read, ends too soon
+        # or at its limit, which is noted.
+        for slug in SLUGS:
+            for focus in ([True], [False, True]):
+                for pause in (1600, self.LONG_PAUSE):
+                    with self.subTest(slug=slug, focus=focus, pause=pause):
+                        got = run(slug, takesBack=self.WEB_AREA, focus=focus, pause=pause)
+                        self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+                        self.assertEqual((got["taken"], got["notes"]), ([], []))
+
+    def test_each_wait_left_out_loses_the_words_of_its_stop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            walks = without_a_wait(folder)
+            for slug in SLUGS:
+                # A pause so long that each hint comes after its row.
+                got = run(slug, walks, takesBack=self.WEB_AREA, pause=self.LONG_PAUSE)
+                self.assertEqual((got["taken"], verdicts(got)), ([], right_walk(slug)), got["lines"])
+                for i, name in enumerate(names(slug)):
+                    with self.subTest(slug=slug, step=name):
+                        got = run(slug, walks, takesBack=self.WEB_AREA, noWait=i, pause=self.LONG_PAUSE)
+                        self.assertEqual(got["taken"], [name])
+                        self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "incomplete", got["lines"])
+
+    def test_the_key_follows_at_once_when_focus_was_given_again(self):
+        for slug in SLIDERS:
+            with self.subTest(slug):
+                got = run(slug, takesBack=self.WEB_AREA, focus=[False, True])
+                calls = got["calls"]
+                i = calls.index("readFocus")
+                between = [c for c in calls[i:calls.index("key") + 1] if c not in ("read", "wait")]
+                self.assertEqual(between, ["readFocus", "refocus", "readFocus", "key"])
+                self.assertEqual(got["times"][i]["began"], got["times"][calls.index("key")]["began"])
+                # And focus is read after the wait: the start's hint has come.
+                hint = row_of(slug, "START")["hints"][0]
+                self.assertIn(hint, [c.get("gave") for c in got["times"][:i] if c["name"] == "read"])
+
+    def test_no_hint_at_all_costs_time_and_nothing_else(self):
+        for slug in SLUGS:
+            with self.subTest(slug):
+                got = run(slug, takesBack=self.WEB_AREA, noHints=True)
+                self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+                self.assertEqual(len(got["notes"]), len(names(slug)))
+                self.assertFalse(any("slider" in n or "Example" in n for n in got["notes"]))
+                # The sum in the spec's comment on its time limit.
+                self.assertLess(got["times"][-1]["ended"], LONGEST_MS)
+
+    def test_a_hint_of_a_role_that_is_not_there_is_wrong(self):
+        for hint in ("You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4.",
+                     "You are currently on a selectable list item, inside of web content. To exit this web area, "
+                     "press Control-Option-Shift-Up Arrow."):
+            for slug in SLUGS:
+                for name in names(slug):
+                    with self.subTest(slug=slug, step=name, hint=hint):
+                        got = run(slug, phrases={name: [row_of(slug, name)["needs"], hint]})
+                        self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong", got["lines"])
+
+
+@unittest.skipUnless(NODE, "needs node")
 class APhraseSaidAtAnyMoment(WalkCase):
     """As in tool/test_vo_listener.py, through I07's own walk: at every
     moment, with every command and page reading slow and failing, and every
@@ -747,7 +860,7 @@ class SpeechAfterACaptureEnded(WalkCase):
                 self.assertEqual(verdicts(run(slug, late={name: NOTIFICATION}))[key], "incomplete-notification")
                 self.assertEqual(verdicts(run(slug, phrases={name: [WRONG]}, late={name: NOTIFICATION}))[key], "wrong")
 
-    def test_every_phrase_read_while_waiting_for_quiet_is_the_starts(self):
+    def test_every_phrase_read_while_waiting_after_the_start_is_the_starts(self):
         for slug in ("good-cupertino", "bad-no-adjust"):
             hint = row_of(slug, "START")["hints"][0]
             for quiet, want in (([hint], "right"), ([WRONG, hint], "wrong"), ([hint, WRONG], "wrong"),
@@ -1028,8 +1141,8 @@ class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
                         said = {} if phrase is None else {"late": {name: phrase}}
                         cases.append(((name, wrong, late), {**scenario, **said}))
                         if name == "START" and phrase is not None:
-                            # While the walk waits for quiet, too.
-                            cases.append(((name, wrong, f"{late}, in quiet()"), {**scenario, "quiet": [phrase]}))
+                            # While the walk waits after it, too.
+                            cases.append(((name, wrong, f"{late}, in the wait"), {**scenario, "quiet": [phrase]}))
             for (name, wrong, late), got in zip([c[0] for c in cases], run_all(slug, [c[1] for c in cases])):
                 with self.subTest(slug=slug, step=name, capture=wrong, late=late):
                     n += 1
@@ -1041,8 +1154,9 @@ class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
 @unittest.skipUnless(NODE, "needs node")
 class RightThenAFailureIsRescued(WalkCase):
     def test_each_row(self):
+        calls = run("good-material")["calls"]
         for slug, fail, key in (
-                ("good-material", ("wait", 1), "start"),
+                ("good-material", ("wait", calls[:calls.index("focus")].count("wait") + 1), "start"),
                 ("good-material", ("readState", 0), "change"),
                 ("bad-stuck-step", ("previous", 0), "change"),
                 ("bad-no-adjust", ("previous", 0), None),
@@ -1130,7 +1244,7 @@ class EveryAwaitOfTheWalkFails(WalkCase):
         self.check("good-material", "change", focus=[True], phrases={"CHANGE": ["Medium slider"]},
                    observe={"state": True})
 
-    def test_a_wrong_phrase_while_waiting_for_quiet(self):
+    def test_a_wrong_phrase_while_waiting_after_the_start(self):
         for slug in ("good-material", "bad-no-adjust"):
             with self.subTest(slug):
                 hint = row_of(slug, "START")["hints"][0]

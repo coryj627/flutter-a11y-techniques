@@ -14,10 +14,11 @@
 // to hold is what the page showed:
 //
 //   await                           then held or printed
-//   goto to waitUntilQuiet          nothing: there is no row yet
+//   goto to the click               nothing: there is no row yet
 //   focus, VO-Left, VO-Right        before each, the row before is printed;
 //     and 2 or 3 s after each       after them, the row's verdict is held
-//   quiet() after the start         -
+//   the wait before each of these   - (VoiceOver's hint for the stop before,
+//     and before the change         or a limit: speech_end.js)
 //   the change: readFocus           where focus was, held with the change
 //     refocus and readFocus again   where focus was at the key, held; no pause
 //     pressKey, and 3 s             before the key
@@ -29,7 +30,8 @@
 // page on a screen with a Material slider (F10, FL-029).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, READ_EVERY_MS } from './vo_helpers.js';
+import { waitLog } from './speech_end.js';
 import { keepAttempts } from './vo_attempts.js';
 import { ALL, START, abortedRecord, changes, pageReaders, walk } from './i07_vo_walks.js';
 
@@ -44,6 +46,12 @@ function start(page, slug) {
 
 const begin = keepAttempts(test, abortedRecord);
 
+// The time limit of a test is the config's 3 minutes. The longest walk,
+// good-cupertino's, takes 66 s if no hint comes at all: 17 s for the wait
+// after the click (longestWait of a page's name of 180 characters), 31 s
+// for those after its seven stops before the last (longestWait of their
+// longest forms), and 18 s for its rows. VoiceOver's start and the page's
+// lookups, each with a limit of its own, come before it.
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only (FL-029)');
@@ -56,8 +64,6 @@ for (const slug of ALL) {
     // the mouse at the heading's place: a Material slider puts an empty
     // element over the page that a checked click never gets past (FL-029).
     const box = await page.getByRole('heading', { name: 'Example', level: 2 }).boundingBox();
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await waitUntilQuiet(page, 2000, 10000);
 
     const { onStart, onChange, onBack, onMoves } = await walk({
       browser: browserName,
@@ -65,6 +71,8 @@ for (const slug of ALL) {
       log,
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
+      note: waitLog('I07', slug),
+      click: () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
       focusStart: () => start(page, slug).focus(),
       // Where DOM focus is, and the state after the key. The input is
       // disabled for half a second after a pointer event, and VoiceOver's

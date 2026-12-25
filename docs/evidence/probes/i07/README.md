@@ -37,6 +37,7 @@ type="range">` whose listener puts its value back, and one at its maximum.
 | `ios.txt` | `ProbeI07UITests.swift.txt`, run by `ios_probe.sh.txt`: elements, keys, and VoiceOver on each control and after `swipeUp()` and `swipeDown()` |
 | `voiceover-ios-tap-fail.md.txt` | Not the probe app: a failed run of I07's own `testVoiceOverSpeech` (2026-12-24), which then put VoiceOver's cursor on the setting by a tap. `good-material` was read as Large on arriving: the tap had changed it. The test has moved the cursor there without a tap since; why the tap got through is not known |
 | `web-voiceover-first-recording.md` | Not the probe app: the first recording of I07's own web VoiceOver walk (2026-12-25), which failed: "Large" alone, after the key in `good-cupertino`, was not yet an allowed form |
+| `web-voiceover-second-recording.md` | The second (2026-12-25), which failed too: at the start of four attempts only VoiceOver's hint was heard, not the slider's words |
 
 ## Results
 

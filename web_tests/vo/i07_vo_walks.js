@@ -26,6 +26,9 @@
 //             only a hint or a notification. In bad-no-adjust it reaches
 //             the setting itself;
 //   moves     VO-Right, MOVES[slug] times, to the change count.
+// Before each of them, and after the click that starts the page, the walk
+// waits for VoiceOver's hint for the stop before, or a limit (speech_end.js).
+// Only the key, where focus was given again, follows at once.
 // listener.js listens throughout, beside whatever the walk awaits. A row is
 // an action, a time listened for from its end, and a closing read. Its
 // phrases are those read from its action on; those after its closing read,
@@ -46,6 +49,7 @@
 // notification, hint or failure makes it anything else.
 
 import { withListener } from './listener.js';
+import { speechEnd } from './speech_end.js';
 
 export const ALL = ['good-material', 'good-cupertino', 'bad-stuck-step', 'bad-no-adjust', 'bad-next-value'];
 export const SLIDERS = ['good-material', 'good-cupertino', 'bad-stuck-step', 'bad-next-value'];
@@ -439,12 +443,19 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
 /**
  * The walk of one example, as the spec runs it with VoiceOver and the page
  * (passed in, so that tool/test_voiceover_web_i07.py can run the same walk
- * with stand-ins that are slow or fail at any step): `focusStart` (start),
- * then a wait for quiet; on a slider `readFocus`, `refocus` (if focus had
- * left), `readFocus` again, `pressKey` (change) and `readState`; `previous`
- * (back); then `next` MOVES[slug] times. `readFocus` and `readState` are
- * each one browser call (pageReaders); `readPhrase`, `wait` and `now` are
- * listener.js's.
+ * with stand-ins that are slow or fail at any step): `click`, on inert
+ * text, which puts keyboard focus in the page; `focusStart` (start); on a
+ * slider `readFocus`, `refocus` (if focus had left), `readFocus` again,
+ * `pressKey` (change) and `readState`; `previous` (back); then `next`
+ * MOVES[slug] times. `readFocus` and `readState` are each one browser call
+ * (pageReaders); `readPhrase`, `wait` and `now` are listener.js's, and
+ * `note` speech_end.js's.
+ *
+ * Each row begins with speech_end.js's wait, so what is said in it is the
+ * row before's, late. The change's comes before focus is read, which can
+ * have left meanwhile (FL-127). There is none between giving it again and
+ * the key: in both recordings focus had left before every key, so a wait
+ * there could lose it once more.
  *
  * Every observation is judged and held at once: each phrase, late or not,
  * with its row; each row again when it closes; each reading of focus and
@@ -456,18 +467,21 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
  * held. Returns the judgements.
  */
 export async function walk({
-  browser, slug, log, readPhrase, wait, now = Date.now, focusStart, readFocus, refocus, pressKey,
+  browser, slug, log, readPhrase, wait, now = Date.now, note, click, focusStart, readFocus, refocus, pressKey,
   readState, previous, next,
 }) {
   const forms = FORMS[slug];
+  const end = speechEnd({ readPhrase, now, note });
   // Prints the row before, once nothing more can be heard of it.
   let settle = () => {};
   /**
-   * One row of the listener's: what is heard goes into `heard`, and `hold`
-   * is called on each phrase. `after` is the row before, whose hints, but
-   * not `row`'s own, are kept apart where they come first.
+   * One row of the listener's, once VoiceOver has finished with the stop
+   * before: what is heard goes into `heard`, and `hold` is called on each
+   * phrase. `after` is the row before, whose hints, but not `row`'s own,
+   * are kept apart where they come first.
    */
-  const listen = (ear, { heard, hold, action, ms, after = null, row = null }) => {
+  const listen = async (ear, { heard, hold, action, ms, after = null, row = null }) => {
+    await end.finished(() => ear.quiet(1, 1));
     const earlier = after ? after.hints.filter((h) => !isOneOf(h, row.hints)) : [];
     return ear.row((phrase, late) => {
       const first = heard.phrases.length === 0 && isOneOf(phrase, earlier);
@@ -518,26 +532,26 @@ export async function walk({
     focus.lost = !(await readFocus());
     holdChange();
     if (focus.lost) {
-      await refocus();
+      await end.command(refocus)();
       focus.atKey = Boolean(await readFocus());
     } else {
       focus.atKey = true;
     }
     holdChange();
-    await pressKey(CHANGE_KEY);
+    await end.command(pressKey)(CHANGE_KEY);
   };
 
   const moves = [];
   let onChange = null;
-  const { start, back } = await withListener({ readPhrase, wait, now }, async (ear) => {
-    const start = await plain(ear, 'start', focusStart, 3000, judgeStart, null);
-    await ear.quiet(2000, 10000);
+  const { start, back } = await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+    await end.command(click)();
+    const start = await plain(ear, 'start', end.command(focusStart), 3000, judgeStart, null);
     if (changes(slug)) {
       await listen(ear, { heard: change, hold: holdChange, action: changeTheSlider, ms: 3000 });
       state = await readState();
       holdChange();
     }
-    const back = await plain(ear, 'back', previous, 2000, judgeBack, changes(slug) ? forms.change : forms.start);
+    const back = await plain(ear, 'back', end.command(previous), 2000, judgeBack, changes(slug) ? forms.change : forms.start);
     if (changes(slug)) {
       // The move back as it closed: speech after that does not undo that
       // the change was heard live.
@@ -550,7 +564,7 @@ export async function walk({
       const hold = () => holdMoves({ browser, slug, moves, open, log });
       const action = () => {
         moves.push(move);
-        return next();
+        return end.command(next)();
       };
       await listen(ear, { heard: move, hold, action, ms: 2000, after: i === 0 ? forms.back : forms.moves[i - 1], row: forms.moves[i] });
       open = false;
