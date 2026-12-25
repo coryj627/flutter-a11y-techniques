@@ -273,16 +273,17 @@ each reading of the page after it with `stateOf`: the page shown, the
 document's title and, from `focused` on, the element with DOM focus. Orders
 on the page and in the title shows that VoiceOver's activation arrived.
 
-Nothing said is left out. The reading starts with each command, which
-returns once its key is sent (`capture: false`), and goes on for three
-seconds after it, or five on `focused` and `opened`. A phrase said again after a silence is kept. What
-is said after a row's capture is read before the next row's action, shown
-as "[late]", and judged with that row: it can make the row worse and never
+VoiceOver is listened to from the first command until after the last reading
+of the page, whatever the walk is awaiting (`web_tests/vo/listener.js`). A
+row is what is said from its command on; it closes three seconds after the
+command has ended, or five on `focused` and `opened`, and then the page is
+read. What is said after that, until the next row's command, is shown as
+"[late]" and judged with the row: it can make the row worse and never
 supplies what the row missed. A row that heard only a hint or a
 notification is incomplete, and is recorded again; one that heard nothing is
-wrong. Nothing new after Orders is opened is right only where VoiceOver's
-hint, or an empty phrase, was the last thing read before, so that a phrase
-said again would have been read as new. VoiceOver's hints come in two forms, with and
+wrong. Words said again with nothing read between look like no speech. So
+nothing new after Orders is opened is right only where VoiceOver's hint was
+the last thing heard before. VoiceOver's hints come in two forms, with and
 without ", inside of web content" (both are in S06's and V06's recordings);
 both are known, as hints only.
 

@@ -7,29 +7,20 @@
 // The walk starts with DOM focus on Back and moves with VoiceOver's own next
 // command. For `focused`, Orders is given DOM focus, which VoiceOver's cursor
 // follows, and for `opened` it is activated there. The walk and its judge
-// are in i15_vo_walks.js, every awaited call passed in: the row's verdict so far is held on every new phrase and after
-// every reading of the page, before the next await. Nothing but the start is
-// waited for between two rows, so nothing is said unjudged.
+// are in i15_vo_walks.js. From its first command until after its last
+// reading of the page, listener.js reads VoiceOver beside everything the
+// walk awaits.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, abortedRecord, commandOf, observeOf, rowsOf, walkAll } from './i15_vo_walks.js';
+import { ALL, abortedRecord, commandOf, observeOf, walkAll } from './i15_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="i15-${slug}-${name}"]`);
 
 /** Orders in the bar: a tab, or in bad-no-current a button. */
 const orders = (page) => page.getByRole('tab', { name: 'Orders', exact: true })
   .or(page.getByRole('button', { name: 'Orders', exact: true }));
-
-/** Puts VoiceOver where `row` starts and returns the row's action. */
-async function prepare(page, voiceOver, slug, row) {
-  if (row === rowsOf(slug)[0]) {
-    await page.getByRole('button', { name: 'Back', exact: true }).focus();
-    await waitUntilQuiet(page, 2000, 10000);
-  }
-  return commandOf(row, voiceOver, () => orders(page).focus());
-}
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -45,11 +36,13 @@ for (const slug of ALL) {
     await part(page, slug, 'open').click();
     await expect(page.getByText('Two parcels are on their way.', { exact: true })).toBeVisible();
     await waitUntilQuiet(page, 2000, 10000);
+    await page.getByRole('button', { name: 'Back', exact: true }).focus();
+    await waitUntilQuiet(page, 2000, 10000);
     const verdicts = await walkAll({
       browser: browserName,
       slug,
       log,
-      prepare: (row) => prepare(page, voiceOver, slug, row),
+      command: (row) => commandOf(row, voiceOver, () => orders(page).focus()),
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page),

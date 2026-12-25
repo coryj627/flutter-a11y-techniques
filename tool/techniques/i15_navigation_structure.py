@@ -91,12 +91,12 @@ VOICEOVER_IOS_METHOD = (
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "In each example's app, DOM focus on Back, then `voiceOver.next()` from stop to stop to the last "
-    "one, VoiceOver's last phrase read over AppleScript every 50 ms from the start of each move until three "
-    "seconds after it; "
-    "then Orders given DOM focus (`-focused`), `voiceOver.act()` there and the phrases for five seconds "
-    "(`-opened`), and one `voiceOver.next()` (`-after`). Each row is a stop, and every phrase in it is "
-    "judged whole, those said after its capture too (\"[late]\"), with what the page then shows (its "
-    "text, the document's title, the element with DOM focus), one read at a time, held before the next. "
-    "A wrong phrase or reading fails for good; only an attempt cut short, or one that heard only a hint, "
-    "with nothing wrong so far is made again. No runner retries"
+    "one; then Orders given DOM focus (`-focused`), `voiceOver.act()` there (`-opened`), and one "
+    "`voiceOver.next()` (`-after`). VoiceOver's last phrase is read over AppleScript every 50 ms from the "
+    "first move to the end of the walk, also while the page is read. Each row is a stop, listened to "
+    "for three seconds after its command, or five on `-focused` and `-opened`; every phrase in it is "
+    "judged whole, those said after that too (\"[late]\"), with what the page then shows (its text, the "
+    "document's title, the element with DOM focus). A wrong phrase or reading fails for good; only an "
+    "attempt cut short, or one that heard only a hint, with nothing wrong so far is made again. No runner "
+    "retries"
 )
