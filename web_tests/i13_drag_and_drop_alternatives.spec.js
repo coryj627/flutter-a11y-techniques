@@ -449,7 +449,8 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
       row = await recordRow({
         browser: 'chromium', slug: 'good-material', key: 'step', before: 'a phrase', act,
         read: async () => { await tick(); t += 20; return says.filter(([at]) => sent !== null && t >= sent + at).at(-1)?.[1] ?? 'a phrase'; },
-        wait: async (ms) => { await tick(); t += ms; }, readState: async () => stepped,
+        // The command can end, or fail, within a wait.
+        wait: async (ms) => { t += ms; await tick(); await tick(); }, readState: async () => stepped,
         log: { hold: (_, line) => records.push(line), print: (line) => records.push(line) }, ms: 3000, now: () => t,
       });
     } catch (e) { error = e; }
