@@ -2234,7 +2234,7 @@ yet), **Fixed in x.y** (verified on that version).
   widgets, VoiceOver read the page's four elements and "Item one" and "Item
   two" of an open `MenuAnchor`; after the page's body had been excluded from
   semantics for one frame, it read the four and neither item. With the menu
-  closed, eight such frames changed nothing.
+  closed, 50 such frames, in two runs, lost nothing.
 - Cause, from the source: an `OverlayPortal`'s child is painted in the
   overlay but sent, off the web, as a child in traversal order of the widget
   it hangs from (`semantics/semantics.dart`). When that widget leaves the
@@ -2279,14 +2279,14 @@ yet), **Fixed in x.y** (verified on that version).
 
 - Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
   the iOS simulator (26.5 on CI, 27.2 locally). Not checked on an iPhone.
-  Found with FL-048,
-  the one case known in which the framework sends such an update.
+  Found with FL-048, the one case known in which the framework sends such
+  an update.
 - WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
 - What happens: the app is drawn as before, but its accessibility tree
-  is one element with no size and no children.
-  Flutter's own semantics tree is whole: 21 nodes at one such moment. In
-  F15 this followed a key in a field whose suggestions were open, in
-  `good-autocomplete` and `bad-no-label`.
+  is one element with no size and no children. Flutter's own semantics tree
+  is whole: 21 nodes at one such moment. In F15 this followed a key in a
+  field whose suggestions were open, in `good-autocomplete` and
+  `bad-no-label`.
 - Cause, from the source: `AccessibilityBridge::UpdateSemantics`
   (`accessibility_bridge.mm`) goes through the update's map of nodes. For a
   child it does not have, `GetOrCreateObject` looks the child up in that
