@@ -11,22 +11,24 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, ROWS, abortedRecord, commands, walk } from './c17_vo_walks.js';
+import { ALL, ROWS, SLIDES, abortedRecord, commands, walk } from './c17_vo_walks.js';
 
 const carousel = (page, slug) => page.locator(`[flt-semantics-identifier="c17-${slug}-carousel"]`);
 
-/** The position, the slide in the page, the name of the element with DOM focus, and whether the button got the click VO-Space makes, in one browser call. */
-const readState = (page, slug) => page.evaluate((id) => {
+/** The position, the slide in the page (its group's name, or a slide's name that is there and in no such group), the name of the element with DOM focus, and whether the button got the click VO-Space makes, in one browser call. */
+const readState = (page, slug) => page.evaluate(([id, slides]) => {
   const root = document.querySelector(`[flt-semantics-identifier="${id}-carousel"]`);
   const e = document.activeElement;
+  const groups = [...root.querySelectorAll('[role="group"][aria-label]')].map((g) => g.getAttribute('aria-label'));
+  const loose = slides.filter((name) => !groups.includes(name) && root.outerHTML.includes(name));
   const outside = !e || e === document.body || e.tagName === 'FLUTTER-VIEW';
   return {
     arrived: window.c17Clicked === true,
     position: document.querySelector(`[flt-semantics-identifier="${id}-position"]`).textContent.trim(),
-    slide: [...root.querySelectorAll('[role="group"][aria-label]')].map((g) => g.getAttribute('aria-label')).join(' and '),
+    slide: [...groups, ...loose.map((name) => `${name}, in no group`)].join(' and '),
     focus: outside ? 'outside' : (e.getAttribute('aria-label') ?? e.textContent).trim(),
   };
-}, `c17-${slug}`);
+}, [`c17-${slug}`, SLIDES]);
 
 const begin = keepAttempts(test, abortedRecord);
 

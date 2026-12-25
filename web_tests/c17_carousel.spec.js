@@ -6,7 +6,7 @@
 // docs/specs/C17-carousel.md. Runs against the release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, ROWS, commands, judge } from './vo/c17_vo_walks.js';
+import { ALL as WALKED, MOVES, ROWS, commands, judge } from './vo/c17_vo_walks.js';
 
 const SLIDES = [
   ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
@@ -55,15 +55,42 @@ async function expectSaveIsHeard(page, slug) {
   await expect.poll(async () => (await heard(page)).some((text) => text.startsWith('Saved: '))).toBe(true);
 }
 
-/** The names of the slides in the page: the groups with a name inside the carousel. */
+/**
+ * The slides in the page: the names of the groups inside the carousel that
+ * have one, and every slide whose name or text is there and no such group is.
+ */
 const slidesIn = (page, slug) => carousel(page, slug).evaluate(
-  (e) => [...e.querySelectorAll('[role="group"][aria-label]')].map((g) => g.getAttribute('aria-label')),
+  (e, slides) => {
+    const groups = [...e.querySelectorAll('[role="group"][aria-label]')].map((g) => g.getAttribute('aria-label'));
+    const loose = slides.filter(([name, text]) => !groups.includes(name) && (e.outerHTML.includes(name) || e.outerHTML.includes(text)));
+    return [...groups, ...loose.map(([name]) => `${name}, in no group`)];
+  },
+  SLIDES,
 );
 
 /** The slide in the page is slide `n`, the only one, and the text says so. */
 async function expectSlide(page, slug, n) {
   await expect.poll(() => slidesIn(page, slug)).toEqual([SLIDES[n - 1][0]]);
   await expect(position(page, slug)).toHaveText(`Slide ${n} of 5`);
+}
+
+/**
+ * All that Chromium's accessibility tree has in the carousel, in order.
+ * Left out is only what says nothing: ignored nodes, a generic with no name,
+ * and the boxes of a text's lines.
+ */
+async function outline(page, slug) {
+  const cdp = await page.context().newCDPSession(page);
+  const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[flt-semantics-identifier="c17-${slug}-carousel"]` });
+  const { node } = await cdp.send('DOM.describeNode', { nodeId });
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const under = (n) => {
+    const [role, name] = [n.role?.value, n.name?.value ?? ''];
+    const silent = n.ignored || role === 'InlineTextBox' || (role === 'generic' && name === '');
+    return [...(silent ? [] : [`${role} "${name}"`]), ...n.childIds.flatMap((id) => under(nodes.find((c) => c.nodeId === id)))];
+  };
+  return under(nodes.find((n) => n.backendDOMNodeId === node.backendNodeId));
 }
 
 /** The name of the element with the browser's focus; 'outside' if it is on no element of the page's content. */
@@ -93,17 +120,25 @@ async function tabTo(page, name) {
   expect(await stop(page)).toBe(name);
 }
 
-/** The stops from Back on, until focus leaves the page's content. */
+/**
+ * The stops from Back on, until Tab is on Back again. Left out is 'outside',
+ * where focus is between two rounds. A stop of Flutter's with no element
+ * (FL-864) gives that too, and is not seen here: the widget tests read
+ * Flutter's own focus.
+ */
 async function round(page) {
   // As the screen opens the browser's focus is on Back and Flutter's is
   // nowhere: the first Tab leaves it there.
   do await press(page, 'Tab'); while (await stop(page) !== 'Back');
   const stops = [];
-  for (let at = 'Back'; at !== 'outside' && stops.length < 12; at = await stop(page)) {
-    stops.push(at);
+  let at = 'Back';
+  for (let i = 0; i < 12; i++) {
+    if (at !== 'outside') stops.push(at);
     await press(page, 'Tab');
+    at = await stop(page);
+    if (at === 'Back') return stops;
   }
-  return stops;
+  throw new Error(`Tab did not come back to Back: ${stops}`);
 }
 
 const topOfNext = (page) => button(page, 'Next slide').evaluate((e) => Math.round(e.getBoundingClientRect().top));
@@ -148,6 +183,14 @@ test.describe('what is in the page', () => {
         const slide = root.getByRole('group', { name, exact: true });
         await expect(slide.getByText(text)).toHaveCount(1);
         await expect(slide.getByRole('button', { name: `Save ${name}`, exact: true })).toHaveCount(1);
+        const pressed = (b) => [`button "${b}"`, `StaticText "${b}"`];
+        await expect.poll(() => outline(page, slug)).toEqual([
+          'group "Recipes of the week"', ...pressed('Previous slide'), ...pressed('Next slide'),
+          `StaticText "Slide ${i + 1} of 5"`,
+          // The view's elements, two for a CarouselView.
+          ...(slug === 'good-material' ? ['group ""', 'group ""'] : ['group ""']),
+          `group "${name}"`, `StaticText "${text}"`, ...pressed(`Save ${name}`),
+        ]);
         await button(page, 'Next slide').click();
       }
       await expectSlide(page, slug, 1);
@@ -160,15 +203,17 @@ test.describe('what is in the page', () => {
       const cdp = await page.context().newCDPSession(page);
       const described = async () => {
         const { nodes } = await cdp.send('Accessibility.getFullAXTree');
-        return Object.fromEntries(nodes.filter((n) => !n.ignored && n.name?.value && n.role?.value === 'group')
-          .map((n) => [n.name.value, n.properties?.find((p) => p.name === 'roledescription')?.value?.value ?? null]));
+        // The groups with a name, and whatever else has a description.
+        return nodes.map((n) => [n.name?.value ?? '', n.properties?.find((p) => p.name === 'roledescription')?.value?.value ?? null, n])
+          .filter(([name, description, n]) => description !== null || (!n.ignored && name && n.role?.value === 'group'))
+          .map(([name, description]) => [name, description]);
       };
-      expect(await described()).toEqual({ 'Recipes of the week': null, 'Lentil soup': null });
+      expect(await described()).toEqual([['Recipes of the week', null], ['Lentil soup', null]]);
       expect(await page.evaluate(() => document.querySelector('flt-semantics-host').outerHTML)).not.toContain('aria-roledescription');
       await page.goto('about:blank');
       await page.setContent(`<div role="group" aria-roledescription="carousel" aria-label="Recipes of the week">
         <div role="group" aria-roledescription="slide" aria-label="Lentil soup"><p>Red lentils.</p></div></div>`);
-      expect(await described()).toEqual({ 'Recipes of the week': 'carousel', 'Lentil soup': 'slide' });
+      expect(await described()).toEqual([['Recipes of the week', 'carousel'], ['Lentil soup', 'slide']]);
     });
   }
 
@@ -188,7 +233,10 @@ test.describe('the buttons', () => {
       await open(page, slug);
       const shown = async (n) => {
         if (slug !== 'bad-tappable-slides') await expectSlide(page, slug, n);
-        else await expect(page.getByRole('button', { name: new RegExp(`^${SLIDES[n - 1][0]}`) })).toHaveCount(1);
+        else {
+          await expect.poll(() => slidesIn(page, slug)).toEqual([`${SLIDES[n - 1][0]}, in no group`]);
+          await expect(page.getByRole('button', { name: new RegExp(`^${SLIDES[n - 1][0]}`) })).toHaveCount(1);
+        }
       };
       for (const [name, slides] of [['Next slide', [2, 3, 4, 5, 1, 2]], ['Previous slide', [1, 5, 4, 3, 2, 1]]]) {
         await tabTo(page, name);
@@ -261,13 +309,14 @@ test.describe('the keyboard', () => {
   // sideways view scroll up and down. The control is the PageView, whose
   // element is no scroll box.
   test('at 200% text End from Save moves the CarouselView\'s element in the page and not the picture; a PageView has no such element (FL-866)', async ({ page }) => {
-    const boxes = (slug) => carousel(page, slug).evaluate((root) => [...root.querySelectorAll('flt-semantics')]
-      .filter((e) => getComputedStyle(e).overflowX === 'scroll')
-      .map((e) => ({ y: getComputedStyle(e).overflowY, top: Math.round(e.scrollTop) })));
+    // Every element that is not left to overflow, whichever way.
+    const boxes = (slug) => carousel(page, slug).evaluate((root) => [...root.querySelectorAll('*')]
+      .map((e) => ({ x: getComputedStyle(e).overflowX, y: getComputedStyle(e).overflowY, top: Math.round(e.scrollTop) }))
+      .filter(({ x, y }) => x !== 'visible' || y !== 'visible'));
     await openLarge(page, 'good-widgets', 'Save Lentil soup');
     expect(await boxes('good-widgets')).toEqual([]);
     await openLarge(page, 'good-material', 'Save Lentil soup');
-    expect(await boxes('good-material')).toEqual([{ y: 'auto', top: 0 }]);
+    expect(await boxes('good-material')).toEqual([{ x: 'scroll', y: 'auto', top: 0 }]);
     const save = () => button(page, 'Save Lentil soup').evaluate((e) => Math.round(e.getBoundingClientRect().top));
     // Without the page's scroll bar, at the right, which fades out.
     const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 640 } });
@@ -483,6 +532,12 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(early([...WALK.slice(0, 2), WALK[4], NOTIFICATION])).toBe('wrong');
     expect(early(WALK.slice(0, 2), { late: [WALK[4]] })).toBe('wrong');
     for (const note of [NOTIFICATION, `Slide 2 of 5 ${NOTIFICATION}`]) expect(early([...WALK.slice(0, 2), note, WALK[4]])).toBe('incomplete');
+    // A notification excuses the gap it stood in, and nothing later.
+    for (const note of [NOTIFICATION, `Slide 2 of 5 ${NOTIFICATION}`]) {
+      const save = WALK.indexOf('Save Herb omelette button');
+      expect(verdict('good-widgets', 'walk', [note, ...WALK.filter((_, k) => k !== save)])).toBe('wrong');
+      expect(verdict('good-widgets', 'walk', [...WALK.slice(0, save), note, ...WALK.slice(save + 1)])).toBe('incomplete');
+    }
     // Of several lists one is enough: either order of a button and its group.
     for (const first of ['Next slide button', 'Recipes of the week group']) expect(verdict('good-widgets', 'next', [first], { complete: false })).toBe('incomplete');
   });
@@ -497,11 +552,15 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
 
   test('a turn whose slide is not its position\'s is read again, and then judged', () => {
     const gap = { ...turned, position: 'Slide 3 of 5' };
-    const then = (position, slide) => verdict('bad-no-stop', 'turn', [], { state: { ...gap, again: { position, slide, focus: 'Next slide' } } });
+    const then = (position, slide) => verdict('bad-no-stop', 'turn', [], { state: { ...gap, again: [{ position, slide, focus: 'Next slide' }] } });
     expect(verdict('bad-no-stop', 'turn', [], { state: gap })).toBe('incomplete');
     expect(then('Slide 3 of 5', 'Bean chilli')).toBe('right');
     expect(then('Slide 3 of 5', 'Herb omelette')).toBe('wrong');
-    expect(then('Slide 4 of 5', 'Bean chilli')).toBe('wrong');
+    expect(then('Slide 3 of 5', 'Apple crumble')).toBe('wrong');
+    // The same slide at a later position: it does not follow.
+    expect(then('Slide 4 of 5', 'Herb omelette')).toBe('wrong');
+    // The first moment of the turn after it.
+    expect(then('Slide 4 of 5', 'Bean chilli')).toBe('incomplete');
     expect(then('Slide 3 of 5', 'Herb omelette and Bean chilli')).toBe('incomplete');
     expect(then('Slide 3 of 5', '')).toBe('incomplete');
     expect(verdict('bad-no-stop', 'turn', [], { state: { ...gap, slide: 'Herb omelette and Bean chilli' } })).toBe('right');
@@ -514,6 +573,24 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     await command.next();
     await command.previous();
     expect(sent).toEqual([['act', { capture: false }], ['next', { capture: false }], ['previous', { capture: false }]]);
+  });
+
+  test('a move that brought nothing but a hint leaves the walk incomplete, whatever stop near it the hint is of', () => {
+    const lone = (n, hint) => verdict('good-widgets', 'walk', [...WALK.slice(0, n), hint], { lostAt: n });
+    const text = 'You are currently on a selectable text, inside of web content.';
+    expect(lone(2, text)).toBe('incomplete');
+    expect(lone(1, HINT)).toBe('incomplete');
+    expect(lone(10, text)).toBe('incomplete');
+    // Not of the last stop, nor of any up to the next one that is required.
+    expect(lone(5, HINT)).toBe('wrong');
+    expect(lone(2, 'You are currently on a slider, inside of web content.')).toBe('wrong');
+    // The hint of the words before it, in the same move.
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 3), text])).toBe('wrong');
+  });
+
+  test('a walk can make three more moves than its longest list has stops', () => {
+    const longest = Math.max(...Object.values(ROWS).flatMap(({ walk }) => (walk ? walk.lists.map((l) => l.length) : [])));
+    expect(MOVES).toBe(longest + 3);
   });
 
   test('every list of every row but the turn requires something, and the same as the row\'s other lists', () => {

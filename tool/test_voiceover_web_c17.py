@@ -78,7 +78,8 @@ RIGHT = {
 # while the command still runs; `after`, how many ms later than usual each
 # move's phrases come; `late`, by row, what is said once the row
 # has closed, `lateBy` ms after its time; `state`, laid over what the page
-# gives; `again`, the same for a reading after that; `fail`, [name, n], the
+# gives; `again`, the same for each reading after that, the last of them for
+# all that follow; `readMs`, how long each reading of the page takes; `fail`, [name, n], the
 # nth call of that name; `slow`, how many ms that call takes first;
 # `failsAfter`, a row whose command says its phrases
 # and then fails.
@@ -138,11 +139,11 @@ async function run(sc, more = {}) {
           states += 1;
           const turned = { ...page(), position: 'Slide 2 of 5', slide: 'Herb omelette' };
           if (states === 2) return { ...turned, ...sc.state };
-          if (states > 2) return { ...turned, ...sc.again };
+          if (states > 2) return { ...turned, ...[sc.again ?? {}].flat().slice(0, states - 2).at(-1) };
           speak(said('turn'));
           if (sc.late?.turn !== undefined) sayAt(sc.late.turn, MS.turn + 2.5 * poll);
           return page();
-        }, 30),
+        }, sc.readMs ?? 30),
       }));
       return null;
     } catch (e) { return e; }
@@ -259,6 +260,15 @@ def run(slug, **scenario):
     return run_all([{"slug": slug, **scenario}])[0]
 
 
+def judged(slug, key, phrases):
+    """The attempt's record of one row, by the judge alone."""
+    code = (f"import {{ judge, record }} from {json.dumps(WALKS)}; const p = {json.dumps(phrases)};"
+            f"console.log(record('chromium', '{slug}', '{key}', p, judge('{slug}', '{key}', p)) + ' [attempt 1]');")
+    out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True, timeout=60)
+    head, _, rest = out.stdout.strip().removesuffix(" [attempt 1]").partition("] | ")
+    return {"lines": [f"{head}] [attempt 1] | {rest}"], "error": None, "calls": []}
+
+
 def verdicts(got):
     """The attempt's verdict per row."""
     return {line.split(" [verdict ")[0].split("-")[-1]: line.split(" [verdict ")[1].split("]")[0]
@@ -334,7 +344,7 @@ class TheWalk(WalkCase):
 
     def test_a_walk_that_never_ends_is_stopped(self):
         got = run("good-material", say={"walk": [f"Item {i}" for i in range(40)]})
-        self.assertEqual(sum(c["name"] in ("moveNext", "movePrevious") for c in got["calls"]), 16)
+        self.assertEqual(sum(c["name"] in ("moveNext", "movePrevious") for c in got["calls"]), 23)
         self.assert_fails(got, "good-material", "walk")
 
     def test_a_position_that_is_not_read_is_missed(self):
@@ -514,6 +524,19 @@ class WhatIsWrongStaysWrong(WalkCase):
                     self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
                     self.assert_rescued(got, slug)
 
+    def test_an_early_notification_excuses_nothing_later(self):
+        """The judge alone: the walk ends at the notification. It excuses only
+        what is missing between the phrases on either side of it."""
+        walk = RIGHT["good-material"]["walk"]
+        for note in (NOTIFICATION, f"{walk[0]} {NOTIFICATION}"):
+            for out in walk[2:-1]:
+                left = [p for p in walk if p != out]
+                at = walk.index(out)
+                with self.subTest(note=note, left_out=out):
+                    self.assert_fails(judged("good-material", "walk", [walk[0], note, *left[1:]]), "good-material", "walk")
+                    self.assert_fails(judged("good-material", "walk", [note, *left]), "good-material", "walk")
+                    self.assert_rescued(judged("good-material", "walk", [*left[:at], note, *left[at:]]), "good-material")
+
     def test_a_slide_that_is_not_the_positions(self):
         """A right page shows that for a moment as a turn begins; twice, half
         a second or more apart, it is wrong."""
@@ -527,7 +550,7 @@ class WhatIsWrongStaysWrong(WalkCase):
         reads = [c for c in got["calls"] if c["name"] == "readState"]
         self.assertEqual(len(reads), 3)
         self.assertGreaterEqual(reads[2]["began"] - reads[1]["ended"], 500)
-        # One slide only, and never one more reading than that.
+        # The same position still, whatever its slide: no further reading.
         for again in (gap, {**gap, "slide": "Apple crumble"}, {**gap, "slide": "Fish pie"}):
             with self.subTest(again=again):
                 got = run(slug, state=gap, again=again)
@@ -546,6 +569,29 @@ class WhatIsWrongStaysWrong(WalkCase):
             for more in ({}, {"fail": ["readState", 2]}):
                 with self.subTest(fault=fault, more=more):
                     self.assert_fails(run(slug, state={**gap, **fault}, again=fits, **more), slug, "turn")
+        # A later turn's first moment, one turn or two on: read again.
+        later = {"position": "Slide 4 of 5", "slide": "Bean chilli"}
+        last = {"position": "Slide 5 of 5", "slide": "Tomato pasta"}
+        fits = {"position": "Slide 5 of 5", "slide": "Apple crumble"}
+        for again, reads in (([later, fits], 4), ([later, last, fits], 5)):
+            for ms in (30, 3500):
+                with self.subTest(again=again, ms=ms):
+                    got = run(slug, state=gap, again=again, readMs=ms)
+                    self.assertEqual(verdicts(got)["turn"], "right", got["lines"])
+                    self.assertEqual(sum(c["name"] == "readState" for c in got["calls"]), reads)
+        self.assertIn("read again, Slide 4 of 5: Bean chilli; read again, Slide 5 of 5: Tomato pasta; read again, "
+                      "Slide 5 of 5: Apple crumble]", got["lines"][-1])
+        # A new one at every reading proves nothing: three more, and no end.
+        got = run(slug, state=gap, again=[later, last, {"position": "Slide 2 of 5", "slide": "Lentil soup"}, fits])
+        self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
+        self.assertEqual(sum(c["name"] == "readState" for c in got["calls"]), 5)
+        self.assert_rescued(got, slug)
+        # A slide that is stuck is wrong, in a slow browser and later too.
+        for again in ({"position": "Slide 3 of 5"}, {"position": "Slide 4 of 5"}, [later, {**last, "slide": "Bean chilli"}],
+                      [later, {**later, "slide": "Fish pie"}]):
+            for ms in (30, 3500):
+                with self.subTest(stuck=again, ms=ms):
+                    self.assert_fails(run(slug, state=gap, again=again, readMs=ms), slug, "turn")
         # A move under way is not judged on it, and needs no third reading.
         got = run(slug, state={**gap, "slide": "Herb omelette and Bean chilli"})
         self.assertEqual(verdicts(got)["turn"], "right", got["lines"])
@@ -580,6 +626,84 @@ class WhatIsWrongStaysWrong(WalkCase):
                 got = run("good-material", say={key: [*RIGHT["good-material"][key], WRONG]}, failsAfter=key)
                 self.assertEqual(got["error"], "AppleScript failed")
                 self.assert_fails(got, "good-material", key)
+
+
+@unittest.skipUnless(NODE, "needs node")
+class AWalkThatLostItsPlace(WalkCase):
+    """A notification, or a lone hint, may have taken the place of a stop's
+    words: no further move, and nothing wrong for good."""
+
+    def moves(self, got):
+        return sum(c["name"] in ("moveNext", "movePrevious") for c in got["calls"])
+
+    def test_a_notification_on_the_last_stop(self):
+        # What S06's and V06's recordings have after it. In the example whose
+        # walk ends on the slide it is the carousel's end.
+        for slug, rows in RIGHT.items():
+            if "walk" not in rows:
+                continue
+            *own, end = rows["walk"]
+            after = ["end of Recipes of the week group", "end of group"]
+            if slug != "bad-tappable-slides":
+                own.append(after.pop(0))
+            for note in (NOTIFICATION, f"{end} {NOTIFICATION}"):
+                with self.subTest(slug=slug, note=note):
+                    got = run(slug, say={"walk": [*own, note, *after]})
+                    self.assertEqual(verdicts(got)["walk"], "incomplete-notification", got["lines"])
+                    self.assertEqual(self.moves(got), len(own) + 1)
+                    self.assert_rescued(got, slug)
+
+    def test_a_notification_anywhere_ends_the_moves(self):
+        for slug, rows in RIGHT.items():
+            for i, phrase in enumerate(rows.get("walk", [])):
+                said = [*rows["walk"][:i], [phrase, NOTIFICATION], *rows["walk"][i + 1:]]
+                with self.subTest(slug=slug, at=phrase):
+                    got = run(slug, say={"walk": said})
+                    self.assertEqual(self.moves(got), i + 1)
+                    self.assert_rescued(got, slug)
+
+    def test_a_move_that_brings_only_a_hint(self):
+        """F04's (docs/evidence/probes/f04/voiceover_web_button_help.log.txt:44)
+        and F11's (probes/f11/voiceover-web-full-run-fail.md.txt:46, 60): the
+        words are lost and the stop's hint alone is heard."""
+        for slug, rows in RIGHT.items():
+            own = rows.get("walk", [])
+            # The same words as the last phrase would not be heard as new.
+            step = {"step": [TWO]} if "step" in rows else {}
+            for i, phrase in enumerate(own):
+                hint = ON[stop_of(phrase)][0]
+                for before in ([], ["end of Recipes of the week group"] if phrase == "Saved: none" else []):
+                    said = [*own[:i], *before, hint, *own[i + 1:]]
+                    with self.subTest(slug=slug, lost=phrase, before=before):
+                        got = run(slug, say={"walk": said, **step})
+                        self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+                        self.assertEqual(self.moves(got), i + len(before) + 1)
+                        self.assert_rescued(got, slug)
+
+    def test_a_lone_hint_that_names_what_is_not_there(self):
+        for slug, rows in RIGHT.items():
+            own = rows.get("walk", [])
+            # Before the first words a hint can be the row before's.
+            for i in range(1, len(own)):
+                for hint in OTHER:
+                    with self.subTest(slug=slug, lost=own[i], hint=hint):
+                        self.assert_fails(run(slug, say={"walk": [*own[:i], hint, *own[i + 1:]]}), slug, "walk")
+
+    def test_only_the_stops_to_the_next_required_one_lend_their_roles(self):
+        # Of the position and the text after it no button is near.
+        slug = "good-material"
+        own = RIGHT[slug]["walk"]
+        for i, hint in ((own.index(OMELETTE[0]) + 1, ON["button"][0]), (len(own) - 1, ON["heading 2"][0])):
+            with self.subTest(hint):
+                self.assert_fails(run(slug, say={"walk": [*own[:i], hint]}), slug, "walk")
+
+    def test_words_that_come_after_a_hint_in_the_same_move(self):
+        # The hint of the stop before, late: the move is not lost.
+        slug = "good-material"
+        own = RIGHT[slug]["walk"]
+        said = [own[0]] + [[ON[stop_of(a)][0], b] for a, b in zip(own, own[1:])]
+        got = run(slug, say={"walk": said})
+        self.assertEqual(verdicts(got)["walk"], "right", got["lines"])
 
 
 @unittest.skipUnless(NODE, "needs node")

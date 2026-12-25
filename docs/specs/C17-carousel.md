@@ -169,8 +169,8 @@ settled there:
 iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640
 with its animations off. Two runs before that had one failure each, with
 `good-widgets` one slide further than the test had asked for. The cause is
-open; the tests now go back to the first slide after opening an example, and
-have not had to since
+open; the tests now go back to the first slide after opening an example, but
+for `bad-no-stop`, whose slides move, and have not had to since
 ([probes](../evidence/probes/c17/README.md#what-was-found)).
 
 Transcripts: [TalkBack](../evidence/C17/talkback-android.md),
@@ -187,7 +187,14 @@ or late, it is wrong if it names a role that the stop does not have. A row in
 which only a hint was heard is incomplete. What is said once a row has been
 listened to can make it wrong and never right. A required phrase that a
 later one of the row has passed over is wrong from then on, unless a
-notification was heard before that.
+notification was heard between the last phrase met and the one that passed
+it over.
+
+A walk makes no further move once one has brought a notification, or nothing
+but a hint: that may have taken the place of a stop's words, the last stop's
+too. Such a walk is incomplete, unless something heard in it is wrong. A hint
+alone may be of any stop from there to the next required one, or late from
+the stop before; one that names a role none of them has is wrong.
 
 The step ends on "Slide 2 of 5", which VoiceOver's last phrase would not show
 again if the walk read it first. So the walk of the good examples goes back
@@ -204,7 +211,7 @@ at every moment, with every call in turn slow and failing.
 | `next` | "Next slide button" and "Recipes of the week group", in one phrase or two | nothing |
 | `step` | "Slide 2 of 5"; in the page slide 2 alone, the position, and DOM focus on Next slide | "Next slide button" |
 | `walk`: one VO-Left, then VO-Right | "Previous slide button", "Next slide button", the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "group", "end of group", and "end of" the slide's or the carousel's group |
-| `turn` (`bad-no-stop`) | in the page, after five seconds in which nothing was done: a new position and a new slide, and focus still on Next slide. A slide that is not its position's is read once more, half a second later: a right page has that for some 11 ms as a turn begins | "Next slide button" |
+| `turn` (`bad-no-stop`) | in the page, after five seconds in which nothing was done: a new position and a new slide, and focus still on Next slide. A slide that is not its position's is read again, half a second later or more, three times at most: a right page has that for some 11 ms as a turn begins. It is wrong if two readings in a row have it at the same position, or with the same slide; incomplete if no reading settles it | "Next slide button" |
 | `walk` of `bad-swipe-only` | the carousel's name, "Slide 1 of 5" and the slide, with no button before it | as `walk`, and before it the page's head: its title, the line and the defect under it, and the heading Example |
 | `walk` of `bad-dots-only` | the slide, with no position before it | as `walk` |
 | `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | "group", "end of group" |
