@@ -1,0 +1,282 @@
+// I16 probe (throwaway, never committed as code; kept as
+// docs/evidence/probes/i16/probe.dart.txt). Every fixture is a route of its
+// own, /p01 to /p22: a title, "Before", one trail or one control, "After"
+// and "Pressed", which counts what the app was told to do. /dest is where the
+// links go.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+import 'techniques/c03_stand_alone_link/examples.dart' as c03;
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+/// How often the app itself opened /dest, kept over routes.
+int opened = 0;
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => switch (name) {
+        'dest' => Scaffold(
+          appBar: AppBar(title: const Text('Destination')),
+          body: Text('App opened it: $opened'),
+        ),
+        _ when fixtures.containsKey(name) => Screen(id: name),
+        _ => const Scaffold(body: Center(child: Text('Probe start'))),
+      },
+    );
+  }
+}
+
+class Screen extends StatefulWidget {
+  const Screen({super.key, required this.id});
+  final String id;
+  @override
+  State<Screen> createState() => _ScreenState();
+}
+
+class _ScreenState extends State<Screen> {
+  String _last = 'none';
+  int _n = 0;
+  void press(String name) => setState(() {
+    _last = name;
+    _n++;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final f = fixtures[widget.id]!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Semantics(headingLevel: 1, child: Text('${widget.id} ${f.$1}')),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            const Text('Before'),
+            f.$2(context, press),
+            const Text('After'),
+            Text('Pressed: $_last $_n'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+typedef Build = Widget Function(BuildContext, ValueChanged<String>);
+
+Widget nav(Widget child, {String? label = 'Breadcrumb', bool role = true}) =>
+    Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: role ? SemanticsRole.navigation : null,
+      label: label,
+      child: child,
+    );
+
+Widget list(List<Widget> items) => Semantics(
+  role: SemanticsRole.list,
+  child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: items),
+);
+
+/// A list item that holds its content as nodes of its own.
+Widget item(Widget child) => Semantics(
+  role: SemanticsRole.listItem,
+  explicitChildNodes: true,
+  child: child,
+);
+
+/// A list item its text is merged into (S08's `listItem`).
+Widget mergedItem(Widget child, {bool? selected}) =>
+    Semantics(role: SemanticsRole.listItem, selected: selected, child: child);
+
+const sep = Icon(Icons.chevron_right, size: 20);
+
+Widget row(Widget crumb, [Widget after = sep]) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Flexible(child: crumb),
+    after,
+  ],
+);
+
+Widget button(ValueChanged<String> p, String name) =>
+    TextButton(onPressed: () => p(name), child: Text(name));
+
+const current = Text(
+  'Watering cans',
+  style: TextStyle(fontWeight: FontWeight.bold),
+);
+
+List<Widget> parents(ValueChanged<String> p, {Widget after = sep}) => [
+  item(row(button(p, 'Home'), after)),
+  item(row(button(p, 'Garden'), after)),
+];
+
+final dest = Uri.parse('#/dest');
+
+void go(BuildContext context) {
+  opened++;
+  Navigator.of(context).pushNamed('/dest');
+}
+
+/// A `TextButton` with `isSemanticButton` null: a documented parameter.
+Widget plainButton(BuildContext c, {bool? semantic}) => TextButton(
+  isSemanticButton: semantic,
+  onPressed: () => go(c),
+  child: const Text('Garden'),
+);
+
+final fixtures = <String, (String, Build)>{
+  // The trail, and how the current page is given.
+  'p01': ('text', (c, p) => nav(list([...parents(p), item(current)]))),
+  'p02': (
+    'merged text',
+    (c, p) => nav(list([...parents(p), mergedItem(current)])),
+  ),
+  'p03': (
+    'selected text',
+    (c, p) => nav(
+      list([...parents(p), item(Semantics(selected: true, child: current))]),
+    ),
+  ),
+  'p04': (
+    'selected item',
+    (c, p) => nav(list([...parents(p), mergedItem(current, selected: true)])),
+  ),
+  'p05': (
+    'current is a button',
+    (c, p) => nav(list([...parents(p), item(button(p, 'Watering cans'))])),
+  ),
+  'p06': (
+    'current is a selected button',
+    (c, p) => nav(
+      list([
+        ...parents(p),
+        item(
+          MergeSemantics(
+            child: Semantics(selected: true, child: button(p, 'Watering cans')),
+          ),
+        ),
+      ]),
+    ),
+  ),
+  // The name and the landmark.
+  'p07': (
+    'no landmark, no name',
+    (c, p) => list([...parents(p), item(current)]),
+  ),
+  'p08': (
+    'landmark, no name',
+    (c, p) => nav(list([...parents(p), item(current)]), label: null),
+  ),
+  'p09': (
+    'name, no landmark',
+    (c, p) => nav(list([...parents(p), item(current)]), role: false),
+  ),
+  // A TextButton that says it is no button, and a link round it.
+  'p10': ('TextButton', (c, p) => plainButton(c, semantic: true)),
+  'p11': ('TextButton, no button', (c, p) => plainButton(c)),
+  'p12': (
+    'link merged with p11, address',
+    (c, p) => MergeSemantics(
+      child: Semantics(link: true, linkUrl: dest, child: plainButton(c)),
+    ),
+  ),
+  'p13': (
+    'link merged with p11, no address',
+    (c, p) =>
+        MergeSemantics(child: Semantics(link: true, child: plainButton(c))),
+  ),
+  'p14': (
+    'link round p11, not merged',
+    (c, p) => Semantics(link: true, linkUrl: dest, child: plainButton(c)),
+  ),
+  'p15': (
+    'link merged with p10, address',
+    (c, p) => MergeSemantics(
+      child: Semantics(
+        link: true,
+        linkUrl: dest,
+        child: plainButton(c, semantic: true),
+      ),
+    ),
+  ),
+  'p16': (
+    'C03 MaterialLink',
+    (c, p) => c03.MaterialLink(
+      url: dest,
+      onTap: () => kIsWeb ? null : go(c),
+      child: const Text('Garden'),
+    ),
+  ),
+  // The separators.
+  'p17': (
+    'slash text separators',
+    (c, p) => nav(list([...parents(p, after: const Text('/')), item(current)])),
+  ),
+  'p18': (
+    'no separators',
+    (c, p) =>
+        nav(list([...parents(p, after: const SizedBox()), item(current)])),
+  ),
+  // A trail that wraps, and the same on one line.
+  'p19': (
+    'wrapped',
+    (c, p) =>
+        SizedBox(width: 200, child: nav(list([...parents(p), item(current)]))),
+  ),
+  // Cupertino.
+  'p20': (
+    'Cupertino',
+    (c, p) => nav(
+      list([
+        for (final n in ['Home', 'Garden'])
+          item(
+            row(
+              CupertinoButton(onPressed: () => p(n), child: Text(n)),
+              const Icon(CupertinoIcons.forward, size: 20),
+            ),
+          ),
+        item(current),
+      ]),
+    ),
+  ),
+  // No list: the same nodes in a bare Wrap inside the landmark.
+  'p21': (
+    'landmark, no list',
+    (c, p) => nav(
+      Wrap(
+        children: [row(button(p, 'Home')), row(button(p, 'Garden')), current],
+      ),
+    ),
+  ),
+  // A second navigation landmark, as beside I15's bar. A debug build refuses
+  // one with no label (widget test); this is the release build.
+  'p22': (
+    'two landmarks, the first with no name',
+    (c, p) => Column(
+      children: [
+        nav(button(p, 'Main'), label: null),
+        nav(list([...parents(p), item(current)])),
+      ],
+    ),
+  ),
+};
