@@ -16,10 +16,12 @@ final i15NavigationStructure = Technique(
     AppPlatform.android: PlatformStatus.limitation(
       'No bar gives everything the Compose reference asks for. A '
       'NavigationBar\'s destinations are in no list, even with a list role '
-      'round the bar (limitation FL-850), and its labels stop growing at '
-      '130% of the text size (FL-550). A BottomNavigationBar\'s are in a '
-      'list once it has that role, and its labels do not grow at all '
-      '(FL-550). Name, state, order and keyboard work. The good example also '
+      'round the bar (limitation FL-850), and at its defaults its labels '
+      'stop growing at 130% of the text size (FL-550). A '
+      'BottomNavigationBar\'s are in a list once it has that role, and at '
+      'its defaults its labels do not grow at all (FL-550). Font sizes '
+      'computed from the page\'s own scaler do lift both, a custom solution '
+      'that is not built. Name, state, order and keyboard work. The good example also '
       'meets smaller limitations: the pane title stays the first screen\'s '
       '(FL-305), the landmark does nothing (FL-019), and each destination is '
       'a Tab stop of its own (FL-852).',

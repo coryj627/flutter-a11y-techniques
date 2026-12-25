@@ -239,7 +239,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
 | [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
 | [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
-| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for a rail's | Android, iOS | Confirmed (source read; observed) |
+| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack says no role for either, and VoiceOver none for a rail's | Android, iOS | Confirmed (source read; observed) |
 | [FL-564](#fl-564) | On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn | Web | Confirmed (source read; reproduced in Chromium on macOS with 2 pixels of room added; observed on CI's Linux Chromium, 2 pixels) |
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
@@ -9248,7 +9248,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-563
 
-**On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for a rail's.**
+**On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack says no role for either, and VoiceOver none for a rail's.**
 
 - Status: Confirmed (source read; observed on Android and iOS). Flutter
   3.47.5. `NavigationRail` (`material/navigation_rail.dart`, read) wraps
@@ -9290,8 +9290,10 @@ yet), **Fixed in x.y** (verified on that version).
   TalkBack or on iOS with VoiceOver; or V06's `bad-extended-rail`.
 - The same in a `NavigationDrawer` (I15's probe, p11): its destinations
   are `android.view.View` with a tap action and the selected state, and
-  on iOS none is a button to XCUITest. It was not walked with a screen
-  reader.
+  on iOS none is a button to XCUITest. TalkBack says no role for them:
+  "Orders Tab 2 of 3 / 2 of 3 / Double-tap to activate" (q12,
+  `docs/evidence/probes/i15/android-list-talkback.md`). VoiceOver was not
+  run on it.
 - Workaround: none within the framework's widget; the destinations are
   built inside the rail, out of the app's reach. Tried in I15's probe
   (p05, p08 to p10, p12): `Semantics(button: true)` round a destination's

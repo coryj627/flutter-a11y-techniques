@@ -36,10 +36,16 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   asks of a navigation bar (R3). It asks that the items announce list
   semantics, and that a label has no limit on its height.
   - A `NavigationBar`'s destinations are in no list, even with a list role
-    round the bar (FL-850), and its labels stop growing at 130% of the text
-    size ([FL-550](../flutter-limitations.md#fl-550)).
+    round the bar (FL-850), and at its defaults its labels stop growing at
+    130% of the text size ([FL-550](../flutter-limitations.md#fl-550)).
   - A `BottomNavigationBar`'s destinations are in a list once the bar has
-    that role, and its labels do not grow at all (FL-550).
+    that role, and at its defaults its labels do not grow at all (FL-550).
+
+  Font sizes computed from the page's own scaler do lift both:
+  `selectedFontSize` and `unselectedFontSize` on a `BottomNavigationBar`,
+  `labelTextStyle` with `height:` on a `NavigationBar` (200% whole, widget
+  tests only). That reads the scaler past the bar's clamp, a custom solution,
+  and is not built.
 
   Section 4.1 has what was tried. TalkBack says each destination of the good
   example as a button, its place as words in its name: "Orders Tab 2 of 3",
@@ -176,7 +182,7 @@ items are announced so, and does not ask for it. Nothing tried gives it.
 | Widget | R3: a list, on Android | R4: a link on the web |
 | --- | --- | --- |
 | `NavigationBar` | Tried (p01, TalkBack): "Orders Tab 2 of 3", "Button", in no list. With a list role round it (q01, q02, q04): the same, no "In list" | Tried (p01): a tab. With a link flag round its icon (l04): still a tab |
-| `BottomNavigationBar` | Tried (p13, TalkBack): the same. With a list role round it (q07, q11): the same, and **"In list"** and "Out of list". But its labels stay at 100% whatever the text size, where a `NavigationBar`'s grow to 130%, and nothing lifts either ([FL-550](../flutter-limitations.md#fl-550)). And `SemanticsRole.list` is documented as a container of list items, which a `BottomNavigationBarItem` cannot be made | Tried (p13): a button. With a link flag round its icon (l03): a link, by hand (below) |
+| `BottomNavigationBar` | Tried (p13, TalkBack): the same. With a list role round it (q07, q11): the same, and **"In list"** and "Out of list". But at its defaults its labels stay at 100% whatever the text size, where a `NavigationBar`'s grow to 130% ([FL-550](../flutter-limitations.md#fl-550)). Font sizes computed from the page's own scaler do lift both: `selectedFontSize` and `unselectedFontSize` on a `BottomNavigationBar`, `labelTextStyle` with `height:` on a `NavigationBar` (200% whole, widget tests only). That reads the scaler past the bar's clamp, a custom solution, and is not built. | Tried (p13): a button. With a link flag round its icon (l03): a link, by hand (below) |
 | `NavigationRail` | Tried (p04, TalkBack): the same without "Button". With a list role round it (q09): the same, no "In list" | Tried (p04): a button. With a link flag round its label (l01): a link, by hand (below) |
 | `NavigationDrawer` | Tried (p11 in the tree, q12 with TalkBack): **in a list**, as it holds a `ListView`: "Orders Tab 2 of 3", "2 of 3", and "In list. 3 items" on the first, but no "Button" | Tried (p11): a button. With a link flag round its label (l02): a link, by hand (below) |
 | `TabBar` | Tried in C07 (FL-850): no role, and no list | C07: a tab |
@@ -280,8 +286,9 @@ its own under 1.3.1 (S05); it cannot be separated from "no heading".
   `NavigationBar` does (section 2) and still gives no links, so it would not
   change the status. On Android it is said as a `NavigationBar` is, and with
   a list role round it as a list too (section 4.1). That does not change the
-  status there either, since its labels do not grow with the text size at
-  all ([FL-550](../flutter-limitations.md#fl-550)).
+  status there either, since at its defaults its labels do not grow with the
+  text size at all, and the way past that is a custom solution
+  ([FL-550](../flutter-limitations.md#fl-550)).
   Flutter's documentation prefers `NavigationBar` for new applications. The
   doc shows a reader what each bar gives. The principal's decisions of
   2026-12-24 and, after the list role was measured, of 2026-12-25.
@@ -325,18 +332,36 @@ notification is incomplete, and is recorded again. One that heard nothing is
 wrong, but in `opened`: recordings of the same activation on other controls
 heard the new state alone ("selected", F18; "checked", F05 and F17), the
 state with the name and role ("checked Olives checkbox", F14), the name
-alone ("Olives", F14) or nothing (F17's `aria-current`). There nothing at all is allowed, and what
-the opened destination says of itself is required whole in `back`. Words
-said again with nothing read between look like no speech. So nothing new
-after Orders is opened is right only where VoiceOver's hint was the last
-thing heard before. VoiceOver's hints come in two forms, with and without ",
-inside of web content" (both are in S06's recording; no hint on a tab has
-been recorded yet); both are known, as hints only. A hint before a row's own
+alone ("Olives", F14) or nothing (F17's `aria-current`). There nothing at
+all is allowed, and what the opened destination says of itself is required
+whole in `back`. Words said again with nothing read between look like no
+speech. So nothing new after Orders is opened is right only where the last
+read before the command gave VoiceOver's hint, or nothing, since the same
+words after either are new, or gave words that are a form the row allows. A
+hint can come late, or not at all (F18, F14, F05), so after `focused` the
+walk waits up to five seconds more for one, or for an empty read. With
+neither, the row is incomplete.
+
+What follows `home` is decided when its late speech has been judged too,
+after two seconds with nothing new. If Home's own phrase was heard, the walk
+goes on. If "navigation" was heard on its own and no notification, the
+landmark is a stop, and `entered` is walked. Where only a notification or a
+hint was heard, or a notification may have taken Home's place, the place of
+VoiceOver's cursor is not known: the attempt stops, and is made again.
+
+VoiceOver's hints come in two forms, with and without ", inside of web
+content" (both are in S06's recording; no hint on a tab has been recorded yet); both are known, as hints only. A hint before a row's own
 speech may be the one of the row before, read late. One after it, or late,
 is about the row's own stop, and makes the row wrong if it names a role the
 stop does not have: "Orders tab, 2 of 3", then "You are currently on a
-slider". A tab's hint may name "tab", "tab group" or "group", and "selected
-tab" only where the destination is the selected one.
+slider". A sentence on how to act names a role too: "To click this button,
+press Control-Option-Space" after a text or a tab is wrong. "To exit this web
+area", "To exit this group" and "To interact with items in this group" name
+what is round the stop, and are right anywhere. A tab's hint may name "tab",
+"tab group" or "group", and "selected tab" only where the destination is the
+selected one; how to act on it may name "tab" or "option". "To select this
+option" is VoiceOver's sentence for a radio button (F18), and its own strings
+have none for a tab: not heard yet.
 
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
@@ -445,8 +470,12 @@ being said.
   `nav`, and not on `NavigationBar`'s own gaps (the principal, 2026-12-24).
   I16 stands on the same ground.
 - The Android status rests on two of R3's requests, list semantics and a
-  label with no limit on its height, since no bar of the SDK meets both (the
-  principal, 2026-12-25).
+  label with no limit on its height, since no bar of the SDK meets both at
+  its defaults (the principal, 2026-12-25). Font sizes computed from the
+  page's own scaler do lift both: `selectedFontSize` and `unselectedFontSize`
+  on a `BottomNavigationBar`, `labelTextStyle` with `height:` on a
+  `NavigationBar` (200% whole, widget tests only). That reads the scaler past
+  the bar's clamp, a custom solution, and is not built.
 - The rail is not a good example, by the technique checklist.
 - No role is given to a control by hand. The measurement of it is in FL-563.
 - Text ready for C07's entries, to be put in once C07 is on `main`:
@@ -458,8 +487,9 @@ being said.
     in I15, whose `good-navigation-bar` is a limitation on Android for it
     and for FL-550: the Compose reference asks that a navigation bar's items
     announce list semantics, and a `NavigationBar`'s are in no list. `role:
-    SemanticsRole.list` on a container is heard only where the controls are
-    the list's own children in the tree. Round a bar that is a node of
+    SemanticsRole.list` on a container was heard only where the list's node
+    has more than one child in the tree, be they the controls (q06, q07,
+    q11) or list items that hold them (q05). Round a bar that is a node of
     its own, as the tab bar role makes a `NavigationBar`, the list has one
     child, that node, and TalkBack does not say "In list": so with a `NavigationBar`, inside a navigation
     landmark, outside one, and with a name (I15's probe,
