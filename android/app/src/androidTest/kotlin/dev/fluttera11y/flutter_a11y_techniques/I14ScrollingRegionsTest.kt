@@ -441,6 +441,27 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
             .associate { ids.getValue(it.viewIdResourceName) to Place(box(it), clips(it)) }
     }
 
+    /**
+     * Which parts are in view in [box], and where in it: the box, each part
+     * and the box again, every one read anew. If the page moved the box
+     * meanwhile, the reading is taken again; what moves in a box that stands
+     * still is never passed over. [box] is found once, at rest: while the
+     * page scrolls, Flutter takes the actions from all that is in it, and a
+     * box without them is no ScrollView to Android.
+     */
+    private fun inBox(slug: String, box: AccessibilityNodeInfo): Map<String, Int> {
+        val ids = PARTS.associateBy { id(slug, it) }
+        for (tries in 1..20) {
+            val nodes = all()
+            assertTrue("the box is still there", box.refresh())
+            val top = rect(box).top
+            val parts = nodes.filter { it.viewIdResourceName in ids && it.refresh() && it.isVisibleToUser }
+                .associate { ids.getValue(it.viewIdResourceName) to rect(it).top - top }
+            if (box.refresh() && rect(box).top == top) return parts
+        }
+        throw AssertionError("the box did not stand still for one reading")
+    }
+
     /** Where everything with a test identifier of the example is. */
     private fun everything(): Map<String, String> =
         all().filter { it.viewIdResourceName.orEmpty().startsWith("i14-") }.associate { it.viewIdResourceName to rect(it).toShortString() }
@@ -487,23 +508,25 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
 
     /**
      * Runs [act], waits up to 3 seconds after it for [read] to change, and
-     * gives what it reads once that has [settled]; null if nothing moved. A
-     * key's own way into the app is in [act] and takes none of the 3 seconds:
-     * on a slow emulator it used them up, and a key that scrolled was taken
-     * for one that did not. [before] has settled too, so the end of one scroll
-     * is not taken for the next key's: it is what the last movement came to,
-     * or is read here. Nothing left to read is no movement: the screen may
-     * have gone.
+     * gives what it reads once that has [settled]; null if nothing moved.
+     * What moved and came back is neither, and fails. A key's own way into
+     * the app is in [act] and takes none of the 3 seconds: on a slow emulator
+     * it used them up, and a key that scrolled was taken for one that did
+     * not. [before] has settled too, so the end of one scroll is not taken
+     * for the next key's: it is what the last movement came to, or is read
+     * here. Nothing left to read is no movement: the screen may have gone.
      */
     private fun <T : Any> movedTo(read: () -> T, before: T = settled(read), act: () -> Unit): T? {
         val start = System.currentTimeMillis()
         act()
         val end = System.currentTimeMillis() + 3_000
         while (System.currentTimeMillis() < end) {
-            if (fresh(read) != before) {
+            val seen = fresh(read)
+            if (seen != before) {
                 val took = System.currentTimeMillis() - start
                 val now = settled(read)
-                if (now != before && !(now is Map<*, *> && now.isEmpty())) {
+                if (now == before && !isNothing(seen)) throw AssertionError("moved to $seen and came back to $before")
+                if (now != before && !isNothing(now)) {
                     longest = maxOf(longest, took)
                     return now
                 }
@@ -513,6 +536,8 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         return null
     }
 
+    private fun isNothing(reading: Any) = reading is Map<*, *> && reading.isEmpty()
+
     /** Whether [act] moved what [read] gives ([movedTo]). */
     private fun moves(read: () -> Any, act: () -> Unit) = movedTo(read, act = act) != null
 
@@ -520,12 +545,20 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     private fun <T : Any> stops(read: () -> T, start: T = settled(read), act: () -> Unit): List<T> =
         generateSequence(start) { at -> movedTo(read, at, act) }.toList()
 
-    /** Runs [act], which is to move nothing: waits as long as the slowest move took. */
+    /**
+     * Runs [act], which is to move nothing, and then reads all through as
+     * long as the slowest move took: one reading that differs fails, even if
+     * the next is as before again.
+     */
     private fun assertStays(what: String, read: () -> Any, act: () -> Unit) {
         val before = settled(read)
         act()
-        Thread.sleep(longest)
-        assertEquals(what, before, settled(read))
+        val start = System.currentTimeMillis()
+        do {
+            val at = System.currentTimeMillis() - start
+            assertEquals("$what, $at ms after it", before, fresh(read))
+            Thread.sleep(50)
+        } while (at < longest)
     }
 
     private fun scrollers(kind: String) = all().filter { it.type() == "android.widget.$kind" }
@@ -559,6 +592,26 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     fun aPieceOfAControlIsNotAllOfIt() {
         val wrong = sightCases().filter { (_, right, said) -> right != said }.map { it.first }
         assertEquals("cases the checks have wrong", emptyList<String>(), wrong)
+    }
+
+    /** The checks of what moves and what stays, on made-up readings: what goes away and comes back is not forgotten by either. */
+    @Test
+    fun aMovementThatComesBackIsNotForgotten() {
+        var acted = 0L
+        val act = { acted = System.currentTimeMillis() }
+        /** Reads "away" from [from] to [to] ms after the act, and "home" before and after that. */
+        fun away(from: Long, to: Long): () -> String {
+            acted = 0
+            return { if (acted > 0 && System.currentTimeMillis() - acted in from until to) "away" else "home" }
+        }
+        fun said(check: () -> Unit) = try { check(); "nothing" } catch (e: AssertionError) { e.message.orEmpty() }
+        fun assertFails(why: String, says: String, check: () -> Unit) = said(check).let { assertTrue("$why: $it", it.contains(says)) }
+        assertEquals("what stays has stayed", "nothing", said { assertStays("a key", away(0, 0), act) })
+        assertFails("what comes back has not stayed", "away") { assertStays("a key", away(600, 1_100), act) }
+        assertFails("what goes late has not stayed", "away") { assertStays("a key", away(longest - 200, 60_000), act) }
+        assertEquals("what stays has not moved", null, movedTo(away(0, 0), act = act))
+        assertFails("what comes back has not moved", "came back") { movedTo(away(200, 700), act = act) }
+        assertEquals("what stays away has moved", "away", movedTo(away(200, 60_000), act = act))
     }
 
     private fun goodScreen(slug: String) {
@@ -718,11 +771,8 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         open(slug, keys = true)
         // The page itself may scroll, and the box with it, so what is
         // compared is which parts are in view and where in the box they are.
-        val inBox = {
-            val nodes = all()
-            val top = rect(nodes.last { it.type() == "android.widget.ScrollView" }).top
-            nodes.filter { it.isVisibleToUser && it.viewIdResourceName in PARTS.map { p -> id(slug, p) } }.associate { it.viewIdResourceName to rect(it).top - top }
-        }
+        val box = scrollers("ScrollView").last()
+        val inBox = { inBox(slug, box) }
         assertStays("Page Down with focus on nothing", inBox) { pageDown() }
         pageUp()
         tabTo("Back")

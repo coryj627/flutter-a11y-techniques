@@ -301,6 +301,18 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(Sight.cases().filter { $0.right != $0.said }.map(\.why), [], "cases the checks have wrong")
   }
 
+  /// The check that a key moves nothing, on made-up readings: a movement
+  /// that is back after half a second fails it. Without a failure in it the
+  /// expected one is missing, and this fails.
+  func testAMovementThatComesBackIsNotForgotten() {
+    open("bad-text-box", keys: true)
+    lineDownForNothing("what stays", 0) { 0 }
+    XCTExpectFailure("what comes back has not stayed") {
+      let start = Date()
+      lineDownForNothing("what comes back", 0) { (0.4..<0.9).contains(Date().timeIntervalSince(start)) ? 50 : 0 }
+    }
+  }
+
   /// Opens the example, on its own screen where it has one; with `keys`,
   /// with the key log shown and the modifiers warmed up.
   private func open(_ slug: String, keys: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
@@ -322,25 +334,44 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
 
   /// Presses a key and fails unless the key log then names it.
   private func press(_ key: String, _ flags: XCUIElement.KeyModifierFlags = [], named name: String, file: StaticString = #filePath, line: UInt = #line) {
+    arrives(key, flags, named: name, file: file, line: line)
+    usleep(700_000)
+  }
+
+  private func arrives(_ key: String, _ flags: XCUIElement.KeyModifierFlags, named name: String, look: () -> Void = {}, file: StaticString, line: UInt) {
     app.typeKey(key, modifierFlags: flags)
     let deadline = Date().addingTimeInterval(3)
-    while !lastKey().hasPrefix("Last key: \(name),") && Date() < deadline { usleep(50_000) }
+    while !lastKey().hasPrefix("Last key: \(name),") && Date() < deadline { look(); usleep(50_000) }
     XCTAssertTrue(lastKey().hasPrefix("Last key: \(name),"), "\(name) arrived: \(lastKey())", file: file, line: line)
-    usleep(700_000)
+  }
+
+  /// Runs `look` again and again for `seconds`, and once more at their end.
+  private func watch(_ seconds: TimeInterval, _ look: () -> Void) {
+    let end = Date().addingTimeInterval(seconds)
+    while Date() < end { look(); usleep(50_000) }
+    look()
   }
 
   private func lineDown() { press(XCUIKeyboardKey.downArrow.rawValue, .command, named: "Arrow Down") }
   private func escapes() -> Int { Int(lastKey().components(separatedBy: "Escapes: ").last ?? "") ?? -1 }
 
   /// Command+Down where it is to move nothing, and Command+period after it.
-  private func lineDownForNothing(file: StaticString = #filePath, line: UInt = #line) {
-    press(XCUIKeyboardKey.downArrow.rawValue, .command, named: "Arrow Down", file: file, line: line)
+  /// What `read` gives is to be `start` in every reading from the key to the
+  /// end, so that a movement that comes back is seen too.
+  private func lineDownForNothing(_ what: String, _ start: CGFloat, _ read: () -> CGFloat, file: StaticString = #filePath, line: UInt = #line) {
+    let sent = Date()
+    func look() {
+      let now = read()
+      XCTAssertEqual(now, start, "\(what), \(Int(Date().timeIntervalSince(sent) * 1000)) ms after it", file: file, line: line)
+    }
+    arrives(XCUIKeyboardKey.downArrow.rawValue, .command, named: "Arrow Down", look: look, file: file, line: line)
+    watch(0.7, look)
     let before = escapes()
     app.typeKey(".", modifierFlags: .command)
     let deadline = Date().addingTimeInterval(3)
-    while escapes() <= before && Date() < deadline { usleep(50_000) }
+    while escapes() <= before && Date() < deadline { look(); usleep(50_000) }
     XCTAssertGreaterThan(escapes(), before, "Command arrives beside the key: \(lastKey())", file: file, line: line)
-    usleep(700_000)
+    watch(0.7, look)
   }
 
   private func lineUp() { press(XCUIKeyboardKey.upArrow.rawValue, .command, named: "Arrow Up") }
@@ -408,8 +439,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     for when in ["just opened", "after one Tab", "after two Tabs"] {
       if when != "just opened" { tab() }
       for _ in 0..<2 {
-        lineDownForNothing()
-        XCTAssertEqual(top(slug), start, "Command+Down, \(when)")
+        lineDownForNothing("Command+Down, \(when)", start) { top(slug) }
       }
     }
     app.swipeUp()
@@ -520,15 +550,19 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   func testBadTextBoxIsPassedByTabAndMovedByNoKey() {
     let slug = "bad-text-box"
     open(slug, keys: true)
-    /// The box against the line after it, as the page may scroll too.
-    func inBox() -> CGFloat { (top(slug) - top(slug, "continue")).rounded() }
+    /// The box against the line after it, as the page may scroll too, and so
+    /// both from one snapshot.
+    func inBox() -> CGFloat {
+      let all = everything()
+      guard let part = all["i14-\(slug)-booking"], let after = all["i14-\(slug)-continue"] else { return -.infinity }
+      return (part.minY - after.minY).rounded()
+    }
     let start = inBox()
     let booking = top(slug)
     for stop in ["nothing", "Back", "Continue"] {
       if stop != "nothing" { tab() }
       for _ in 0..<2 {
-        lineDownForNothing()
-        XCTAssertEqual(inBox(), start, "Command+Down with focus on \(stop)")
+        lineDownForNothing("Command+Down with focus on \(stop)", start) { inBox() }
       }
     }
     enter()
