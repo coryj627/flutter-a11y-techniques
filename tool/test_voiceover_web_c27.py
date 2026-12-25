@@ -89,10 +89,12 @@ def verdicts(cases, judge="judge"):
 # The real walk (walkAll) on the listener's stand-in clock, then the attempt's
 # afterEach and a passing retry of every walk. A scenario: `walk`; `phrases`,
 # what is said for a row's move, one a poll from its start (default: the row's
-# phrase); `delay`, by row, how much later (ms); `takes`, by row, how many
-# polls the move lasts; `fails`, the row whose move fails once it has lasted
-# that long; `startDelay`, how much later (ms) Back is said; `late`, by row, what is said once the row has closed; `seen`, by
-# row, what the page's reading gives; `readTakes`, by row, how many polls that
+# phrase); `browser` (default Chromium); `delay`, by row, how much later (ms);
+# `takes`, by row, how many polls the move lasts; `fails`, the row whose move
+# fails once it has lasted that long; `startDelay`, how much later (ms) Back is
+# said; `noBackHelp`, its help is not, so that the wait after it ends at its
+# limit; `late`, by row, what is said once the row has closed; `seen`, by row,
+# what the page's reading gives; `readTakes`, by row, how many polls that
 # lasts, and `readFails`, the row whose reading then fails; `help`, { own,
 # after, afterOf, drops }: each row's phrase is said `own` ms after its move
 # and its help `after` ms after that (null: never; `afterOf` names the rows
@@ -117,7 +119,7 @@ import { keepAttempts } from __ATTEMPTS__;
 __STAND_IN__
 const BUTTON = 'You are currently on a button.';
 async function run(sc, fail = null, more = {}) {
-  const { walk } = sc;
+  const { walk } = sc; const browser = sc.browser ?? 'chromium';
   const rows = w.rowsOf(walk);
   const lines = [];
   const log0 = console.log;
@@ -125,7 +127,7 @@ async function run(sc, fail = null, more = {}) {
   let hook = null; let retry = 0;
   const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };
   const begin = keepAttempts(test, w.abortedRecord);
-  const log = begin('chromium', walk);
+  const log = begin(browser, walk);
   const opts = { fail, pollMs: sc.pollMs, readMs: sc.readMs, ...more };
   const vo = standIn(opts);
   const poll = (opts.pollMs ?? 50) + (opts.readMs ?? 0);
@@ -140,7 +142,7 @@ async function run(sc, fail = null, more = {}) {
   let at = -1; let helpAt = -1; let looks = 0;
   const api = {
     start: [vo.call('click', () => { vo.say('web content', 0.5 * poll); vo.say(BUTTON, 2.5 * poll); }),
-      vo.call('start', () => { const from = sc.startDelay ?? 0; vo.say('Back button', from + 0.5 * poll); vo.say(BUTTON, from + 2.5 * poll); })],
+      vo.call('start', () => { const from = sc.startDelay ?? 0; vo.say('Back button', from + 0.5 * poll); if (!sc.noBackHelp) vo.say(BUTTON, from + 2.5 * poll); })],
     next: vo.call('next', async () => {
       const row = rows[++at];
       const own = w.EXPECTED[walk][row];
@@ -170,15 +172,15 @@ async function run(sc, fail = null, more = {}) {
   const times = []; const notes = [];
   let error = 'the test failed';
   try {
-    await vo.run(w.walkAll({ browser: 'chromium', walk, log, now: sc.ticks ? () => vo.now() + (looks += 1) : vo.now, readPhrase: vo.readPhrase, wait: vo.wait, times, note: (t) => { notes.push(t); }, ...api }));
+    await vo.run(w.walkAll({ browser, walk, log, now: sc.ticks ? () => vo.now() + (looks += 1) : vo.now, readPhrase: vo.readPhrase, wait: vo.wait, times, note: (t) => { notes.push(t); }, ...api }));
     log.done();
   } catch (e) { error = e.message; }
   const ended = vo.now();
   await hook({}, { status: 'failed', error: { message: error } });
   retry = 1;
   for (const s of w.ALL) {
-    const l = begin('chromium', s);
-    for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
+    const l = begin(browser, s);
+    for (const r of w.rowsOf(s)) l.print(w.rowRecord(browser, s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
     l.done();
     await hook({}, { status: 'passed' });
   }
@@ -528,7 +530,7 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                                          ("example", HELP["example"], "incomplete"), ("example", other, "wrong"),
                                          ("switch", "You are currently on a button group.", "wrong"),
                                          ("switch", f"Q1. {HELP['switch']}", "wrong"), ("q1", "", "wrong")):
-            got = call(f"""(() => {{ const r = w.rowOfWalk({{ browser: 'b', walk: {json.dumps(walk)}, row: {json.dumps(w_row)}, from: null,
+            got = call(f"""(() => {{ const r = w.rowOfWalk({{ browser: 'b', walk: {json.dumps(walk)}, row: {json.dumps(w_row)}, from: w.BACK,
   standing: {json.dumps(standing)}, log: {{ hold() {{}}, print() {{}} }} }}); r.close(); r.read('chart', w.stateOf({json.dumps(walk)}).chart);
   r.over(); return r.print().verdict; }})()""")
             self.assertEqual(got, verdict, (w_row, standing))
@@ -664,7 +666,7 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 # Late.
                 ("example", {"late": {"example": TEXT_HELP}}),
                 ("switch", {"late": {"switch": TEXT_HELP}}),
-                # The title follows the Back button, which is no text.
+                # The title follows the Back button, whose help names a button.
                 ("title", {"phrases": {"title": [TEXT_HELP, rows["title"]]}}),
                 ("title", {"phrases": {"title": [TEXT_HELP, rows["title"]]}, "takes": {"title": 5}}),
                 # Page speech with it.
@@ -726,7 +728,7 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
             joined = own if own.endswith(".") else own + "."
             for help_ in ROLE_HELP:
                 mine = names_only(roles.get(row), help_)
-                theirs = row in before and names_only(roles.get(before[row]), help_)
+                theirs = names_only(roles.get(before[row]) if row in before else "button", help_)
                 cases += [(row, help_, {"phrases": {row: [own, help_]}}, "right" if mine else "wrong"),
                           # The same without its last full stop.
                           (row, help_, {"phrases": {row: [own, help_.removesuffix(".")]}}, "right" if mine else "wrong"),
@@ -739,6 +741,34 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
             with self.subTest(row=row, scenario=scenario):
                 self.assertEqual(verdict_of(lines, walk, row), verdict, lines)
                 self.assertEqual(run_result(lines, walk), ("FAIL", 1) if verdict == "wrong" else ("PASS", 0))
+
+    def test_the_help_of_the_back_button_heard_first_on_the_title_is_not_judged(self):
+        # The wait after Back can end at its limit, before Back's help.
+        cases = []
+        for browser in ("chromium", "webkit"):
+            for walk, rows in expected().items():
+                own = rows["title"]
+                for help_ in (BUTTON_HELP, f"You are currently on a button. {CLICK}", "You are currently on a button.", CLICK):
+                    cases += [(browser, walk, {"phrases": {"title": [help_, own]}}, "right"),
+                              (browser, walk, {"phrases": {"title": [help_, own]}, "takes": {"title": 5}}, "right"),
+                              (browser, walk, {"phrases": {"title": [help_]}}, "incomplete"),
+                              (browser, walk, {"phrases": {"title": [help_, "Back button"]}}, "wrong"),
+                              (browser, walk, {"phrases": {"title": [help_, "Back button", own]}}, "wrong"),
+                              (browser, walk, {"phrases": {"title": [f"Back button. {help_}", own]}}, "wrong"),
+                              (browser, walk, {"phrases": {"title": [own, help_]}}, "wrong"),
+                              (browser, walk, {"late": {"title": help_}}, "wrong")]
+                # Said again: after its help, or it would be no new phrase.
+                cases += [(browser, walk, {"noBackHelp": False, "phrases": {"title": ["Back button", own]}}, "wrong"),
+                          (browser, walk, {"phrases": {"title": ["You are currently on a slider.", own]}}, "wrong")]
+        for (browser, walk, scenario, verdict), lines in zip(cases, once([{"browser": b, "walk": w, "noBackHelp": True, **s} for b, w, s, _ in cases])):
+            with self.subTest(browser=browser, walk=walk, scenario=scenario):
+                self.assertEqual(verdict_of(lines, walk, "title"), verdict, lines)
+                self.assertTrue(row_line(lines, walk, "title").startswith(f"C27VO {browser} "))
+                self.assertEqual({verdict_of(lines, walk, r) for r in expected()[walk] if r != "title"}, {"right"}, lines)
+                # Shown, though it is not judged.
+                said = (scenario.get("phrases") or scenario["late"])["title"]
+                for phrase in [said] if isinstance(said, str) else said:
+                    self.assertIn(phrase, row_line(lines, walk, "title"))
 
     def test_every_rows_role_is_the_one_its_phrase_says(self):
         for walk, rows in expected().items():
@@ -965,6 +995,18 @@ class AbortedRecordsHoldNoSpeech(unittest.TestCase):
             line = call(f"w.abortedRecord('chromium', 'good-data-points', new Error({json.dumps(message)}))")
             self.assertTrue(line.startswith("C27VO chromium good-data-points [aborted] | "), line)
             self.assertNotIn("Secret", line)
+
+
+    def test_an_errors_own_name_does_not_hide_its_reason(self):
+        for message, reason in (
+                ("TimeoutError: locator.focus: Timeout 10000ms exceeded. Secret words", "locator.focus: Timeout 10000ms exceeded"),
+                ("\x1b[31mTimeoutError: locator.click: Timeout 10000ms exceeded.\x1b[0m", "locator.click: Timeout 10000ms exceeded"),
+                ("Error: AppleScript failed: Secret words", "AppleScript failed (its output not recorded)"),
+                ("Error: Secret words", "stopped on an error not recorded here (it may quote speech; see the run log)"),
+                ("Secret words, TimeoutError: locator.focus: Timeout 10000ms exceeded",
+                 "stopped on an error not recorded here (it may quote speech; see the run log)")):
+            with self.subTest(message=message):
+                self.assertEqual(call(f"w.abortReason(new Error({json.dumps(message)}))"), reason)
 
 
 class TheSpecRunsThisWalk(unittest.TestCase):

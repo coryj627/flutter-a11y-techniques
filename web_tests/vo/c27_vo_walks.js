@@ -314,8 +314,10 @@ export const SENT = { capture: false };
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 
-/** The role of the stop at `row`, as VoiceOver's help names it. Every other row is a plain text. */
-const ROLES = { title: 'heading level 1', example: 'heading level 2', switch: 'button' };
+/** The stop before the first row, where the walk starts: the Back button. It is no row, and is not judged. */
+export const BACK = 'back';
+/** The role of the stop at `row`, or of BACK, as VoiceOver's help names it. Every other row is a plain text. */
+const ROLES = { [BACK]: 'button', title: 'heading level 1', example: 'heading level 2', switch: 'button' };
 export const roleOf = (row) => (Object.hasOwn(ROLES, row) ? ROLES[row] : 'selectable text');
 
 /**
@@ -410,11 +412,10 @@ export function lateFault(row, late) {
  * Only at the start, and only what is help and nothing else at `from`: the
  * same sentence after the row's own phrase, or late, is about this stop,
  * and is judged, and so is help that names a role `from` does not have. The
- * first row follows the Back button, no row (`from`
- * null), and has nothing left out.
+ * first row follows the Back button (`from` BACK), whose help is left out by
+ * the same rule; its words are not, there or anywhere.
  */
 function withoutHelpBefore(from, phrases) {
-  if (from === null) return phrases;
   const start = phrases.findIndex((p) => !helpOnly(from, p));
   return start === -1 ? [] : phrases.slice(start);
 }
@@ -426,7 +427,7 @@ function withoutHelpBefore(from, phrases) {
  * `done`; `over`, once the wait after the row is over (speech_end.js), before
  * which silence is not judged; and `print`, once nothing more can be heard of it, which prints the
  * record in place of the held one and returns the verdict. Every one is
- * synchronous. The help of the row before (`from`) that comes first is shown
+ * synchronous. The help of the stop before (`from`) that comes first is shown
  * and not judged (withoutHelpBefore). `standing` is VoiceOver's last phrase
  * as the row's move was made (sameHint).
  *
@@ -610,8 +611,8 @@ export async function walkAll({ browser, walk, log, start, next, readPhrase, wai
       await end.command(command)();
       await finished();
     }
-    let from = null;
-    let before = null; // what is observed of the row `from`
+    let from = BACK;
+    let before = null; // what is observed of the row before, if there is one
     const over = async () => {
       await finished();
       if (!failed) before.over();
@@ -671,10 +672,13 @@ const ABORTS = [
   [/^the test (failed|timedOut|interrupted|passed)$/, (m) => `the test ${m[1]}`],
 ];
 
-/** Why an attempt stopped, from its error message, as ABORTS words it. */
+/**
+ * Why an attempt stopped, from its error message, as ABORTS words it. The
+ * error's own name before the message ("TimeoutError: ") is left out.
+ */
 export function abortReason(error) {
   // Playwright colours its messages: the codes are taken out before matching.
-  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '');
+  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '').replace(/^\w*Error: /, '');
   for (const [pattern, words] of ABORTS) {
     const m = message.match(pattern);
     if (m) return words(m);
