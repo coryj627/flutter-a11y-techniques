@@ -74,8 +74,9 @@ function detailsOf(n) {
  *   round others. On these pages: Flutter's own hosts, the elements that
  *   place the parts, and the two live regions of the engine, which are empty:
  *   nothing in them gives a line, or is a text that repeats a name. A live
- *   region that is not empty is a line. The view's host can take focus from a script, so `focusable` on one is dropped as
- *   well: one that is a Tab stop is for the keyboard tests to find;
+ *   region that is not empty is a line. The view's host can take focus from
+ *   a script, so `focusable` on one is dropped as well: one that is a Tab
+ *   stop is for the keyboard tests to find;
  * - "InlineTextBox" under a text: a line of that text, once more;
  * - "StaticText" under a button, a link or a heading, if all the texts under
  *   it together are its name: the name once more. A text or a box that has a
