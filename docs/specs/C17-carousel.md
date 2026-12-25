@@ -266,8 +266,11 @@ and F18's named groups, C18's text, buttons and tappable card). They are now
 cut to what was heard, one for each stop. Any other is wrong until a recording
 shows it: an unnamed "group" or "end of group", the button and its group in two
 phrases, and "Next slide button" said again in `step` or `turn`. The recording,
-judged again so, is right in every row, which `web_tests/c17_carousel.spec.js`
-holds.
+judged again so, is right in every row. `web_tests/c17_carousel.spec.js` holds
+this, and reads the whole transcript for it, line for line: a row missing,
+doubled or unknown, another browser or section, or a result other than six
+passed fails it. So does a Retried section, whatever it holds, since this
+recording has none.
 
 `turn` is the one row that is right on silence. The last phrase before it was
 the button's hint. If words and that same hint were said between two reads,
