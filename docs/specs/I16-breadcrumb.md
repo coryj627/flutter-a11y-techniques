@@ -1,8 +1,8 @@
 # Spec: I16 Breadcrumb
 
 Status: Draft 1 (2026-12-24), written with the build. Wave 8. Flutter
-pin: 3.47.5. Android, iOS and all speech are not measured yet: what this
-spec says of them is marked "expected".
+pin: 3.47.5. VoiceOver on the web is not recorded yet: what this spec says
+of its speech is marked "expected".
 
 A breadcrumb trail shows the way down to the current page and is a short way
 up. This technique is about the trail as a whole: what says that it is one,
@@ -207,7 +207,7 @@ top page and has no trail.
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
 | `bad-current-looks-only` | Only weight and colour tell the current page from the pages above it: it is one more button | R4 | none claimed |
-| `bad-no-landmark` | Nothing says that the crumbs are a breadcrumb trail: no landmark and no name | R1 | 1.3.1, on the web; expected on Android and iOS, where the good examples' name is what is missing |
+| `bad-no-landmark` | Nothing says that the crumbs are a breadcrumb trail: no landmark and no name | R1 | 1.3.1, on every platform: on the web the landmark and its name are missing, on Android and iOS the name, which TalkBack and VoiceOver read in the good examples |
 
 **`bad-current-looks-only`.** Bold type and another colour say "this is
 where you are", and the tree has a button like the others. Whether that
@@ -241,10 +241,10 @@ place under the title do, to someone who sees them.
 | --- | --- |
 | L1 widget tests | Guidelines in light and dark on the example and all three pages; at 200% text at 320 by 640 no overflow, the trail on more lines and the same reading order. The trail's whole tree on each page, as Android and as iOS: landmark, name, list, items, buttons, text. What a screen reader comes to, in order. Each crumb, then Back: no second copy of a page. Tab, Enter, Space; the focus line. Separators that turn round and have no label. The SDK alone: `isSemanticButton`, two landmarks. |
 | L3 web | Each page in the order of Chromium's accessibility tree, whole: landmark and name, list, items, buttons, text; no separator, no link, no `aria-current`. The landmark is no Tab stop. The current page is text in its item. Each crumb, then Back. Tab, Shift+Tab, Enter, Space; Enter does nothing in `good-cupertino` (written to fail when FL-002 is fixed). The trail at 280 pixels. A plain HTML trail read by the same helper. |
-| L3 Android (not run yet) | Each page's nodes in the order of the tree. Each crumb, then Back. Tab the whole round, Enter and Space. |
-| L3 iOS (not run yet) | The same, with the keyboard shown by what opens. |
-| L4 TalkBack (not run yet) | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT). |
-| L4 VoiceOver iOS (not run yet) | The deepest page, every stop from the title to the end, whole. |
+| L3 Android | Each page's nodes in the order of the tree. Each crumb, then Back. Tab the whole round, Enter and Space. |
+| L3 iOS | The same, with the keyboard shown by what opens. |
+| L4 TalkBack | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT). |
+| L4 VoiceOver iOS | The deepest page, every stop from the title to the end, whole. |
 | L4 VoiceOver web (not run yet) | Section 6.1. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
@@ -284,8 +284,7 @@ out the name "Breadcrumb" is accepted.
 ## 7. What the build found (Flutter 3.47.5)
 
 The probe is in
-[evidence/probes/i16](../evidence/probes/i16/README.md). So far it has run on
-the web only.
+[evidence/probes/i16](../evidence/probes/i16/README.md).
 
 - **`explicitChildNodes` on every item.** Without it the current page's text
   is only the `aria-label` of an empty `listitem` (p02), the shape VoiceOver
@@ -316,10 +315,7 @@ the web only.
   is the app bar's button, not part of the trail; the tests move the mouse
   away.
 
-**Not done yet.** Android and iOS: the tree, the keyboard, TalkBack and
-VoiceOver. Web VoiceOver. What a screen reader says for `selected` on the
-current page (p03, p04), which would decide whether it is worth having. A
-long trail that is shortened in the middle. How well keyboard focus shows on
+**Not done yet.** Web VoiceOver. A long trail that is shortened in the middle. How well keyboard focus shows on
 a crumb (V14 has the measure).
 
 ## 8. Decisions
