@@ -391,14 +391,15 @@ export const LATE = '[late] ';
  * The fault in `late`, the phrases heard after the row had closed, or null:
  * anything but VoiceOver's hints is page speech that came after the row's
  * window, and wrong, and so is help for a role the row's stop does not have
- * (hintFault); a notification read together with page speech cannot be
+ * (hintFault), unless the row was `silent` when it closed: help alone says
+ * nothing against it, late or not; a notification read together with page speech cannot be
  * told apart (mixedNotification), so the row is to be recorded again.
  */
-export function lateFault(slug, row, late) {
+export function lateFault(slug, row, late, silent = false) {
   const unmixed = late.filter((p) => mixedNotification([p]) === null);
   const stray = heardOf(unmixed)[0];
   if (stray !== undefined) return wrong(`then, late, "${stray}"`);
-  const contradicts = hintFault(slug, row, unmixed, true);
+  const contradicts = hintFault(slug, row, unmixed, !silent);
   if (contradicts) return wrong(`then, late, ${contradicts.reason}`);
   const mixed = mixedNotification(late);
   return mixed === null ? null
@@ -407,17 +408,23 @@ export function lateFault(slug, row, late) {
 
 /**
  * The verdict on a row of a walk as it stands: `{ row, before, heard, late,
- * seen, closed, ended }`, the last phrase before its command, its phrases, those that came late, the page's readings
- * so far, whether it has closed, and whether the walk has gone on from it.
+ * seen, closed, ended }`, the last phrase before its command, its phrases,
+ * those that came late, the page's readings so far, whether it has closed,
+ * and whether the walk has gone on from it, the wait after it over.
  * What is wrong comes first, then what must be recorded again. Until the
  * walk has gone on, nothing else is more than incomplete: more may be said,
  * and a retry may rescue right speech with a failure after it. A row that
  * never closed, since something failed within it, has no late speech and no
- * silence to judge: only a wrong phrase makes it wrong.
+ * silence to judge: only a wrong phrase makes it wrong. Silence is final only
+ * once the walk has gone on: a row that had heard nothing when it closed, and
+ * whose hint then comes late, is what it would be with the hint in time.
  */
 export function rowVerdict(slug, browser, { row, before, heard, late, seen, closed, ended }) {
-  const spoken = closed ? judge(slug, row, heard, browser, before) : judgeSoFar(slug, row, [...heard, ...late], browser);
-  const found = [spoken, judgeState(slug, row, seen), closed ? lateFault(slug, row, late) : null].filter((v) => v !== null);
+  const silent = closed && heard.length === 0;
+  const spoken = closed && (ended || !silent)
+    ? judge(slug, row, silent ? late : heard, browser, before)
+    : judgeSoFar(slug, row, [...heard, ...late], browser);
+  const found = [spoken, judgeState(slug, row, seen), closed ? lateFault(slug, row, late, silent) : null].filter((v) => v !== null);
   return found.find((v) => v.verdict === 'wrong')
     ?? found.find((v) => v.verdict === 'incomplete-notification')
     ?? (ended ? spoken : { verdict: 'incomplete', reason: `the walk did not go on: speech ${spoken.verdict}, ${Object.keys(seen).length} of ${OBSERVED.length} readings done` });

@@ -158,7 +158,7 @@ def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
 # `mode` "sweep" fails each call in turn. `seen` is the call that made the
 # wrong observation `observe` names: the first read of `phrase` from the
 # command of the row `in` on, the `reading` of that row, or, for `silence`,
-# the read that closed it. In each run it is looked for again: a read or a
+# the read that ended the wait after it. In each run it is looked for again: a read or a
 # wait that fails does not end a row, so it may still come.
 #
 # `mode` "moments" says `x` at every moment of the walk, with each command
@@ -234,8 +234,12 @@ const seenIn = (calls) => {
   if (!from) return -1;
   if (phrase !== undefined) return calls.findIndex((c, i) => i > calls.indexOf(from) && c.name === 'read' && !c.failed && c.gave === phrase);
   if (!silence) return -1;
-  const at = calls.findIndex((c, i) => i > calls.indexOf(from) && c.name === 'read' && c.began >= from.ended + w.listenMs(r));
-  return calls.slice(0, at + 1).some((c) => c.failed) ? -1 : at;
+  // Silence is final once the wait after the row is over: at the last read
+  // before the next command, or, for the last row, of the walk.
+  const next = calls.filter(isMove)[n + 1];
+  if (!next && n < rows.length - 1) return -1;
+  const at = calls.slice(0, next ? calls.indexOf(next) : undefined).findLastIndex((c) => c.name === 'read');
+  return (next ? calls.slice(0, at + 1) : calls).some((c) => c.failed) ? -1 : at;
 };
 if (sc.mode === 'sweep') {
   const full = await run(null);
@@ -340,9 +344,7 @@ class EveryAwaitOfTheWalkFails(WalkCase):
     def check(self, scenarios):
         def check(sc, got):
             self.assertGreater(got["seen"], 0, got)
-            # A silent row is judged just after the listener has gone on from
-            # its closing read to its next wait: before the next read.
-            self.assertEqual(got["firstWrong"], got["seen"] + ("silence" in sc["observe"]), "held at once")
+            self.assertEqual(got["firstWrong"], got["seen"], "held at once")
             self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
             self.assertEqual(got["early"], [], "a wrong record before its observation")
             self.assert_result(got, sc["slug"], "FAIL")
@@ -445,9 +447,10 @@ class TheWalk(WalkCase):
 
     def test_silence_after_a_hint_the_stop_gives_too_is_incomplete(self):
         """Its words, and the empty phrase after them, can have fallen between
-        two reads, and its own hint is then no new phrase. Never right; and
-        any other silent row is wrong, as is this one with a wrong reading or
-        page speech late."""
+        two reads, and its own hint is then no new phrase. Any silent row is
+        incomplete if help comes late, whatever it names, as if it had come in
+        time. Never right; and any other silent row is wrong, as are these
+        with a wrong reading or page speech late."""
         scenarios = []
         for slug, rows in expected().items():
             names = list(rows)
@@ -457,7 +460,8 @@ class TheWalk(WalkCase):
                 words = want(slug, names[i - 1]) if i else ["Open ferry terms button"]
                 for said, more, verdict in (
                         ([*words, hint], {}, "incomplete" if equal else "wrong"),
-                        ([*words, hint], {"late": {r: help_for(role_of(slug, r))}}, "incomplete" if equal else "wrong"),
+                        *((before, {"late": {r: help_for(role)}}, "incomplete") for before in ([*words, hint], words)
+                          for role in {role_of(slug, r), prior, "slider"} if before == words or role != prior),
                         ([*words, hint], {"late": {r: WRONG}}, "wrong"),
                         ([*words, hint], {"seen": {r: {"focus": "nowhere"}}}, "wrong"),
                         ([*words, hint, ""], {}, "wrong"), ([f"{words[-1]} {hint}"], {}, "wrong"),
@@ -578,7 +582,9 @@ class TheWalk(WalkCase):
                                      # Back said twice is one opening's form in Chromium.
                                      ("said twice", [*right, help_for(role_of(slug, r)), *(["Fern button"] if r == "opened" else right)])):
                     for kind, phrase in late.items():
-                        verdict = ("wrong" if how != "right" or kind == "the next row's"
+                        verdict = ("incomplete" if how == "silent" and kind in ("a notification", "a hint")
+                                   else "incomplete-notification" if how == "silent" and kind == "mixed"
+                                   else "wrong" if how != "right" or kind == "the next row's"
                                    else "incomplete-notification" if kind == "mixed" else "right")
                         scenarios.append({"slug": slug, "phrases": {r: phrases},
                                           "late": {} if phrase is None else {r: phrase}, "expect": verdict})
@@ -1038,8 +1044,8 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
             with self.subTest(**sc):
                 self.assertIn(sc["skip"], got["early"])
                 if sc["skip"] >= 2:
-                    # Its words are lost: help alone, or silence if that is late.
-                    self.assertIn(got["verdicts"][sc["skip"] - 2], ("incomplete", "wrong"))
+                    # Its words are lost, and its help alone is heard, late.
+                    self.assertEqual(got["verdicts"][sc["skip"] - 2], "incomplete")
 
     def test_the_spec_gives_the_walk_no_end_of_its_own(self):
         with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
@@ -1112,13 +1118,21 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
         self.assertNotEqual(got["missing"], [])
 
     def test_ignoring_late_speech_lets_it_pass(self):
-        got = self.swept("closed ? lateFault(slug, row, late) : null", "null",
+        got = self.swept("closed ? lateFault(slug, row, late, silent) : null", "null",
                          late={"elm": WRONG}, observe={"in": "elm", "phrase": WRONG})
         self.assertIsNone(got["firstWrong"])
 
+    def test_silence_that_is_final_as_the_row_closes_makes_a_late_hint_wrong(self):
+        late = {"slug": "good-sideways-cards", "phrases": {"elm": []}, "late": {"elm": help_for("button")}}
+        for old, new, verdict in (("const silent = closed &&", "const silent = false && closed &&", "wrong"),
+                                  ("silent ? late : heard", "heard", "wrong"), ("const silent = closed &&", "const silent = closed &&", "incomplete")):
+            with self.subTest(new=new):
+                got = self.with_mutant(lambda path: run_all([late], walks=path)[0], old, new)
+                self.assertIn(f"[verdict {verdict}]", record_of(got, "good-sideways-cards", "elm"))
+
     def test_closing_a_row_whose_command_failed_makes_it_a_silent_wrong(self):
         got = self.swept("      }), listenMs(r.row));\n      r.closed = true;",
-                         "      }), listenMs(r.row)).catch((e) => { r.closed = true; hold(r); throw e; });\n      r.closed = true;")
+                         "      }), listenMs(r.row)).catch((e) => { r.closed = true; r.ended = true; hold(r); throw e; });\n      r.closed = true;")
         self.assertNotEqual(got["early"], [])
 
     def test_a_reading_that_leaves_an_edge_out_says_a_hidden_part_is_in_view(self):
