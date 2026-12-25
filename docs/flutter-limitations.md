@@ -12162,17 +12162,26 @@ yet), **Fixed in x.y** (verified on that version).
   `android.widget.Button`; VoiceOver on iOS "selected Overview Tab 1 of 3
   Button"). A button is not a tab, so no example does it. `SemanticsRole` is
   the documented way to give a role, and Flutter gives it already.
-- Tried for the group, and no fix: `role: SemanticsRole.list` on the
+- Tried for the group, in one shape: `role: SemanticsRole.list` on the
   `Semantics(container: true)` round the visible label and the bar (C07's
   probe, second round, `android-list-talkback.md`, q01 to q06). On Android
   the container becomes an `android.widget.ListView`, and TalkBack says
   "Project Fern / List" on it, but on the tabs only what it says without the
   role, "selected. / Overview Tab 1 of 3", with no "In list" before or after,
   in a fixed bar, a scrolling one that fits and one wider than the screen.
-  The same container round three text buttons is heard: "Overview / Button.
-  In list Project Fern", then "Out of list Project Fern". Why the tabs do
-  not get it was not looked into. On iOS XCUITest's elements and VoiceOver's
-  speech are the same with the role and without (`ios-list.txt`).
+  A container with the same role round three text buttons (q05, q06) is
+  heard: "Overview / Button. In list Project Fern", then "Out of list Project
+  Fern". In q01 to q03 the container has one child, the bar, because the
+  label is merged into it; in q05 and q06 it has three. TalkBack's published
+  source (`CollectionState.java`, `shouldEnter`, read at commit 229212f; the
+  version on the emulator was not recorded) does not enter a list that has
+  no collection information ([FL-311](#fl-311)) and one child or fewer,
+  which would explain all six. A container with a second child
+  (`explicitChildNodes: true`, the label a node of its own, so that the list
+  has no name) was not tried, and is not proposed: its items would be the
+  label and the bar, a list of two, and not the tabs. On iOS XCUITest's
+  elements and VoiceOver's speech are the same with the role and without
+  (`ios-list.txt`).
 - WCAG: 4.1.2 (role).
 - On the web the roles are given: `tablist`, `tab` with `aria-selected`,
   `tabpanel`.
@@ -12214,7 +12223,8 @@ yet), **Fixed in x.y** (verified on that version).
   `web_tests/c07_tabs.spec.js`, `C07TabsTest.tabStopsAndArrowKeys` and
   `C07TabsUITests.testTabStopsAndArrowKeys`. `NavigationBar` was measured in
   the probe only: widget tests (as Android and as iOS), Chromium, UI
-  Automator and XCUITest; its two ends in widget tests alone (`more.txt`).
+  Automator and XCUITest; Left on its first destination in widget tests
+  alone (`more.txt`).
 - What happens, the same in both widgets: Tab stops on every tab in turn,
   whichever is open, then goes on past the bar. On Android and iOS Left and
   Right move focus from tab to tab and open nothing, and Home and End do

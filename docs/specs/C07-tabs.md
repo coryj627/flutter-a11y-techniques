@@ -71,14 +71,20 @@ app's status names them after the reasons:
 [FL-854](../flutter-limitations.md#fl-854) is in no status: only
 `bad-cupertino-tab-bar` uses that widget, and Tab reaches a `TabBar`.
 
-The list role was tried for R4, and is not used. With
+The list role was tried for R4 in one shape, and is not used. With
 `role: SemanticsRole.list` on the container round the label and the bar,
 Android gives it the class of a list, and TalkBack says "Project Fern /
 List" on the container itself, but on the tabs what it says without the
 role: "selected. / Overview Tab 1 of 3", no "In list", in a fixed bar, a
-scrolling one that fits and one wider than the screen. Round three buttons
-the same container is heard: "Overview / Button. In list Project Fern". On
-iOS nothing changes (probe, second round:
+scrolling one that fits and one wider than the screen. A container with the
+same role and three children, text buttons, is heard: "Overview / Button. In
+list Project Fern". The one round the bar has a single child, since the
+label is merged into it, and TalkBack's published source does not enter a
+list with no collection information and one child or fewer (FL-850). So R4 is
+not met in this shape. A container with a second child, the label as a node
+of its own, was not tried, and is not proposed: its items would be the label
+and the bar, a list of two, and not the tabs. The statuses do not rest on
+it. On iOS nothing changes (probe, second round:
 `docs/evidence/probes/c07/android-list-talkback.md`, `ios-list.txt`).
 
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
@@ -194,25 +200,33 @@ the web test asserts, and from the committed recordings of like parts: a
 tab from V06 ("Home selected tab, 1 of 3"), a button with its place as the
 description from V06's rail ("Home Tab 1 of 3 current item button"), a named
 group and its end from F17, F18, C16 and S09. Not heard anywhere yet: what
-focus reads of the two unnamed groups round a tab, what a change of tab
-says, and where the move back starts in `bad-cupertino-tab-bar`, whose
-opened tab is a new element.
+focus reads of the two unnamed groups round a tab, and of the one round the
+panel's button in `bad-cupertino-tab-bar`; what a change of tab says, if
+anything; and where the move back starts in `bad-cupertino-tab-bar`, whose
+opened tab is a new element. What is not known is not judged as if it were:
+a `TabBar`'s change may say nothing, and in `bad-cupertino-tab-bar` what is
+said at the change and on the move after it is recorded, not judged. After
+the recording the forms are cut to what was heard. No requirement asks that
+a change be announced.
 
 | Row | Required | Also allowed, never in its place |
 | --- | --- | --- |
-| start | `TabBar`: "Overview selected tab 1 of 3 tab group Project Fern group", with "group" once more for the scroll view or without; `bad-no-selected-state`: "Overview button Project Fern group"; `bad-cupertino-tab-bar`: "Follow Fern button Overview group". The group's name is always required | VoiceOver's own hints |
+| start | `TabBar`: "Overview selected tab 1 of 3 tab group Project Fern group", with "group" once more for the scroll view or without; `bad-no-selected-state`: "Overview button Project Fern group"; `bad-cupertino-tab-bar`: "Follow Fern button Overview group", with "group" once more for the scroll view or without. The group's name is always required | VoiceOver's own hints |
 | back | "Project Fern group" (the list has no name, FL-851, and is no stop) | VoiceOver's own hints |
 | tabs | Each tab, whole, in order: "Activity tab 2 of 3", the open one "selected"; buttons in `bad-no-selected-state`, with no state; in `bad-cupertino-tab-bar` first "end of Overview group", then "Overview Tab 1 of 3 current item button" | VoiceOver's own hints |
-| change | `TabBar`: "selected", or the whole tab with it; the buttons: nothing, after VoiceOver's hint on the tab; the line "Showing: Files"; then the tab before, not open | VoiceOver's own hints |
+| change | `TabBar`: "selected", the whole tab with it, or nothing; `bad-no-selected-state`: nothing; then the line "Showing: Files", and the tab before, not open, on the move after. `bad-cupertino-tab-bar`: the line, and some page speech on the move after; what is said is recorded, not judged. "Nothing" counts only after VoiceOver's hint on the tab or an empty read | VoiceOver's own hints |
 | panel | The last tab, open; "end of Project Fern group"; "Files tab panel"; "heading level 3 Shared files"; "Garden plan, 2 pages." In `bad-panel-merged`, after the group's end, one panel named by all three texts | "group", the scroll view's own, once the panel has been read |
 
 Wrong, and final, whatever else is heard or missed: a phrase that is none
 of a row's forms, said in its capture or after it, up to the next action; a
 move at which nothing was said; the line naming a tab the walk was not on;
-"selected" with nothing opened. Incomplete, to be recorded again: a move
-that heard only VoiceOver's hint; nothing said and nothing opened; and a
-change that must be silent with no hint before it, since the tab's words
-said again could not be told from silence.
+"selected" with nothing opened. Nothing said after a capture has ended
+weakens a wrong verdict on it, a notification included. Incomplete, to be
+recorded again: a move that heard only VoiceOver's hint; nothing said and
+nothing opened; and a silent change with neither VoiceOver's hint nor an
+empty read before it, since the tab's words said again could not be told
+from silence. The walk listens from the moment a command is called, and
+counts its two or three seconds from the command's end.
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -279,8 +293,10 @@ the last tab and Left on the first stay there, driven in the widget tests,
 on the emulator and in the simulator. What Left does depends on what lies
 further left ([FL-792](../flutter-limitations.md#fl-792)): in a window 800
 wide the example is centred, and Left on the first tab goes to the screen's
-Back button (widget tests). A `NavigationBar`'s two ends were driven in
-widget tests alone (probe `more.txt`), where both stay.
+Back button (widget tests). For a `NavigationBar`, Right on the last
+destination was also driven on the emulator and in the simulator (p10,
+`android-tree.txt` and `ios.txt`), and Left on the first in widget tests
+alone (probe `more.txt`); both stay.
 
 ### The screen readers
 

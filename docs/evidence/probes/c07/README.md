@@ -77,7 +77,7 @@ Two questions the first round had not asked.
 | q05 | The role, round three text buttons, each in a `SemanticsRole.listItem` (control: the shape S08 and F14 use) |
 | q06 | The role, round three text buttons, with no list items |
 
-No, for the tabs. On Android the container is an `android.widget.ListView`
+Not in this shape. On Android the container is an `android.widget.ListView`
 in q01, q02 and q03, and TalkBack says "Project Fern / List" on it (q04:
 "Project Fern"). On the tabs it says the same in q01 to q04, "selected. /
 Overview Tab 1 of 3", never "In list", whether its focus comes from the
@@ -86,6 +86,13 @@ button is "Overview / Button. In list Project Fern" and "After" is "After /
 Out of list Project Fern", so the role, the name and the capture work. On
 iOS VoiceOver reads all six as it does without the role; q03 has the stop
 with no speech of FL-855. So C07 does not use the role (FL-850).
+
+q05 and q06 differ from the others in more than what is in them: in q01 to
+q03 the container has one child, the bar, because the label is merged into
+it, and in q05 and q06 three (`android-list-tree.txt`). TalkBack's published
+source (`CollectionState.java`, `shouldEnter`) does not enter a list with no
+collection information and one child or fewer, which would explain all six.
+A container with a second child, the label a node of its own, was not tried.
 
 **What rests on a run of its own** (`probe_more.dart.txt`, output in
 `more.txt`):
