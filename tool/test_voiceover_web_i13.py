@@ -1,0 +1,141 @@
+"""I13's web VoiceOver rows through tool/voiceover_web.py, with every
+attempt kept.
+
+The real row (recordRow in web_tests/vo/i13_vo_walks.js) is run with node on
+made-up phrases, with each of its awaited calls failing in turn, through
+keepAttempts under a stand-in for Playwright's `test`, then a passing retry.
+Once something wrong has been observed, a failure of any later call must
+still fail the run; a row with nothing wrong, stopped by a failure, is
+incomplete and is rescued by the retry. No process is started for the tool,
+as in tool/test_voiceover_web_attempt_records.py, whose helpers are used."""
+import json
+import os
+import subprocess
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
+
+SLUG = "good-material"
+NOTIFICATION = "Claude, Done, ZEBRA group To open the notifications menu, press Control-Option-N."
+SAID = "Lake loop is now 2 of 4"
+AT = {"arrived": True, "status": SAID, "focus": "Move Lake loop down"}
+
+# Runs the step row of good-material once for each call that can fail, and
+# once with none failing. `readings` is what VoiceOver last said at each
+# read; the clock moves 500 ms a wait.
+SWEEP = """
+import * as w from %(walks)s;
+import { keepAttempts } from %(attempts)s;
+import { withAttempt } from %(logic)s;
+const { readings, state } = %(scenario)s;
+const lines = [];
+console.log = (l) => lines.push(l);
+let hook = null; let retry = 0;
+const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };
+const begin = keepAttempts(test, w.abortedRecord);
+async function attempt(failAt) {
+  let calls = 0; let t = 0; let r = 0;
+  const made = [];
+  const call = (name, fn) => async () => {
+    made.push(name);
+    if (++calls === failAt) throw new Error('Target page, context or browser has been closed');
+    return fn();
+  };
+  lines.length = 0;
+  const log = begin('chromium', 'good-material');
+  let error = null;
+  try {
+    await w.recordRow({ browser: 'chromium', slug: 'good-material', key: 'step', before: 'a hint', log,
+      act: call('act', () => {}), read: call('read', () => readings[Math.min(r++, readings.length - 1)]),
+      wait: call('wait', () => { t += 500; }), readState: call('state', () => state), ms: 2000, now: () => t });
+    log.done();
+  } catch (e) { error = e; }
+  await hook({}, { status: error ? 'failed' : 'passed', error });
+  return { made, lines: [...lines] };
+}
+const whole = await attempt(0);
+const out = { whole, stopped: [] };
+for (let n = 1; n <= whole.made.length; n++) out.stopped.push((await attempt(n)).lines);
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def sweep(readings, state=AT):
+    code = SWEEP % {
+        "walks": json.dumps(os.path.join(VO, "i13_vo_walks.js")),
+        "attempts": json.dumps(os.path.join(VO, "vo_attempts.js")),
+        "logic": json.dumps(os.path.join(VO, "vo_logic.js")),
+        "scenario": json.dumps({"readings": readings, "state": state}),
+    }
+    run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+    return json.loads(run.stdout)
+
+
+def with_passing_retry(lines):
+    """`lines` of a first attempt, and a second with the row right."""
+    good = [l.replace("[attempt 1]", "[attempt 2]") for l in sweep([SAID])["whole"]["lines"]]
+    return generate("I13", lines + good, returncode=0, failed=[SLUG])
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EveryAwaitOfTheRowFails(unittest.TestCase):
+    def check(self, readings, state, observed_at):
+        """A wrong observation made by the call `observed_at` (its name and
+        which one of that name) is in every attempt stopped after it, and in
+        none stopped at it or before."""
+        got = sweep(readings, state)
+        made = got["whole"]["made"]
+        name, nth = observed_at
+        seen = [i for i, m in enumerate(made) if m == name][nth - 1]
+        self.assertIn("[verdict wrong]", got["whole"]["lines"][0])
+        for i, lines in enumerate(got["stopped"]):
+            with self.subTest(stopped_at=f"call {i + 1}, {made[i]}"):
+                wrong = any("[verdict wrong]" in l for l in lines)
+                self.assertEqual(wrong, i > seen, lines)
+        text, status = with_passing_retry(got["stopped"][seen + 1])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+        self.assertIn(f"### `{SLUG}-step` (chromium)", retried(text))
+
+    def test_a_wrong_phrase(self):
+        self.check(["Back button", SAID], AT, ("read", 1))
+
+    def test_a_wrong_phrase_later_in_the_capture(self):
+        self.check([SAID, SAID, "Back button"], AT, ("read", 3))
+
+    def test_a_wrong_phrase_after_the_capture_ended(self):
+        # Four reads in the 2-second capture; the fifth is after it.
+        self.check([SAID] * 4 + ["Back button"], AT, ("read", 5))
+
+    def test_a_wrong_focus(self):
+        self.check([SAID], {**AT, "focus": "outside"}, ("state", 1))
+
+    def test_a_wrong_status_line(self):
+        self.check([SAID], {**AT, "status": "Lake loop is now 3 of 4"}, ("state", 1))
+
+    def test_a_right_row_stopped_anywhere_is_incomplete_and_rescued(self):
+        got = sweep([SAID])
+        self.assertIn("[verdict right]", got["whole"]["lines"][0])
+        for lines in got["stopped"]:
+            self.assertFalse(any("[verdict wrong]" in l or "[verdict right]" in l for l in lines), lines)
+        text, status = with_passing_retry(got["stopped"][-1])
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        self.assertEqual(status, 0)
+
+
+@unittest.skipUnless(NODE, "needs node")
+class ANotificationIsNeverWrittenDown(unittest.TestCase):
+    def test_its_text_is_in_no_record(self):
+        for phrase in (NOTIFICATION, f"{SAID} {NOTIFICATION}"):
+            with self.subTest(phrase=phrase):
+                got = sweep([phrase, SAID])
+                for lines in [got["whole"]["lines"], *got["stopped"]]:
+                    self.assertNotIn("ZEBRA", "\n".join(lines))
+                self.assertIn("(a notification, left out)", got["whole"]["lines"][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
