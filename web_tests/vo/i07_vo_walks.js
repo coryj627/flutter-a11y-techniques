@@ -26,8 +26,8 @@
 //             only a hint or a notification. In bad-no-adjust it reaches
 //             the setting itself;
 //   moves     VO-Right, MOVES[slug] times, to the change count.
-// Before each of them, and after the click that starts the page, the walk
-// waits for VoiceOver's hint for the stop before, or a limit (speech_end.js).
+// Before each of them, and once after the last, the walk waits for
+// VoiceOver's hint for the stop before, or a limit (speech_end.js).
 // Only the key, where focus was given again, follows at once.
 // listener.js listens throughout, beside whatever the walk awaits. A row is
 // an action, a time listened for from its end, and a closing read. Its
@@ -253,11 +253,12 @@ export function faults(phrases, row, what) {
 }
 
 /**
- * What was heard of a row: `before`, the hint of the row before, where that
- * came first; `phrases`, what was said in its capture; and `late`, what was
- * said after the capture ended.
+ * What was heard of a row: `standing`, VoiceOver's last phrase as read
+ * before its action; `before`, the hint of the row before, where that came
+ * first; `phrases`, what was said in its capture; and `late`, what was said
+ * after the capture ended.
  */
-export const heardNothing = () => ({ before: [], phrases: [], late: [] });
+export const heardNothing = () => ({ standing: '', before: [], phrases: [], late: [] });
 
 /** What is already final in a row's capture and its late speech (faults). */
 const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late], row, what);
@@ -271,7 +272,9 @@ const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late],
  * By itself: nothing final wrong (faults), and one of the row's `forms`
  * among the phrases heard. Where it is missing, a capture that heard only the
  * row's hint is incomplete (the reader missed the announcement, record
- * again), and one that heard nothing is wrong.
+ * again), and one that heard nothing is wrong. But after a hint that this
+ * row gives too, silence is incomplete: if the row's words and the empty
+ * phrase after them fall between two reads, its hint looks like no change.
  */
 export function judgeRow(heard, row, what) {
   const alone = judgeCapture(heard, row, what);
@@ -284,7 +287,11 @@ function judgeCapture(heard, row, what) {
   const f = faults(heard.phrases, row, what);
   if (f) return f;
   const said = pageSpeech(heard.phrases);
-  if (said.length === 0) return wrong(`${what}: nothing was said`);
+  if (said.length === 0) {
+    return heard.before.length === 0 && isOneOf(heard.standing, row.hints)
+      ? incomplete(`${what}: nothing new was heard after a hint that this row gives too, record again`)
+      : wrong(`${what}: nothing was said`);
+  }
   const announced = said.find((p) => isOneOf(p, row.forms));
   if (announced === undefined) {
     if (said.every((p) => isOneOf(p, row.hints))) return incomplete(`${what}: only VoiceOver's hint was heard, record again`);
@@ -350,8 +357,9 @@ function without(heard, drop) {
  * elsewhere, or one that did not arrive, is a delivery failure, and
  * incomplete: also for bad-stuck-step, whose right state, nothing changed,
  * is then no evidence.
- * So is a finished capture without the change's speech, once the move back
- * has shown that it was live. Then a notification spoils it, in the capture
+ * So is a finished capture without the change's speech (but see judgeRow on
+ * silence after an equal hint), once the move back has shown that it was
+ * live. Then a notification spoils it, in the capture
  * or after it; then anything not yet observed is incomplete; then right.
  *
  * The slider read with its value from before the key (oldAt), before the
@@ -451,11 +459,11 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
  * (pageReaders); `readPhrase`, `wait` and `now` are listener.js's, and
  * `note` speech_end.js's.
  *
- * Each row begins with speech_end.js's wait, so what is said in it is the
- * row before's, late. The change's comes before focus is read, which can
- * have left meanwhile (FL-127). There is none between giving it again and
- * the key: in both recordings focus had left before every key, so a wait
- * there could lose it once more.
+ * Each row begins with speech_end.js's wait, and one more follows the last,
+ * so what is said in it is the row before's, late. The change's comes before
+ * focus is read, which can have left meanwhile (FL-127). There is none
+ * between giving it again and the key: in both recordings focus had left
+ * before every key, so a wait there could lose it once more.
  *
  * Every observation is judged and held at once: each phrase, late or not,
  * with its row; each row again when it closes; each reading of focus and
@@ -472,6 +480,15 @@ export async function walk({
 }) {
   const forms = FORMS[slug];
   const end = speechEnd({ readPhrase, now, note });
+  // VoiceOver's last phrase as the listener last read it.
+  let standing = '';
+  const read = async () => {
+    const phrase = await end.readPhrase();
+    standing = tidy(String(phrase ?? ''));
+    return phrase;
+  };
+  // Until VoiceOver has finished with the last command's stop.
+  const finished = (ear) => end.finished(() => ear.quiet(1, 1));
   // Prints the row before, once nothing more can be heard of it.
   let settle = () => {};
   /**
@@ -481,7 +498,7 @@ export async function walk({
    * are kept apart where they come first.
    */
   const listen = async (ear, { heard, hold, action, ms, after = null, row = null }) => {
-    await end.finished(() => ear.quiet(1, 1));
+    await finished(ear);
     const earlier = after ? after.hints.filter((h) => !isOneOf(h, row.hints)) : [];
     return ear.row((phrase, late) => {
       const first = heard.phrases.length === 0 && isOneOf(phrase, earlier);
@@ -490,6 +507,7 @@ export async function walk({
     }, () => {
       settle();
       settle = () => {};
+      heard.standing = standing;
       return action();
     }, ms);
   };
@@ -543,7 +561,7 @@ export async function walk({
 
   const moves = [];
   let onChange = null;
-  const { start, back } = await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+  const { start, back } = await withListener({ readPhrase: read, wait, now }, async (ear) => {
     await end.command(click)();
     const start = await plain(ear, 'start', end.command(focusStart), 3000, judgeStart, null);
     if (changes(slug)) {
@@ -570,6 +588,7 @@ export async function walk({
       open = false;
       hold();
     }
+    await finished(ear);
     return { start, back };
   });
   const onMoves = judgeMoves(slug, moves);

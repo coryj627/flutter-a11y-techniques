@@ -32,7 +32,7 @@ from test_vo_listener import STAND_IN  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
 SLIDERS = ["good-material", "good-cupertino", "bad-stuck-step", "bad-next-value"]
-LONGEST_MS = 60_000  # the longest walk with no hint at all, as the spec says beside its time limit
+LONGEST_MS = 98_000  # the longest walk with no hint at all, as the spec says beside its time limit
 MOVED = ("good-material", "good-cupertino", "bad-next-value")  # those the key changes
 SLUGS = [*SLIDERS, "bad-no-adjust"]
 WALKS = os.environ.get("I07_WALKS", os.path.join(VO, "i07_vo_walks.js"))
@@ -177,6 +177,8 @@ async function run(fail, more = {}) {
     sayAll([...(n === 'CHANGE' ? spoken : []), ...(sc.phrases?.[n] ?? usual)]);
     if (sc.late?.[n] !== undefined) sayAll([sc.late[n]], msOf(n));
     if (n === 'START') sayAll(sc.quiet ?? [], msOf(n));
+    // `later`: [ms after a step's command, phrase], where the walk still waits.
+    if (sc.later?.[n]) vo.say(sc.later[n][1], sc.later[n][0]);
   });
   const notes = [];
   const readPhrase = sc.takesBack ? vo.call('read', () => queue.filter((q) => q.at <= vo.now()).at(-1)?.phrase ?? 'before', sc.readMs ?? 0) : vo.readPhrase;
@@ -184,7 +186,7 @@ async function run(fail, more = {}) {
   try {
     await vo.run(w.walk({
       browser: 'chromium', slug, log, now: vo.now, readPhrase, wait: vo.wait,
-      click: vo.call('click', () => { if (sc.takesBack) stop('CLICK', sc.takesBack, 'You are currently on web content.'); }),
+      click: vo.call('click', () => { if (sc.takesBack) stop('CLICK', sc.takesBack, 'You are currently on a selectable text.'); }),
       note: (n) => { notes.push(n); },
       focusStart: command('focus'), pressKey: command('key'), previous: command('previous'), next: command('next'),
       readState: vo.call('readState', () => ({ arrived: true, ...(sc.state ?? w.STATE[slug]) })),
@@ -307,12 +309,13 @@ def without_a_wait(folder):
     """A copy of the walks file in `folder` that asks before each wait whether to make it."""
     with open(WALKS, encoding="utf-8") as f:
         code = f.read()
-    wait = "    await end.finished(() => ear.quiet(1, 1));"
-    assert code.count(wait) == 1 and code.count("end.finished(") == 1, "each row's wait is in one place"
+    wait = "  const finished = (ear) => end.finished(() => ear.quiet(1, 1));"
+    assert code.count(wait) == 1 and code.count("end.finished(") == 1, "each wait is made in one place"
     path = os.path.join(folder, "walks.mjs")
     with open(path, "w", encoding="utf-8") as f:
         # Left out, a short pause instead, for the click to be spoken of.
-        f.write(code.replace(wait, f"    if (globalThis.waits()) {wait.strip()} else await ear.quiet(300, 300);")
+        f.write(code.replace(wait, "  const finished = (ear) => (globalThis.waits() ? "
+                                   "end.finished(() => ear.quiet(1, 1)) : ear.quiet(300, 300));")
                 .replace("from './", f"from '{VO}/"))
     return path
 
@@ -749,6 +752,55 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
                         self.assertEqual(got["taken"], [name])
                         self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "incomplete", got["lines"])
 
+    def test_what_is_said_while_the_walk_waits_after_any_row_is_judged_with_it(self):
+        # After the last row too: a false hint can come after its two seconds.
+        for slug in SLUGS:
+            for name in names(slug):
+                ms = 3400 if name in ("START", "CHANGE") else 2800
+                for said, want in ((row_of(slug, name)["hints"][0], "right"), (WRONG, "wrong"),
+                                   ("You are currently on a selected radio button, 1 of 4.", "wrong")):
+                    with self.subTest(slug=slug, step=name, said=said):
+                        got = run(slug, later={name: [ms, said]})
+                        self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], want, got["lines"])
+                        self.assertIn(f"[late] {said}", "".join(first_attempt(got)))
+
+    def test_silence_after_a_hint_that_the_row_gives_too_is_incomplete(self):
+        equal = {slug: [] for slug in SLUGS}
+        for slug in SLUGS:
+            steps = names(slug)
+            for before, name in zip(steps, steps[1:]):
+                hint = row_of(slug, before)["hints"][0]
+                same = hint in row_of(slug, name)["hints"]
+                if same:
+                    equal[slug].append(name)
+                said = {before: [row_of(slug, before)["needs"], hint]}
+                key = f"{slug}-{key_of(name)}"
+                with self.subTest(slug=slug, step=name):
+                    got = run(slug, phrases={**said, name: []})
+                    self.assertEqual(verdicts(got)[key], "incomplete" if same else "wrong", got["lines"])
+                    # Never without that hint, nor where it is not the last phrase.
+                    for phrases in ([row_of(slug, before)["needs"]], [*said[before], ""]):
+                        got = run(slug, phrases={before: phrases, name: []})
+                        self.assertEqual(verdicts(got)[key], "wrong", got["lines"])
+                    # What is wrong stays so: a late phrase, and a wrong state.
+                    if same:
+                        got = run(slug, phrases={**said, name: []}, late={name: WRONG})
+                        self.assertEqual(verdicts(got)[key], "wrong", got["lines"])
+                        got = run(slug, phrases={**said, name: []}, late={name: row_of(slug, name)["needs"]})
+                        self.assertEqual(verdicts(got)[key], "incomplete", got["lines"])
+                    if name == "CHANGE":
+                        got = run(slug, phrases={**said, name: []}, state={"count": "Changes: 2", "value": "Large"})
+                        self.assertEqual(verdicts(got)[key], "wrong", got["lines"])
+        self.assertEqual(equal, {"good-material": ["CHANGE"], "bad-stuck-step": ["CHANGE"],
+                                 "good-cupertino": ["CHANGE", "MOVE4"], "bad-next-value": ["CHANGE", "MOVE4"],
+                                 "bad-no-adjust": ["MOVE2"]})
+
+    def test_every_hint_of_the_table_ends_a_wait(self):
+        hints = sorted({h for slug in SLUGS for name in names(slug) for h in row_of(slug, name)["hints"]})
+        code = (f"import {{ wordsIn }} from {json.dumps(os.path.join(VO, 'speech_end.js'))};\n"
+                f"console.log(JSON.stringify({json.dumps(hints)}.map(wordsIn)));\n")
+        self.assertEqual(json.loads(node(code)[0]), [""] * len(hints))
+
     def test_the_wait_is_told_of_every_command(self):
         # Where a stop's words come within its row the wait would end right
         # without being told, so this is read from the code.
@@ -779,7 +831,7 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
                 with self.subTest(slug=slug, focus=focus):
                     got = run(slug, takesBack=self.WEB_AREA, focus=focus, noHints=True)
                     self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
-                    self.assertEqual(len(got["notes"]), len(names(slug)))
+                    self.assertEqual(len(got["notes"]), len(names(slug)) + 1)
                     self.assertFalse(any("slider" in n or "example" in n for n in got["notes"]))
                     # The sum in the spec's comment on its time limit.
                     self.assertLess(got["times"][-1]["ended"], LONGEST_MS)
@@ -1267,7 +1319,8 @@ class EveryAwaitOfTheWalkFails(WalkCase):
         for slug, name in (("good-material", "CHANGE"), ("bad-stuck-step", "CHANGE"),
                            ("bad-no-adjust", "BACK"), ("good-cupertino", "MOVE3")):
             with self.subTest(slug=slug, step=name):
-                self.check(slug, key_of(name), phrases={name: []},
+                # No hint before the change, whose silence would then be incomplete.
+                self.check(slug, key_of(name), phrases={"START": [row_of(slug, "START")["needs"]], name: []},
                            observe={"silence": name})
 
     def test_each_wrong_state(self):

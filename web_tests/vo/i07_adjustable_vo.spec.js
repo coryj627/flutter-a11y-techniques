@@ -17,8 +17,9 @@
 //   goto to the click               nothing: there is no row yet
 //   focus, VO-Left, VO-Right        before each, the row before is printed;
 //     and 2 or 3 s after each       after them, the row's verdict is held
-//   the wait before each of these   - (VoiceOver's hint for the stop before,
-//     and before the change         or a limit: speech_end.js)
+//   the wait before each of these,  - (VoiceOver's hint for the stop before,
+//     before the change and at      or a limit: speech_end.js)
+//     the end
 //   the change: readFocus           where focus was, held with the change
 //     refocus and readFocus again   where focus was at the key, held; no pause
 //     pressKey, and 3 s             before the key
@@ -46,13 +47,14 @@ function start(page, slug) {
 
 const begin = keepAttempts(test, abortedRecord);
 
-// The time limit of a test is the config's 3 minutes. The longest walk,
-// good-cupertino's, takes some 60 s if no hint comes at all. longestWait,
-// which holds each row but the last too, gives 58 s: 17 s for the click,
-// with a page's name of 180 characters, and 41 s for its eight other
-// commands before the last, by their longest forms (giving focus again as
-// the start's). The last row is 2 s. VoiceOver's start and the page's
-// lookups, each with a limit of its own, come before it.
+// good-cupertino's walk, the longest, takes 98 s if no hint comes at all
+// (longestWait, which holds the rows too): 21 s for the click, with a page's
+// name of 180 characters, and 77 s for its nine other commands, by their
+// longest forms (giving focus again as the start's). VoiceOver's start, the
+// page's and the commands themselves come to it, each lookup with 10 s at most.
+const LOOKUP = { timeout: 10_000 };
+test.setTimeout(4 * 60 * 1000);
+
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {
     test.skip(browserName === 'webkit', 'measured in Chromium only (FL-029)');
@@ -64,7 +66,7 @@ for (const slug of ALL) {
     // A real click, on inert text, puts keyboard focus in the page. With
     // the mouse at the heading's place: a Material slider puts an empty
     // element over the page that a checked click never gets past (FL-029).
-    const box = await page.getByRole('heading', { name: 'Example', level: 2 }).boundingBox();
+    const box = await page.getByRole('heading', { name: 'Example', level: 2 }).boundingBox(LOOKUP);
 
     const { onStart, onChange, onBack, onMoves } = await walk({
       browser: browserName,
@@ -74,12 +76,12 @@ for (const slug of ALL) {
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       note: waitLog('I07', slug),
       click: () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
-      focusStart: () => start(page, slug).focus(),
+      focusStart: () => start(page, slug).focus(LOOKUP),
       // Where DOM focus is, and the state after the key. The input is
       // disabled for half a second after a pointer event, and VoiceOver's
       // moves send some (FL-127); the walk then gives focus again.
       ...pageReaders(page, slug),
-      refocus: () => start(page, slug).focus(),
+      refocus: () => start(page, slug).focus(LOOKUP),
       pressKey: (key) => page.keyboard.press(key),
       // Without the option Guidepup reads VoiceOver itself before the
       // command returns; listener.js does that, beside it.
