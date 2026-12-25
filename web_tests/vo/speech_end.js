@@ -18,7 +18,9 @@
 // ..."), which VoiceOver gives a pause after the stop's words. Only the
 // sentences that the recordings have are help (HELP below); anything else is
 // words, so that help in a form not known here is waited for to the limit:
-// slow, and never early. Not taken as the end:
+// slow, and never early. Page text that begins as help does ("You are
+// currently on a waiting list.") would be taken for help, so no text in lib/
+// may have those words (tool/test_vo_speech_end.py). Not taken as the end:
 // - a last phrase that no longer changes: a phrase still being said does not
 //   change either. In the probe the walk's own wait for 2 seconds without a
 //   change ended on a phrase whose help comes 8 seconds after the click;
@@ -32,15 +34,16 @@
 // and 1.6 s. For a text with numbers ("Q1, this year 20, last year 45
 // orders") it was 51 ms a character. The limit allows 75 ms and 3 s. After a
 // command with nothing new, the stop may be saying the words before it over
-// again, which cannot be told from silence, so the limit is theirs, from the
-// command.
+// again, which cannot be told from silence, so the limit is theirs, from when
+// the command was sent, and again from when it returned: a click can take
+// seconds.
 //
 // Two things it cannot tell or do:
 // - Words that were heard for the stop before are the old stop's, with help
-//   or without, at any time after the command: they are not timed, and they
-//   and their help end no wait. A new stop that says one of them again, alone
-//   or after other words, is waited for to its own help or to the limit. Help
-//   alone, after new words, is taken as theirs.
+//   or without, at any time after the command: they and their help end no
+//   wait, and can only move its limit on. A new stop that says one of them
+//   again is waited for to the limit, or, if it has said other words too, to
+//   the help that comes alone after them.
 // - A wait ends only after one more whole read has brought no new words, but
 //   VoiceOver can still say something between that read and the command (the
 //   listener's row() reads once more there). The next stop can then lose its
@@ -79,12 +82,13 @@ export const limitFor = (length) => PAUSE_MS + LETTER_MS * length;
 export const READS_MS = 3 * (1300 + 50);
 
 /**
- * The most that a walk takes from each command to the end of the wait after
- * it, for the walk's time limit, which is there to catch a walk that hangs.
+ * The most that a walk takes from when each command has returned to the end of
+ * the wait after it, for the walk's time limit, which is there to catch a walk
+ * that hangs: add what the commands themselves can take, if that is long.
  * `texts` has one text for each command: the words it makes VoiceOver say,
  * or, for a command that says nothing new, the words before it again, since
  * such a press costs their limit once more. (A command with several phrases
- * needs one text for each.)
+ * needs one text for each, words of the stop before said again among them.)
  */
 export const longestWait = (texts) => texts.reduce((sum, text) => sum + limitFor(text.length) + READS_MS, 0);
 
@@ -96,8 +100,8 @@ const HELP = new RegExp('\\bYou are currently (?:on|in) a [a-z][a-z0-9 ,]*\\.(?:
   + '|This item is dimmed'
   + '|This is a secure text field\\. Text typed into this field will not be displayed and will not be spoken by VoiceOver'
   + ')\\.)*(?= |$)', 'g');
-/** The words in `phrase` before and after its help, if any. */
-const wordsIn = (phrase) => phrase.replace(HELP, '').trim();
+/** The words in `phrase` before and after its help, if any; '' for help alone. */
+export const wordsIn = (phrase) => phrase.replace(HELP, '').replace(/ +/g, ' ').trim();
 /** Whether `phrase` ends with help, and so says nothing after it. */
 const endsWithHelp = (phrase) => [...phrase.matchAll(HELP)].some((m) => m.index + m[0].length === phrase.length);
 /** Words as they are compared: a full stop joins help to a stop's words that end without one. */
@@ -115,23 +119,28 @@ export function speechEnd({ readPhrase, now = Date.now, note = () => {} }) {
   let old = new Set(); // those of the command before, and the last before it
   let commands = 0;
   let sentAt = now();
-  let words = null; // the command's last new words: { length, at }
+  let words = null; // the length of the command's last new words
+  let until = 0; // when the wait for help ends
   let helped = false; // whether help has come after them
   let changes = 0; // how many times new words have come
   let begun = 0; // how many reads have begun
   let whole = 0; // the number of the latest that ended well
+
+  /** Moves the end of the wait on, never back, to the limit of `length` characters from now. */
+  const later = (length) => { until = Math.max(until, now() + limitFor(length)); };
 
   const heard = (phrase) => {
     const mine = wordsIn(phrase);
     if (mine !== '') {
       spoken = mine;
       said.add(plain(mine));
+      helped = false;
       if (old.has(plain(mine))) {
-        helped = false;
+        later(mine.length);
         return;
       }
-      words = { length: mine.length, at: now() };
-      helped = false;
+      words = mine.length;
+      until = now() + limitFor(words);
       changes += 1;
     }
     // Help before any new words can be the old stop's, come late.
@@ -162,20 +171,28 @@ export function speechEnd({ readPhrase, now = Date.now, note = () => {} }) {
       const first = last === null && commands === 0;
       last = phrase;
       // The first read of all, before any command, is of no command's stop.
-      if (first) spoken = wordsIn(phrase);
-      else heard(phrase);
+      if (first) {
+        spoken = wordsIn(phrase);
+        later(spoken.length);
+      } else heard(phrase);
       return gave;
     },
 
-    /** `send`, noted as a command when it is called. */
+    /** `send`, noted as a command when it is called and when it is done; what it gives or throws unchanged. */
     command: (send) => (...args) => {
       commands += 1;
+      const mine = commands;
+      const before = spoken.length;
+      const done = () => { if (mine === commands && words === null) later(before); };
       sentAt = now();
+      until = sentAt + limitFor(before);
       old = said.add(plain(spoken));
       said = new Set();
       words = null;
       helped = false;
-      return send(...args);
+      const gave = send(...args);
+      if (gave instanceof Promise) gave.then(done, done);
+      return gave;
     },
 
     /**
@@ -190,9 +207,9 @@ export function speechEnd({ readPhrase, now = Date.now, note = () => {} }) {
         const had = helped ? changes : null;
         await oneMoreRead(step);
         if (helped && had === changes) return true;
-        if (!helped && now() >= (words ? words.at + limitFor(words.length) : sentAt + limitFor(spoken.length))) {
+        if (!helped && now() >= until) {
           await note(`no help ${now() - sentAt} ms after the command, `
-            + (words ? `the last words ${words.length} characters` : `no new words, the last ${spoken.length} characters`));
+            + (words === null ? `no new words, the last ${spoken.length} characters` : `the last words ${words} characters`));
           return false;
         }
       }

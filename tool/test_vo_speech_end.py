@@ -10,6 +10,7 @@ run with the fixed waits the walks had, and with this one, by the listener
 (web_tests/vo/listener.js) and by a walk that reads for itself."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -434,6 +435,101 @@ const done = await end.finished(async () => {{ n += 1; if (n === 9) said = HELP;
 said = 'Q1'; await step(); said = HELP; await step(); said = `${HELP} Q2, four more words`; await step(); const at = clock;
 out = [await end.finished(step), clock - at];"""))
         self.assertEqual(got, [False, 3000 + 75 * 19 + 75])  # in steps of 100
+
+    def test_old_words_after_the_new_stops_help_are_waited_out(self):
+        # Codex, round 3: Q2, its help, and then the long text of the stop
+        # before once more, whose help comes long after Q2's limit.
+        got = node(self.by_hand(f"""
+const LONG = {json.dumps(LONG)};
+said = LONG; await step(); said = HELP; await step(); await end.finished(step);
+await end.command(() => {{ said = 'Q2'; }})(); await step(); said = HELP; await step(); said = LONG; await step(); const at = clock;
+const first = [await end.finished(step), clock - at];
+await end.command(() => {{ said = 'Q3'; }})(); await step(); said = HELP; await step(); said = 'Q2'; await step(); let n = 0;
+out = [first, await end.finished(async () => {{ n += 1; if (n === 9) said = HELP; await step(); }}), n];"""))
+        self.assertEqual(got, [[False, 3000 + 75 * len(LONG)], True, 10])
+        # With the listener: no command while the text is said again, and the stop after it is heard.
+        for help_ in (HELP, None):
+            one = self.one(stops=[{"words": LONG}, {"words": "Q2", "help": help_, "helpAfter": 1000,
+                                                   "more": {"after": 500, "words": LONG, "speaks": 50 * len(LONG)}},
+                                  {"words": "The end"}], drops=True)
+            self.assertGreater(one["sent"][2] - one["sent"][1], 50 * len(LONG))
+            self.assertIn("The end", one["rows"][2]["heard"])
+
+    def test_old_words_never_bring_the_limit_nearer(self):
+        got = node(self.by_hand("""
+said = 'Q1'; await step(); said = HELP; await step(); await end.finished(step);
+await end.command(() => { said = 'Q2, a stop of many more words'; })(); await step(); const at = clock; said = 'Q1'; await step();
+out = [await end.finished(step), clock - at];"""))
+        self.assertEqual(got, [False, 3000 + 75 * 29 + 25])  # in steps of 100
+
+    def test_a_short_stop_after_a_long_one_has_a_limit_of_its_own(self):
+        got = node(self.by_hand(f"""
+const LONG = {json.dumps(LONG)};
+said = 'Q1'; await step(); await end.command(() => {{ said = LONG; }})(); await step(); said = 'Q1'; await step(); let at = clock;
+await end.command(() => {{}})(); out = [await end.finished(step), clock - at];
+said = LONG; await step(); await end.command(() => {{ said = 'Q2'; }})(); await step(); at = clock;
+out.push(await end.finished(step), clock - at);"""))
+        self.assertEqual(got, [False, 3200, False, 3200])
+
+    def test_a_command_that_takes_long_is_waited_for_from_its_end(self):
+        # I13: a click that returns after 4 s, whose words come 2 s after that.
+        for ends in ("", "throw new Error('no');"):
+            got = node(self.by_hand(f"""
+said = 'Q1'; await step(); said = HELP; await step(); await end.finished(step);
+await end.command(async () => {{ for (let i = 0; i < 40; i++) await step(); {ends} }})().catch(() => {{}});
+let n = 0; out = [await end.finished(async () => {{ n += 1; if (n === 20) said = 'Q2'; if (n === 40) said = HELP; await step(); }}), n];"""))
+            self.assertEqual(got, [True, 41], ends)
+        # With nothing new it ends at the limit of the words before, from the end of the command.
+        got = node(self.by_hand("""
+said = 'Q1, words'; await step(); await end.finished(step);
+await end.command(async () => { for (let i = 0; i < 40; i++) await step(); })(); const at = clock;
+out = [await end.finished(step), clock - at];"""))
+        self.assertEqual(got, [False, 3000 + 75 * 9 + 25])  # in steps of 100
+        # Words that came while it was still under way are timed from when they came.
+        got = node(self.by_hand("""
+said = 'Q1'; await step(); await end.finished(step); let at;
+await end.command(async () => { said = 'Q2'; await step(); at = clock; for (let i = 0; i < 40; i++) await step(); })();
+out = [await end.finished(step), clock - at];"""))
+        self.assertEqual(got, [False, 4100])
+        # The end of a command that another has followed moves nothing.
+        got = node(self.by_hand("""
+said = 'Q1'; await step(); await end.finished(step); let over;
+const slow = end.command(() => new Promise((r) => { over = r; }))();
+await end.command(() => {})(); const at = clock; for (let i = 0; i < 20; i++) await step();
+over(); await slow; out = [await end.finished(step), clock - at];"""))
+        self.assertEqual(got, [False, 3200])
+
+    def test_a_command_gives_what_it_gave_promise_or_not(self):
+        got = node(self.by_hand("""
+const p = Promise.resolve(5); const no = new Error('no'); const lazy = { asked: 0, then() { this.asked += 1; } };
+let thrown; try { end.command(() => { throw no; })(); } catch (e) { thrown = e; }
+const refused = Promise.reject(no); let caught; const same = end.command(() => refused)() === refused;
+await refused.catch((e) => { caught = e; });
+out = [end.command(() => p)() === p, end.command((a, b) => a + b)(2, 3), end.command(() => {})() === undefined,
+  end.command(() => lazy)() === lazy && lazy.asked === 0, thrown === no, same, caught === no];"""))
+        self.assertEqual(got, [True, 5, True, True, True, True, True])
+
+    def test_help_and_words_in_one_phrase_are_parted(self):
+        phrases = ["Q1", HELP, f"Q1. {HELP}", f"{HELP} Q2", f"Q1. {HELP} Q2", ""]
+        self.assertEqual(node(f"import * as s from {json.dumps(SPEECH_END)};\n"
+                              f"console.log(JSON.stringify({json.dumps(phrases)}.map(s.wordsIn)));"),
+                         ["Q1", "", "Q1.", "Q2", "Q1. Q2", ""])
+
+    def test_no_text_of_the_app_begins_as_help_does(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
+        pattern = re.compile(r"you\s+are\s+currently\s+(?:on|in)\b", re.I)
+        joined = re.compile(r"""['"]\s*['"]""")  # two literals that Dart puts together
+        self.assertTrue(pattern.search(joined.sub("", "'You are ' \n  'currently on a waiting list.'")))
+        files = [os.path.join(d, f) for d, _, names in os.walk(root) for f in names]
+        self.assertGreater(len(files), 50)
+        found = []
+        for name in files:
+            with open(name, encoding="utf-8", errors="replace") as f:
+                if pattern.search(joined.sub("", f.read())):
+                    found.append(os.path.relpath(name, root))
+        self.assertEqual(found, [], "these have \"You are currently on\" or \"… in\". VoiceOver's own help begins so, and "
+                                    "web_tests/vo/speech_end.js would take such a text for it and send the next command "
+                                    "while VoiceOver may still be speaking. Word the text in another way.")
 
     # Every form of help in the web transcripts and probes of this repository
     # on 2026-12-25, and two that I16's and I13's recordings of that day had.
