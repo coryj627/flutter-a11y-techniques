@@ -54,13 +54,17 @@ TALKBACK_EXPECT = {
     "c07-bad-panel-merged-panel":
         (["== About Fern A shared garden diary. Next meeting: 14 May. / Heading"], []),
     # The second tab, not open, then opened with TalkBack's focus on it: a
-    # TabBar's says "selected"; a text button's says nothing, with the row
-    # after it as its liveness control; a CupertinoTabBar's is replaced, so
-    # TalkBack's focus falls back to the screen's Back (FL-854).
+    # TabBar's says "selected"; a text button's says nothing, as it would if
+    # the click had done nothing: the row after it, the screen's line, says
+    # what opened, and is its liveness control; a CupertinoTabBar's is
+    # replaced, so TalkBack's focus falls back to the screen's Back (FL-854).
     **{f"c07-{slug}-refocus": ([_tab(slug, 1, False)], []) for slug in _BARS + (_NO_STATE, _CUPERTINO)},
     **{f"c07-{slug}-change": ([_tab(slug, 1, False) + " / selected"], []) for slug in _BARS},
     f"c07-{_NO_STATE}-change": (["(must be silent)"], []),
     f"c07-{_CUPERTINO}-change": (["== Back / Button"], []),
+    # The line after the change, in every example: the second tab opened.
+    **{f"c07-{slug}-showing": ([f"== Showing: {_tabs(slug)[0][1][1].split(',')[0]}"], [])
+       for slug in _BARS + (_NO_STATE, _CUPERTINO)},
     # The first tab, no longer open.
     **{f"c07-{slug}-after": ([_tab(slug, 0, False)], []) for slug in _BARS + (_NO_STATE, _CUPERTINO)},
 }
@@ -71,8 +75,10 @@ TALKBACK_METHOD = (
     "the second tab, which is not open (refocus); a marker is logged before each, and what "
     "TalkBack says in the next four seconds (nine for bad-panel-merged's panel) is credited to "
     "it. Then, with TalkBack's focus left on the second tab, it is clicked (change): what "
-    "TalkBack says then is what the change gives without the walk moving focus. Last, focus is "
-    "put on the first tab, no longer open (after). Speech is read from TalkBack's verbose log"
+    "TalkBack says then is what the change gives without the walk moving focus. The walk then "
+    "waits for the screen's line to name the second tab, and stops if it does not; focus is put "
+    "on that line (showing), so that a silent change is known to have opened the tab. Last, "
+    "focus is put on the first tab, no longer open (after). Speech is read from TalkBack's verbose log"
 )
 
 # tool/voiceover_ios.py: (how the speech was captured, heading of the

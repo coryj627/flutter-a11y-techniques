@@ -190,7 +190,7 @@ buttons, the panel's button and the two lines have one.
 | L3 web | The unnamed `tablist` in `group "Project Fern"`, one unnamed group between the two, and its tabs; `aria-selected` true and false, no `aria-controls`; `bad-no-selected-state`'s buttons with no state and no tab role; `bad-cupertino-tab-bar`'s buttons with `aria-current`, their place as `aria-description`, and no tab, tab list or tab panel; the opened item's element replaced there and kept in a `TabBar` (FL-854); one `tabpanel`, named, with its parts apart, no `aria-labelledby` and no `tabindex`; `bad-panel-merged`'s panel named by all its text, with no heading; clicks; the keyboard as in L1, the arrow keys doing nothing; and the VoiceOver judge on made-up phrases |
 | L3 Android | Each tab's name, place and selected state, no role description and the class of a node with no role, no list round it, and no role on the bar or its scroll view (FL-850, FL-854); `bad-no-selected-state`'s `Button`s, none selected; the group; the panel named, with no role, its parts apart and its heading a heading; `bad-panel-merged`'s one heading; clicks; the keyboard as in L1, both ends of the bar at a phone's width; the whole round of Tab in `bad-cupertino-tab-bar` |
 | L3 iOS | Each tab's label and selected state, neither a button nor a tab to XCUITest, no tab bar (FL-850, FL-854); `bad-no-selected-state`'s buttons, none selected; the label and the panel's parts, each once; `bad-panel-merged`'s one element; taps; the keyboard, both ends of the bar included, each stop named by what Space opens there |
-| L4 TalkBack | The group, the first three tabs, the panel, its heading and first text, and the second tab opened with TalkBack's focus on it, whole utterances, and where that focus then is: on the tab, or on Back in `bad-cupertino-tab-bar` (FL-854) |
+| L4 TalkBack | The group, the first three tabs, the panel, its heading and first text, and the second tab opened with TalkBack's focus on it, then the line "Showing:", which must name it, whole utterances, and where that focus then is: on the tab, or on Back in `bad-cupertino-tab-bar` (FL-854) |
 | L4 VoiceOver iOS | The open tab, the move back, each tab and the panel's parts, each utterance whole; then the second tab opened by XCUITest's double tap: that nothing new is said, the "Showing:" line, and one move forward and one back, which show the cursor is still on the tab, then the moves on into the panel just opened, and from the last tab straight into its panel; in `bad-cupertino-tab-bar` "Back Button" and nothing else (FL-854) |
 | L4 VoiceOver web | The open tab given focus, the move back to the group, each tab in turn, the last tab opened with VO-Space after VoiceOver's hint on it (with the "Showing:" line and a judged move back as proof that the capture was live), then the open tab, the panel and its parts, each phrase judged whole (`web_tests/vo/c07_vo_walks.js`; the walk run with stand-ins in `tool/test_voiceover_web_c07.py`). **Not recorded yet** |
 
@@ -211,7 +211,7 @@ a change be announced.
 
 | Row | Required | Also allowed, never in its place |
 | --- | --- | --- |
-| start | `TabBar`: "Overview selected tab 1 of 3 tab group Project Fern group", with "group" once more for the scroll view or without; `bad-no-selected-state`: "Overview button Project Fern group"; `bad-cupertino-tab-bar`: "Follow Fern button Overview group", with "group" once more for the scroll view or without. The group's name is always required | VoiceOver's own hints |
+| start | `TabBar`: "Overview selected tab 1 of 3 tab group Project Fern group", where "tab group", the list, and "group", the scroll view, may each be read or left out (F17's `good-cupertino`, with the same nesting, was heard without its unnamed group); `bad-no-selected-state`: "Overview button Project Fern group"; `bad-cupertino-tab-bar`: "Follow Fern button Overview group", with "group" once more for the scroll view or without. The group's name is always required | VoiceOver's own hints |
 | back | "Project Fern group" (the list has no name, FL-851, and is no stop) | VoiceOver's own hints |
 | tabs | Each tab, whole, in order: "Activity tab 2 of 3", the open one "selected"; buttons in `bad-no-selected-state`, with no state; in `bad-cupertino-tab-bar` first "end of Overview group", then "Overview Tab 1 of 3 current item button" | VoiceOver's own hints |
 | change | `TabBar`: "selected", the whole tab with it, or nothing; `bad-no-selected-state`: nothing; then the line "Showing: Files", and the tab before, not open, on the move after. `bad-cupertino-tab-bar`: the line, and some page speech on the move after; what is said is recorded, not judged. "Nothing" counts only after VoiceOver's hint on the tab or an empty read | VoiceOver's own hints |
@@ -219,14 +219,18 @@ a change be announced.
 
 Wrong, and final, whatever else is heard or missed: a phrase that is none
 of a row's forms, said in its capture or after it, up to the next action; a
-move at which nothing was said; the line naming a tab the walk was not on;
-"selected" with nothing opened. Nothing said after a capture has ended
-weakens a wrong verdict on it, a notification included. Incomplete, to be
-recorded again: a move that heard only VoiceOver's hint; nothing said and
-nothing opened; and a silent change with neither VoiceOver's hint nor an
-empty read before it, since the tab's words said again could not be told
-from silence. The walk listens from the moment a command is called, and
-counts its two or three seconds from the command's end.
+move at which nothing was said, except the move after the change; the line
+naming a tab the walk was not on; "selected" with nothing opened. Nothing
+said after a capture has ended weakens a wrong verdict on it, a
+notification included. Incomplete, to be recorded again: a move that heard
+only VoiceOver's hint; a move after the change that says nothing, since it
+is there to show that the capture was live; nothing said and nothing
+opened; and a silent change with neither VoiceOver's hint nor an empty read
+before it, since the tab's words said again could not be told from silence.
+A change at which only VoiceOver's hint is heard counts as silent, on the
+same conditions, so words said only at the change, and lost before the
+hint, would not be noticed. The walk listens from the moment a command is
+called, and counts its two or three seconds from the command's end.
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -318,16 +322,19 @@ forward into the panel just opened, and straight into it when the last tab is
 the one opened: in the four examples with their tabs above the panel, each
 time, VoiceOver read the new panel's own words, whole and in order, and
 nothing of the old one ("Activity", "This week Heading"). That is one run,
-moving forward only; moving back into a panel that has just changed was not
-driven.
+moving forward only, and each tab was touched with `tap()` before it was
+opened. Not driven: moving back into a panel that has just changed, and
+opening a tab that the cursor had come to by VoiceOver's own moves.
 
 TalkBack (`docs/evidence/C07/talkback-android.md`): "selected. / Overview
 Tab 1 of 3", "Activity Tab 2 of 3", with no role; native views given a
 tab's role description and collection info by hand are "selected. Overview.
 Tab. 1 of 3. In list. 3 items" (probe `android-talkback.md`, n02). A tab
 opened with TalkBack's focus on it says its name and "selected". In
-`bad-no-selected-state` TalkBack says nothing when a tab is opened, and the
-row after it, read as usual, shows that speech was still captured.
+`bad-no-selected-state` TalkBack says nothing when a tab is opened. A click
+that did nothing would sound the same, so the walk waits for the screen's
+line to name the opened tab, and the next row reads it, "Showing: Activity",
+which also shows that speech was still captured.
 
 In `bad-cupertino-tab-bar` the screen reader's focus is lost when a tab is
 opened: the widget builds the open item anew, so its semantics node is

@@ -385,9 +385,11 @@ class C07TabsTest : TechniqueTest("C07") {
      * panel holds; a marker is logged before each, and what TalkBack says
      * next is credited to it. Then the second tab, which is not open, is
      * given focus again ("<slug>-refocus"), and with TalkBack's focus left
-     * there it is clicked ("<slug>-change"). Last, the first tab, no longer
-     * open ("<slug>-after"): the proof that speech was still captured where
-     * the change says nothing.
+     * there it is clicked ("<slug>-change"). Then the screen's line must name
+     * the second tab's section, and TalkBack reads it ("<slug>-showing"):
+     * where the change says nothing, a click that did nothing would sound the
+     * same, and this shows that the tab opened and that speech was still
+     * captured. Last, the first tab, no longer open ("<slug>-after").
      */
     @Test
     fun talkBackWalk() {
@@ -424,6 +426,12 @@ class C07TabsTest : TechniqueTest("C07") {
             Log.i("C07TREE", "$slug | TalkBack focus after the click: ${focused.map { it.says() }}")
             assertEquals("$slug: TalkBack's focus stays on the tab, but is on ${focused.map { it.says() }}",
                 slug != CUPERTINO, focused.any { isTab(slug, it, second) })
+            // The change's speech is over: the line now, whatever was said.
+            val line = inAnyWindow(slug, "line naming ${second.name}") {
+                it.viewIdResourceName == "c07-$slug-showing" && it.says() == "Showing: ${second.name}"
+            }.says()
+            Log.i("C07TREE", "$slug | after the click: $line")
+            read("showing") { it.viewIdResourceName == "c07-$slug-showing" }
             read("after") { isTab(slug, it, sections(slug)[0]) }
             Log.i(talkBackTag, "END $slug")
         }

@@ -307,10 +307,8 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
   // (I15 heard an element that was gone after a page was changed in place).
   // Then the last tab is opened too, and the first move from it is into its
   // panel. Nothing is read from XCUITest's tree between a double tap and
-  // the moves after it: in I15's runs that alone made the fault go away.
-  // A move that captures no speech is
-  // taken back and made again, by the shared walk's rule
-  // (VoiceOverWalk.afterNoSpeech).
+  // the moves after it. A move that captures no speech is taken back and
+  // made again, by the shared walk's rule (VoiceOverWalk.afterNoSpeech).
   func testVoiceOverSpeech() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }

@@ -12174,7 +12174,7 @@ yet), **Fixed in x.y** (verified on that version).
   Fern". In q01 to q03 the container has one child, the bar, because the
   label is merged into it; in q05 and q06 it has three. TalkBack's published
   source (`CollectionState.java`, `shouldEnter`, read at commit 229212f; the
-  version on the emulator was not recorded) does not enter a list that has
+  emulator has 17.0.0.889642762, not checked to be the same code) does not enter a list that has
   no collection information ([FL-311](#fl-311)) and one child or fewer,
   which would explain all six. A container with a second child
   (`explicitChildNodes: true`, the label a node of its own, so that the list
