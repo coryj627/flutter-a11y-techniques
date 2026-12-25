@@ -1,4 +1,3 @@
 during: Physical size: 1080x2424 Override size: 320x640  Physical density: 420 Override density: 160 
-BUILD SUCCESSFUL in 2m 39s
+BUILD SUCCESSFUL in 2m 46s
 after: Physical size: 1080x2424  Physical density: 420 
-C07TabsTest: tests="9" failures="0" errors="0" skipped="1" (talkBackWalk is skipped without TalkBack)
