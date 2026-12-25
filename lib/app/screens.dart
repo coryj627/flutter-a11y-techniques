@@ -138,6 +138,8 @@ class ExampleScreen extends StatelessWidget {
     final e = example;
     return PageScaffold(
       title: e.title,
+      // Flutter's default, not the app's: see PageScaffold.primary.
+      primary: null,
       children: [
         // Good or bad is stated in text, never by colour alone.
         BodyText('${e.kind.title} for ${technique.title}. ${e.variant.title}.'),
