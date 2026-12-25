@@ -43,7 +43,8 @@ HELP = {"title": HEADING_HELP, "example": HEADING_HELP, "switch": BUTTON_HELP}
 
 
 def node(code):
-    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+    # On stdin: Linux allows one argument 128 KiB, and the scenarios need more.
+    out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True)
     return out.stdout.strip()
 
 
