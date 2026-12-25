@@ -1,27 +1,29 @@
-// How web_tests/vo/i13_drag_and_drop_alternatives_vo.spec.js judges what
-// VoiceOver says in each example. Kept apart from the spec, with no
-// VoiceOver and no browser, so that
-// web_tests/i13_drag_and_drop_alternatives.spec.js can test it on made-up
-// phrases in CI, as F12's f12_vo_walks.js is.
+// The walk of each example of I13, and how it judges what VoiceOver says.
+// Kept apart from web_tests/vo/i13_drag_and_drop_alternatives_vo.spec.js,
+// with no VoiceOver and no browser, so that `judge` can be tested on made-up
+// phrases (web_tests/i13_drag_and_drop_alternatives.spec.js) and the whole
+// `walk` with stand-ins (tool/test_voiceover_web_i13.py), in CI.
 //
 // The rows of an example (ROWS), in order:
 // - `radio`, `button`: the chosen trail's radio button and a move button,
 //   each given DOM focus;
 // - `step`: VoiceOver's own activation (VO-Space) of that button: what the
-//   status line says, and where DOM focus went, which VoiceOver follows;
-// - `walk`, in the two examples that have no control: VO-Right from the
-//   heading Example to the status line.
+//   status line says, and in the page the trails' order and DOM focus;
+// - `walk`, in the two examples that have no control: VO-Right from Back,
+//   which has DOM focus, to the status line.
 //
 // Each phrase is judged whole, VoiceOver's hints left out: the row's page
 // speech must be, in order and each once, part of one of the row's lists,
 // and must hold every phrase the row requires. A hint is shown in the record
 // and never judged, nor taken for the row's speech: the first one heard may
-// belong to the row before.
+// belong to the row before. The spec's table says where each allowed form
+// was recorded; "not recorded yet" here means that no recording holds it.
 //
 // What is wrong is final. A capture that has ended is judged alone first,
 // silence included, and nothing heard after it, a notification either, can
 // weaken a wrong verdict: it can only make a right one worse.
-import { abortReason, isNotification, mixedNotification, newPhrases, tidy } from './f12_vo_walks.js';
+import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.js';
+import { withListener } from './listener.js';
 
 export const GOOD = ['good-material', 'good-cupertino', 'good-widgets'];
 const WALKED = ['bad-actions-only', 'bad-drag-only'];
@@ -29,69 +31,131 @@ export const ALL = [...GOOD, ...WALKED, 'bad-focus-lost'];
 
 /**
  * VoiceOver's own hints, whole sentences: where the cursor is, with a place
- * ("3 of 5") and "inside of web content" or without them; how to act; and
- * the "more content" sentence.
+ * ("3 of 5") and "inside of web content" or without them; how to act, with
+ * one key command or two; and the "more content" sentence.
  */
 const HINTS = [
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|selectable text|radio button|text element|web (?:area|content)|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|radio group|group|[a-z]+))?\.?/g,
-  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
 
-/** The page's speech in `phrase`: its hints taken out, commas and full stops as spaces; '' for a hint or a notification alone. */
+/** Commas and full stops as spaces: a phrase and a text are compared so. */
+const plain = (text) => text.replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** The page's speech in `phrase`: its hints taken out, plain; '' for a hint or a notification alone. */
 export function speech(phrase) {
   if (isNotification(phrase)) return '';
   let out = phrase;
   for (const re of HINTS) out = out.replace(re, ' ');
-  return out.replace(/[,.]/g, ' ').replace(/\s+/g, ' ').trim();
+  return plain(out);
 }
 
 const GROUP = 'Trail to move radio group';
 // The chosen radio button given focus: VoiceOver names the group it enters
 // after it, as F18's "3 stars selected radio button, 3 of 5 Rating radio
-// group". Never without the trail's name.
+// group". Never without the trail's name. As in F18 the radio buttons are
+// directly inside the group, so there is no bare " group" to say: the web
+// spec holds the page to that.
 const RADIO = new RegExp(`^(?:${GROUP} )?Lake loop selected radio button(?: 1 of 4)?(?: ${GROUP})?$`);
-// Leaving a named group is a phrase of its own in every recording of one.
-const LEFT = new RegExp(`^end of ${GROUP}$`);
-// A button; " group" where VoiceOver also names the unnamed group around it.
-const button = (name) => new RegExp(`^${name} button(?: group)?$`);
-// An IconButton's tooltip, which Flutter announces as the button gets focus
-// (FL-008).
-const tooltip = (name) => new RegExp(`^${name}$`);
-const line = (text) => new RegExp(`^${text}(?: group)?$`);
+/**
+ * A button; `group`, what VoiceOver may add in the same phrase. A move
+ * button of a good example is directly inside the page's own unnamed group,
+ * as F12's are ("Decrease quantity button group"): " group".
+ */
+const button = (name, group = 'group') => new RegExp(`^${name} button(?: ${group})?$`);
+/** Leaving a named group: a phrase of its own on a move with VO-Right (F18). On a change of focus not recorded yet. */
+const leaving = (group) => new RegExp(`^end of ${group}$`);
+/** `text`, whole and alone. */
+const line = (text) => new RegExp(`^${plain(text).replace(/[$()*+?[\\\]^{|}]/g, '\\$&')}$`);
 
 /** An item of a row's list: the form of one phrase, and whether the row requires it. */
 const must = (form) => ({ form, required: true });
 const may = (form) => ({ form, required: false });
 
-// Leaving or entering the unnamed group around a row of bad-focus-lost.
-const IN_ROW = /^(?:end of )?(?:Lake loop|Fern walk) group$/;
+const NOTHING = 'Nothing moved yet';
+const ONE_LIST = 'Lake loop, Mill path, Fern walk, Ridge way';
+const TWO_LISTS = 'Lake loop, Mill path, Fern walk | Ridge way';
 
-const radio = { lists: [[may(new RegExp(`^${GROUP}$`)), must(RADIO)], [must(RADIO), may(new RegExp(`^${GROUP}$`))]] };
-const moveButton = (name) => ({ name, lists: [[may(LEFT), must(button(name))], [must(button(name)), may(LEFT)]] });
-/** A button in a row: its tooltip is announced before or after it is read. */
-const rowButton = (name) => ({ name, lists: [
-  [may(IN_ROW), may(IN_ROW), may(tooltip(name)), must(button(name))],
-  [may(IN_ROW), may(IN_ROW), must(button(name)), may(tooltip(name))],
-] });
-/** The status line said, and a button VoiceOver may read again before or after it. */
-const step = (status, focus, again) => ({
-  status, focus,
-  lists: [[...again, must(line(status))], [must(line(status)), ...again]],
-});
+const radio = { lists: [[may(line(GROUP)), must(RADIO)], [must(RADIO), may(line(GROUP))]] };
+const moveButton = (name) => ({ name, lists: [[may(leaving(GROUP)), must(button(name))], [must(button(name)), may(leaving(GROUP))]] });
+
+// bad-focus-lost: each row is a group with the trail's name, which VoiceOver
+// may say in the button's own phrase (F17's "Day button Calendar view
+// group"). An IconButton's tooltip is the button's name again, which Flutter
+// announces as the button gets focus (FL-008).
+/** What may be read of the button `way` of `trail`: its tooltip, itself. */
+const inRow = (trail, way) => {
+  const name = `Move ${trail} ${way}`;
+  return { name, tooltip: line(name), read: button(name, `${trail} group`) };
+};
+/** Such a button given focus, from the row of `left`, if from one. */
+const rowButton = (trail, way, left) => {
+  const it = inRow(trail, way);
+  const out = left ? [may(leaving(`${left} group`))] : [];
+  return { name: it.name, lists: [
+    [...out, may(it.tooltip), must(it.read)],
+    [...out, must(it.read), may(it.tooltip)],
+  ] };
+};
+
+/** A step: the status line said, and the button VoiceOver may read again before or after it; `state`, what the page then shows. */
+const step = (from, state) => {
+  const [said, again] = [must(line(state.status)), may(button(state.focus))];
+  return { from, state, lists: [[again, said], [said, again]] };
+};
 const oneList = {
   radio,
   button: moveButton('Move Lake loop down'),
-  step: step('Lake loop is now 2 of 4', 'Move Lake loop down', [may(button('Move Lake loop down'))]),
+  step: step(ONE_LIST, {
+    status: 'Lake loop is now 2 of 4', order: 'Mill path, Lake loop, Fern walk, Ridge way', focus: 'Move Lake loop down',
+  }),
 };
-const TRAIL = '(?:Lake loop|Mill path|Fern walk|Ridge way)';
-const LEAVING = may(new RegExp(`^end of (?:${TRAIL} )?group$`));
-const heading = (name) => may(new RegExp(`^heading level 3 ${name}$`));
-// Each trail read, with no control: the defect.
-const read = (trail) => [must(line(trail)), LEAVING];
-const walk = (instruction, ...items) => ({ walk: { lists: [[may(line(instruction)), ...items.flat(), must(line('Nothing moved yet'))]] } });
 
-/** The lists each row of each example is judged by, and for a step the status line and DOM focus after it. */
+/** bad-focus-lost's step: the button that focus went to must be read, or its tooltip, for the row to be right. */
+const lostStep = () => {
+  const { name, tooltip, read } = inRow('Lake loop', 'down');
+  const state = { status: 'Fern walk is now 2 of 4', order: 'Lake loop, Fern walk, Mill path, Ridge way', focus: name };
+  const said = must(line(state.status));
+  const [out, t, b] = [may(leaving('Fern walk group')), may(tooltip), may(read)];
+  return {
+    from: ONE_LIST, state, landed: [tooltip, read],
+    // The status line between the button and its tooltip: not recorded yet.
+    lists: [[out, t, b, said], [out, b, t, said], [said, out, t, b], [said, out, b, t], [out, b, said, t]],
+  };
+};
+
+/**
+ * A walk from Back: the page's head, which may be read (no recording of
+ * these screens yet), then each trail, with no control: the defect.
+ */
+const walkOver = ({ title, variant, defect, instruction }, ...items) => ({ walk: { lists: [[
+  may(line(`heading level 1 ${title}`)),
+  may(line(`Bad example for Drag and drop alternatives. ${variant}.`)),
+  may(line(`Defect: ${defect}`)),
+  may(line('heading level 2 Example')),
+  may(line(instruction)), ...items, must(line(NOTHING)),
+]] } });
+const heading = (name) => may(line(`heading level 3 ${name}`));
+const trail = (name) => must(line(name));
+
+/** What the walked examples' pages say above the trails; the web spec holds it to the page. */
+export const HEADS = {
+  'bad-actions-only': {
+    title: 'Reorderable list as it comes',
+    variant: 'Material',
+    defect: 'Someone who cannot drag finds no button and no key that moves a trail. On Android and iOS a screen reader is offered the list\'s own actions; on the web nothing is, so there this is the same as the two lists with a drag handle and nothing else.',
+    instruction: 'Put the trails in the order you will walk them. On a phone, hold a trail and then drag it; on a computer, drag it by its handle.',
+  },
+  'bad-drag-only': {
+    title: 'Two lists with a drag handle and nothing else',
+    variant: 'Widgets layer',
+    defect: 'Nobody can move a trail to the other list without dragging it: there is no button, no key, and nothing for a screen reader. On the web the reorderable list as it comes is the same.',
+    instruction: 'Plan your Saturday. Drag a trail to the other list by its handle.',
+  },
+};
+
+/** The lists each row of each example is judged by, and for a step the order before it (`from`) and what the page shows after it (`state`). */
 export const ROWS = {
   'good-material': oneList,
   'good-cupertino': oneList,
@@ -99,20 +163,21 @@ export const ROWS = {
     radio,
     button: moveButton('Move Lake loop to Saturday'),
     // The same button, which now has the name of the other list.
-    step: step('Lake loop is now in Saturday', 'Move Lake loop to Ideas', [may(button('Move Lake loop to Ideas'))]),
+    step: step(TWO_LISTS, {
+      status: 'Lake loop is now in Saturday', order: 'Mill path, Fern walk | Ridge way, Lake loop', focus: 'Move Lake loop to Ideas',
+    }),
   },
-  'bad-actions-only': walk('Put the trails in the order you will walk them Drag a trail to move it',
-    read('Lake loop'), read('Mill path'), read('Fern walk'), read('Ridge way')),
-  'bad-drag-only': walk('Plan your Saturday Drag a trail to the other list by its handle',
-    heading('Ideas'), read('Lake loop'), read('Mill path'), read('Fern walk'), heading('Saturday'), read('Ridge way')),
+  'bad-actions-only': walkOver(HEADS['bad-actions-only'],
+    trail('Lake loop'), trail('Mill path'), trail('Fern walk'), trail('Ridge way')),
+  'bad-drag-only': walkOver(HEADS['bad-drag-only'],
+    heading('Ideas'), trail('Lake loop'), trail('Mill path'), trail('Fern walk'), heading('Saturday'), trail('Ridge way')),
   'bad-focus-lost': {
     // Lake loop's Move down first, so that it is the control focused before.
-    before: rowButton('Move Lake loop down'),
-    button: rowButton('Move Fern walk up'),
-    // The defect: DOM focus, and VoiceOver with it, is on another trail's
-    // button. Written to fail when focus stays.
-    step: step('Fern walk is now 2 of 4', 'Move Lake loop down',
-      [may(IN_ROW), may(IN_ROW), may(tooltip('Move Lake loop down')), may(button('Move Lake loop down')), may(tooltip('Move Lake loop down'))]),
+    before: rowButton('Lake loop', 'down'),
+    button: rowButton('Fern walk', 'up', 'Lake loop'),
+    // The defect: DOM focus is on another trail's button. Written to fail
+    // when focus stays.
+    step: lostStep(),
   },
 };
 
@@ -148,16 +213,19 @@ const isSpoiled = (raw) => isNotification(raw) || mixedNotification([raw]) !== n
 const cleanOf = (phrases) => phrases.filter((raw) => mixedNotification([raw]) === null).map(speech).filter((p) => p !== '');
 const spoiled = { ...incomplete('a notification was heard, record again'), notification: true };
 
+/** Whether anything shows that the activation arrived: the click, or what it changes. */
+const hasMoved = (row, state) => state.arrived || state.status !== NOTHING || state.order !== row.from;
+
 /** What the page's state after a step shows to be wrong, or null. What a command that never arrived also leaves is no evidence. */
 function stateFault(slug, row, state, said) {
-  const moved = state.arrived || state.status !== 'Nothing moved yet';
-  if (!moved) {
+  if (!hasMoved(row, state)) {
     if (state.focus !== ROWS[slug].button.name) return wrong(`DOM focus is on "${state.focus}"`);
     const claimed = said.find((p) => / is now /.test(p));
     return claimed === undefined ? null : wrong(`"${claimed}" was said, and nothing moved`);
   }
-  if (state.status !== row.status) return wrong(`the status line is "${state.status}"`);
-  return state.focus === row.focus ? null : wrong(`DOM focus is on "${state.focus}"`);
+  if (state.status !== row.state.status) return wrong(`the status line is "${state.status}"`);
+  if (state.order !== row.state.order) return wrong(`the order is "${state.order}"`);
+  return state.focus === row.state.focus ? null : wrong(`DOM focus is on "${state.focus}"`);
 }
 
 /** The capture by itself. With `complete: false` it is still running, or its state is not read yet: only what is already final is wrong. */
@@ -169,9 +237,12 @@ function judgeCapture(slug, key, phrases, state, complete) {
   const fault = state && stateFault(slug, row, state, said);
   if (fault) return fault;
   if (!complete) return phrases.some((raw) => mixedNotification([raw]) !== null) ? spoiled : incomplete('the capture did not finish');
-  if (state !== null && !state.arrived) return incomplete('the button did not get the activation');
+  if (state !== null && !hasMoved(row, state)) return incomplete('the button did not get the activation');
   if (phrases.some((raw) => mixedNotification([raw]) !== null)) return spoiled;
-  if (missing === null) return { verdict: 'right', reason: 'as expected' };
+  if (missing === null) {
+    return row.landed && !said.some((p) => row.landed.some((form) => form.test(p)))
+      ? incomplete('the button that focus went to was not read') : { verdict: 'right', reason: 'as expected' };
+  }
   // A notification inside the capture may have taken the place of what is missing.
   if (phrases.some(isSpoiled)) return spoiled;
   // A hint alone is no proof that this row was captured: it may be the row
@@ -183,9 +254,7 @@ function judgeCapture(slug, key, phrases, state, complete) {
 
 /**
  * Judges the row `key` of `slug` on `phrases`, the new phrases of its
- * capture. `state` is what was read from the page after a step, in one
- * browser call: `arrived`, whether the button got the click VO-Space makes,
- * `status`, and `focus`, the name of the element with DOM focus. `late`
+ * capture. `state` is what pageReaders' readState gave after a step. `late`
  * holds what VoiceOver said after the capture ended and before the next
  * began: it is judged after the capture, can make the row worse, and never
  * supplies what is missing. With `complete: false` the capture, or a step's
@@ -200,93 +269,113 @@ export function judge(slug, key, phrases, { late = [], state = null, complete = 
   return late.some((raw) => mixedNotification([raw]) !== null) ? spoiled : alone;
 }
 
-/** What is held for a row that may yet be stopped: a wrong or spoiled verdict as it is, anything else incomplete. */
-const heldOf = (judged) => (judged.verdict === 'wrong' || judged.notification ? judged : incomplete(`the row did not end: ${judged.reason}`));
+/** What is held for a row until it is printed: a wrong or spoiled verdict as it is, anything else incomplete. */
+const heldOf = (judged) => (judged.verdict === 'wrong' || judged.notification ? judged : incomplete(`the walk did not end: ${judged.reason}`));
 
-/**
- * The options every Guidepup command is given. Without them a command
- * returns only once Guidepup has read an item's text and a phrase itself,
- * which is time added to every capture; with them it returns once the key
- * is sent. recordRow's own reads start with the command either way, and
- * Guidepup's log, which holds one phrase a command, is not used.
- */
+/** The two VoiceOver commands of the walks, VO-Space and VO-Right, without Guidepup's own reads (listener.js says why). */
 const COMMAND = { capture: false };
-/** The two VoiceOver commands of the walks: VO-Space, and VO-Right. */
 export const commands = (voiceOver) => ({ activate: () => voiceOver.act(COMMAND), next: () => voiceOver.next(COMMAND) });
 
 /** The record of one judged row, its status in a field that no speech can fake. */
-export function record(browser, slug, key, phrases, judged, { late = [], state = null } = {}) {
+export function record(browser, slug, key, phrases, judged, { late = [], state = null, from = null } = {}) {
   const status = judged.notification ? 'incomplete-notification' : judged.verdict;
   // A notification's text is not the app's, and is never written down.
   const written = (p) => (isNotification(p) || mixedNotification([p]) !== null ? '(a notification, left out)' : p);
   const said = [...phrases.map(written), ...late.map((p) => `later: ${written(p)}`)].join(' / ') || '(nothing new)';
-  const page = state === null ? '' : ` [${state.status}; focus on ${state.focus}]`;
-  return `I13VO ${browser} ${slug}-${key} [verdict ${status}] | ${said}${page} (${judged.verdict}: ${judged.reason})`;
+  const page = state === null ? '' : ` [${state.status}; order ${state.order}; focus on ${state.focus}]`;
+  const start = from === null ? '' : `from ${from}: `;
+  return `I13VO ${browser} ${slug}-${key} [verdict ${status}] | ${start}${said}${page} (${judged.verdict}: ${judged.reason})`;
 }
 
 /** The record of an attempt that stopped, with why in fixed words (abortReason). */
 export const abortedRecord = (browser, slug, error) => `I13VO ${browser} ${slug} [aborted] | ${abortReason(error)}`;
 
+/** How long a row is listened to after its action, and how often VO-Right is given at most. */
+const MS = { step: 5000, walk: 1200 };
+const MOVES = 18;
+
 /**
- * One row, from its action to its printed record. Whatever is already wrong
- * is held (`log.hold`) before every await that may throw, so that a passing
- * retry cannot hide it:
+ * The walk of one example. `focus(key)` gives DOM focus to the row's
+ * control, `activate()` and `next()` are the commands, `readState()` reads
+ * the page after a step; `readPhrase`, `wait` and `now` are listener.js's,
+ * which listens from the first action to the end.
  *
- * 1. `act()` is called and not awaited: VoiceOver's last phrase is read with
- *    `read()` beside it, every `every` ms, until `ms` have passed since it
- *    ended, so that what is said and replaced while it runs is seen. The
- *    verdict so far is held after each read. If `act()` fails, one more
- *    read is held, and then its error is thrown. A walk does this up to
- *    `moves` times, until the status line is heard;
- * 2. `readState()`, for a step; the capture is then finished, and is judged
- *    and held as such, silence included, before anything later is read;
- * 3. reads until nothing new has come for `quietMs`, 10 seconds at most:
- *    speech that came after the capture is judged with this row (`late`),
- *    and the last of it is the next row's baseline, so none goes unseen;
- * 4. the record is printed.
- *
- * Returns the verdict and `last`, the next row's `before`.
+ * Every phrase is judged and held as it is heard, late or not, with its
+ * row; the row again when its listening has ended and, for a step, its
+ * state has been read. A row is printed once nothing more can be heard of
+ * it: before the next row's action, and the last when the listener has
+ * stopped. So a row that is wrong stays wrong if anything after it fails,
+ * and one that is stopped before its end is never called silent. Returns
+ * the judgements by row.
  */
-export async function recordRow({ browser, slug, key, before, act, read, wait, readState, log, ms, moves = 1, every = 50, quietMs = 2000, now = Date.now }) {
-  const observations = [];
-  const late = [];
-  let phrases = [];
-  let state = null;
-  let last = before;
-  let complete = false;
-  const hold = () => log.hold(key, record(browser, slug, key, phrases, heldOf(judge(slug, key, phrases, { late, state, complete })), { late, state }));
-  hold();
-  for (let move = 0; move < moves; move++) {
-    let ended = null;
-    let failed = null;
-    // Called now, with its failure kept for after the next read.
-    (async () => act())().then(() => { ended = now(); }, (error) => { failed = { error }; });
-    while (ended === null || now() < ended + ms) {
-      const over = failed;
-      observations.push(tidy(await read()));
-      phrases = newPhrases(before, observations);
-      last = observations.at(-1) || last;
+export async function walk({ browser, slug, log, readPhrase, wait, now = Date.now, focus, activate, next, readState }) {
+  const results = {};
+  let settle = () => {};
+  await withListener({ readPhrase, wait, now }, async (ear) => {
+    for (const key of Object.keys(ROWS[slug])) {
+      const [phrases, late] = [[], []];
+      let [state, complete] = [null, false];
+      const from = key === 'walk' ? 'Back, which has DOM focus' : null;
+      const judged = () => judge(slug, key, phrases, { late, state, complete });
+      const recordOf = (verdict) => record(browser, slug, key, phrases, verdict, { late, state, from });
+      const hold = () => log.hold(key, recordOf(heldOf(judged())));
+      const atEnd = () => phrases.some((p) => speech(p) === NOTHING);
+      const command = { step: activate, walk: next }[key] ?? (() => focus(key));
+      const moves = key === 'walk' ? MOVES : 1;
+      for (let move = 1; move <= moves && !atEnd(); move++) {
+        await ear.row((phrase, isLate) => {
+          // Between two moves of a walk it is still the same capture.
+          (isLate && (move === moves || atEnd()) ? late : phrases).push(phrase);
+          hold();
+        }, () => {
+          settle();
+          settle = () => {};
+          hold();
+          // Heard since the last move closed: no move past the end.
+          return atEnd() ? undefined : command();
+        }, MS[key] ?? 3000);
+      }
+      if (key === 'step') state = await readState();
+      complete = true;
       hold();
-      if (over) throw over.error;
-      await wait(every);
+      settle = () => {
+        results[key] = judged();
+        log.print(recordOf(results[key]), key);
+      };
+      await ear.quiet(2000, 10000);
     }
-    if (phrases.some((p) => speech(p) === 'Nothing moved yet')) break;
-  }
-  if (readState) state = await readState();
-  complete = true;
-  hold();
-  const limit = now() + 10000;
-  for (let quietFrom = now(); now() - quietFrom < quietMs && now() < limit;) {
-    const phrase = tidy(await read());
-    if (phrase && phrase !== last) {
-      late.push(phrase);
-      last = phrase;
-      quietFrom = now();
-      hold();
-    }
-    await wait(every);
-  }
-  const judged = judge(slug, key, phrases, { late, state });
-  log.print(record(browser, slug, key, phrases, judged, { late, state }), key);
-  return { ...judged, last };
+  });
+  settle();
+  return results;
 }
+
+/**
+ * The walk's reading of the page after a step, for Playwright's `page`.
+ * `listenForClick()` is called before the activation. `readState()` gives,
+ * in one browser call, `arrived`, whether a click came since; `status`, the
+ * status line; `order`, the trails from top to bottom as they are on the
+ * screen, with "|" where the heading Saturday comes; and `focus`, the name
+ * of the element with DOM focus, "outside" if that is none of the page's.
+ * Tested without VoiceOver in the web spec.
+ */
+export const pageReaders = (page, slug) => ({
+  listenForClick: () => page.evaluate(() => {
+    window.i13Clicked = false;
+    window.addEventListener('click', () => { window.i13Clicked = true; }, { capture: true, once: true });
+  }),
+  readState: () => page.evaluate(({ id, trails }) => {
+    const name = (e) => (e.getAttribute('aria-label') ?? e.textContent).trim();
+    const all = [...document.querySelectorAll('flt-semantics, flt-semantics *')].filter((e) => e.getAttribute('role') !== 'button');
+    const places = [...trails, 'Saturday']
+      .map((text) => [text, all.findLast((e) => name(e) === text)?.getBoundingClientRect().top])
+      .filter(([, top]) => top !== undefined).sort((a, b) => a[1] - b[1]).map(([text]) => text);
+    const e = document.activeElement;
+    const outside = !e || e === document.body || e.tagName === 'FLUTTER-VIEW';
+    return {
+      arrived: window.i13Clicked === true,
+      status: name(document.querySelector(`[flt-semantics-identifier="${id}"]`)),
+      order: places.join(', ').replace(', Saturday, ', ' | '),
+      focus: outside ? 'outside' : name(e),
+    };
+  }, { id: `i13-${slug}-status`, trails: ONE_LIST.split(', ') }),
+});

@@ -1,16 +1,15 @@
-"""I13's web VoiceOver rows through tool/voiceover_web.py, with every
-attempt kept.
+"""I13's web VoiceOver walk, run with node under a stand-in clock, with every
+attempt kept and read by tool/voiceover_web.py.
 
-The real row (recordRow in web_tests/vo/i13_vo_walks.js) is run with node on
-made-up phrases, with each of its awaited calls failing in turn, through
-keepAttempts under a stand-in for Playwright's `test`, then a passing retry.
-Once something wrong has been observed, a failure of any later call must
-still fail the run; a row with nothing wrong, stopped by a failure, is
-incomplete and is rescued by the retry. No process is started for the tool,
-as in tool/test_voiceover_web_attempt_records.py, whose helpers are used.
-
-And over every row of every example: a capture that ended with a wrong
-verdict stays wrong whatever is heard after it."""
+The real walk (`walk` in web_tests/vo/i13_vo_walks.js) runs with VoiceOver
+and the page as calls that take time, may be slow and may fail (STAND_IN in
+tool/test_vo_listener.py), through keepAttempts under a stand-in for
+Playwright's `test`, then a passing retry. What was once observed to be
+wrong must fail the run, whatever fails or is said after it; a walk with
+nothing wrong that is stopped is incomplete, and the retry rescues it. No
+process is started for the tool, as in
+tool/test_voiceover_web_attempt_records.py, whose helpers are used. That the
+listener loses no phrase is tested in tool/test_vo_listener.py."""
 import json
 import os
 import subprocess
@@ -19,229 +18,287 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from test_vo_listener import STAND_IN  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
-SLUG = "good-material"
+WALKS = os.environ.get("I13_VO_WALKS", os.path.join(VO, "i13_vo_walks.js"))
 NOTIFICATION = "Claude, Done, ZEBRA group To open the notifications menu, press Control-Option-N."
-SAID = "Lake loop is now 2 of 4"
-AT = {"arrived": True, "status": SAID, "focus": "Move Lake loop down"}
+STRAY = "Back button"
+_BUTTON_HINT = "You are currently on a button, inside of web content. To click this button, press Control-Option-Space."
+_RADIO_HINT = ("You are currently on a radio button, 1 of 4. To select this option, press Control-Option-Space. "
+               "Press Control-Option-Command-Slash to bring up the more content menu.")
+_LIST_KEYS = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
+HINTS = [_BUTTON_HINT, _RADIO_HINT, _LIST_KEYS, f"{_LIST_KEYS}.",
+         f"You are currently on a list, inside of web content. {_LIST_KEYS}."]
 
 _TRAILS = ["Lake loop", "Mill path", "Fern walk", "Ridge way"]
-_RADIO = (["Lake loop selected radio button, 1 of 4"], None)
-_DOWN = (["Move Lake loop down button"], None)
+_RADIO = ["Lake loop selected radio button, 1 of 4 Trail to move radio group", _RADIO_HINT]
+_DOWN = ["Move Lake loop down button", _BUTTON_HINT]
 
-# Every row of every example, with a right reading of it and the page's state.
+# A right reading of every row of every example. In a walk one phrase is
+# said after each move.
 RIGHT = {
-    **{(slug, "radio"): _RADIO for slug in ("good-material", "good-cupertino", "good-widgets")},
-    **{(slug, "button"): _DOWN for slug in ("good-material", "good-cupertino")},
-    **{(slug, "step"): ([SAID], AT) for slug in ("good-material", "good-cupertino")},
-    ("good-widgets", "button"): (["Move Lake loop to Saturday button"], None),
-    ("good-widgets", "step"): (["Lake loop is now in Saturday"], {
-        "arrived": True, "status": "Lake loop is now in Saturday", "focus": "Move Lake loop to Ideas"}),
-    ("bad-focus-lost", "before"): _DOWN,
-    ("bad-focus-lost", "button"): (["Move Fern walk up button"], None),
-    ("bad-focus-lost", "step"): (["Fern walk is now 2 of 4"], {
-        "arrived": True, "status": "Fern walk is now 2 of 4", "focus": "Move Lake loop down"}),
-    **{(slug, "walk"): ([*_TRAILS, "Nothing moved yet"], None) for slug in ("bad-actions-only", "bad-drag-only")},
+    **{slug: {"radio": _RADIO, "button": _DOWN, "step": ["Lake loop is now 2 of 4", _BUTTON_HINT]}
+       for slug in ("good-material", "good-cupertino")},
+    "good-widgets": {"radio": _RADIO, "button": ["Move Lake loop to Saturday button", _BUTTON_HINT],
+                     "step": ["Lake loop is now in Saturday", _BUTTON_HINT]},
+    "bad-actions-only": {"walk": [
+        "heading level 1 Reorderable list as it comes", "heading level 2 Example", *_TRAILS, "Nothing moved yet"]},
+    "bad-drag-only": {"walk": [
+        "heading level 1 Two lists with a drag handle and nothing else", "heading level 3 Ideas", *_TRAILS[:3],
+        "heading level 3 Saturday", _TRAILS[3], "Nothing moved yet"]},
+    "bad-focus-lost": {
+        "before": ["Move Lake loop down button Lake loop group", "Move Lake loop down", _BUTTON_HINT],
+        "button": ["Move Fern walk up button Fern walk group", "Move Fern walk up", _BUTTON_HINT],
+        "step": ["Fern walk is now 2 of 4", "Move Lake loop down", _BUTTON_HINT]},
 }
-HINT = "You are currently on a button, inside of web content. To click this button, press Control-Option-Space."
+ROWS = [(slug, key) for slug, rows in RIGHT.items() for key in rows]
 
-# Runs the row once for each call that can fail, and
-# once with none failing. `readings` is what VoiceOver last said at each
-# read; the clock moves 500 ms a wait.
-SWEEP = """
-import * as w from %(walks)s;
-import { keepAttempts } from %(attempts)s;
-import { withAttempt } from %(logic)s;
-const { readings, state, slug, key, late, sweep, act } = %(scenario)s;
-// One read for each phrase of a walk, in one move.
-const ms = key === 'walk' ? 3000 : 2000;
-const lines = [];
-console.log = (l) => lines.push(l);
-let hook = null; let retry = 0;
-const test = { afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) };
-// Lets whatever else is due run first, as a real wait or read does.
-const tick = () => new Promise((done) => { setImmediate(done); });
-const begin = keepAttempts(test, w.abortedRecord);
-async function attempt(failAt) {
-  let calls = 0; let t = 0; let r = 0;
-  const made = [];
-  const call = (name, fn) => async () => {
-    made.push(name);
-    const fails = ++calls === failAt;
-    if (name !== 'act') await tick();
-    if (fails) throw new Error('Target page, context or browser has been closed');
-    return fn();
-  };
-  lines.length = 0;
-  const log = begin('chromium', slug);
-  let error = null;
-  let over = false;
+# One scenario: `says`, the rows whose reading is not RIGHT's; `after`, ms
+# from the command to the first phrase, and `gap` between two; `late`, by
+# row, a phrase said 300 ms after its listening has ended; `state`, what
+# differs in the page after the step. `mode` "sweep" runs it once more for
+# each call, failing; "moments" says `phrase` at every moment, with every
+# command and reading of the page in turn slow and failing.
+RUNNER = r"""
+import * as w from __WALKS__;
+import { keepAttempts } from __ATTEMPTS__;
+__STAND_IN__
+const sc = __SCENARIO__;
+const { slug } = sc;
+const keys = Object.keys(w.ROWS[slug]);
+const MS = { step: 5000, walk: 1200 };
+const isAction = (c) => ['focus', 'activate', 'next'].includes(c.name);
+async function run(more = {}, retry = 0, says = { ...sc.right, ...sc.says }, late = sc.late ?? {}) {
+  const lines = [];
+  const log0 = console.log;
+  console.log = (l) => lines.push(String(l));
+  let hook = null;
+  const log = keepAttempts({ afterEach: (fn) => { hook = fn; }, info: () => ({ retry }) }, w.abortedRecord)('chromium', slug);
+  const vo = standIn({ fail: sc.fail ?? null, error: 'Target page, context or browser has been closed', ...more });
+  // The last call before something wrong was first held or printed.
+  let firstWrong = null;
+  for (const f of ['hold', 'print']) {
+    const real = log[f];
+    log[f] = (a, b) => {
+      if (firstWrong === null && `${a}${b}`.includes('[verdict wrong]')) firstWrong = vo.calls.length - 1;
+      real(a, b);
+    };
+  }
+  let moved = -1;
+  const command = (name, keyOf) => vo.call(name, async (arg) => {
+    const key = keyOf(arg);
+    const phrases = key === 'walk' ? says.walk.slice(++moved, moved + 1) : says[key];
+    phrases.forEach((p, i) => vo.say(p, (sc.after ?? 150) + i * (sc.gap ?? 900)));
+    const last = key !== 'walk' || moved === says.walk.length - 1;
+    if (late[key] !== undefined && last) vo.say(late[key], (MS[key] ?? 3000) + 300);
+    if (sc.failsAfter === key && retry === 0) throw new Error('AppleScript failed');
+  }, 100);
+  let error = null; let results = null;
   try {
-    // `late` is said from the first read after the capture, which ends with
-    // the state of a step, or after `ms`.
-    let ended = false;
-    const step = key === 'step';
-    await w.recordRow({ browser: 'chromium', slug, key, before: 'a hint', log,
-      // It runs beside the reads, for `act.ms`, and then may fail.
-      act: call('act', async () => {
-        for (; t < act.ms && !over; t += 1) await tick();
-        if (act.fails) throw new Error('AppleScript failed');
-      }),
-      read: call('read', () => {
-        if (late !== null && (step ? ended : t >= ms)) return late;
-        return readings[Math.min(r++, readings.length - 1)];
-      }),
-      wait: call('wait', () => { t += 500; }), readState: step ? call('state', () => { ended = true; return state; }) : null,
-      ms, now: () => t });
-    log.done();
+    results = await vo.run(w.walk({
+      browser: 'chromium', slug, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait,
+      focus: command('focus', (key) => key), activate: command('activate', () => 'step'), next: command('next', () => 'walk'),
+      readState: vo.call('readState', () => ({ arrived: true, ...w.ROWS[slug].step.state, ...(retry === 0 ? sc.state : {}) }), 30),
+    }));
+    if (Object.values(results).some(({ verdict }) => verdict !== 'right')) error = new Error('an expectation failed');
+    else log.done();
   } catch (e) { error = e; }
-  over = true;
   await hook({}, { status: error ? 'failed' : 'passed', error });
-  return { made, lines: [...lines] };
+  console.log = log0;
+  return { lines, firstWrong, error: error?.message ?? null, calls: vo.calls, end: vo.now() };
 }
-const whole = await attempt(0);
-const out = { whole, stopped: [] };
-for (let n = 1; sweep && n <= whole.made.length; n++) out.stopped.push((await attempt(n)).lines);
-process.stdout.write(JSON.stringify(out));
+const good = (await run({ fail: null }, 1, sc.right, {})).lines;
+const wrongIn = (got) => got.lines.some((l) => l.includes('[verdict wrong]'));
+let out;
+if (sc.mode === 'sweep') {
+  const whole = await run();
+  out = { whole: whole.lines, n: whole.calls.length, firstWrong: whole.firstWrong, bad: [], seenIn: 0 };
+  for (let i = 0; i < whole.calls.length; i++) {
+    const got = await run({ fail: i });
+    if (got.error === null) out.bad.push([i, whole.calls[i].name, 'no error']);
+    const began = got.calls.findIndex(isAction);
+    const heard = sc.phrase !== undefined && got.calls.some((c, k) => k > began && c.name === 'read' && !c.failed && c.gave === sc.phrase);
+    if (heard) out.seenIn += 1;
+    const must = heard || (whole.firstWrong !== null && i > whole.firstWrong);
+    if (must && !wrongIn(got)) out.bad.push([i, whole.calls[i].name, 'not wrong', got.lines]);
+    if (sc.phrase !== undefined && !heard && wrongIn(got)) out.bad.push([i, whole.calls[i].name, 'wrong, and nothing heard', got.lines]);
+    if (whole.firstWrong === null && (wrongIn(got) || got.lines.length < 1)) out.bad.push([i, whole.calls[i].name, 'wrong', got.lines]);
+    if (i === whole.firstWrong + 1 || (whole.firstWrong === null && i === whole.calls.length - 1)) out.stopped = got.lines;
+  }
+} else if (sc.mode === 'moments') {
+  // One wait and two reads take 700 ms; a phrase stands for as long.
+  const time = { pollMs: 500, readMs: 100, looks: 'turns' };
+  const ways = [{}];
+  (await run(time)).calls.forEach((c, n) => {
+    if (c.name !== 'read' && c.name !== 'wait') ways.push({ fail: n }, { slow: { call: n, ms: 4000 } });
+  });
+  out = { ran: 0, ways: ways.length, rows: {}, bad: [] };
+  for (const way of ways) {
+    for (let at = 0, end = 0; at <= end; at += sc.every) {
+      const insert = { at, phrase: sc.phrase, stands: 700 };
+      const got = await run({ ...time, ...way, insert });
+      end = got.end;
+      out.ran += 1;
+      const n = rowOf(got.calls, isAction, insert);
+      const want = n === null || n < 0 ? null : keys[Math.min(n, keys.length - 1)];
+      const say = (what) => out.bad.push([what, way, at, got.lines]);
+      const holding = got.lines.filter((l) => l.includes(sc.phrase)).map((l) => l.split(' [verdict ')[0].split('-').at(-1));
+      if (holding.join() !== (want ?? '')) say(`in ${holding}, not ${want}`);
+      if (wrongIn(got) !== (want !== null)) say(want ? 'not wrong' : 'wrong, and not heard');
+      // From the first action until the last row has been listened to.
+      const last = got.calls.filter((c) => c.name !== 'read' && c.name !== 'wait').at(-1);
+      if (n === null && at <= last.ended) say('no read heard it');
+      if (want) out.rows[want] = (out.rows[want] ?? 0) + 1;
+    }
+  }
+} else {
+  const got = await run();
+  out = { whole: got.lines, error: got.error, calls: got.calls.map((c) => c.name) };
+}
+process.stdout.write(JSON.stringify({ ...out, bad: out.bad?.slice(0, 3), nBad: out.bad?.length, good }));
 """
 
 
-def sweep(readings, state=AT, slug=SLUG, key="step", late=None, every_await=True, act_ms=0, act_fails=False):
-    code = SWEEP % {
-        "walks": json.dumps(os.path.join(VO, "i13_vo_walks.js")),
-        "attempts": json.dumps(os.path.join(VO, "vo_attempts.js")),
-        "logic": json.dumps(os.path.join(VO, "vo_logic.js")),
-        "scenario": json.dumps({
-            "readings": readings, "state": state, "slug": slug, "key": key, "late": late, "sweep": every_await,
-            "act": {"ms": act_ms, "fails": act_fails}}),
-    }
-    run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+def node(code):
+    """The script goes in on stdin: Linux refuses an argument of 128 KiB."""
+    run = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True)
+    if run.returncode:
+        raise AssertionError(run.stderr[-3000:])
     return json.loads(run.stdout)
 
 
-def with_passing_retry(lines, slug=SLUG, key="step"):
-    """`lines` of a first attempt, and a second with the row right."""
-    readings, state = RIGHT[slug, key]
-    good = [l.replace("[attempt 1]", "[attempt 2]") for l in sweep(readings, state, slug, key, every_await=False)["whole"]["lines"]]
+def walk(slug, **scenario):
+    return node(RUNNER.replace("__WALKS__", json.dumps(WALKS))
+                .replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
+                .replace("__STAND_IN__", STAND_IN)
+                .replace("__SCENARIO__", json.dumps({"slug": slug, "right": RIGHT[slug], **scenario})))
+
+
+def with_retry(slug, lines, good):
+    """The transcript and exit code of `lines`, a first attempt, and a right second."""
     return generate("I13", lines + good, returncode=0, failed=[slug])
 
 
+def verdicts(lines):
+    return {l.split(" [verdict ")[0].rsplit("-", 1)[1]: l.split(" [verdict ")[1].split("]")[0]
+            for l in lines if " [verdict " in l}
+
+
 @unittest.skipUnless(NODE, "needs node")
-class EveryAwaitOfTheRowFails(unittest.TestCase):
-    def check(self, readings, state, observed_at):
-        """A wrong observation made by the call `observed_at` (its name and
-        which one of that name) is in every attempt stopped after it, and in
-        none stopped at it or before. The command runs beside the reads: when
-        it fails, the two reads made by then are held all the same."""
-        got = sweep(readings, state)
-        made = got["whole"]["made"]
-        name, nth = observed_at
-        seen = [i for i, m in enumerate(made) if m == name][nth - 1]
-        self.assertIn("[verdict wrong]", got["whole"]["lines"][0])
-        for i, lines in enumerate(got["stopped"]):
-            with self.subTest(stopped_at=f"call {i + 1}, {made[i]}"):
-                wrong = any("[verdict wrong]" in l for l in lines)
-                beside = made[i] == "act" and name == "read" and nth <= 2
-                self.assertEqual(wrong, i > seen or beside, lines)
-        text, status = with_passing_retry(got["stopped"][seen + 1])
+class I13Walk(unittest.TestCase):
+    def fails(self, slug, lines, good):
+        text, status = with_retry(slug, lines, good)
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertEqual(status, 1)
-        self.assertIn(f"### `{SLUG}-step` (chromium)", retried(text))
+        return text
 
-    def test_a_wrong_phrase(self):
-        self.check(["Back button", SAID], AT, ("read", 1))
-
-    def test_a_wrong_phrase_later_in_the_capture(self):
-        self.check([SAID, SAID, "Back button"], AT, ("read", 3))
-
-    def test_a_wrong_phrase_after_the_capture_ended(self):
-        # Four reads in the 2-second capture; the fifth is after it.
-        self.check([SAID] * 4 + ["Back button"], AT, ("read", 5))
-
-    def test_a_wrong_focus(self):
-        self.check([SAID], {**AT, "focus": "outside"}, ("state", 1))
-
-    def test_a_wrong_status_line(self):
-        self.check([SAID], {**AT, "status": "Lake loop is now 3 of 4"}, ("state", 1))
-
-    def test_a_wrong_phrase_replaced_before_the_command_fails(self):
-        for heard, verdict, outcome in ((["Back button", SAID], "wrong", "FAIL"), ([SAID], "incomplete", "PASS")):
-            with self.subTest(heard=heard):
-                lines = sweep(heard, act_ms=1500, act_fails=True, every_await=False)["whole"]["lines"]
-                self.assertIn(f"[verdict {verdict}]", lines[0])
-                self.assertIn("[aborted]", lines[1])
-                text, _ = with_passing_retry(lines)
-                self.assertTrue(result(text).startswith(f"Result: {outcome}"), result(text))
-
-    def test_a_right_row_stopped_anywhere_is_incomplete_and_rescued(self):
-        got = sweep([SAID])
-        self.assertIn("[verdict right]", got["whole"]["lines"][0])
-        for lines in got["stopped"]:
-            self.assertFalse(any("[verdict wrong]" in l or "[verdict right]" in l for l in lines), lines)
-        text, status = with_passing_retry(got["stopped"][-1])
+    def is_rescued(self, slug, lines, good):
+        text, status = with_retry(slug, lines, good)
         self.assertTrue(result(text).startswith("Result: PASS"), result(text))
         self.assertEqual(status, 0)
 
-
-@unittest.skipUnless(NODE, "needs node")
-class AFinishedWrongCaptureStaysWrong(unittest.TestCase):
-    """LESSONS 27: nothing heard after a capture that ended with a wrong
-    verdict, silence included, weakens it: not a notification, alone or read
-    together with page speech, nor a hint, nor the row's own words. Followed
-    by a passing retry, the run must be FAIL."""
-
     def test_the_table_has_every_row(self):
-        code = f"import {{ ROWS }} from {json.dumps(os.path.join(VO, 'i13_vo_walks.js'))};" \
-            "process.stdout.write(JSON.stringify(Object.entries(ROWS).flatMap(([s, r]) => Object.keys(r).map((k) => [s, k]))));"
-        run = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
-        self.assertEqual(sorted(map(tuple, json.loads(run.stdout))), sorted(RIGHT))
+        got = node(f"import {{ ROWS }} from {json.dumps(WALKS)};"
+                   "process.stdout.write(JSON.stringify(Object.entries(ROWS).flatMap(([s, r]) => Object.keys(r).map((k) => [s, k]))));")
+        self.assertEqual(sorted(map(tuple, got)), sorted(ROWS))
 
-    def test_every_right_reading_is_right(self):
-        for (slug, key), (readings, state) in RIGHT.items():
+    def test_right_however_late_the_speech_and_the_hints(self):
+        for slug, rows in RIGHT.items():
+            for after, gap in ((0, 60), (150, 900), (700, 200), (1100, 1100)):
+                with self.subTest(slug=slug, after=after, gap=gap):
+                    got = walk(slug, after=after, gap=gap)
+                    self.assertIsNone(got["error"], got["whole"])
+                    self.assertEqual(verdicts(got["whole"]), {key: "right" for key in rows})
+                    self.assertEqual([k for k in got["calls"] if k == "next"],
+                                     ["next"] * len(rows.get("walk", [])))
+
+    def test_every_hint_is_no_speech_of_the_page(self):
+        for hint in HINTS:
+            with self.subTest(hint=hint):
+                got = walk("good-material", says={"button": [_DOWN[0], hint]}, late={"radio": hint})
+                self.assertIsNone(got["error"], got["whole"])
+
+    def test_the_record_shows_the_order_and_where_a_walk_began(self):
+        self.assertIn("[Lake loop is now 2 of 4; order Mill path, Lake loop, Fern walk, Ridge way; focus on Move Lake loop down]",
+                      walk("good-material")["whole"][2])
+        self.assertIn("| from Back, which has DOM focus: heading level 1 ", walk("bad-actions-only")["whole"][0])
+
+    def test_each_await_fails_after_a_wrong_phrase(self):
+        for slug, key in ROWS:
             with self.subTest(row=f"{slug}-{key}"):
-                got = sweep(readings, state, slug, key, every_await=False)
-                self.assertIn("[verdict right]", got["whole"]["lines"][0])
+                got = walk(slug, mode="sweep", says={key: [STRAY, *RIGHT[slug][key]]}, phrase=STRAY)
+                self.assertEqual(verdicts(got["whole"])[key], "wrong")
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.assertGreater(got["seenIn"], 10)
+                self.assertIn(f"### `{slug}-{key}` (chromium)", retried(self.fails(slug, got["stopped"], got["good"])))
 
-    def test_whatever_is_heard_after_it(self):
-        for (slug, key), (readings, state) in RIGHT.items():
-            own = readings[-1]
-            # Silence; and, in a walk, the last thing it must read missing.
-            wrongs = {"silence": [""]}
-            if key == "walk":
-                wrongs["a trail not read"] = [_TRAILS[0], *_TRAILS[2:], "Nothing moved yet"]
-            for what, heard in wrongs.items():
-                for late in (None, NOTIFICATION, f"{own} {NOTIFICATION}", HINT, own):
-                    with self.subTest(row=f"{slug}-{key}", capture=what, late=late):
-                        got = sweep(heard, state, slug, key, late=late, every_await=False)
-                        lines = got["whole"]["lines"]
-                        self.assertIn("[verdict wrong]", lines[0])
-                        # The last phrase said again reads as nothing new.
-                        self.assertEqual("later: " in lines[0], late not in (None, heard[-1]), lines[0])
-                        self.assertNotIn("ZEBRA", "\n".join(lines))
-                        text, status = with_passing_retry(lines, slug, key)
-                        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
-                        self.assertEqual(status, 1)
+    def test_each_await_fails_in_a_walk_with_nothing_wrong(self):
+        for slug in RIGHT:
+            with self.subTest(slug=slug):
+                got = walk(slug, mode="sweep")
+                self.assertIsNone(got["firstWrong"])
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.is_rescued(slug, got["stopped"], got["good"])
 
-    def test_and_wherever_the_row_is_stopped_after_it(self):
-        for late in (NOTIFICATION, f"{SAID} {NOTIFICATION}", HINT, SAID):
-            got = sweep([""], late=late)
-            made = got["whole"]["made"]
-            ended = made.index("state")
-            for i, lines in enumerate(got["stopped"]):
-                with self.subTest(late=late, stopped_at=f"call {i + 1}, {made[i]}"):
-                    self.assertEqual(any("[verdict wrong]" in l for l in lines), i > ended, lines)
+    def test_each_await_fails_after_the_page_was_seen_to_be_wrong(self):
+        order = "Lake loop, Mill path, Fern walk, Ridge way"
+        for state in ({"focus": "outside"}, {"status": "Lake loop is now 3 of 4"}, {"order": order}):
+            with self.subTest(state=state):
+                got = walk("good-material", mode="sweep", state=state)
+                self.assertEqual(verdicts(got["whole"]), {"radio": "right", "button": "right", "step": "wrong"})
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.fails("good-material", got["stopped"], got["good"])
 
+    def test_a_wrong_phrase_at_every_moment(self):
+        for slug in RIGHT:
+            with self.subTest(slug=slug):
+                # Far enough apart that what the phrase covers is still heard after it.
+                got = walk(slug, mode="moments", phrase="ZEBRA button", every=230, gap=1500)
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.assertEqual(sorted(got["rows"]), sorted(RIGHT[slug]))
+                self.assertGreater(got["ran"], 500)
 
-@unittest.skipUnless(NODE, "needs node")
-class ANotificationIsNeverWrittenDown(unittest.TestCase):
-    def test_its_text_is_in_no_record(self):
-        for phrase in (NOTIFICATION, f"{SAID} {NOTIFICATION}"):
-            with self.subTest(phrase=phrase):
-                got = sweep([phrase, SAID])
-                for lines in [got["whole"]["lines"], *got["stopped"]]:
+    def test_a_command_that_fails_with_nothing_heard_is_no_silence(self):
+        for slug, key in ROWS:
+            with self.subTest(row=f"{slug}-{key}"):
+                got = walk(slug, says={key: []}, failsAfter=key)
+                self.assertEqual(verdicts(got["whole"])[key], "incomplete")
+                self.assertIn("[aborted]", got["whole"][-1])
+                self.is_rescued(slug, got["whole"], got["good"])
+
+    def test_a_wrong_phrase_after_a_command_that_failed(self):
+        got = walk("good-material", says={"step": [STRAY]}, failsAfter="step", after=2000)
+        self.assertEqual(verdicts(got["whole"])["step"], "wrong")
+        self.fails("good-material", got["whole"], got["good"])
+
+    def test_nothing_heard_later_weakens_a_silent_row(self):
+        for slug, key in ROWS:
+            own = RIGHT[slug][key][0]
+            for late in (None, NOTIFICATION, f"{own} {NOTIFICATION}", _LIST_KEYS, own):
+                with self.subTest(row=f"{slug}-{key}", late=late):
+                    # A walk's rows say nothing at all, or leave out a trail.
+                    said = [p for p in RIGHT[slug][key] if p != "Mill path"] if key == "walk" else []
+                    got = walk(slug, says={key: said}, late={} if late is None else {key: late})
+                    lines = got["whole"]
+                    self.assertEqual(verdicts(lines)[key], "wrong", lines)
+                    self.assertEqual("later: " in "".join(lines), late is not None, lines)
                     self.assertNotIn("ZEBRA", "\n".join(lines))
-                self.assertIn("(a notification, left out)", got["whole"]["lines"][0])
+                    self.fails(slug, lines, got["good"])
+
+    def test_and_wherever_the_walk_is_stopped_after_it(self):
+        for late in (NOTIFICATION, _LIST_KEYS, _DOWN[0]):
+            with self.subTest(late=late):
+                got = walk("good-material", mode="sweep", says={"button": []}, late={"button": late})
+                self.assertIsNotNone(got["firstWrong"])
+                self.assertEqual(got["nBad"], 0, got["bad"])
+
+    def test_a_notification_is_never_written_down(self):
+        for phrase in (NOTIFICATION, f"{_DOWN[0]} {NOTIFICATION}"):
+            with self.subTest(phrase=phrase):
+                got = walk("good-material", says={"button": [phrase, _DOWN[0]]})
+                self.assertNotIn("ZEBRA", "\n".join(got["whole"]))
+                self.assertIn("(a notification, left out)", got["whole"][1])
 
 
 if __name__ == "__main__":
