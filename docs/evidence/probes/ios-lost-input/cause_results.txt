@@ -1,0 +1,153 @@
+# 1. The app's own state at a loss. CI, iOS 26.5, run 51713314033 (four jobs, 45 minutes each).
+# The app reads none of its accessibility elements until the test asks.
+job a: total launches 67 keys 397 lost 1
+job b: total launches 56 keys 336 lost 0
+job c: total launches 63 keys 372 lost 0
+job d: total launches 76 keys 456 lost 0
+
+F15PROBE 1798170848.782 LOST good-autocomplete launch 56 key 1
+F15PROBE 1798170854.397 after 5 s: fields 0 texts 2
+F15PROBE 1798170857.636 after the dump: fields 0 texts 2
+F15PROBE 1798170860.793 after probe.layoutChanged: fields 0 texts 2
+F15PROBE 1798170863.899 after probe.screenChanged: fields 0 texts 2
+F15PROBE 1798170867.011 after probe.reset: fields 0 texts 2
+1798170854.656 native DUMP scene 0; flutter window key=true hidden=false axHidden=false/false presented=no elements=1 [SemanticsObjectContainer 402x874 kids=1 root=FlutterSemanticsObject#0 alive=1 0x0 total=2 labels=0]
+1798170854.663 native CONTAINER semanticsObject=Optional(FlutterSemanticsObject [0x103ecca80] (null) {{0, 0}, {0, 0}})
+1798170855.292 dart STATE enabled=true platform=true handles=1 life=AppLifecycleState.resumed view 0 root=0 1206.0x2622.0 nodes=21 labels=8
+
+# 2. What the framework sent. CI, iOS 26.5, run 51721999149 (four jobs, 45 minutes each).
+# MISSING: a child named that is neither in the update nor in what the engine has.
+job a: total launches 61 keys 483 lost 1
+  MISSING in launch 49: 3
+  F15PROBE 1798174865.901 LOST bad-no-label launch 49 key 3
+job b: total launches 33 keys 252 lost 2
+  MISSING in launch 24: 2
+  MISSING in launch 33: 21
+  F15PROBE 1798173699.473 LOST good-autocomplete launch 24 key 3
+  F15PROBE 1798174133.563 LOST bad-no-label launch 33 key 1
+job c: total launches 62 keys 496 lost 0
+job d: total launches 70 keys 552 lost 0
+
+# Job b, launch 24, good-autocomplete: the updates up to the first MISSING (id"identifier|label"rect, t traversal order, h hit-test order when longer or shorter).
+1798173698.409 dart MISSING U95 node 96 "|" names 100, last "" t[100] h[100]
+1798173698.410 dart MISSING U95 node 88 "|Destination" names 95, last "" t[95] h[]
+1798173698.411 dart U90 82"|"Rect.fromLTRB(0.0, 0.0, 402.0, 421.7)t[83, 84, 85, 86, 87, 89] 
+1798173698.411 dart U91 82"|"Rect.fromLTRB(0.0, 0.0, 402.0, 421.5)t[83, 84, 85, 86, 87, 89] 
+1798173698.411 dart U92 82"|"Rect.fromLTRB(0.0, 0.0, 402.0, 421.0)t[83, 84, 85, 86, 87, 89] 
+1798173698.411 dart U93 82"|"Rect.fromLTRB(0.0, 0.0, 402.0, 572.0)t[83, 84, 85, 86, 87, 89] 89"f15-good-autocomplete-next|Sea"Rect.fromLTRB(0.0, 0.0, 71.6, 48.0)t[] 
+1798173698.411 dart U94 81"|"Rect.fromLTRB(0.0, 0.0, 402.0, 874.0)t[92] 
+1798173698.412 dart U95 96"|"Rect.fromLTRB(0.0, 0.0, 370.0, 52.0)t[100] 81"|"Rect.fromLTRB(0.0, 0.0, 402.0, 874.0)t[92, 82] 82"|"Rect.fromLTRB(0.0, 0.0, 402.0, 463.1)t[83, 84, 85, 86, 87, 89] 83"|Good example for Combobox and"Rect.fromLTRB(0.0, 0.0, 370.0, 48.0)t[] 84"|Example"Rect.fromLTRB(0.0, 20.9, 370.0, 28.0)t[] 85"|Book a trip"Rect.fromLTRB(0.0, 0.0, 85.1, 24.0)t[] 86"f15-good-autocomplete-status|G"Rect.fromLTRB(0.0, 0.0, 142.5, 20.0)t[] 87"f15-good-autocomplete-field|"Rect.fromLTRB(0.0, 0.0, 370.0, 56.0)t[88] 89"f15-good-autocomplete-next|Sea"Rect.fromLTRB(0.0, 0.0, 71.6, 48.0)t[] 88"|Destination"Rect.fromLTRB(0.0, 0.0, 370.0, 56.0)t[95]h[] 
+
+# 3. An update sent on purpose that names a child that was never sent. Same run, the short job; one launch a line.
+F15PROBE 1798172375.540 POISON launch 1 try 1: fields 0 texts 2
+F15PROBE 1798172420.562 POISON launch 2 try 1: fields 0 texts 2
+F15PROBE 1798172444.809 POISON launch 3 try 1: fields 0 texts 2
+F15PROBE 1798172466.156 POISON launch 4 try 1: fields 0 texts 2
+1798172374.005 dart POISON 1: node 1 of 22 names 100000
+1798172419.555 dart POISON 1: node 1 of 20 names 100000
+1798172443.540 dart POISON 1: node 1 of 22 names 100000
+1798172464.823 dart POISON 1: node 1 of 20 names 100000
+
+# 4. VoiceOver, local iOS 27.2 simulator, a screen of framework widgets. First run: the body left the tree for one frame, eight times.
+F15VO demoClosed before | texts 4 buttons 1 | First line / Second line / Show menu Button / Last line / Last line / Last line / Last line / Last line / Last line
+F15VO demoClosed blink 1 | texts 4 buttons 1
+F15VO demoClosed blink 2 | texts 4 buttons 1
+F15VO demoClosed blink 3 | texts 4 buttons 1
+F15VO demoClosed blink 4 | texts 4 buttons 1
+F15VO demoClosed blink 5 | texts 4 buttons 1
+F15VO demoClosed blink 6 | texts 4 buttons 1
+F15VO demoClosed blink 7 | texts 4 buttons 1
+F15VO demoClosed blink 8 | texts 4 buttons 1
+F15VO demoClosed after | texts 4 buttons 1 | First line / Second line / Show menu Button / Last line / Last line / Last line / Last line / Last line / Last line
+F15VO demoOpen before | texts 6 buttons 1 | First line / Second line / Show menu Button / Item one / Item two / Last line / Last line / Last line / Last line
+F15VO demoOpen blink 1 | texts 4 buttons 1
+F15VO demoOpen blink 2 | texts 4 buttons 1
+F15VO demoOpen blink 3 | texts 4 buttons 1
+F15VO demoOpen blink 4 | texts 4 buttons 1
+F15VO demoOpen blink 5 | texts 4 buttons 1
+F15VO demoOpen blink 6 | texts 4 buttons 1
+F15VO demoOpen blink 7 | texts 4 buttons 1
+F15VO demoOpen blink 8 | texts 4 buttons 1
+F15VO demoOpen after | texts 4 buttons 1 | First line / Second line / Show menu Button / Last line / Last line / Last line / Last line / Last line / Last line
+
+# Second run: the frame repeated, with 1 to 23 lines on the page, until the tree went. It ran on from the closed demo into the open one:
+# 42 frames with the menu closed, no MISSING; 17 with it open, 16 MISSING. VoiceOver was switched on at 1798179216.7; the tree was last seen whole at 1798179219.5.
+F15VO demoClosed before | texts 5 buttons 1 | First line / Second line / Show menu Button / Line 1 / Last line / Last line / Last line / Last line / Last line
+F15VO demoClosed blinked for 0 s | texts 24 buttons 1
+F15VO demoClosed after | texts 16 buttons 1 | First line / First line / First line / First line / Demo closed / First line / First line / First line / First line
+F15VO demoOpen before | texts 0 buttons 0 | Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open
+F15VO demoOpen blinked for 0 s | texts 0 buttons 0
+F15VO demoOpen after | texts 0 buttons 0 | Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open / Flutter A11Y Techniques Demo open
+1798179219.930 native BLINKED 59 times, root Optional((0.0, 0.0, 0.0, 0.0))
+
+# 5. Widget test: the engine's list of nodes kept beside what the framework sends. "after: web-order" is the same as "after: reopen" without the reopening.
+RESULT good-autocomplete inset 335.0: 0 missing
+RESULT good-autocomplete inset 500.0: 0 missing
+RESULT good-autocomplete inset 666.6666666666666: 0 missing
+RESULT good-autocomplete inset 733.3333333333334: 1 missing
+   update 9: node 10 "|Destination" names 17 (was "|"); traversal [17] hit []; sent [3, 4, 5, 6, 7, 8, 9, 11, 10]
+RESULT good-autocomplete inset 766.6666666666666: 1 missing
+   update 11: node 10 "|Destination" names 17 (was "|"); traversal [17] hit []; sent [3, 4, 5, 6, 7, 8, 9, 11, 10]
+RESULT good-autocomplete inset 800.0: 1 missing
+   update 13: node 10 "|Destination" names 17 (was "|"); traversal [17] hit []; sent [3, 4, 5, 6, 7, 8, 9, 11, 10]
+RESULT good-autocomplete inset 874.0: 1 missing
+   update 15: node 10 "|Destination" names 17 (was "|"); traversal [17] hit []; sent [3, 4, 5, 6, 7, 8, 9, 11, 10]
+RESULT bad-no-label inset 335.0: 0 missing
+RESULT bad-no-label inset 500.0: 0 missing
+RESULT bad-no-label inset 666.6666666666666: 0 missing
+RESULT bad-no-label inset 733.3333333333334: 1 missing
+   update 10: node 12 "|" names 19 (was "|"); traversal [19] hit []; sent [3, 4, 5, 6, 7, 8, 9, 10, 13, 11, 12]
+RESULT bad-no-label inset 766.6666666666666: 1 missing
+   update 12: node 12 "|" names 19 (was "|"); traversal [19] hit []; sent [3, 4, 5, 6, 7, 8, 9, 10, 13, 11, 12]
+RESULT bad-no-label inset 800.0: 1 missing
+   update 14: node 12 "|" names 19 (was "|"); traversal [19] hit []; sent [3, 4, 5, 6, 7, 8, 9, 10, 13, 11, 12]
+RESULT bad-no-label inset 874.0: 1 missing
+   update 16: node 12 "|" names 19 (was "|"); traversal [19] hit []; sent [3, 4, 5, 6, 7, 8, 9, 10, 13, 11, 12]
+RESULT good-dropdown-menu inset 335.0: 0 missing
+RESULT good-dropdown-menu inset 500.0: 0 missing
+RESULT good-dropdown-menu inset 666.6666666666666: 0 missing
+RESULT good-dropdown-menu inset 733.3333333333334: 1 missing
+   update 9: node 11 "|Destination" names 18 (was "|"); traversal [18] hit []; sent [3, 4, 5, 6, 7, 8, 9, 12, 11]
+RESULT good-dropdown-menu inset 766.6666666666666: 1 missing
+   update 11: node 11 "|Destination" names 18 (was "|"); traversal [18] hit []; sent [3, 4, 5, 6, 7, 8, 9, 12, 11]
+RESULT good-dropdown-menu inset 800.0: 1 missing
+   update 13: node 11 "|Destination" names 18 (was "|"); traversal [18] hit []; sent [3, 4, 5, 6, 7, 8, 9, 12, 11]
+RESULT good-dropdown-menu inset 874.0: 1 missing
+   update 15: node 11 "|Destination" names 18 (was "|"); traversal [18] hit []; sent [3, 4, 5, 6, 7, 8, 9, 12, 11]
+RESULT MenuAnchor before: 0 missing
+RESULT MenuAnchor excluded and back: 1 missing
+   update 4: node 6 "|" names 8 (was "|"); traversal [7, 8] hit [7]; sent [3, 5, 6, 7]
+RESULT OverlayPortal before: 0 missing
+RESULT OverlayPortal excluded and back: 1 missing
+   update 4: node 6 "|" names 8 (was "|"); traversal [7, 8] hit [7]; sent [3, 5, 6, 7]
+RESULT scroll before: 0 missing
+RESULT Autocomplete scrolled 300.0 and back (list built while away: 1): 0 missing
+RESULT Autocomplete scrolled 600.0 and back (list built while away: 1): 0 missing
+RESULT Autocomplete scrolled 1500.0 and back (list built while away: 1): 0 missing
+RESULT Autocomplete scrolled 5000.0 and back (list built while away: 1): 0 missing
+RESULT resize true before: 0 missing
+RESULT resize true, list open true, one tall frame: 1 missing
+   update 5: node 5 "|" names 9 (was "|"); traversal [9] hit []; sent [3, 4, 6, 5]
+RESULT resize true, list open false, one tall frame: 0 missing
+RESULT resize false before: 0 missing
+RESULT resize false, list open true, one tall frame: 0 missing
+RESULT resize false, list open false, one tall frame: 0 missing
+RESULT reopen open: One true
+RESULT reopen back: One false menu open true, on screen 1
+RESULT reopen: 1 missing
+   update 4: node 5 "|" names 7 (was "|"); traversal [6, 7] hit [6]; sent [3, 4, 5, 6]
+RESULT reopened: One true
+RESULT reopened: 0 missing
+RESULT dialog open: One true
+RESULT dialog dialog up: One false menu open true
+RESULT dialog back: One true menu open true, on screen 1
+RESULT dialog: 0 missing
+RESULT visibility open: One true
+RESULT visibility back: One false menu open true, on screen 1
+RESULT visibility: 1 missing
+   update 4: node 5 "|" names 7 (was "|"); traversal [6, 7] hit [6]; sent [3, 4, 5, 6]
+RESULT web-order open: One true
+RESULT web-order back: One false menu open true, on screen 1
+RESULT web-order: 1 missing
+   update 4: node 5 "|" names 7 (was "|"); traversal [6, 7] hit [6]; sent [3, 4, 5, 6]
+00:01 +12: All tests passed!
