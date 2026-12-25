@@ -30,7 +30,8 @@ bad-tappable-slides).
 | Android: swipes and a screen reader's scroll action, by hand and by TalkBack | the same, a second run | `android-swipes.txt`, `android-talkback.md`, `android-talkback-markers.txt` |
 | Is a control that Tab or Shift+Tab goes to in view, at 320 by 640 and text at 100% to 300% | `probe_focus_view_test.dart.txt` | `flutter_focus_view.txt` |
 | `bad-no-stop` as the app has it, for 45 seconds: do the position and the slide in the page change at once | `c17_probe_turn.spec.js.txt` | `web_turn.txt` |
-| The technique's Android tests at 320 by 640 | `android_320x640.sh.txt` | `android_320x640.txt` |
+| The technique's Android tests as on CI's emulator: 320 by 640, the animation scales 0.0 | `android_320x640.sh.txt` | `android_320x640.txt` |
+| Which slide do those tests find as an example opens, and after how long | the log of the same tests | `android_start.txt` |
 | iOS: elements, swipes, VoiceOver into the new slide; which views have the silent stop | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
 
 The web build of these runs was made before fixture `c23` was added: `c23`
@@ -80,13 +81,18 @@ run (`docs/evidence/C17/`).
   new slide, at 8 of 11 turns (`web_turn.txt`): for that long the page says
   "Slide 3 of 5" and holds slide 2 alone. A test that reads both has to read
   again before it calls that wrong.
-- `android_320x640.txt` has one failure, and the evidence run of the same
-  day another, in another test: each time `good-widgets` was one slide
-  further than the test had asked for. The likely cause, read from the
-  code: `openExample` scrolls the first view that scrolls when an example
-  takes more than a second to come up, and that is the carousel. The test
-  now goes back to the first slide after opening, and has not been run
-  since.
+- The Android tests pass on the whole screen and as on CI's emulator
+  (`android_320x640.txt`). In the two runs before that one test had failed in
+  each, a different one: `good-widgets` was one slide further than the test
+  had asked for. The cause is open. Read from the code, it is likely that
+  `openExample` had scrolled the carousel: it scrolls the first view that
+  scrolls when an example takes more than a second to come up. The tests now
+  go back to the first slide after opening, and log it. They have not had to:
+  all 32 openings of the two runs found the first slide
+  (`android_start.txt`).
+- With CI's animation scales the app is told to reduce motion, and
+  `bad-no-stop` stands still. Its test puts the scale to 1.0 for itself, and
+  back.
 - An index callback says every slide that is passed: with `c12` and `c13`,
   a move from slide 5 to 1 wrote "Slide 4 of 5", "Slide 3 of 5", "Slide 2
   of 5" and "Slide 1 of 5" to the live region. A text set once from the

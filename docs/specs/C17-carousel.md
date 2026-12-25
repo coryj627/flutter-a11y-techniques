@@ -62,7 +62,7 @@ moves by itself, or something before the slides stops it.
 
 The web limitation is for the owner to confirm. The
 iOS status rests on its tests and VoiceOver walk, and the Android status on
-its TalkBack walk and tests. The Android tests are to be run again: see 7.
+its TalkBack walk and tests.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -166,13 +166,11 @@ settled there:
 | Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
 
-iOS: all passed. Android: every test passed in one of two runs, and one
-failed in each, `tabReachesTheButtonsAndTheShownSlide_andEnterKeepsFocus` on
-the whole screen and `badNoStop_theSlideChangesWithFocusOnAButton` at 320 by
-640. Both found `good-widgets` one slide further than they had asked for,
-most likely because the test's own way of opening an example had scrolled the
-carousel. The test now checks for the first slide and goes back to it. It
-has not been run since
+iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640
+with its animations off. Two runs before that had one failure each, with
+`good-widgets` one slide further than the test had asked for. The cause is
+open; the tests now go back to the first slide after opening an example, and
+have not had to since
 ([probes](../evidence/probes/c17/README.md#what-was-found)).
 
 Transcripts: [TalkBack](../evidence/C17/talkback-android.md),
