@@ -8,7 +8,7 @@ import '../../catalog/test_id.dart';
 // control that is on every screen and changes between them. The control is
 // Flutter's own, used through its documented parameters. What it does not
 // give is in docs/flutter-limitations.md and is not built here: on Android
-// its destinations are not said as tabs in a list (FL-850), and on the web
+// its destinations are buttons in no list, not tabs (FL-850), and on the web
 // it is a list of tabs with no tab panels (FL-830), not of links (FL-831),
 // each a Tab stop of its own with no arrow keys between them (FL-852). There
 // is no Cupertino example: a keyboard cannot reach a CupertinoTabBar's tabs

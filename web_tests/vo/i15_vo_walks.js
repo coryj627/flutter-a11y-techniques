@@ -25,6 +25,11 @@
 // A row in which only a hint or a notification was heard is incomplete: the
 // reader missed the stop's own speech. A row that heard nothing is wrong.
 //
+// VoiceOver's commands are sent with `{ capture: false }` (commandOf): without
+// it Guidepup returns only when it has read the item's text and one phrase,
+// and what was said and replaced in that time would be lost. The reading
+// starts with the action and not after it (capture).
+//
 // What VoiceOver says after a row's capture has ended belongs to that row:
 // it is read before the next row's action, and once after the last row. It
 // can make its row worse and never supplies what the row missed. So a row
@@ -88,6 +93,16 @@ export const EXPECTED = {
 
 /** The rows walked for `slug`, in order. */
 export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
+
+/**
+ * What starts `row`: a move, Orders given DOM focus by `focusOrders()`, or
+ * VoiceOver's own activation. A command returns as soon as its key is sent.
+ */
+export function commandOf(row, voiceOver, focusOrders) {
+  if (row === 'focused') return focusOrders;
+  if (row === 'opened') return () => voiceOver.act({ capture: false });
+  return () => voiceOver.next({ capture: false });
+}
 
 /**
  * What the page must show after a row: the page's text and the document's
@@ -176,6 +191,12 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
+/** Whether every phrase of `a` is in `b`, in the order of `a`. */
+const isPartOf = (a, b) => {
+  let i = 0;
+  for (const p of b) if (i < a.length && p === a[i]) i += 1;
+  return i === a.length;
+};
 const wrong = (reason) => ({ verdict: 'wrong', reason });
 const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
@@ -184,16 +205,21 @@ const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
  * What is already final in the phrases of a capture at `row` of `slug`,
  * however it goes on: wrong, with its reason, or null. A phrase in which a
  * notification was read together with page speech cannot be judged, so it is
- * set aside; the clean page speech is wrong if a phrase of it is in none of
- * the row's lists, or if the clean speech before the first such phrase is
- * the start of none of them. Phrases added later change neither.
+ * set aside, and it may have held some of the row's speech. The clean page
+ * speech is wrong if a phrase of it is in none of the row's lists; if all of
+ * it is not, in its order, a part of one of them, so that a phrase too many
+ * or out of order is wrong after a notification too; or if the clean speech
+ * before the first such phrase is the start of none of them. Phrases added
+ * later change none of the three.
  */
 function finalWrong(slug, row, phrases) {
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
   const mixed = (p) => mixedNotification([p]) !== null;
-  const stray = heardOf(phrases.filter((p) => !mixed(p))).find((p) => !lists.some((l) => l.includes(p)));
+  const clean = heardOf(phrases.filter((p) => !mixed(p)));
+  const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
   if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
+  if (!lists.some((l) => isPartOf(clean, l))) return wrong(`${JSON.stringify(clean)} is no part of ${shownLists(lists)}`);
   const first = phrases.findIndex(mixed);
   const before = heardOf(first === -1 ? phrases : phrases.slice(0, first));
   if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
@@ -263,8 +289,10 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
- * awaits `wait()` in turn until `ms` have passed. Returns the new phrases and
+ * Starts `action` and, beside it, reads VoiceOver's last phrase with
+ * `readPhrase()` and awaits `wait()` in turn, until `ms` have passed since
+ * the action ended. If the action fails, the reading stops and its error is
+ * thrown, with what was heard already held by `onPhrase`. Returns the new phrases and
  * the last read: a phrase is new when it is not the one read just before it,
  * the first compared with `before`, the phrase from before the action. So
  * only unchanged reads are left out, and speech that goes on, or goes
@@ -274,11 +302,12 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
  * polling or a later read throws.
  */
 export async function capture({ before, readPhrase, wait, action, ms, onPhrase = () => {}, now = Date.now }) {
-  await action();
+  let end = null;
+  let failure = null;
+  (async () => action())().then(() => { end = now() + ms; }, (error) => { failure = { error }; });
   const heard = [];
   let last = before;
-  const end = now() + ms;
-  while (now() < end) {
+  while (failure === null && (end === null || now() < end)) {
     const phrase = tidy(await readPhrase());
     if (phrase && phrase !== last) {
       heard.push(phrase);
@@ -287,12 +316,14 @@ export async function capture({ before, readPhrase, wait, action, ms, onPhrase =
     last = phrase;
     await wait();
   }
+  if (failure !== null) throw failure.error;
   return { heard, last };
 }
 
 /**
  * The verdict on a row whose capture ended with `heard` and `judged`, after
- * which `late` was said. Late speech can only make it worse: wrong where the
+ * which `late` was said. A capture that ended wrong, silence included, stays
+ * wrong whatever comes later. Late speech can only make a row worse: wrong where the
  * two together are, and otherwise, for a right row, incomplete where a
  * notification was read together with page speech.
  */
@@ -310,8 +341,8 @@ export function lateVerdict(slug, row, heard, judged, late) {
 const LATE = '[late] ';
 
 /**
- * One row, from `before`: `action`, then the capture, the verdict so far held
- * on every new phrase; the verdict held as soon as the capture ends; then
+ * One row, from `before`: the capture, which starts with `action`, the
+ * verdict so far held on every new phrase; the verdict held as soon as the capture ends; then
  * each reading of the page (stateOf's names, in order), the verdict held
  * again after each, before the next. Returns `settle(phrase)`, which closes
  * the row with the phrase read after it, late speech if it is not the last

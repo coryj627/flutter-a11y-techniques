@@ -14,9 +14,9 @@ final i15NavigationStructure = Technique(
       'skipped.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
-      'No navigation widget gives tabs in a list: a NavigationBar\'s '
-      'destinations are buttons with "Tab 1 of 3" in the name (limitation '
-      'FL-850). Name, state, order and keyboard work. The good example also '
+      'No navigation widget\'s destinations have a tab\'s role: a '
+      'NavigationBar\'s are buttons with "Tab 1 of 3" in the name, in no '
+      'list (limitation FL-850). Name, state, order and keyboard work. The good example also '
       'meets three smaller limitations: the pane title stays the first '
       'screen\'s (FL-305), the landmark does nothing (FL-019), and the '
       'labels stop growing at 130% of the text size (FL-550).',

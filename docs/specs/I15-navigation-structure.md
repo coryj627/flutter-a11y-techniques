@@ -39,7 +39,8 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   Button / Double-tap to activate"
   ([talkback-android.md](../evidence/V06/talkback-android.md)).
   TalkBack says the same of a `BottomNavigationBar`, and of a
-  `NavigationRail` without "Button". No parameter of any of them changes it.
+  `NavigationRail` without "Button". No navigation widget's destinations
+  have a tab's role there (section 4.1).
   The good example also meets three smaller limitations: the pane title
   stays the first screen's ([FL-305](../flutter-limitations.md#fl-305)), the
   landmark does nothing ([FL-019](../flutter-limitations.md#fl-019)), and
@@ -144,6 +145,46 @@ Flutter references for the mechanisms used:
 Comparison bar: a plain HTML `nav` of links, run beside the probe and in
 the web spec.
 
+### 4.1 The SDK's widgets for R3 and R4
+
+For the two requirements that make Android and the web a limitation: every
+widget of the SDK found that could hold an app's main destinations, or give
+the role asked for, and what was done with it. "Probe" is this technique's
+([evidence/probes/i15](../evidence/probes/i15/README.md)); "source" is
+Flutter 3.47.5's, read.
+
+| Widget | R3: a list, and "Tab", on Android | R4: a link on the web |
+| --- | --- | --- |
+| `NavigationBar` | Tried (p01, TalkBack): "Orders Tab 2 of 3", "Button", in no list | Tried (p01): a tab |
+| `BottomNavigationBar` | Tried (p13, TalkBack): the same | Tried (p13): a button |
+| `NavigationRail` | Tried (p04, TalkBack): the same without "Button" | Tried (p04): a button |
+| `NavigationDrawer` | Tried in the tree only (p11): **in a list** of three, as it holds a `ListView`, but `android.view.View` with no role. Not walked with TalkBack | Tried (p11): a button |
+| `TabBar` | Tried in C07 (FL-850): no role, and no list | C07: a tab |
+| `CupertinoTabBar` | Tried in C07 (FL-854): takes no keyboard focus, so it fails R7 first | The same |
+| `Drawer`, or a page, with a `ListView` of `ListTile`s | Not tried. Source: the list is the `ListView`'s; a `ListTile` with `onTap` is a button | Not tried. Source: a button |
+| `BottomAppBar`, `Row` and the like, with buttons | Tried with `TextButton` (p15, TalkBack): "Orders", "Button", in no list, and no selected state | Tried (p15): a button |
+| `SegmentedButton`, `ToggleButtons`, `CupertinoSegmentedControl`, `CupertinoSlidingSegmentedControl`, `MenuBar` | Not tried here. They choose a value or a command. Source: none has a tab's role | Not tried here. Source: none sets the link flag |
+| `Text.rich` with a `TapGestureRecognizer` | Not a tab | Tried in C04 ([FL-240](../flutter-limitations.md#fl-240)): a link with no address that Tab does not reach, so it fails R7 |
+| `SelectableText.rich` with the same | Not a tab | Tried in C04 ([FL-245](../flutter-limitations.md#fl-245)): its text and links are not in the page |
+| `Semantics(link: true, linkUrl:)` round an `InkWell` | Not a tab | Tried in C03: a link. It is a control built by hand, a custom solution ([FL-221](../flutter-limitations.md#fl-221)), and was not built here |
+
+What the source adds:
+
+- **"Tab" on Android.** The engine has the tab role and does nothing with
+  it: `RoleConfiguratorFactory.java` has no case for it, and nothing in the
+  engine's Android code sets a role description. So
+  `Semantics(role: SemanticsRole.tab)`, which `NavigationBar` and `TabBar`
+  set already, does not make TalkBack say a tab's role.
+- **A list on Android.** A scroll view with more than one child gives it
+  (`AccessibilityBridge.java`, `shouldSetCollectionInfo`), and so does
+  `SemanticsRole.list` ([FL-311](../flutter-limitations.md#fl-311)). So the
+  list half of R3 can be met; the tab half was not met by anything tried.
+  C07 tried the list role round a `TabBar`, and TalkBack did not say "In
+  list" on its tabs (FL-850). It was not tried round a `NavigationBar`.
+- **A link.** Only `Semantics`' own `link`, and a `TextSpan`'s or
+  `CustomPainter`'s, set the link flag in the framework. No widget in
+  `material/` or `cupertino/` sets it.
+
 ## 5. Examples
 
 Each example is a button that opens an app of three screens, Home, Orders
@@ -231,7 +272,9 @@ each reading of the page after it with `stateOf`: the page shown, the
 document's title and, from `focused` on, the element with DOM focus. Orders
 on the page and in the title shows that VoiceOver's activation arrived.
 
-Nothing said is left out. A phrase said again after a silence is kept. What
+Nothing said is left out. The reading starts with each command, which
+returns once its key is sent (`capture: false`), and goes on for three
+seconds after it, or five on `focused` and `opened`. A phrase said again after a silence is kept. What
 is said after a row's capture is read before the next row's action, shown
 as "[late]", and judged with that row: it can make the row worse and never
 supplies what the row missed. A row that heard only a hint or a
@@ -311,7 +354,9 @@ being said.
     TalkBack and VoiceOver walks, whole utterances." At its end: "The same
     in I15, whose `good-navigation-bar` is a limitation on Android for it:
     the Compose reference asks for list semantics and "Tab". A
-    `BottomNavigationBar` is said the same (I15's probe, p13)."
+    `BottomNavigationBar` is said the same (I15's probe, p13). A
+    `NavigationDrawer`'s destinations are in a list (p11, the tree only),
+    and have no role."
   - FL-851, in its status: "For `NavigationBar` asserted by
     `web_tests/i15_navigation_structure.spec.js` ("a NavigationBar's
     roles")." At its end: "The same in I15, where the list is in a

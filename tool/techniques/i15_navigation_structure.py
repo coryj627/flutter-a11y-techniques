@@ -89,7 +89,8 @@ VOICEOVER_IOS_METHOD = (
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "In each example's app, DOM focus on Back, then `voiceOver.next()` from stop to stop to the last "
-    "one, VoiceOver's last phrase read over AppleScript every 50 ms for three seconds after each move; "
+    "one, VoiceOver's last phrase read over AppleScript every 50 ms from the start of each move until three "
+    "seconds after it; "
     "then Orders given DOM focus (`-focused`), `voiceOver.act()` there and the phrases for five seconds "
     "(`-opened`), and one `voiceOver.next()` (`-after`). Each row is a stop, and every phrase in it is "
     "judged whole, those said after its capture too (\"[late]\"), with what the page then shows (its "

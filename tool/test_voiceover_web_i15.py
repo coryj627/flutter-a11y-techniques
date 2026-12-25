@@ -113,6 +113,16 @@ class WholePhrasesOnly(unittest.TestCase):
         # A wrong phrase is wrong whatever was read before.
         self.assertEqual(judge("bad-no-current", "opened", ["Back button"], "Orders button"), "wrong")
 
+    def test_the_hint_of_the_row_before_is_not_this_rows_speech(self):
+        # It can be the first thing heard on a row: shown, not judged, and
+        # nothing in the place of the row's own speech.
+        for slug in SLUGS:
+            for row, lists in EXPECTED[slug].items():
+                with self.subTest(slug=slug, row=row):
+                    self.assertEqual(judge(slug, row, [HINT] + lists[0], HINT), "right")
+                    if [] not in lists:
+                        self.assertEqual(judge(slug, row, [HINT], HINTS[1]), "incomplete")
+
     def test_only_a_notification_is_incomplete(self):
         self.assertEqual(judge("good-navigation-bar", "orders", [NOTIFICATION]), "incomplete")
 
@@ -142,6 +152,14 @@ class WrongIsFinal(unittest.TestCase):
         right = ["Orders tab, 2 of 3"]
         self.assertEqual(judge("good-navigation-bar", "orders", right + [NOTIFICATION]), "right")
         self.assertEqual(judge("good-navigation-bar", "orders", right + [MIXED]), "incomplete-notification")
+        self.assertEqual(judge("good-navigation-bar", "orders", [MIXED] + right), "incomplete-notification")
+
+    def test_a_phrase_too_many_is_wrong_after_a_notification_too(self):
+        right = ["Orders tab, 2 of 3"]
+        for heard in (right + right, [MIXED] + right + right, right + [MIXED] + right, [NOTIFICATION] + right + right):
+            with self.subTest(heard=heard):
+                self.assertEqual(judge("good-navigation-bar", "orders", heard), "wrong")
+                self.assertEqual(judge_so_far("good-navigation-bar", "orders", heard), "wrong")
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -150,13 +168,70 @@ class NothingSaidVanishes(unittest.TestCase):
         return json.loads(node(
             f"const reads = {json.dumps(reads)}; let i = 0; let t = 0;\n"
             f"const got = await w.capture({{ before: {json.dumps(before)}, ms: reads.length, now: () => t,\n"
-            "  action: async () => {}, readPhrase: async () => reads[i++], wait: async () => { t += 1; } });\n"
+            "  action: async () => {}, readPhrase: async () => reads[Math.min(i++, reads.length - 1)], wait: async () => { t += 1; } });\n"
             "console.log(JSON.stringify(got));"))
 
     def test_only_unchanged_reads_are_left_out(self):
         self.assertEqual(self.capture("A", ["A", "A", "B", "B", "A"]), {"heard": ["B", "A"], "last": "A"})
         self.assertEqual(self.capture("A", ["A", "", "A"]), {"heard": ["A"], "last": "A"})
         self.assertEqual(self.capture("A", ["B", "", "B"]), {"heard": ["B", "B"], "last": "B"})
+
+    def row(self, said, fails=False):
+        """The verdict and the phrases of good-navigation-bar's `orders` when
+        its command takes a second, and VoiceOver says `said`, [time in ms,
+        phrase], meanwhile; and the record left held if the command fails."""
+        return json.loads(node(
+            f"const said = {json.dumps(said)}; let t = 0; let held = null; let error = null; let line = null;\n"
+            "const log = { hold: (k, l) => { held = l; }, print: (l) => { line = l; } };\n"
+            "try {\n"
+            "  const open = await w.walkRow({ browser: 'chromium', slug: 'good-navigation-bar', row: 'orders', log,\n"
+            "    before: 'Home selected tab, 1 of 3', ms: 3000, now: () => t,\n"
+            f"    action: async () => {{ while (t < 1000) await null; if ({json.dumps(fails)}) throw new Error('command'); }},\n"
+            "    readPhrase: async () => said.filter(([at]) => at <= t).at(-1)?.[1] ?? 'Home selected tab, 1 of 3',\n"
+            "    wait: async () => { t += 50; }, observe: { page: () => 'Home', title: () => 'Home' } });\n"
+            "  open.settle(said.at(-1)[1]);\n"
+            "} catch (e) { error = e.message; }\n"
+            "console.log(JSON.stringify({ line, held, error, t }));"))
+
+    def test_speech_during_a_command_is_judged(self):
+        right = "Orders tab, 2 of 3"
+        # Wrong, then right, both before the command has ended.
+        got = self.row([[100, "Back button"], [600, right]])
+        self.assertIn("[verdict wrong]", got["line"])
+        # Right, then the hint of the row before.
+        got = self.row([[100, right], [600, HINT]])
+        self.assertIn("[verdict right]", got["line"])
+        self.assertIn(HINT, got["line"])
+        # Said once the command has ended: the listening time starts there.
+        got = self.row([[3900, right]])
+        self.assertIn("[verdict right]", got["line"])
+        self.assertGreaterEqual(got["t"], 4000)
+
+    def test_a_wrong_phrase_during_a_command_that_fails_is_held(self):
+        got = self.row([[100, "Back button"]], fails=True)
+        self.assertEqual(got["error"], "command")
+        self.assertIsNone(got["line"])
+        self.assertIn("[verdict wrong]", got["held"])
+        # The attempt's afterEach prints it, and a passing retry cannot hide it.
+        lines = [got["held"].replace(" | ", " [attempt 1] | ", 1)]
+        lines += [f"I15VO chromium {s}-{r} [verdict right] [attempt 2] | x (right: r)" for s in SLUGS for r in EXPECTED[s]]
+        text, status = generate("I15", lines, returncode=0, failed=["good-navigation-bar"])
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
+
+    def test_every_command_returns_once_its_key_is_sent(self):
+        self.assertEqual(json.loads(node(
+            "const sent = []; const vo = { next: async (o) => sent.push(['next', o]), act: async (o) => sent.push(['act', o]) };\n"
+            "for (const s of w.ALL) for (const r of w.rowsOf(s)) await w.commandOf(r, vo, async () => sent.push(['focus', null]))();\n"
+            "console.log(JSON.stringify([...new Set(sent.map((x) => JSON.stringify(x)))].sort()));")),
+            ['["act",{"capture":false}]', '["focus",null]', '["next",{"capture":false}]'])
+
+    def test_focus_is_the_command_of_the_row_focused(self):
+        self.assertEqual(node("const f = () => {}; console.log(w.commandOf('focused', {}, f) === f);"), "true")
+
+    def test_the_spec_sends_no_command_of_its_own(self):
+        with open(os.path.join(VO, "i15_navigation_structure_vo.spec.js"), encoding="utf-8") as f:
+            self.assertNotRegex(f.read(), r"voiceOver\.\w+\(")
 
     def late(self, heard, late):
         return node("const h = %s; const l = %s; const [s, r] = ['good-navigation-bar', 'orders'];\n"
@@ -276,6 +351,7 @@ async function run(failAt) {
   return { lines, calls, firstWrong, seen };
 }
 const full = await run(-1);
+if (sc.once) { console.log(JSON.stringify({ whole: full.lines })); process.exit(0); }
 let seen = full.seen;
 // A row whose required speech is missing is wrong once its capture ends.
 if (sc.kind === 'missing') full.calls.forEach(([r, c], i) => { if (r === sc.row && c === 'wait') seen = i; });
@@ -346,6 +422,25 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.assertGreater(got["n"], 100)
                 text, _ = generate("I15", got["lines"], returncode=0, failed=[slug])
                 self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+
+    def test_what_ended_wrong_stays_wrong_whatever_is_said_later(self):
+        # Every row, ended silent or with a wrong phrase; every kind of late
+        # phrase; then a passing retry. The run must fail.
+        for slug in SLUGS:
+            for row, lists in EXPECTED[slug].items():
+                own = lists[-1][0]
+                for heard in ([], ["Back button"]):
+                    if heard == [] and [] in lists:
+                        continue
+                    for late in ("", HINT, NOTIFICATION, MIXED, own):
+                        with self.subTest(slug=slug, row=row, heard=heard, late=late):
+                            got = sweep({"slug": slug, "row": row, "kind": "late", "what": late, "phrases": heard,
+                                         "once": True, "noHint": True})
+                            line = next(x for x in got["whole"] if f"{slug}-{row} " in x)
+                            self.assertIn("[verdict wrong]", line)
+                            text, status = generate("I15", got["whole"], returncode=0, failed=[slug])
+                            self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+                            self.assertEqual(status, 1)
 
     def test_a_silent_row_after_no_hint_is_incomplete(self):
         for no_hint, verdict in [(True, "incomplete"), (False, "right")]:

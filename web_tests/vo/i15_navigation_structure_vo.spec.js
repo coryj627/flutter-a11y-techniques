@@ -14,7 +14,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, abortedRecord, observeOf, rowsOf, walkAll } from './i15_vo_walks.js';
+import { ALL, abortedRecord, commandOf, observeOf, rowsOf, walkAll } from './i15_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="i15-${slug}-${name}"]`);
 
@@ -28,9 +28,7 @@ async function prepare(page, voiceOver, slug, row) {
     await page.getByRole('button', { name: 'Back', exact: true }).focus();
     await waitUntilQuiet(page, 2000, 10000);
   }
-  if (row === 'focused') return () => orders(page).focus();
-  if (row === 'opened') return () => voiceOver.act();
-  return () => voiceOver.next();
+  return commandOf(row, voiceOver, () => orders(page).focus());
 }
 
 const begin = keepAttempts(test, abortedRecord);
