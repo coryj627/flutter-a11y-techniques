@@ -316,6 +316,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | [FL-800](#fl-800) | No parameter sets the adjust step of a slider without `divisions`: a screen reader's step and an arrow key are a fixed 5% or 10% of the range, whatever the values mean | All | Confirmed |
+| [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -2336,7 +2337,9 @@ yet), **Fixed in x.y** (verified on that version).
   focus order skips it, but when nothing Flutter can focus comes after it,
   the browser's own Tab order lands on it, and the browser's arrow keys
   then move it one step at a time (seen with F10 `bad-no-keyboard`, which
-  has the same gap on a custom slider).
+  has the same gap on a custom slider). Where the page is the primary scroll
+  view, as by default in a phone's browser, Flutter takes the arrow keys
+  first ([FL-890](#fl-890)).
 - Effect: a keyboard user, or a switch user who moves by focus, cannot
   reach the slider (2.1.1).
 - Workaround: wrap it in `FocusableActionDetector` with the APG keys
@@ -10033,7 +10036,9 @@ yet), **Fixed in x.y** (verified on that version).
   the picker. On the web Flutter leaves Tab to the browser there, and the
   browser's Tab reaches the slider's range input, where the arrow keys
   step it and the engine passes each step on; a screen reader's cursor,
-  which moves the browser's focus, reaches the input on a page too.
+  which moves the browser's focus, reaches the input on a page too. Where
+  that page is the primary scroll view, as by default in a phone's browser,
+  Flutter takes the arrow keys first ([FL-890](#fl-890)).
   TalkBack's and VoiceOver's own gestures adjust the picker everywhere.
 - Effect: a keyboard user cannot choose a value with an inline picker,
   and off the web cannot with a picker in a popup.
@@ -12221,6 +12226,71 @@ yet), **Fixed in x.y** (verified on that version).
   actions written by hand round it were not tried.
 - Reproduce: `/t/I07/bad-stuck-step`; `Slider(min: 20, max: 330, ...)` and
   one swipe up.
+
+## FL-890
+
+**On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker.**
+
+- Status: Confirmed, Flutter 3.47.5, in Chromium and WebKit on a Mac, by
+  the source and by a probe
+  (`docs/evidence/probes/page-scroll-keys/README.md`), which ran the same
+  examples on a build whose example screen left `primary` null and on one
+  that set it to true. No test in the repo holds it: the app's example
+  screen keeps Flutter's default. Found while making Page Down work as a
+  page opens.
+- WCAG: 2.1.1 Keyboard.
+- What happens: some controls have an element the browser can focus and no
+  Flutter focus node, or have the browser's focus while Flutter's is
+  elsewhere, as when a screen reader has put it there. A `CupertinoSlider`
+  ([FL-120](#fl-120)), a `CupertinoPicker` ([FL-644](#fl-644)) and a
+  `CupertinoDatePicker`'s wheels ([FL-673](#fl-673)) are
+  `<input type="range">` elements, which the browser's own arrow keys step.
+  When the page they are on is the route's primary scroll view, the arrow
+  keys do not reach the input. Up and Down scroll the page if it has room;
+  Left and Right do nothing.
+  - Measured with the browser's focus put on the input: F10
+    `bad-no-keyboard` (40%), F13 `good-picker` (Card), F16
+    `bad-cupertino-wheel` (January), a thumb of F11 `good-material` ($200),
+    and a `CupertinoSlider` with worded values (Medium). Each stepped with
+    the arrow keys on the first build and stayed where it was on the
+    second, in both browsers.
+  - Home and End still step the input, because Flutter's defaults for the
+    web bind them to nothing. So does a change made on the input itself, as
+    F10's web test makes a screen reader's adjust command. VoiceOver itself
+    was not run.
+  - The control in the same runs, a Material `Slider`, which has a Flutter
+    focus node and its own keys, worked the same on both builds.
+  - A scroll view inside the page loses its keys too. Chromium puts the
+    element of one with nothing focusable in it in the Tab order, and there
+    scrolls it with the arrow keys, Page Down and Space. On the second build
+    V06's `good-scrolling-table` and `bad-scroll-row`, 320 wide, and S08's
+    `bad-lazy-list` did not move. Tab did not stop on them in WebKit.
+- Why (source read): on the web the arrow keys, Page Up, Page Down and Space
+  are bound to a `ScrollIntent` (`WidgetsApp.defaultShortcuts`). With focus
+  in no scroll view, `ScrollAction.isEnabled` is true as soon as the route's
+  `PrimaryScrollController` has a client, whatever the direction of the key
+  and whether or not the page has room. `ShortcutManager.handleKeypress`
+  then reports the key handled, and the web engine calls `preventDefault`
+  and `stopPropagation` on it (`raw_keyboard.dart`). With no primary scroll
+  view the action is not enabled, and the browser keeps the key.
+- Where: wherever the page's scroll view is primary. `ScrollView.primary`
+  makes a vertical one so by default when the platform is Android or iOS,
+  which is what Flutter takes a phone's browser for, and not on a desktop
+  platform. With an Android user agent in Chromium the arrow keys were lost
+  on the first build too, with nothing set. A phone's own browser was not
+  measured.
+- Effect: a person whose screen reader has put the browser's focus on such
+  a control cannot step it with the arrow keys, the keys a native slider
+  has. The page may scroll instead.
+- In this app: the catalog, technique, about and not-found screens set
+  `primary: true`, so that Page Down works as they open; none of them has
+  such a control. The example screen leaves it null (`PageScaffold.primary`),
+  so in a desktop browser the examples do as Flutter does by default.
+- Workaround: leave `primary` unset or false on a page with such a control;
+  in a desktop browser the scroll keys then do nothing with focus on Back or
+  on nothing. Or give the control a Flutter focus and keys of its own, as
+  FL-120's workaround does: F10's web test of `good-cupertino` passed on
+  both builds.
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
