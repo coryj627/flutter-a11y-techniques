@@ -191,6 +191,79 @@ test.describe('addresses', () => {
   });
 });
 
+// A browser moves a page with the scroll keys wherever focus is. Flutter
+// does so with focus outside the page's body, on Back or on nothing, only
+// when the body is the route's primary scroll view, as on every screen of
+// the app but an example's (PageScaffold.primary).
+test.describe('scroll keys', () => {
+  const heading = (page) => page.getByRole('heading', { name: 'Platforms', exact: true });
+  const top = (page) => heading(page).evaluate((e) => Math.round(e.getBoundingClientRect().y));
+
+  /** Presses `key` and expects the page to move by `distance` (up is negative). */
+  async function expectMove(page, key, distance) {
+    const from = await top(page);
+    await page.keyboard.press(key);
+    await expect.poll(() => top(page), { message: key }).toBe(from + distance);
+  }
+
+  const starts = {
+    'as the page opens': async () => {},
+    'with focus on nothing': async (page) => {
+      await heading(page).click();
+      await expect(page.locator('flt-semantics:focus')).toHaveCount(0);
+    },
+    'with focus on Back': async (page) => {
+      const back = page.getByRole('button', { name: 'Back', exact: true });
+      expect(await tabTo(page, back, 1)).toBe(true);
+    },
+  };
+  for (const [name, start] of Object.entries(starts)) {
+    test(`Page Down, Page Up and the arrow keys move the page ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1000, height: 600 });
+      await page.goto('about:blank');
+      await page.goto('/#/t/C01');
+      await heading(page).waitFor();
+      // The app moves the browser's focus once the page has opened.
+      await page.waitForTimeout(600);
+      await start(page);
+      // Four fifths of the view: 600 less the app bar's 56.
+      await expectMove(page, 'PageDown', -435);
+      await expectMove(page, 'PageUp', 435);
+      await expectMove(page, 'ArrowDown', -50);
+      await expectMove(page, 'ArrowUp', 50);
+      await expect(page).toHaveURL(/#\/t\/C01$/);
+    });
+  }
+
+  test('a technique page keeps its place while an example is open, and the keys move it again after Back', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 600 });
+    await page.goto('about:blank');
+    await page.goto('/#/t/C01');
+    await heading(page).waitFor();
+    await page.waitForTimeout(600);
+    await expectMove(page, 'PageDown', -435);
+    const left = await top(page);
+    // A tile that is wholly on the screen: focus goes back to it, and a
+    // browser scrolls to one that is not.
+    const tile = page.getByRole('button', { name: /^Cupertino buttons/ });
+    const box = await tile.boundingBox();
+    expect(box.y).toBeGreaterThan(56);
+    expect(box.y + box.height).toBeLessThan(600);
+    await tile.click();
+    await expect(page).toHaveURL(/#\/t\/C01\/good-cupertino$/);
+    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
+    await expect(heading(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL(/#\/t\/C01$/);
+    await heading(page).waitFor({ state: 'attached' });
+    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toHaveCount(0);
+    await page.waitForTimeout(600);
+    expect(await top(page), 'where it was left').toBe(left);
+    await expectMove(page, 'PageUp', 435);
+    await expectMove(page, 'PageDown', -435);
+  });
+});
+
 // A link must behave like a link: one destination per activation, with the
 // browser's own handling of modified clicks left intact.
 test.describe('external links', () => {
