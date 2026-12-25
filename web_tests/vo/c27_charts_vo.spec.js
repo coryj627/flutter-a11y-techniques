@@ -6,13 +6,14 @@
 // also writes the transcript.
 //
 // The walk is walkAll in c27_vo_walks.js, given every call it awaits: the
-// start on Back, the moves, VoiceOver's reads, the polling waits and the
+// start on Back, the moves, VoiceOver's reads, the waits between them and the
 // page's reading, so that tool/test_voiceover_web_c27.py runs the same walk
-// and fails each await in turn. No row may be silent: a row where nothing
-// was heard is wrong, so there is no liveness capture.
+// with stand-ins that are slow or fail. listener.js hears VoiceOver from the
+// first of them to the last. No row may be silent: a row where nothing was
+// heard is wrong, so there is no liveness capture.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { READ_EVERY_MS, activateBrowser, lastPhrase } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import { ALL, EXPECTED, SENT, abortedRecord, isAfter, observeOf, rowsOf, slugOfWalk, walkAll } from './c27_vo_walks.js';
 
@@ -41,11 +42,8 @@ for (const walk of ALL) {
       browser: browserName,
       walk,
       log,
-      start: async () => {
-        await page.getByRole('button', { name: 'Back' }).focus();
-        await waitUntilQuiet(page, 2000, 10000);
-      },
-      // Returns once the key is sent: the walk itself reads all that follows.
+      start: () => page.getByRole('button', { name: 'Back' }).focus(),
+      // Returns once the key is sent: listener.js reads what follows.
       next: () => voiceOver.next(SENT),
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),

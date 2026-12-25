@@ -70,11 +70,11 @@ VOICEOVER_IOS_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "focus the Back button, then one `voiceOver.next()` for each row, in the order of the "
     "screen, so that a stop too many before the last row, one missing or one out of place makes "
-    "a row wrong; the walk ends on the last row and does not move past it. Guidepup's own capture "
-    "is off, so each move returns once it is sent; VoiceOver's last phrase is read over AppleScript "
-    "every 50 ms from the start of the move until 3 seconds after it returned. The row's new phrases "
-    "must be exactly its one text, VoiceOver's own help left out, and so is its help for the text "
-    "before, when that is heard first on a heading or on the button. A phrase that came after the "
-    "3 seconds is marked `[late]`. In brackets, the chart's title in the page, read after the row. A "
+    "a row wrong; the walk ends on the last row and does not move past it. VoiceOver's last phrase "
+    "is read over AppleScript every 50 ms throughout, whatever the walk awaits. A row's phrases are "
+    "those from its move until 3 seconds after it, and must be exactly its one text, VoiceOver's own "
+    "help left out, and so is its help for the text before, when that is heard first on a heading or "
+    "on the button. What came after the 3 seconds and before the next move is marked `[late]`, and "
+    "can only make the row worse. In brackets, the chart's title in the page, read after the row. A "
     "walk ending `-after` starts once the button has been clicked and the title says 2024"
 )

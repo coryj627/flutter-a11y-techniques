@@ -183,12 +183,15 @@ What the web VoiceOver judge requires, and what it lets by
 | --- | --- | --- |
 | Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", also with a place, ", 3 of 5"; "To …, press Control-Option-…"; "Press Control-Option-Command-Slash …"); a macOS notification alone. A row where only these were heard is incomplete and recorded again. A notification read together with page speech, during the row or after it, spoils the row, unless what was heard clean is wrong: a wrong phrase, one said twice, or one out of order |
 | A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts; no C27 recording has yet. It is the only "You are currently …" help allowed: help that names a button, an image, a group or any other role makes the row wrong, during the row or after it. A heading's help is let by when it is the first thing heard on the text after the heading |
-| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | The help for the text before, when it is the first thing heard: VoiceOver gives it at about the time of the next move. It is shown and not judged. Anywhere else the selectable text help makes the row wrong; so it does on the title, which follows the Back button |
+| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | The help for the text before, when it is the first thing heard: VoiceOver gives it at about the time of the next move. It is shown and not judged. Anywhere else the selectable text help makes the row wrong; so it does on the title, which follows the Back button. Help that gives that text another role is let by here too, when it is the first thing heard: on the button it cannot be told from the button's own |
 
-VoiceOver's last phrase is read from the start of each move, with
-Guidepup's own reading off, so that a phrase replaced while the move is
-awaited is heard. Once a row's listening has ended wrong, silence included,
-nothing heard later makes it anything else. The same words after an empty
+VoiceOver's last phrase is read from before the first move until after the
+last row, whatever the walk awaits
+([`listener.js`](../../web_tests/vo/listener.js)). A row is what is said from
+its move until 3 seconds after it; what comes later, before the next move, is
+late, and can make the row worse and never better. Once a row is wrong,
+silence included, nothing later makes it anything else; a row whose move
+failed is wrong only if what was heard is. The same words after an empty
 read were said again; said again with no empty read between, they cannot be
 told from silence. A stop too many is heard only before the last row: the
 walk does not move past it, and the tree tests read what is after it (on
