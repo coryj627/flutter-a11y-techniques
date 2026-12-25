@@ -5465,10 +5465,10 @@ yet), **Fixed in x.y** (verified on that version).
   (`android-talkback.md`). On iOS, after a double tap at the destination,
   VoiceOver's reads gave nothing new in eight seconds, and one move
   forward read "p10 Settings", the new title (`ios.txt`).
-- The same in I15 (`docs/evidence/probes/i15/`): with a `NavigationBar`,
-  a `BottomNavigationBar` and a `NavigationRail` whose page changes in
-  place (p01, p04, p13), the pane title was still the first page's after
-  the second was opened. TalkBack's focus stayed on the destination, and
+- The same in I15 (`docs/evidence/probes/i15/`): with a `NavigationBar`
+  and a `BottomNavigationBar` whose page changes in place (p01, p13), the
+  pane title was still the first page's after the second was opened.
+  TalkBack's focus stayed on the destination, and
   it said "Orders Tab 2 of 3 / selected". With each destination a route of
   its own, `Navigator.pushReplacement` (p19, p26), the pane title was
   "Orders" and TalkBack said it, and its focus went to the app bar's Back.
@@ -6989,12 +6989,10 @@ yet), **Fixed in x.y** (verified on that version).
   `OrderedTraversalPolicy` over the screen with the app bar ordered first
   and the grouped body second.
 - The same with a bar under the page, measured in I15: a `NavigationBar`
-  in `Scaffold.bottomNavigationBar` under a page that scrolls. Once the
-  page has scrolled, Tab goes to a destination before the page's last
-  controls, and from the last destination on into the middle of the page
-  (p21, `docs/evidence/probes/i15/`: widget tests and Chromium). A
-  `FocusTraversalGroup` round the page's scroll view puts the bar after
-  the page (p22, both). Asserted by I15's widget tests "the bar under a
+  in `Scaffold.bottomNavigationBar` under a page that scrolls. In Chromium
+  Tab went from the last destination to "Row 19" of the page (p21,
+  `docs/evidence/probes/i15/`). With a `FocusTraversalGroup` round the
+  page's scroll view it left the page there (p22). Asserted by I15's widget tests "the bar under a
   page that scrolls (FL-422)", with the group and without; I15's examples
   have it.
 - Upstream issue: not searched yet (D25).

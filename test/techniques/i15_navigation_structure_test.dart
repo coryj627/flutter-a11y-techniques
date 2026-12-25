@@ -565,6 +565,7 @@ void main() {
       tester,
     ) async {
       final got = await stops(tester, group: false);
+      expect(got, contains('Home'));
       expect(got.indexOf('Home'), lessThan(got.indexOf('Row 30')));
     });
 

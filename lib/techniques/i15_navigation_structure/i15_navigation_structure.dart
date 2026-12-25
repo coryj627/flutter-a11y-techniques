@@ -14,21 +14,27 @@ final i15NavigationStructure = Technique(
       'skipped.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
-      'A NavigationBar\'s destinations are said as buttons with "Tab 1 of 3" '
-      'in the name, not as tabs in a list (limitation FL-850). Name, state, '
-      'order and keyboard work. There is no workaround.',
+      'No navigation widget gives tabs in a list: a NavigationBar\'s '
+      'destinations are buttons with "Tab 1 of 3" in the name (limitation '
+      'FL-850). Name, state, order and keyboard work. The good example also '
+      'meets three smaller limitations: the pane title stays the first '
+      'screen\'s (FL-305), the landmark does nothing (FL-019), and the '
+      'labels stop growing at 130% of the text size (FL-550).',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
           'VoiceOver says each destination\'s name, place, whether it is '
-          'selected, and "Button". The landmark round the bar does nothing '
-          'on iOS (limitation FL-019).',
+          'selected, and "Button". The good example meets two smaller '
+          'limitations: the landmark does nothing (FL-019), and the labels '
+          'stop growing at 130% of the text size (FL-550).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'No navigation widget gives links: a NavigationBar\'s destinations are '
-      'tabs with no tab panels, a BottomNavigationBar\'s are buttons '
-      '(limitations FL-831 and FL-830). Landmark, name, current one, order '
-      'and Tab key work. There is no workaround in these widgets.',
+      'tabs, a BottomNavigationBar\'s are buttons (limitation FL-831). '
+      'Landmark, name, current one, order and Tab key work. The good example '
+      'also meets the limitations of NavigationBar\'s tabs: no tab panels '
+      '(FL-830), a tab list with no name (FL-851), no arrow keys (FL-852), '
+      'and labels that stop growing at 130% of the text size (FL-550).',
     ),
   },
   wcag: const [

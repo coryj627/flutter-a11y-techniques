@@ -134,7 +134,7 @@ test.describe('each screen of the app, in reading order', () => {
 
 test.describe('a NavigationBar\'s roles (FL-830, FL-851)', () => {
   for (const slug of BARS) {
-    test(`${slug}: a tab list with no name, whose tabs control no tab panel and have no aria-current`, async ({ page }) => {
+    test(`${slug}: a tab list with no name, whose tabs control no tab panel and have no aria-current or aria-description`, async ({ page }) => {
       // Written to fail when Flutter gives the bar other roles, a panel, or
       // aria-current.
       await openApp(page, slug);
@@ -147,6 +147,8 @@ test.describe('a NavigationBar\'s roles (FL-830, FL-851)', () => {
         await expect(tab).toHaveAttribute('aria-selected', String(name === 'Home'));
         expect(await tab.getAttribute('aria-controls'), name).toBeNull();
         expect(await tab.getAttribute('aria-current'), name).toBeNull();
+        // A description would be read between the name and the state.
+        expect(await tab.getAttribute('aria-description'), name).toBeNull();
       }
     });
   }
@@ -247,6 +249,7 @@ test('the VoiceOver walk\'s readings of the page are what its judge expects, bef
     expect(await read(slug, 'home'), slug).toEqual(stateOf(slug, 'home'));
     await destination(page, slug, 'Orders').focus();
     await page.waitForTimeout(300);
+    expect(await read(slug, 'focused'), slug).toEqual(stateOf(slug, 'focused'));
     await page.keyboard.press('Enter');
     await expect(page.getByText(TEXTS[1], { exact: true })).toBeVisible();
     await page.waitForTimeout(700);

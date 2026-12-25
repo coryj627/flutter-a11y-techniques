@@ -55,6 +55,13 @@ How each platform was looked at, and the raw output:
   (`ProbeI15UITests.swift.txt`, run by `ios_probe.sh.txt`): the elements,
   the keys, and VoiceOver's speech. Output: `ios.txt`.
 
+- **Android, the committed tests**: `talkback_first_run.md` is the first run
+  of I15's TalkBack walk, kept because it corrected an expectation. The row
+  `i15-bad-order-changes-orders-opened` was expected to say "Home Tab 2 of
+  3" and said nothing in three walks out of three. `android_320x640.txt` is
+  the Android tree and keyboard tests at 320 by 640
+  (`android_320x640.sh.txt`, under the device lock).
+
 What was not measured: VoiceOver on the web. TalkBack's command for the next
 heading: Meta+H, Alt+H and Meta+Alt+H did not move by heading (Meta+H opened
 the launcher). A screen reader on the drawer (p11, p12).

@@ -40,16 +40,28 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   ([talkback-android.md](../evidence/V06/talkback-android.md)).
   TalkBack says the same of a `BottomNavigationBar`, and of a
   `NavigationRail` without "Button". No parameter of any of them changes it.
+  The good example also meets three smaller limitations: the pane title
+  stays the first screen's ([FL-305](../flutter-limitations.md#fl-305)), the
+  landmark does nothing ([FL-019](../flutter-limitations.md#fl-019)), and
+  the labels stop growing at 130% of the text size
+  ([FL-550](../flutter-limitations.md#fl-550)).
 - **iOS.** VoiceOver says each destination's name, its place, whether it is
   selected, and "Button". The bar comes after the page, and the screen's
-  title is a heading. Every requirement stated for iOS is met. The landmark
-  does nothing there ([FL-019](../flutter-limitations.md#fl-019)), and no
-  source asks for it on iOS.
+  title is a heading. Every requirement stated for iOS is met. The good
+  example meets two smaller limitations: the landmark does nothing
+  ([FL-019](../flutter-limitations.md#fl-019)), which no source asks for on
+  iOS, and the labels stop growing at 130% of the text size
+  ([FL-550](../flutter-limitations.md#fl-550)).
 - **Web.** The main destinations have to be links in a `nav` (R4). No
   navigation widget gives links
   ([FL-831](../flutter-limitations.md#fl-831)): a `NavigationBar` gives
   tabs, a `BottomNavigationBar` buttons. This is the one requirement that
-  both bars fail, and the status rests on it. The table shows the rest.
+  both bars fail, and the status rests on it. The good example also meets
+  the limitations of `NavigationBar`'s tabs: no tab panels
+  ([FL-830](../flutter-limitations.md#fl-830)), a tab list with no name
+  (FL-851), no arrow keys (FL-852), and labels that stop growing at 130% of
+  the text size ([FL-550](../flutter-limitations.md#fl-550)). The table
+  shows the rest.
 
 The two bars on the web, each inside the same landmark (the probe, p02 and
 p14; text size from V05's probe, m7 and m8):
@@ -153,7 +165,11 @@ and Account, each with a title, a line of text, a button and a count.
 
 **`bad-order-changes`.** Focus stays in its place in the bar when a page
 opens, and that place now holds another destination. It is the same defect,
-seen from the keyboard and from a screen reader. The destinations move
+seen from the keyboard and from a screen reader. TalkBack does not tell the
+user: when Orders is opened its focus is on the place that now holds Home,
+and it says nothing
+([talkback-android.md](../evidence/I15/talkback-android.md)). The
+destinations move
 because the user went to another screen, not because the user asked for
 another order, so 3.2.3's exception ("unless a change is initiated by the
 user") does not cover it.
@@ -195,10 +211,10 @@ example is the shape of the first failed example of the ACT rule
 | --- | --- |
 | L1 widget tests | Guidelines in light and dark on the example and all three screens; no overflow at 200% text at 320 by 640. What a screen reader comes to on each screen, whole and in order, as Android and as iOS. One unnamed landmark and one heading, but neither in `bad-no-bypass`; the control with each alone. The bar's roles, and no tab panel. That none of the four navigation widgets gives a link. Tab, Enter, Space, Left, Right, Home and End. The bar under a page that scrolls, with the `FocusTraversalGroup` and without. |
 | L3 web | Each screen in the order of Chromium's accessibility tree: landmark, heading, tab list, tabs, buttons, texts, `aria-selected`, `aria-current`; the document's title. No tab panel, `aria-controls` or `aria-current` on a `NavigationBar`. The landmark is no Tab stop. Tab, Shift+Tab, Enter, Space, and that the arrow keys, Home and End do nothing. A plain HTML `nav` read by the same helper. |
-| L3 Android | Each screen's nodes in the order of the tree, with class, name, selected and heading. Tab to every destination, Enter and Space, where focus is after each; Left and Right. |
+| L3 Android | Each screen's nodes in the order of the tree, with class, name, selected and heading. Tab through the whole screen and round to Back; Enter and Space, where focus is after each; Left and Right. |
 | L3 iOS | Each screen's destinations from left to right, with name and selected; the bar's place. Tab to each destination and to the page's button, Enter and Space, Left and Right, each shown by what opens. |
 | L4 TalkBack | On Home the title and each destination; Orders opened, and all that is said; the new title. Whole utterances (STRICT). TalkBack's focus after Orders is opened. |
-| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; the whole Orders screen. |
+| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; one move on from Orders' place and one back, which show where the cursor is, since the last utterance is given however old it is; the whole Orders screen. |
 | L4 VoiceOver web | Section 6.1. Not recorded yet. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
@@ -212,7 +228,19 @@ technique rests on this table.
 Chromium only. Each row's speech is compared whole with `EXPECTED`
 (`web_tests/vo/i15_vo_walks.js`), after VoiceOver's hints are taken out, and
 each reading of the page after it with `stateOf`: the page shown, the
-document's title and, on `opened`, the element with DOM focus.
+document's title and, from `focused` on, the element with DOM focus. Orders
+on the page and in the title shows that VoiceOver's activation arrived.
+
+Nothing said is left out. A phrase said again after a silence is kept. What
+is said after a row's capture is read before the next row's action, shown
+as "[late]", and judged with that row: it can make the row worse and never
+supplies what the row missed. A row that heard only a hint or a
+notification is incomplete, and is recorded again; one that heard nothing is
+wrong. Nothing new after Orders is opened is right only where VoiceOver's
+hint, or an empty phrase, was the last thing read before, so that a phrase
+said again would have been read as new. VoiceOver's hints come in two forms, with and
+without ", inside of web content" (both are in S06's and V06's recordings);
+both are known, as hints only.
 
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
@@ -221,9 +249,11 @@ document's title and, on `opened`, the element with DOM focus.
 | all | `text`, `action`, `count` | "Two parcels are on their way.", "Track parcels button", "Activations: 0" | the same |
 | all but `bad-no-current` | `home`, `orders`, `account` | "Home selected tab, 1 of 3", "Orders tab, 2 of 3", "Account tab, 3 of 3" | the same |
 | `bad-no-current` | `home`, `orders`, `account` | "Home button", "Orders button", "Account button" | the same |
+| all but `bad-no-current` | `focused` (Orders given DOM focus) | "Orders tab, 2 of 3" (expected) | the same |
+| `bad-no-current` | `focused` | "Orders button" (expected) | the same |
 | `good-navigation-bar`, `bad-no-bypass` | `opened` | "Orders selected tab, 2 of 3" (expected) | the same |
 | `bad-order-changes` | `opened` | "Home tab, 2 of 3" (expected) | the same |
-| `bad-no-current` | `opened` | nothing (expected); `after` shows that the capture was live | the same |
+| `bad-no-current` | `opened` | nothing (expected); `after` shows that the capture was live | the same, and "Orders button" said again, which does not say that Orders is the current one either |
 | all but `bad-no-current` | `after` | "Account tab, 3 of 3" | the same |
 | `bad-no-current` | `after` | "Account button" | the same |
 
@@ -257,7 +287,8 @@ The probe is in
   do nothing on the web (FL-852).
 
 **Not done yet.** Web VoiceOver (section 6.1). A `NavigationBar` with a
-badge or a disabled destination. Right-to-left. A page with two navigation
+badge or a disabled destination. Right-to-left. How well keyboard focus
+shows on a destination (V14 has the measure). A page with two navigation
 landmarks (I16). TalkBack's and VoiceOver's own heading navigation: three
 key combinations tried for TalkBack in the probe did not move by heading, so
 that a heading can be jumped to rests on the heading flag and on "Heading"

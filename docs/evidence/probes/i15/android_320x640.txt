@@ -1,0 +1,15 @@
+== Physical size: 1080x2424 Override size: 320x640  Physical density: 420 Override density: 160 
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :url_launcher_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preDebugAndroidTestBuild SKIPPED
+Starting 4 tests on Pixel_10a(AVD) - 17
+> Task :app:connectedDebugAndroidTest
+dev.fluttera11y.flutter_a11y_techniques.I15NavigationStructureTest > talkBackWalk[Pixel_10a(AVD) - 17] [33mSKIPPED [0m
+BUILD SUCCESSFUL in 52s
+  <testsuite name="dev.fluttera11y.flutter_a11y_techniques.I15NavigationStructureTest" tests="4" failures="0" errors="0" skipped="1" time="37.487" timestamp="2026-12-24T23:52:24" hostname="localhost">
+    <testcase name="theArrowKeysMoveBetweenTheDestinationsWithoutOpeningOne" classname="dev.fluttera11y.flutter_a11y_techniques.I15NavigationStructureTest" time="11.201" />
+    <testcase name="eachScreenInTheTreesOrder" classname="dev.fluttera11y.flutter_a11y_techniques.I15NavigationStructureTest" time="11.975" />
+    <testcase name="tabReachesEveryDestinationInOrderAndEnterAndSpaceOpenThem" classname="dev.fluttera11y.flutter_a11y_techniques.I15NavigationStructureTest" time="14.31" />
+    <testcase name="talkBackWalk" classname="dev.fluttera11y.flutter_a11y_techniques.I15NavigationStructureTest" time="0.001">
+      <skipped />
