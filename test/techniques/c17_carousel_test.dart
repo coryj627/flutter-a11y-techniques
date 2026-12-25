@@ -939,45 +939,41 @@ void main() {
     });
 
     testWidgets('FL-865: CarouselView.weighted(flexWeights: [1]) says it ends '
-        'too early: animateToItem(4) stops short, and at 379.4 a swipe does '
-        'not pass slide 3. PageView reaches slide 5 by both', (tester) async {
+        'too early: animateToItem(4) reaches slide 5 with frames of 16 ms and '
+        'stops short with frames of 50. jumpTo and a PageView get there with '
+        'both', (tester) async {
       final handle = tester.ensureSemantics();
       ScrollPosition position() =>
           tester.state<ScrollableState>(find.byType(Scrollable)).position;
-      Future<List<String>> swipes() async {
-        final seen = <String>[];
-        for (var i = 0; i < 5; i++) {
-          await _swipe(tester, -1);
-          seen.add(inTree());
-        }
-        return seen;
-      }
-
       final carousel = CarouselController();
       addTearDown(carousel.dispose);
-      await pump(tester, weighted(controller: carousel));
-      // The last slide is four widths away; one slide and one with no width
-      // are built, so their average is half a width.
-      expect(position().maxScrollExtent, moreOrLessEquals(1.5 * 379.4));
-      carousel.animateToItem(4);
-      await tester.pumpAndSettle();
-      expect(inTree(), '2');
-      await pump(tester, weighted());
-      expect(await swipes(), ['2', '3', '3', '3', '3']);
-
       final pages = PageController();
       addTearDown(pages.dispose);
-      await pump(tester, PageView(controller: pages, children: slides()));
-      expect(position().maxScrollExtent, moreOrLessEquals(4 * 379.4));
-      pages.animateToPage(
-        4,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.ease,
-      );
-      await tester.pumpAndSettle();
-      expect(inTree(), '5');
-      await pump(tester, PageView(children: slides()));
-      expect(await swipes(), ['2', '3', '4', '5', '5']);
+      for (final (ms, animated) in [(16, '5'), (50, '4')]) {
+        Future<void> settle() =>
+            tester.pumpAndSettle(Duration(milliseconds: ms));
+        await pump(tester, weighted(controller: carousel));
+        // The last slide is four widths away; one slide and one with no
+        // width are built, so their average is half a width.
+        expect(position().maxScrollExtent, moreOrLessEquals(1.5 * 379.4));
+        carousel.animateToItem(4);
+        await settle();
+        expect(inTree(), animated, reason: 'animateToItem, $ms ms');
+        await pump(tester, const SizedBox());
+        await pump(tester, weighted(controller: carousel));
+        carousel.jumpTo(4 * 379.4);
+        await settle();
+        expect(inTree(), '5', reason: 'jumpTo, $ms ms');
+        await pump(tester, PageView(controller: pages, children: slides()));
+        expect(position().maxScrollExtent, moreOrLessEquals(4 * 379.4));
+        pages.animateToPage(
+          4,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
+        await settle();
+        expect(inTree(), '5', reason: 'PageView, $ms ms');
+      }
       handle.dispose();
     });
   });

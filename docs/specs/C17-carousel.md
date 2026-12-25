@@ -45,6 +45,9 @@ moves by itself, or something before the slides stops it.
   counted in the status, as in F17. A group's name is read as text of its
   own ([FL-320](../flutter-limitations.md#fl-320)). What the iOS document
   asks for (R1, R3, R11) is counted on iOS.
+- **iOS**: in `good-material` VoiceOver makes one stop that says nothing,
+  before the slide (C07's FL-855). It costs one swipe, the slide is read
+  whole after it, and no status rests on it. `PageView` has no such stop.
 
 The web limitation is for the principal to confirm with the owner. The
 Android and iOS statuses are proposed: their tests have not been run yet.
@@ -109,7 +112,7 @@ Decisions:
   that stops on focus and hover would be a mechanism of the project's own.
 - No Cupertino example: Cupertino has no carousel.
 - `good-widgets` comes first and is the one recommended, because it needs
-  no workaround.
+  no workaround and has no silent stop on iOS.
 - `bad-tappable-slides` has one cause, `enableSplash`, and its text names
   both things it does: the slide shown is a control that does nothing, and
   so is the next one, out of view. It has no button in its slides, since
@@ -128,6 +131,13 @@ settled there:
 - The endless view of `good-material` was gone back in from the first slide
   for three rounds, by the button and by swipes, with the width changed in
   between: slide, text and Tab order agreed every time (widget tests).
+- `animateToItem` over several slides stops short when a frame comes late
+  (FL-865). The first runs showed it in every test, because their frames
+  were 100 ms long; at a real frame rate it gets there.
+- On iOS the silent stop of FL-855 is in a plain sideways scroll view and in
+  every `CarouselView` tried, and not in `PageView`. After Next, VoiceOver
+  went on from the button into the whole new slide in both passes of six
+  launches of each good example.
 - A text set from an index callback says every slide passed on the way
   round.
 
