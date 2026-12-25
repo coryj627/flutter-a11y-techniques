@@ -77,6 +77,8 @@ LONGEST = {
 }
 with open(os.path.join(VO, "i13_vo_walks.js")) as _walks:
     TIME_LIMIT = int(re.search(r"^export const TIME_LIMIT = (\d+) \* 60 \* 1000;$", _walks.read(), re.M)[1]) * 60_000
+    _walks.seek(0)
+    MOST_MOVES = int(re.search(r"^const MOVES = \{ most: (\d+),", _walks.read(), re.M)[1])
 ROWS = [(slug, key) for slug, rows in RIGHT.items() for key in rows]
 
 # One scenario: `says`, the rows whose reading is not RIGHT's; `after`, ms
@@ -365,6 +367,40 @@ class I13Waits(unittest.TestCase):
             [got] = drops(slug, {"silent": {0: 2, 1: 2, 5: 1}}, right=LONGEST[slug])
             self.assertEqual(got["verdicts"], {"walk": "right"}, got["lines"])
 
+    def test_speech_after_the_last_move_that_is_allowed_is_the_captures(self):
+        # Every phrase is heard, and the status after the last move's 1.2 s, or
+        # within them.
+        for slug, silent in (("bad-drag-only", {0: 2, 1: 2, 5: 2}), ("bad-actions-only", {0: 2, 1: 2, 4: 2, 6: 2})):
+            texts = LONGEST[slug]["walk"]
+            self.assertEqual(len(texts) + sum(silent.values()), MOST_MOVES)
+            for more in ({}, {"after": 300}, {"after": 2900}, {"hints": False}):
+                with self.subTest(slug=slug, **more):
+                    [got] = drops(slug, {"silent": silent, **more}, right=LONGEST[slug])
+                    self.assertEqual(got["verdicts"], {"walk": "right"}, got["lines"])
+                    self.assertEqual([s["id"] for s in got["sent"]].count("next"), MOST_MOVES)
+                    # Its hint may come after the end.
+                    self.assertIn("Nothing moved yet", got["lines"][-1].split("later: ")[0])
+                    self.assertLess(got["end"], TIME_LIMIT - 60_000)
+
+    def test_a_walk_that_uses_up_its_moves_before_the_end_is_incomplete(self):
+        reason = f"the end was not reached in {MOST_MOVES} moves"
+        spread = {"bad-drag-only": {0: 2, 1: 2, 5: 2}, "bad-actions-only": {0: 2, 1: 2, 4: 2, 6: 2}}
+        for slug, silent in spread.items():
+            texts = LONGEST[slug]["walk"]
+            for hints in (True, False):
+                with self.subTest(slug=slug, hints=hints):
+                    # One silent move more: the status would be the nineteenth's.
+                    [got] = drops(slug, {"silent": {**silent, 3: 1}, "hints": hints}, right=LONGEST[slug])
+                    self.assertEqual(got["verdicts"], {"walk": "incomplete"}, got["lines"])
+                    self.assertIn(f"(incomplete: {reason})", got["lines"][-1])
+                    self.assertEqual([s["id"] for s in got["sent"]].count("next"), MOST_MOVES)
+                    self.assertLess(got["end"], TIME_LIMIT - 60_000)
+            with self.subTest(slug=slug, wrong=True):
+                stray = [*texts[:3], "Move Lake loop down button", *texts[3:]]
+                [got] = drops(slug, {"silent": silent}, right={"walk": stray})
+                self.assertEqual([s["id"] for s in got["sent"]].count("next"), MOST_MOVES)
+                self.assertEqual(got["verdicts"], {"walk": "wrong"}, got["lines"])
+
     def test_a_walk_that_ends_so_is_still_wrong_for_what_was_wrong(self):
         texts = LONGEST["bad-actions-only"]["walk"]
         stray = [*texts[:6], "Move Lake loop down button", *texts[6:]]
@@ -372,14 +408,20 @@ class I13Waits(unittest.TestCase):
         self.assertEqual(got["verdicts"], {"walk": "wrong"}, got["lines"])
 
     def test_the_time_limit_covers_the_longest_walk(self):
-        # Every text with no hint, three silent moves after the longest, the
-        # rows' own listening, the two seconds it listens on, 10 at most, what
-        # the click and Back may take, and a minute for VoiceOver's start.
+        # Every text with no hint, and the silent moves that cost most: three
+        # after the longest text, which end the walk, or two after each of the
+        # longest until no move is left. Then the rows' own listening, the two
+        # seconds it listens on, 10 at most, what the click and Back may take,
+        # and a minute for VoiceOver's start.
         for slug, rows in LONGEST.items():
-            texts = ["heading level 2 Example", "Back button", *rows["walk"]]
-            texts += 3 * [max(texts, key=len)]
-            [waits] = node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(JSON.stringify([s.longestWait({json.dumps(texts)})]));")
-            self.assertLess(waits + 1200 * (len(texts) - 1) + 10_000 + 25_000 + 60_000, TIME_LIMIT, slug)
+            walked = rows["walk"]
+            longest = sorted(walked[:-1], key=len, reverse=True)
+            spread = [text for text in longest for _ in range(2)][:MOST_MOVES - len(walked)]
+            for silent in (3 * longest[:1], spread):
+                texts = ["heading level 2 Example", "Back button", *walked, *silent]
+                [waits] = node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(JSON.stringify([s.longestWait({json.dumps(texts)})]));")
+                with self.subTest(slug=slug, silent=len(silent)):
+                    self.assertLess(waits + 1200 * (len(texts) - 1) + 10_000 + 25_000 + 60_000, TIME_LIMIT)
 
 
 @unittest.skipUnless(NODE, "needs node")

@@ -415,13 +415,12 @@ function judgeCapture(slug, key, phrases, state, complete, unfinished) {
  * supplies what is missing. With `complete: false` the capture, or a step's
  * state, is not finished, and only what is already final is judged. With
  * `settled: false` more may still come in `late`, and silence is not final.
- * `stalled`: the walk gave up after MOVES.silent moves with nothing heard, so
- * the capture is not finished either, and never will be. `before` is
+ * `cut` is why a walk was ended before its end was heard, if it was: the
+ * capture is not finished either, and never will be. `before` is
  * VoiceOver's last phrase as the row's command was sent.
  */
-export function judge(slug, key, phrases, { late = [], state = null, complete = true, settled = true, stalled = false, before = null } = {}) {
-  const unfinished = stalled ? `nothing was heard on ${MOVES.silent} moves in a row` : 'the capture did not finish';
-  const { silent, ...alone } = judgeCapture(slug, key, phrases, state, complete && !stalled, unfinished);
+export function judge(slug, key, phrases, { late = [], state = null, complete = true, settled = true, cut = null, before = null } = {}) {
+  const { silent, ...alone } = judgeCapture(slug, key, phrases, state, complete && cut === null, cut ?? 'the capture did not finish');
   if (silent && onlyHint(late)) return incomplete(HINT_ALONE);
   if (silent && late.every(isNotification) && equalHint(ROWS[slug][key], before)) {
     return incomplete('nothing new was said after a hint that this stop gives too: its words may be lost');
@@ -467,13 +466,13 @@ const MS = { step: 5000, walk: 1200 };
 const MOVES = { most: 18, silent: 3 };
 /**
  * A test's time limit: more than the longest walk can take with no hint at
- * all. That is bad-actions-only's if it stops after its 251 characters: the
- * waits after 12 commands with words and three silent moves, 206 s
- * (longestWait); the rows 17 s; listening on 10 s; the click and Back 25 s;
- * VoiceOver's start 60 s: 318 s. tool/test_voiceover_web_i13.py holds the
- * limit to that sum.
+ * all. That is bad-actions-only's if it uses up its moves, two silent ones
+ * after each of its longest texts: the waits after 12 commands with words and
+ * eight silent moves, 256 s (longestWait); the rows 23 s; listening on 10 s;
+ * the click and Back 25 s; VoiceOver's start 60 s: 374 s.
+ * tool/test_voiceover_web_i13.py holds the limit to that sum.
  */
-export const TIME_LIMIT = 6 * 60 * 1000;
+export const TIME_LIMIT = 7 * 60 * 1000;
 
 /**
  * The walk of one example. `click()` puts keyboard focus in the page,
@@ -487,8 +486,9 @@ export const TIME_LIMIT = 6 * 60 * 1000;
  * (speech_end.js). It waits so once more after the last row. What is said
  * meanwhile is the row's before, late. An announcement has no hint, so the
  * wait after a step lasts to its limit. A walk ends, incomplete, after three
- * moves in a row on which nothing was heard: a page that stops VoiceOver
- * does so in every attempt, and the run fails.
+ * moves in a row on which nothing was heard, and if its end was not heard
+ * once its last move's wait is over: a page that stops VoiceOver does so in
+ * every attempt, and the run fails.
  *
  * Every phrase is judged and held as it is heard, late or not, with its
  * row; the row again when its listening has ended and, for a step, its
@@ -522,21 +522,21 @@ export async function walk({ browser, slug, log, end, wait, now = Date.now, clic
     }
     for (const key of Object.keys(ROWS[slug])) {
       const [phrases, late] = [[], []];
-      let [state, complete, settled, stalled] = [null, false, false, false];
+      let [state, complete, settled, cut] = [null, false, false, null];
       let [heard, silent] = [true, 0]; // on the last move; the silent moves in a row before now
       let [before, since] = [null, 0]; // the last phrase as the command was sent; how many of `phrases` there were
       const from = key === 'walk' ? 'Back, which has DOM focus' : null;
-      const judged = () => judge(slug, key, phrases, { late, state, complete, settled, stalled, before: emptied ? null : before });
+      const judged = () => judge(slug, key, phrases, { late, state, complete, settled, cut, before: emptied ? null : before });
       const recordOf = (verdict) => record(browser, slug, key, phrases, verdict, { late, state, from });
       const hold = () => log.hold(key, recordOf(heldOf(judged())));
       const atEnd = () => phrases.some((p) => speech(p) === NOTHING);
       const command = end.command({ step: activate, walk: next }[key] ?? (() => focus(key)));
       const moves = key === 'walk' ? MOVES.most : 1;
-      for (let move = 1; move <= moves && !atEnd() && !stalled; move++) {
+      for (let move = 1; move <= moves && !atEnd() && cut === null; move++) {
         await finished();
         await ear.row((phrase, isLate) => {
-          // Between two moves of a walk it is still the same capture.
-          (isLate && (move === moves || atEnd() || stalled) ? late : phrases).push(phrase);
+          // A walk is one capture until its last move's wait is over.
+          (isLate && (key !== 'walk' || atEnd() || cut !== null) ? late : phrases).push(phrase);
           heard = true;
           hold();
         }, () => {
@@ -549,10 +549,14 @@ export async function walk({ browser, slug, log, end, wait, now = Date.now, clic
           const equal = !heard && !emptied && equalHint(ROWS[slug][key], before);
           if (move > 1 && (equal || onlyHint(phrases.slice(since)))) phrases.push(GAP);
           [heard, emptied, before, since] = [false, false, last, phrases.length];
-          stalled = silent === MOVES.silent && !atEnd();
+          if (silent === MOVES.silent && !atEnd()) cut = `nothing was heard on ${MOVES.silent} moves in a row`;
           // Heard since the last move closed: no move past the end.
-          return atEnd() || stalled ? undefined : command();
+          return atEnd() || cut !== null ? undefined : command();
         }, MS[key] ?? 3000);
+      }
+      if (key === 'walk' && !atEnd() && cut === null) {
+        await finished();
+        if (!atEnd()) cut = `the end was not reached in ${MOVES.most} moves`;
       }
       if (key === 'step') state = await readState();
       complete = true;

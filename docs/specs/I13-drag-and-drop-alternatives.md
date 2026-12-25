@@ -184,7 +184,8 @@ Before each command the walk waits for VoiceOver's hint on the stop before, or
 for a limit made from the length of what it said
 (`web_tests/vo/speech_end.js`), and so once more after the last; what is said
 meanwhile is the row's before. A walk on which nothing was heard on three moves
-in a row ends there, incomplete.
+in a row ends there, incomplete, and so does one whose end was not heard in 18
+moves and the wait after them.
 
 VoiceOver's hints ("You are currently on a button") are no speech of a row, and
 a row on which only a hint was heard, late or not, is incomplete: VoiceOver's
