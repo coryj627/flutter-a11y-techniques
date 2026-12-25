@@ -52,12 +52,17 @@ import { withListener } from './listener.js';
  * content" or without them; how to act; and the "more content" sentence.
  */
 const HINTS = [
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|(?:empty|tab) group|selectable text|text element|(?:secure )?text field|search (?:text )?field|check ?box|combo box|list box|menu (?:item|bar)|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|alert dialog|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:(?:selected )?radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|(?:empty|tab) group|selectable (?:text|list item)|text element|(?:secure )?text field|search (?:text )?field|check ?box|combo box|list box|menu (?:item|bar)|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|alert dialog|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
 
-/** The roles VoiceOver's hints name on each kind of stop; every one has been recorded on such a stop. */
+/**
+ * The roles VoiceOver's hints name on each kind of stop; every one has been
+ * recorded on such a stop. None of C17's is a text in a list item, on which
+ * I16's recording has "selectable list item", or a radio button, on which
+ * I13's has "selected radio button": both are read whole, and are wrong here.
+ */
 const BUTTON = ['button', 'button, group', 'group'];
 const GROUP = ['group'];
 const TEXT = ['selectable text'];

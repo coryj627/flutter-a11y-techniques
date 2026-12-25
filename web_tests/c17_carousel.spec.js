@@ -6,7 +6,7 @@
 // docs/specs/C17-carousel.md. Runs against the release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, MOVES, ROWS, commands, judge } from './vo/c17_vo_walks.js';
+import { ALL as WALKED, MOVES, ROWS, commands, judge, speech } from './vo/c17_vo_walks.js';
 
 const SLIDES = [
   ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
@@ -532,6 +532,26 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 6), text, ...WALK.slice(6)])).toBe('right');
     expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 7), text, ...WALK.slice(7)])).toBe('wrong');
   });
+
+  // As I16's and I13's recordings have them, in Chromium.
+  for (const [what, hint] of [
+    ['a text in a list item', 'You are currently on a selectable list item.'],
+    ['a chosen radio button', 'You are currently on a selected radio button, 1 of 4.'],
+  ]) {
+    test(`VoiceOver's hint on ${what} is taken whole, never as speech, and is wrong on every stop`, () => {
+      expect(speech(hint)).toBe('');
+      expect(speech(`Slide 2 of 5 ${hint}`)).toBe('Slide 2 of 5');
+      for (const [i, phrase] of WALK.entries()) {
+        for (const said of [[phrase, hint], [`${phrase} ${hint}`]]) {
+          expect(verdict('good-widgets', 'walk', [...WALK.slice(0, i), ...said, ...WALK.slice(i + 1)]), said.join(' / ')).toBe('wrong');
+        }
+      }
+      expect(verdict('good-widgets', 'walk', [hint])).toBe('incomplete');
+      expect(verdict('good-material', 'step', [hint], { state: stepped })).toBe('incomplete');
+      expect(verdict('good-widgets', 'next', [hint, NEXT])).toBe('right');
+      expect(judge('good-widgets', 'next', [NEXT, hint]).reason).toBe(`"${hint}" names a role that is not here`);
+    });
+  }
 
   test('the order counts, and a phrase said twice is wrong, also after a notification', () => {
     const two = ['Slide 2 of 5', 'Next slide button'];

@@ -30,6 +30,12 @@ const readState = (page, slug) => page.evaluate(([id, slides]) => {
   };
 }, [`c17-${slug}`, SLIDES]);
 
+// The longest walk may make 23 moves (MOVES) and has two rows before it. A
+// move with what is heard after it takes up to 8 seconds, so 200, and VoiceOver's
+// start and the waits between the rows come on top: the 180 seconds of the
+// config would stop a slow walk that is right.
+test.describe.configure({ timeout: 6 * 60 * 1000 });
+
 const begin = keepAttempts(test, abortedRecord);
 
 for (const slug of ALL) {

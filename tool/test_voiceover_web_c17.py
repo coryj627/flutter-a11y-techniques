@@ -41,7 +41,9 @@ ON = {
 # None of the stops is any of these.
 OTHER = [LIST, f"{LIST}.", f"You are currently on a list, inside of web content. {LIST}.",
          "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
-         "You are currently on a empty group, inside of web content."]
+         "You are currently on a empty group, inside of web content.",
+         # I16's and I13's: neither may be cut in two and read as speech.
+         "You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4."]
 WRONG = "Back button"
 
 NEXT = ["Next slide button Recipes of the week group"]
