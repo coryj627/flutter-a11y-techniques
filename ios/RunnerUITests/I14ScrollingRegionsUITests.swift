@@ -240,10 +240,56 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     return Sight.isScrolledAway(frame(slug, name), view: view, all.dropLast() + [window()])
   }
 
+  /// Where everything with a test identifier of the example is, from one
+  /// snapshot of the tree.
+  private func everything() -> [String: CGRect] {
+    guard let root = try? app.snapshot() else { return [:] }
+    var out: [String: CGRect] = [:]
+    func visit(_ e: any XCUIElementSnapshot) {
+      if e.identifier.hasPrefix("i14-") { out[e.identifier] = e.frame }
+      e.children.forEach(visit)
+    }
+    visit(root)
+    return out
+  }
+
+  /// Waits until everything has been in the same place for a second: the
+  /// frames of a scroll can come late on a slow machine, and a place read
+  /// between two of them is not where it ends. Fails after 15 seconds.
+  private func standsStill(file: StaticString = #filePath, line: UInt = #line) {
+    let end = Date().addingTimeInterval(15)
+    var last = everything()
+    var since = Date()
+    while true {
+      usleep(100_000)
+      let at = Date()
+      let now = everything()
+      if now.isEmpty || now != last {
+        last = now
+        since = Date()
+      } else if at.timeIntervalSince(since) >= 1 {
+        return
+      }
+      if Date() > end { return XCTFail("still moving after 15 seconds, last at \(now)", file: file, line: line) }
+    }
+  }
+
+  /// Waits up to 3 seconds for the text to have moved (`hasMoved`), and for it
+  /// to stand still; whether it has moved then.
+  private func moved(_ slug: String, from start: CGFloat, outside: (name: String, frame: CGRect), file: StaticString = #filePath, line: UInt = #line) -> Bool {
+    let end = Date().addingTimeInterval(3)
+    while !hasMoved(slug, from: start, outside: outside) {
+      if Date() > end { return false }
+      usleep(100_000)
+    }
+    standsStill(file: file, line: line)
+    return hasMoved(slug, from: start, outside: outside)
+  }
+
   /// Whether the text has moved from `start` (see `top`): the screen is still
   /// there, with `outside` where it was and some part of the text in view. A
   /// screen that closed has not moved its text.
-  private func moved(_ slug: String, from start: CGFloat, outside: (name: String, frame: CGRect)) -> Bool {
+  private func hasMoved(_ slug: String, from start: CGFloat, outside: (name: String, frame: CGRect)) -> Bool {
     guard top(slug) != start, frame(slug, outside.name) == outside.frame else { return false }
     let all = views()
     return (Self.parts + Self.moreParts).contains { name in frame(slug, name).map { Sight.inside($0, all) != nil } ?? false }
@@ -298,8 +344,9 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   }
 
   private func lineUp() { press(XCUIKeyboardKey.upArrow.rawValue, .command, named: "Arrow Up") }
-  private func tab() { press(XCUIKeyboardKey.tab.rawValue, named: "Tab") }
-  private func shiftTab() { press(XCUIKeyboardKey.tab.rawValue, .shift, named: "Tab") }
+  /// Tab and Shift+Tab scroll what they reach into view.
+  private func tab() { press(XCUIKeyboardKey.tab.rawValue, named: "Tab"); standsStill() }
+  private func shiftTab() { press(XCUIKeyboardKey.tab.rawValue, .shift, named: "Tab"); standsStill() }
   /// "\n", as the other suites send Enter: XCUIKeyboardKey.return did not
   /// arrive as a key.
   private func enter() { press("\n", named: "Enter") }

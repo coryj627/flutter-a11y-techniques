@@ -17,6 +17,7 @@ package dev.fluttera11y.flutter_a11y_techniques
 
 import android.app.UiAutomation
 import android.graphics.Rect
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
@@ -352,7 +353,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         while (focused() != expected && System.currentTimeMillis() < end) Thread.sleep(100)
         assertEquals("after ${chord.joinToString("+")}", expected, focused())
         // Tab scrolls what it reaches into view.
-        Thread.sleep(500)
+        settled(::everything)
     }
 
     private fun box(n: AccessibilityNodeInfo) = rect(n).let { r ->
@@ -407,55 +408,124 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         assertTrue("$name is scrolled away: $part of ${box(view)}", isScrolledAway(part, box(view), clips(view)))
     }
 
-    /** What of each part of the text has been in view, at one stop or another. */
-    private inner class Shown(private val slug: String, private val names: List<String>) {
-        private val pieces = mutableMapOf<String, MutableList<Pair<Double, Double>>>()
-
-        fun look() {
-            for (name in names) {
-                val n = find(id(slug, name)) ?: continue
-                shownOf(box(n), fullSize(slug, name), clips(n))?.let { pieces.getOrPut(name) { mutableListOf() } += it }
-            }
-        }
-
-        fun assertAll(why: String) {
-            for (name in names) assertTrue("$why: all of $name comes into view: ${pieces[name]}", coverAll(pieces[name].orEmpty(), fullSize(slug, name).second))
-        }
+    /** Where a part of the example is, and everything that clips it. */
+    private data class Place(val box: Box, val clips: List<Box>) {
+        override fun toString() = "${box.top} to ${box.bottom} in ${clips.first().run { "$top to $bottom" }}"
     }
 
-    /** Where the parts of the example in view are: it changes when they scroll. */
-    private fun places(slug: String, names: List<String> = PARTS + MORE_PARTS): Map<String, String> =
-        names.mapNotNull { name -> find(id(slug, name))?.let { name to rect(it).toShortString() } }.toMap()
+    /**
+     * Whether all of each part of the text has been in view at one or another
+     * of [stops], where the parts were with the scroll at rest ([settled]).
+     * Fails with every stop, and where each part was seen there.
+     */
+    private fun assertAllShown(why: String, slug: String, names: List<String>, stops: List<Map<String, Place>>) {
+        fun piece(name: String, at: Map<String, Place>) = at[name]?.let { shownOf(it.box, fullSize(slug, name), it.clips) }
+        val short = names.filterNot { name -> coverAll(stops.mapNotNull { piece(name, it) }, fullSize(slug, name).second) }
+        val seen = stops.withIndex().joinToString("") { (i, at) ->
+            "\n  stop $i: " + at.entries.joinToString("; ") { (name, place) ->
+                "$name at $place, shows ${piece(name, at) ?: "no piece"}"
+            }
+        }
+        assertTrue("$why: not all of $short comes into view. The stops:$seen", short.isEmpty())
+    }
+
+    /**
+     * Where the parts of the example in view are, all from one walk of the
+     * tree: it changes when they scroll. A look at a stop is one such read,
+     * and it counts only among reads that are all the same for [STILL] ms
+     * ([settled]).
+     */
+    private fun places(slug: String, names: List<String> = PARTS + MORE_PARTS): Map<String, Place> {
+        val ids = names.associateBy { id(slug, it) }
+        return all().filter { it.viewIdResourceName in ids && it.isVisibleToUser }
+            .associate { ids.getValue(it.viewIdResourceName) to Place(box(it), clips(it)) }
+    }
+
+    /** Where everything with a test identifier of the example is. */
+    private fun everything(): Map<String, String> =
+        all().filter { it.viewIdResourceName.orEmpty().startsWith("i14-") }.associate { it.viewIdResourceName to rect(it).toShortString() }
+
+    /**
+     * What [read] gives of the tree as the app has it now. UiAutomation keeps
+     * the nodes it has read until an event says that they changed, and an
+     * event can be late: the same answer twice from there would not say that
+     * nothing moves.
+     */
+    private fun <T> fresh(read: () -> T): T {
+        if (Build.VERSION.SDK_INT >= 34) automation.clearCache()
+        return read()
+    }
+
+    /**
+     * What [read] gives once it has given the same all through [STILL]
+     * milliseconds. A slow emulator draws a first frame or two of a scroll
+     * and the next one much later, so half a second after the first change
+     * may not be its end: a look in the middle of one scroll, and the next
+     * past the stop it was going to, miss what was in view there. Fails after
+     * 15 seconds.
+     */
+    private fun <T> settled(read: () -> T): T {
+        val end = System.currentTimeMillis() + 15_000
+        var last = fresh(read)
+        var since = System.currentTimeMillis()
+        while (true) {
+            Thread.sleep(100)
+            val at = System.currentTimeMillis()
+            val now = fresh(read)
+            if (now != last) {
+                last = now
+                since = System.currentTimeMillis()
+            } else if (at - since >= STILL) {
+                return now
+            }
+            assertTrue("still moving after 15 seconds, last at $now", System.currentTimeMillis() < end)
+        }
+    }
 
     /** The longest a key took to move something, in this test. */
     private var longest = 1_500L
 
     /**
-     * Runs [act] and waits up to 3 seconds for [read] to change; whether it
-     * did. Nothing left to read is no movement: the screen may have gone.
+     * Runs [act], waits up to 3 seconds after it for [read] to change, and
+     * gives what it reads once that has [settled]; null if nothing moved. A
+     * key's own way into the app is in [act] and takes none of the 3 seconds:
+     * on a slow emulator it used them up, and a key that scrolled was taken
+     * for one that did not. [before] has settled too, so the end of one scroll
+     * is not taken for the next key's: it is what the last movement came to,
+     * or is read here. Nothing left to read is no movement: the screen may
+     * have gone.
      */
-    private fun moves(read: () -> Any, act: () -> Unit): Boolean {
-        val before = read()
+    private fun <T : Any> movedTo(read: () -> T, before: T = settled(read), act: () -> Unit): T? {
         val start = System.currentTimeMillis()
         act()
-        while (System.currentTimeMillis() - start < 3_000) {
-            val now = read()
-            if (now != before && !(now is Map<*, *> && now.isEmpty())) {
-                longest = maxOf(longest, System.currentTimeMillis() - start)
-                Thread.sleep(500)
-                return true
+        val end = System.currentTimeMillis() + 3_000
+        while (System.currentTimeMillis() < end) {
+            if (fresh(read) != before) {
+                val took = System.currentTimeMillis() - start
+                val now = settled(read)
+                if (now != before && !(now is Map<*, *> && now.isEmpty())) {
+                    longest = maxOf(longest, took)
+                    return now
+                }
             }
             Thread.sleep(50)
         }
-        return false
+        return null
     }
+
+    /** Whether [act] moved what [read] gives ([movedTo]). */
+    private fun moves(read: () -> Any, act: () -> Unit) = movedTo(read, act = act) != null
+
+    /** Runs [act] until it moves nothing more; what [read] gives at each stop, the first one, [start], before any [act]. */
+    private fun <T : Any> stops(read: () -> T, start: T = settled(read), act: () -> Unit): List<T> =
+        generateSequence(start) { at -> movedTo(read, at, act) }.toList()
 
     /** Runs [act], which is to move nothing: waits as long as the slowest move took. */
     private fun assertStays(what: String, read: () -> Any, act: () -> Unit) {
-        val before = read()
+        val before = settled(read)
         act()
         Thread.sleep(longest)
-        assertEquals(what, before, read())
+        assertEquals(what, before, settled(read))
     }
 
     private fun scrollers(kind: String) = all().filter { it.type() == "android.widget.$kind" }
@@ -466,21 +536,21 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         device.swipe(r.centerX(), r.centerY(), r.centerX(), maxOf(r.centerY() - dp(by), 1), 20)
     }
 
-    private fun scrollsToTheEndAndBack(slug: String, where: String) {
-        val start = places(slug)
+    /** From [start], where the parts are at rest, to the end and back. */
+    private fun scrollsToTheEndAndBack(slug: String, where: String, start: Map<String, Place>) {
         assertWhole("$slug, focus on $where, before", slug, "booking")
         assertScrolledAway(slug, "contact")
-        val seen = Shown(slug, PARTS + MORE_PARTS).apply { look() }
-        var presses = 0
-        while (moves({ places(slug) }) { pageDown() }) { presses++; seen.look() }
+        val stops = stops({ places(slug) }, start) { pageDown() }
+        val presses = stops.size - 1
         assertTrue("$slug, focus on $where: Page Down moves the text", presses > 0)
-        seen.assertAll("$slug, focus on $where")
+        assertAllShown("$slug, focus on $where", slug, PARTS + MORE_PARTS, stops)
         val last = find(id(slug, "contact")) ?: throw AssertionError("$slug, focus on $where: the last part is not in view")
         val view = viewsRound(last).first()
         assertTrue("$slug, focus on $where: all of the last part is in view: ${box(last)} of ${box(view)}",
             isWholeAtTheEnd(box(last), fullSize(slug, "contact"), box(view), clips(last)))
-        while (places(slug) != start && moves({ places(slug) }) { pageUp() }) Unit
-        assertEquals("$slug, focus on $where: Page Up goes back to the start", start, places(slug))
+        var at = stops.last()
+        while (at != start) at = movedTo({ places(slug) }, at) { pageUp() } ?: break
+        assertEquals("$slug, focus on $where: Page Up goes back to the start", start, at)
         say("KEYS $slug, $where: Page Down $presses times to the end")
     }
 
@@ -493,13 +563,15 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
 
     private fun goodScreen(slug: String) {
         open(slug, keys = true)
-        scrollsToTheEndAndBack(slug, "nothing")
-        assertTrue("$slug: Control+Down moves the text", moves({ places(slug) }) { lineDown() })
-        pageUp(); Thread.sleep(700)
+        val start = settled { places(slug) }
+        scrollsToTheEndAndBack(slug, "nothing", start)
+        val down = movedTo({ places(slug) }, start) { lineDown() } ?: throw AssertionError("$slug: Control+Down does not move the text")
+        assertEquals("$slug: Page Up moves it back", start, movedTo({ places(slug) }, down) { pageUp() })
+        // Focus comes to Back and to Done with everything at rest again.
         tabTo("Back")
-        scrollsToTheEndAndBack(slug, "Back")
+        scrollsToTheEndAndBack(slug, "Back", fresh { places(slug) })
         tabTo(id(slug, "done"))
-        scrollsToTheEndAndBack(slug, "Done")
+        scrollsToTheEndAndBack(slug, "Done", fresh { places(slug) })
     }
 
     @Test fun goodMaterialTextMovesWithTheScrollKeys() = goodScreen("good-material")
@@ -539,14 +611,13 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         open(slug, keys = true)
         tabTo("Back")
         tabTo(id(slug, "save-booking"))
-        val seen = Shown(slug, PARTS).apply { look() }
         // Found, not scrolled to: `node` would move the page itself.
         val outside = { find(id(slug, "continue"))?.let { rect(it).toShortString() } ?: "(out of view)" }
         assertScrolledAway(slug, "save-refunds")
-        var presses = 0
-        while (moves({ places(slug) }) { pageDown() }) { presses++; seen.look() }
+        val stops = stops({ places(slug) }) { pageDown() }
+        val presses = stops.size - 1
         assertTrue("Page Down moves the box", presses > 0)
-        seen.assertAll("Page Down in the box")
+        assertAllShown("Page Down in the box", slug, PARTS, stops)
         assertWhole("the end of the last part", slug, "save-refunds")
         // FL-821: at the box's end Page Down does not go on to the page.
         // Only on a screen where the page has room to scroll is that seen;
@@ -559,7 +630,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
             tabTo(id(slug, "continue"))
             // From the top of the page there is room for Page Down.
             pageUp()
-            Thread.sleep(700)
+            settled(::everything)
             assertTrue("the control: the page, with focus on Continue", moves(outside) { pageDown() } && outside() != "(out of view)")
             say("KEYS $slug: at the end of the box Page Down did not move the page (FL-821); with focus on Continue it did")
         } else {
@@ -580,7 +651,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         tabTo("Back")
         tabTo(id(slug, "save-booking"))
         assertWhole("before", slug, "save-booking")
-        while (moves({ places(slug) }) { pageDown() }) Unit
+        stops({ places(slug) }) { pageDown() }
         assertWhole("at the end", slug, "save-refunds")
         assertScrolledAway(slug, "save-booking")
         for (part in PARTS.drop(1)) {
@@ -596,7 +667,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         tabTo("Back")
         for (part in PARTS) tabTo(id(slug, "save-$part"))
         assertWhole("before", slug, "save-refunds")
-        while (moves({ places(slug) }) { pageUp() }) Unit
+        stops({ places(slug) }) { pageUp() }
         assertWhole("at the start", slug, "save-booking")
         assertScrolledAway(slug, "save-refunds")
         for (part in PARTS.reversed().drop(1)) {
@@ -615,7 +686,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     private fun cardsAfterTheTrack(back: Boolean) {
         open(CARDS, keys = true)
         val row = { rect(scrollers("HorizontalScrollView").last()) }
-        val read = { BOATS.mapNotNull { b -> find(id(CARDS, b))?.let { b to rect(it).left } }.toMap() }
+        val read = { places(CARDS, BOATS) }
         val y = rect(node(id(CARDS, "alder"))).bottom + dp(40 - 8)
         val view = scrollers("HorizontalScrollView").last()
         assertTrue("the row and its track are on the screen", isWhole(box(view), box(view).run { width to height }, clips(view)) && y < rect(view).bottom)
@@ -623,7 +694,8 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         val boats = if (back) BOATS.reversed() else BOATS
         for (boat in if (back) BOATS else BOATS.take(1)) tabTo(id(CARDS, boat))
         assertWhole("before the track", CARDS, boats.first())
-        for (taps in 1..9) if (!moves(read) { device.click(if (back) row().left + dp(6) else row().right - dp(6), y) }) break
+        var at = settled(read)
+        for (taps in 1..9) at = movedTo(read, at) { device.click(if (back) row().left + dp(6) else row().right - dp(6), y) } ?: break
         assertWhole("the track's end", CARDS, boats.last())
         assertScrolledAway(CARDS, boats.first())
         // The first key after a touch only leaves touch mode.
@@ -647,8 +719,9 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         // The page itself may scroll, and the box with it, so what is
         // compared is which parts are in view and where in the box they are.
         val inBox = {
-            val top = scrollers("ScrollView").last().let { rect(it).top }
-            PARTS.mapNotNull { p -> find(id(slug, p))?.let { p to rect(it).top - top } }.toMap()
+            val nodes = all()
+            val top = rect(nodes.last { it.type() == "android.widget.ScrollView" }).top
+            nodes.filter { it.isVisibleToUser && it.viewIdResourceName in PARTS.map { p -> id(slug, p) } }.associate { it.viewIdResourceName to rect(it).top - top }
         }
         assertStays("Page Down with focus on nothing", inBox) { pageDown() }
         pageUp()
@@ -662,7 +735,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         tabTo("Back")
         tabTo(id(slug, "continue"))
         pageUp()
-        Thread.sleep(700)
+        settled(::everything)
         assertTrue("a finger scrolls it", moves(inBox) { swipeUp(scrollers("ScrollView").last(), 100) })
     }
 
@@ -682,14 +755,16 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         open(CARDS)
         scrollToEnd()
         val row = { rect(scrollers("HorizontalScrollView").last()) }
-        val read = { BOATS.mapNotNull { b -> find(id(CARDS, b))?.let { b to rect(it).left } }.toMap() }
+        val read = { places(CARDS, BOATS) }
         // The bar is the last 16 of the 40 dp under the cards.
         val y = rect(node(id(CARDS, "alder"))).bottom + dp(40 - 8)
+        var at = settled(read)
         var taps = 0
-        while (taps < 9 && moves(read) { device.click(row().right - dp(6), y) }) taps++
+        while (taps < 9) { at = movedTo(read, at) { device.click(row().right - dp(6), y) } ?: break; taps++ }
         assertTrue("a tap on the track moves the row", taps > 0)
         assertWhole("$taps taps reach the last card", CARDS, "hazel")
-        val back = generateSequence(0) { it + 1 }.takeWhile { it < 9 && moves(read) { device.click(row().left + dp(6), y) } }.count()
+        var back = 0
+        while (back < 9) { at = movedTo(read, at) { device.click(row().left + dp(6), y) } ?: break; back++ }
         assertWhole("$back taps go back to the first card", CARDS, "alder")
         say("TRACK $taps taps on, $back back")
         assertEquals("no card took a tap", "Chosen boat: none", node(id(CARDS, "chosen")).name())
@@ -741,6 +816,8 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     }
 
     private companion object {
+        /** How long a scroll's places must stay the same to be its end, in milliseconds. */
+        const val STILL = 1_500L
         const val CARDS = "good-sideways-cards"
         val MORE_PARTS = listOf("vehicles", "food", "lost", "safety", "groups", "contact")
         val SCREENS = listOf("good-material", "good-cupertino", "bad-own-controller")
