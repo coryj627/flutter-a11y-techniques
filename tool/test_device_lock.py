@@ -5,6 +5,7 @@ Run: python3 -m unittest discover -s tool -p 'test_*.py'
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -793,6 +794,11 @@ class RunToTheEndTest(LockTestCase):
 
 
 class WithDevicesTest(LockTestCase):
+    # Seconds a stopped tool gets to end. It takes about 2, and many times
+    # that on a busy machine; but less than the 60 for which the commands
+    # below sleep, so that a tool that waits for its command is a failure.
+    STOPPED = 45
+
     def run_tool(self, *args):
         return subprocess.run([sys.executable, os.path.join(TOOL, "with_devices.py"), *args],
                               cwd=TOOL, env=self.env(), capture_output=True, text=True)
@@ -1040,7 +1046,7 @@ class WithDevicesTest(LockTestCase):
         self.addCleanup(self.kill, detached)
         time.sleep(0.5)
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         try:
             os.kill(detached, 0)
             self.fail("a detached process outlived the tool, and so the lock")
@@ -1058,7 +1064,7 @@ class WithDevicesTest(LockTestCase):
         descendant = int(tool.stdout.readline())
         self.addCleanup(self.kill, descendant)
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         # The tool had the lock until it exited, and exited only once the
         # descendant was gone.
         try:
@@ -1100,7 +1106,7 @@ class WithDevicesTest(LockTestCase):
         # Still cleaning up: the lock is still taken.
         with self.assertRaises(device_lock.Busy):
             device_lock.acquire("mine", wait=False)
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         self.assertTrue(os.path.exists(marker), "the clean-up was cut short")
 
     def test_command_that_will_not_stop_is_killed_after_the_grace_period(self):
@@ -1114,9 +1120,49 @@ class WithDevicesTest(LockTestCase):
         self.addCleanup(tool.stdout.close)
         self.assertEqual(tool.stdout.readline().strip(), "up")
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         device_lock.acquire("mine", wait=False).release()
         device_lock.acquire("mine", wait=False).release()
+
+    def test_the_stop_signal_is_not_lost_while_a_finished_process_is_deleted(self):
+        # What a handler raises inside Popen.__del__ is dropped by Python.
+        # The signal is sent there, at the first look at the process table.
+        tool = subprocess.Popen(
+            [sys.executable, "-c",
+             "import os, signal, subprocess, sys, with_devices\n"
+             "sent, delete = [], subprocess.Popen.__del__\n"
+             "def gone(self, *args, **kwargs):\n"
+             "    if not sent and self.args[0] == 'ps':\n"
+             "        sent.append(True)\n"
+             "        os.kill(os.getpid(), signal.SIGTERM)\n"
+             "    delete(self, *args, **kwargs)\n"
+             "subprocess.Popen.__del__ = gone\n"
+             "sys.exit(with_devices.main())",
+             "--", sys.executable, "-c", "import time; time.sleep(60)"],
+            cwd=TOOL, env=self.env(), stderr=subprocess.DEVNULL)
+        self.addCleanup(tool.wait)
+        self.addCleanup(tool.terminate)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
+
+    def test_the_stop_handler_raises_nothing_into_what_it_interrupts(self):
+        # Raised just after subprocess has taken a Popen's own lock, an
+        # exception would leave the lock taken and the tool waiting for ever.
+        record, raised = device_lock.record, []
+
+        def interrupted(*args):
+            if not raised:
+                try:
+                    signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
+                    raised.append(None)
+                except BaseException as error:
+                    raised.append(error)
+            record(*args)
+
+        with mock.patch.object(device_lock, "record", interrupted), \
+                self.assertRaises(SystemExit) as stopped:
+            with_devices.run_group([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.assertEqual(raised, [None])
+        self.assertEqual(stopped.exception.code, 128 + 15)
 
     def test_missing_command_is_a_usage_error(self):
         self.assertEqual(self.run_tool("--label", "x").returncode, 2)
@@ -1131,7 +1177,7 @@ class WithDevicesTest(LockTestCase):
             cwd=TOOL, env=self.env(), stdout=subprocess.PIPE, text=True)
         child_pid = int(tool.stdout.readline())
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         tool.stdout.close()
         for _ in range(50):
             try:

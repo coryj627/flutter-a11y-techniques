@@ -54,13 +54,20 @@ def run_group(command, **kwargs):
     child = subprocess.Popen(command, start_new_session=True, **device_lock.child_fds(),
                              **kwargs)
     started = set()
+    told = []
 
     def stop(signum, _frame):
-        raise SystemExit(128 + signum)
+        # Only noted; wait_watching() acts on it. Python runs a handler
+        # between any two steps of whatever is going on. An exception raised
+        # here would be dropped if that is the deletion of a finished ps
+        # (Popen.__del__), and the command would run on; just after
+        # subprocess has taken a Popen's own lock it would leave that lock
+        # taken, and the next wait for that process would never end.
+        told.append(signum)
 
     previous = {s: signal.signal(s, stop) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
     try:
-        return wait_watching(child, started, mark=mark)
+        status = wait_watching(child, started, mark=mark, told=told)
     finally:
         # A second signal must not cut the clean-up short.
         for signum in previous:
@@ -70,26 +77,36 @@ def run_group(command, **kwargs):
         finally:
             for signum, handler in previous.items():
                 signal.signal(signum, handler)
+    if told:
+        raise SystemExit(128 + told[0])
+    return status
 
 
 # Seconds between looks at what the command has started.
 WATCH = 2
+# Seconds between looks at whether this process has been told to stop.
+TURN = 0.2
 
 
-def wait_watching(child, started, timeout=None, mark=None):
+def wait_watching(child, started, timeout=None, mark=None, told=()):
     """Waits for the child, adding what it starts to `started` as it goes.
 
-    Returns its exit status, or None if `timeout` seconds pass first.
+    Returns its exit status, or None if `timeout` seconds pass first or a
+    signal turns up in `told`, the list a signal handler adds to.
     """
-    deadline = None if timeout is None else time.monotonic() + timeout
-    while True:
-        device_lock.record(started, child.pid, mark)
-        wait = WATCH if deadline is None else min(WATCH, max(0, deadline - time.monotonic()))
+    deadline = float("inf") if timeout is None else time.monotonic() + timeout
+    look = 0
+    while not told:
+        if time.monotonic() >= look:
+            device_lock.record(started, child.pid, mark)
+            look = time.monotonic() + WATCH
+        until = min(look, deadline, time.monotonic() + TURN)
         try:
-            return child.wait(timeout=wait)
+            return child.wait(timeout=max(0, until - time.monotonic()))
         except subprocess.TimeoutExpired:
-            if deadline is not None and time.monotonic() >= deadline:
+            if time.monotonic() >= deadline:
                 return None
+    return None
 
 
 def end_group(child, started=None, mark=None):
