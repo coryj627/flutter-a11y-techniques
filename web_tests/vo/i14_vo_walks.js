@@ -107,9 +107,9 @@ export const listsOf = (slug, row, browser) => EXPECTED[slug]?.[row]?.[browser];
  * docs/evidence/probes/f05/voiceover-web-opening.md): "Back button group";
  * "group", "Back button"; "empty group", "Back Back", "Back"; "Back and 2
  * more items group", "Back button, group"; "Back button, group group". In
- * WebKit "group", "Back button" was heard in one of the four openings of the
- * first recording of I14
- * (docs/evidence/probes/i14/web-voiceover-first-recording.md), and "Back
+ * WebKit "group", "Back button" was heard in four of the seven openings of
+ * I14's two recordings (docs/evidence/I14/voiceover-web.md and
+ * docs/evidence/probes/i14/web-voiceover-first-recording.md), and "Back
  * button" alone in the others. The last phrase must name Back.
  */
 const OPENING = /^(?:(?:Back|button|(?:empty )?group|and \d+ more items?)(?:,? (?=\S)|$))+$/;
@@ -145,12 +145,12 @@ export const STATE = Object.fromEntries(ALL.map((slug) => {
 
 /**
  * Where focus leaves Back in Chromium as VoiceOver's cursor comes to the
- * text: the examples whose scroll view holds no control (FL-827). So in all
- * 12 attempts of the first recording
- * (docs/evidence/probes/i14/web-voiceover-first-recording.md): at the end of
- * the walk, on `boarding`, it was on the page's body; on `booking` the
- * reading of that time could say only that it was on no control. WebKit kept
- * it on Back, and nowhere else may focus be on the body.
+ * text: the examples whose scroll view holds no control (FL-827). It goes to
+ * the page's body: read on both rows of each in the second recording
+ * (docs/evidence/I14/voiceover-web.md), and off Back in all 12 attempts of
+ * the first (docs/evidence/probes/i14/web-voiceover-first-recording.md),
+ * whose reading had no name for the place. WebKit kept it on Back, and
+ * nowhere else may focus be on the body.
  */
 const LOSES_FOCUS = ['good-material', 'good-cupertino', 'bad-text-box', 'bad-own-controller'];
 

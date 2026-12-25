@@ -76,8 +76,9 @@ final i14ScrollingRegions = Technique(
       'In good-cupertino Space presses Done and Enter does not '
       '(limitation FL-002). In good-material and good-cupertino the browser '
       'tab keeps the title of the opened screen after it closes (limitation '
-      'FL-300). In Chromium, after VoiceOver has read their text, the scroll '
-      'keys can do nothing until the next Tab (limitation FL-827).',
+      'FL-300). In Chromium VoiceOver\'s reading of their text takes focus '
+      'off Back, and the scroll keys are then expected, not measured, to do '
+      'nothing until the next Tab (limitation FL-827).',
     ),
   },
   wcag: const [

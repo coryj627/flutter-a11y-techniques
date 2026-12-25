@@ -83,8 +83,12 @@ Judged again by the walk as it is now, with "outside" read as the body, all
 of its rows are right, and these verdicts change from wrong to right:
 Chromium, `booking` and `boarding` of `good-material`, `good-cupertino`,
 `bad-text-box` and `bad-own-controller`, all three attempts of each; WebKit,
-`good-material-opened`, attempt 1. That "outside" was the body is known for
-`boarding` only. Read as `flutter-view`, those 24 would stay wrong.
+`good-material-opened`, attempt 1. This recording shows that "outside" was
+the body on `boarding` only. Read as `flutter-view`, those 24 would stay
+wrong. The second recording, made the same day by the walk as it is now,
+read the body on both rows of each of the four examples, and passed with no
+attempt repeated (`docs/evidence/I14/voiceover-web.md`). WebKit said
+"group" before "Back button" in all three of its openings there.
 
 `focus_off_back.txt` is put together from several runs of the parts of
 `focus_off_back.spec.js.txt`. One combination of part 2 is missing from it:

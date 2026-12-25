@@ -82,10 +82,12 @@ with a single tap as well as a swipe.
   4.1.2 there.
 - **Web.** In Chromium VoiceOver's reading of the text takes focus off Back
   in `good-material` and `good-cupertino`
-  ([FL-827](../flutter-limitations.md#fl-827)). Focus is then on the page's
-  body, and from that state, put there by script, no key scrolls the text
-  until the next Tab. Both stay good examples: someone who uses only a
-  keyboard does not meet it, and VoiceOver reads the text.
+  ([FL-827](../flutter-limitations.md#fl-827)), and focus is then on the
+  page's body. With focus put there by script and VoiceOver off, no key
+  scrolls the text until the next Tab. That the same happens to someone who
+  listens with VoiceOver and then uses the scroll keys is expected, not
+  measured. Both stay good examples: someone who uses only a keyboard is
+  not touched while they read, and VoiceOver reads the text.
 - **Web.** The browser tab keeps the title of the screen that
   `good-material` and `good-cupertino` open after it closes
   ([FL-300](../flutter-limitations.md#fl-300)). In `good-cupertino` Enter
@@ -142,7 +144,7 @@ How each applies:
 
 | # | Requirement | Source |
 | --- | --- | --- |
-| R1 | The part that scrolls, or something in it, takes keyboard focus, and keys then bring all of it into view. Two conditions: its text stays readable to a screen reader, and focus on it can be seen | [ACT 0ssw9k](https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/), [iOS: Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md) (with Full Keyboard Access a scroll view needs a control in or after it), [Understanding 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html); the conditions: WCAG [4.1.2](https://www.w3.org/TR/WCAG22/#name-role-value) and [1.3.1](https://www.w3.org/TR/WCAG22/#info-and-relationships), and [2.4.7](https://www.w3.org/TR/WCAG22/#focus-visible). In Chromium, after VoiceOver has read a screen of text, focus is on the page's body. From that state, put there by script, no key scrolls until the next Tab (FL-827) |
+| R1 | The part that scrolls, or something in it, takes keyboard focus, and keys then bring all of it into view. Two conditions: its text stays readable to a screen reader, and focus on it can be seen | [ACT 0ssw9k](https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/), [iOS: Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md) (with Full Keyboard Access a scroll view needs a control in or after it), [Understanding 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html); the conditions: WCAG [4.1.2](https://www.w3.org/TR/WCAG22/#name-role-value) and [1.3.1](https://www.w3.org/TR/WCAG22/#info-and-relationships), and [2.4.7](https://www.w3.org/TR/WCAG22/#focus-visible). In Chromium VoiceOver's reading of a screen of text takes focus to the page's body. With focus put there by script and VoiceOver off, no key scrolls until the next Tab; with VoiceOver on that is expected, not measured (FL-827) |
 | R2 (Android) | The part is a focus stop of its own, with an indicator that can be seen, also when a control is in it | [Android Compose: Scrolling Columns](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/interactions/ScrollingColumns.md) (2.1.1, 2.4.3, 2.4.7), and no other source: ACT 0ssw9k passes a part with a control in it, and iOS: Scroll Views asks for a control in or after the part and warns that one made focusable keeps focus from the controls in it. Not met: FL-820 |
 | R3 | Sideways scrolling only for content that needs two dimensions, or for pieces that each fit 320 pixels | [iOS: Horizontal Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/HorizontalScrollViews.md) (1.4.10), [Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
 | R4 | What scrolls sideways can also be moved with single taps | iOS: Horizontal Scroll Views (2.5.1), [Understanding 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) |
@@ -301,9 +303,9 @@ for the second case above.
 
 Focus on the page's body is expected in those rows, of those four examples,
 in Chromium, and there nothing else is right, Back neither. Everywhere else
-it is wrong. The first recording showed focus off Back in all 12 attempts,
-and showed the body on `boarding` alone; that it is there on `booking` too
-is for the next recording to say.
+it is wrong. Focus was off Back in all 16 attempts of the two recordings.
+The second read the body on both rows of each example; the first could name
+it on `boarding` alone.
 
 `luggage` is the one row that goes to text that starts out of view and
 takes no focus. Its speech is expected because S08 `bad-lazy-list` read
@@ -316,8 +318,9 @@ What `opened` must show is that the cursor is on the new screen's Back.
 Chromium has read that stop in many forms: "Back button group"; "group",
 "Back button"; "empty group", "Back Back", "Back"; "Back and 2 more items
 group", "Back button, group"; "Back button, group group". "group" before
-"Back button" was heard in WebKit too, in one of the four openings of the
-first recording; the other forms were not heard there. So the row is judged
+"Back button" was heard in WebKit too, in four of the seven openings of the
+two recordings, one of four and three of three; the other three were "Back
+button" alone, and no other form was heard there. So the row is judged
 by its words, in both browsers. All 30 Chromium openings committed for S06 and F05
 are right by it (`docs/evidence/S06/voiceover-web.md`,
 `docs/evidence/F05/voiceover-web.md`, the three
@@ -332,10 +335,12 @@ own capture off. `tool/test_voiceover_web_i14.py` runs this walk with a wrong
 phrase at every moment of it, and with every await slow and failing.
 
 The phrases in the table were predictions from the web tree and from what
-other techniques recorded. The first recording of I14
-([kept](../evidence/probes/i14/web-voiceover-first-recording.md)) heard
-every one of them, in both browsers. It failed on where focus was and on
-WebKit's "group"; no recording has passed yet.
+other techniques recorded. Both recordings of I14 heard every one of them,
+in both browsers. The first
+([kept](../evidence/probes/i14/web-voiceover-first-recording.md)) failed on
+where focus was and on WebKit's "group"; the second
+([transcript](../evidence/I14/voiceover-web.md)) passed with no attempt
+repeated.
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -410,10 +415,11 @@ The probe, its fixtures and its raw output are in
   which C07 records as FL-855. V14
   had seen the first half of this and handed it here.
 - **Focus after VoiceOver has read the text, in Chromium** (FL-827). It is
-  off Back, and at the end of the walk on the page's body. From there, put
-  there by script, Down, Page Down, Space and End moved nothing on
+  on the page's body on both parts the walk goes to. With focus put there by
+  script and VoiceOver off, Down, Page Down, Space and End moved nothing on
   `good-material` and `good-cupertino`; after one Tab or Shift+Tab, Page
-  Down went to the end (`focus_off_back.txt`). From Back, `flutter-view`
+  Down went to the end (`focus_off_back.txt`). The keys were not pressed
+  with VoiceOver on. From Back, `flutter-view`
   and the scroll view's own element Page Down went to the end.
 - **A card cut by the edge on the web** has text that hangs out of its
   element and takes clicks meant for the scrollbar (FL-825). The cards have
