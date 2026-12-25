@@ -12499,8 +12499,10 @@ yet), **Fixed in x.y** (verified on that version).
   move. In I14 `good-controls-inside` without the workaround, 320 by 640:
   with the box scrolled to its end, the next three presses of Tab each
   gave focus to a button above the view; with it back at its start, four
-  presses of Shift+Tab each gave it to one below. In the sideways row, the
-  next three cards, both ways. The keys and the wheel gave the same.
+  presses of Shift+Tab each gave it to one below. The keys and the wheel
+  gave the same. In the sideways row, scrolled with the wheel, the next
+  three cards were wholly out of view and the fourth cut to 80 of its 200
+  pixels, both ways.
 - Why (source read): the default `requestFocusCallback` calls
   `Scrollable.ensureVisible` with `keepVisibleAtEnd` for Tab and
   `keepVisibleAtStart` for Shift+Tab. The first scrolls only when the

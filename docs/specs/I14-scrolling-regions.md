@@ -323,8 +323,8 @@ The probe, its fixtures and its raw output are in
 - **Tab after scrolling** (FL-826). With the default policy Tab from Save
   Booking, with the box scrolled to its end, gave focus to three buttons in
   turn that were above the view, in Chromium and WebKit, after Page Down
-  and after the wheel; Shift+Tab from the other end, and the cards, the
-  same (`web7.txt`). The examples had this fault until the Android test at
+  and after the wheel; Shift+Tab from the other end did the same, and so
+  did the cards after the wheel (`web7.txt`). The examples had this fault until the Android test at
   320 by 640 found it.
 - **V06 `good-scrolling-table`** without buttons, as merged in wave 5: no
   key moved it on Android at 320 by 640, nor in WebKit at 360 by 740;
