@@ -8,15 +8,16 @@
 // transcript.
 //
 // The walk is walkAll in i14_vo_walks.js, given every call it awaits: the
-// first row's setup (prepareOf there), VoiceOver's reads, the polling waits
-// and the page's readings, so that tool/test_voiceover_web_i14.py runs the
-// same walk and fails each await in turn. No row may be silent: a row where
-// nothing was heard is wrong, so there is no liveness capture.
+// start and VoiceOver's commands (commandsOf there), VoiceOver's reads, the
+// pause between them and the page's readings, so that
+// tool/test_voiceover_web_i14.py runs the same walk and slows and fails each
+// await in turn. listener.js reads VoiceOver beside all of them, from the
+// first row's command to the end of the walk.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, SCREENS, abortedRecord, observeOf, prepareOf, rowsOf, walkAll } from './i14_vo_walks.js';
+import { ALL, SCREENS, abortedRecord, commandsOf, observeOf, rowsOf, walkAll } from './i14_vo_walks.js';
 
 // Each attempt's log (vo_attempts.js): an attempt that stops before it is
 // done prints the records it holds and an aborted record, in fixed words.
@@ -37,7 +38,7 @@ for (const slug of ALL) {
       browser: browserName,
       slug,
       log,
-      prepare: prepareOf(page, voiceOver, slug, () => waitUntilQuiet(page, 2000, 10000)),
+      ...commandsOf(page, voiceOver, slug, () => waitUntilQuiet(page, 2000, 10000)),
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page, slug),
