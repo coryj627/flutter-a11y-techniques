@@ -170,17 +170,31 @@ test.describe('the current page', () => {
     });
   }
 
-  test('bad-current-looks-only: a button like the others, and pressing it opens nothing', async ({ page }) => {
+  test('bad-current-looks-only: a button like the others, and pressing it opens nothing and leaves no second copy of its page', async ({ page }) => {
     const slug = 'bad-current-looks-only';
     await openShop(page, slug);
     const attributes = (name) => crumb(page, slug, name).evaluate((e) => e.getAttributeNames().filter((a) => /^(role|tabindex|aria-)/.test(a)).sort().map((a) => `${a}=${e.getAttribute(a)}`));
     expect(await attributes('Watering cans')).toEqual(await attributes('Garden'));
     expect(await attributes('Garden')).toEqual(['role=button', 'tabindex=0']);
-    await crumb(page, slug, 'Watering cans').click();
-    await onPage(page, 'Watering cans');
-    // The control: a click on a crumb does act.
+    // The control: a click on a crumb does act, and how long that takes.
+    const clicked = Date.now();
     await crumb(page, slug, 'Garden').click();
     await onPage(page, 'Garden');
+    const took = Date.now() - clicked;
+    // The current page's crumb, in a fresh shop. The page is shown before
+    // the click too, so another gets as long to open, and 1.5 s at least.
+    await openShop(page, slug);
+    await crumb(page, slug, 'Watering cans').click();
+    await page.waitForTimeout(Math.max(1500, took));
+    await onPage(page, 'Watering cans');
+    // Back at once: a second copy would look the same, and any other crumb
+    // would close it unseen.
+    await back(page);
+    await onPage(page, 'Garden');
+    await back(page);
+    await onPage(page, 'Home');
+    await back(page);
+    await expect(byId(page, `i16-${slug}-open`)).toBeVisible();
   });
 });
 
@@ -240,7 +254,7 @@ test.describe('keyboard', () => {
   }
 });
 
-test('in a window 320 pixels wide the trail wraps and its order stays', async ({ page }) => {
+test('in a window 280 pixels wide the trail wraps and its order stays', async ({ page }) => {
   for (const slug of SLUGS) {
     await page.setViewportSize({ width: 1000, height: 640 });
     await openShop(page, slug);

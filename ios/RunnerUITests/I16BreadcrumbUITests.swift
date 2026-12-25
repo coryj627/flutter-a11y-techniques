@@ -80,6 +80,19 @@ final class I16BreadcrumbUITests: XCTestCase, TechniqueUITest {
     }
   }
 
+  /// Whether the example's own screen, with its button, is shown again.
+  private func exampleIsBack(_ slug: String) -> Bool {
+    element("i16-\(slug)-open").waitForExistence(timeout: 5)
+  }
+
+  /// Opens the shop again from the example's own screen.
+  private func reopenShop(_ slug: String) {
+    // The screen's own animation.
+    usleep(700_000)
+    element("i16-\(slug)-open").tap()
+    XCTAssertTrue(shows(2), "\(slug): the shop opened again at Watering cans")
+  }
+
   /// A crumb opens a page once: Back then goes to the one above it, not to
   /// a second copy.
   func testBackAfterACrumbGoesUpTheTrail() {
@@ -90,16 +103,33 @@ final class I16BreadcrumbUITests: XCTestCase, TechniqueUITest {
       app.buttons["Back"].tap()
       XCTAssertTrue(shows(0), "\(slug): Back from Garden")
       app.buttons["Back"].tap()
-      XCTAssertTrue(element("i16-\(slug)-open").waitForExistence(timeout: 5), "\(slug): Back leaves the shop")
+      XCTAssertTrue(exampleIsBack(slug), "\(slug): Back leaves the shop")
+      // From the deepest page straight to the top.
+      reopenShop(slug)
+      app.buttons["Home"].tap()
+      XCTAssertTrue(shows(0), "\(slug): Home opened")
+      app.buttons["Back"].tap()
+      XCTAssertTrue(exampleIsBack(slug), "\(slug): Back from Home leaves the shop")
     }
   }
 
   func testTheCurrentPagesCrumbOpensNothing() {
-    openShop("bad-current-looks-only")
+    let slug = "bad-current-looks-only"
+    openShop(slug)
     app.buttons["Watering cans"].tap()
     usleep(1_500_000)
     XCTAssertTrue(shows(2), "still on Watering cans")
-    // The control: a tap on another crumb does open its page.
+    // Back at once: a second copy of the page would look the same, and any
+    // other crumb would close it unseen.
+    app.buttons["Back"].tap()
+    XCTAssertTrue(shows(1), "Back goes to Garden")
+    app.buttons["Back"].tap()
+    XCTAssertTrue(shows(0), "Back goes to Home")
+    app.buttons["Back"].tap()
+    XCTAssertTrue(exampleIsBack(slug), "Back leaves the shop")
+    // The control, in a fresh shop: a tap on another crumb does open its
+    // page.
+    reopenShop(slug)
     app.buttons["Garden"].tap()
     XCTAssertTrue(shows(1), "Garden opened")
   }

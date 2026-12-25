@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
+import 'package:flutter_a11y_techniques/techniques/i16_breadcrumb/examples.dart';
 import 'package:flutter_a11y_techniques/techniques/i16_breadcrumb/i16_breadcrumb.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -200,21 +201,6 @@ void main() {
         }
         handle.dispose();
       });
-
-      testWidgets('$slug: in a right-to-left layout the separators point the '
-          'other way', (tester) async {
-        // Both icons are font glyphs that Flutter mirrors.
-        await _open(tester, slug);
-        await _openShop(tester, slug);
-        final icons = tester.widgetList<Icon>(
-          find.descendant(of: find.byType(Wrap), matching: find.byType(Icon)),
-        );
-        expect(icons, hasLength(2));
-        for (final icon in icons) {
-          expect(icon.icon!.matchTextDirection, isTrue);
-          expect(icon.semanticLabel, isNull);
-        }
-      });
     }
   });
 
@@ -325,6 +311,53 @@ void main() {
     }, variant: _platforms);
   });
 
+  group('the separators', () {
+    for (final (slug, trail) in [
+      ('good-material', GoodMaterial.trail),
+      ('good-cupertino', GoodCupertino.trail),
+    ]) {
+      testWidgets('$slug: in a right-to-left layout the trail runs from the '
+          'right and its separators are drawn turned round', (tester) async {
+        // The x scale each separator is drawn with, 1 where it is not turned.
+        Future<List<double>> scales(TextDirection direction) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              key: ValueKey(direction),
+              builder: (_, child) =>
+                  Directionality(textDirection: direction, child: child!),
+              home: ShopScreen(depth: 2, trail: trail),
+            ),
+          );
+          final icons = find.descendant(
+            of: find.byType(Wrap),
+            matching: find.byType(Icon),
+          );
+          expect(icons, findsNWidgets(2));
+          return [
+            for (final icon in icons.evaluate())
+              () {
+                expect((icon.widget as Icon).semanticLabel, isNull);
+                final turned = find.descendant(
+                  of: find.byWidget(icon.widget),
+                  matching: find.byType(Transform),
+                );
+                return turned.evaluate().isEmpty
+                    ? 1.0
+                    : tester.widget<Transform>(turned).transform.storage[0];
+              }(),
+          ];
+        }
+
+        double x(String name) => tester.getCenter(_inTrail(name)).dx;
+        expect(await scales(TextDirection.rtl), [-1, -1]);
+        expect(x('Home'), greaterThan(x('Garden')));
+        // The control: left to right.
+        expect(await scales(TextDirection.ltr), [1, 1]);
+        expect(x('Home'), lessThan(x('Garden')));
+      });
+    }
+  });
+
   group('each crumb opens the page it names, once', () {
     for (final slug in _all) {
       testWidgets('$slug: Garden, then Back goes to Home and out of the shop: '
@@ -351,15 +384,24 @@ void main() {
       });
     }
 
-    testWidgets('bad-current-looks-only: the current crumb goes nowhere', (
-      tester,
-    ) async {
-      await _open(tester, 'bad-current-looks-only');
-      await _openShop(tester, 'bad-current-looks-only');
-      await _press(tester, 'bad-current-looks-only', 'watering-cans');
+    testWidgets('bad-current-looks-only: the current crumb goes nowhere, and '
+        'leaves no second copy of its page', (tester) async {
+      const slug = 'bad-current-looks-only';
+      await _open(tester, slug);
+      await _openShop(tester, slug);
+      await _press(tester, slug, 'watering-cans');
       expect(find.text(_cansText), findsOneWidget);
-      // The control: a crumb does act.
-      await _press(tester, 'bad-current-looks-only', 'garden');
+      // Back at once: a second copy would look the same, and any other crumb
+      // would close it unseen.
+      await _back(tester);
+      expect(find.text(_gardenText), findsOneWidget);
+      await _back(tester);
+      expect(find.text(_homeText), findsOneWidget);
+      await _back(tester);
+      expect(byId('i16-$slug-open'), findsOneWidget);
+      // The control, in a fresh shop: a crumb does act.
+      await _openShop(tester, slug);
+      await _press(tester, slug, 'garden');
       expect(find.text(_gardenText), findsOneWidget);
     });
   });
@@ -416,14 +458,23 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await _open(tester, 'good-cupertino');
       await _openShop(tester, 'good-cupertino');
-      final button = tester.widget<CupertinoButton>(
-        find.descendant(
-          of: byId('i16-good-cupertino-home'),
-          matching: find.byType(CupertinoButton),
-        ),
-      );
+      BorderSide ring() {
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: byId('i16-good-cupertino-home'),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        return ((box.decoration as ShapeDecoration).shape as OutlinedBorder)
+            .side;
+      }
+
+      expect(ring(), BorderSide.none);
+      expect((await _tabs(tester, 2)).last, 'Home');
       // Black on a light page.
-      expect(button.focusColor!.toARGB32(), 0xFF000000);
+      expect(ring().color.toARGB32(), 0xFF000000);
+      expect(ring().style, BorderStyle.solid);
+      expect(ring().width, greaterThanOrEqualTo(2));
     });
 
     testWidgets('good-cupertino: a crumb has no action for Enter on the web '

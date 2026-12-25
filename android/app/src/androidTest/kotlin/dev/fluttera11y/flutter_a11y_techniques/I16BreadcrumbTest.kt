@@ -46,11 +46,12 @@ class I16BreadcrumbTest : TechniqueTest("I16") {
     private fun label(n: AccessibilityNodeInfo) =
         n.name().ifEmpty { n.text?.toString().orEmpty() }.replace("\n", " ")
 
-    /** The nodes with a name, in the tree's order: class, name, and whether it is selected or a heading. */
+    /** The nodes with a name, in the tree's order: class, name, and whether it is selected, a heading or clickable. */
     private fun screen(): List<String> = everywhere().filter { label(it).isNotEmpty() }.map {
         listOfNotNull(
             it.type().substringAfterLast('.'), label(it),
             "selected".takeIf { _ -> it.isSelected }, "heading".takeIf { _ -> it.isHeading },
+            "clickable".takeIf { _ -> it.isClickable },
         ).joinToString(" | ")
     }
 
@@ -94,13 +95,13 @@ class I16BreadcrumbTest : TechniqueTest("I16") {
     private fun crumb(i: Int) = everywhere().first { it.isClickable && label(it) == PAGES[i] }
 
     private fun expected(slug: String, i: Int): List<String> {
-        val current = if (slug == "bad-current-looks-only") "Button" else "View"
+        val current = if (slug == "bad-current-looks-only") "Button | ${PAGES[i]} | clickable" else "View | ${PAGES[i]}"
         // Separators are not in the tree. The top page has no trail.
         val trail = if (i == 0) emptyList() else
             // The defect of bad-no-landmark: the name is nowhere.
             (if (slug == "bad-no-landmark") emptyList() else listOf("View | Breadcrumb")) +
-                PAGES.take(i).map { "Button | $it" } + "$current | ${PAGES[i]}"
-        return listOf("Button | Back", "View | ${PAGES[i]} | heading") + trail + "View | ${PAGE_TEXTS[i]}"
+                PAGES.take(i).map { "Button | $it | clickable" } + current
+        return listOf("Button | Back | clickable", "View | ${PAGES[i]} | heading") + trail + "View | ${PAGE_TEXTS[i]}"
     }
 
     @Test
@@ -120,6 +121,18 @@ class I16BreadcrumbTest : TechniqueTest("I16") {
 
     private fun back(what: String) = click("$what: Back", everywhere().first { it.isClickable && label(it) == "Back" })
 
+    /** Whether the example's own screen, with its button, is shown again. */
+    private fun exampleIsBack(slug: String) =
+        waitFor(5_000) { everywhere().any { it.viewIdResourceName == openId(slug) } }
+
+    /** Opens the shop again from the example's own screen. */
+    private fun reopenShop(slug: String) {
+        // The screen's own animation.
+        Thread.sleep(500)
+        click(openId(slug), node(openId(slug)))
+        waitForPage(slug, 2)
+    }
+
     /** A crumb opens a page once: Back then goes to the one above it, not to a second copy. */
     @Test
     fun backAfterACrumbGoesUpTheTrail() {
@@ -130,17 +143,34 @@ class I16BreadcrumbTest : TechniqueTest("I16") {
             back(slug)
             waitForPage("$slug, Back from Garden", 0)
             back(slug)
-            assertTrue("$slug: Back leaves the shop", waitFor(5_000) { everywhere().any { it.viewIdResourceName == openId(slug) } })
+            assertTrue("$slug: Back leaves the shop", exampleIsBack(slug))
+            // From the deepest page straight to the top.
+            reopenShop(slug)
+            click("$slug, Home", crumb(0))
+            waitForPage("$slug, Home", 0)
+            back(slug)
+            assertTrue("$slug: Back from Home leaves the shop", exampleIsBack(slug))
         }
     }
 
     @Test
     fun theCurrentPagesCrumbOpensNothing() {
-        openShop("bad-current-looks-only")
+        val slug = "bad-current-looks-only"
+        openShop(slug)
         click("Watering cans", crumb(2))
         Thread.sleep(1_500)
         assertTrue("still on Watering cans", shows(2))
-        // The control: the same action on another crumb does open its page.
+        // Back at once: a second copy of the page would look the same, and
+        // any other crumb would close it unseen.
+        back(slug)
+        waitForPage("Back", 1)
+        back(slug)
+        waitForPage("Back from Garden", 0)
+        back(slug)
+        assertTrue("Back leaves the shop", exampleIsBack(slug))
+        // The control, in a fresh shop: the same action on another crumb
+        // does open its page.
+        reopenShop(slug)
         click("Garden", crumb(1))
         waitForPage("Garden", 1)
     }
