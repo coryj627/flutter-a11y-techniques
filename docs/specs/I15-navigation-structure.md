@@ -111,7 +111,7 @@ section 5 says for which platforms each criterion is claimed.
 | --- | --- | --- |
 | R1 | The destinations are in the same relative order on every screen | 3.2.3; [G61](https://www.w3.org/WAI/WCAG22/Techniques/general/G61); failure [F66](https://www.w3.org/WAI/WCAG22/Techniques/failures/F66) |
 | R2 | A user can get past the destinations to the page: a heading where the page starts, or on the web a landmark; or the destinations come after the page | 2.4.1; [H69](https://www.w3.org/WAI/WCAG22/Techniques/html/H69); [ARIA11](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA11); [Understanding 2.4.1](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html), which says that a skip link may be unnecessary for links at the bottom of a page |
-| R3 | Android: the framework's own bar; its items have list semantics and TalkBack announces them as "Tab"; each has a name and says whether it is selected | [Compose: NavigationBar Layouts](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/components/NavigationBarLayouts.md) |
+| R3 | Android: the framework's own bar; its items have list semantics and TalkBack announces them as "Tab"; each has a name and says whether it is selected; its label is always shown, with no limit on its lines or height; the icon is filled when it is selected | [Compose: NavigationBar Layouts](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/components/NavigationBarLayouts.md) |
 | R4 | Web: the main destinations are links in a `nav`, "a section of a page whose purpose is to provide navigation links". It needs a label only when the page has more than one, and the label leaves out the word "navigation" | [MDN: nav](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [MDN: navigation role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/navigation_role) |
 | R5 | Web: the current destination is marked: `aria-current`, or `aria-selected` on a tab; destinations given as tabs have a tab panel each | [ARIA26](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA26), [MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [APG: Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | R6 | iOS: the framework's own navigation; the app does not move VoiceOver's focus itself | [iOS SwiftUI: Navigation](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Navigation.md) |
@@ -130,6 +130,7 @@ Met by `good-navigation-bar`, as the tests show:
 | R1 order | yes | yes | yes |
 | R2 a way past | yes: after the page, and a heading | yes: the same | yes: the same, and a landmark |
 | R3 list and "Tab" | **no** (FL-850) | not asked | not asked |
+| R3 label and icon | yes, but the label stops growing at 130% (FL-550) | not asked | not asked |
 | R4 links in a `nav` | not asked | not asked | the `nav` yes, links **no** (FL-831) |
 | R5 the current one, tab panels | not asked | not asked | the current one yes, panels **no** (FL-830) |
 | R6 focus left alone | not asked | yes | not asked |
