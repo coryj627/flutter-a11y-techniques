@@ -69,16 +69,20 @@ def verdicts(cases, judge="judge"):
 # what is said for a row's move, one a poll from its start (default: the row's
 # phrase); `delay`, by row, how much later (ms); `takes`, by row, how many
 # polls the move lasts; `fails`, the row whose move fails once it has lasted
-# that long; `late`, by row, what is said once the row has closed; `seen`, by
+# that long; `startDelay`, how much later (ms) Back is said; `late`, by row, what is said once the row has closed; `seen`, by
 # row, what the page's reading gives; `readTakes`, by row, how many polls that
 # lasts, and `readFails`, the row whose reading then fails; `help`, { own,
-# after }: each row's phrase is said `own` ms after its move and its help
-# `after` ms after that. '' is a phrase cleared.
+# after, afterOf, drops }: each row's phrase is said `own` ms after its move
+# and its help `after` ms after that (null: never; `afterOf` names the rows
+# with another time), unless the next move comes first;
+# with `drops`, the phrase of a move made before that help stands 15 ms. That
+# stands in for what the probe saw at I07's start
+# (docs/evidence/probes/c27/README.md). '' is a phrase cleared.
 #
 # `mode` "sweep" fails each call in turn. `seen` is the call that made the
 # wrong observation `observe` names: the first read of `what` from the move of
 # `row` on, the reading of the page at `row`, or, for "silence", the read that
-# closed it. In each run it is looked for again: a read or a wait that fails
+# ended the wait after it, at the limit of the words before (speech_end.js). In each run it is looked for again: a read or a wait that fails
 # does not end a row, so it may still come.
 #
 # `mode` "moments" says `x` at every moment (`every` ms) of the walk, with
@@ -88,6 +92,7 @@ RUNNER = r"""
 import * as w from __WALKS__;
 import { keepAttempts } from __ATTEMPTS__;
 __STAND_IN__
+const BUTTON = 'You are currently on a button.';
 async function run(sc, fail = null, more = {}) {
   const { walk } = sc;
   const rows = w.rowsOf(walk);
@@ -109,15 +114,23 @@ async function run(sc, fail = null, more = {}) {
   log.print = (l, k) => { see(l); print(l, k); };
   // Each phrase halfway between two reads.
   const sayAll = (phrases, from = 0) => phrases.forEach((p, i) => vo.say(p, from + (i + 0.5) * poll));
-  let at = -1;
+  let at = -1; let helpAt = -1;
   const api = {
-    start: vo.call('start', () => { vo.say('Back button', 0.5 * poll); }),
+    start: [vo.call('click', () => { vo.say('web content', 0.5 * poll); vo.say(BUTTON, 2.5 * poll); }),
+      vo.call('start', () => { const from = sc.startDelay ?? 0; vo.say('Back button', from + 0.5 * poll); vo.say(BUTTON, from + 2.5 * poll); })],
     next: vo.call('next', async () => {
       const row = rows[++at];
       const own = w.EXPECTED[walk][row];
       if (sc.help) {
         vo.say(own, sc.help.own);
-        vo.say(sc.helpOf[row] ?? sc.textHelp, sc.help.own + sc.help.after);
+        if (sc.help.drops && vo.now() < helpAt) vo.say('', sc.help.own + 15);
+        const after = sc.help.afterOf?.[row] ?? sc.help.after;
+        helpAt = after === null ? -1 : vo.now() + sc.help.own + after;
+        const mine = at; // a move cuts short what has not been said
+        if (after !== null) vo.call('help', async () => {
+          await vo.sleep(sc.help.own + after);
+          if (at === mine) vo.say(sc.helpOf[row] ?? sc.textHelp);
+        })();
       } else sayAll(sc.phrases?.[row] ?? [own], sc.delay?.[row] ?? 0);
       const takes = (sc.takes?.[row] ?? 0) * poll;
       if (sc.late?.[row] !== undefined) sayAll([sc.late[row]], takes + w.LISTEN_MS);
@@ -131,11 +144,13 @@ async function run(sc, fail = null, more = {}) {
       return sc.seen?.[row] ?? w.stateOf(walk)[k];
     })])),
   };
+  const times = []; const notes = [];
   let error = 'the test failed';
   try {
-    await vo.run(w.walkAll({ browser: 'chromium', walk, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait, ...api }));
+    await vo.run(w.walkAll({ browser: 'chromium', walk, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait, times, note: (t) => { notes.push(t); }, ...api }));
     log.done();
   } catch (e) { error = e.message; }
+  const ended = vo.now();
   await hook({}, { status: 'failed', error: { message: error } });
   retry = 1;
   for (const s of w.ALL) {
@@ -145,7 +160,7 @@ async function run(sc, fail = null, more = {}) {
     await hook({}, { status: 'passed' });
   }
   console.log = log0;
-  return { lines, calls: vo.calls, firstWrong, end: vo.now() };
+  return { lines, calls: vo.calls, firstWrong, end: ended, times, notes };
 }
 const isWrong = (r) => r.lines.some((l) => l.includes('[attempt 1]') && l.includes('[verdict wrong]'));
 const isMove = (c) => c.name === 'next';
@@ -161,7 +176,8 @@ function seenIn(sc, calls) {
   if (!move) return -1;
   const from = calls.indexOf(move);
   if (kind === 'phrase') return calls.findIndex((c, i) => i > from && c.name === 'read' && !c.failed && c.gave === what);
-  const at = calls.findIndex((c, i) => i > from && c.name === 'read' && c.began >= move.ended + w.LISTEN_MS);
+  const before = n > 0 ? w.EXPECTED[sc.walk][w.rowsOf(sc.walk)[n - 1]] : 'Back button';
+  const at = calls.findIndex((c, i) => i > from && c.name === 'read' && c.ended >= move.ended + 3000 + 75 * before.length);
   return calls.slice(0, at + 1).some((c) => c.failed) ? -1 : at;
 }
 async function study(sc) {
@@ -219,7 +235,7 @@ async function study(sc) {
     return { ran, ways: ways.length, rows: Object.keys(rowsHit), nBad: bad.length, bad: bad.slice(0, 3), kept: Object.values(kept) };
   }
   const got = await run(sc);
-  return { full: got.lines, end: got.end };
+  return { full: got.lines, end: got.end, times: got.times, notes: got.notes };
 }
 const out = [];
 for (const sc of __SCENARIOS__) out.push(await study(sc));
@@ -273,8 +289,8 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
     def check(self, scenario):
         got = sweep(scenario)
         self.assertGreater(got["seen"], 0)
-        # A silent row is judged when its closing read has ended, just after
-        # the listener has called its next wait: before the next read.
+        # A silent row is judged when the read that ends the wait after it has
+        # ended, just after the listener has called its next wait.
         self.assertEqual(got["firstWrong"], got["seen"] + (scenario["observe"]["kind"] == "silence"), "held at once")
         self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
         self.assertEqual(got["early"], [], "a wrong record before its observation")
@@ -379,9 +395,136 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 rows = expected()[walk]
                 self.assertEqual({verdict_of(lines, walk, r) for r in rows}, {"right"}, lines)
                 self.assertEqual(run_result(lines, walk), ("PASS", 0))
-        # The help was heard in its own row, late, and first in the next.
+        # The help was heard in its own row, late too, and never in the next.
         self.assertTrue(any(f"[late] {TEXT_HELP}" in l for lines in got for l in lines))
-        self.assertTrue(any(f"| {TEXT_HELP} / Show the other year button" in l for lines in got for l in lines))
+        self.assertFalse(any(f"| {TEXT_HELP}" in l for lines in got for l in lines))
+
+    def helped(self, walk, **help_):
+        return {"walk": walk, "help": {"own": 75, "drops": True, **help_}, "helpOf": HELP, "textHelp": TEXT_HELP}
+
+    def test_no_words_are_lost_when_a_move_before_the_help_would_lose_them(self):
+        # The quarters' words take 3.5 s and their help comes 1 s later; then
+        # help for every row at each moment round the one at which the walk
+        # once moved on; and no help at all.
+        walk = "good-series-shapes"
+        rows = expected()[walk]
+        long = {q: 4500 for q in ("q1", "q2", "q3", "q4")}
+        scenarios = [{"after": 1700, "afterOf": long}, *({"after": after} for after in range(2700, 3600, 25)), {"after": None}]
+        got = studies([self.helped(walk, **one) for one in scenarios])
+        for scenario, one in zip(scenarios, got):
+            with self.subTest(scenario=scenario):
+                self.assertEqual({r: verdict_of(one["full"], walk, r) for r in rows}, dict.fromkeys(rows, "right"))
+        # Without help each stop is waited for to its limit, the last too, and
+        # each such wait is noted.
+        self.assertEqual([len(one["notes"]) for one in got], [0] * (len(got) - 1) + [len(rows)])
+        self.assertGreater(got[-1]["end"], sum(3000 + 75 * len(t) for t in rows.values()))
+
+    def test_words_lost_after_help_later_than_the_limit_are_never_right(self):
+        # 4.5 s after "This year", 9 characters, is more than its limit.
+        walk = "good-series-shapes"
+        [lines] = once([self.helped(walk, after=4500)])
+        self.assertEqual({r for r in expected()[walk] if verdict_of(lines, walk, r) != "right"}, {"last-year"})
+
+    def test_words_lost_all_the_same_make_the_row_incomplete(self):
+        walk = "good-series-shapes"
+        for phrases in (["", TEXT_HELP], [TEXT_HELP]):
+            [lines] = once([{"walk": walk, "phrases": {"q2": phrases}}])
+            self.assertEqual(verdict_of(lines, walk, "q2"), "incomplete")
+            self.assertEqual({verdict_of(lines, walk, r) for r in expected()[walk] if r != "q2"}, {"right"})
+
+    def test_a_false_hint_after_the_last_rows_time_is_heard(self):
+        # After its 3 s, while the walk waits for the last stop's help.
+        walk = "good-series-shapes"
+        for hint, verdict in ((HELP["switch"], "wrong"), (TEXT_HELP, "right")):
+            [lines] = once([{"walk": walk, "late": {"last-year": hint}}])
+            self.assertEqual(verdict_of(lines, walk, "last-year"), verdict)
+            self.assertTrue(any(f"-last-year [verdict {verdict}] [attempt 1]" in l and f"[late] {hint}" in l for l in lines))
+
+    def test_each_command_is_waited_for_as_a_stop_of_its_own(self):
+        # Words that come long after their command, when the help of the stop
+        # before had been heard: they are not the next stop's.
+        walk = "good-data-points"
+        rows = expected()[walk]
+        [lines, late] = once([{"walk": walk, "startDelay": 2000},
+                              {"walk": walk, "phrases": {"q1": [rows["q1"], TEXT_HELP]}, "delay": {"q2": 4500}}])
+        self.assertEqual({verdict_of(lines, walk, r) for r in rows}, {"right"}, lines)
+        self.assertIn(f"[late] {rows['q2']}", row_line(late, walk, "q2"))
+        self.assertEqual({r for r in rows if verdict_of(late, walk, r) != "right"}, {"q2"})
+
+    def test_silence_is_judged_when_the_wait_after_the_row_is_over(self):
+        # Nothing in the row's time, and then late: a hint of this stop, as if
+        # in time; one that is wrong on it; the row's own words; a hint and words.
+        cases = []
+        for walk, rows in expected().items():
+            for row, own in rows.items():
+                for late, verdict in ((None, "wrong"), (NOTE, "incomplete"), (MIXED, "incomplete-notification"),
+                                      (HELP.get(row, TEXT_HELP), "incomplete"), (own, "wrong"), ("Wrong words", "wrong"),
+                                      (f"{own}. {HELP.get(row, TEXT_HELP)}", "wrong"),
+                                      *([(HELP["switch"], "wrong")] if row not in HELP else [])):
+                    cases.append((walk, row, late, verdict))
+        got = once([{"walk": walk, "phrases": {row: []}, **({"late": {row: late}} if late else {})} for walk, row, late, _ in cases])
+        for (walk, row, late, verdict), lines in zip(cases, got):
+            with self.subTest(walk=walk, row=row, late=late):
+                self.assertEqual(verdict_of(lines, walk, row), verdict)
+                self.assertEqual(run_result(lines, walk), ("FAIL", 1) if verdict == "wrong" else ("PASS", 0))
+                if late:
+                    self.assertIn(f"[late] {late}", row_line(lines, walk, row))
+        # The same as in time, and the page's reading is still judged.
+        walk = "good-data-points"
+        [lines] = once([{"walk": walk, "phrases": {"q2": []}, "late": {"q2": TEXT_HELP}, "seen": {"q2": "Orders in 2024"}}])
+        self.assertEqual(verdict_of(lines, walk, "q2"), "wrong")
+
+    def test_a_silent_row_is_incomplete_after_a_hint_that_it_gives_too_and_else_wrong(self):
+        walk = "good-data-points"
+        other = "You are currently on a heading level 1, inside of web content."
+        for row, before, hint, verdict in (
+                ("q2", "q1", TEXT_HELP, "incomplete"), ("q2", "q1", "You are currently on a selectable text.", "incomplete"),
+                ("q2", "q1", None, "wrong"), ("about", "title", HELP["title"], "wrong"), ("about", "title", other, "wrong"),
+                ("example", "about", TEXT_HELP, "wrong"), ("switch", "legend", TEXT_HELP, "wrong"), ("title", None, None, "wrong")):
+            with self.subTest(row=row, hint=hint):
+                phrases = {row: []}
+                if hint:
+                    phrases[before] = [expected()[walk][before], hint]
+                [lines] = once([{"walk": walk, "phrases": phrases}])
+                self.assertEqual(verdict_of(lines, walk, row), verdict)
+        # The hint may be late, and words after it make silence wrong again.
+        [lines] = once([{"walk": walk, "phrases": {"q2": []}, "late": {"q1": TEXT_HELP}}])
+        self.assertEqual(verdict_of(lines, walk, "q2"), "incomplete")
+        # Two stops with a button's or a heading's hint in turn are in no walk: by hand.
+        for w_row, standing, verdict in (("switch", HELP["switch"], "incomplete"), ("title", HELP["switch"], "wrong"),
+                                         ("example", HELP["example"], "incomplete"), ("example", other, "wrong"),
+                                         ("switch", "You are currently on a button group.", "wrong"),
+                                         ("switch", f"Q1. {HELP['switch']}", "wrong"), ("q1", "", "wrong")):
+            got = call(f"""(() => {{ const r = w.rowOfWalk({{ browser: 'b', walk: {json.dumps(walk)}, row: {json.dumps(w_row)}, from: null,
+  standing: {json.dumps(standing)}, log: {{ hold() {{}}, print() {{}} }} }}); r.close(); r.read('chart', w.stateOf({json.dumps(walk)}).chart);
+  r.over(); return r.print().verdict; }})()""")
+            self.assertEqual(got, verdict, (w_row, standing))
+
+    def test_the_times_of_a_walk_are_kept_without_its_speech(self):
+        walk = "good-series-shapes"
+        [got] = studies([{"walk": walk, "readMs": 40, "help": {"own": 75, "after": 3100}, "helpOf": HELP, "textHelp": TEXT_HELP}])
+        self.assertEqual([t["row"] for t in got["times"]], list(expected()[walk]))
+        for t in got["times"]:
+            self.assertEqual([kind for kind, *_ in t["heard"]], ["words", "help"])
+            (_, a, b), (_, c, d) = t["heard"]
+            self.assertTrue(a <= 75 + 90 and 75 <= b and 3175 <= d and b - a == d - c == 40, t)
+            self.assertEqual((t["slowest"], t["unheard"], t["returned"]), (40, 130, 0))
+        text = call(f"w.timesText('one walk', {json.dumps(got['times'][:2])})").splitlines()
+        self.assertEqual(text[0], "one walk")
+        self.assertRegex(text[1], r"^  title: returned 0; words \d+-\d+, help \d+-\d+; \d+ reads, slowest 40, unheard 130, next sent \d+$")
+        self.assertNotIn("next sent", text[2])
+        # A walk that stops has the times until then.
+        [got] = studies([{"walk": walk, "fails": "q1"}])
+        self.assertEqual(got["times"][-1]["row"], "q1")
+
+    def test_a_walk_fits_in_the_time_limit_without_any_help(self):
+        for walk in expected():
+            most = call(f"w.longestWalk({json.dumps(walk)})")
+            [got] = studies([{"walk": walk, "help": {"own": 75, "after": None}, "helpOf": HELP, "textHelp": TEXT_HELP}])
+            self.assertLess(got["end"], most, walk)
+            # Each row's text, and 162 characters for each command of the start.
+            texts = [*(len(t) for t in expected()[walk].values()), *([162] * (3 if walk.endswith("-after") else 2))]
+            self.assertEqual(most, sum(3000 + 75 * n + 4050 for n in texts), walk)
 
     def test_a_wrong_phrase_at_any_moment_is_in_its_row_and_fails_the_run(self):
         scenarios = [{"mode": "moments", "walk": walk, "x": "Wrong words", "every": 170} for walk in expected()]
@@ -522,6 +665,21 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                     self.assertEqual(verdict_of(lines, walk, row), "wrong", lines)
                     self.assertEqual(run_result(lines, walk), ("FAIL", 1))
 
+    def test_the_hints_of_a_list_item_and_of_a_chosen_radio_button_are_wrong_on_every_row(self):
+        # Heard in I16's and I13's first recordings. C27 has neither, and the
+        # helpers' pattern, which takes one word for a role, cuts both in two.
+        walk = "good-data-points"
+        rows = expected()[walk]
+        item, radio = "You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4."
+        for help_ in (item, radio, item[:-1] + ", inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."):
+            for row, own in rows.items():
+                for scenario in ({"phrases": {row: [own, help_]}}, {"phrases": {row: [f"{own}. {help_}"]}},
+                                 {"phrases": {row: [help_, own]}}, {"late": {row: help_}}):
+                    with self.subTest(row=row, scenario=scenario):
+                        [lines] = once([{"walk": walk, **scenario}])
+                        self.assertEqual(verdict_of(lines, walk, row), "wrong", lines)
+                        self.assertEqual(run_result(lines, walk), ("FAIL", 1))
+
     def test_the_help_of_the_heading_before_heard_first_on_a_text_is_not_judged(self):
         for walk, rows in expected().items():
             for row in ("about", "chart"):
@@ -541,15 +699,16 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
 
     def test_a_capture_that_ended_wrong_stays_wrong_whatever_comes_late(self):
         # Every row, every way for its capture to end wrong, and every kind of
-        # late phrase, each with a passing retry.
+        # late phrase, each with a passing retry. (Silence ends with the wait
+        # after the row: the test of silence.)
         scenarios = []
         for walk, rows in expected().items():
             for row, own in rows.items():
-                for ended in ([], ["Wrong words"], [own, own + "!"], [MIXED, own, HELP.get(row, TEXT_HELP), own]):
+                for ended in (["Wrong words"], [own, own + "!"], [MIXED, own, HELP.get(row, TEXT_HELP), own]):
                     for late in (NOTE, MIXED, HELP.get(row, TEXT_HELP), own, None):
                         scenarios.append((row, {"walk": walk, "phrases": {row: ended},
                                                 **({"late": {row: late}} if late else {})}))
-        self.assertGreater(len(scenarios), 1000)
+        self.assertGreater(len(scenarios), 900)
         for (row, scenario), lines in zip(scenarios, once([s for _, s in scenarios])):
             with self.subTest(row=row, scenario=scenario):
                 line = row_line(lines, scenario["walk"], row)
@@ -726,14 +885,21 @@ class TheSpecRunsThisWalk(unittest.TestCase):
     def test_the_spec_passes_every_call_and_judges_every_row(self):
         with open(os.path.join(VO, "c27_charts_vo.spec.js")) as f:
             spec = f.read()
-        for line in ("start: () => page.getByRole('button', { name: 'Back' }).focus(),",
-                     "next: () => voiceOver.next(SENT),", "readPhrase: lastPhrase,",
+        for line in ("() => page.getByRole('heading', { name: 'Example', level: 2 }).click({ timeout: 10_000 }),",
+                     "await part(page, slug, 'switch').click({ timeout: 10_000 });", "() => focusBack(page),",
+                     "note: waitLog('C27', `${browserName} ${walk}`),", "next: () => voiceOver.next(SENT),", "readPhrase: lastPhrase,",
                      "wait: () => page.waitForTimeout(READ_EVERY_MS),", "observe: observeOf(page, walk),"):
             self.assertIn(line, spec)
+        # Every command is one of walkAll's, so none is sent before the stop
+        # before has ended (speech_end.js).
+        before = spec[spec.index("for (const walk of ALL)"):spec.index("await walkAll({")]
+        self.assertNotRegex(before, r"\.(click|focus|press|tap)\(")
         self.assertIn("for (const walk of ALL)", spec)
         self.assertIn("expect(verdicts.map(([row]) => row)).toEqual(rowsOf(walk));", spec)
         self.assertIn("toBe('right')", spec)
         self.assertLess(spec.index("toBe('right')"), spec.index("log.done()"))
+        self.assertIn("appendFile(TIMES, timesText(", spec)
+        self.assertIn("test.setTimeout(longestWalk(walk) + 60_000);", spec)
         # Guidepup reads nothing of its own while a move is awaited, and the
         # walk is the only thing that commands VoiceOver.
         self.assertEqual(call("w.SENT"), {"capture": False})
@@ -741,6 +907,16 @@ class TheSpecRunsThisWalk(unittest.TestCase):
         # Nothing blocks the program, or the listener hears nothing meanwhile.
         with open(os.path.join(VO, "c27_vo_walks.js")) as f:
             self.assertNotRegex(spec + f.read(), r"\w+Sync\(")
+
+    def test_the_start_moves_the_pointer_off_back_and_does_not_wait_for_long(self):
+        asked = json.loads(node(f"""
+import * as w from {json.dumps(WALKS)};
+const asked = [];
+await w.focusBack({{ mouse: {{ move: async (...at) => {{ asked.push(['pointer', ...at]); }} }},
+  getByRole: (role, o) => ({{ focus: async (f) => {{ asked.push([role, o, f]); }} }}) }});
+console.log(JSON.stringify(asked));"""))
+        # Not `exact`: with its tooltip open the button is named "Back" twice.
+        self.assertEqual(asked, [["pointer", 1200, 600], ["button", {"name": "Back"}, {"timeout": 10000}]])
 
 
 if __name__ == "__main__":

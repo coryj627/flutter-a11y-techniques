@@ -74,7 +74,9 @@ VOICEOVER_WEB_METHOD = (
     "is read over AppleScript every 50 ms throughout, whatever the walk awaits. A row's phrases are "
     "those from its move until 3 seconds after it, and must be exactly its one text, VoiceOver's own "
     "help left out, and so is its help for the text before, when that is heard first on a heading or "
-    "on the button. What came after the 3 seconds and before the next move is marked `[late]`, and "
+    "on the button. Before each move, and at the end, the walk waits until VoiceOver has given its help "
+    "for the stop, or for 3 seconds and 75 ms a character after that stop's words. What came more than 3 "
+    "seconds after a row's move and before the next move is marked `[late]`, and "
     "can only make the row worse. In brackets, the chart's title in the page, read after the row. A "
     "walk ending `-after` starts once the button has been clicked and the title says 2024"
 )

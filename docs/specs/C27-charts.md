@@ -182,20 +182,29 @@ What the web VoiceOver judge requires, and what it lets by
 | At a row | Required | Allowed beside it, never in its place |
 | --- | --- | --- |
 | Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", also with a place, ", 3 of 5"; "To …, press Control-Option-…"; "Press Control-Option-Command-Slash …"); a macOS notification alone. A row where only these were heard is incomplete and recorded again. A notification read together with page speech, during the row or after it, spoils the row, unless what was heard clean is wrong: a wrong phrase, one said twice, or one out of order |
-| A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts; no C27 recording has yet. It is the only "You are currently …" help allowed: help that names a button, an image, a group or any other role makes the row wrong, during the row or after it. A heading's help is let by when it is the first thing heard on the text after the heading |
-| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | The help for the text before, when it is the first thing heard: VoiceOver gives it at about the time of the next move. It is shown and not judged. Anywhere else the selectable text help makes the row wrong; so it does on the title, which follows the Back button. Help that gives that text another role is let by here too, when it is the first thing heard: on the button it cannot be told from the button's own |
+| A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts, and C27's second, which failed. It is the only "You are currently …" help allowed: help that names a button, an image, a group or any other role makes the row wrong, during the row or after it. A heading's help is let by when it is the first thing heard on the text after the heading |
+| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | The help for the text before, when it is the first thing heard: it can come after the wait for it has ended. It is shown and not judged. Anywhere else the selectable text help makes the row wrong; so it does on the title, which follows the Back button. Help that gives that text another role is let by here too, when it is the first thing heard: on the button it cannot be told from the button's own |
 
-VoiceOver's last phrase is read from before the first move until after the
-last row, whatever the walk awaits
+VoiceOver's last phrase is read from before the first move until after the last
+row, whatever the walk awaits
 ([`listener.js`](../../web_tests/vo/listener.js)). A row is what is said from
 its move until 3 seconds after it; what comes later, before the next move, is
-late, and can make the row worse and never better. Once a row is wrong,
-silence included, nothing later makes it anything else; a row whose move
-failed is wrong only if what was heard is. The same words after an empty
-read were said again; said again with no empty read between, they cannot be
-told from silence. A stop too many is heard only before the last row: the
-walk does not move past it, and the tree tests read what is after it (on
-the web, in Chromium).
+late, and can make the row worse and never better. The next move, and the end
+of the walk, wait until VoiceOver has given its help for the row, or until that
+is well overdue: 3 seconds and 75 ms a character after the row's words
+([`speech_end.js`](../../web_tests/vo/speech_end.js)). The second recording
+moved on after the 3 seconds and lost the words of four rows; that moving on
+too early was the cause is a guess until a recording with the wait has passed
+([evidence/probes/c27](../evidence/probes/c27/README.md#the-lost-words-on-the-web)).
+Silence is wrong once that wait is over, but for one case: when the last thing
+heard before the move was a hint that this stop gives too, its words can have
+been missed and its hint cannot be told from the one before, so the row is
+incomplete. So is a row where only a hint was heard, late too. Once a row is
+wrong, nothing later makes it anything else; a row whose move failed is wrong
+only if what was heard is. The same words after an empty read were said again;
+said again with no empty read between, they cannot be told from silence. A stop
+too many is heard only before the last row: the walk does not move past it, and
+the tree tests read what is after it (on the web, in Chromium).
 
 "end of group" is not allowed anywhere: no C27 recording has heard it.
 

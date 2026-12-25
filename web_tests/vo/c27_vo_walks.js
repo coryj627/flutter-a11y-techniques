@@ -13,15 +13,26 @@
 // summary is the text under the chart. Every row is judged by whole
 // utterances: what VoiceOver says from the row's move until 3 seconds after
 // it must be exactly the row's one phrase. No row may be silent, so there is
-// no liveness capture.
+// no liveness capture: a row where nothing was heard is wrong, but for one
+// after a hint that it would give too, which is incomplete (sameHint). That
+// is final only once the wait after the row is over: a hint that comes in it
+// makes the row incomplete, as one in time does.
 //
 // listener.js hears VoiceOver from the start to the end of the walk, beside
 // whatever the walk awaits. What it hears after a row has closed, while the
 // page is read or before the next move, is that row's still, and late.
 //
+// Before each command, and after the last row, the walk waits until VoiceOver
+// has given its help for the stop, or until that is well overdue
+// (speech_end.js). The second recording
+// (docs/evidence/probes/c27/web-voiceover-second-recording.md) went on after
+// the 3 seconds, and four rows lost their own words. Three of them came after
+// a row whose help had not come yet. That this is why they were lost is a
+// guess: the probe that saw words lost so at I07's start lost none here.
+//
 // Wrong is final. A row is judged and held anew at everything observed of it,
 // before anything else is awaited (rowOfWalk): each phrase, late or not, its
-// close, and each reading of the page. So a wrong phrase is printed, and
+// close, each reading of the page, and the end of the wait after it. So a wrong phrase is printed, and
 // fails the run, even when a later read of the page or a later row fails and
 // a retry then passes (as in F05). A row whose move failed never closes: it
 // is wrong if what was heard already is, and otherwise incomplete.
@@ -31,6 +42,7 @@
 // a walk after the button says "Q1, 20 orders" while the page shows 2024.
 
 import { withListener } from './listener.js';
+import { longestWait, speechEnd } from './speech_end.js';
 
 const QUARTERS = ['q1', 'q2', 'q3', 'q4'];
 const POINTS_2025 = ['Q1, 20 orders, below target', 'Q2, 35 orders, below target', 'Q3, 50 orders', 'Q4, 80 orders'];
@@ -364,6 +376,19 @@ const TEXTS = new Set(Object.values(EXPECTED).flatMap((rows) => Object.values(ro
 const helpOnly = (row, phrase) => !isNotification(phrase) && mixedNotification([phrase]) === null
   && pageSpeech(row, [phrase]).length === 0;
 
+/** The role that VoiceOver's help names at `row` of `walk`. */
+const roleOf = (walk, row) => (isTextRow(row) ? 'selectable text' : EXPECTED[walk][row].match(/^heading level \d|button$/)[0]);
+/**
+ * Whether `standing`, VoiceOver's last phrase as the move to `row` was made,
+ * is a hint that this stop would give too. If nothing new is heard then, the
+ * stop's words and an empty phrase can have come and gone between two reads,
+ * and its hint cannot be told from the one before: incomplete, not silence.
+ */
+const sameHint = (walk, row, standing) => helpOnly(row, standing) && standing.includes(`You are currently on a ${roleOf(walk, row)}`);
+/** How a row that has closed with nothing heard is held until the wait after it is over. */
+const NOTHING_YET = { verdict: 'incomplete', reason: 'nothing was heard, and the wait after the row did not end' };
+const ONLY_THE_SAME_HINT = { verdict: 'incomplete', reason: 'nothing new was heard, after a hint that this stop gives too: record again' };
+
 /** How a phrase heard after a row closed is shown in its record. */
 export const LATE = '[late] ';
 
@@ -386,10 +411,9 @@ export function lateFault(row, late) {
 
 /**
  * `phrases`, heard on a move from the row `from` to `row`, without the help
- * for `from` that they begin with. VoiceOver gives its help for a text
- * about three seconds after it has read it, which is when the next move is
- * made, so the first thing heard on a heading or on the button can be the
- * help of the text before. It is not `row`'s speech, for it or against it.
+ * for `from` that they begin with. The next move waits for that help, but not
+ * for ever (speech_end.js), so the first thing heard on a heading or on the button
+ * can still be the help of the text before. It is not `row`'s speech, for it or against it.
  * Only at the start, and only what is help and nothing else at `from`: the
  * same sentence after the row's own phrase, or late, is about this stop,
  * and is judged. The first row follows the Back button, no row (`from`
@@ -405,21 +429,30 @@ function withoutHelpBefore(from, phrases) {
  * What is observed of one row of a walk, judged and held (`log.hold`) at each
  * observation: `hear`, a phrase from the listener; `close`, once the row has
  * been listened to; `read`, a reading of the page, the last of them with
- * `done`; and `print`, once nothing more can be heard of it, which prints the
+ * `done`; `over`, once the wait after the row is over (speech_end.js), before
+ * which silence is not judged; and `print`, once nothing more can be heard of it, which prints the
  * record in place of the held one and returns the verdict. Every one is
  * synchronous. The help of the row before (`from`) that comes first is shown
- * and not judged (withoutHelpBefore).
+ * and not judged (withoutHelpBefore). `standing` is VoiceOver's last phrase
+ * as the row's move was made (sameHint).
  *
  * Until `close`, which never comes if the move failed, the row is judged only
  * for what is already wrong (judgeSoFar), late speech included: a failed
  * command may still have been sent. After it, late speech can make the row
  * worse and never better (lateFault).
  */
-export function rowOfWalk({ browser, walk, row, from, log }) {
+export function rowOfWalk({ browser, walk, row, from, standing, log }) {
   const heard = [];
   const late = [];
   const seen = {};
   let judged = null; // the speech, once the row has closed
+  const judgeAll = (phrases) => {
+    const own = withoutHelpBefore(from, phrases);
+    if (own.length > 0) return judge(walk, row, own);
+    // Nothing but that help: something was said, and nothing of this stop.
+    if (phrases.length > 0) return ONLY_A_HINT;
+    return sameHint(walk, row, standing) ? ONLY_THE_SAME_HINT : judge(walk, row, own);
+  };
   let done = false;
   let last = null; // { record, verdict }
   const verdictNow = () => {
@@ -442,9 +475,13 @@ export function rowOfWalk({ browser, walk, row, from, log }) {
       hold();
     },
     close() {
-      const own = withoutHelpBefore(from, heard);
-      // Nothing but that help: something was said, and nothing of this stop.
-      judged = heard.length > 0 && own.length === 0 ? ONLY_A_HINT : judge(walk, row, own);
+      judged = heard.length > 0 ? judgeAll(heard) : NOTHING_YET;
+      hold();
+    },
+    over() {
+      // A hint alone, late, is judged as it would be in time; words are late
+      // whatever they are (lateFault).
+      if (heard.length === 0) judged = judgeAll(late);
       hold();
     },
     read(name, value) {
@@ -463,36 +500,141 @@ export function rowOfWalk({ browser, walk, row, from, log }) {
 export const LISTEN_MS = 3000;
 
 /**
- * One walk, with VoiceOver listened to throughout (listener.js): `start()`,
- * which puts it on the Back button, whose speech is no row's, and a wait for
- * quiet; then, for each row, `next`, one VO-Right, LISTEN_MS, and the page's
- * readings (`observe`, name -> read function, in the order of OBSERVED). A
- * row is printed when nothing more can be heard of it: within the next row's
- * action, before its command, or, for the last, once the listener has
+ * The most that a walk takes, in ms, from its first command to its end, if
+ * no help ever comes (speech_end.js). A command of its start is given 162
+ * characters, the longest the probe heard after one.
+ */
+export const longestWalk = (walk) =>
+  longestWait([...Array(isAfter(walk) ? 3 : 2).fill(' '.repeat(162)), ...Object.values(EXPECTED[walk])]);
+
+/**
+ * The times of a walk's rows, for its log: when each move was sent and had
+ * returned, and between which times each new phrase was first read, in ms
+ * from the row's move, by its kind and never its words. `slowest` is the
+ * longest read, and `unheard` the longest from the beginning of one read to
+ * the end of the next: what stood for less can have been missed. `rows` is
+ * filled as the walk goes, so that a walk that stops has them too.
+ */
+export function timesOf({ readPhrase, now, rows }) {
+  let current = null;
+  let last = null;
+  let before = null; // when the last read that did not fail began
+  const kind = (phrase) => {
+    if (phrase === '') return 'nothing';
+    if (isNotification(phrase)) return 'notification';
+    if (!phrase.includes('You are currently ')) return 'words';
+    return pageSpeech(current.row, [phrase]).length === 0 ? 'help' : 'words and help';
+  };
+  return {
+    sent(row) {
+      current = { row, sent: now(), returned: null, reads: 0, slowest: 0, unheard: 0, heard: [] };
+      rows.push(current);
+    },
+    returned() {
+      current.returned = now() - current.sent;
+    },
+    async readPhrase() {
+      const began = now();
+      const mine = current;
+      const phrase = await readPhrase();
+      const ended = now();
+      const text = String(phrase ?? '').replace(/\s+/g, ' ').trim();
+      if (mine) {
+        mine.reads += 1;
+        mine.slowest = Math.max(mine.slowest, ended - began);
+        if (before !== null) mine.unheard = Math.max(mine.unheard, ended - before);
+        if (text !== last) mine.heard.push([kind(text), began - mine.sent, ended - mine.sent]);
+      }
+      last = text;
+      before = began;
+      return phrase;
+    },
+    /** The last phrase read. */
+    standing: () => last ?? '',
+  };
+}
+
+/** One line for each of `rows` (timesOf), under `title`. */
+export const timesText = (title, rows) => [title, ...rows.map((r, i) => {
+  const heard = r.heard.map(([kind, from, to]) => `${kind} ${from}-${to}`).join(', ') || 'nothing new';
+  const next = rows[i + 1] ? `, next sent ${rows[i + 1].sent - r.sent}` : '';
+  return `  ${r.row}: returned ${r.returned ?? 'never'}; ${heard}; ${r.reads} reads, slowest ${r.slowest}, unheard ${r.unheard}${next}`;
+}), ''].join('\n');
+
+/**
+ * Puts DOM focus on Back, where the walk starts. The pointer goes to a blank
+ * part of the page first: over Back it opens the button's tooltip, and
+ * Chromium then names the button "Back" twice (I16's first recording). So
+ * the name is not matched exactly either, and a Back that is not found fails
+ * the attempt after ten seconds, not when the test's time is up.
+ */
+export async function focusBack(page) {
+  await page.mouse.move(...BLANK);
+  await page.getByRole('button', { name: 'Back' }).focus({ timeout: 10000 });
+}
+/** A point with nothing under it on any of the pages, in both browsers' 1280 by 720. */
+export const BLANK = [1200, 600];
+
+/**
+ * One walk, with VoiceOver listened to throughout (listener.js): the
+ * commands of `start`, the last of which puts it on the Back button, whose
+ * speech is no row's; then, for each row, `next`, one VO-Right, LISTEN_MS,
+ * and the page's readings (`observe`, name -> read function, in the order of
+ * OBSERVED). Between any two commands, and after the last row, the walk waits
+ * until VoiceOver has finished with the stop (speech_end.js; `note` is told
+ * of a wait that ended at its limit).
+ * A row is printed when nothing more can be heard of it: within the next
+ * row's action, before its command, or, for the last, once the listener has
  * stopped. Returns [row, verdict] pairs. A failure is thrown, and the rows
  * not printed are held as they stand. Every call the walk awaits is one of
  * the functions passed in, so that tool/test_voiceover_web_c27.py can slow
- * and fail each in turn.
+ * and fail each in turn. `times` is given each row's times (timesOf).
  */
-export async function walkAll({ browser, walk, log, start, next, readPhrase, wait, observe, now = Date.now }) {
+export async function walkAll({ browser, walk, log, start, next, readPhrase, wait, observe, note, now = Date.now, times = [] }) {
   const verdicts = [];
   let settle = () => {};
-  await withListener({ readPhrase, wait, now }, async (ear) => {
-    await start();
-    await ear.quiet(2000, 10000);
+  // The listener throws a read or a pause that failed only at the next row, so
+  // a wait that had one ends as any other; what it did not hear is no silence.
+  let failed = false;
+  const noted = (call) => async () => {
+    try {
+      return await call();
+    } catch (error) {
+      failed = true;
+      throw error;
+    }
+  };
+  const clock = timesOf({ readPhrase: noted(readPhrase), now, rows: times });
+  const end = speechEnd({ readPhrase: clock.readPhrase, now, note });
+  await withListener({ readPhrase: end.readPhrase, wait: noted(wait), now }, async (ear) => {
+    const finished = () => end.finished(() => ear.quiet(1, 1));
+    for (const command of start) {
+      await end.command(command)();
+      await finished();
+    }
     let from = null;
+    let before = null; // what is observed of the row `from`
+    const over = async () => {
+      await finished();
+      if (!failed) before.over();
+    };
     for (const row of rowsOf(walk)) {
+      if (before) await over();
       let observed = null;
       await ear.row((phrase, late) => { observed.hear(phrase, late); }, () => {
         settle();
-        observed = rowOfWalk({ browser, walk, row, from, log });
+        observed = rowOfWalk({ browser, walk, row, from, standing: clock.standing(), log });
         settle = () => { verdicts.push([row, observed.print()]); };
-        return next();
+        clock.sent(row);
+        return end.command(next)().finally(clock.returned);
       }, LISTEN_MS);
       observed.close();
       for (const name of OBSERVED) observed.read(name, await observe[name]());
       from = row;
+      before = observed;
     }
+    // What comes after the last row's time is its too.
+    await over();
   });
   settle();
   return verdicts;
