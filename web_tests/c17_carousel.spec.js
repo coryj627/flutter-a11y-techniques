@@ -724,15 +724,7 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
 
   test('the recording has every row, and each is right again from its own words', () => {
     expect(RECORDED.map(([slug, key]) => `${slug}-${key}`)).toEqual(ALL_ROWS.map(([slug, key]) => `${slug}-${key}`));
-    for (const [slug, key, shown] of RECORDED) {
-      const again = judgeAgain(slug, key, shown);
-      if (key === 'turn') {
-        // Recorded before the walk measured how far apart its reads were.
-        expect(again.shown).toContain('(incomplete: no page speech was heard, but how far apart the reads were was not measured)');
-      } else {
-        expect(again, `${slug}-${key}`).toEqual({ status: 'right', shown });
-      }
-    }
+    for (const [slug, key, shown] of RECORDED) expect(judgeAgain(slug, key, shown), `${slug}-${key}`).toEqual({ status: 'right', shown });
   });
 
   test('a step and a turn are right only with what the page showed', () => {

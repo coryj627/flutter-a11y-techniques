@@ -170,7 +170,7 @@ settled there:
 | Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640, and that no slide cuts its text there at Android's sizes; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
 | Web | the page's groups; all that Chromium's tree has in the carousel, with the browser reporting a Mac and Linux (FL-304); no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
-| VoiceOver on the web | Chromium only: Next slide with the carousel's name; the new position said on a turn; one slide read, as a named group; each bad example's defect, and that nothing is said when `bad-no-stop` turns (below) |
+| VoiceOver on the web | Chromium only: Next slide with the carousel's name; the new position said on a turn; one slide read, as a named group; each bad example's defect, and that nothing of the page's is heard when `bad-no-stop` turns (below) |
 
 iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640
 with its animations off. Two runs before that had one failure each, with
@@ -245,28 +245,29 @@ turn.
 | `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | nothing |
 
 [The transcript](../evidence/C17/voiceover-web.md) (2026-12-25, Chromium only)
-is the first recording: each of the six examples passed at its first attempt,
-13 rows in all. Heard:
+passed, each of the six examples at its first attempt, 13 rows in all. It is
+the second recording. The first, the same day, passed too and heard the same in
+every row, but did not yet measure the time unread (below). Heard:
 
 - **Next slide given focus** (`next`, five examples): "Next slide button
   Recipes of the week group", in one phrase, and then the button's hint.
 - **A turn by the button** (`step`, both good examples): only "Slide 2 of 5",
   with focus still on Next slide. No hint had come after it when the walk went
-  on, 7.4 s or more after the press.
+  on, 7.5 s after the press.
 - **A slide** (`walk`, four examples): its name as a group ("Herb omelette
   group"), its text and its button, then "end of Herb omelette group" and "end
   of Recipes of the week group". In `bad-tappable-slides` it is one button
   with the slide's name and text.
-- **A turn by itself** (`turn`, `bad-no-stop`): nothing, while slide 3 became
-  slide 4.
+- **A turn by itself** (`turn`, `bad-no-stop`): nothing of the page's, while
+  slide 3 became slide 4, with at most 251 ms unread.
 
-The forms were written before it, from recordings of the nearest stops (F17's
+The forms were written before both, from recordings of the nearest stops (F17's
 and F18's named groups, C18's text, buttons and tappable card). They are now
 cut to what was heard, one for each stop. Any other is wrong until a recording
 shows it: an unnamed "group" or "end of group", the button and its group in two
 phrases, and "Next slide button" said again in `step` or `turn`. The recording,
-judged again so, is right in every row but `turn` (below), which
-`web_tests/c17_carousel.spec.js` holds.
+judged again so, is right in every row, which `web_tests/c17_carousel.spec.js`
+holds.
 
 `turn` is the one row that is right on silence. The last phrase before it was
 the button's hint. If words and that same hint were said between two reads,
@@ -281,7 +282,7 @@ ms after them too. In each of these cases the row is incomplete.
 
 A record says all that its verdict rests on beside what was heard: for `turn`
 what the last read before it gave, and the time unread ("before it a hint, and
-then at most 240 ms unread"); for a row that is not right, how its last moves
+then at most 251 ms unread"); for a row that is not right, how its last moves
 went and where the attempt stopped. A transcript is judged again from that and
 nothing else (`judgeAgain`), and must give the same verdict in the same words.
 A finished `step` or `turn` with no page state, or a `turn` with no reading of
@@ -291,11 +292,8 @@ reading, is never right.
 change to one record is caught, as is any part taken out of it that the row
 rests on.
 
-The recording was made before the walk had this, and how far apart its reads
-were was not measured: judged again, its `turn` is incomplete for that. Its silence rests on two other things. In the two
-steps "Slide 2 of 5" was followed by no hint, so there is no sign that the
-hint would come after an announcement and hide it. And the web test finds
-nothing written to the live region while the slides of `bad-no-stop` change.
+Apart from VoiceOver, the web test finds nothing written to the live region
+while the slides of `bad-no-stop` change.
 
 ## 8. Not yet covered
 
