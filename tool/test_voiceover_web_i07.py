@@ -208,7 +208,8 @@ if (sc.mode === 'sweep') {
   }
   console.log(JSON.stringify({ n: full.vo.calls.length, seen, firstWrong: full.firstWrong, missing, early, lines: after ?? full.lines }));
 } else if (sc.mode === 'moments') {
-  const time = { pollMs: 500, readMs: 100 };
+  // As in the listener's own sweep: one wait and two reads.
+  const time = { pollMs: 500, readMs: 100, looks: 'turns' };
   const plain = (await run(null, time)).vo.calls;
   const ways = [{}];
   plain.forEach((c, n) => {
@@ -225,7 +226,7 @@ if (sc.mode === 'sweep') {
     const name = way.fail !== undefined ? plain[way.fail].name : null;
     for (let at = 0, end = 0; at <= end; at += sc.every) {
       hint.at = at;
-      const insert = { at, phrase: sc.x === 'hint' ? hint : sc.x, stands: name === 'read' ? 1200 : 600 };
+      const insert = { at, phrase: sc.x === 'hint' ? hint : sc.x, stands: name === 'read' ? 1300 : 700 };
       const got = await run(way.fail ?? null, { ...time, slow: way.slow, insert });
       end = got.end; ran += 1;
       const say = (what) => bad.push([what, way, name, at, got.lines.filter((l) => l.includes('[attempt 1]'))]);
@@ -413,6 +414,32 @@ class TheWalkItself(WalkCase):
         slug = "good-cupertino"
         got = run(slug, phrases={"MOVE3": [row_of(slug, "MOVE3")["needs"], row_of(slug, "MOVE1")["hints"][0]]})
         self.assertEqual(verdicts(got)[f"{slug}-moves"], "wrong")
+
+    def test_a_slider_read_dimmed_is_accepted_and_printed_as_heard(self):
+        # FL-127: F10's recording read every Flutter slider in Chromium so.
+        for slug in SLIDERS:
+            said = {name: [row_of(slug, name)["needs"].replace("slider", "dimmed slider")] for name in ("START", "CHANGE", "MOVE1")}
+            for only in (*({n: p} for n, p in said.items()), said):
+                with self.subTest(slug=slug, said=only):
+                    got = run(slug, phrases=only)
+                    self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+                    text = "".join(first_attempt(got))
+                    # Heard once, and named once in the reason of a row of its own.
+                    self.assertEqual(text.count("dimmed"), sum(1 if n == "MOVE1" else 2 for n in only), text)
+            with self.subTest(slug=slug, said="its old value, dimmed, for giving focus again"):
+                got = run(slug, focus=[False, True], refocus=["Medium dimmed slider"])
+                self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+        # The value counts as ever, and no other place is a slider.
+        for slug, name, phrase in (("good-material", "CHANGE", "Medium dimmed slider"),
+                                   ("good-cupertino", "MOVE1", "67% dimmed slider"),
+                                   ("good-cupertino", "BACK", "dimmed Text size group"),
+                                   ("good-cupertino", "MOVE3", "Smaller dimmed button"),
+                                   ("bad-no-adjust", "START", "Smaller dimmed button"),
+                                   ("bad-no-adjust", "BACK", "Medium dimmed slider Text size group")):
+            with self.subTest(slug=slug, step=name, phrase=phrase):
+                got = run(slug, phrases={name: [phrase]})
+                self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong", got["lines"])
+        self.assertNotIn("dimmed", json.dumps(tables("bad-no-adjust")))
 
     def test_a_percentage_in_place_of_the_words_is_wrong(self):
         for name, text in (("START", "33% slider Text size group"), ("CHANGE", "67% slider"),

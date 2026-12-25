@@ -212,11 +212,20 @@ other phrase is wrong, and the record says that speech after the key was not
 shown. That VoiceOver reads the unchanged value after the key is then shown
 by the first move.
 
-**Not yet recorded.** The forms below are those F10's, F12's and F18's web
+**Not yet recorded.** The forms below are those F12's and F18's web
 recordings heard for the same widgets, with I07's words; I07's first
 recording is to confirm or correct each required phrase. The least certain
 are `bad-stuck-step`'s change, where nothing in the page changes, and
 `bad-no-adjust`'s start, for which both recorded forms are accepted.
+
+**"dimmed slider" is accepted wherever "slider" is required or allowed**, as in
+F11, and printed as heard. F10's web recording read every Flutter slider in
+Chromium so ("40% dimmed slider"); F18's read none so. It is a real fault, an
+enabled slider called unavailable, and it is
+[FL-127](../flutter-limitations.md#fl-127)'s: the input is disabled for half a
+second after any pointer event, and VoiceOver's moves send some. It is not
+something this technique's page does. In `bad-no-adjust`, which has no slider,
+it is wrong.
 
 The hints of a button, a text and a group have two forms each, the short one
 and one with ", inside of web content": committed recordings hold both, and

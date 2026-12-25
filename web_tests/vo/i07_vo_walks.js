@@ -87,9 +87,17 @@ export const STATE = {
  * `hints` the whole phrases of VoiceOver's own usage hint, accepted in that
  * row and nowhere else, and never counted as the announcement.
  *
- * NOT YET RECORDED: these are the forms F18's, F10's and F12's web
- * recordings heard for the same widgets, with I07's words. I07's first
- * recording is to confirm or correct each row's announcement.
+ * NOT YET RECORDED: these are the forms F18's and F12's web recordings
+ * heard for the same widgets, with I07's words. I07's first recording is to
+ * confirm or correct each row's announcement.
+ *
+ * "dimmed slider" is accepted beside "slider", as in F11: F10's recording
+ * read every Flutter slider in Chromium so, at the same kind of stop, and
+ * F18's none. It is a real fault, an enabled slider called unavailable: a
+ * Flutter slider's input is disabled for half a second after any pointer
+ * event, and VoiceOver's moves send some (FL-127). It is not of this
+ * technique's making, in the good examples or the bad ones. The record has
+ * the words as heard.
  *
  * The hints on a button, a text and a group have two forms each, without
  * and with ", inside of web content": committed recordings hold both, and
@@ -121,16 +129,18 @@ const HINT = {
 
 const row = (forms, hints) => ({ forms, hints });
 
+/** A slider read with `value`, and what follows it: also "dimmed" (FL-127). */
+const sliderForms = (value, then = '') => [`${value} slider${then}`, `${value} dimmed slider${then}`];
 const button = (name) => row([`${name} button`], HINT.button);
 const count = (n) => row([`Changes: ${n}`], HINT.text);
 
 /** The rows of a slider named "Text size", read as Medium and then as `after`, with the rows `rest` after it. */
 const slider = (after, rest) => ({
-  start: row(['Medium slider Text size group'], HINT.slider),
-  change: row([`${after} slider`], HINT.slider),
+  start: row(sliderForms('Medium', ' Text size group'), HINT.slider),
+  change: row(sliderForms(after), HINT.slider),
   back: row(['Text size group'], HINT.group),
   moves: [
-    row([`${after} slider`], HINT.slider),
+    row(sliderForms(after), HINT.slider),
     row(['end of Text size group'], HINT.group),
     ...rest,
   ],
@@ -247,11 +257,12 @@ function judgeCapture(heard, row, what) {
   if (f) return f;
   const said = pageSpeech(heard.phrases);
   if (said.length === 0) return wrong(`${what}: nothing was said`);
-  if (!said.some((p) => isOneOf(p, row.forms))) {
+  const announced = said.find((p) => isOneOf(p, row.forms));
+  if (announced === undefined) {
     if (said.every((p) => isOneOf(p, row.hints))) return incomplete(`${what}: only VoiceOver's hint was heard, record again`);
     return wrong(`${what}: none of ${formsOf(row.forms)} was read`);
   }
-  return right(`${what}: ${formsOf(row.forms)}`);
+  return right(`${what}: "${announced}"`);
 }
 
 const WHAT = { start: 'the start', change: 'the change', back: 'the move back' };
@@ -266,7 +277,7 @@ const countOf = (line) => {
 };
 
 /** The slider of `slug` read with its value from before the key: alone, or with its group as at the start. */
-const oldReadings = (slug) => [`${START_VALUE} slider`, ...FORMS[slug].start.forms];
+const oldReadings = (slug) => [...sliderForms(START_VALUE), ...FORMS[slug].start.forms];
 
 /**
  * Which phrases of the change, captured and then late, are such an old
