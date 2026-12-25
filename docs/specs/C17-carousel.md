@@ -1,0 +1,162 @@
+# Spec: C17 Carousel
+
+Status: Draft 1 (2026-12-24), written with the build. Wave 8, navigation
+and complex components. Flutter pin: 3.47.5. GitHub issue 124.
+
+A carousel shows one slide of a set at a time. Left to others:
+
+| Left out | Owner |
+| --- | --- |
+| Slides picked by name from a row of tabs (`TabBar` with `TabBarView`) | C07 Tabs |
+| Scrolling regions in general, and their keys | I14 Scrolling regions |
+| A value moved by increase and decrease | I07 Adjustable |
+| Reduced motion in general | [V09 Reduced motion](V09-reduced-motion.md) |
+
+## 1. Rule
+
+A named button before the slides goes to the previous one and another to
+the next, by a single tap and from the keyboard, and focus stays on it.
+Which slide is shown, and of how many, is visible text, and is announced
+when it changes. The carousel and each slide are groups named by their
+visible titles. A slide out of view is neither read nor reached. No slide
+moves by itself, or something before the slides stops it.
+
+## 2. Platforms
+
+| Android | iOS | Web |
+| --- | --- | --- |
+| Applies | Applies | Limitation ([FL-860](../flutter-limitations.md#fl-860)) |
+
+- **Web**: nothing says "carousel" or "slide" (R6, R7): Flutter has no role
+  description, so each is a plain named group
+  ([FL-860](../flutter-limitations.md#fl-860)).
+- **Every platform**: the good examples also meet these, and none leaves a
+  requirement unmet. The views do not give the number of slides
+  ([FL-861](../flutter-limitations.md#fl-861)): a text does. A `PageView`
+  has no keys ([FL-463](../flutter-limitations.md#fl-463)): the buttons do
+  it. From a slide's button Page Down is used up by the slide's own scroll
+  view (I14's FL-821). `CarouselView` alone has three more
+  ([FL-862](../flutter-limitations.md#fl-862),
+  [FL-864](../flutter-limitations.md#fl-864),
+  [FL-865](../flutter-limitations.md#fl-865)), each met with its own
+  parameters or an exclusion.
+- **Android and iOS**: the named group and the role descriptions are asked
+  for by a web document (APG) only, so there they are recorded and not
+  counted in the status, as in F17. A group's name is read as text of its
+  own ([FL-320](../flutter-limitations.md#fl-320)). What the iOS document
+  asks for (R1, R3, R11) is counted on iOS.
+
+The web limitation is for the principal to confirm with the owner. The
+Android and iOS statuses are proposed: their tests have not been run yet.
+
+## 3. WCAG 2.2 success criteria
+
+| Criterion | Why it applies |
+| --- | --- |
+| [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) | Slides that change by themselves for more than five seconds, beside other content, can be stopped. `bad-no-stop` fails it |
+| [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures) | A swipe is a path-based gesture: a single tap does the same. `bad-swipe-only` fails it |
+| [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) | The slides can be changed from a keyboard. `bad-swipe-only` fails it |
+| [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) | The buttons' names and roles. `bad-tappable-slides` offers a control that is none |
+
+The inventory maps 2.2.2 and 4.1.2. As context: 1.4.4 Resize Text (R11),
+4.1.3 Status Messages (R9), 1.1.1 (`bad-dots-only`), and 2.5.7 Dragging
+Movements, which the buttons meet for the slides; nothing is claimed for
+the scrolling of a slide's own text.
+
+## 4. Source requirements
+
+| # | Requirement | Source | Met by |
+| --- | --- | --- | --- |
+| R1 | A single tap does what the swipe does: buttons for the previous and the next slide | [iOS SwiftUI: Carousels](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Carousels.md), [APG Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/), 2.5.1 | the two buttons |
+| R2 | The buttons work from the keyboard, and pressing one does not move focus | APG Carousel, 2.1.1 | the two buttons |
+| R3 | No slide changes by itself, unless a control pauses it | iOS SwiftUI: Carousels, APG Carousel, 2.2.2 | not rotating |
+| R4 | Rotation stops while keyboard focus or the pointer is on the carousel | APG Carousel | not rotating |
+| R5 | The control that stops the rotation comes before the slides | APG Carousel | not rotating |
+| R6 | The carousel is a region or group with a name and the role description "carousel" | APG Carousel | the name; the role description is unmet (FL-860) |
+| R7 | Each slide is a group named by its title or its place, with the role description "slide" | APG Carousel | the name; the role description is unmet (FL-860) |
+| R8 | Which slide is shown, and of how many, is told in words | APG Carousel (a slide's label may be "3 of 10") | "Slide 2 of 5" |
+| R9 | A new slide is announced politely when the carousel does not rotate | APG Carousel (`aria-live="polite"`), 4.1.3 | the live text |
+| R10 | A slide out of view is not in the accessibility tree or the Tab order | APG Carousel (its examples hide them), 2.4.3 | `PageView`; `ExcludeFocus` in `good-material` |
+| R11 | A slide scrolls when its text is large, and nothing is cut off | iOS SwiftUI: Carousels (a `ScrollView` in each slide), 1.4.4 | the slide's scroll view |
+| R12 | A slide that is no control is not offered as one | 4.1.2 | `enableSplash: false` |
+
+APG makes the slides the live region. Here the position alone is, so that
+a long slide is not read out whole on every press; its name is the next
+thing after the position.
+
+Flutter references for the mechanisms used:
+[`PageView`](https://api.flutter.dev/flutter/widgets/PageView-class.html),
+[`PageController`](https://api.flutter.dev/flutter/widgets/PageController-class.html),
+[`CarouselView`](https://api.flutter.dev/flutter/material/CarouselView-class.html),
+[`CarouselController`](https://api.flutter.dev/flutter/material/CarouselController-class.html),
+[`ExcludeFocus`](https://api.flutter.dev/flutter/widgets/ExcludeFocus-class.html),
+[`liveRegion`](https://api.flutter.dev/flutter/semantics/SemanticsProperties/liveRegion.html).
+
+## 5. Examples
+
+| Slug | What it is | Requirements |
+| --- | --- | --- |
+| `good-widgets` | A `PageView`; the one to use | R1 to R12, but the role descriptions |
+| `good-material` | A `CarouselView`, with what it needs | the same |
+| `bad-no-stop` | A timer changes the slide every four seconds | fails R3, R4, R5 |
+| `bad-swipe-only` | No buttons | fails R1, R2 |
+| `bad-dots-only` | `TabPageSelectorIndicator`s in place of the text | fails R8, R9 |
+| `bad-tappable-slides` | `CarouselView` with `enableSplash` left at true | fails R12, and R10 for the Tab order |
+
+Decisions:
+
+- No good example rotates. No Flutter widget rotates slides, so a timer
+  that stops on focus and hover would be a mechanism of the project's own.
+- No Cupertino example: Cupertino has no carousel.
+- `good-widgets` comes first and is the one recommended, because it needs
+  no workaround.
+- `bad-tappable-slides` has one cause, `enableSplash`, and its text names
+  both things it does: the slide shown is a control that does nothing, and
+  so is the next one, out of view. It has no button in its slides, since
+  the ink well would cover that too (FL-862).
+- `bad-no-stop` stops for a request for less motion, so that its one defect
+  is that nothing on the screen stops it.
+
+## 6. Measured
+
+The questions, the runs and their output are in
+[docs/evidence/probes/c17](../evidence/probes/c17/README.md). What was
+settled there:
+
+- `CarouselView.weighted(flexWeights: [1])` leaves an unseen Tab stop and
+  ends too early; its other forms are compared under FL-864 and FL-865.
+- The endless view of `good-material` was gone back in from the first slide
+  for three rounds, by the button and by swipes, with the width changed in
+  between: slide, text and Tab order agreed every time (widget tests).
+- A text set from an index callback says every slide passed on the way
+  round.
+
+## 7. Assertions
+
+| Layer | Asserts |
+| --- | --- |
+| Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths and a screen reader's scroll; 200% text at 320 by 640; one round of Tab on every slide; the endless view; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
+| Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text; each defect with a control |
+| Android, iOS | the same names, buttons, swipes, Tab and defects on the device. Not run yet |
+
+### Web VoiceOver
+
+The rows are in `web_tests/vo/c17_vo_walks.js`. Each phrase is judged
+whole, in order and once; hints are shown and not judged.
+
+| Row | Required | Allowed besides |
+| --- | --- | --- |
+| `next` | "Next slide button" and "Recipes of the week group", in one phrase or two | nothing |
+| `step` | "Slide 2 of 5"; in the page slide 2 alone, the position, and DOM focus on Next slide | "Next slide button" |
+| `walk` | the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "group", "end of group", and "end of" the slide's or the carousel's group |
+| `turn` (`bad-no-stop`) | in the page: a new position after five seconds in which nothing was done, focus still on Next slide | "Next slide button" |
+| `walk` of `bad-swipe-only` | the carousel's name, "Slide 1 of 5" and the slide, with no button before it | as `walk` |
+| `walk` of `bad-dots-only` | the slide, with no position before it | as `walk` |
+| `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | "group", "end of group" |
+
+These forms are taken from other techniques' recordings. C17 has none yet.
+
+## 8. Not yet covered
+
+Switch Access; right-to-left text on iOS; slides picked by name; a carousel
+that shows parts of two slides at once.
