@@ -1164,6 +1164,78 @@ class WithDevicesTest(LockTestCase):
         self.assertEqual(raised, [None])
         self.assertEqual(stopped.exception.code, 128 + 15)
 
+    # Sends this process SIGTERM as soon as it has launched its command, whose
+    # pid it prints first.
+    STOPPED_AT_LAUNCH = ("import os, signal, subprocess, sys, {module}\n"
+                         "launch = subprocess.Popen.__init__\n"
+                         "def launched(self, args, *rest, **kwargs):\n"
+                         "    launch(self, args, *rest, **kwargs)\n"
+                         "    if args[0] != 'ps':\n"
+                         "        print(self.pid, flush=True)\n"
+                         "        os.kill(os.getpid(), signal.SIGTERM)\n"
+                         "subprocess.Popen.__init__ = launched\n")
+
+    def assert_stopped_at_launch(self, script, *args):
+        tool = subprocess.Popen([sys.executable, "-c", script, *args], cwd=TOOL, env=self.env(),
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.addCleanup(tool.stdout.close)
+        self.addCleanup(tool.wait)
+        self.addCleanup(tool.terminate)
+        command = int(tool.stdout.readline())
+        self.addCleanup(self.kill, command)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
+        with self.assertRaises(ProcessLookupError, msg="the command outlived the tool"):
+            os.kill(command, 0)
+
+    def test_a_signal_as_the_command_is_launched_ends_it(self):
+        self.assert_stopped_at_launch(
+            self.STOPPED_AT_LAUNCH.format(module="with_devices")
+            + "sys.exit(with_devices.main())",
+            "--", sys.executable, "-c", "import time; time.sleep(60)")
+        device_lock.acquire("mine", wait=False).release()
+
+    def test_a_signal_as_run_to_the_end_launches_its_command_ends_it(self):
+        self.assert_stopped_at_launch(
+            self.STOPPED_AT_LAUNCH.format(module="device_lock")
+            + "device_lock.run_to_the_end([sys.executable, '-c', 'import time; time.sleep(60)'])")
+
+    def test_a_signal_and_a_command_that_cannot_be_launched_stop_the_tool(self):
+        def launch(*_args, **_kwargs):
+            os.kill(os.getpid(), signal.SIGTERM)
+            raise FileNotFoundError
+
+        before = signal.getsignal(signal.SIGTERM)
+        for run in (with_devices.run_group, device_lock.run_to_the_end):
+            with self.subTest(run=run.__name__), \
+                    mock.patch.object(subprocess, "Popen", launch), \
+                    self.assertRaises(SystemExit) as stopped:
+                run(["no-such-command-fa11y"])
+            self.assertEqual(stopped.exception.code, 128 + 15)
+            self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+    def test_a_first_signal_while_what_is_left_is_ended_stops_the_tool(self):
+        # The command has ended by itself, with status 0. Without this, a
+        # stopped tool/evidence.py would go on to its next step.
+        end, seen = device_lock.end_group, []
+
+        def interrupted(*args, **kwargs):
+            os.kill(os.getpid(), signal.SIGTERM)
+            seen.append(end(*args, **kwargs))
+
+        read, write = os.pipe()
+        self.addCleanup(os.close, read)
+        with mock.patch.object(with_devices, "STRAGGLER_GRACE", 0.3), \
+                mock.patch.object(device_lock, "end_group", interrupted), \
+                self.assertRaises(SystemExit) as stopped:
+            try:
+                with_devices.run_group([sys.executable, "-c", self.LEAVES_ONE.format(then="pass")],
+                                       stdout=write)
+            finally:
+                os.close(write)
+        self.assertEqual(stopped.exception.code, 128 + 15)
+        self.assertEqual(seen, [None], "the clean-up was cut short")
+        self.assert_gone(int(os.read(read, 100)))
+
     def test_missing_command_is_a_usage_error(self):
         self.assertEqual(self.run_tool("--label", "x").returncode, 2)
 

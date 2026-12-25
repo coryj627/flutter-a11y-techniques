@@ -625,11 +625,13 @@ def run_to_the_end(command, timeout=None, **kwargs):
     started = set()  # what the command had started, seen once it was interrupted
     mark = run_mark()
     kwargs["env"] = {**kwargs.get("env", os.environ), ENV_RUN: mark}
-    child = subprocess.Popen(command, start_new_session=True, **child_fds(), **kwargs)
+    child = None
+    unsent = [True]  # the one interrupt, until it is taken to be sent
 
-    def forward(signum, _frame):
-        received.append(signum)
-        if len(received) > 1:
+    def interrupt():
+        try:
+            unsent.pop()  # one step, which no signal can come in the middle of
+        except IndexError:
             return
         interrupted_at.append(time.monotonic())
         # Before the interrupt: once the command has ended, what it started
@@ -640,9 +642,20 @@ def run_to_the_end(command, timeout=None, **kwargs):
         except ProcessLookupError:
             pass
 
-    previous = {s: signal.signal(s, forward)
-                for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    def forward(signum, _frame):
+        received.append(signum)
+        if child is not None:
+            interrupt()
+
+    previous = {}
     try:
+        # Before the launch, so that a signal during it is not lost.
+        for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            previous[signum] = signal.signal(signum, forward)
+        child = subprocess.Popen(command, start_new_session=True, **child_fds(), **kwargs)
+        if received:
+            interrupt()
+
         def signal_all(signum):
             signal_group(child.pid, signum)
             for pid in started:
@@ -692,14 +705,15 @@ def run_to_the_end(command, timeout=None, **kwargs):
         # go on driving a device after the lock is given up. First its
         # session, then what it had started in groups of their own.
         try:
-            record(started, child.pid, mark)
-            end_group(child.pid, KILL_AFTER, reap=child.poll, started=started, mark=mark)
-            end_processes(started | marked(mark), KILL_AFTER, mark)
+            if child is not None:
+                record(started, child.pid, mark)
+                end_group(child.pid, KILL_AFTER, reap=child.poll, started=started, mark=mark)
+                end_processes(started | marked(mark), KILL_AFTER, mark)
         finally:
             for signum, handler in previous.items():
                 signal.signal(signum, handler)
-    if received:
-        sys.exit(128 + received[0])
+        if received:
+            sys.exit(128 + received[0])
     if timed_out:
         raise subprocess.TimeoutExpired(command, timeout, output=out, stderr=err)
     return subprocess.CompletedProcess(command, child.returncode, out, err)

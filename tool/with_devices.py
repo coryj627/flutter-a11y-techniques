@@ -51,8 +51,7 @@ def run_group(command, **kwargs):
     """
     mark = device_lock.run_mark()
     kwargs["env"] = {**kwargs.get("env", os.environ), device_lock.ENV_RUN: mark}
-    child = subprocess.Popen(command, start_new_session=True, **device_lock.child_fds(),
-                             **kwargs)
+    child = None
     started = set()
     told = []
 
@@ -65,21 +64,25 @@ def run_group(command, **kwargs):
         # taken, and the next wait for that process would never end.
         told.append(signum)
 
-    previous = {s: signal.signal(s, stop) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    previous = {}
     try:
-        status = wait_watching(child, started, mark=mark, told=told)
+        # From before the command is launched until it has been cleaned up
+        # after: a signal at either end must not be lost, nor cut the
+        # clean-up short.
+        for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            previous[signum] = signal.signal(signum, stop)
+        child = subprocess.Popen(command, start_new_session=True, **device_lock.child_fds(),
+                                 **kwargs)
+        return wait_watching(child, started, mark=mark, told=told)
     finally:
-        # A second signal must not cut the clean-up short.
-        for signum in previous:
-            signal.signal(signum, signal.SIG_IGN)
         try:
-            end_group(child, started, mark)
+            if child is not None:
+                end_group(child, started, mark)
         finally:
             for signum, handler in previous.items():
                 signal.signal(signum, handler)
-    if told:
-        raise SystemExit(128 + told[0])
-    return status
+        if told:
+            raise SystemExit(128 + told[0])
 
 
 # Seconds between looks at what the command has started.
