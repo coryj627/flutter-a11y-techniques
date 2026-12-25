@@ -1,0 +1,93 @@
+// Which keys reach a control that has the browser's focus and none of
+// Flutter's, on three builds of the app. Copy into web_tests/ and run:
+//   node probe.mjs <build directory> [android]
+// "android": Chromium with an Android user agent and platform, which makes
+// Flutter take the platform for Android. It is not a phone.
+import { chromium, devices, webkit } from '@playwright/test';
+import { spawn } from 'node:child_process';
+
+const [dir, android] = process.argv.slice(2);
+const port = 21877;
+const server = spawn('node', ['support/static_server.js', dir, port, 'probe'], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 1000));
+
+// 'range': the slider's <input type=range>. 'scroller': the element of a
+// scroll view inside the page, which Chromium itself puts in the Tab order.
+const RANGES = ['F10/good-material', 'F10/bad-no-keyboard', 'F11/good-material',
+  'F13/good-picker', 'F16/bad-cupertino-wheel',
+  'I07/good-material', 'I07/good-cupertino', 'I07/bad-next-value'];
+const SCROLLERS = ['V06/good-scrolling-table', 'V06/bad-scroll-row', 'S08/bad-lazy-list'];
+const KEYS = {
+  range: ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'Home', 'End', 'adjust'],
+  scroller: ['ArrowRight', 'ArrowDown', 'PageDown', 'Space', 'End'],
+};
+
+async function row(browser, options, route, kind, key) {
+  const context = await browser.newContext(options);
+  if (android) {
+    await context.addInitScript(() => Object.defineProperty(navigator, 'platform', { get: () => 'Linux armv8l' }));
+  }
+  const page = await context.newPage();
+  await page.goto(`http://127.0.0.1:${port}/#/t/${route}`);
+  await page.getByRole('heading', { name: 'Example', exact: true, level: 2 }).waitFor({ state: 'attached' });
+  await page.waitForTimeout(1000);
+  const found = await page.evaluateHandle((kind) => {
+    if (kind === 'range') return document.querySelector('input[type=range]');
+    // The innermost element that scrolls: the page itself is the outer one.
+    return [...document.querySelectorAll('flt-semantics')].filter((e) => {
+      const c = getComputedStyle(e);
+      return (/auto|scroll/.test(c.overflowY) && e.scrollHeight > e.clientHeight)
+        || (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth);
+    }).at(-1);
+  }, kind);
+  const target = found.asElement();
+  if (!target) { await context.close(); return `${key}: no such element`; }
+  if (kind === 'range') await target.focus();
+  else for (let i = 0; i < 6 && !(await target.evaluate((e) => e === document.activeElement)); i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(300);
+  const focused = await target.evaluate((e) => e === document.activeElement);
+  if (!focused) { await context.close(); return `${key}: Tab never gives it focus`; }
+  await target.evaluate((e) => {
+    window.reached = false;
+    e.addEventListener('keydown', () => { window.reached = true; });
+  });
+  const state = () => target.evaluate((e, kind) => {
+    const heading = [...document.querySelectorAll('h2')].find((h) => h.textContent.trim() === 'Example');
+    return {
+      at: kind === 'range' ? e.getAttribute('aria-valuetext') : `${Math.round(e.scrollLeft)},${Math.round(e.scrollTop)}`,
+      page: heading ? Math.round(heading.getBoundingClientRect().y) : null,
+    };
+  }, kind);
+  const before = await state();
+  if (key === 'adjust') {
+    // As a screen reader's adjust command makes a step (F10's web spec).
+    await target.evaluate((e) => { e.value = '2'; e.dispatchEvent(new Event('change')); });
+  } else await page.keyboard.press(key);
+  await page.waitForTimeout(800);
+  const after = await state();
+  const reached = await page.evaluate(() => window.reached);
+  await context.close();
+  return `${key}: ${before.at} -> ${after.at}${before.at === after.at ? ' (no change)' : ''}, page moved ${before.page - after.page}`
+    + (key === 'adjust' ? '' : `, the key ${reached ? 'reached the element' : 'was taken by Flutter'}`);
+}
+
+try {
+  const browsers = android ? { chromium } : { chromium, webkit };
+  for (const [name, type] of Object.entries(browsers)) {
+    const browser = await type.launch();
+    for (const [kind, routes] of [['range', RANGES], ['scroller', SCROLLERS]]) {
+      const viewport = { width: 320, height: 520 };
+      const options = android ? { ...devices['Pixel 7'], viewport } : { viewport };
+      for (const route of routes) {
+        console.log(`${name} ${route} (${kind})`);
+        for (const key of KEYS[kind]) console.log(`    ${await row(browser, options, route, kind, key)}`);
+      }
+    }
+    await browser.close();
+  }
+} finally {
+  server.kill();
+}
