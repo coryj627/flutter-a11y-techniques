@@ -51,9 +51,10 @@ moves by itself, or something before the slides stops it.
   element and not the page ([FL-866](../flutter-limitations.md#fl-866)). A
   mouse button held on a Material button lowers the contrast of its text
   ([FL-515](../flutter-limitations.md#fl-515)).
-- **Android and iOS**: the named group and the role descriptions are asked
-  for by a web document (APG) only, so there they are recorded and not
-  counted in the status, as in F17. A group's name is read as text of its
+- **Android and iOS**: nothing says "carousel" or "slide" there either
+  ([FL-860](../flutter-limitations.md#fl-860)). The named group and the role
+  descriptions are asked for by a web document (APG) only, so there they are
+  recorded and not counted in the status, as in F17. A group's name is read as text of its
   own ([FL-320](../flutter-limitations.md#fl-320)). What the iOS document
   asks for (R1, R3, R11) is counted on iOS.
 - **iOS**: in `good-material` VoiceOver makes one stop that says nothing,
@@ -198,9 +199,17 @@ it over.
 
 A walk makes no further move once one has brought a notification, or nothing
 but a hint: that may have taken the place of a stop's words, the last stop's
-too. Such a walk is incomplete, unless something heard in it is wrong. A hint
-alone may be of any stop from there to the next required one, or late from
-the stop before; one that names a role none of them has is wrong.
+too. Such a walk is incomplete, unless its last stop was heard as well or
+something heard in it is wrong. A hint alone may be of any stop from there to
+the next required one, or late from the stop before; one that names a role
+none of them has is wrong.
+
+A hint that is the same as the phrase before it is not heard as new, so a stop
+of which only that came looks silent. In a walk a required stop is therefore
+missing, and not passed over, where the last phrase before the gap is a hint
+alone, the row before's included, that names its role. The walk is then
+incomplete. A control that is really silent there is so in all three attempts,
+and fails the recording.
 
 The step ends on "Slide 2 of 5", which VoiceOver's last phrase would not show
 again if the walk read it first. So the walk of the good examples goes back

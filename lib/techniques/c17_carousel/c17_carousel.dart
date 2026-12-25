@@ -11,7 +11,10 @@ const _everywhere =
     'when the screen opens (FL-010), and a TextButton, Save, shows focus with '
     'a faint tint (FL-430). In a CarouselView each slide is a control by '
     'default (FL-862), and Tab stops on the unseen next one (FL-864).';
-const _group = 'A group\'s name is read as text of its own (FL-320).';
+const _group =
+    'Nothing says "carousel" or "slide" here either (FL-860); only a web '
+    'document asks for it, so it is not counted. A group\'s name is read as '
+    'text of its own (FL-320).';
 const _end = 'A CarouselView\'s animateToItem can stop short (FL-865).';
 
 /// C17 Carousel. Spec: docs/specs/C17-carousel.md.

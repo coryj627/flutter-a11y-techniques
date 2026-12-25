@@ -361,7 +361,12 @@ class TheWalk(WalkCase):
         for step in ([TWO], [TWO, ""], [TWO, HINT]):
             for walk in ([*BACK, "", *OMELETTE], [*BACK, *OMELETTE], [BACK[0], "", TWO, *OMELETTE], ["", *BACK[1:], TWO, *OMELETTE]):
                 with self.subTest(step=step, walk=walk):
-                    self.assert_fails(run(slug, say={"step": step, "walk": walk}), slug, "walk")
+                    got = run(slug, say={"step": step, "walk": walk})
+                    if step[-1] == HINT and walk[0] == "":
+                        # Previous slide may have given that hint and no more.
+                        self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+                    else:
+                        self.assert_fails(got, slug, "walk")
             got = run(slug, say={"step": step})
             self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
 
@@ -516,8 +521,15 @@ class WhatIsWrongStaysWrong(WalkCase):
 
             for i in range(head, len(own) - 1):
                 then = own[i + 1]
+                # Previous slide comes after the step's hint, which could be
+                # its own: only missing. (Below, a lost stop with that hint.)
+                hinted = i == 0 and "step" in rows
                 with self.subTest(slug=slug, left_out=own[i]):
-                    self.assert_fails(stopped_after([*own[:i], *own[i + 1:]], then), slug, "walk")
+                    got = stopped_after([*own[:i], *own[i + 1:]], then)
+                    if hinted:
+                        self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+                    else:
+                        self.assert_fails(got, slug, "walk")
                     # What a notification took the place of proves nothing.
                     for note in (NOTIFICATION, f"{own[i]} {NOTIFICATION}"):
                         got = stopped_after([*own[:i], [note, then], *own[i + 2:]], then)
@@ -525,7 +537,10 @@ class WhatIsWrongStaysWrong(WalkCase):
                         self.assert_rescued(got, slug)
                     # One after it changes nothing.
                     got = run(slug, say={"walk": [*own[:i], [then, NOTIFICATION], *own[i + 2:]]})
-                    self.assert_fails(got, slug, "walk")
+                    if hinted:
+                        self.assertEqual(verdicts(got)["walk"], "incomplete-notification", got["lines"])
+                    else:
+                        self.assert_fails(got, slug, "walk")
             for i, phrase in enumerate(own[:-1]):
                 with self.subTest(slug=slug, right_up_to=phrase):
                     got = stopped_after(own, phrase)
@@ -696,8 +711,6 @@ class AWalkThatLostItsPlace(WalkCase):
         words are lost and the stop's hint alone is heard."""
         for slug, rows in RIGHT.items():
             own = rows.get("walk", [])
-            # The same words as the last phrase would not be heard as new.
-            step = {"step": [TWO]} if "step" in rows else {}
             for i, phrase in enumerate(own):
                 hint = ON[stop_of(phrase)][0]
                 ways = [([], hint)]
@@ -708,10 +721,50 @@ class AWalkThatLostItsPlace(WalkCase):
                 for before, hint in ways:
                     said = [*own[:i], *before, hint, *own[i + 1:]]
                     with self.subTest(slug=slug, lost=phrase, before=before, hint=hint):
-                        got = run(slug, say={"walk": said, **step})
+                        got = run(slug, say={"walk": said})
                         self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
-                        self.assertEqual(self.moves(got), i + len(before) + 1)
+                        # The step ends on the button's hint: the same one
+                        # again is not heard as new, and the walk goes on.
+                        if i > 0 or "step" not in rows or hint != HINT:
+                            self.assertEqual(self.moves(got), i + len(before) + 1)
                         self.assert_rescued(got, slug)
+
+    def test_a_lost_stop_whose_hint_is_the_phrase_before_it(self):
+        """The listener hands on only what differs, so nothing is heard of
+        the stop: it is missing, and not passed over."""
+        group = ON["group"][0]
+        for slug in ("good-widgets", "good-material"):
+            own = RIGHT[slug]["walk"]
+            for name, said in {
+                "Previous slide, after the step's hint": [HINT, *own[1:]],
+                "Next slide, after Previous slide's": [[own[0], HINT], HINT, *own[2:]],
+                "the slide, after an unnamed group's": [*own[:3], ["group", group], group, *own[4:]],
+                "both buttons": [HINT, HINT, *own[2:]],
+            }.items():
+                with self.subTest(slug=slug, lost=name):
+                    got = run(slug, say={"walk": said})
+                    self.assertEqual(verdicts(got), {"next": "right", "step": "right", "walk": "incomplete"}, got["lines"])
+                    self.assertIn("not heard, after a hint that may be its own", got["lines"][-1])
+                    self.assert_rescued(got, slug)
+        # The hint names another role, or was not the last phrase, or was read
+        # together with the stop's words, which differs from a hint alone.
+        own = RIGHT["good-widgets"]["walk"]
+        for said in ([*own[:2], ["Slide 2 of 5", ON["text"][0]], *own[4:]], [[own[0], HINT], [own[1], HINT], *own[3:]],
+                     [[HINT, own[0]], *own[2:]], [f"{own[0]} {HINT}", *own[2:]]):
+            with self.subTest(said=said):
+                self.assert_fails(run("good-widgets", say={"walk": said}), "good-widgets", "walk")
+
+    def test_a_control_that_is_really_silent_cannot_pass(self):
+        slug = "good-widgets"
+        own = RIGHT[slug]["walk"]
+        got = run(slug, say={"walk": ["", *own[1:]]})
+        self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+        lines = [line.replace("[attempt 1]", f"[attempt {n}]") for n in (1, 2, 3) for line in got["lines"]]
+        # The spec expects "right" of every row, so Playwright fails the last
+        # attempt as well, and ends with 1.
+        text, status = generate("C17", lines, returncode=1, failed=[slug] * 3)
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
 
     def test_a_lone_hint_that_names_what_is_not_there(self):
         for slug, rows in RIGHT.items():

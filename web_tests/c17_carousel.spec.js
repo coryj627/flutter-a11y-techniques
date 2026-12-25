@@ -6,7 +6,7 @@
 // docs/specs/C17-carousel.md. Runs against the release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, MOVES, ROWS, commands, judge, speech } from './vo/c17_vo_walks.js';
+import { ALL as WALKED, MOVES, ROWS, commands, focusBack, judge, speech } from './vo/c17_vo_walks.js';
 
 const SLIDES = [
   ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
@@ -431,6 +431,24 @@ test.describe('bad examples', () => {
   });
 });
 
+// The web VoiceOver walk of bad-swipe-only begins there.
+test('Back is given focus with its tooltip open too, when its name is "Back Back"', async ({ page }) => {
+  await open(page, 'bad-swipe-only');
+  const exact = page.getByRole('button', { name: 'Back', exact: true });
+  await expect(exact).toHaveCount(1);
+  await exact.hover();
+  await expect(page.getByRole('button', { name: 'Back Back', exact: true })).toHaveCount(1);
+  await expect(exact).toHaveCount(0);
+  // The pointer is not moved here, as if VoiceOver's cursor had kept it there.
+  const move = page.mouse.move.bind(page.mouse);
+  page.mouse.move = async () => {};
+  await expect(await focusBack(page)).toBeFocused();
+  await expect(exact).toHaveCount(0);
+  page.mouse.move = move;
+  await expect(await focusBack(page)).toBeFocused();
+  await expect(exact).toHaveCount(1);
+});
+
 test.describe('the web VoiceOver judge, on made-up phrases', () => {
   const HINT = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.';
   const GROUP_HINT = 'You are currently on a group.';
@@ -628,6 +646,21 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(after(GROUP_HINT)).toBe('wrong');
     // The hint of the words before it, in the same move.
     expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 3), text])).toBe('wrong');
+  });
+
+  test('a stop is missing, and not passed over, after a hint alone that names its role; only in a walk', () => {
+    expect(verdict('good-widgets', 'walk', WALK.slice(1), { before: HINT })).toBe('incomplete');
+    expect(verdict('good-widgets', 'walk', [WALK[0], HINT, ...WALK.slice(2)])).toBe('incomplete');
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 4), GROUP_HINT, ...WALK.slice(5)])).toBe('incomplete');
+    for (const before of ['', 'Slide 2 of 5', `Next slide button ${HINT}`, NOTIFICATION, 'You are currently on a selectable text, inside of web content.']) {
+      expect(verdict('good-widgets', 'walk', WALK.slice(1), { before }), before).toBe('wrong');
+    }
+    // Later stops are not excused by it, nor one after the last phrase.
+    expect(verdict('good-widgets', 'walk', [WALK[0], HINT, WALK[1], ...WALK.slice(3)])).toBe('wrong');
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(1, -1)], { before: HINT })).toBe('wrong');
+    // The carousel's name and the new position are no stops.
+    expect(verdict('good-widgets', 'next', [HINT, 'Next slide button'], { before: HINT })).toBe('wrong');
+    expect(verdict('good-widgets', 'step', [HINT, 'Next slide button'], { before: HINT, state: stepped })).toBe('wrong');
   });
 
   test('a walk can make three more moves than its longest list has stops', () => {

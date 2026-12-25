@@ -11,7 +11,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, ROWS, SLIDES, abortedRecord, commands, walk } from './c17_vo_walks.js';
+import { ALL, ROWS, SLIDES, abortedRecord, commands, focusBack, walk } from './c17_vo_walks.js';
 
 const carousel = (page, slug) => page.locator(`[flt-semantics-identifier="c17-${slug}-carousel"]`);
 
@@ -30,11 +30,11 @@ const readState = (page, slug) => page.evaluate(([id, slides]) => {
   };
 }, [`c17-${slug}`, SLIDES]);
 
-// The longest walk may make 23 moves (MOVES) and has two rows before it. A
-// move with what is heard after it takes up to 8 seconds, so 200, and VoiceOver's
-// start and the waits between the rows come on top: the 180 seconds of the
-// config would stop a slow walk that is right.
-test.describe.configure({ timeout: 6 * 60 * 1000 });
+// The longest walk may make 23 moves (MOVES). At five seconds each, what a
+// row of I16's walks took, that is 115; the two rows before it, VoiceOver's
+// start and the waits for quiet, ten seconds each at most, bring it near the
+// config's 180. A right walk makes 7 to 20 moves, and four minutes hold it.
+test.describe.configure({ timeout: 4 * 60 * 1000 });
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -51,9 +51,7 @@ for (const slug of ALL) {
     // to give focus to starts from Back.
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
     if (!ROWS[slug].next) {
-      const back = page.getByRole('button', { name: 'Back', exact: true });
-      await back.focus();
-      await expect(back).toBeFocused();
+      await expect(await focusBack(page)).toBeFocused();
     }
     await waitUntilQuiet(page, 2000, 10000);
     const { activate, next, previous } = commands(voiceOver);

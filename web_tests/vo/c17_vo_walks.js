@@ -22,7 +22,8 @@
 // shows the first slide, and the attempt is made again. And once a move of a
 // walk has brought a notification, or nothing but a hint, no further move is
 // made: that may have taken the place of a stop's words, the last stop's too,
-// and where the cursor is is no longer known. The row is then incomplete.
+// and where the cursor is is no longer known. The row is then incomplete,
+// unless its last stop was heard as well or something in it is wrong.
 //
 // listener.js listens throughout, beside whatever the walk awaits. What is
 // said from a row's action on is the row's; what is said once it has been
@@ -43,7 +44,13 @@
 // What is wrong is final. A row that was wrong when it closed, silent or
 // not, stays wrong whatever is said later, a notification too. So is a
 // required phrase that a later one of the list has passed over, from then on:
-// it can no longer come in order.
+// it can no longer come in order. Two things excuse one. A notification may
+// have taken its place. And a stop whose words are lost and whose hint is the
+// same as the phrase before it is not heard at all, since listener.js hands on
+// only what differs: so a stop in a walk is only missing, and the row
+// incomplete, where the last phrase before the gap is a hint alone that names
+// its role. A control that is really silent there is so in all three attempts,
+// and fails the recording.
 import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.js';
 import { withListener } from './listener.js';
 
@@ -81,6 +88,9 @@ function hintFault(phrase, roles) {
   }
   return null;
 }
+
+/** The role that says where the cursor is in `phrase`, a hint alone; else undefined. */
+const roleOfHint = (phrase) => (speech(phrase) === '' ? /^You are currently (?:on|in) an? ([a-z\d ]+(?:, group)?)/.exec(phrase)?.[1] : undefined);
 
 /** The page's speech in `phrase`: its hints taken out, commas and full stops as spaces; '' for a hint or a notification alone. */
 export function speech(phrase) {
@@ -171,30 +181,46 @@ const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw)).map(speech).
  * is said once: said again, or out of order, a phrase is a stray. A
  * notification may have taken the place of an item, but only of one between
  * the last item met before it and the next met after it: that one is not
- * passed over, only missing. `at`: the place in the list after the last met.
+ * passed over, only missing. With `before`, the phrase heard before the row's
+ * first ('' for none), so may a hint alone that is the last phrase before the
+ * gap, of each item with the role it names: `unheard` is the first of them,
+ * and none is `missing`. `at`: the place in the list after the last met.
  */
-function against(phrases, list) {
+function against(phrases, list, before = null) {
   let at = 0;
+  let last = before;
+  let unheard = null;
   let notified = false;
   let passed = null;
   const met = new Set();
   for (const raw of phrases) {
     notified ||= isMixed(raw) || isNotification(raw);
+    const role = before === null || last === null ? undefined : roleOfHint(last);
+    last = raw;
     const [p] = cleanOf([raw]);
     if (p === undefined) continue;
     const i = list.findIndex(({ form }, k) => k >= at && form.test(p));
-    if (i < 0) return { stray: p, passed: null, missing: null, at };
-    if (!notified) passed ??= list.slice(at, i).find(({ required }) => required) ?? null;
+    if (i < 0) return { stray: p, passed: null, missing: null, unheard: null, at };
+    for (let k = at; k < i && !notified; k += 1) {
+      if (!list[k].required) continue;
+      if (list[k].roles.includes(role)) {
+        unheard ??= list[k];
+        met.add(k);
+      } else {
+        passed ??= list[k];
+      }
+    }
     met.add(i);
     at = i + 1;
     notified = false;
   }
-  return { stray: null, passed, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null, at };
+  return { stray: null, passed, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null, unheard, at };
 }
 
 /** The best of the row's lists for `phrases`: one with nothing wrong and nothing missing, else one with nothing wrong, else one with no stray, else the first. */
-const best = (row, phrases) => {
-  const all = row.lists.map((list) => against(phrases, list));
+const best = (row, phrases, before) => {
+  // Only a walk, which has an `until`, goes from stop to stop.
+  const all = row.lists.map((list) => against(phrases, list, row.until ? before : null));
   const fits = all.filter((r) => r.stray === null && r.passed === null);
   return fits.find((r) => r.missing === null) ?? fits[0] ?? all.find((r) => r.stray === null) ?? all[0];
 };
@@ -279,16 +305,17 @@ function roleFault(row, phrases, lostAt) {
 }
 
 /** The row as it closed. With `complete: false` it is still being listened to, or its state is not read yet: only what is already final is wrong. */
-function judgeClosed(slug, key, phrases, state, lostAt, complete) {
+function judgeClosed(slug, key, phrases, { state, lostAt, before, complete }) {
   const said = cleanOf(phrases);
-  const found = best(ROWS[slug][key], phrases);
-  const { missing } = found;
+  const found = best(ROWS[slug][key], phrases, before);
+  const { missing, unheard } = found;
   const fault = orderFault(found) ?? (state && stateFault(key, state, said));
   if (fault) return fault;
   const mixed = phrases.some(isMixed);
   if (!complete) return mixed ? spoiled : incomplete('the row was not listened to its end');
   if (state !== null && !state.arrived) return incomplete('the button did not get the activation');
   if (mixed) return spoiled;
+  if (missing === null && unheard !== null) return incomplete(`not heard, after a hint that may be its own: ${unheard.form.source}`);
   if (missing === null) {
     if (key === 'turn') {
       // Judged on the page. The button's own hint, late from the row before,
@@ -319,14 +346,15 @@ function judgeClosed(slug, key, phrases, state, lostAt, complete) {
  * slide it is; `slide`, the name of the slide that is in the page; `focus`,
  * the name of the element with DOM focus; and for a turn `from`, the same as
  * read before, and `again`, the readings after it (see `stuck`). `lostAt`:
- * where in `phrases` the last move begins, if it brought only hints. With
+ * where in `phrases` the last move begins, if it brought only hints.
+ * `before`: the phrase heard last before the row's first ('' for none). With
  * `complete: false` the row, or its state, is not finished, and only what is
  * already final is judged.
  */
-export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, complete = true } = {}) {
-  const alone = judgeClosed(slug, key, phrases, state, lostAt, complete);
+export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', complete = true } = {}) {
+  const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, complete });
   if (alone.verdict === 'wrong') return alone;
-  const order = orderFault(best(ROWS[slug][key], [...phrases, ...late]), ', after the row');
+  const order = orderFault(best(ROWS[slug][key], [...phrases, ...late], before), ', after the row');
   if (order) return order;
   const role = roleFault(ROWS[slug][key], [...phrases, ...late], lostAt);
   if (role) return role;
@@ -336,6 +364,19 @@ export function judge(slug, key, phrases, { late = [], state = null, lostAt = nu
     return incomplete('a hint was heard after the row, and not the button\'s');
   }
   return late.some(isMixed) ? spoiled : alone;
+}
+
+/**
+ * Gives Back DOM focus. While Back's tooltip is open Chromium names the
+ * button "Back Back", and a lookup for exactly "Back" waits until the test's
+ * time is up (I16's first recording). So the pointer is moved away, Back is
+ * found by either name, and a Back that is not found fails after ten seconds.
+ */
+export async function focusBack(page) {
+  await page.mouse.move(500, 600);
+  const back = page.getByRole('button', { name: /^Back( Back)?$/ });
+  await back.focus({ timeout: 10000 });
+  return back;
 }
 
 /** What is held for a row that may yet be stopped: a wrong or spoiled verdict as it is, anything else incomplete. */
@@ -400,6 +441,7 @@ export async function walk({
 }) {
   const results = {};
   let settle = () => {}; // prints the row before
+  let heard = ''; // the last phrase of any row
 
   /** One row. Gives whether the next can follow: not after a lost activation. */
   const row = async (ear, key) => {
@@ -410,10 +452,11 @@ export async function walk({
     let from = null;
     let complete = false;
     let moves = 0;
+    let before = ''; // the phrase heard before the row's first
     let mark = 0; // where the phrases of the last move begin
     // Whether the last move brought phrases, and no page speech in them.
     const lost = () => moves > 0 && phrases.length > mark && phrases.slice(mark).every((p) => speech(p) === '');
-    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, complete });
+    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, before, complete });
     const shown = (judged) => record(browser, slug, key, phrases, judged, { late, state });
     const hold = () => log.hold(key, shown(heldOf(verdict())));
     // Whether no further move comes: what is late then is the row's end.
@@ -444,6 +487,8 @@ export async function walk({
     };
     do {
       await ear.row((phrase, isLate) => {
+        if (phrases.length === 0) before = heard;
+        heard = phrase;
         (isLate && ended() ? late : phrases).push(phrase);
         hold();
       }, () => {
@@ -457,14 +502,14 @@ export async function walk({
     complete = true;
     hold();
     if (key === 'turn') {
-      let before = null;
+      let first = null;
       let last = state;
-      for (let n = 0; n < AGAINS && unpaired(last) && !(before && stuck(before, last)); n += 1) {
+      for (let n = 0; n < AGAINS && unpaired(last) && !(first && stuck(first, last)); n += 1) {
         const since = now();
         await ear.quiet(AGAIN_MS, AGAIN_MS);
         // A listener that gave up does not wait, and fails the attempt.
         if (now() - since < AGAIN_MS) break;
-        before = last;
+        first = last;
         last = await readState();
         state = { ...state, again: [...(state.again ?? []), last] };
         hold();
