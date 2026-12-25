@@ -61,13 +61,13 @@ def node(script):
     return out.stdout.strip()
 
 
-def judge(slug, row, phrases, before=None):
-    args = ", ".join(json.dumps(a) for a in (slug, row, phrases, before))
+def judge(slug, row, phrases, before=None, unread=None):
+    args = ", ".join(json.dumps(a) for a in (slug, row, phrases, before, unread))
     return node(f"console.log(w.judge({args}).verdict);")
 
 
 def judge_each(cases):
-    """The verdict of judge() on each [slug, row, phrases, before], in one run of node."""
+    """The verdict of judge() on each [slug, row, phrases, before, unread], in one run of node."""
     return json.loads(node(f"console.log(JSON.stringify({json.dumps(cases)}.map((c) => w.judge(...c).verdict)));"))
 
 
@@ -141,9 +141,9 @@ class WholePhrasesOnly(unittest.TestCase):
             for row, lists in EXPECTED[slug].items():
                 for phrases in lists:
                     with self.subTest(slug=slug, row=row):
-                        self.assertEqual(judge(slug, row, phrases, HINT), "right")
+                        self.assertEqual(judge(slug, row, phrases, HINT, 200), "right")
                         # A hint is not speech; and alone it is no silence.
-                        self.assertEqual(judge(slug, row, phrases + [hint(slug, row)], HINT), "right" if phrases else "incomplete")
+                        self.assertEqual(judge(slug, row, phrases + [hint(slug, row)], HINT, 200), "right" if phrases else "incomplete")
                         self.assertEqual(judge(slug, row, phrases + ["Back button"]), "wrong")
                         for i, phrase in enumerate(phrases):
                             longer = phrases[:i] + [phrase + " zebra"] + phrases[i + 1:]
@@ -210,7 +210,7 @@ CUT += [("bad-no-bypass", "focused", phrases) for phrases in ([f"{ORDERS} tab gr
 class EachFormIsRightInItsOwnRowsOnly(unittest.TestCase):
     def only_in(self, phrases, where, before=HINT):
         rows = [(slug, row) for slug in SLUGS for row in EXPECTED[slug]]
-        for at, verdict in zip(rows, judge_each([[*at, phrases, before] for at in rows])):
+        for at, verdict in zip(rows, judge_each([[*at, phrases, before, 200] for at in rows])):
             with self.subTest(at=at, phrases=phrases):
                 self.assertEqual(verdict, "right" if at in where else "wrong")
 
@@ -355,11 +355,18 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
     def test_silence_is_right_only_where_a_phrase_said_again_would_be_new(self):
         for before in HINTS:
             with self.subTest(before=before):
-                self.assertEqual(judge("bad-no-current", "opened", [], before), "right")
+                self.assertEqual(judge("bad-no-current", "opened", [], before, 200), "right")
         # An empty read: the same words after it are new.
         self.assertEqual(judge("bad-no-current", "opened", [], ""), "right")
         for before in [None, "Back button", "Orders button", "Orders tab, 2 of 3", "Orders button " + HERE % "button"]:
-            self.assertEqual(judge("bad-no-current", "opened", [], before), "incomplete")
+            self.assertEqual(judge("bad-no-current", "opened", [], before, 200), "incomplete")
+        # After a hint, never without a measured time.
+        got = json.loads(node("console.log(JSON.stringify([undefined, null, NaN, Infinity, -1, 0, 0.5, '200', [200], {}, true].map("
+                              f"(ms) => w.judge('bad-no-current', 'opened', [], {json.dumps(HINT)}, ms))));"))
+        self.assertEqual(len(got), 11)
+        for one in got:
+            self.assertEqual(one["verdict"], "incomplete")
+            self.assertIn("how far apart the reads were was not measured", one["reason"])
         # A wrong phrase is wrong whatever was read before.
         self.assertEqual(judge("bad-no-current", "opened", ["Back button"], "Orders button"), "wrong")
         # Where something must be said, silence is wrong after all of these.
@@ -532,7 +539,7 @@ class CommandsAndLateSpeech(unittest.TestCase):
                               ("Orders button", "wrong"), ("Back button", "wrong")]:
             with self.subTest(late=late):
                 self.assertEqual(node("console.log(w.lateVerdict('bad-no-current', 'opened', [], w.judge("
-                                      f"'bad-no-current', 'opened', [], {json.dumps(HINT)}), [{json.dumps(late)}]).verdict);"), verdict)
+                                      f"'bad-no-current', 'opened', [], {json.dumps(HINT)}, 200), [{json.dumps(late)}]).verdict);"), verdict)
         # What the row missed, said after it.
         self.assertEqual(self.late([], right), "wrong")
         # Silence, and then only a hint, of whatever role, or a notification.
@@ -607,65 +614,167 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
 DOCS = os.path.join(os.path.dirname(VO), "..", "docs", "evidence")
 
 
-def recorded(name):
-    """By example and attempt, the rows of a transcript in order: [row, its verdict there, spoken]."""
+def transcript(name):
     with open(os.path.join(DOCS, *name), encoding="utf-8") as f:
-        shown, _, retried_ = f.read().partition("## Retried")
+        return f.read()
+
+
+def recorded(text):
+    """By example and attempt, the rows of a transcript in order: [row, its verdict there, spoken]."""
+    shown, _, retried_ = text.partition("## Retried")
     walks = {}
     for slug, row, spoken in re.findall(r"^\| `(%s)-(\w+)` \| (.*) \|$" % "|".join(SLUGS), shown, re.M):
-        walks.setdefault((slug, "last"), []).append([row, re.search(r"\] \((\w+): ", spoken)[1], spoken])
+        walks.setdefault((slug, "last"), []).append([row, re.search(r" \(([\w-]+): ", spoken)[1], spoken])
     for slug, row, table in re.findall(r"^### `(%s)-(\w+)` \(chromium\)\n(.*?)(?=^### |\Z)" % "|".join(SLUGS), retried_, re.M | re.S):
-        for attempt, was, spoken in re.findall(r"^\| (\d) \| (\w+) \| (.*) \|$", table, re.M):
+        for attempt, was, spoken in re.findall(r"^\| (\d+) \| ([\w-]+)[^|]* \| (.*) \|$", table, re.M):
             walks.setdefault((slug, attempt), []).append([row, was, spoken])
     return walks
 
 
 @unittest.skipUnless(NODE, "needs node")
 class TheRecordings(unittest.TestCase):
-    """The first recording, which failed, and the committed transcript, judged by the walk as it is now."""
+    """The recordings, judged by the walk as it is now, from what they say."""
 
     FIRST = ("probes", "i15", "web-voiceover-first-recording.md")
+    SECOND = ("probes", "i15", "web-voiceover-second-recording.md")
     PASSED = ("I15", "voiceover-web.md")
+    # What stands in the place of a verdict on a row that was cut short.
+    CUT_SHORT = ("the row did not end", "the capture did not end", "nothing was heard, and the wait after the row was not over")
 
-    def cases(self, name):
-        """[slug, row, heard, late, before, readings] and the verdict given then, for each row."""
+    def cases(self, text):
+        """What judgeAgain takes, and [attempt, the verdict given then, its reason], for each row."""
         cases, old = [], []
-        for (slug, attempt), rows in recorded(name).items():
-            self.assertEqual([r for r, _, _ in rows], list(EXPECTED[slug]), (slug, attempt))
+        for (slug, attempt), rows in recorded(text).items():
+            # An attempt that stopped has the first rows only.
+            names = [r for r, _, _ in rows]
+            self.assertEqual(names, [r for r in EXPECTED[slug] if r in names], (slug, attempt))
             before = None
             for row, was, spoken in rows:
-                said, state = re.match(r"(.*?) \[(page: .*?)\] \((?:right|wrong): ", spoken).groups()
+                said, state, verdict, reason = re.fullmatch(r"(.*?)(?: \[(page: [^\]]*)\])? \(([\w-]+): (.*)\)", spoken).groups()
+                self.assertEqual(verdict, was)
                 phrases = [] if said == "(nothing new)" else said.split(" / ")
                 heard = [p for p in phrases if not p.startswith("[late] ")]
                 late = [p.removeprefix("[late] ") for p in phrases[len(heard):]]
-                cases.append([slug, row, heard, late, before, dict(part.split(": ") for part in state.split("; "))])
-                old.append(was)
+                seen = dict(part.split(": ") for part in state.split("; ")) if state else {}
+                cases.append({"slug": slug, "row": row, "heard": heard, "late": late, "before": before, "seen": seen, "reason": reason})
+                old.append([attempt, was, reason])
                 before = phrases[-1] if phrases else before
         return cases, old
 
-    def test_every_row_is_right(self):
-        for name in (self.FIRST, self.PASSED):
-            cases, _ = self.cases(name)
-            self.assertEqual({c[0] for c in cases}, set(SLUGS))
-            got = json.loads(node("console.log(JSON.stringify(%s.map(([s, r, h, l, b, seen]) => "
-                                  "w.rowVerdict(s, r, w.lateVerdict(s, r, h, w.judge(s, r, h, b), l), seen, true))));" % json.dumps(cases)))
+    def again(self, cases, mode=""):
+        return json.loads(node(f"console.log(JSON.stringify({json.dumps(cases)}.map((c) => w.judgeAgain(c{mode}))));"))
+
+    def unlike(self, text):
+        """The rows whose verdict or reason, judged again, is not the one recorded."""
+        cases, old = self.cases(text)
+        return [(c["slug"], c["row"], was, reason, g["verdict"], g["reason"])
+                for c, (_, was, reason), g in zip(cases, old, self.again(cases), strict=True)
+                if not reason.startswith(self.CUT_SHORT) and [was, reason] != [g["verdict"], g["reason"]]]
+
+    def test_the_committed_transcript(self):
+        text = transcript(self.PASSED)
+        self.assertTrue(result(text).startswith("Result: PASS"))
+        cases, old = self.cases(text)
+        last = [(c["slug"], c["row"], was) for c, (attempt, was, _) in zip(cases, old) if attempt == "last"]
+        self.assertEqual(last, [(slug, row, "right") for slug in SLUGS for row in EXPECTED[slug]])
+        self.assertEqual([], self.unlike(text))
+
+    def test_the_recordings_from_before_the_reads_were_timed(self):
+        for name, count in ((self.FIRST, 1), (self.SECOND, 1)):
+            cases, _ = self.cases(transcript(name))
+            self.assertEqual({c["slug"] for c in cases}, set(SLUGS))
+            silent = [i for i, c in enumerate(cases) if (c["slug"], c["row"]) == ("bad-no-current", "opened")]
             with self.subTest(name=name):
-                self.assertEqual([], [(c, g["reason"]) for c, g in zip(cases, got, strict=True) if g["verdict"] != "right"][:5])
+                self.assertEqual(len(silent), count)
+                for mode, verdict in (("", "incomplete"), (", w.BEFORE_READS_WERE_TIMED", "not measured")):
+                    got = self.again(cases, mode)
+                    self.assertEqual([], [(c, g) for i, (c, g) in enumerate(zip(cases, got, strict=True)) if i not in silent and g != {"verdict": "right", "reason": "as expected"}][:5])
+                    for i in silent:
+                        self.assertEqual(got[i]["verdict"], verdict)
+                        self.assertIn("how far apart the reads were was not measured", got[i]["reason"])
+
+    def test_the_old_mode_is_asked_for_by_name_and_only_here(self):
+        case = {"slug": "bad-no-current", "row": "opened", "heard": [], "late": [], "before": HINT,
+                "seen": {"page": "Orders", "title": "Orders", "focus": "Orders"}, "reason": "as expected"}
+        for mode in ("true", "'old'", "{}", "''", "false"):
+            with self.subTest(mode=mode), self.assertRaises(subprocess.CalledProcessError):
+                node(f"w.judgeAgain({json.dumps(case)}, {mode});")
+        name = json.loads(node("console.log(JSON.stringify(w.BEFORE_READS_WERE_TIMED));"))
+        for file in (os.path.join(VO, "i15_navigation_structure_vo.spec.js"), os.path.join(VO, "vo_attempts.js"),
+                     *(os.path.join(os.path.dirname(os.path.abspath(__file__)), *f) for f in (("voiceover_web.py",), ("evidence.py",), ("techniques", "i15_navigation_structure.py")))):
+            with open(file, encoding="utf-8") as f:
+                held = f.read()
+            self.assertNotIn("BEFORE_READS_WERE_TIMED", held)
+            self.assertNotIn(name, held)
+        # It is for a time that was not measured, and lets nothing else pass.
+        for change in ({"before": "Orders button"}, {"heard": ["Orders button"]}, {"late": ["Orders button"]}, {"seen": {**case["seen"], "page": "Home"}},
+                       {"reason": "as expected, with at most 1500 ms unread"}, {"reason": "as expected, with at most x ms unread"}):
+            with self.subTest(change=change):
+                self.assertIn(self.again([{**case, **change}], ", w.BEFORE_READS_WERE_TIMED")[0]["verdict"], ("wrong", "incomplete"))
+
+    def test_the_time_unread_is_taken_from_the_rows_own_words(self):
+        case = {"slug": "bad-no-current", "row": "opened", "heard": [], "late": [], "before": HINT,
+                "seen": {"page": "Orders", "title": "Orders", "focus": "Orders"}}
+        right = "as expected, with at most %s ms unread"
+        limit = json.loads(node("console.log(w.WORDS_STAND_MS);"))
+        reasons = [right % 1, right % 250, right % (limit - 1)]
+        for reason, got in zip(reasons, self.again([{**case, "reason": r} for r in reasons]), strict=True):
+            self.assertEqual(got, {"verdict": "right", "reason": reason})
+        reasons = [right % limit, right % (limit + 1), right % 99999, right % ("9" * 400)]
+        reasons += ["as expected", "", right % "", right % "x", right % "-250", right % "0", right % "0250", right % "250.5", right % "2 50", right % "1e2", right % "+250",
+                    right % 250 + ".", right % 250 + " ", " " + right % 250, "as expected, with at most 250 ms", "with at most 250 ms unread", "as expected, with up to 250 ms unread",
+                    right % 250 + ", with at most 9999 ms unread"]
+        for reason, got in zip(reasons, self.again([{**case, "reason": r} for r in reasons]), strict=True):
+            with self.subTest(reason=reason[:80]):
+                self.assertEqual(got["verdict"], "incomplete")
+        # And a time in the words of a row where something must be said helps nothing.
+        self.assertEqual(self.again([{**case, "slug": "good-navigation-bar", "reason": right % 250}])[0]["verdict"], "wrong")
+
+    def test_a_transcript_of_the_walk_judged_again_agrees(self):
+        slug = "bad-no-current"
+        empty = {"focused": [[own(slug, "focused"), 300], ["", 1500]]}
+        for said, verdict, words in [
+                ({}, "right", " ms unread)"), ({"at": empty}, "right", "after a read that gave nothing)"),
+                ({"slowReads": {"opened": [2000, 1200]}}, "right", " ms unread)"), ({"slowReads": {"opened": [2000, 2500]}}, "incomplete", " ms unread, that"),
+                ({"at": {"opened": [["Back button", 300]]}}, "wrong", "is in none of")]:
+            with self.subTest(said=said):
+                got = run(slug, readMs=95, **said)
+                # The walk's own attempt, without the made-up retry.
+                text, _ = generate("I15", [x for x in got["lines"] if "[attempt 1]" in x])
+                self.assertIn(words, line_of(got, slug, "opened"))
+                cases, old = self.cases(text)
+                self.assertIn(["last", verdict], [o[:2] for c, o in zip(cases, old) if c["row"] == "opened"])
+                self.assertEqual([], self.unlike(text))
+                # Without the time, or with another, it does not.
+                for a, b in ((r"with at most \d+ ms unread", "with at most 1500 ms unread"), (r", with at most \d+ ms unread", "")):
+                    changed = re.sub(a, b, text)
+                    if changed != text:
+                        self.assertNotEqual([], self.unlike(changed))
+
+    def test_the_method_gives_the_limit(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "techniques", "i15_navigation_structure.py")
+        with open(path, encoding="utf-8") as f:
+            method = re.sub(r'"\n\s*"', "", f.read())
+        self.assertNotIn("On `-opened` nothing new is right too", method)
+        self.assertIn("Nothing new is right only on `bad-no-current-opened`", method)
+        self.assertIn("less than %g s at a time" % (json.loads(node("console.log(w.WORDS_STAND_MS);")) / 1000), method)
 
     def test_what_was_wrong_in_the_first(self):
-        cases, old = self.cases(self.FIRST)
+        cases, old = self.cases(transcript(self.FIRST))
+        old = [was for _, was, _ in old]
         self.assertEqual((len(cases), old.count("wrong"), old.count("right")), (152, 72, 80))
         # Every wrong row was one of a tab.
-        self.assertEqual({c[1] for c, was in zip(cases, old) if was != "right"}, {"home", "entered", "orders", "account", "focused", "after", "back"})
+        self.assertEqual({c["row"] for c, was in zip(cases, old) if was != "right"}, {"home", "entered", "orders", "account", "focused", "after", "back"})
 
-    def test_every_form_was_heard_in_both(self):
-        for name in (self.FIRST, self.PASSED):
-            cases, _ = self.cases(name)
-            said = json.loads(node(f"console.log(JSON.stringify({json.dumps(cases)}.map((c) => w.heardOf([...c[2], ...c[3]]))));"))
+    def test_every_form_was_heard_in_each(self):
+        for name in (self.FIRST, self.SECOND, self.PASSED):
+            cases, old = self.cases(transcript(name))
+            cases = [c for c, (_, was, _) in zip(cases, old) if was in ("right", "wrong")]
+            said = json.loads(node(f"console.log(JSON.stringify({json.dumps(cases)}.map((c) => w.heardOf([...c.heard, ...c.late]))));"))
             for slug in SLUGS:
                 for row, lists in EXPECTED[slug].items():
                     with self.subTest(name=name, slug=slug, row=row):
-                        self.assertEqual({json.dumps(p) for c, p in zip(cases, said, strict=True) if c[:2] == [slug, row]}, {json.dumps(one) for one in lists})
+                        self.assertEqual({json.dumps(p) for c, p in zip(cases, said, strict=True) if (c["slug"], c["row"]) == (slug, row)}, {json.dumps(one) for one in lists})
 
 
 # A stand-in for Playwright's page, which counts its calls.
@@ -1223,7 +1332,7 @@ class TheWalkItself(WalkCase):
                  for unread in (None, 200, 1499, 1500)]
         right = [c for c, verdict in zip(cases, judge_each(cases), strict=True) if verdict == "right"]
         self.assertEqual({(c[0], c[1], len(c[2])) for c in right}, {("bad-no-current", "opened", 0)})
-        self.assertEqual({(c[3] == "", c[4]) for c in right}, {(True, None), (True, 200), (True, 1499), (True, 1500), (False, None), (False, 200), (False, 1499)})
+        self.assertEqual({(c[3] == "", c[4]) for c in right}, {(True, None), (True, 200), (True, 1499), (True, 1500), (False, 200), (False, 1499)})
 
     def test_the_wait_for_the_hint_ends_with_it(self):
         words = [own("good-navigation-bar", "focused"), 300]

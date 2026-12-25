@@ -13,7 +13,8 @@ were not yet allowed by the walk's judge, and this is the evidence for both:
   has "group" in the tab's own words.
 
 Every walk that "stopped on an error not recorded here" stopped at its end, on the first of its wrong
-rows shown above it. Judged again by the walk as it is now, every row of every attempt is right
+rows shown above it. Judged again by the walk as it is now, every row of every attempt is right but
+`bad-no-current-opened`, where nothing was said: how far apart the reads were was not measured
 (`tool/test_voiceover_web_i15.py`, `TheRecordings`). Read for anything not from the app before commit.
 
 - Date: 2026-12-25

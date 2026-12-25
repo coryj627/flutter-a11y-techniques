@@ -128,8 +128,8 @@ recording of I15's own web VoiceOver walk, in Chromium, which failed on what its
 judge did not know. A tab's hint calls it "a tab, group, 2 of 3" or "a selected
 tab, group, 1 of 3", and Home, as the cursor goes on to it from the navigation
 landmark, is "Home selected tab, group, 1 of 3". The landmark was a stop of its
-own, "navigation". The second recording, with both allowed, passed and is the
-technique's transcript, `docs/evidence/I15/voiceover-web.md`. The final tables of
+own, "navigation". The second recording, with both allowed, passed; it is kept
+in `web-voiceover-second-recording.md`. The final tables of
 the two have the same words in every row, and differ in two hints: Home's after
 the landmark in `bad-order-changes` came late in the first and in time in the
 second, and `bad-no-current-account` had none in the second. In the first's
@@ -138,7 +138,9 @@ them it came late in three of six, attempt 2 of `good-navigation-bar` and two of
 `bad-order-changes`.
 
 The walk's lists were then cut to what the two heard. Judged again so, every row
-of both is right: 152 rows in the first (the 72 that were wrong, each of them a
+of both is right but one, `bad-no-current-opened`, where nothing was said. That
+is right only if the reads were close enough together to have caught words and
+the same hint again, and neither recording measured it. That is 152 rows in the first (the 72 that were wrong, each of them a
 tab's, and the 80 that were right; the last attempt of each example that failed
 is in it twice) and 47 in the second.
 

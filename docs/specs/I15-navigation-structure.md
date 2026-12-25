@@ -320,7 +320,10 @@ same roles in V06's and S06's recordings; where those had none, with every form
 that recordings of the nearest kind of stop support. It is now cut to what was
 heard: one form for each row, the same in both recordings. Any other is wrong
 until a recording shows it. Both recordings, judged again so, are right in every
-row.
+row but `bad-no-current-opened`, where the time between the reads was not
+measured (below). The second is
+[kept with the probe](../evidence/probes/i15/web-voiceover-second-recording.md)
+too.
 
 What VoiceOver says in Chromium. Counted are the walks through an example: four
 of each example with tabs, and two of `bad-no-current`.
@@ -373,11 +376,12 @@ two reads, nothing would look new. The walk therefore measures how long at most
 something could have been said unread, from the read before the command until the
 row is settled. Silence is right only below 1.5 s, which is less than a stop's
 words stand before its hint (1.7 s for the shortest known, about 2.1 s for
-"Orders button"; `WORDS_STAND_MS`). Otherwise the row is incomplete. The two
-recordings were made before the walk had this, and how far apart their reads were
-was not measured. So "nothing" in `bad-no-current-opened` rests on the reads
-having been as close as in C27's probe, where one within a row took 138 ms at
-most. A hint can come late, or not at all (F18, F14, F05, and one row
+"Orders button"; `WORDS_STAND_MS`). Otherwise, or without a measured time,
+the row is incomplete. Its verdict gives the time ("with at most 250 ms
+unread"), and a transcript is judged again by it (`judgeAgain`). The first two
+recordings were made before the walk measured this. They can be judged again only in
+a mode asked for by name, which calls that row "not measured" and not right.
+A hint can come late, or not at all (F18, F14, F05, and one row
 here), so after `focused` the walk waits up to five seconds more for one, or for
 an empty read. With neither, the row is incomplete.
 
