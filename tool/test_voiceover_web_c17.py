@@ -517,7 +517,11 @@ class WhatIsWrongStaysWrong(WalkCase):
                     line = next(l for l in got["lines"] if f"{slug}-{key} [" in l)
                     self.assertEqual("later: " in line, late is not None, line)
                     self.assertNotIn("ZEBRA", "".join(got["lines"]))
-                    self.assert_fails(got, slug, key)
+                    if late == HINT and key in ("next", "step"):
+                        # Silence is final only once the wait is over.
+                        self.assertEqual(verdicts(got)[key], "incomplete", got["lines"])
+                    else:
+                        self.assert_fails(got, slug, key)
 
     def test_late_speech_never_supplies_what_is_missing(self):
         got = run("good-material", say={"step": ["Next slide button"]}, late={"step": TWO})
@@ -828,6 +832,37 @@ class AWalkThatLostItsPlace(WalkCase):
                 self.assert_fails(run(slug, say={"next": NEXT, "step": []}), slug, "step")
                 got = run(slug, say={"next": [ON["text"][0], *NEXT], "step": []})
                 self.assert_fails(got, slug, "step")
+
+    def test_a_silent_row_whose_hint_comes_late(self):
+        """Incomplete, as with the hint in time. Words that come late are
+        too late, and wrong ones wrong."""
+        for slug, key in every_row():
+            if key not in ("next", "step"):
+                continue
+            for hint in (HINT, OTHER[0], OTHER[-1]):
+                with self.subTest(row=f"{slug}-{key}", hint=hint):
+                    got = run(slug, say={key: []}, late={key: hint})
+                    self.assertIn("later: ", "".join(got["lines"]))
+                    self.assertEqual(verdicts(got)[key], "incomplete", got["lines"])
+                    self.assert_never_passes(got, slug)
+            for late in ({}, {"late": {key: RIGHT[slug][key][0]}}, {"late": {key: WRONG}}, {"late": {key: f"{WRONG} {HINT}"}}):
+                with self.subTest(row=f"{slug}-{key}", late=late):
+                    self.assert_fails(run(slug, say={key: []}, **late), slug, key)
+
+    def test_silence_is_not_final_before_the_wait_after_it_is_over(self):
+        for slug, key, then in (("good-material", "step", "movePrevious"), ("good-material", "next", "arm"), ("bad-no-stop", "next", "readState")):
+            calls = run(slug, say={key: []})["calls"]
+            command = next(i for i, c in enumerate(calls) if c["name"] == {"next": "focusNext", "step": "activate"}[key])
+            after = next(i for i, c in enumerate(calls) if i > command and c["name"] == then)
+            for i in (after - 3, after):
+                with self.subTest(row=f"{slug}-{key}", fails=i):
+                    got = run(slug, say={key: []}, failAt=i)
+                    self.assertIsNotNone(got["error"])
+                    if i == after:  # The next row had begun: the wait was over.
+                        self.assert_fails(got, slug, key)
+                    else:
+                        self.assertEqual(verdicts(got)[key], "incomplete", got["lines"])
+                        self.assert_rescued(got, slug)
 
     def test_a_walk_ends_after_three_silent_moves(self):
         for slug, rows in RIGHT.items():

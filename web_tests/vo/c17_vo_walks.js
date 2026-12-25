@@ -34,7 +34,9 @@
 // listener.js listens throughout, beside whatever the walk awaits. What is
 // said from a row's action on is the row's; what is said once it has been
 // listened to, until the next row's action, is late: it can make its row
-// worse, and never supplies what is missing.
+// worse, and never supplies what is missing. But silence is final only once
+// the wait after the row is over: a row that had heard nothing when it closed,
+// and of which only a hint comes late, is incomplete, as with the hint in time.
 //
 // Each phrase is judged whole, VoiceOver's hints left out: the row's page
 // speech must be, in order and each once, part of one of the row's lists,
@@ -313,7 +315,7 @@ function roleFault(row, phrases, lostAt) {
 }
 
 /** The row as it closed. With `complete: false` it is still being listened to, or its state is not read yet: only what is already final is wrong. */
-function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, complete }) {
+function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, complete }) {
   const said = cleanOf(phrases);
   const found = best(ROWS[slug][key], phrases, before);
   const { missing, unheard } = found;
@@ -345,6 +347,7 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, comple
   // A hint alone is no proof that this row was heard: it may be the row
   // before's.
   if (said.length === 0 && phrases.length > 0) return incomplete('nothing was said but a hint, which may be the row before\'s');
+  if (phrases.length === 0 && !over) return incomplete('nothing was said, and the wait after the row is not over');
   return wrong(said.length === 0 && phrases.length === 0 ? 'nothing was said' : `not heard: ${missing.form.source}`);
 }
 
@@ -358,12 +361,17 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, comple
  * read before, and `again`, the readings after it (see `stuck`). `lostAt`:
  * where in `phrases` the last move begins, if it brought only hints.
  * `before`: the phrase heard last before the row's first ('' for none).
- * `silent`: whether a walk ended since nothing was heard on its last moves. With
+ * `silent`: whether a walk ended since nothing was heard on its last moves.
+ * `over`: whether the wait after the row is over. With
  * `complete: false` the row, or its state, is not finished, and only what is
  * already final is judged.
  */
-export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, complete = true } = {}) {
-  const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, silent, complete });
+export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, over = true, complete = true } = {}) {
+  // Silence, and then hints alone: as if they had come in time.
+  if (phrases.length === 0 && late.length > 0 && late.every((p) => speech(p) === '' && !isNotification(p))) {
+    return judge(slug, key, late, { state, lostAt, before, silent, over, complete });
+  }
+  const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over: over || late.length > 0, complete });
   if (alone.verdict === 'wrong') return alone;
   const order = orderFault(best(ROWS[slug][key], [...phrases, ...late], before), ', after the row');
   if (order) return order;
@@ -485,13 +493,14 @@ export async function walk({
     let state = null;
     let from = null;
     let complete = false;
+    let over = false; // whether the wait after the row is over
     let moves = 0;
     let before = ''; // the phrase heard before the row's first
     let silent = 0; // how many moves in a row, up to the last, brought nothing
     let mark = 0; // where the phrases of the last move begin
     // Whether the last move brought phrases, and no page speech in them.
     const lost = () => moves > 0 && phrases.length > mark && phrases.slice(mark).every((p) => speech(p) === '');
-    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, complete });
+    const verdict = () => judge(slug, key, phrases, { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, over, complete });
     const shown = (judged) => record(browser, slug, key, phrases, judged, { late, state });
     const hold = () => log.hold(key, shown(heldOf(verdict())));
     // Whether no further move comes: what is late then is the row's end.
@@ -553,6 +562,7 @@ export async function walk({
       }
     }
     settle = () => {
+      over = true;
       results[key] = verdict();
       log.print(shown(results[key]), key);
     };
