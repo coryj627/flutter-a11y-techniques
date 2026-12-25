@@ -124,6 +124,9 @@ if (sc.mode === 'sweep') {
     if (must && !wrongIn(got)) out.bad.push([i, whole.calls[i].name, 'not wrong', got.lines]);
     if (sc.phrase !== undefined && !heard && wrongIn(got)) out.bad.push([i, whole.calls[i].name, 'wrong, and nothing heard', got.lines]);
     if (whole.firstWrong === null && (wrongIn(got) || got.lines.length < 1)) out.bad.push([i, whole.calls[i].name, 'wrong', got.lines]);
+    // The row that was still listened to is not whole, however right so far.
+    const lastRow = got.lines.filter((l) => l.includes('[verdict ')).at(-1) ?? '';
+    if (whole.firstWrong === null && lastRow.includes('[verdict right]')) out.bad.push([i, whole.calls[i].name, 'right, and not at its end', got.lines]);
     if (i === whole.firstWrong + 1 || (whole.firstWrong === null && i === whole.calls.length - 1)) out.stopped = got.lines;
   }
 } else if (sc.mode === 'moments') {
@@ -154,7 +157,9 @@ if (sc.mode === 'sweep') {
   }
 } else {
   const got = await run();
-  out = { whole: got.lines, error: got.error, calls: got.calls.map((c) => c.name) };
+  const end = got.calls.findIndex((c) => c.name === 'read' && c.gave === 'Nothing moved yet');
+  out = { whole: got.lines, error: got.error, calls: got.calls.map((c) => c.name),
+    pastTheEnd: end < 0 ? null : got.calls.slice(end).filter((c) => c.name === 'next').length };
 }
 process.stdout.write(JSON.stringify({ ...out, bad: out.bad?.slice(0, 3), nBad: out.bad?.length, good }));
 """
@@ -212,6 +217,14 @@ class I13Walk(unittest.TestCase):
                     self.assertEqual(verdicts(got["whole"]), {key: "right" for key in rows})
                     self.assertEqual([k for k in got["calls"] if k == "next"],
                                      ["next"] * len(rows.get("walk", [])))
+
+    def test_no_move_once_the_end_was_heard_between_two_moves(self):
+        # A move is listened to for 1200 ms; the end may be said round its close.
+        for slug in ("bad-actions-only", "bad-drag-only"):
+            for after in range(1000, 2400, 50):
+                with self.subTest(slug=slug, after=after):
+                    got = walk(slug, after=after)
+                    self.assertEqual(got["pastTheEnd"], 0, got["calls"])
 
     def test_every_hint_is_no_speech_of_the_page(self):
         for hint in HINTS:
