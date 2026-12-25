@@ -1037,7 +1037,9 @@ class EveryAwaitOfTheWalkFails(WalkCase):
     def check(self, slug, key, **scenario):
         got = run(slug, mode="sweep", pollMs=250, **scenario)
         self.assertGreater(got["seen"], 0, got)
-        self.assertEqual(got["firstWrong"], got["seen"], "held at once")
+        # A row found silent is judged when its closing read has ended, just
+        # after the listener has called its next wait: before the next read.
+        self.assertEqual(got["firstWrong"], got["seen"] + ("silence" in scenario["observe"]), "held at once")
         self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
         self.assertEqual(got["early"], [], "a wrong record before its observation")
         self.assert_fails(got, slug, key)

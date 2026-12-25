@@ -39,7 +39,8 @@
 //
 // What is promised: a phrase that stands for one wait and two reads is never
 // lost, from the first action until the walk has ended. (Two, since a read
-// may look at VoiceOver as it begins, and the next one only as it ends.)
+// may look at VoiceOver as it begins, and the next one only as it ends. The
+// wait counts from its call to its end.)
 // What is not:
 // - a phrase that stands for less, or only while a read fails;
 // - anything said after `giveUpAfter` reads, or waits, have failed in a row;
@@ -85,15 +86,21 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
   const throwFailure = () => {
     if (failure) throw failure.error;
   };
-  /** Gives { value } of `call()`, or null if it failed: that is kept as it happens, if it is the first. */
-  const survives = async (call) => {
+  /** Gives { value } or { error } of `call()`, and never fails. */
+  const outcome = async (call) => {
     try {
       return { value: await call() };
     } catch (error) {
-      failure ??= { error };
-      return null;
+      return { error };
     }
   };
+  /** Gives an outcome back, or null if it is a failure: that is kept, if it is the first. */
+  const keep = (done) => {
+    if (!('error' in done)) return done;
+    failure ??= done;
+    return null;
+  };
+  const survives = async (call) => keep(await outcome(call));
   const mustBeClosed = () => {
     if (open) failure ??= { error: new Error('a row had not closed: await each row() before the next, and before the walk ends') };
   };
@@ -117,8 +124,11 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
       reads = (await survives(read)) ? 0 : reads + 1;
       const released = reads === 0 && release((w) => w.open);
       if (over) return;
+      // Within the wait, so that the turn adds nothing to the time between two
+      // reads; and a wait's failure is kept after both.
+      const pause = outcome(wait);
       if (released) await turn();
-      waits = (await survives(wait)) ? 0 : waits + 1;
+      waits = keep(await pause) ? 0 : waits + 1;
       if (Math.max(reads, waits) >= giveUpAfter) {
         gaveUp = true;
         release(() => true);

@@ -345,6 +345,66 @@ console.log(JSON.stringify(got));""")
             with self.subTest(case):
                 self.assertEqual(error, "action")
 
+    def test_nothing_is_lost_while_the_event_loop_is_blocked(self):
+        # Codex, round 9, on the real clock: the stand-in's stands still in a
+        # turn. Each read brings a new phrase, and work that blocks the loop
+        # before any turn asked for later. Each phrase stands for two reads
+        # and the wait between, as measured (and 40 ms for this machine).
+        got = node("""
+const now = () => performance.now();
+const said = []; const lost = []; const heard = []; let acted = false; let waited = 0; let reading = 0;
+const readPhrase = async () => {
+  const began = now();
+  const last = said.at(-1);
+  const stands = last && began - last.at <= reading + waited + 40;
+  if (last && !stands) lost.push(last);
+  said.push({ phrase: `phrase ${said.length}`, at: now(), acted });
+  setImmediate(() => { const end = now() + 120; while (now() < end); });
+  reading = now() - began;
+  return stands ? last.phrase : 'something else';
+};
+const wait = async () => { const began = now(); await new Promise((resolve) => { setTimeout(resolve, 20); }); waited = now() - began; };
+await withListener({ readPhrase, wait, now }, async (ear) => {
+  for (const ms of [0, 800]) await ear.row((phrase) => heard.push(phrase), () => { acted = true; }, ms);
+});
+console.log(JSON.stringify([said.filter((s) => s.acted).slice(0, -1).map((s) => s.phrase), heard, lost]));""")
+        said, heard, lost = got
+        self.assertGreater(len(said), 4)
+        self.assertEqual(lost, [])
+        self.assertEqual([p for p in heard if p in said], said)
+
+    def test_the_wait_begins_as_the_read_ends(self):
+        # In the same turn of the event loop, whatever the read let go on.
+        got = node("""
+let turns = 0; let going = true;
+const count = () => { turns += 1; if (going) nextTurn(count); };
+count();
+const vo = standIn({ readMs: 100 }); let ended = null; const between = []; let released = 0;
+const readPhrase = async () => { const phrase = await vo.readPhrase(); ended = [turns, vo.now()]; return phrase; };
+const wait = () => { between.push([turns - ended[0], vo.now() - ended[1]]); return vo.wait(); };
+await vo.run(withListener({ readPhrase, wait, now: vo.now }, async (ear) => {
+  for (const ms of [0, 300]) { await ear.row(() => {}, vo.call('act', () => {}, 30), ms); released += 1; }
+  await ear.quiet(200, 400);
+}));
+going = false;
+console.log(JSON.stringify([released, between]));""")
+        self.assertEqual(got[0], 2)
+        self.assertGreater(len(got[1]), 6)
+        self.assertEqual([b for b in got[1] if b != [0, 0]], [])
+
+    def test_a_wait_that_fails_during_the_turn_is_not_left_over(self):
+        # An unhandled rejection would end node. It is thrown at the end.
+        got = node("""
+let error = null; let acted = false; const left = [];
+process.on('unhandledRejection', (e) => left.push(e.message));
+const wait = () => (acted ? Promise.reject(new Error('wait')) : new Promise((resolve) => { setImmediate(resolve); }));
+try {
+  await withListener({ readPhrase: async () => '', wait }, (ear) => ear.row(() => {}, () => { acted = true; }, 0));
+} catch (e) { error = e.message; }
+for (let i = 0; i < 5; i++) await new Promise((resolve) => { setImmediate(resolve); });
+console.log(JSON.stringify([error, left]));""")
+        self.assertEqual(got, ["wait", []])
+
     def test_a_read_already_under_way_does_not_count(self):
         # A row() called, or an action that ends, while a read is under way:
         # the read that lets the action run, or closes the row, begins after.
