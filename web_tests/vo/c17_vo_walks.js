@@ -367,10 +367,10 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
  * already final is judged.
  */
 export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, over = true, complete = true } = {}) {
-  // Nothing but hints and notifications, in a row that requires speech: where
-  // the closing read fell among them says nothing.
+  // Nothing but hints and notifications: where the closing read fell among
+  // them says nothing. (A turn requires no speech, and is judged the same.)
   const all = [...phrases, ...late];
-  if (late.length > 0 && cleanOf(all).length === 0 && ROWS[slug][key].lists.every((list) => list.some(({ required }) => required))) {
+  if (late.length > 0 && cleanOf(all).length === 0) {
     return judge(slug, key, all, { state, lostAt, before, silent, over, complete });
   }
   const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over: over || late.length > 0, complete });

@@ -194,9 +194,10 @@ or late, it is wrong if it names a role that the stop does not have. A row in
 which only a hint was heard is incomplete. What is said once a row has been
 listened to can make it wrong and never right. Silence is final only once the
 wait after the row is over. A row that requires speech, and of which only
-hints or notifications were heard, in time or late, is incomplete. A required phrase that a later one of the row has passed over is
-wrong from then on, unless a notification was heard between the last phrase
-met and the one that passed it over.
+hints or notifications were heard, in time or late, is incomplete. A required
+phrase that a later one of the row has passed over is wrong from then on,
+unless a notification was heard between the last phrase met and the one that
+passed it over.
 
 Each command, the click that starts the page included, waits until VoiceOver
 has given its hint for the stop before, or for a limit made from the length of
