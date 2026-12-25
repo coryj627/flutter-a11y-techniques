@@ -2,9 +2,9 @@
 // VoiceOver says in each example of I07 Adjustable. Kept apart from the
 // spec, with no VoiceOver and no browser, so that
 // tool/test_voiceover_web_i07.py can run the same walk and judges with
-// stand-ins that say chosen phrases and fail at any step. The capture and
-// the judges come from F18's (web_tests/vo/f18_vo_walks.js), whose sliders
-// give the same rows; the speech between captures is judged as F15's.
+// stand-ins that say chosen phrases and fail at any step. The judges come
+// from F18's (web_tests/vo/f18_vo_walks.js), whose sliders give the same
+// rows; late speech is judged as F15's.
 //
 // The walk of one example, in order:
 //   start     the element START names given DOM focus, which VoiceOver's
@@ -26,24 +26,16 @@
 //             only a hint or a notification. In bad-no-adjust it reaches
 //             the setting itself;
 //   moves     VO-Right, MOVES[slug] times, to the change count.
-// A capture reads VoiceOver's last phrase from the moment its action is
-// called, beside it: VoiceOver can speak, and replace what it said, before
-// the call returns. The spec passes `{ capture: false }` to Guidepup's
-// commands, which then return once the key is sent (enqueueAndTap in
-// VoiceOverClient.js); its log, one sample a command, is not used. The
-// listening time counts from the action's end. If the action fails, what
-// was heard is judged and held, and then the walk stops.
+// listener.js listens throughout, beside whatever the walk awaits. A row is
+// an action, a time listened for from its end, and a closing read. Its
+// phrases are those read from its action on; those after its closing read,
+// until the next row's action or the end of the walk, are late: they can
+// make their row worse, and never supply an announcement it missed. A row
+// that was wrong when it closed, silent or not, stays wrong whatever is
+// said later: a notification does not make it "record again".
 //
-// The first thing heard can be the hint of the row before, begun between
-// the read before the action and the row's own speech. It is shown, marked,
-// and not judged: it can make its row neither right nor wrong.
-//
-// What VoiceOver says after a capture has ended belongs to that row: while
-// the walk waits for quiet after the start, at the read before the next
-// action, and at one more read after the last move. Late speech can make
-// its row worse, and never supplies an announcement the row missed. A
-// capture that was wrong when it ended, silent or not, stays wrong whatever
-// is said later: a notification after it does not make it "record again".
+// The first thing heard can be the hint of the row before. It is shown,
+// marked, and not judged: it can make its row neither right nor wrong.
 //
 // Every phrase is judged alone and whole: it must be exactly one of the
 // forms its place permits (FORMS). Nothing is taken out of a phrase first:
@@ -52,6 +44,8 @@
 // incomplete (record again); one read together with page speech spoils it.
 // What is definitively wrong (a phrase, a state read) is final: no later
 // notification, hint or failure makes it anything else.
+
+import { withListener } from './listener.js';
 
 export const ALL = ['good-material', 'good-cupertino', 'bad-stuck-step', 'bad-no-adjust', 'bad-next-value'];
 export const SLIDERS = ['good-material', 'good-cupertino', 'bad-stuck-step', 'bad-next-value'];
@@ -408,130 +402,67 @@ export function judgeSoFar(slug, key, heard) {
 const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplete(`${why}: ${judged.reason}`));
 
 /**
- * Reads the last phrase with `readPhrase()` (before), which `onBefore` is
- * told of before anything else is awaited; then calls `action` and, without
- * awaiting it first, reads the phrase and awaits `wait()` in turn until `ms`
- * have passed (by `now`) since the action ended. Returns { before, phrases,
- * late, last }: `phrases`, each that differs from the read before it, so
- * that only the unchanged phrase from before the action is left out, and
- * the same words after another phrase or an empty read are kept; `before`,
- * one of `earlier` (the hints of the row before) heard ahead of them;
- * `late`, none yet; `last`, the last read. `onHeard({ before, phrases,
- * late })` is called on every new phrase, synchronously, before the next
- * wait or read. If the action fails, the phrase is read once more, and the
- * failure thrown; if a read or a wait fails, the action ends first.
- */
-export async function capture({
-  readPhrase, wait, action, ms, earlier = [], onBefore = () => {}, onHeard = () => {}, now = Date.now,
-}) {
-  const got = heardNothing();
-  let last = tidy(await readPhrase());
-  onBefore(last);
-  const listen = async () => {
-    const phrase = tidy((await readPhrase()) ?? '');
-    if (phrase !== '' && phrase !== last) {
-      (got.phrases.length === 0 && isOneOf(phrase, earlier) ? got.before : got.phrases).push(phrase);
-      onHeard({ before: [...got.before], phrases: [...got.phrases], late: [] });
-    }
-    last = phrase;
-  };
-  let end = Infinity;
-  let failed = false;
-  const acting = (async () => action())().then(
-    () => { end = now() + ms; },
-    (error) => {
-      failed = true;
-      end = now();
-      throw error;
-    },
-  );
-  acting.catch(() => {});
-  try {
-    while (now() < end) {
-      await listen();
-      await wait();
-    }
-    if (failed) await listen();
-  } finally {
-    await acting;
-  }
-  return { ...got, last };
-}
-
-/**
  * The walk of one example, as the spec runs it with VoiceOver and the page
  * (passed in, so that tool/test_voiceover_web_i07.py can run the same walk
- * with stand-ins that fail at any step): `focusStart` (start); `quiet`; on
- * a slider `readFocus`, `refocus` (if focus had left), `readFocus` again,
- * `pressKey` (change) and `readState`; `previous` (back); then `next`
- * MOVES[slug] times. `readFocus` and `readState` are each one browser call
- * (pageReaders). `quiet(onPhrase)` waits for VoiceOver to go quiet after
- * the start, and hands on each phrase it reads.
+ * with stand-ins that are slow or fail at any step): `focusStart` (start),
+ * then a wait for quiet; on a slider `readFocus`, `refocus` (if focus had
+ * left), `readFocus` again, `pressKey` (change) and `readState`; `previous`
+ * (back); then `next` MOVES[slug] times. `readFocus` and `readState` are
+ * each one browser call (pageReaders); `readPhrase`, `wait` and `now` are
+ * listener.js's.
  *
- * Every observation is judged and held before the next await: each capture
- * on every new phrase and again when it ends; each reading of focus as soon
- * as it returns; the state as soon as it is read; the change again once the
- * move back has ended; and each phrase said after a capture ended, with the
- * row of that capture. A row is printed whole once nothing more can be
- * heard of it: the start and the move back at the read before the next
- * action; the change, whose late speech was heard before the move back,
- * when that has ended; the moves after one more read. So a printed verdict
- * is never weaker than the one held. Returns the judgements.
+ * Every observation is judged and held at once: each phrase, late or not,
+ * with its row; each row again when it closes; each reading of focus and
+ * the state as they return; the change again once the move back has closed.
+ * A row is printed whole once nothing more can be heard of it: the start
+ * and the move back before the next action; the change, whose late speech
+ * was heard before the move back, when that has closed; the moves when the
+ * listener has stopped. So a printed verdict is never weaker than the one
+ * held. Returns the judgements.
  */
 export async function walk({
-  browser, slug, log, readPhrase, wait, now = Date.now, quiet, focusStart, readFocus, refocus, pressKey,
+  browser, slug, log, readPhrase, wait, now = Date.now, focusStart, readFocus, refocus, pressKey,
   readState, previous, next,
 }) {
   const forms = FORMS[slug];
-  // The last phrase read; and the row whose capture ended last: `onLate`
-  // takes each phrase said since, `settle` prints the row.
-  let last = null;
-  let onLate = () => {};
+  // Prints the row before, once nothing more can be heard of it.
   let settle = () => {};
-  const hear = (raw) => {
-    const phrase = tidy(raw ?? '');
-    if (phrase !== '' && phrase !== last) onLate(phrase);
-    last = phrase;
-  };
-  const cap = async (action, ms, onHeard, after = null, row = null) => {
-    const { last: end, ...heard } = await capture({
-      readPhrase, wait, action, ms, now, onHeard,
-      earlier: after ? after.hints.filter((h) => !isOneOf(h, row.hints)) : [],
-      onBefore: (phrase) => {
-        hear(phrase);
-        settle();
-        onLate = () => {};
-        settle = () => {};
-      },
-    });
-    last = end;
-    return heard;
+  /**
+   * One row of the listener's: what is heard goes into `heard`, and `hold`
+   * is called on each phrase. `after` is the row before, whose hints, but
+   * not `row`'s own, are kept apart where they come first.
+   */
+  const listen = (ear, { heard, hold, action, ms, after = null, row = null }) => {
+    const earlier = after ? after.hints.filter((h) => !isOneOf(h, row.hints)) : [];
+    return ear.row((phrase, late) => {
+      const first = heard.phrases.length === 0 && isOneOf(phrase, earlier);
+      (late ? heard.late : first ? heard.before : heard.phrases).push(phrase);
+      hold();
+    }, () => {
+      settle();
+      settle = () => {};
+      return action();
+    }, ms);
   };
 
   // A row judged by its speech alone, start or back.
-  const plain = async (key, action, ms, judge, after) => {
-    const hold = (heard, judged) => log.hold(key, record(browser, `${slug}-${key}`, heard, heldOf(judged, 'the walk did not end')));
-    const done = { heard: null, judged: null };
-    done.heard = await cap(action, ms, (sofar) => hold(sofar, judgeSoFar(slug, key, sofar)), after, forms[key]);
-    const again = () => {
-      done.judged = judge(slug, done.heard);
-      hold(done.heard, done.judged);
+  const plain = async (ear, key, action, ms, judge, after) => {
+    const done = { heard: heardNothing(), judged: null };
+    let closed = false;
+    const hold = () => {
+      done.judged = closed ? judge(slug, done.heard) : judgeSoFar(slug, key, done.heard);
+      log.hold(key, record(browser, `${slug}-${key}`, done.heard, heldOf(done.judged, 'the walk did not end')));
     };
-    again();
-    onLate = (phrase) => {
-      done.heard.late.push(phrase);
-      again();
-    };
+    await listen(ear, { heard: done.heard, hold, action, ms, after, row: forms[key] });
+    closed = true;
+    hold();
     settle = () => log.print(record(browser, `${slug}-${key}`, done.heard, done.judged), key);
     return done;
   };
 
-  const start = await plain('start', focusStart, 3000, judgeStart, null);
-  await quiet(hear);
-
   // The change: everything observed of it, held after each observation.
   const focus = { lost: null, atKey: null };
-  let change = heardNothing();
+  const change = heardNothing();
   let state = null;
   const changeNote = () => {
     const parts = [];
@@ -548,51 +479,50 @@ export async function walk({
   };
   const changeRecord = (judged) => record(browser, `${slug}-change`, change, judged, changeNote(), focus.lost === true ? oldAt(slug, change) : []);
   const holdChange = () => log.hold('change', changeRecord(heldOf(judgeChange(slug, change, { focus, state }), 'the walk did not end')));
-  if (changes(slug)) {
-    change = await cap(async () => {
-      focus.lost = !(await readFocus());
-      holdChange();
-      if (focus.lost) {
-        await refocus();
-        focus.atKey = Boolean(await readFocus());
-      } else {
-        focus.atKey = true;
-      }
-      holdChange();
-      await pressKey(CHANGE_KEY);
-    }, 3000, (sofar) => {
-      change = sofar;
-      holdChange();
-    });
-    onLate = (phrase) => {
-      change.late.push(phrase);
-      holdChange();
-    };
-    state = await readState();
+  const changeTheSlider = async () => {
+    focus.lost = !(await readFocus());
     holdChange();
-  }
-
-  const back = await plain('back', previous, 2000, judgeBack, changes(slug) ? forms.change : forms.start);
-  let onChange = null;
-  if (changes(slug)) {
-    // The move back as its capture read it: speech after that does not
-    // undo that the capture was live.
-    onChange = judgeChange(slug, change, { focus, state, live: back.judged });
-    log.print(changeRecord(onChange), 'change');
-  }
+    if (focus.lost) {
+      await refocus();
+      focus.atKey = Boolean(await readFocus());
+    } else {
+      focus.atKey = true;
+    }
+    holdChange();
+    await pressKey(CHANGE_KEY);
+  };
 
   const moves = [];
-  for (let i = 0; i < MOVES[slug]; i++) {
-    const move = await cap(next, 2000, (sofar) => holdMoves({ browser, slug, moves: [...moves, sofar], open: true, log }),
-      i === 0 ? forms.back : forms.moves[i - 1], forms.moves[i]);
-    moves.push(move);
-    holdMoves({ browser, slug, moves, log });
-    onLate = (phrase) => {
-      move.late.push(phrase);
-      holdMoves({ browser, slug, moves, log });
-    };
-  }
-  hear(await readPhrase());
+  let onChange = null;
+  const { start, back } = await withListener({ readPhrase, wait, now }, async (ear) => {
+    const start = await plain(ear, 'start', focusStart, 3000, judgeStart, null);
+    await ear.quiet(2000, 10000);
+    if (changes(slug)) {
+      await listen(ear, { heard: change, hold: holdChange, action: changeTheSlider, ms: 3000 });
+      state = await readState();
+      holdChange();
+    }
+    const back = await plain(ear, 'back', previous, 2000, judgeBack, changes(slug) ? forms.change : forms.start);
+    if (changes(slug)) {
+      // The move back as it closed: speech after that does not undo that
+      // the change was heard live.
+      onChange = judgeChange(slug, change, { focus, state, live: back.judged });
+      log.print(changeRecord(onChange), 'change');
+    }
+    for (let i = 0; i < MOVES[slug]; i++) {
+      const move = heardNothing();
+      let open = true;
+      const hold = () => holdMoves({ browser, slug, moves, open, log });
+      const action = () => {
+        moves.push(move);
+        return next();
+      };
+      await listen(ear, { heard: move, hold, action, ms: 2000, after: i === 0 ? forms.back : forms.moves[i - 1], row: forms.moves[i] });
+      open = false;
+      hold();
+    }
+    return { start, back };
+  });
   const onMoves = judgeMoves(slug, moves);
   log.print(movesRecord(browser, slug, moves, onMoves), 'moves');
   log.done();

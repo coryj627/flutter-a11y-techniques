@@ -165,7 +165,7 @@ as custom solutions.
 | L3 iOS | Each slider an element of type Other, label "Text size", value "Medium"; `bad-no-adjust` static text. The buttons named, and a tap on each moves the size. Keys sent with `app.typeKey`: what a key does after n Tabs shows Tab's reach: on `good-material` Right first moves the size after two, then every arrow key is one size; on the Cupertino examples Space after one closes the example (Back), after two makes it Small and after three Large; and FL-633 and FL-001. `bad-stuck-step`: no arrow key changes it, and then Tab (to Back), Down (back to the slider), Tab and Space close the example by Back, which without the Down would stay open, so an arrow key arrives by the same path; a tap on the track does change it. |
 | L4 TalkBack | Whole utterances ("=="): each setting on arriving; then, with TalkBack's focus kept on it, after the adjust action its swipe sends, up and then down; `bad-no-adjust`'s two refused actions, silent; Larger, and nothing said when it is pressed; the setting read again after that; the count. |
 | L4 VoiceOver iOS | The cursor moved forward to the setting; `app.swipeUp()` and then `app.swipeDown()`, VoiceOver's adjust gestures with its cursor on an adjustable element, with what it says after each (`bad-next-value`: the real sizes, its defect being Android's only); then the setting read again, and the count. The good examples go on to both ends and one step past each, every size heard. Before a swipe that is to be answered with the word said last (past each end, and `bad-stuck-step`'s down) the setting is read again, so that a lost swipe cannot pass. `bad-no-adjust` read without "adjustable"; unchanged by both swipes, and after the swipe down VoiceOver says "T Tango", a move by character: the swipe arrived and was not an adjust. |
-| L4 VoiceOver web | Chromium. The slider given DOM focus (in `bad-no-adjust`, which has nothing to focus, the button after it); where focus is read before the key (lost focus is [FL-127](../flutter-limitations.md#fl-127), recorded, and focus given again); the Right arrow; the "Changes:" line, `aria-valuetext` and whether the key arrived at the slider, by a listener in the page, read in one call; one move back; VO-Right moves to the count. Every phrase judged whole against its row's forms, every observation held before the next await. Fault-injection tests in `tool/test_voiceover_web_i07.py`, an every-await sweep of the real walk among them. |
+| L4 VoiceOver web | Chromium. The slider given DOM focus (in `bad-no-adjust`, which has nothing to focus, the button after it); where focus is read before the key (lost focus is [FL-127](../flutter-limitations.md#fl-127), recorded, and focus given again); the Right arrow; the "Changes:" line, `aria-valuetext` and whether the key arrived at the slider, by a listener in the page, read in one call; one move back; VO-Right moves to the count. Every phrase judged whole against its row's forms, every observation held as it is made. Tests with stand-ins in `tool/test_voiceover_web_i07.py` and `tool/test_vo_listener.py`: a phrase said at every moment of the walk, with every await in turn slow and failing. |
 
 ### The web walk: what is required and what is allowed
 
@@ -192,12 +192,12 @@ in a record:
   requires. A capture that was wrong when it ended, silence included, stays
   wrong whatever is said later, a notification too.
 
-VoiceOver's last phrase is read every 50 ms from the moment a focus, a key or
-a move is sent, beside the call that sends it, since VoiceOver can speak and
-replace what it said before the call returns; the listening time counts from
-the call's end. Guidepup's commands are given `{ capture: false }`, so that they
-return once the key is sent, and Guidepup's own log is not used. If a call
-fails, what was heard is held first.
+`web_tests/vo/listener.js` reads VoiceOver's last phrase, with a pause of 50 ms,
+from before the first step until after the last, whatever the walk is
+awaiting. A phrase belongs to the row whose focus, key or move had begun when
+the read that heard it began. A row's listening time counts from the end of
+that call, and ends with one more read. After a failure the attempt cannot be
+right, and what was heard until then still counts.
 
 The change is judged in this order: wrong speech; a count, or a value for
 that count, that the slider cannot have; too few changes after a key that

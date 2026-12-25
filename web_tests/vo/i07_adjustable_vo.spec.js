@@ -5,47 +5,31 @@
 // machine. Run through `python3 tool/voiceover_web.py I07`, which also
 // writes the transcript.
 //
-// The walk itself, its captures, judging and holds, is `walk` in
-// i07_vo_walks.js, which tool/test_voiceover_web_i07.py runs with
-// stand-ins that fail at each step. Every await, what has been observed
-// before it, and where anything already wrong is held (keepAttempts'
-// log.hold, before the next await):
+// The walk itself, its judging and holds, is `walk` in i07_vo_walks.js,
+// which tool/test_voiceover_web_i07.py runs with stand-ins that are slow or
+// fail at each step. From its first step until after its last, listener.js
+// reads VoiceOver beside every await below: each phrase is held (keepAttempts'
+// log.hold) with its row as it is read, a closing read ends each row, and
+// after a failure there is one more read before it is thrown. So what is
+// left to hold is what the page showed:
 //
-//   await                           observed before it         held where
-//   page.goto, expect visible,      nothing judged             -
-//   activateBrowser, bringToFront,
-//   the heading's click
-//   waitUntilQuiet (first)          speech, only to wait for   - (no row yet; not a
-//                                   quiet                      capture)
-//   capture: readPhrase() (before)  nothing new, or late        the row before, with it,
-//                                   speech of the row before    before the action
-//   capture: action, with the       the row before is printed; as readPhrase() below; if
-//     reads and waits below going   the phrases so far         it fails, one more read,
-//     on beside it                                             held, then it is thrown
-//     focus (start), VO-Left,
-//     VO-Right
-//     readFocus (change)            the rows so far            -
-//     refocus, with no pause        where focus was            the change, held with it
-//     before the key
-//     readFocus again               where focus was            the change, held with it
-//     pressKey                      where focus was at the key the change, held with it
-//   capture: readPhrase()           the phrases so far         -
-//   capture: wait()                 the phrase just read       onHeard: the row's verdict
-//                                                              so far, before the wait
-//   quiet() after the start, its    the start row, and each    the start, held on every
-//   reads and waits                 phrase quiet() reads       phrase
-//   readState() after the change    the change's speech        the change, held
-//   the move back's capture         the change's state         the change, held with it;
-//                                                              the back row on every phrase
-//   the moves' captures             start, back, change        printed; each move held on
-//                                                              every phrase
-//   one more readPhrase()           the moves                  held
+//   await                           then held or printed
+//   goto to waitUntilQuiet          nothing: there is no row yet
+//   focus, VO-Left, VO-Right        before each, the row before is printed;
+//     and 2 or 3 s after each       after them, the row's verdict is held
+//   quiet() after the start         -
+//   the change: readFocus           where focus was, held with the change
+//     refocus and readFocus again   where focus was at the key, held; no pause
+//     pressKey, and 3 s             before the key
+//   readState                       the change's state, held
+//   the move back's 2 s             the change, printed
+//   the end of the walk             the moves, printed
 //
 // Chromium only: in Playwright's WebKit build VoiceOver's cursor leaves the
 // page on a screen with a Material slider (F10, FL-029).
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { activateBrowser, lastPhrase, untilQuiet, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
+import { activateBrowser, lastPhrase, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
 import { ALL, START, abortedRecord, changes, pageReaders, walk } from './i07_vo_walks.js';
 
@@ -57,22 +41,6 @@ function start(page, slug) {
   if (START[slug] === 'smaller') return part;
   return part.locator('xpath=descendant-or-self::input[@type="range"]').first();
 }
-
-/**
- * waitUntilQuiet(page, 2000, 10000), handing on every phrase it reads, and
- * reading as often as a capture does.
- */
-const quietHearing = (page) => (onPhrase) => untilQuiet({
-  read: async () => {
-    const phrase = await lastPhrase();
-    onPhrase(phrase);
-    return phrase;
-  },
-  sleep: (ms) => page.waitForTimeout(ms),
-  quietMs: 2000,
-  limitMs: 10000,
-  pollMs: READ_EVERY_MS,
-});
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -97,7 +65,6 @@ for (const slug of ALL) {
       log,
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
-      quiet: quietHearing(page),
       focusStart: () => start(page, slug).focus(),
       // Where DOM focus is, and the state after the key. The input is
       // disabled for half a second after a pointer event, and VoiceOver's
@@ -106,7 +73,7 @@ for (const slug of ALL) {
       refocus: () => start(page, slug).focus(),
       pressKey: (key) => page.keyboard.press(key),
       // Without the option Guidepup reads VoiceOver itself before the
-      // command returns; the walk does that, beside it.
+      // command returns; listener.js does that, beside it.
       previous: () => voiceOver.previous({ capture: false }),
       next: () => voiceOver.next({ capture: false }),
     });
