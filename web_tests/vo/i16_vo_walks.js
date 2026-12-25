@@ -6,13 +6,11 @@
 // phrases and make each call fail in turn. The judge and the hints are I15's
 // (web_tests/vo/i15_vo_walks.js), without its silent row and its activation.
 //
-// EXPECTED is written before the first recording, from phrases VoiceOver
-// said of the same roles in committed recordings: S08's list and its
-// buttons ("list 3 items", "Milk button 1 of 3", "end of list") and S09's
-// named group ("Kitchen light group", "end of Kitchen light group"). The
-// rows with no such recording are marked "not heard yet" and have each form
-// that recordings of the nearest stops support. The first recording decides
-// which one stays; until then nothing here is evidence.
+// Every phrase of EXPECTED was heard in the first recording (2026-12-25,
+// docs/evidence/probes/i16/web-voiceover-first-recording.md), in all six
+// walks that were made. It failed for two other things: a hint nobody had
+// recorded, "You are currently on a selectable list item.", and Back's
+// tooltip (focusBack). The forms that were only guessed are gone.
 //
 // listener.js reads VoiceOver from the first move until after the last
 // reading of the page, beside whatever the walk awaits. A row is one move,
@@ -70,22 +68,18 @@ const LIST = {
   home: 'Home button 1 of 3',
   garden: 'Garden button 2 of 3',
 };
-// Not heard yet. With its place in the list, as S08's "Milk button 1 of 3", or
-// as text outside a list ("Milk"). Never "group" or "empty group": that is
+// Text with its place in the list. Never "group" or "empty group": that is
 // FL-315, which the item's explicitChildNodes avoids.
-const CURRENT = { current: ['Watering cans 3 of 3', 'Watering cans'] };
+const CURRENT = { current: 'Watering cans 3 of 3' };
 const LIST_END = { 'list-end': 'end of list' };
 const TEXT = { text: 'Three cans are in stock.' };
-// Not heard yet. The name first, as S09's group, or the role first, as S08's
-// "list Groceries 3 items". The name is what the technique is about, so the
-// way in always has it; the way out may not, as that list's "end of list".
-const LANDMARK = { landmark: ['Breadcrumb navigation', 'navigation Breadcrumb'] };
-const LANDMARK_END = { 'landmark-end': ['end of Breadcrumb navigation', 'end of navigation'] };
+const LANDMARK = { landmark: 'Breadcrumb navigation' };
+const LANDMARK_END = { 'landmark-end': 'end of Breadcrumb navigation' };
 
 const GOOD = { ...TITLE, ...LANDMARK, ...LIST, ...CURRENT, ...LIST_END, ...LANDMARK_END, ...TEXT };
 
-/** One list for each form of a row's one phrase. */
-const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, forms]) => [row, [forms].flat().map((p) => [p])]));
+/** Each row's lists: one, of its one phrase. */
+const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, phrase]) => [row, [[phrase]]]));
 
 /**
  * slug -> row -> the lists of phrases the row may have, each the row's whole
@@ -108,8 +102,9 @@ export const stateOf = () => ({ page: 'Watering cans' });
 
 // From here to heardOf: copied from web_tests/vo/f13_vo_walks.js, itself a
 // copy of C14's, with more forms of the hints that committed recordings
-// hold: "a selectable text", ", group" after the role (S06), a place after
-// it (", 3 of 5"), and "Press ... to bring up the more content menu.".
+// hold: "a selectable text", "a selectable list item" (I16's first recording),
+// ", group" after the role (S06), a place after it (", 3 of 5"), and "Press
+// ... to bring up the more content menu.".
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
@@ -125,7 +120,7 @@ const HINT_SENTENCES = [
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, group)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|selectable (?:text|list item)|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, group)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   // A list's hint has two commands (S08, docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt).
@@ -214,23 +209,28 @@ function stopOf(slug, row) {
   return { is: lines[at].text.split(' ')[0], around, place };
 }
 
-// The roles a hint may name on each kind of stop. Recorded: a button's, a
-// heading's, "selectable text", and "list" on a list's end (S08). Not heard
-// yet: "navigation"; "group" on a landmark, as on S09's named group; and
-// "text" on a text in a list. "group" on that text is not here: it would be
+// The roles a hint may name on each kind of stop, each of them recorded. In
+// I16's first recording: "heading level 1", "button", "selectable text",
+// "navigation" and "list". Of a button in others: "button, group" (S06) and
+// "group" (C11). "group" on the text in a list is not here: it would be
 // FL-315, as "empty group" would, which the pattern above leaves as speech.
 const ROLES = {
   heading: ['heading level 1'],
   button: ['button', 'button, group', 'group'],
   text: ['selectable text'],
-  navigation: ['navigation', 'group'],
+  navigation: ['navigation'],
   list: ['list'],
 };
+// Of a text in a list I16's first recording has the first in all five walks
+// that came to one. The second is what VoiceOver says of any other text (this
+// technique's own last row, and F17's and F18's), kept since its forms change
+// from one attempt to the next.
+const TEXT_IN_LIST = ['selectable list item', 'selectable text'];
 
 /** Whether the hint `sentence` is true of `row` of `slug`. */
 function fits(slug, row, sentence) {
   const { is, around, place } = stopOf(slug, row);
-  const roles = is === 'text' && around.includes('list') ? [...ROLES.text, 'text'] : ROLES[is];
+  const roles = is === 'text' && around.includes('list') ? TEXT_IN_LIST : ROLES[is];
   const at = /^You are currently (?:on|in) an? (.+?)\.?$/.exec(sentence)?.[1];
   if (at !== undefined) {
     const [stop, inside] = at.split(', inside of ');
@@ -438,6 +438,21 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
 
 /** How long a row is listened for from the end of its move. */
 const LISTEN_MS = 3000;
+
+/**
+ * Puts DOM focus on Back, where the walk starts. While Back's tooltip is
+ * open, Chromium names the button "Back" twice. The first recording looked
+ * for a button named exactly "Back", and in three attempts, with the tooltip
+ * open, waited for it until the test's time was up. (What had brought the
+ * pointer to Back was not seen; the page opens with focus there, and the
+ * pointer seems to follow VoiceOver's cursor.) So the pointer is moved away
+ * first, Back is found with its tooltip open too, and a Back that is not
+ * found fails the attempt after ten seconds and not after three minutes.
+ */
+export async function focusBack(page) {
+  await page.mouse.move(500, 600);
+  await page.getByRole('button', { name: 'Back' }).focus({ timeout: 10000 });
+}
 
 /** One move of VoiceOver's cursor, which returns as soon as the key is sent (see the top of this file). */
 export const moveNext = (voiceOver) => voiceOver.next({ capture: false });

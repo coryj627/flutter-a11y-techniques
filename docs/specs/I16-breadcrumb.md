@@ -1,8 +1,8 @@
 # Spec: I16 Breadcrumb
 
 Status: Draft 1 (2026-12-24), written with the build. Wave 8. Flutter
-pin: 3.47.5. VoiceOver on the web is not recorded yet: what this spec says
-of its speech is marked "expected".
+pin: 3.47.5. The first recording of VoiceOver on the web failed and is to be
+made again (section 6.1).
 
 A breadcrumb trail shows the way down to the current page and is a short way
 up. This technique is about the trail as a whole: what says that it is one,
@@ -279,15 +279,26 @@ place under the title do, to someone who sees them.
 | L3 iOS | The same, with the keyboard shown by what opens. |
 | L4 TalkBack | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT); no "Double-tap to activate" on a current page that is text. |
 | L4 VoiceOver iOS | The deepest page, every stop from the title to the end, whole. |
-| L4 VoiceOver web (not run yet) | Section 6.1. |
+| L4 VoiceOver web (first recording failed, to be made again) | Section 6.1. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
 
-**Not recorded yet.** Web VoiceOver is run when the principal says so. The
-required speech is written from what VoiceOver said of the same roles in
-S08's and S09's recordings. The rows marked "expected" have no such
-recording. The first recording decides them all, and no claim in this
-technique rests on this table.
+**Recorded once, on 2026-12-25, and failed:** the
+[first recording](../evidence/probes/i16/web-voiceover-first-recording.md).
+Every required phrase below was heard in it, in all six walks that were made,
+and every other form that had been expected is gone. It failed for two things:
+
+- **A hint that was not allowed**, "You are currently on a selectable list
+  item.", on the current page where it is text. It is now, there and nowhere
+  else.
+- **Three attempts that stopped before their first row.** Back's tooltip was
+  open, Chromium then names the button "Back" twice, and the test waited for a
+  button named exactly "Back" until its three minutes were up. An attempt that
+  walks takes about 45 to 55 seconds, VoiceOver's start included, so the limit
+  stays. The pointer is now moved off Back before the start, and Back is
+  looked for by a name that holds with the tooltip open, for ten seconds.
+
+No status in this technique rests on this table.
 
 Chromium only. The walk starts with DOM focus on Back and moves with
 `voiceOver.next({ capture: false })` from stop to stop, one move a row, to the
@@ -314,21 +325,26 @@ notification was read together with page speech, after which the row is
 recorded again.
 
 A row that heard only a hint or a notification is incomplete and is recorded
-again; one that heard nothing is wrong. The rows marked "expected" have two
-forms each, and keep the one the first recording hears. The `landmark` row
-needs the name "Breadcrumb" in both; its end may leave the name out, as "end of
-list" does for a named list, because the way in requires it.
+again; one that heard nothing is wrong. The landmark's name is required on the
+way in and on the way out.
+
+Every role a hint may name is one that a recording has: those of the first
+recording, and for a button "button, group" (S06) and "group" (C11).
+"selectable text" on the current page is what VoiceOver says of any other text.
+What a hint may say the stop is in, and what may be left or moved in, follows
+from the tree. Of these, recordings hold "inside of web content", leaving the
+web area or a group, interacting with a group, and moving in a list.
 
 | Example | Row | Required (whole) | A hint after it may name |
 | --- | --- | --- | --- |
 | all | `title` | "heading level 1 Watering cans" | "heading level 1" |
-| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | "navigation" or "group" (expected); exiting it or interacting with it |
+| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" | "navigation"; exiting it or interacting with it |
 | all | `list` | "list 3 items" | "list"; exiting it, interacting with it or moving in it; the landmark, where there is one: exiting it, interacting with it, being inside of it |
 | all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | "button", "button, group" or "group"; its own place; clicking it; the list, and the landmark where there is one: exiting it, interacting with it, being inside of it |
-| all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" or "Watering cans" (expected) | "selectable text" or "text" (expected), never "group" (FL-315); its own place; the list, and the landmark where there is one: exiting it, interacting with it, being inside of it; moving in the list |
+| all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" | "selectable list item" or "selectable text", never "group" (FL-315); its own place; the list, and the landmark where there is one: exiting it, interacting with it, being inside of it; moving in the list |
 | `bad-current-looks-only` | `current` | "Watering cans button 3 of 3" | as `home` |
 | all | `list-end` | "end of list" | as `list` |
-| all but `bad-no-landmark` | `landmark-end` | "end of Breadcrumb navigation" or "end of navigation" (expected) | as `landmark` |
+| all but `bad-no-landmark` | `landmark-end` | "end of Breadcrumb navigation" | as `landmark` |
 | all | `text` | "Three cans are in stock." | "selectable text" |
 
 ## 7. What the build found (Flutter 3.47.5)
@@ -365,8 +381,9 @@ The probe is in
   is the app bar's button, not part of the trail; the tests move the mouse
   away.
 
-**Not done yet.** Web VoiceOver. A long trail that is shortened in the middle.
-How well keyboard focus shows on a crumb (V14 has the measure).
+**Not done yet.** A passing recording of web VoiceOver. A long trail that is
+shortened in the middle. How well keyboard focus shows on a crumb (V14 has the
+measure).
 
 ## 8. Decisions
 
@@ -378,7 +395,8 @@ The principal's, 2026-12-24, unless marked:
   (section 4). So Android is "applies".
 - After the review: iOS is a limitation, for the name on entry (R7, FL-320),
   as S09 is. Android stays "applies" and the list stays not counted on both.
-  The owner confirms all three before the merge.
+  The owner has confirmed all three statuses (2026-12-25): a limitation on
+  iOS and on the web, applies on Android.
 - `isSemanticButton` is a measurement for the log, and in no example.
 - `aria-current="true"` where the APG has `"page"` is no unmet requirement,
   since the current page is not a link. FL-201 records it.

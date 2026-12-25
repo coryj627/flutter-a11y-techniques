@@ -63,7 +63,12 @@ How each platform was looked at, and the raw output:
   5 tests, none failed, `talkBackWalk` skipped there
   (`android_320x640.txt`).
 
-What was not measured: VoiceOver on the web.
+- `web-voiceover-first-recording.md` is not of the probe app: it is the first
+  recording of I16's own web VoiceOver walk (2026-12-25), which failed. The
+  hint "You are currently on a selectable list item." was not yet allowed, and
+  three attempts stopped on the tooltip of Back before their first row.
+
+What was not measured of the probe app: VoiceOver on the web.
 
 The results are in FL-013, FL-019, FL-201, FL-221, FL-315, FL-320 and FL-840 of the
 [limitations log](../../../flutter-limitations.md), and in the

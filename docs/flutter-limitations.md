@@ -5810,7 +5810,9 @@ yet), **Fixed in x.y** (verified on that version).
   on the item, a text in it is an element inside the `listitem`, which has
   no `aria-label` (`docs/evidence/probes/i16/web.txt`, p01; the merged one is
   p02). Asserted by `web_tests/i16_breadcrumb.spec.js` ("the current page").
-  What VoiceOver says for it is not recorded yet.
+  VoiceOver on the web said "Watering cans 3 of 3" for it, and no group, in
+  I16's first recording, which failed for other reasons
+  (`docs/evidence/probes/i16/web-voiceover-first-recording.md`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-320

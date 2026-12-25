@@ -12,7 +12,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, abortedRecord, moveNext, observeOf, walk } from './i16_vo_walks.js';
+import { ALL, abortedRecord, focusBack, moveNext, observeOf, walk } from './i16_vo_walks.js';
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -29,7 +29,7 @@ for (const slug of ALL) {
     await button.click();
     await expect(page.getByText('Three cans are in stock.', { exact: true })).toBeVisible();
     await waitUntilQuiet(page, 2000, 10000);
-    await page.getByRole('button', { name: 'Back', exact: true }).focus();
+    await focusBack(page);
     await waitUntilQuiet(page, 2000, 10000);
     const verdicts = await walk({
       browser: browserName,

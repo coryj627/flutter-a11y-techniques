@@ -21,6 +21,7 @@ from test_voiceover_web_attempt_records import NODE, VO, generate, result, retri
 from test_vo_listener import STAND_IN  # noqa: E402
 
 WALKS = os.path.join(VO, "i16_vo_walks.js")
+FIRST = os.path.join(VO, "..", "..", "docs", "evidence", "probes", "i16", "web-voiceover-first-recording.md")
 HINT = "You are currently on a button. To click this button, press Control-Option-Space."
 # Hints that committed recordings hold, in both their forms.
 LEAVE = " To exit this web area, press Control-Option-Shift-Up Arrow."
@@ -58,14 +59,14 @@ def row_of(roles, place=None, inside=(), act=(), move=False, click=False):
 BUTTON = ["button", "button, group", "group"]
 GOOD = {
     "title": row_of(["heading level 1"]),
-    "landmark": row_of(["navigation", "group"], inside=("group",), act=("group", "navigation")),
+    "landmark": row_of(["navigation"], inside=("group",), act=("group", "navigation")),
     "list": row_of(["list"], inside=("group", "navigation"), act=("group", "navigation", "list"), move=True),
     "home": row_of(BUTTON, "1 of 3", ("group", "navigation", "list"), ("group", "navigation", "list"), click=True),
     "garden": row_of(BUTTON, "2 of 3", ("group", "navigation", "list"), ("group", "navigation", "list"), click=True),
-    "current": row_of(["selectable text", "text"], "3 of 3", ("group", "navigation", "list"),
+    "current": row_of(["selectable list item", "selectable text"], "3 of 3", ("group", "navigation", "list"),
                       ("group", "navigation", "list"), move=True),
     "list-end": row_of(["list"], inside=("group", "navigation"), act=("group", "navigation", "list"), move=True),
-    "landmark-end": row_of(["navigation", "group"], inside=("group",), act=("group", "navigation")),
+    "landmark-end": row_of(["navigation"], inside=("group",), act=("group", "navigation")),
     "text": row_of(["selectable text"], inside=("group",), act=("group",)),
 }
 MAY_SAY = {
@@ -82,7 +83,7 @@ MAY_SAY = {
         "list": row_of(["list"], inside=("group",), act=("group", "list"), move=True),
         "home": row_of(BUTTON, "1 of 3", ("group", "list"), ("group", "list"), click=True),
         "garden": row_of(BUTTON, "2 of 3", ("group", "list"), ("group", "list"), click=True),
-        "current": row_of(["selectable text", "text"], "3 of 3", ("group", "list"), ("group", "list"), move=True),
+        "current": row_of(["selectable list item", "selectable text"], "3 of 3", ("group", "list"), ("group", "list"), move=True),
         "list-end": row_of(["list"], inside=("group",), act=("group", "list"), move=True),
         "text": row_of(["selectable text"], inside=("group",), act=("group",)),
     },
@@ -90,9 +91,9 @@ MAY_SAY = {
 # Every role the hint pattern names by itself, and some by its one-word rest.
 ALL_ROLES = ["heading level 1", "heading level 2", "radio button", "pop up button", "menu button", "toggle button",
              "disclosure triangle button", "tab button", "text field", "secure text field", "search field",
-             "search text field", "check box", "checkbox", "selectable text", "combo box", "list box", "menu item",
+             "search text field", "check box", "checkbox", "selectable text", "selectable list item", "combo box", "list box", "menu item",
              "menu bar", "tab group", "web area", "web content", "alert dialog", "button", "button, group", "group",
-             "list", "navigation", "text", "link", "slider", "switch", "tab", "dialog", "zebra"]
+             "list", "navigation", "text", "list item", "link", "slider", "switch", "tab", "dialog", "zebra"]
 PLACES = ["1 of 3", "2 of 3", "3 of 3", "3 of 5"]
 AROUND = ["group", "list", "navigation", "dialog", "alert dialog", "button", "zebra"]
 TARGETS = ["web area", "web content", "group", "list", "navigation", "tab group", "text", "selectable text", "button",
@@ -129,6 +130,9 @@ def claims_of(may):
 # Whole hints as committed recordings hold them, by the row they fit here.
 EXIT = " To exit this web area, press Control-Option-Shift-Up Arrow."
 RECORDED = {
+    "landmark": ["You are currently on a navigation, inside of web content."],
+    "list": ["You are currently in a list.", "You are currently on a list, inside of web content."],
+    "landmark-end": ["You are currently on a navigation, inside of web content." + EXIT],
     "title": ["You are currently on a heading level 1.", "You are currently on a heading level 1, inside of web content." + EXIT],
     "garden": ["You are currently on a button.", "You are currently on a button, inside of web content.",
                "You are currently on a button. " + CLICK, "You are currently on a button, inside of web content. " + CLICK + EXIT,
@@ -137,10 +141,6 @@ RECORDED = {
                "You are currently in a group. To exit this group, press Control-Option-Shift-Up Arrow."],
     "list-end": ["You are currently on a list, inside of web content. To move between items in this list, press "
                  "Control-Option-Right Arrow or Control-Option-Left Arrow." + EXIT],
-    "landmark-end": ["You are currently on a group.", "You are currently in a group.",
-                     "You are currently on a group, inside of web content." + EXIT,
-                     "You are currently on a group, inside of web content. To interact with items in this group, press "
-                     "Control-Option-Shift-Down Arrow." + EXIT],
     "text": ["You are currently on a selectable text.", "You are currently on a selectable text, inside of web content." + EXIT],
 }
 
@@ -193,9 +193,9 @@ class WholePhrasesOnly(unittest.TestCase):
         # What the good example says, in the bad one's row, and the reverse.
         bad = ["Watering cans button 3 of 3"]
         self.assertEqual(EXPECTED["bad-current-looks-only"]["current"], [bad])
-        for good in (["Watering cans 3 of 3"], ["Watering cans"]):
-            self.assertIn(good, EXPECTED["good-material"]["current"])
-            self.assertEqual(judge("bad-current-looks-only", "current", good), "wrong")
+        good = ["Watering cans 3 of 3"]
+        self.assertEqual(EXPECTED["good-material"]["current"], [good])
+        self.assertEqual(judge("bad-current-looks-only", "current", good), "wrong")
         # FL-315 back: the item's text as its own label.
         for phrase in (bad[0], "Watering cans group (3 of 3) 3 of 3", "Watering cans empty group (3 of 3) 3 of 3"):
             for slug in ("good-material", "good-cupertino", "bad-no-landmark"):
@@ -206,8 +206,9 @@ class WholePhrasesOnly(unittest.TestCase):
             self.assertEqual(judge("bad-no-landmark", row, [phrase]), "wrong")
             self.assertEqual(judge("bad-no-landmark", row, [phrase] + EXPECTED["bad-no-landmark"][row][0]), "wrong")
 
-    def test_the_name_is_never_left_out_on_the_way_in(self):
+    def test_the_name_is_never_left_out(self):
         for row, short in [("landmark", "navigation"), ("landmark", "Breadcrumb"), ("landmark", "group"),
+                           ("landmark-end", "end of navigation"),
                            ("landmark-end", "end of navigation Breadcrumb"), ("landmark-end", "end of group")]:
             with self.subTest(row=row, short=short):
                 self.assertEqual(judge("good-material", row, [short]), "wrong")
@@ -257,9 +258,40 @@ class WholePhrasesOnly(unittest.TestCase):
                       + CLICK + " To exit this group, press Control-Option-Shift-Up Arrow.", False])
         self.assert_each(calls)
 
+    def test_the_forms_that_were_only_guessed_are_wrong(self):
+        for row, phrase in [("landmark", "navigation Breadcrumb"), ("current", "Watering cans"), ("landmark-end", "end of navigation")]:
+            self.assertEqual(judge("good-material", row, [phrase]), "wrong", phrase)
+
+    def test_the_hint_of_a_text_in_a_list(self):
+        # Heard in the first recording, on the current page that is text.
+        hint = "You are currently on a selectable list item."
+        calls = [[slug, row, own, hint, row == "current" and slug != "bad-current-looks-only"]
+                 for slug in SLUGS for row, lists in EXPECTED[slug].items() for own, in lists]
+        self.assertEqual(sum(ok for *_, ok in calls), 3)
+        self.assert_each(calls)
+        for words in ("selectable list item", "Watering cans selectable list item 3 of 3", "list item."):
+            self.assertEqual(judge("good-material", "current", [words]), "wrong", words)
+            self.assertEqual(judge("good-material", "current", ["Watering cans 3 of 3", words]), "wrong", words)
+
+    def test_the_first_recording_judged_again(self):
+        # It failed for the hint alone: every row that was made is right now.
+        with open(FIRST, encoding="utf-8") as f:
+            rows = re.findall(r"^\| (?:`([a-z-]+)`|\d) \| (?:(?:right|wrong) \| )?(.+?) \[page: Watering cans\] \((right|wrong): |^### `([a-z-]+)`", f.read(), re.M)
+        keys = {f"{slug}-{row}": (slug, row) for slug in SLUGS for row in EXPECTED[slug]}
+        calls, was, key = [], [], None
+        for final, spoken, verdict, heading in rows:
+            key = final or heading or key
+            if spoken:
+                calls.append([*keys[key], spoken.split(" / ")])
+                was.append(verdict)
+        # The last attempt of each row, and both walks of the two good examples.
+        self.assertEqual((len(calls), was.count("wrong")), (9 * 3 + 7 + 2 * 2 * 9, 3 + 2 * 2))
+        got = json.loads(node(f"console.log(JSON.stringify({json.dumps(calls)}.map((c) => w.judge(...c).verdict)));"))
+        self.assertEqual([(c, v) for c, v in zip(calls, got) if v != "right"], [])
+
     def test_a_notifications_own_sentence_is_never_right(self):
         menu = "To open the notifications menu, press Control-Option-N."
-        self.assertEqual(judge("good-material", "current", ["Watering cans", menu]), "incomplete-notification")
+        self.assertEqual(judge("good-material", "current", ["Watering cans 3 of 3", menu]), "incomplete-notification")
 
     def assert_each(self, calls):
         """[slug, row, own words, sentence, whether it may follow them], in every way it can be heard."""
@@ -284,12 +316,12 @@ console.log(JSON.stringify(out));""" % (json.dumps(calls), json.dumps(NOTIFICATI
         # A role added to the hint pattern has to be added to ALL_ROLES as well.
         with open(WALKS) as f:
             self.assertIn(r"(?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|"
-                          r"(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|"
+                          r"(?:secure )?text field|search (?:field|text field)|check ?box|selectable (?:text|list item)|combo box|"
                           r"list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)", f.read())
 
     def test_the_reason_quotes_the_sentence(self):
         for hint in ("You are currently on a combo box.", "You are currently on a zebra.", CLICK):
-            reason = node(f"console.log(w.judge('good-material', 'current', ['Watering cans', {json.dumps(hint)}]).reason);")
+            reason = node(f"console.log(w.judge('good-material', 'current', ['Watering cans 3 of 3', {json.dumps(hint)}]).reason);")
             self.assertIn(f'"{hint}"', reason)
 
     def test_an_empty_group_is_wrong_on_the_current_page(self):
@@ -522,6 +554,19 @@ class TheWalkItself(WalkCase):
         got = json.loads(node("const asked = []; await w.moveNext({ next: async (o) => { asked.push(o); } });\n"
                               "console.log(JSON.stringify(asked));"))
         self.assertEqual(got, [{"capture": False}])
+
+    def test_the_start_moves_the_pointer_off_back_and_does_not_wait_for_long(self):
+        got = json.loads(node("""
+const asked = [];
+await w.focusBack({ mouse: { move: async (...at) => { asked.push(['pointer', ...at]); } },
+  getByRole: (role, o) => ({ focus: async (f) => { asked.push([role, o, f]); } }) });
+console.log(JSON.stringify(asked));"""))
+        # Not `exact`: with its tooltip open the button is named "Back" twice.
+        self.assertEqual(got, [["pointer", 500, 600], ["button", {"name": "Back"}, {"timeout": 10000}]])
+        with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
+            spec = f.read()
+        self.assertEqual(spec.count("await focusBack(page);"), 1)
+        self.assertNotIn(".focus(", spec)
 
     def test_the_spec_sends_no_command_but_moveNext(self):
         with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
