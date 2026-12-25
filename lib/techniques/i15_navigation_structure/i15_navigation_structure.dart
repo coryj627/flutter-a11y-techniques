@@ -17,16 +17,22 @@ final i15NavigationStructure = Technique(
       'A NavigationBar\'s destinations are buttons with "Tab 1 of 3" in the '
       'name: they have no tab role and are in no list (limitation FL-850). '
       'Name, state, order and keyboard work. The good example also meets '
-      'three smaller limitations: the pane title stays the first screen\'s '
-      '(FL-305), the landmark does nothing (FL-019), and the labels stop '
-      'growing at 130% of the text size (FL-550).',
+      'smaller limitations: the pane title stays the first screen\'s '
+      '(FL-305), the landmark does nothing (FL-019), each destination is a '
+      'Tab stop of its own (FL-852), and the labels stop growing at 130% of '
+      'the text size (FL-550).',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
           'VoiceOver says each destination\'s name, place, whether it is '
-          'selected, and "Button". The good example meets two smaller '
-          'limitations: the landmark does nothing (FL-019), and the labels '
-          'stop growing at 130% of the text size (FL-550).',
+          'selected, and "Button". On the simulator, the first way back '
+          'from the bar after a destination is opened can pass over the new '
+          'title; the next way through reads it. The good example also meets '
+          'smaller limitations: a destination is a button and the bar is no '
+          'tab bar (FL-850), each destination is a Tab stop of its own '
+          '(FL-852), a new screen\'s title is not said when it opens '
+          '(FL-302), the landmark does nothing (FL-019), and the labels stop '
+          'growing at 130% of the text size (FL-550).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'A NavigationBar\'s destinations are tabs and a BottomNavigationBar\'s '
@@ -34,7 +40,8 @@ final i15NavigationStructure = Technique(
       'Landmark, name, current one, order and Tab key work. The good example '
       'also meets the limitations of NavigationBar\'s tabs: no tab panels '
       '(FL-830), a tab list with no name (FL-851), no arrow keys (FL-852), '
-      'and labels that stop growing at 130% of the text size (FL-550).',
+      'and labels that stop growing at 130% of the text size (FL-550). After '
+      'Back the browser keeps the closed screen\'s title (FL-300).',
     ),
   },
   wcag: const [
