@@ -317,6 +317,14 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-810](#fl-810) | `ReorderableListView` and `ReorderableList` move an item by dragging it, or by actions that only assistive technology on Android and iOS is offered: no button, no key, nothing on the web, and nothing announced | All | Confirmed |
+| [FL-811](#fl-811) | A reorderable list puts its Move actions on a node round each item: an item with a node of its own, such as a `RadioListTile` or a `Card`, leaves them on a node with no name | Android, iOS | Confirmed |
+| [FL-812](#fl-812) | `Draggable`, `LongPressDraggable` and `DragTarget` give a screen reader and the keyboard nothing | All | Confirmed |
+| [FL-813](#fl-813) | A `ReorderableList` builds the rows that change places again unless their keys are `GlobalKey`s: a button in them loses keyboard focus to the last control used outside them, often another row's button | All | Confirmed |
+| [FL-814](#fl-814) | After one of a reorderable list's own Move actions the moved item's semantics node is a new one on Android and iOS; TalkBack's focus goes to the top of the screen, and where VoiceOver's cursor goes was not measured | Android, iOS | Confirmed |
+| [FL-815](#fl-815) | On the web, asking again for keyboard focus on a control whose element lost the browser's focus changes nothing: Flutter's keys work, the browser's focus stays on the page | Web | Observed |
+| [FL-816](#fl-816) | On a desktop, a browser included, `ReorderableListView`'s default drag handle is drawn over the end of each item, on top of a `ListTile`'s trailing button | Desktop and web | Confirmed (widget test) |
+| [FL-817](#fl-817) | A `CupertinoRadio` that is not chosen is under 3:1 on a light page and on a dark one, and in dark mode its `inactiveColor` is painted at 14% to 29% | All | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -348,6 +356,9 @@ yet), **Fixed in x.y** (verified on that version).
   Button", "Button. disabled", `aria-disabled="true"`). The stray tap action
   remains but does nothing.
 - Also in F12 (2026-12-18): `good-cupertino`'s Increase, disabled at its maximum, is enabled with its tap action on Android and iOS and has no `aria-disabled` on the web; asserted by every F12 tree layer. Flutter's keyboard focus still leaves it (FL-633).
+- Also in I13 (2026-12-24): `good-cupertino`'s Move up and Move down,
+  disabled at the first and last place, are reported enabled; asserted by
+  every I13 tree layer.
 - Upstream issue: none found in three searches of flutter/flutter on
   2026-11-12. To be filed.
 
@@ -401,6 +412,8 @@ yet), **Fixed in x.y** (verified on that version).
   `showCupertinoModalPopup`, does not open on Enter on the web; Space
   does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
   Space as the positive control in the same test.
+- Also in I13 (2026-12-24): Enter does nothing on `good-cupertino`'s move
+  buttons on the web, and Space presses them; asserted by I13's web spec.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -588,6 +601,9 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none applied. Not adding the live region until there is
   something to announce avoids it, at the cost of the first message.
 - Also in F12 (2026-12-18): `good-live-value`'s "Tickets: 4" is written to `flt-announcement-polite` when the screen opens, before any step; asserted by F12's web spec.
+- Also in I13 (2026-12-24): each example's "Nothing moved yet" is written to
+  `flt-announcement-polite` when the screen opens; asserted by I13's web
+  spec.
 - Upstream issue: not searched yet.
 
 ## FL-011
@@ -1049,6 +1065,10 @@ yet), **Fixed in x.y** (verified on that version).
   read the label and then "Actions availab", cut at 64 characters
   (`ios.txt`, `VO p14`); no key and no tap ran the action (VoiceOver's own
   actions rotor was not tried). No S10 example uses a custom action.
+- Built on in I13 (2026-12-24): a `ReorderableListView`'s own Move actions
+  are not in the page (its web spec, "the list's own actions are not in the
+  page"), so on the web the list moves by dragging alone (FL-810). Its good
+  examples offer the same moves as visible buttons.
 - Upstream issue: not searched yet.
 
 ## FL-023
@@ -2113,6 +2133,9 @@ yet), **Fixed in x.y** (verified on that version).
   In list Toppings, choose any / Double-tap to toggle"
   (`docs/evidence/F14/talkback-android.md`, asserted whole by F14's
   TalkBack rows).
+- Also in I13 (2026-12-25): a trail that is not chosen is read "Mill path /
+  Radio button" in `good-material` and `good-cupertino`, asserted whole by
+  I13's TalkBack rows.
 - Upstream issue: not searched yet (D25).
 
 ## FL-046
@@ -5920,6 +5943,9 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: Flutter has not added a group role yet: no way
   to set Android's container title or iOS's semantic group container
   type, which TalkBack and VoiceOver were measured to speak (above).
+- Also in I13 (2026-12-25): the radio group's name, "Trail to move", is not
+  said with the chosen trail in any of the three good examples, asserted by
+  the TalkBack and VoiceOver walks, which hold the whole reading of the trail.
 - Upstream issue: not searched yet (D25).
 
 ## FL-330
@@ -7149,6 +7175,11 @@ yet), **Fixed in x.y** (verified on that version).
   on iOS, and on Android. Not tried on a `CupertinoCheckbox`.
 - How to read this entry: Flutter has not made the Cupertino focus ring
   meet 3:1 yet. Re-check when the pinned version changes.
+- Also in I13 (2026-12-25): a `CupertinoRadio`'s ring follows the same rule:
+  `#8ABCF5`, 1.89:1 on the app's light page, and `#5C7CC6`, 4.55:1, on the dark
+  one, since its default blue in dark mode is another one. A `focusColor` of `CupertinoColors.label` repairs it, on the radio
+  buttons and the move buttons of `good-cupertino`; asserted by I13's widget
+  tests on painted pixels.
 - Upstream issue: not searched yet (D25).
 
 ## FL-432
@@ -9849,6 +9880,16 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: F12 `good-live-value`: Tab to Increase, Enter twice.
 - Workaround: none through the buttons' parameters. Leaving a button
   enabled (n06) trades this for no disabled state at the limit.
+- Also in I13 (2026-12-24), on every platform: in `good-material` and
+  `good-cupertino` a move button is disabled where the trail is first or
+  last. For a trail that was not first, plain Tab goes "Move Mill path up",
+  then "Move Mill path down"; at the end focus goes to "Move Mill path up",
+  and the next Enter or Space moves the trail back. The same at the start,
+  after Shift+Tab from "Move Lake loop down" to "Move Lake loop up". Only for
+  the trail that was first, whose Move up was disabled and skipped, does
+  focus at the end go to its radio button, where the next press moves
+  nothing.
+  Asserted by I13's widget, web, Android and iOS tests.
 - Upstream issue: not searched yet (D25).
 
 ## FL-634
@@ -12199,6 +12240,234 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-810
+
+**`ReorderableListView` and `ReorderableList` move an item by dragging it, or by actions that only assistive technology on Android and iOS is offered: no button, no key, nothing on the web, and nothing announced.**
+
+- Status: Confirmed, Flutter 3.47.5, on every platform: I13's
+  `bad-actions-only`, a `ReorderableListView` as it comes, in the widget,
+  web, Android and iOS tests. Source read: `widgets/reorderable_list.dart`,
+  `_wrapWithSemantics`, gives each item `customSemanticsActions` (Move to
+  the start, Move up, Move down, Move to the end), and nothing in either
+  list's file makes a button, a shortcut or an announcement.
+- WCAG: 2.5.7 Dragging Movements; 2.1.1 Keyboard; 4.1.3 Status Messages.
+- What happens: an item moves by a long press and drag (Android, iOS), by a
+  handle (a desktop, or a browser on one), or by a drag listener the app
+  adds. Assistive technology on Android and iOS is offered the four actions,
+  only those that apply to the item: heard with TalkBack and VoiceOver.
+  Switch Control, Full Keyboard Access, Voice Control and Switch Access were
+  not measured. They are not in a web page (FL-022). Nothing
+  on the screen moves an item with single taps, Tab reaches no item, and no
+  key moves one. After a move the list says nothing of the new place.
+- Effect: someone who cannot drag, and uses no assistive technology that
+  offers the actions, cannot reorder the list at all, nor can anyone with a
+  keyboard alone; on the web nobody can without dragging.
+- Workaround, in the SDK: the app adds its own buttons, which call the same
+  code as `onReorderItem`, and a live region with the new place: I13's
+  `good-material` and `good-cupertino`. Buttons inside the rows lose keyboard
+  focus as the row moves (FL-813, and on the web whatever the key), so these
+  are below the list.
+- Upstream issue: not searched yet (D25).
+
+## FL-811
+
+**A reorderable list puts its Move actions on a node round each item: an item with a node of its own, such as a `RadioListTile` or a `Card`, leaves them on a node with no name.**
+
+- Status: Confirmed, Flutter 3.47.5: the I13 widget tests "FL-811", as
+  Android and as iOS, and on an Android 17 emulator and the iOS 27 simulator
+  in the I13 probe (d19, `docs/evidence/probes/i13/`). Source read: `widgets/reorderable_list.dart`
+  wraps each item in `Semantics(container: true, customSemanticsActions:)`,
+  which has no label: the item's text joins it only if the item makes no
+  node of its own.
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: with a `ListTile` or a `Row` as the item, the row is one node
+  with its text and the actions. With a `RadioListTile` (which merges itself),
+  a `ListTile` in a `Card`, or any `MergeSemantics`, the row is two nodes: one
+  with the name and no action, and one round it with the four actions and no
+  name.
+- The nearest tiles with a radio button in them go wrong the other way:
+  `ListTile(leading: Radio())`, and a `CupertinoListTile` with an `onTap`
+  and a `CupertinoRadio`, keep the actions beside the name, but the radio
+  button is a node of its own with no name.
+- Effect: measured with TalkBack (`android-talkback.md`, d19): it reads the
+  `RadioListTile`'s trail without "Actions available", which it says on a
+  trail that is one node (e01), and says nothing at all when its focus is
+  put on the outer node (whether a swipe stops there was not measured).
+  VoiceOver on iOS does stop there (`ios.txt`, "VO d19 walk"): each trail is
+  two stops, "Actions available" with no name, then "Mill path, Button, Not
+  selected" with no actions.
+- Workaround, in the SDK: an item that makes no node of its own. I13's
+  `good-material` is a `Row` of a `Radio`, a `Text` and a handle, and
+  `good-cupertino` a `CupertinoListTile` with no `onTap`; the tap on the
+  name is a `GestureDetector` with `excludeFromSemantics: true`. Each row is
+  then one node: name, radio button, state and actions.
+- Upstream issue: not searched yet (D25).
+
+## FL-812
+
+**`Draggable`, `LongPressDraggable` and `DragTarget` give a screen reader and the keyboard nothing.**
+
+- Status: Confirmed, Flutter 3.47.5: I13's `bad-drag-only` in the widget,
+  web, Android and iOS tests (`Draggable` and `DragTarget`).
+  `LongPressDraggable` by source only: `widgets/drag_target.dart` uses
+  semantics in one place, to leave the dragged copy out of the tree, for all
+  three.
+- WCAG: 2.5.7 Dragging Movements; 2.1.1 Keyboard; 4.1.2 Name, Role, Value.
+- What happens: a `Draggable` is whatever its child is, with no action, no
+  role and no focus; nothing says it can be dragged, or where to. A
+  `DragTarget` is not in the tree either. `SemanticsRole.dragHandle` exists
+  and is not implemented (`semantics/semantics.dart` maps it to
+  `_unimplemented`, read in the source, not tried).
+- Effect: only a pointer that drags can move anything.
+- Workaround, in the SDK: a control that does the same move and says what it
+  moves and where to, as I13's `good-widgets` ("Move Lake loop to
+  Saturday").
+- Upstream issue: not searched yet (D25).
+
+## FL-813
+
+**A `ReorderableList` builds the rows that change places again unless their keys are `GlobalKey`s: a button in them loses keyboard focus to the last control used outside them, often another row's button.**
+
+- Status: Confirmed, Flutter 3.47.5, on every platform: I13's
+  `bad-focus-lost` in the widget, web, Android and iOS tests, each written to
+  fail when focus stays. Source read: `widgets/reorderable_list.dart` keys
+  each row with the item's key and its index (`_ReorderableItemGlobalKey`),
+  so a row at a new index is a new element, and everything in it is built
+  again, its focus nodes too.
+- WCAG: 2.4.3 Focus Order.
+- What happens: with a `ValueKey` on the row, a local key as in
+  `ReorderableListView`'s own samples, Enter on "Move Fern walk up" moves
+  Fern walk. Both rows that changed places are built again, with their
+  buttons, and Flutter gives focus to the last control that had it outside
+  them, "Move Lake loop down". The next Enter moves Lake loop.
+- What does not fail: a `ReorderableListView` with the same rows keeps focus
+  in the button off the web, as it wraps each item in a `GlobalKey` of its
+  own; so does a `ReorderableList` whose rows have a `GlobalKey`
+  (`docs/evidence/probes/i13/flutter_test.txt`, d01 and d04).
+- On the web a `GlobalKey` is not enough, and that part is the browser's:
+  an element that is moved in the page loses focus, in plain HTML as well
+  (`web_focus_round1.txt`, the lines "html": a list item moved with
+  `insertBefore` leaves focus on `body`).
+- A screen reader loses its place too: after the button's click action
+  TalkBack's focus, and after a double tap VoiceOver's cursor on iOS, go to
+  the first control on the screen, Back (I13's `talkBackWalk` and `testVoiceOverSpeech`).
+- On the web VoiceOver can lose its place as well. Before the engine takes the
+  pressed button's element out of the page it gives DOM focus to
+  `flutter-view`, the element round the whole page (`semantics.dart`,
+  `SemanticsObject.dispose`, calls `safeRemoveSync`; source read), and then to
+  the next control, about 6 ms later in headless Chromium (order asserted by
+  I13's web test). In I13's four recordings (macOS 27, Chromium)
+  VoiceOver was heard at the top of the page, on Back, in six of nine
+  attempts, and in four of those the status line's new text was not heard;
+  in two attempts it said "group" first (`docs/evidence/I13/voiceover-web.md`,
+  the fourth; `docs/evidence/probes/i13/web-voiceover-first-recording.md`,
+  `web-voiceover-second-recording.md` and `web-voiceover-third-recording.md`).
+- Effect: a keyboard user who presses twice moves two things, and a screen
+  reader user has to find the item again.
+- Workaround, in the SDK: buttons outside the rows, which never move (I13's
+  good examples), and a `GlobalKey` on each row of a `ReorderableList`, so
+  that a control left in the row, such as `good-cupertino`'s radio button,
+  keeps its place in Flutter's focus history.
+- Upstream issue: not searched yet (D25).
+
+## FL-814
+
+**After one of a reorderable list's own Move actions the moved item's semantics node is a new one on Android and iOS; TalkBack's focus goes to the top of the screen, and where VoiceOver's cursor goes was not measured.**
+
+- Status: Confirmed, Flutter 3.47.5. The new node, on Android and iOS: the
+  I13 widget tests "FL-814", run as each, where the moved trail's node has a
+  new id and a trail that did not move keeps its own. TalkBack's focus: on an
+  Android 17 emulator, I13's `talkBackWalk` and the probe
+  (`docs/evidence/probes/i13/android-talkback-markers.txt`).
+- Cause, source read (`widgets/reorderable_list.dart`): the node with the
+  actions is one the list puts round the item, in an element whose key
+  includes the item's index (`_ReorderableItemGlobalKey`), so it is new after
+  a move whatever key the item has. A `GlobalKey` on the row
+  ([FL-813](#fl-813)) keeps the row's own widgets, not this node.
+- WCAG: 2.4.3 Focus Order.
+- What happens: TalkBack's focus is on a trail, and its action Move down is
+  performed. TalkBack says the new place, from the app's live region, and
+  then reads the first control on the screen, where its focus has gone: the
+  app bar's Back. The control, the same node's click action, leaves its focus
+  on the trail. Measured in a `ReorderableListView` as it comes, in one with
+  radio buttons, and in a `ReorderableList`.
+- Effect: to move the same item one place more, a TalkBack user has to find
+  it again from the top of the screen.
+- Not measured: where VoiceOver's cursor goes on iOS, since its actions
+  cannot be performed from a UI test (`XCUIVoiceOverService` has no call for
+  it).
+- Workaround: none found with the list's parameters. I13's buttons below the
+  list do not move, and the status line says the new place.
+- Upstream issue: not searched yet (D25).
+
+## FL-815
+
+**On the web, asking again for keyboard focus on a control whose element lost the browser's focus changes nothing: Flutter's keys work, the browser's focus stays on the page.**
+
+- Status: Observed, Flutter 3.47.5, in Chromium, in the I13 probe
+  (`docs/evidence/probes/i13/web_focus_round2.txt`, fixtures d17 and d18).
+  Engine source read: `lib/_engine/engine/semantics/focusable.dart`,
+  `changeFocus` returns at once when the value it is given is the last one it
+  set, and the browser's own blur does not change that value.
+- WCAG: 2.4.3 Focus Order.
+- What happens: a button in a row of a reorderable list is pressed, the row
+  moves, and the browser takes focus off its element, as it does in plain
+  HTML (FL-813; that part is not Flutter's). Where the app then calls
+  `requestFocus()` on the button's node after the frame (d17), Flutter's
+  focus is on the button and its keys work: a second Enter moves the row
+  again. But `document.activeElement` stays `body`. In plain HTML `focus()`
+  after the move does bring focus back (`web_focus_round1.txt`). Called at
+  once, before the frame (d18), it changed nothing.
+- Not the same as [FL-664](#fl-664), [FL-674](#fl-674) and
+  [FL-676](#fl-676), where Flutter's focus and the browser's part for other
+  reasons.
+- Effect: a repair that looks right with a keyboard leaves a screen reader
+  with no place in the page.
+- Workaround, in the SDK: do not move the control that has focus (I13's good
+  examples). Not tried: taking focus off the node and giving it back in a
+  later frame.
+- Upstream issue: not searched yet (D25).
+
+## FL-816
+
+**On a desktop, a browser included, `ReorderableListView`'s default drag handle is drawn over the end of each item, on top of a `ListTile`'s trailing button.**
+
+- Status: Confirmed, Flutter 3.47.5: the I13 widget test "FL-816", on the
+  three desktop platforms. Source read: `material/reorderable_list.dart` puts
+  the item and the handle in a `Stack`, the handle 8 px from the end, where
+  the theme's platform is Linux, macOS or Windows, which a browser on a
+  desktop reports. No room is made for it.
+- WCAG: 2.5.8 Target Size (Minimum) is the nearest.
+- What happens: a `ListTile` with an `IconButton` as its `trailing` has the
+  handle over the button. What a click there does was not measured.
+- Workaround, in the SDK: `buildDefaultDragHandles: false` and a
+  `ReorderableDragStartListener` in the row, as I13's `good-material`.
+- Upstream issue: not searched yet (D25).
+
+## FL-817
+
+**A `CupertinoRadio` that is not chosen is under 3:1 on a light page and on a dark one, and in dark mode its `inactiveColor` is painted at 14% to 29%.**
+
+- Status: Confirmed, Flutter 3.47.5: the I13 widget tests "FL-817", by the
+  pixels painted on the app's own pages. Source read: `cupertino/radio.dart`.
+- WCAG: 1.4.11 Non-text Contrast.
+- What happens: by default it is a white disc with a 0.3 px line round it
+  (`Color.fromARGB(255, 209, 209, 214)`, 1.5:1 on white by calculation), so on
+  a light page only the chosen radio button can be seen. In dark mode the disc
+  is painted at 14% (top) to 29% (bottom) of its colour, and nothing in it
+  reaches 3:1 there either. `inactiveColor` alone repairs the light page. On
+  the dark one it is painted at 14% to 29% as well: 1.25:1 to 1.52:1 with this
+  app's `outline` colour, which is 5.87:1 when opaque.
+- Workaround, in the SDK: `inactiveColor`, a colour that is 3:1 on the page,
+  and a `CupertinoTheme` with `Brightness.light` round the radio button alone:
+  the painter then draws the colour opaque in both modes. The chosen radio
+  button changes with it: its blue is the light mode's, 4.62:1 on the dark
+  page, and a little weaker while it is pressed, 3.52:1. I13's `good-cupertino`, with widget tests of the painted pixels in
+  light and dark, at rest, with focus, chosen and pressed; the radio button's node is
+  as without it. `/t/F08/good-cupertino` uses the default and is not changed
+  here.
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 

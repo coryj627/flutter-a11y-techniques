@@ -101,6 +101,7 @@ example is added without a decision.
 | [I04 Keyboard actions and shortcuts](#i04-keyboard-actions-and-shortcuts) | 3 | 3 | 0 | 0 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
+| [I13 Drag and drop alternatives](#i13-drag-and-drop-alternatives) | 3 | 0 | 2 | 1 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
 | [S02 Informative images](#s02-informative-images) | 4 | 0 | 0 | 4 |
 | [S03 Decorative images](#s03-decorative-images) | 5 | 0 | 0 | 5 |
@@ -128,7 +129,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 206 | 56 | 15 | 135 |
+| All | 209 | 56 | 17 | 136 |
 
 ## C01 Button
 
@@ -529,6 +530,16 @@ Nothing flagged.
 | `good-live-region` | Nothing: `Semantics(liveRegion: true)` on the message | `Semantics.liveRegion` | none | R1, R2, R3: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, Android View and Compose, MDN live regions, MDN output | not custom |
 | `good-announce` | Nothing is built: `SemanticsService.sendAnnouncement` where `MediaQuery.supportsAnnounceOf` is true, and a live region otherwise, as the `SemanticsService` documentation says | `SemanticsService.sendAnnouncement` | Not supported on Android ([FL-018](flutter-limitations.md#fl-018)), handled as the documentation says | R1, R2, R4: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, iOS, Android Compose | not custom |
 | `good-snackbar` | Nothing: `ScaffoldMessenger.showSnackBar` | `SnackBar` | none | R1, R2: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert | not custom |
+
+## I13 Drag and drop alternatives
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | The row: a `Radio`, a `Text` and a `ReorderableDragStartListener` in a `Row`, with a `GestureDetector` so that a tap on the name chooses the trail. The list, the radio group, the `TextButton`s and the live region are used as documented | `ReorderableListView`, `RadioGroup`, `TextButton`; `RadioListTile` for the row | `RadioListTile` leaves the list's actions on a node with no name ([FL-811](flutter-limitations.md#fl-811)); the list has no button of its own ([FL-810](flutter-limitations.md#fl-810)) | R1, R2, R3, R4, R5, R6: Understanding 2.5.7, G219, Understanding 2.1.1, iOS Drag and Drop, APG: Listbox with rearrangeable options | borderline: As F08 `good-cupertino`: the radio button keeps its own role, state, and keys, but the labelled row is assembled by hand. |
+| `good-cupertino` | A `GestureDetector` round each `CupertinoListTile`, so that a tap on the name chooses the trail; a `GlobalKey` on each row; a light `CupertinoTheme` round each `CupertinoRadio`, on a dark page too | `ReorderableList`, `RadioGroup`, `CupertinoRadio`, `CupertinoButton`; Cupertino has no list tile for a radio button | The tile's own `onTap` leaves the radio button without a name ([FL-811](flutter-limitations.md#fl-811)); a row without a `GlobalKey` is built again as it moves ([FL-813](flutter-limitations.md#fl-813)); in dark mode a radio button's `inactiveColor` is painted at 14% to 29% ([FL-817](flutter-limitations.md#fl-817)) | R1, R2, R3, R4, R5, R6: Understanding 2.5.7, G219, Understanding 2.1.1, iOS Drag and Drop, APG: Listbox with rearrangeable options | borderline: As F08 `good-cupertino`. |
+| `good-widgets` | Nothing: `Draggable`, `DragTarget`, `RadioListTile`, and a `TextButton` beside them | Those widgets | None filled (`Draggable` has no alternative of its own, [FL-812](flutter-limitations.md#fl-812); the button is an ordinary one) | R1, R2, R3, R4, R6: Understanding 2.5.7, G219, Understanding 2.1.1, iOS Drag and Drop, APG: Listbox with rearrangeable options | not custom |
 
 ## S01 Accessible names
 
