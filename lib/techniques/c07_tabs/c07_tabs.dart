@@ -124,8 +124,8 @@ final c07Tabs = Technique(
       title: 'CupertinoTabBar and the keyboard',
       variant: ExampleVariant.cupertino,
       defect:
-          "Flutter's Tab key never reaches the tabs. (On Android and iOS, "
-          "opening a tab also loses a screen reader's place. On the web the "
+          "Flutter's Tab key never reaches the tabs. (Opening a tab also "
+          "loses a screen reader's place, on every platform. On the web the "
           'tabs are also buttons with aria-current, in no tab list, and the '
           'panel is no tab panel. Neither can be separated here.)',
       builder: (_) => const BadCupertinoTabBar(),

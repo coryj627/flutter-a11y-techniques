@@ -12189,7 +12189,10 @@ yet), **Fixed in x.y** (verified on that version).
   (`ios-list.txt`).
 - WCAG: 4.1.2 (role).
 - On the web the roles are given: `tablist`, `tab` with `aria-selected`,
-  `tabpanel`.
+  `tabpanel`. VoiceOver on macOS, in Chromium
+  (`docs/evidence/C07/voiceover-web.md`), says "Overview selected tab, 1 of
+  3", "Activity tab, 2 of 3" and "Files tab panel", and "selected" when a
+  tab is opened. It announces no tab list ([FL-851](#fl-851)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-851
@@ -12214,6 +12217,11 @@ yet), **Fixed in x.y** (verified on that version).
   `Semantics(container: true)`, which the label's text names, so the list is
   in a named group (p18). The list itself stays unnamed, and is a
   limitation. The same shape as `RadioGroup`'s, [FL-046](#fl-046).
+- What VoiceOver says on macOS, in Chromium
+  (`docs/evidence/C07/voiceover-web.md`): "Overview selected tab, 1 of 3
+  Project Fern group" when the open tab takes focus, and "Project Fern
+  group" on the move back from it. The name comes from the group round the
+  list; no tab list is announced.
 - Off the web there is no tab list to name ([FL-850](#fl-850)).
 - Upstream issue: not searched yet (D25).
 
@@ -12272,14 +12280,18 @@ yet), **Fixed in x.y** (verified on that version).
 - What happens with a page put straight in: its heading and texts become the
   panel node's label, and the heading's level the node's. On Android and iOS
   that is one long heading; on the web a `tabpanel` named by all the text,
-  with no heading in it, since the element's role is `tabpanel`. Buttons
+  with no heading in it, since the element's role is `tabpanel`, which
+  VoiceOver reads as one stop, "Shared files Garden plan, 2 pages. Seed
+  list, 1 page. tab panel" (`docs/evidence/C07/voiceover-web.md`). Buttons
   stay apart. The same merge as in a `Card` ([FL-269](#fl-269)).
 - A page in a scroll view (`SingleChildScrollView`) is not merged, but its
   panel has no name (p01).
 - Workaround, in the SDK: `Semantics(label: <the tab's name>,
   explicitChildNodes: true)` round each page. The label lands on the panel's
   node, and the parts stay apart, whether the page scrolls or not (C07's
-  good examples; p02, p14).
+  good examples; p02, p14). VoiceOver on the web then says "Files tab
+  panel", "heading level 3 Shared files" and "Garden plan, 2 pages." in
+  turn.
 - Not met, on the web: the panel has `aria-label`, not an `aria-labelledby`
   pointing at its tab; no tab has `aria-controls` (neither `TabBar` nor
   `TabBarView` has a parameter for it); and the panel is no Tab stop, which APG
@@ -12312,7 +12324,12 @@ yet), **Fixed in x.y** (verified on that version).
   replaced (C07's widget test "the node of a tab that is opened is
   replaced", with `TabBar`, whose node is kept, as the control). In the
   probe TalkBack's focus and VoiceOver's on iOS both went to the screen's
-  Back button, which each read; with a `TabBar` they stayed on the tab.
+  Back button, which each read; with a `TabBar` they stayed on the tab. On
+  the web the opened tab's element is replaced too: VoiceOver on macOS, in
+  Chromium (`docs/evidence/C07/voiceover-web.md`), said "no action
+  available button" at the press, though the tab opened, and one move back
+  read the page's title, not the tab before; with a `TabBar` it said
+  "selected", and the move back read the tab before.
 - iOS's Full Keyboard Access is not verified: it is a setting of the
   system's, off by default, with a focus of its own. In the simulator, with
   it on, no key from XCUITest reached the app (I01's probe,
@@ -12324,7 +12341,8 @@ yet), **Fixed in x.y** (verified on that version).
   3", which TalkBack says as "selected. / Overview, / Tab 1 of 3"; on iOS
   the label "Overview", and VoiceOver says "selected Overview Tab 1 of 3".
   On the web each is `role="button"` with `aria-current` ([FL-006](#fl-006),
-  [FL-201](#fl-201)), no `tabindex`, and no tab list round them.
+  [FL-201](#fl-201)), no `tabindex`, and no tab list round them; VoiceOver
+  says "Overview Tab 1 of 3 current item button".
 - No parameter changes it. The same gap as `CupertinoListTile`'s
   ([FL-400](#fl-400)).
 - Upstream issue: not searched yet (D25).
