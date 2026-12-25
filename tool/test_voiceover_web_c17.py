@@ -1293,6 +1293,47 @@ class JudgedAgain(WalkCase):
         caught = {id(row) for row, _ in unlike(changed)}
         self.assertEqual([row for row in changed if id(row) not in caught][:3], [])
 
+    def test_a_part_taken_out_of_a_record_is_caught(self):
+        """Each part in turn. Of a right record only what the row does not
+        require may go: a hint or a notification, the page's head, the end of
+        a group. Of any other, what leaves the same verdict and reason."""
+        body = re.compile(r"(.*?)( \[[^\]]*\])?( \((right|wrong|incomplete): (.*?)((?:; (?:before it|its last|stopped) .*)?)\))", re.S)
+        spare = re.compile(r"(later: )?(You are currently |To |heading level |Bad example |Defect: |end of |\(a notification, left out\)$)")
+        without, kinds = [], {}
+
+        def out(kind, row, shown):
+            without.append((kind, row, (*row[:3], shown)))
+
+        for row in self.rows:
+            shown = row[3]
+            said, page, end, verdict, reason, rests = body.fullmatch(shown).groups()
+            phrases = [] if said == "(nothing new)" else said.split(" / ")
+            for i, phrase in enumerate(phrases):
+                left = " / ".join(phrases[:i] + phrases[i + 1:]) or "(nothing new)"
+                out("a hint or what may be left out" if spare.match(phrase) else "a phrase", row, shown.replace(said, left, 1))
+            if page:
+                out("the page", row, said + end)
+                for kind, part in (("before", r"(?<=\[).*?, then "), ("after", r"(?<=, then ).*?(?=; focus)"), ("focus", r"; focus on [^;\]]*"),
+                                   ("position", r"Slide \d of 5(?=: )"), ("slide", r"(?<=\d of 5: )[^;\]]*?(?=, then |;|\])"),
+                                   ("read again", r"; read again, [^;\]]*"), ("no click", r"; no click came")):
+                    for found in re.finditer(part, page):
+                        # The last reading settles a turn; one before it is only shown.
+                        spared = kind == "read again" and "; read again" in page[found.end():]
+                        out("a hint or what may be left out" if spared else kind, row, said + page[:found.start()] + page[found.end():] + end)
+            for found in re.finditer(r"; (?:before it|its last|stopped) [^;]*", rests):
+                out("what it rests on", row, f"{said}{page or ''} ({verdict}: {reason}{rests[:found.start()]}{rests[found.end():]})")
+            for kind, left in (("verdict", f" ({reason}{rests})"), ("reason", f" ({verdict}: {rests})"), ("verdict and reason", "")):
+                out(kind, row, f"{said}{page or ''}{left}")
+        caught = {id(new) for new, _ in unlike([new for _, _, new in without])}
+        for kind, row, new in without:
+            kinds.setdefault(kind, [0, 0])[id(new) in caught] += 1
+        self.assertEqual({k: n for k, n in kinds.items() if sum(n) < 3} | {"kinds": len(kinds)}, {"kinds": 14}, kinds)
+        for kind, row, new in without:
+            if id(new) not in caught and row[2] == "right":
+                self.assertEqual(kind, "a hint or what may be left out", (row, new))
+        # A record without its verdict or its reason is caught, whatever they were.
+        self.assertEqual([k for k in ("verdict", "reason", "verdict and reason") if kinds[k][0]], [], kinds)
+
 
 @unittest.skipUnless(NODE, "needs node")
 class ARightRowStoppedByAFailure(WalkCase):

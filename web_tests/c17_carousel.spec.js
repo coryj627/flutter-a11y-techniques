@@ -735,6 +735,18 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
     }
   });
 
+  test('a step and a turn are right only with what the page showed', () => {
+    const { from } = turned;
+    for (const state of [null, { ...turned, from: undefined }, { ...turned, from: { ...from, slide: '' } }, { ...turned, from: { ...from, position: '' } }, { ...turned, position: '', slide: 'Lentil soup and Herb omelette' }]) {
+      expect(verdict('bad-no-stop', 'turn', [], { ...CLOSE, state }), JSON.stringify(state)).toBe('incomplete');
+      expect(verdict('bad-no-stop', 'turn', ['Slide 2 of 5'], { ...CLOSE, state })).toBe('wrong');
+    }
+    expect(verdict('bad-no-stop', 'turn', [], { ...CLOSE, state: { ...turned, from: undefined, focus: 'outside' } })).toBe('wrong');
+    expect(verdict('good-widgets', 'step', ['Slide 2 of 5'])).toBe('incomplete');
+    expect(verdict('good-widgets', 'step', ['Slide 3 of 5'])).toBe('wrong');
+    expect(verdict('good-widgets', 'step', [])).toBe('wrong');
+  });
+
   test('a turn whose page was read again is judged again from its record', () => {
     const gap = { ...turned, position: 'Slide 3 of 5' };
     const read = (position, slide) => ({ position, slide, focus: 'Next slide' });

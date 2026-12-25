@@ -284,8 +284,12 @@ what the last read before it gave, and the time unread ("before it a hint, and
 then at most 240 ms unread"); for a row that is not right, how its last moves
 went and where the attempt stopped. A transcript is judged again from that and
 nothing else (`judgeAgain`), and must give the same verdict in the same words.
-`tool/test_voiceover_web_c17.py` holds that for 3000 made-up walks, and that a
-change to one record is caught.
+A finished `step` or `turn` with no page state, or a `turn` with no reading of
+the page from before it, or with a position or a slide missing from any
+reading, is never right.
+`tool/test_voiceover_web_c17.py` holds this for 3000 made-up walks, and that a
+change to one record is caught, as is any part taken out of it that the row
+rests on.
 
 The recording was made before the walk had this, and how far apart its reads
 were was not measured: judged again, its `turn` is incomplete for that. Its silence rests on two other things. In the two

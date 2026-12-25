@@ -259,11 +259,21 @@ const unpaired = (state) => oneSlide(state) && state.position !== `Slide ${SLIDE
 const stuck = (one, two) => unpaired(one) && unpaired(two) && (one.position === two.position || one.slide === two.slide);
 /** The readings of a turn after the five seconds, in order. */
 const readingsOf = (state) => [state, ...(state.again ?? [])];
+const PLACE = /^Slide [1-5] of 5$/;
+/** What a right row must have of the page and `state` does not hold, or null. A walk and `next` rest on speech alone. */
+function unreadPage(key, state) {
+  if (key !== 'step' && key !== 'turn') return null;
+  if (state === null) return 'the page was not read';
+  if (key === 'step') return null; // Both its readings are in stateFault.
+  if (state.from === undefined) return 'the page was not read before the row';
+  const whole = [state.from, ...readingsOf(state)].every(({ position, slide }) => PLACE.test(position) && slide !== '');
+  return whole ? null : 'a reading of the page has no position or no slide';
+}
 /** What the page's state shows to be wrong, or null. What a command that never arrived also leaves is no evidence. */
 function stateFault(key, state, said) {
   if (state.focus !== FOCUS) return wrong(`DOM focus is on "${state.focus}"`);
   if (key === 'turn') {
-    const { from } = state;
+    const { from = {} } = state;
     if (from.position === state.position) return wrong(`the position did not change: "${state.position}"`);
     if (state.slide === '') return wrong('no slide is in the page');
     if (from.slide === state.slide) return wrong(`the slide in the page did not change: "${state.slide}"`);
@@ -354,6 +364,8 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
   if (mixed) return spoiled;
   if (missing === null && unheard !== null) return incomplete(`not heard, after a hint that may be its own: ${unheard.form.source}`);
   if (missing === null) {
+    const unseen = unreadPage(key, state);
+    if (unseen) return incomplete(unseen);
     if (key === 'turn') {
       // The row rests on silence, and a notification may have taken the place
       // of words, now or in the wait after it (judge).
@@ -362,7 +374,7 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
       // words, which the time unread rules out. One that names
       // something else is not understood.
       if (said.length === 0 && phrases.some((p) => hintFault(p, BUTTON))) return incomplete('only a hint was heard, and not the button\'s');
-      if (state && unpaired(state)) {
+      if (unpaired(state)) {
         const last = readingsOf(state).at(-1);
         if (!oneSlide(last) || unpaired(last)) return incomplete('the slide in the page was not its position\'s, and no later reading settled it');
       }
@@ -493,16 +505,20 @@ const statusOf = (judged) => (judged.notification ? 'incomplete-notification' : 
 export const record = (browser, slug, key, phrases, judged, facts = {}) =>
   `C17VO ${browser} ${slug}-${key} [verdict ${statusOf(judged)}] | ${shownRow(key, phrases, judged, { ...FACTS, ...facts })}`;
 
-/** A row as `shownRow` wrote it, read back: its `phrases`, and the `facts` that `judge` takes. */
+/** A row as `shownRow` wrote it, read back: its `phrases`, and the `facts` that `judge` takes; null if a part is not as it writes one. */
 export function readBack(shown) {
-  const [, said, page, , reason] = /^(.*?)(?: \[([^\]]*)\])? \((right|wrong|incomplete): (.*)\)$/s.exec(shown);
+  const row = /^(.*?)(?: \[([^\]]*)\])? \((right|wrong|incomplete): (.*)\)$/s.exec(shown);
+  if (row === null) return null;
+  const [, said, page, , reason] = row;
   const all = said === '(nothing new)' ? [] : said.split(' / ');
   const phrase = (p) => ({ [ALONE]: STOOD['a notification'], [MIXED]: `words ${STOOD['a notification']}` })[p] ?? p;
   const phrases = all.filter((p) => !p.startsWith(LATER)).map(phrase);
   const late = all.filter((p) => p.startsWith(LATER)).map((p) => phrase(p.slice(LATER.length)));
   let state = null;
   if (page !== undefined) {
-    const [, then, now, focus, again, lost] = /^(?:(.*?), then )?(.*?); focus on (.*?)((?:; read again, .*?)*)(; no click came)?$/.exec(page);
+    const read = /^(?:(.*?), then )?(.*?); focus on (.*?)((?:; read again, .*?)*)(; no click came)?$/.exec(page);
+    if (read === null) return null;
+    const [, then, now, focus, again, lost] = read;
     const seen = (text) => ({ position: text.split(': ')[0], slide: text.split(': ').slice(1).join(': ') });
     state = { ...seen(now), focus, arrived: lost === undefined };
     if (then !== undefined) state.from = seen(then);
@@ -520,11 +536,13 @@ const TOLD = new RegExp(`^.*?(?:; before it (${Object.keys(STOOD).join('|')}), a
 
 /**
  * A row of a transcript judged again from its own words and nothing else: its
- * `status`, and how it is then shown. Unless both are as they were, the row's
+ * `status`, "unreadable" if a part is missing, and how it is then shown. Unless both are as they were, the row's
  * verdict, its reason or what it is said to rest on is not the walk's.
  */
 export function judgeAgain(slug, key, shown) {
-  const { phrases, facts } = readBack(shown);
+  const row = readBack(shown);
+  if (row === null) return { status: 'unreadable', shown: null };
+  const { phrases, facts } = row;
   const judged = judge(slug, key, phrases, facts);
   const again = facts.over ? judged : heldOf(judged);
   return { status: statusOf(again), shown: shownRow(key, phrases, again, facts) };
