@@ -23,12 +23,17 @@
 // - A phrase belongs to the row whose action had begun when its READ began:
 //   until the next row's action, that is, to the row before, and then it is
 //   late. Before the first action it belongs to no row, and is not handed on.
+// - One row at a time: a walk that calls the next row(), or ends, before the
+//   last one has returned fails.
 // - Every new phrase is handed on at once, before anything else is read:
 //   judge it there, and hold what is already wrong. The handler must do its
 //   work before it returns. It is not waited for, since a slow one would keep
 //   the next read waiting; one that returns a promise fails the walk.
-// - After a failure no attempt can be right, so the first one is thrown;
-//   what was said until then has been handed on.
+// - No failure within a row cuts it short, its action's neither: it is kept
+//   as it happens, the row is listened to and closed as any other, and then
+//   the first failure is thrown. (A command that failed may still have been
+//   sent.) Only a poller that has given up, below, ends a row early. Once
+//   anything has failed no further row begins, and the walk fails.
 //
 // What is promised: a phrase that stands for one wait and two reads is never
 // lost, from the first action until the walk has ended. (Two, since a read
@@ -45,13 +50,14 @@
  * Runs `walk(ear)` with VoiceOver listened to throughout, and returns what
  * it returns. `readPhrase()` gives VoiceOver's last phrase, `wait()` is the
  * pause between two reads, `now()` the time in ms. Throws the first failure:
- * the walk's own, or a read's, a wait's or a handler's, which the poller
- * survives unless `giveUpAfter` come in a row.
+ * the walk's own, an action's, or a read's, a wait's or a handler's, which
+ * the poller survives unless `giveUpAfter` come in a row.
  */
 export async function withListener({ readPhrase, wait, now = Date.now, giveUpAfter = 3 }, walk) {
   let last = null; // what the read before gave; null before the first
   let changedAt = now(); // when a read last differed from the one before it
   let row = null; // whose speech is heard: { onPhrase, late }
+  let open = false; // whether a row has begun and not closed
   let failure = null;
   let gaveUp = false;
   let over = false;
@@ -73,17 +79,18 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
   const throwFailure = () => {
     if (failure) throw failure.error;
   };
-  /** Gives what `call()` does. Its failure is kept as it happens, if it is the first. */
-  const kept = async (call) => {
+  /** Gives { value } of `call()`, or null if it failed: that is kept as it happens, if it is the first. */
+  const survives = async (call) => {
     try {
-      return await call();
+      return { value: await call() };
     } catch (error) {
       failure ??= { error };
-      throw error;
+      return null;
     }
   };
-  /** Awaits `call()`; false if it failed. */
-  const survives = (call) => kept(call).then(() => true, () => false);
+  const mustBeClosed = () => {
+    if (open) failure ??= { error: new Error('a row had not closed: await each row() before the next, and before the walk ends') };
+  };
 
   const read = async () => {
     const phrase = String((await readPhrase()) ?? '').replace(/\s+/g, ' ').trim();
@@ -116,27 +123,34 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
   const ear = {
     /**
      * One row: reads once more for the row before, runs `action()`, listens
-     * for `ms` from when that has ended, and closes with a read that began
-     * after those. `onPhrase(phrase, late)` gets every new phrase from the
-     * action until the next row's, `late` those after the closing read; it
-     * must not be async. Returns what `action` returned. If anything failed
-     * before the action, that is thrown and the action not run; if within the
-     * row, it is thrown at the close, since a failed read or wait cuts
-     * nothing short: judge a row as whole only once this has returned.
+     * for `ms` from when that has ended or failed, and closes with a read
+     * that began after those. `onPhrase(phrase, late)` gets every new phrase
+     * from the action until the next row's, `late` those after the closing
+     * read; it must not be async. Returns what `action` returned. If anything failed
+     * before the action, that is thrown and the action not run; if anything
+     * did within the row, that is thrown once it has closed: judge a row as
+     * whole only when this has returned.
      */
-    async row(onPhrase, action, ms) {
+    row(onPhrase, action, ms) {
+      mustBeClosed();
+      open = true;
       const mine = { onPhrase, late: false };
-      const result = await afterRead(() => true, () => {
-        throwFailure();
-        row = mine;
-        return kept(action);
-      });
-      const end = now() + ms;
-      await afterRead((began) => began >= end, () => {
-        mine.late = true;
-        throwFailure();
-      });
-      return result;
+      const closed = (async () => {
+        const done = await afterRead(() => true, () => {
+          throwFailure();
+          row = mine;
+          return survives(action);
+        });
+        const end = now() + ms;
+        await afterRead((began) => began >= end, () => {
+          mine.late = true;
+          open = false;
+          throwFailure();
+        });
+        return done.value;
+      })();
+      closed.catch(() => {}); // Kept, and thrown at the end, if the walk does not await it.
+      return closed;
     },
 
     /**
@@ -154,10 +168,10 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
   };
 
   const polling = poll();
-  let result;
-  await survives(async () => { result = await walk(ear); });
+  const done = await survives(() => walk(ear));
+  mustBeClosed();
   await afterRead(() => true, () => { over = true; });
   await polling;
   throwFailure();
-  return result;
+  return done.value;
 }

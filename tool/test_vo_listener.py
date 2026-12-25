@@ -174,9 +174,9 @@ for (const way of ways) {
     const row = rowOf(got.calls, (c) => c.name === 'act', insert);
     // The first read may be the one that fails: then nothing stood before.
     if (row === null && at <= got.body) say('no read heard it');
-    // A failed read or wait cuts no row short.
+    // No failure cuts a row short, its own command's neither.
     const act = got.calls.filter((c) => c.name === 'act').at(-1);
-    if (act && !act.failed && got.calls.at(-1).ended < act.ended + 1500) say('cut short');
+    if (act && got.calls.at(-1).ended < act.ended + 1500) say('cut short');
     if (xs.length !== (row === null || row < 0 ? 0 : 1)) say('not heard once');
     if (xs.length && xs[0][0] !== own[row]) say('in the wrong row');
     if (xs.length) { owned += 1; by[`${xs[0][0]} ${xs[0][2]}`] = true; }
@@ -328,6 +328,55 @@ for (const action of [() => { throw new Error('action'); }, async () => { throw 
 }
 console.log(JSON.stringify(got));""")
         self.assertEqual(got, ["action"] * 4)
+
+    def test_a_row_whose_action_fails_listens_and_closes_as_any_other(self):
+        # Codex, round 7. The command may have been sent, so what is said in
+        # the listening time is the row's; what is said once it has closed,
+        # while the caller recovers, is late.
+        got = node("""
+const got = [];
+for (const kind of ['none', 'thrown at once', 'rejected at once', 'rejected later']) {
+  const vo = standIn(); const heard = []; let threw = null; let from = 0; let took = null;
+  const action = {
+    none: () => { from = vo.now(); },
+    'thrown at once': () => { from = vo.now(); throw new Error(kind); },
+    'rejected at once': async () => { from = vo.now(); throw new Error(kind); },
+    'rejected later': async () => { await vo.sleep(120); from = vo.now(); throw new Error(kind); },
+  }[kind];
+  let error = null;
+  try {
+    await vo.run(withListener({ readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now }, async (ear) => {
+      await ear.row((p, late) => heard.push([p, late]), () => {
+        const start = kind === 'rejected later' ? 120 : 0;
+        vo.say('early', start + 60); vo.say('last wait', start + 1975); vo.say('after', start + 2075 + (start ? 30 : 0));
+        return action();
+      }, 2000).catch((e) => { threw = e.message; });
+      took = vo.now() - from;
+      await vo.sleep(300);
+    }));
+  } catch (e) { error = e.message; }
+  got.push([kind, heard, threw, error, took >= 2000 && took < 2100]);
+}
+console.log(JSON.stringify(got));""")
+        for kind, heard, threw, error, took in got:
+            with self.subTest(kind):
+                self.assertEqual(heard, [["early", False], ["last wait", False], ["after", True]])
+                self.assertEqual([threw, error], [None if kind == "none" else kind] * 2)
+                self.assertTrue(took, "from the moment it failed")
+
+    def test_a_walk_that_does_not_await_a_row_fails(self):
+        # Else that row's closing read, or its whole listening time, is lost.
+        for body in ("ear.row(() => {}, () => {}, 500);",
+                     "ear.row(() => {}, () => {}, 500).catch(() => {}); await ear.quiet(100, 200); "
+                     "await ear.row(() => {}, () => { ran = true; }, 500).catch(() => {});"):
+            with self.subTest(body):
+                got = node("""
+const vo = standIn(); let error = null; let ran = false;
+try {
+  await vo.run(withListener({ readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now }, async (ear) => { __BODY__ }));
+} catch (e) { error = e.message; }
+console.log(JSON.stringify([error, ran]));""".replace("__BODY__", body))
+                self.assertEqual(got, ["a row had not closed: await each row() before the next, and before the walk ends", False])
 
     def test_a_walk_that_catches_a_failure_does_not_end_well(self):
         got = node("""
