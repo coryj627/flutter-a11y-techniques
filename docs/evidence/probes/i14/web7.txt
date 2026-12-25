@@ -1,0 +1,162 @@
+== the default: requestFocusCallback null in both examples
+I14P7 chromium good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 chromium good-controls-inside | keys to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-animals 109x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 624,0
+I14P7 chromium good-controls-inside | keys to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 chromium good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 chromium good-controls-inside | wheel to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-animals 109x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 624,0
+I14P7 chromium good-controls-inside | wheel to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | start | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | wheel to the end | good-sideways-cards-alder 200x88, left of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-birch 200x88, left of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-cedar 200x88, left of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-elm 200x88, left of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-fern 80x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-hazel 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | wheel to the start | good-sideways-cards-hazel 200x88, right of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-fern 200x88, right of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-elm 200x88, right of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-cedar 200x88, right of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-birch 80x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+  3 passed (28.9s)
+I14P7 webkit good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 webkit good-controls-inside | keys to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-animals 109x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 624,0
+I14P7 webkit good-controls-inside | keys to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 webkit good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 webkit good-controls-inside | wheel to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-animals 109x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 624,0
+I14P7 webkit good-controls-inside | wheel to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | start | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | wheel to the end | good-sideways-cards-alder 200x88, left of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-birch 200x88, left of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-cedar 200x88, left of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-elm 200x88, left of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-fern 80x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-hazel 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | wheel to the start | good-sideways-cards-hazel 200x88, right of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-fern 200x88, right of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-elm 200x88, right of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-cedar 200x88, right of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-birch 80x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+  3 passed (29.0s)
+== as committed: focusInView
+I14P7 chromium good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 chromium good-controls-inside | keys to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 248,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 328,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 616,0
+I14P7 chromium good-controls-inside | keys to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 472,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 392,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 104,0
+I14P7 chromium good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 chromium good-controls-inside | wheel to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 248,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 328,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 chromium good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 616,0
+I14P7 chromium good-controls-inside | wheel to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 472,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 392,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 chromium good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 104,0
+I14P7 chromium good-sideways-cards | start | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | wheel to the end | good-sideways-cards-alder 200x88, left of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-birch 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-cedar 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-elm 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-fern 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Tab | good-sideways-cards-hazel 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | wheel to the start | good-sideways-cards-hazel 200x88, right of the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-fern 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-elm 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-cedar 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-birch 200x88, in or cut by the view; the view at 0,0
+I14P7 chromium good-sideways-cards | Shift+Tab | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+  3 passed (29.4s)
+I14P7 webkit good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 webkit good-controls-inside | keys to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 248,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 328,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 616,0
+I14P7 webkit good-controls-inside | keys to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 472,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 392,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 104,0
+I14P7 webkit good-controls-inside | start | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 0,0
+I14P7 webkit good-controls-inside | wheel to the end | good-controls-inside-save-booking 109x32, above the view; the view at 624,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 248,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 328,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 webkit good-controls-inside | Tab | good-controls-inside-save-refunds 110x32, in or cut by the view; the view at 616,0
+I14P7 webkit good-controls-inside | wheel to the start | good-controls-inside-save-refunds 110x32, below the view; the view at 0,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-weather 110x32, in or cut by the view; the view at 472,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-animals 109x32, in or cut by the view; the view at 472,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-luggage 112x32, in or cut by the view; the view at 392,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-boarding 114x32, in or cut by the view; the view at 248,0
+I14P7 webkit good-controls-inside | Shift+Tab | good-controls-inside-save-booking 109x32, in or cut by the view; the view at 104,0
+I14P7 webkit good-sideways-cards | start | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | wheel to the end | good-sideways-cards-alder 200x88, left of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-birch 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-cedar 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-elm 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-fern 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Tab | good-sideways-cards-hazel 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | wheel to the start | good-sideways-cards-hazel 200x88, right of the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-fern 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-elm 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-cedar 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-birch 200x88, in or cut by the view; the view at 0,0
+I14P7 webkit good-sideways-cards | Shift+Tab | good-sideways-cards-alder 200x88, in or cut by the view; the view at 0,0
+  3 passed (33.1s)

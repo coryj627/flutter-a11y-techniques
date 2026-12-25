@@ -1,0 +1,11 @@
+Tab after scrolling, on PageScaffold (origin/main 75ebffaf), widget test as macOS, view 400x600, 40 buttons, scrolled 768.
+fixed=false: the default. fixed=true: ReadingOrderTraversalPolicy(requestFocusCallback:) on a group OUTSIDE PageScaffold only; its own group round the body keeps the default.
+primary=null is the page before PR 272, primary=true the page since.
+fixed=false primary=null | keys from Back  | not scrolled (Page Down does nothing) | in view
+fixed=false primary=null | keys from B1    | Tab: B2 y=-664 OUT | B3 OUT | offset stays 768
+fixed=false primary=null | wheel from Back | Tab: B1 y=-696 OUT | B2 OUT | stays 768
+fixed=false primary=null | wheel from B1   | Tab: B2 y=-664 OUT | B3 OUT | stays 768
+fixed=false primary=true | keys from Back  | Tab: B1 y=-696 OUT | B2 OUT | stays 768
+fixed=false primary=true | the other three: as with null
+fixed=true               | from Back, keys (primary true) or wheel | B1 and B2 IN VIEW | offset 16
+fixed=true               | from B1, keys or wheel                  | B2 and B3 still OUT: the inner group has its own policy

@@ -1,0 +1,74 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/app/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void both(FocusNode node, {ScrollPositionAlignmentPolicy? alignmentPolicy, double? alignment, Duration? duration, Curve? curve}) {
+  node.requestFocus();
+  for (final p in [ScrollPositionAlignmentPolicy.keepVisibleAtEnd, ScrollPositionAlignmentPolicy.keepVisibleAtStart]) {
+    Scrollable.ensureVisible(node.context!, alignmentPolicy: p);
+  }
+}
+
+void main() {
+  Future<void> pump(WidgetTester tester, bool? primary, bool fixed) async {
+    tester.view.physicalSize = const Size(400, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final page = PageScaffold(title: 'P', primary: primary, children: [
+      for (var i = 1; i <= 40; i++) TextButton(onPressed: () {}, child: Text('B$i')),
+    ]);
+    await tester.pumpWidget(MaterialApp(
+      initialRoute: '/p',
+      routes: {
+        '/': (_) => const SizedBox(),
+        '/p': (_) => fixed ? FocusTraversalGroup(policy: ReadingOrderTraversalPolicy(requestFocusCallback: both), child: page) : page,
+      },
+    ));
+    await tester.pumpAndSettle();
+  }
+
+  String where(WidgetTester tester) {
+    final n = FocusManager.instance.primaryFocus!;
+    final t = find.descendant(of: find.byElementPredicate((e) => e == n.context), matching: find.byType(Text));
+    final name = t.evaluate().isEmpty ? (n.context?.widget.runtimeType.toString() ?? '?') : (t.evaluate().first.widget as Text).data;
+    final r = n.rect;
+    return '$name y=${r.top.round()}..${r.bottom.round()} ${r.top >= 55.9 && r.bottom <= 600.1 ? 'IN VIEW' : (name!.startsWith('B') && name.length < 4 ? 'OUT OF VIEW' : 'bar')}';
+  }
+
+  double px(WidgetTester tester) => Scrollable.of(tester.element(find.text('B1', skipOffstage: false))).position.pixels;
+
+  for (final fixed in [false, true]) {
+    for (final primary in <bool?>[null, true]) {
+      for (final how in ['keys from Back', 'keys from B1', 'wheel from Back', 'wheel from B1']) {
+        testWidgets('fixed=$fixed primary=$primary $how', (tester) async {
+          await pump(tester, primary, fixed);
+          Future<void> key(LogicalKeyboardKey k, {bool shift = false}) async {
+            if (shift) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+            await tester.sendKeyEvent(k);
+            if (shift) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+            await tester.pumpAndSettle();
+          }
+          await key(LogicalKeyboardKey.tab);
+          if (how.endsWith('B1')) await key(LogicalKeyboardKey.tab);
+          final from = where(tester);
+          for (var i = 0; i < 2; i++) {
+            if (how.startsWith('keys')) {
+              await key(LogicalKeyboardKey.pageDown);
+            } else {
+              await tester.sendEventToBinding(PointerScrollEvent(position: const Offset(200, 300), scrollDelta: const Offset(0, 435)));
+              await tester.pumpAndSettle();
+            }
+          }
+          final at = px(tester).round();
+          await key(LogicalKeyboardKey.tab);
+          final first = where(tester);
+          await key(LogicalKeyboardKey.tab);
+          // ignore: avoid_print
+          print('RESULT fixed=$fixed primary=$primary | $how | from $from | scrolled $at | Tab: $first | Tab: ${where(tester)} | now ${px(tester).round()}');
+        }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
+      }
+    }
+  }
+}

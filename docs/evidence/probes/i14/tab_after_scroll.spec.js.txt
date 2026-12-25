@@ -1,0 +1,42 @@
+// I14 probe, round 7 (FL-826): where Tab and Shift+Tab leave a control with
+// focus after its view was scrolled away from it. Run once on the app with
+// requestFocusCallback taken out of both examples (the default), once as
+// committed.
+import { test } from '@playwright/test';
+import { byId, exampleHeading, tabTo, technique } from './support/techniques.js';
+const { open } = technique('I14', { ready: exampleHeading, settle: 600 });
+const look = (page) => page.evaluate(() => {
+  const e = document.activeElement.closest('[flt-semantics-identifier]');
+  if (!e) return document.activeElement.tagName;
+  let v = e.parentElement;
+  while (v && !/scroll|hidden/.test(getComputedStyle(v).overflow)) v = v.parentElement;
+  const a = e.getBoundingClientRect(); const b = v.getBoundingClientRect();
+  const where = a.bottom <= b.top ? 'above' : a.top >= b.bottom ? 'below' : a.right <= b.left ? 'left of' : a.left >= b.right ? 'right of' : 'in or cut by';
+  return `${e.getAttribute('flt-semantics-identifier').replace('i14-', '')} ${Math.round(a.width)}x${Math.round(a.height)}, ${where} the view; the view at ${Math.round(v.scrollTop)},${Math.round(v.scrollLeft)}`;
+});
+const browserName = process.env.I14_BROWSER;
+test.use({ browserName });
+{
+  {
+    for (const [slug, first, how] of [['good-controls-inside', 'save-booking', 'keys'], ['good-controls-inside', 'save-booking', 'wheel'], ['good-sideways-cards', 'alder', 'wheel']]) {
+      test(`${slug} ${how}`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await open(page, slug);
+        await tabTo(page, byId(page, `i14-${slug}-${first}`));
+        const press = async (key) => { await page.keyboard.press(key); await page.waitForTimeout(400); };
+        const scroll = async (to) => {
+          if (how === 'keys') { for (let i = 0; i < 12; i++) await press(to > 0 ? 'PageDown' : 'PageUp'); return; }
+          await page.mouse.move(160, 250);
+          await page.mouse.wheel(slug.includes('cards') ? to * 4000 : 0, slug.includes('cards') ? 0 : to * 4000);
+          await page.waitForTimeout(500);
+        };
+        const say = (what, at) => console.log(`I14P7 ${browserName} ${slug} | ${what} | ${at}`);
+        say(`start`, await look(page));
+        await scroll(1); say(`${how} to the end`, await look(page));
+        for (let i = 0; i < 5; i++) { await press('Tab'); say('Tab', await look(page)); }
+        await scroll(-1); say(`${how} to the start`, await look(page));
+        for (let i = 0; i < 5; i++) { await press('Shift+Tab'); say('Shift+Tab', await look(page)); }
+      });
+    }
+  }
+}
