@@ -219,7 +219,7 @@ test.describe('the drag', () => {
       expect(await order(page)).toBe(START);
       const from = await handle(page, slug, 'Lake loop');
       await drag(page, from, to(from.x));
-      expect(await order(page)).toBe('Mill path, Lake loop, Fern walk, Ridge way');
+      await expect.poll(() => order(page)).toBe('Mill path, Lake loop, Fern walk, Ridge way');
       await expect(status(page, slug)).toHaveText('Lake loop is now 2 of 4');
     });
   }
@@ -233,7 +233,7 @@ test.describe('the drag', () => {
       await drag(page, { x: view / 2, y: from.y }, { x: view / 2, y: to.y });
       expect(await order(page)).toBe('Lake loop, Mill path, Fern walk | Ridge way');
       await drag(page, await handle(page, slug, 'Lake loop'), { x: view / 2, y: to.y });
-      expect(await order(page)).toBe('Mill path, Fern walk | Ridge way, Lake loop');
+      await expect.poll(() => order(page)).toBe('Mill path, Fern walk | Ridge way, Lake loop');
       await expect(status(page, slug)).toHaveText('Lake loop is now in Saturday');
     });
   }
@@ -244,7 +244,7 @@ test.describe('the drag', () => {
     await open(page, 'bad-actions-only');
     const [from, next] = [await handle(page, 'bad-actions-only', 'Lake loop'), await middle(page, 'Mill path')];
     await drag(page, from, { x: from.x, y: next.y + (next.y - from.y) / 3 });
-    expect(await order(page)).toBe('Mill path, Lake loop, Fern walk, Ridge way');
+    await expect.poll(() => order(page)).toBe('Mill path, Lake loop, Fern walk, Ridge way');
   });
 });
 
