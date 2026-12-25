@@ -486,7 +486,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     for (const extra of ['Back button', 'heading level 1 Another screen', 'Good example for Drag and drop alternatives. Material.', 'heading level 3 Ideas', 'end of group']) {
       expect(verdict('bad-actions-only', 'walk', [extra, ...read4]), extra).toBe('wrong');
     }
-    expect(verdict('bad-actions-only', 'walk', ['Lake loop group', ...read4.slice(1)])).toBe('wrong');
+    for (const p of ['Lake loop group', 'group Lake loop']) expect(verdict('bad-actions-only', 'walk', [p, ...read4.slice(1)]), p).toBe('wrong');
     expect(verdict('bad-actions-only', 'walk', [...TRAILS, 'Nothing moved yet group'])).toBe('wrong');
   });
 
