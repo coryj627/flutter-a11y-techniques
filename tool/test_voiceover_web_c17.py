@@ -115,7 +115,7 @@ async function run(sc, more = {}) {
   const sayAt = (p, after) => { told.push(vo.now() + after); vo.say(p, after); };
   if (more.beside) vo.say(more.beside.phrase, more.beside.at);
   const said = (key) => sc.say?.[key] ?? RIGHT[slug][key];
-  let slide = 1; let moves = 0; let states = 0;
+  let slide = 1; let moves = 0; let states = 0; let looks = 0;
   // With `drops`, a VoiceOver that says each stop's words, 75 ms a character
   // and 1.3 s, and its hint 1.5 s later, as late as speech_end.js waits for
   // it; and that takes back the words of a command sent while it was still
@@ -172,7 +172,9 @@ async function run(sc, more = {}) {
   const attempt = async () => {
     try {
       await vo.run(w.walk({
-        browser: 'chromium', slug, log: begin('chromium', slug), now: vo.now, wait: vo.wait,
+        browser: 'chromium', slug, log: begin('chromium', slug), wait: vo.wait,
+        // With `ticks`, the clock goes on by 1 ms each time it is looked at.
+        now: () => vo.now() + (sc.ticks ? (looks += 1) : 0),
         readPhrase: async () => {
           const phrase = await (sc.drops ? hears() : vo.readPhrase());
           if (sc.deaf && states > 1) throw new Error('AppleScript failed');
@@ -941,11 +943,11 @@ class TheWaitBeforeEachCommand(WalkCase):
         """A copy of the walk in which the wait number `n` is left out, all with None."""
         with open(WALKS, encoding="utf-8") as f:
             source = f.read()
-        wait = "const ready = () => end.finished(() => ear.quiet(1, 1));"
+        wait = "const ready = () => end.finished(() => ear.quiet(20, 20));"
         self.assertEqual(source.count(wait), 1)
         self.assertEqual(source.count("await ready();"), 3)
         left_out = "true" if n is None else f"waits++ === {n}"
-        source = source.replace(wait, f"let waits = 0; const ready = async () => {{ if (!({left_out})) await end.finished(() => ear.quiet(1, 1)); }};")
+        source = source.replace(wait, f"let waits = 0; const ready = async () => {{ if (!({left_out})) await end.finished(() => ear.quiet(20, 20)); }};")
         path = os.path.join(folder, f"without_{n}.mjs")
         with open(path, "w", encoding="utf-8") as f:
             f.write(source.replace("from './", f"from '{os.path.dirname(WALKS)}/"))
@@ -1000,6 +1002,14 @@ class TheWaitBeforeEachCommand(WalkCase):
                         got = run(slug, late={"walk": hint}, lateBy=2400)
                         self.assertIn("later: ", got["lines"][-1])
                         self.assert_fails(got, slug, "walk")
+
+    def test_a_clock_that_ticks_between_any_two_looks_at_it(self):
+        """The listener's `quiet` then makes no read if it is given 1 ms, and
+        the wait stops the attempt."""
+        for slug, got in zip(RIGHT, run_all([{"slug": s, "ticks": True} for s in RIGHT])):
+            with self.subTest(slug):
+                self.assertIsNone(got["error"], got["lines"])
+                self.assertEqual(verdicts(got), {k: "right" for k in RIGHT[slug]}, got["lines"])
 
     def test_a_slow_start_does_not_use_the_wait_up(self):
         for slug, call in (("good-material", "click"), ("bad-swipe-only", "click"), ("bad-swipe-only", "startOnBack")):

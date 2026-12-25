@@ -575,10 +575,11 @@ export async function walk({
 
   await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
     // Before every command: until VoiceOver has finished with the one before.
-    const ready = () => end.finished(() => ear.quiet(1, 1));
+    // (20 ms, for one read: with 1, `quiet` makes none if the clock ticks as it begins.)
+    const ready = () => end.finished(() => ear.quiet(20, 20));
     // One read first: else the phrase from before the click, read once it has
     // been sent, is taken for the click's own.
-    await ear.quiet(1, 1);
+    await ear.quiet(20, 20);
     await end.command(click)();
     if (!ROWS[slug].next) {
       await ready();
