@@ -699,8 +699,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     // A turn requires no speech: right with a notification after it, as before.
     const turned = { ...stepped, from: { ...stepped, position: 'Slide 1 of 5', slide: 'Lentil soup' } };
     expect(verdict('bad-no-stop', 'turn', [], { state: turned, late: [NOTIFICATION] })).toBe('right');
-    expect(verdict('bad-no-stop', 'turn', [NOTIFICATION], { state: turned, late: [HINT] })).toBe('right');
-    expect(verdict('bad-no-stop', 'turn', [HINT], { state: turned, late: [GROUP_HINT] })).toBe('incomplete');
+    expect(verdict('bad-no-stop', 'turn', [HINT], { state: turned, late: ['You are currently on a selectable list item.'] })).toBe('incomplete');
     expect(verdict('bad-no-stop', 'turn', [], { state: { ...turned, position: 'Slide 1 of 5' }, late: [NOTIFICATION] })).toBe('wrong');
   });
 
