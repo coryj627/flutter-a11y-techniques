@@ -10,6 +10,7 @@ and rescued by the retry. That the listener itself loses nothing is
 test_vo_listener.py's."""
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -37,6 +38,18 @@ HINTS = [HINT,
          "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow",
          "You are currently on a list, inside of web content. To move between items in this list, press "
          "Control-Option-Right Arrow or Control-Option-Left Arrow."]
+ROLE_OF = {"title": "heading level 1", "text": "selectable text",
+           # Not recorded: what such a stop might say.
+           "landmark": "navigation", "list": "list", "current": "text", "list-end": "list", "landmark-end": "group"}
+
+
+def own_hint(slug, row):
+    """A hint that names the role the row has."""
+    if row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current"):
+        return HINT
+    return f"You are currently on a {ROLE_OF[row]}, inside of web content." + LEAVE
+
+
 NOTIFICATION = "Claude, Done, all finished group To open the notifications menu, press Control-Option-N."
 MIXED = "Claude, Review complete, Garden button 2 of 3"
 SLUGS = ["good-material", "good-cupertino", "bad-current-looks-only", "bad-no-landmark"]
@@ -44,7 +57,7 @@ SLUGS = ["good-material", "good-cupertino", "bad-current-looks-only", "bad-no-la
 
 def node(script):
     code = f"import * as w from {json.dumps(WALKS)};\n" + script
-    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True, check=True)
+    out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True)
     return out.stdout.strip()
 
 
@@ -68,7 +81,7 @@ class WholePhrasesOnly(unittest.TestCase):
                 for phrases in lists:
                     with self.subTest(slug=slug, row=row):
                         self.assertEqual(judge(slug, row, phrases), "right")
-                        self.assertEqual(judge(slug, row, phrases + [HINT]), "right", "a hint is not speech")
+                        self.assertEqual(judge(slug, row, phrases + [own_hint(slug, row)]), "right", "a hint is not speech")
                         self.assertEqual(judge(slug, row, phrases + ["Back button"]), "wrong")
                         for i, phrase in enumerate(phrases):
                             longer = phrases[:i] + [phrase + " navigation"] + phrases[i + 1:]
@@ -77,19 +90,24 @@ class WholePhrasesOnly(unittest.TestCase):
 
     def test_each_defect_heard_as_right_is_wrong(self):
         # What the good example says, in the bad one's row, and the reverse.
-        good = EXPECTED["good-material"]["current"][0]
-        bad = EXPECTED["bad-current-looks-only"]["current"][0]
-        self.assertNotEqual(good, bad)
-        self.assertEqual(judge("bad-current-looks-only", "current", good), "wrong")
-        self.assertEqual(judge("good-material", "current", bad), "wrong")
+        bad = ["Watering cans button 3 of 3"]
+        self.assertEqual(EXPECTED["bad-current-looks-only"]["current"], [bad])
+        for good in (["Watering cans 3 of 3"], ["Watering cans"]):
+            self.assertIn(good, EXPECTED["good-material"]["current"])
+            self.assertEqual(judge("bad-current-looks-only", "current", good), "wrong")
+        # FL-315 back: the item's text as its own label.
+        for phrase in (bad[0], "Watering cans group (3 of 3) 3 of 3", "Watering cans empty group (3 of 3) 3 of 3"):
+            for slug in ("good-material", "good-cupertino", "bad-no-landmark"):
+                self.assertEqual(judge(slug, "current", [phrase]), "wrong", phrase)
         # The landmark, heard where bad-no-landmark has the next stop.
-        for row, phrase in [("list", "Breadcrumb navigation"), ("text", "end of Breadcrumb navigation")]:
+        for row, phrase in [("list", "Breadcrumb navigation"), ("list", "navigation Breadcrumb"),
+                            ("text", "end of Breadcrumb navigation"), ("text", "end of navigation")]:
             self.assertEqual(judge("bad-no-landmark", row, [phrase]), "wrong")
             self.assertEqual(judge("bad-no-landmark", row, [phrase] + EXPECTED["bad-no-landmark"][row][0]), "wrong")
 
-    def test_the_name_is_never_left_out(self):
+    def test_the_name_is_never_left_out_on_the_way_in(self):
         for row, short in [("landmark", "navigation"), ("landmark", "Breadcrumb"), ("landmark", "group"),
-                           ("landmark-end", "end of navigation"), ("landmark-end", "end of group")]:
+                           ("landmark-end", "end of navigation Breadcrumb"), ("landmark-end", "end of group")]:
             with self.subTest(row=row, short=short):
                 self.assertEqual(judge("good-material", row, [short]), "wrong")
 
@@ -106,17 +124,57 @@ class WholePhrasesOnly(unittest.TestCase):
             for (_, before), (row, lists) in zip(rows, rows[1:]):
                 with self.subTest(slug=slug, row=row):
                     self.assertNotIn([], lists)
-                    self.assertNotIn(lists[0][0], [p for one in before for p in one])
+                    for one in lists:
+                        self.assertNotIn(one[0], [p for other in before for p in other])
 
     def test_hints_are_taken_out_and_never_stand_in_for_speech(self):
         for hint in HINTS:
             with self.subTest(hint=hint):
-                self.assertEqual(judge("good-material", "text", ["Three cans are in stock.", hint]), "right")
+                # Before the row's own words it may be the row before's.
+                self.assertEqual(judge("good-material", "text", [hint, "Three cans are in stock."]), "right")
                 self.assertEqual(judge("good-material", "text", [hint]), "incomplete")
-                self.assertEqual(judge("good-material", "garden", ["Garden button 2 of 3 " + hint]), "right")
+                # After them it has to name the row's own role.
+                m = re.match(r"You are currently on a ([a-z ]+?(?: level 1)?)(?=[.,])", hint)
+                role = m and m[1]
+                self.assertEqual(judge("good-material", "text", ["Three cans are in stock.", hint]),
+                                 "right" if role in (None, "selectable text") else "wrong")
+                self.assertEqual(judge("good-material", "garden", ["Garden button 2 of 3 " + hint]),
+                                 "right" if role in (None, "button", "group") else "wrong")
                 self.assertEqual(judge("good-material", "garden", ["Garden button " + hint]), "wrong")
                 self.assertEqual(judge("good-material", "garden", [hint + " Garden button 2 of 3"]), "right")
                 self.assertEqual(judge("good-material", "garden", [hint + " Back button"]), "wrong")
+
+    def test_a_role_the_row_does_not_have_after_its_own_words_is_wrong(self):
+        open_rows = ("landmark", "list", "current", "list-end", "landmark-end")
+        controls = ["button", "link", "checkbox", "slider", "switch", "text field", "tab", "radio button"]
+        calls = []
+        for slug in SLUGS:
+            for row, lists in EXPECTED[slug].items():
+                button = row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current")
+                for role in controls + ["heading level 2", "selectable text", "group", "navigation", "text"]:
+                    if button:
+                        ok = role in ("button", "group")
+                    elif row in open_rows:
+                        ok = role not in controls
+                    else:
+                        ok = row == "text" and role == "selectable text"
+                    hint = f"You are currently on a {role}, inside of web content."
+                    calls += [[slug, row, own, hint, ok] for own, in lists]
+        got = json.loads(node("""
+const out = [];
+for (const [s, r, own, hint, ok] of %s) {
+  const want = ok ? 'right' : 'wrong';
+  const got = { after: w.judge(s, r, [own, hint]).verdict, same: w.judge(s, r, [`${own} ${hint}`]).verdict,
+    late: w.lateVerdict(s, r, [own], w.judge(s, r, [own]), [hint]).verdict,
+    'after a notification': w.judge(s, r, [own, %s, hint]).verdict };
+  for (const [how, v] of Object.entries(got)) if (v !== want) out.push([s, r, hint, how, v]);
+  if (w.judgeSoFar(s, r, [own, hint]).verdict !== (ok ? 'incomplete' : 'wrong')) out.push([s, r, hint, 'so far']);
+  // Before the row's words it is the row before's; alone, or late to a row with none, it says nothing.
+  if (w.judge(s, r, [hint, own]).verdict !== 'right') out.push([s, r, hint, 'before']);
+  if (w.judge(s, r, [hint]).verdict !== 'incomplete') out.push([s, r, hint, 'alone']);
+}
+console.log(JSON.stringify(out));""" % (json.dumps(calls), json.dumps(NOTIFICATION))))
+        self.assertEqual(got, [])
 
     def test_only_a_notification_is_incomplete(self):
         self.assertEqual(judge("good-material", "garden", [NOTIFICATION]), "incomplete")
@@ -239,11 +297,11 @@ class WalkCase(unittest.TestCase):
 class TheWalkItself(WalkCase):
     def test_a_right_walk_with_its_speech_and_hints_delayed(self):
         for slug in SLUGS:
-            for at in (0, 100, 1500, 3200):
-                with self.subTest(slug=slug, at=at):
+            for at, form in ((0, 0), (100, 1), (1500, 0), (2700, 1), (3200, 0)):
+                with self.subTest(slug=slug, at=at, form=form):
                     # The hint 400 ms after the words: for the last of these
                     # it is late, or comes in the next row.
-                    rows = {r: [[lists[0][0], at], [HINT, at + 400]] for r, lists in EXPECTED[slug].items()}
+                    rows = {r: [[lists[form % len(lists)][0], at], [own_hint(slug, r), at + 400]] for r, lists in EXPECTED[slug].items()}
                     got = walk(slug=slug, rows=rows)
                     self.assertIsNone(got["error"])
                     self.assertEqual(got["verdicts"], {r: "right" for r in EXPECTED[slug]})
@@ -284,6 +342,12 @@ class TheWalkItself(WalkCase):
                 self.assertEqual(got["error"], "the command failed")
                 self.assertIn("[verdict incomplete]", first_line(got, "good-material", row))
                 self.assert_rescued(got, "good-material")
+
+    def test_a_hint_that_says_the_current_page_is_a_button(self):
+        self.assert_fails(walk(rows={"current": [["Watering cans 3 of 3", 100], [HINT, 900]]}), "good-material", "current")
+        got = walk(during={"current": [[HINT, 50]]}, pageMs=400)
+        self.assert_fails(got, "good-material", "current")
+        self.assertIn("[late] You are currently on a button", first_line(got, "good-material", "current"))
 
     def test_a_wrong_reading(self):
         for row in ("title", "garden", "text"):

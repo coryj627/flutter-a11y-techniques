@@ -10,8 +10,9 @@
 // said of the same roles in committed recordings: S08's list and its
 // buttons ("list 3 items", "Milk button 1 of 3", "end of list") and S09's
 // named group ("Kitchen light group", "end of Kitchen light group"). The
-// rows with no such recording are marked "not heard yet". The first recording
-// decides them; until then nothing here is evidence.
+// rows with no such recording are marked "not heard yet" and have each form
+// that recordings of the nearest stops support. The first recording decides
+// which one stays; until then nothing here is evidence.
 //
 // listener.js reads VoiceOver from the first move until after the last
 // reading of the page, beside whatever the walk awaits. A row is one move,
@@ -29,7 +30,9 @@
 // A row in which only a hint or a notification was heard is incomplete: the
 // reader missed the stop's own speech. That hint can be the one of the row
 // before, read late: it is shown, and never stands for this row's speech. A
-// row that heard nothing is wrong, unless its move failed.
+// hint after the row's own words, late or not, is the row's: one that names a
+// role the row does not have is wrong (strayRole). A row that heard nothing is
+// wrong, unless its move failed.
 
 import { withListener } from './listener.js';
 
@@ -41,16 +44,22 @@ const LIST = {
   home: 'Home button 1 of 3',
   garden: 'Garden button 2 of 3',
 };
-const CURRENT = { current: 'Watering cans 3 of 3' }; // not heard yet
+// Not heard yet. With its place in the list, as S08's "Milk button 1 of 3", or
+// as text outside a list ("Milk"). Never "group" or "empty group": that is
+// FL-315, which the item's explicitChildNodes avoids.
+const CURRENT = { current: ['Watering cans 3 of 3', 'Watering cans'] };
 const LIST_END = { 'list-end': 'end of list' };
 const TEXT = { text: 'Three cans are in stock.' };
-// The name is what the technique is about, so no shorter form is right.
-const LANDMARK = { landmark: 'Breadcrumb navigation' }; // not heard yet
-const LANDMARK_END = { 'landmark-end': 'end of Breadcrumb navigation' }; // not heard yet
+// Not heard yet. The name first, as S09's group, or the role first, as S08's
+// "list Groceries 3 items". The name is what the technique is about, so the
+// way in always has it; the way out may not, as that list's "end of list".
+const LANDMARK = { landmark: ['Breadcrumb navigation', 'navigation Breadcrumb'] };
+const LANDMARK_END = { 'landmark-end': ['end of Breadcrumb navigation', 'end of navigation'] };
 
 const GOOD = { ...TITLE, ...LANDMARK, ...LIST, ...CURRENT, ...LIST_END, ...LANDMARK_END, ...TEXT };
 
-const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, phrase]) => [row, [[phrase]]]));
+/** One list for each form of a row's one phrase. */
+const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, forms]) => [row, [forms].flat().map((p) => [p])]));
 
 /**
  * slug -> row -> the lists of phrases the row may have, each the row's whole
@@ -141,6 +150,38 @@ export function speech(phrase) {
 /** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
 export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
+// The roles a hint may name after the row's own words, as recorded for
+// buttons, a heading and plain text.
+const BUTTON_ROLES = ['button', 'button, group', 'group'];
+const ROLES = {
+  title: ['heading level 1'],
+  home: BUTTON_ROLES,
+  garden: BUTTON_ROLES,
+  text: ['selectable text'],
+};
+// On the other rows no hint was recorded: any role but a control's.
+const CONTROL = /\b(?:button|link|check ?box|slider|switch|text field|tab)\b(?! group)/;
+const rolesOf = (slug, row) => (slug === 'bad-current-looks-only' && row === 'current' ? BUTTON_ROLES : ROLES[row]);
+
+/**
+ * The first role that a hint in `phrases` names after the row's own words,
+ * in an earlier phrase or in the same one, and that the row does not have,
+ * or null. A hint before them can be the row before's.
+ */
+function strayRole(slug, row, phrases) {
+  const roles = rolesOf(slug, row);
+  let own = false;
+  for (const phrase of phrases.filter((p) => !isNotification(p))) {
+    for (const { 0: hint, index } of phrase.matchAll(HINT_SENTENCES[0])) {
+      const role = hint.replace(/^You are currently (?:on|in) an? /, '').replace(/, inside of .*$/, '')
+        .replace(/, \d+ of \d+/, '').replace(/\.$/, '');
+      const refused = roles ? !roles.includes(role) : CONTROL.test(role);
+      if (refused && (own || speech(phrase.slice(0, index)) !== '')) return role;
+    }
+    own ||= speech(phrase) !== '';
+  }
+  return null;
+}
 
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
@@ -156,21 +197,25 @@ const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
  * notification was read together with page speech cannot be judged, so it is
  * set aside; the clean page speech is wrong if a phrase of it is in none of
  * the row's lists, if it is not in order part of one of them (said twice,
- * say, also after a notification), or if the clean speech before the first
- * such phrase is the start of none of them. Phrases added later change none
- * of these.
+ * say, also after a notification), if the clean speech before the first
+ * such phrase is the start of none of them, or if a hint after the row's own
+ * words names a role it does not have. Phrases added later change none of
+ * these.
  */
 function finalWrong(slug, row, phrases) {
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
   const mixed = (p) => mixedNotification([p]) !== null;
-  const clean = heardOf(phrases.filter((p) => !mixed(p)));
+  const unmixed = phrases.filter((p) => !mixed(p));
+  const clean = heardOf(unmixed);
   const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
   if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
   if (!lists.some((l) => isPart(clean, l))) return wrong(`expected ${shownLists(lists)}`);
   const first = phrases.findIndex(mixed);
   const before = heardOf(first === -1 ? phrases : phrases.slice(0, first));
   if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
+  const role = strayRole(slug, row, unmixed);
+  if (role) return wrong(`a hint after the row's own words says "${role}", which it is not`);
   return null;
 }
 

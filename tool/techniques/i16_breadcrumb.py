@@ -60,7 +60,7 @@ TALKBACK_METHOD = (
     "(`-landmark`), each crumb (`-home`, `-garden`), the current page at the end of the trail "
     "(`-current`) and the page's text (`-text`), five seconds each. Speech read from TalkBack's verbose "
     "log. Every row is judged as whole utterances, exactly those heard and in their order (\"== A / B\"), "
-    "the usage hint allowed once at the end. Each walk is judged whole: a wrong reading fails for good, "
+    "the usage hint allowed once at the end, but not on a current page that is text (`-current`). Each walk is judged whole: a wrong reading fails for good, "
     "and only a walk shown to be incomplete is walked again"
 )
 
@@ -81,5 +81,5 @@ VOICEOVER_WEB_METHOD = (
     "A row closes three seconds after its move; what is said after that is still the row's (\"[late]\"). "
     "Every phrase is judged whole, and with it the page the shop shows once the row has closed. A wrong "
     "phrase or reading fails for good; only an attempt cut short, or one that heard only a hint, with "
-    "nothing wrong so far is made again. No runner retries"
+    "nothing wrong so far is made again"
 )
