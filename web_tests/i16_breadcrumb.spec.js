@@ -72,15 +72,20 @@ function detailsOf(n) {
  *   document's title, the example's and not the shop page's;
  * - "generic" and "none" with no name, description or value: a plain element
  *   round others. On these pages: Flutter's own hosts, the elements that
- *   place the parts, and the two empty live regions of the engine. The view's
- *   host can take focus from a script, so `focusable` on one is dropped as
+ *   place the parts, and the two live regions of the engine, which are empty:
+ *   nothing in them gives a line, or is a text that repeats a name. A live
+ *   region that is not empty is a line. The view's host can take focus from a script, so `focusable` on one is dropped as
  *   well: one that is a Tab stop is for the keyboard tests to find;
  * - "InlineTextBox" under a text: a line of that text, once more;
  * - "StaticText" under a button, a link or a heading, if all the texts under
- *   it together are its name: the name once more.
+ *   it together are its name: the name once more. A text or a box that has a
+ *   detail of its own is shown.
  *
  * What is left out is only the line: what is in such a node is still shown.
- * A node that cannot be reached from the top is a line of its own.
+ * Ignored nodes are looked through: "in", "under" and "at the top" are said of
+ * the tree without them. A node whose parent is not in the tree, or does not
+ * list it, is read like the rest, after it and with no indent. Not told: a
+ * child that is listed and has no node; the shop's pages had none.
  * Gives [{ node, line }].
  */
 function linesOf(nodes) {
@@ -88,29 +93,35 @@ function linesOf(nodes) {
   const roleOf = (n) => n?.role?.value ?? 'no role';
   const childrenOf = (n) => (n.childIds ?? []).map((id) => byNodeId.get(id)).filter(Boolean);
   const letters = (text) => text.replace(/\s+/g, '');
-  const textsIn = (n) => (roleOf(n) === 'StaticText' ? (n.ignored ? '' : n.name?.value ?? '') : childrenOf(n).map(textsIn).join(''));
-  const isPlain = (n) => ['generic', 'none'].includes(roleOf(n)) && !inOneLine(n.name?.value)
-    && detailsOf(n).every((d) => d === 'focusable=true' || (!childrenOf(n).length && /^(live|atomic|relevant)=/.test(d)));
-  const lines = [];
-  const reached = new Set();
-  const add = (n, depth) => {
-    const role = roleOf(n) === 'StaticText' ? 'text' : roleOf(n);
-    lines.push({ node: n, line: '  '.repeat(depth) + [role, inOneLine(n.name?.value), ...detailsOf(n)].filter(Boolean).join(' ') });
-  };
-  const visit = (n, parent, depth, named) => {
-    reached.add(n);
+  const isText = (n) => roleOf(n) === 'StaticText' && !n.ignored;
+  const textsIn = (n) => (isText(n) ? n.name?.value ?? '' : childrenOf(n).map(textsIn).join(''));
+  const isPlain = (n, isEmpty) => ['generic', 'none'].includes(roleOf(n)) && !inOneLine(n.name?.value)
+    && detailsOf(n).every((d) => d === 'focusable=true' || (isEmpty && /^(live|atomic|relevant)=/.test(d)));
+  /**
+   * The lines of `n` and of what is under it, and whether they, or a text left
+   * out as a repeat, say something. `holder` is the nearest node round it that
+   * is not ignored, or null; `named` whether the name of one round it is told
+   * by the texts under that one.
+   */
+  const visit = (n, holder, named) => {
     const role = roleOf(n);
-    const drop = n.ignored || isPlain(n)
-      || (role === 'RootWebArea' && !parent)
-      || (role === 'InlineTextBox' && roleOf(parent) === 'StaticText')
-      || (role === 'StaticText' && named);
-    if (!drop) add(n, depth);
     const names = !n.ignored && ['button', 'link', 'heading'].includes(role) && letters(textsIn(n)) === letters(n.name?.value ?? '');
-    for (const child of childrenOf(n)) visit(child, n, drop ? depth : depth + 1, named || names);
+    const under = childrenOf(n).map((child) => visit(child, n.ignored ? holder : n, named || names));
+    const lines = under.flatMap((u) => u.lines);
+    const says = under.some((u) => u.says) || (isText(n) && inOneLine(n.name?.value) !== '');
+    const drop = n.ignored || isPlain(n, !says)
+      || (role === 'RootWebArea' && !holder)
+      || (detailsOf(n).length === 0 && ((role === 'InlineTextBox' && roleOf(holder) === 'StaticText') || (role === 'StaticText' && named)));
+    if (drop) return { lines, says };
+    const line = [role === 'StaticText' ? 'text' : role, inOneLine(n.name?.value), ...detailsOf(n)].filter(Boolean).join(' ');
+    return { lines: [{ node: n, line }, ...lines.map((l) => ({ ...l, line: `  ${l.line}` }))], says: true };
   };
-  for (const n of nodes) if (!n.parentId) visit(n, null, 0, false);
-  for (const n of nodes) if (!reached.has(n) && !n.ignored) add(n, 0);
-  return lines;
+  const isLost = (n) => n.parentId && !byNodeId.get(n.parentId)?.childIds?.includes(n.nodeId);
+  return [
+    ...nodes.filter((n) => !n.parentId).map((n) => visit(n, null, false)),
+    // Something was round these, and it is not known what: not the top.
+    ...nodes.filter(isLost).map((n) => visit(n, {}, false)),
+  ].flatMap(({ lines }) => lines);
 }
 
 /**
@@ -254,6 +265,74 @@ test.describe('what screen() leaves out of a tree, on made-up ones (no browser)'
     made.add(null, 'dialog', 'Lost', { parentId: 'gone' });
     expect(linesFrom(made.nodes)).toEqual(['no role', '  navigation Breadcrumb focusable=true', '    button Home disabled=true',
       '    button Garden', '      text Garden', '      text new', 'text Three', 'dialog Lost']);
+  });
+
+  // Pairs: the same tree with an ignored node that hides nothing, or that has
+  // something in it (Codex, round 7).
+  const ignored = { ignored: true };
+  /** Lines of a tree that is one text and, before it, what `build` adds. */
+  const withAdded = (build) => {
+    const made = madeUp(['text Three']);
+    build(made, made.nodes[2]);
+    return linesFrom(made.nodes).filter((l) => l !== 'text Three');
+  };
+  for (const [what, build, lines] of [
+    ['nothing', () => {}, []],
+    ['an ignored node', ({ add }, live) => add(live, 'none', '', ignored), []],
+    ['an ignored node in an ignored one', ({ add }, live) => add(add(live, 'none', '', ignored), 'none', '', ignored), []],
+    ['an ignored text', ({ add }, live) => add(live, 'StaticText', 'new', ignored), []],
+    ['a plain element', ({ add }, live) => add(live, 'generic'), []],
+    ['another empty live region', ({ add }, live) => add(live, 'generic', '', property('live', 'polite')), []],
+    ['a text', ({ add }, live) => add(live, 'StaticText', 'new'), ['generic live=polite', '  text new']],
+    ['a text in an ignored node', ({ add }, live) => add(add(live, 'none', '', ignored), 'StaticText', 'new'), ['generic live=polite', '  text new']],
+    ['a button in an ignored node', ({ add }, live) => add(add(add(live, 'none', '', ignored), 'button', 'Undo'), 'StaticText', 'Undo'), ['generic live=polite', '  button Undo']],
+    ['a dialog in an ignored node', ({ add }, live) => add(add(live, 'none', '', ignored), 'dialog'), ['generic live=polite', '  dialog']],
+    ['a dialog in two ignored nodes', ({ add }, live) => add(add(add(live, 'none', '', ignored), 'none', '', ignored), 'dialog'), ['generic live=polite', '  dialog']],
+  ]) {
+    test(`a live region with ${what}: ${lines.length ? 'shown' : 'no line'}`, () => {
+      expect(withAdded((made, top) => build(made, made.add(top, 'generic', '', property('live', 'polite'))))).toEqual(lines);
+    });
+  }
+
+  for (const role of ['button', 'link', 'heading']) {
+    test(`the texts under a ${role}, with ignored nodes between and beside them`, () => {
+      const inside = (build) => withAdded((made, top) => build(made, made.add(top, role, 'Home')));
+      // The name once more, however deep.
+      expect(inside(({ add }, n) => add(add(n, 'none', '', ignored), 'StaticText', 'Home'))).toEqual([`${role} Home`]);
+      expect(inside(({ add }, n) => { add(n, 'StaticText', 'Home'); add(n, 'StaticText', 'x', ignored); })).toEqual([`${role} Home`]);
+      expect(inside(({ add }, n) => add(add(n, 'StaticText', 'x', ignored), 'StaticText', 'Home'))).toEqual([`${role} Home`]);
+      // Something else.
+      expect(inside(({ add }, n) => { add(n, 'StaticText', 'Home'); add(add(n, 'none', '', ignored), 'StaticText', 'new'); })).toEqual([`${role} Home`, '  text Home', '  text new']);
+      expect(inside(({ add }, n) => add(n, 'StaticText', 'Home', { description: { value: 'old' } }))).toEqual([`${role} Home`, '  text Home description=old']);
+      // One that is itself ignored has no name to repeat.
+      expect(withAdded(({ add }, top) => add(add(top, role, 'Home', ignored), 'StaticText', 'Home'))).toEqual(['text Home']);
+      // A live region round the repeat is not empty.
+      expect(inside(({ add }, n) => add(add(n, 'generic', '', property('live', 'polite')), 'StaticText', 'Home'))).toEqual([`${role} Home`, '  generic live=polite']);
+    });
+  }
+
+  test('an inline text box, with an ignored node between it and its text, and under an ignored text', () => {
+    expect(withAdded(({ add }, top) => add(add(add(top, 'StaticText', 'new'), 'none', '', ignored), 'InlineTextBox', 'new'))).toEqual(['text new']);
+    // Nothing says it then but the box.
+    expect(withAdded(({ add }, top) => add(add(top, 'StaticText', 'new', ignored), 'InlineTextBox', 'new'))).toEqual(['InlineTextBox new']);
+  });
+
+  test('a root under an ignored node: at the top no line, in the page shown', () => {
+    const made = madeUp(['text Three']);
+    made.nodes[0].parentId = '0';
+    made.nodes.unshift({ nodeId: '0', ignored: true, role: { value: 'none' }, childIds: ['1'] });
+    expect(linesFrom(made.nodes)).toEqual(['text Three']);
+    expect(withAdded(({ add }, top) => add(add(top, 'none', '', ignored), 'RootWebArea', 'Another page'))).toEqual(['RootWebArea Another page']);
+  });
+
+  test('a node out of reach: silent ones no line, and through them what they hold', () => {
+    const gone = { parentId: 'gone' };
+    expect(withAdded(({ add }) => add(null, 'none', '', { ...gone, ...ignored }))).toEqual([]);
+    expect(withAdded(({ add }) => add(null, 'generic', '', gone))).toEqual([]);
+    expect(withAdded(({ add }) => add(add(null, 'none', '', { ...gone, ...ignored }), 'dialog', 'Lost'))).toEqual(['dialog Lost']);
+    expect(withAdded(({ add }) => add(null, 'RootWebArea', 'Lost', gone))).toEqual(['RootWebArea Lost']);
+    // Its parent is there and does not list it.
+    expect(withAdded(({ add }, top) => add(null, 'dialog', 'Lost', { parentId: top.nodeId }))).toEqual(['dialog Lost']);
   });
 });
 
