@@ -2,11 +2,11 @@
 // slide; what a click and each key does, with the browser's focus read from
 // document.activeElement; and every text written to Flutter's polite live
 // region. Then the web VoiceOver judge (vo/c17_vo_walks.js), on made-up
-// phrases. Spec: docs/specs/C17-carousel.md. Runs against the release build
-// in build/web.
+// phrases; tool/test_voiceover_web_c17.py runs its walk. Spec:
+// docs/specs/C17-carousel.md. Runs against the release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, ROWS, commands, judge, recordRow } from './vo/c17_vo_walks.js';
+import { ALL as WALKED, ROWS, commands, judge } from './vo/c17_vo_walks.js';
 
 const SLIDES = [
   ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
@@ -450,65 +450,12 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('good-material', 'next', [NEXT], { late: [NOTIFICATION] })).toBe('right');
   });
 
-  /**
-   * Runs the step row with a command that takes `takes` ms and fails if
-   * `fails`. `says` lists what VoiceOver says, [ms since the command was
-   * given, phrase]; the command, the reads and the waits move the clock.
-   * Returns the verdict, null if the row threw, the error, and the last
-   * record held or printed.
-   */
-  const slowStep = async (says, { fails = false, takes = 2000 } = {}) => {
-    let t = 0;
-    let sent = null;
-    let over = false;
-    const records = [];
-    // Lets whatever else is due run first, as a real wait or read does.
-    const tick = () => new Promise((done) => { setImmediate(done); });
-    const act = async () => {
-      sent = t;
-      for (; t < sent + takes && !over; t += 1) await tick();
-      if (fails) throw new Error('AppleScript failed');
-    };
-    let row = null;
-    let error = null;
-    try {
-      row = await recordRow({
-        browser: 'chromium', slug: 'good-material', key: 'step', before: 'a phrase', act,
-        read: async () => { await tick(); t += 20; return says.filter(([at]) => sent !== null && t >= sent + at).at(-1)?.[1] ?? 'a phrase'; },
-        // The command can end, or fail, within a wait.
-        wait: async (ms) => { t += ms; await tick(); await tick(); }, readState: async () => stepped,
-        log: { hold: (_, line) => records.push(line), print: (line) => records.push(line) }, ms: 3000, now: () => t,
-      });
-    } catch (e) { error = e; }
-    over = true;
-    return { verdict: row?.verdict ?? null, error, record: records.at(-1) };
-  };
-  const PLACE = 'Slide 2 of 5';
-
-  test('what VoiceOver says and replaces while a command runs is seen', async () => {
-    expect((await slowStep([[100, 'Back button'], [1000, PLACE]])).verdict).toBe('wrong');
-    expect((await slowStep([[100, PLACE], [1000, HINT]])).verdict).toBe('right');
-    expect((await slowStep([[100, HINT], [1000, PLACE]])).verdict).toBe('right');
-  });
-
-  test('the listening time is counted from the end of the command', async () => {
-    const row = await slowStep([[4800, PLACE]]);
-    expect(row.verdict).toBe('right');
-    expect(row.record).not.toContain('later: ');
-  });
-
-  test('a command that fails leaves what was heard held, and its error is thrown', async () => {
-    const bad = await slowStep([[100, 'Back button'], [1000, PLACE]], { fails: true });
-    expect(bad.error.message).toBe('AppleScript failed');
-    expect(bad.record).toContain('[verdict wrong]');
-    // Said as it fails, whether a read or a wait is under way: the read
-    // after that hears it.
-    for (let takes = 2000; takes < 2080; takes += 10) {
-      expect((await slowStep([[takes, 'Back button']], { fails: true, takes })).record, `${takes} ms`).toContain('[verdict wrong]');
-    }
-    const good = await slowStep([[100, PLACE]], { fails: true });
-    expect(good.error.message).toBe('AppleScript failed');
-    expect(good.record).toContain('[verdict incomplete]');
+  test('a position that is VoiceOver\'s last phrase already is not missed, and nothing else is forgiven', () => {
+    const silent = WALK.slice(2);
+    expect(verdict('good-widgets', 'walk', silent, { before: 'Slide 2 of 5' })).toBe('right');
+    expect(verdict('good-widgets', 'walk', silent, { before: 'Slide 1 of 5' })).toBe('wrong');
+    expect(verdict('good-widgets', 'walk', silent)).toBe('wrong');
+    expect(verdict('good-widgets', 'walk', WALK.slice(0, 8), { before: 'Saved: none' })).toBe('wrong');
   });
 
   test('both commands of the walks are given without Guidepup\'s own reads', async () => {

@@ -54,7 +54,9 @@ VOICEOVER_IOS_METHOD = (
     "`moveForward()` goes from the button into the new slide, up to the line Saved, without the "
     "tree being read first (`forward`). In `bad-swipe-only`, which has no button, `tap()` moves "
     "the cursor to the position and `moveForward()` goes on from there. In `bad-no-stop` the "
-    "cursor is put on Next slide and left there",
+    "cursor is put on Next slide and left there. In the two examples made of a `CarouselView` one "
+    "move, before the slide, gives no speech, shown as `(no speech)`: the stop that C07's FL-855 "
+    "describes. A second one, or one elsewhere, fails",
     "Spoken, in order",
 )
 
@@ -66,9 +68,8 @@ VOICEOVER_WEB_METHOD = (
     "focus, read in one browser call (`step`); then VO-Right goes from there to the end of the "
     "example (`walk`; in `bad-swipe-only`, which has no button, from the heading Example). In "
     "`bad-no-stop` nothing is done for five seconds, and the position is read before and after "
-    "(`turn`). VoiceOver's last phrase is read every 50 ms from the moment a command is given, "
-    "while it runs and after it. The page speech of a row must be what the row expects, in order, "
-    "each phrase once. A capture that has ended is judged by itself first, silence included; what "
-    "is said after it is marked `later`, and can make the row worse but never better. VoiceOver's "
-    "hints are shown and not judged"
+    "(`turn`). VoiceOver's last phrase is read throughout, with a pause of 50 ms between two "
+    "reads. The page speech of a row must be what the row expects, in order, each phrase once. "
+    "What is said once the row has been listened to is marked `later`, and can make it worse but "
+    "never better. VoiceOver's hints are shown and not judged"
 )

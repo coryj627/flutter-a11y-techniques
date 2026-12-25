@@ -151,8 +151,16 @@ settled there:
 
 ### Web VoiceOver
 
-The rows are in `web_tests/vo/c17_vo_walks.js`. Each phrase is judged
-whole, in order and once; hints are shown and not judged.
+The rows and the walk are in `web_tests/vo/c17_vo_walks.js`. The shared
+`web_tests/vo/listener.js` reads VoiceOver's last phrase throughout, with a
+pause of 50 ms, and gives each phrase to the row whose action had begun. Each
+phrase is judged whole, in order and once, as it comes; hints are shown and
+not judged. What is said once a row has been listened to can make it wrong
+and never right. The first move of `walk` can read the words that the step
+ended on, which VoiceOver's last phrase does not show again: the position is
+then not required there, and the record says so.
+`tool/test_voiceover_web_c17.py` runs the walk with stand-ins: a wrong phrase
+at every moment, with every call in turn slow and failing.
 
 | Row | Required | Allowed besides |
 | --- | --- | --- |
