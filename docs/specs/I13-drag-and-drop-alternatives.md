@@ -161,29 +161,33 @@ Space moves there, and which way (iOS).
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | As Android and as iOS. Guidelines in light and dark; 200% text at 320 by 640, choosing and moving. `good-cupertino`'s radio buttons and focus rings, by the painted pixels, in light and dark (FL-817, FL-431). Each trail is one node with its name, radio button, state and only the actions that apply to it; `good-widgets` has no such action, and its two lists a heading each; the group is named "Trail to move". A tap on a name chooses it. Buttons and the list's own actions take a trail to both ends and back; the buttons are disabled there (`CupertinoButton`: no state, FL-001). The drag from the handle moves, from the name does not. Tab order; Enter and Space keep focus on the button until the end, then FL-633: Mill path, chosen and moved with keys alone, comes back with one press more; Lake loop, both ways; and Mill path moved up to the start with plain Tab, where one press more moves nothing. `bad-actions-only` and `bad-drag-only`: no button and no stop but Back. `bad-focus-lost`: focus on "Move Lake loop down", which the next Enter presses. FL-811, FL-814 and FL-816, each with a control |
-| L3 web | The radio group, its named radio buttons, with nothing that has a role between, and the headings; the groups in the page; none of the list's actions in the page (FL-022); moves by click, each written to the live region, whose first text is "Nothing moved yet" (FL-010); `aria-disabled` at the ends (FL-001); the drag by mouse, with its control; Tab order, arrow keys, and where the browser's focus is after each move; FL-633, Mill path with keys alone and Lake loop both ways; Enter and Space on `good-cupertino` (FL-002). In `bad-focus-lost`, what is announced with the pointer on the button and at the page's corner. Every key is shown to have arrived. The web VoiceOver judge, on made-up phrases |
+| L3 web | The radio group, its named radio buttons, with nothing that has a role between, and the headings; the groups in the page; none of the list's actions in the page (FL-022); moves by click, each written to the live region, whose first text is "Nothing moved yet" (FL-010); `aria-disabled` at the ends (FL-001); the drag by mouse, with its control; Tab order, arrow keys, and where the browser's focus is after each move, and in between (`bad-focus-lost`: on `flutter-view`; the good examples: never off the button); FL-633, Mill path with keys alone and Lake loop both ways; Enter and Space on `good-cupertino` (FL-002). In `bad-focus-lost`, what is announced with the pointer on the button and at the page's corner. Every key is shown to have arrived. The web VoiceOver judge, on made-up phrases |
 | L3 Android | One node a trail: `RadioButton`, checked, clickable, and the list's actions; the actions performed, to both ends; the buttons tapped, to both ends; a tap on a name; the drag, with its control; Tab order and the whole round in the examples with no control; Enter, FL-633, Mill path with keys alone and Lake loop both ways, FL-813 |
 | L3 iOS | One element a trail, a selected button when chosen (FL-047); the buttons, to both ends; a tap on a name; the drag, with its control; Space, FL-633, Mill path with keys alone and Lake loop both ways, FL-813; no key, the arrow keys, Tab and Space, moves a trail in the examples with no control, where Space on Back leaves the example, the proof that keys arrive |
 | L4 TalkBack | `talkBackWalk`: TalkBack's focus is put on the chosen trail (name, role, state, "Actions available" where the list gives them) and on a move button; its click action is performed, and the new place is said with TalkBack's focus still there, but in `bad-focus-lost` it is on Back; then the list's own Move down on another trail, after which it is on Back (FL-814). The status line and the trails' order after each move. Each row whole, in order |
 | L4 VoiceOver iOS | `testVoiceOverSpeech`: the chosen trail and a move button read; after a double tap, the new place said by itself, and the cursor still on the button, shown by one move back and one forward; in `bad-focus-lost` it has gone to Back; and the trails' order. The two examples with no control walked from the first trail to the status line. Every phrase whole |
-| L4 VoiceOver web | Judged in `web_tests/vo/i13_vo_walks.js`, each phrase whole: the chosen radio button and a move button given DOM focus; after VoiceOver's own activation, the new place said, and in the page the status line, the trails' order, and DOM focus on the same button, or, in `bad-focus-lost`, on another trail's, which must be read; a walk from Back over the two examples with no control, which reads the trails and no control. `web_tests/vo/listener.js` hears VoiceOver from the first action to the end |
+| L4 VoiceOver web | Judged in `web_tests/vo/i13_vo_walks.js`, each phrase whole: the chosen radio button and a move button given DOM focus; after VoiceOver's own activation, the new place said, and in the page the status line, the trails' order, and DOM focus on the same button; in `bad-focus-lost` DOM focus on another trail's button, and VoiceOver ending there or at the top of the page, whether the new place was heard or not; a walk from Back over the two examples with no control, which reads the trails and no control. `web_tests/vo/listener.js` hears VoiceOver from the first action to the end |
 
 ### VoiceOver on the web: what a row requires, and what it allows
 
-No recording of I13 exists yet. An allowed form is one that a recording of
-another technique holds, or is marked. Everything else is wrong, and each form
-has a test that rejects it outside its row. A form marked "not heard yet" is
-one that recordings of the nearest kind of stop support; the first recording
-cuts the table to what was heard.
+I13's [first recording](../evidence/probes/i13/web-voiceover-first-recording.md)
+(2026-12-25, Chromium) failed on two things that this table did not have yet:
+the hint on the chosen radio button, and "Back" after the move in
+`bad-focus-lost`. "Heard" below means heard in it, in every attempt unless a
+number is given. A form that was not heard there is one that a recording of the
+nearest kind of stop holds, and says which. Everything else is wrong, and each
+form has a test that rejects it outside its row.
 
 VoiceOver's hints ("You are currently on a button") are no speech of a row, and
 a row with only a hint is incomplete. After the row's own words, or late, a hint
-must name a role the row has: on a radio button "radio button", "radio group" or
-"group"; on a button and after a step "button" or "group"; in a walk "selectable
-text", "text element" or a heading level the walk has. Any other is wrong, and
+must name a role the row has: on the chosen radio button "selected radio button"
+(heard, "You are currently on a selected radio button, 1 of 4."), "radio button",
+"radio group" or "group"; on a button and after a step "button" or "group"; in a
+walk "selectable text", "text element" or a heading level the walk has. Any other is wrong, and
 so is another word in a sentence on how to act ("To click this link"), but for
 the web area and the group round the element. Before the row's own words it may
-be the hint of the row before.
+be the hint of the row before. Only the role is judged: not the place ("1 of 4")
+that a hint gives, nor what it says the element is inside of.
 
 A required phrase that a later one has passed over is wrong at once, whether the
 row has ended or not. One that is missing at the end is wrong when the row has
@@ -194,16 +198,28 @@ Before VO-Space the pointer is moved to the corner of the page. A tooltip is
 announced when the pointer shows it, and the recordings of F12 and C16 suggest
 that the pointer follows VoiceOver's cursor: in `bad-focus-lost` the move would
 bring another trail's button under it, whose name goes into the same live
-element as the status line. The web tests show both, without VoiceOver.
+element as the status line. The web tests show both, without VoiceOver. In the
+recording no other trail's tooltip was heard.
 
 | Example | Row | Required | Allowed too, and where it was recorded |
 | --- | --- | --- | --- |
-| `good-material`, `good-cupertino`, `good-widgets` | `radio` | "Lake loop selected radio button" | ", 1 of 4" and "Trail to move radio group" in the same phrase: [F18](../evidence/F18/voiceover-web.md). The group's name before it, or as a phrase of its own: not heard yet |
-| the same | `button` | the button, by its whole name | " group" after it: [F12](../evidence/F12/voiceover-web.md), whose buttons are also directly inside the page's own unnamed group. "end of Trail to move radio group": F18, on a move with VO-Right; on a change of focus not heard yet |
-| `good-material`, `good-cupertino`, `good-widgets` | `step` | the status line's new text; in the page that text, the trails' new order, and focus on the button | the button read again, with " group" or not: not heard yet. In `good-widgets`, whose button gets a new name, that name alone: not heard yet; the nearest is [F18](../evidence/F18/voiceover-web.md)'s radio button, which said only "selected" when activated |
-| `bad-actions-only`, `bad-drag-only` | `walk` | the four trails in order, then "Nothing moved yet" | first the title, the "Bad example for" line, the "Defect:" line, "heading level 2 Example": [S05](../evidence/S05/voiceover-web.md), for its own pages; the instruction, and in `bad-drag-only` "heading level 3 Ideas" and "Saturday": not heard yet |
-| `bad-focus-lost` | `before`, `button` | the button, by its whole name | its own trail's group in the same phrase, "button Lake loop group": the form of [F17](../evidence/F17/voiceover-web.md)'s "Day button Calendar view group". The group's name before the button, by itself: heard with VO-Right in F18 ("Rating group"), on a change of focus not heard yet. Its tooltip, the name alone: F12. In `button`, "end of Lake loop group": not heard yet |
-| `bad-focus-lost` | `step` | "Fern walk is now 2 of 4"; in the page that text, the new order, and focus on "Move Lake loop down"; and that button, or its tooltip, read (if neither is, the row is incomplete) | both of them: F12, where the tooltip came after the status line, or after the button. In any other place beside the status line, and between the two: not heard yet. "end of Fern walk group", and "Lake loop group" before the button: not heard yet |
+| `good-material`, `good-cupertino`, `good-widgets` | `radio` | "Lake loop selected radio button" | ", 1 of 4" and "Trail to move radio group" in the same phrase: heard, as in [F18](../evidence/F18/voiceover-web.md). Not heard: the group's name before it, or as a phrase of its own, as F18 has it with VO-Right |
+| the same | `button` | the button, by its whole name | " group" after it: heard in five of eight attempts, as in [F12](../evidence/F12/voiceover-web.md), whose buttons are also directly inside the page's own unnamed group. Not heard: "end of Trail to move radio group", as F18 has it with VO-Right |
+| the same | `step` | the status line's new text: heard; in the page that text, the trails' new order, and focus on the button | In `good-widgets`, whose button gets a new name, that name alone: heard, before the status line. Not heard: the button read again with its role, as [C13](../evidence/C13/voiceover-web.md) has it |
+| `bad-actions-only`, `bad-drag-only` | `walk` | the four trails in order, then "Nothing moved yet": heard | first the title, the "Bad example for" line, the "Defect:" line, "heading level 2 Example" and the instruction, and in `bad-drag-only` "heading level 3 Ideas" and "Saturday": all heard |
+| `bad-focus-lost` | `before`, `button` | the button, by its whole name | its own trail's group in the same phrase, "button Lake loop group", and then its tooltip, the name alone: both heard. Not heard: the group's name before the button, by itself, and in `button` "end of Lake loop group", as F18 has both with VO-Right |
+| `bad-focus-lost` | `step` | in the page the status line's new text, the new order, and focus on "Move Lake loop down"; and that VoiceOver ends on that button, or at the top of the page (if neither is heard, the row is incomplete) | in any order, each once: "Fern walk is now 2 of 4" (one of three attempts), "Move Lake loop down button Lake loop group" (two), "Move Lake loop down" (two), "Back" (two), "Back Move buttons in the rows that move" (one). Not heard: "Back button"; "Back Back" and the title, as [C16](../evidence/C16/voiceover-web.md) has it; "end of Fern walk group", and "Lake loop group" by itself |
+
+**Why VoiceOver can end at the top in `bad-focus-lost`.** The move takes the
+pressed button's element out of the page. Just before, Flutter's engine gives
+DOM focus to `flutter-view`, the element round the whole page, and a few
+milliseconds later it goes to "Move Lake loop down" (FL-813). In two of the
+three attempts VoiceOver was heard at the top of the page, and the status line
+was not heard; in one of these it ended there. So the new place is announced in
+the page, and a VoiceOver user may not hear it. The row is right whichever way
+that goes. It is wrong if focus stays on the button that was pressed, or if that
+button or another trail's is read. In the good examples focus does not leave the
+button, "Back" is wrong, and the status line was heard in every attempt.
 
 No bare " group" is allowed on a radio button or on a trail. The probe's lists
 (d19 and d21 in `web_rows.txt`) had an unnamed group between the radio group and
@@ -236,5 +252,5 @@ the output of each platform.
 
 **Not done yet.** Android before 17; a real hardware keyboard on Android and
 iOS; TalkBack's own actions menu and gestures; Switch Access and Switch
-Control; VoiceOver's actions on iOS; VoiceOver on the web, whose walk is
-written and tested but not recorded; a horizontal list; right-to-left.
+Control; VoiceOver's actions on iOS; a recording of VoiceOver on the web
+that passes (the first one failed); a horizontal list; right-to-left.

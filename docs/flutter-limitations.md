@@ -12245,6 +12245,15 @@ yet), **Fixed in x.y** (verified on that version).
 - A screen reader loses its place too: after the button's click action
   TalkBack's focus, and after a double tap VoiceOver's cursor on iOS, go to
   the first control on the screen, Back (I13's `talkBackWalk` and `testVoiceOverSpeech`).
+- On the web VoiceOver can lose its place as well. Before the engine takes the
+  pressed button's element out of the page it gives DOM focus to
+  `flutter-view`, the element round the whole page (`semantics.dart`,
+  `SemanticsObject.dispose`, calls `safeRemoveSync`; source read), and then to
+  the next control, about 6 ms later in headless Chromium (order asserted by
+  I13's web test). In I13's first recording (macOS 27, Chromium) VoiceOver was
+  heard at the top of the page, "Back", in two of three attempts, and in those
+  the status line's new text was not heard
+  (`docs/evidence/probes/i13/web-voiceover-first-recording.md`).
 - Effect: a keyboard user who presses twice moves two things, and a screen
   reader user has to find the item again.
 - Workaround, in the SDK: buttons outside the rows, which never move (I13's
