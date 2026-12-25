@@ -40,9 +40,13 @@
 // What is promised: a phrase that stands for one wait and two reads is never
 // lost, from the first action until the walk has ended. (Two, since a read
 // may look at VoiceOver as it begins, and the next one only as it ends. The
-// wait counts from its call to its end.)
+// wait counts from its call to its end.) That holds while nothing blocks the
+// event loop: no listener in the same program hears through that. So an
+// action, a handler and every step of the walk must return, or await, at
+// once, as Guidepup's moves and Playwright's calls do.
 // What is not:
-// - a phrase that stands for less, or only while a read fails;
+// - a phrase that stands for less, or only while a read fails, or while
+//   something blocks the event loop;
 // - anything said after `giveUpAfter` reads, or waits, have failed in a row;
 // - words said again with nothing read between: they look like no speech.
 //
