@@ -363,6 +363,28 @@ selected one; how to act on it may name "tab" or "option". "To select this
 option" is VoiceOver's sentence for a radio button (F18), and its own strings
 have none for a tab: not heard yet.
 
+A role of more than one word is taken whole, so that its second word is not
+left as if it were the page's speech. I16's first recording failed on "You
+are currently on a selectable list item.", which is VoiceOver's hint on a text
+in a list item. No stop of I15 is one, so here that hint is known, and wrong at
+every stop. The others that could come here and would have been cut in two are
+"empty group" (recorded elsewhere), "list item", "clickable text", "clickable
+group", "selectable button", "text element", "text area", "radio group"
+and "navigation landmark" (none recorded).
+
+Each example's walk has the shared limit of 180 s an attempt. The longest is
+12 rows (the three examples with a landmark, when it is a stop of its own).
+At 8 s a row, the slowest of earlier walks, with every wait at its longest and
+30 s for the start, that is 161 s.
+
+While Back's tooltip is open, Chromium names the button "Back Back". Three of
+I16's attempts looked for a button named exactly "Back" then, and waited until
+their time was up. This walk starts in the same way, so it moves the pointer
+off Back first, finds Back with its tooltip open too, and gives up after ten
+seconds. Orders is looked up while VoiceOver's cursor is in the bar: a tab
+keeps its name while its tooltip is open, since it is an `aria-label`, and the
+buttons of `bad-no-current` have no tooltip (both measured without VoiceOver).
+
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
 | all but `bad-no-bypass` | `title` | "heading level 1 Home" | Hints with a Control-Option command |

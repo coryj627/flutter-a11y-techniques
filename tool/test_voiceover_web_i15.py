@@ -8,7 +8,9 @@ retry, are fed to tool/voiceover_web.py. Whatever was wrong before a failure
 must fail the run; what was right is incomplete and rescued by the retry.
 That the listening itself has no gap is test_vo_listener.py's."""
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -82,6 +84,14 @@ BUTTON = ["button", "button, group", "group"]
 TAB = ["tab", "tab, 2 of 3", "tab group", "group", "option"]
 SELECTED = [*TAB, "selected tab", "selected tab, 2 of 3"]
 ROLES = {*SELECTABLE, *BUTTON, *SELECTED, "heading level 1", "heading level 2", "navigation", "slider", "radio button, 3 of 5"}
+# Roles of two words or more, which no stop here has but for "tab group": a
+# pattern that takes the first word alone leaves the rest as speech.
+# "selectable list item" (I16), "selected radio button, 1 of 4" (I13) and
+# "empty group" are recorded.
+WHOLE = ["selectable list item", "list item", "selected radio button, 1 of 4", "empty group", "clickable text", "clickable group",
+         "selectable button", "text element", "text area", "tab group", "selected tab group", "tab panel", "tab button",
+         "radio group", "navigation landmark"]
+ROLES |= {*WHOLE}
 
 
 # What VoiceOver's sentences on how to act name, by the role: recorded, but
@@ -289,6 +299,23 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
         self.assertGreater(len(cases), 3000)
         self.assertEqual([], [(c, g) for c, g, w in zip(cases, got, want) if g != w][:3])
 
+    def test_a_role_of_two_words_is_not_cut_in_two(self):
+        said = [f"You are currently {at} {'an' if role[0] == 'e' else 'a'} {role}{place}{stop}" for at in ("on", "in") for role in WHOLE
+                for place in ("", ", inside of web content", ", inside of a list item", ", inside of an empty group") for stop in (".", "")]
+        got = json.loads(node(f"console.log(JSON.stringify({json.dumps(said)}.map((h) => [w.speech(h), w.speech(h + ' Orders button')])));"))
+        self.assertEqual([], [(h, g) for h, g in zip(said, got) if g != ["", "Orders button"]][:3])
+
+    def test_a_list_items_hint_names_the_wrong_role_at_every_stop(self):
+        # As I16 heard it: on a text in a list item, which no stop here is.
+        said = "You are currently on a selectable list item."
+        for slug in SLUGS:
+            for row, lists in FORMS[slug].items():
+                with self.subTest(slug=slug, row=row):
+                    got = json.loads(node(f"console.log(JSON.stringify(w.judge({json.dumps(slug)}, {json.dumps(row)}, "
+                                          f"{json.dumps([*lists[-1], said])}, {json.dumps(HINT)})));"))
+                    self.assertEqual(got["verdict"], "wrong")
+                    self.assertIn('a hint for "selectable list item" where the stop is', got["reason"])
+
     def test_a_sentence_on_how_to_act_names_a_role_too(self):
         click, option = f"To click this button, {DO}", f"To select this option, {DO}"
         text = "Two parcels are on their way."
@@ -408,7 +435,42 @@ class CommandsAndLateSpeech(unittest.TestCase):
 
     def test_the_spec_sends_no_command_of_its_own(self):
         with open(os.path.join(VO, "i15_navigation_structure_vo.spec.js"), encoding="utf-8") as f:
-            self.assertNotRegex(f.read(), r"voiceOver\.\w+\(")
+            spec = f.read()
+        self.assertNotRegex(spec, r"voiceOver\.\w+\(")
+        # Nor a lookup of its own that focuses a control: each is in the walks
+        # file, with a limit of ten seconds (the web spec tries them with the
+        # tooltips open).
+        self.assertNotIn(".focus(", spec)
+        self.assertEqual(spec.count("await focusBack(page);"), 1)
+        self.assertEqual(spec.count("() => focusOrders(page)"), 1)
+
+    def test_a_control_is_looked_for_ten_seconds_at_most_and_back_with_the_pointer_away(self):
+        self.assertEqual(json.loads(node(
+            "const asked = [];\n"
+            "const found = (names) => ({ or: (o) => found([...names, ...o.names]), names, focus: async (o) => { asked.push(['focus', names, o]); } });\n"
+            "const page = { mouse: { move: async (...at) => { asked.push(['pointer', ...at]); } }, getByRole: (r, o) => found([[r, o]]) };\n"
+            "await w.focusBack(page); await w.focusOrders(page);\n"
+            "console.log(JSON.stringify(asked));")),
+            [["pointer", 500, 600], ["focus", [["button", {"name": "Back"}]], {"timeout": 10000}],
+             ["focus", [["tab", {"name": "Orders", "exact": True}], ["button", {"name": "Orders", "exact": True}]], {"timeout": 10000}]])
+
+    def test_the_longest_walk_has_room_in_the_tests_time(self):
+        with open(os.path.join(VO, "i15_navigation_structure_vo.spec.js"), encoding="utf-8") as f:
+            spec = f.read()
+        with open(os.path.join(VO, "playwright.config.js"), encoding="utf-8") as f:
+            limit = math.prod(int(n) for n in re.search(r"^  timeout: ([\d *]+),$", f.read(), re.M).group(1).split("*"))
+        # The spec sets no limit of its own, so the shared one holds.
+        self.assertNotRegex(spec, r"setTimeout|test\.slow|timeout:")
+        # `entered` is a row of its own: 12 in the examples with a landmark.
+        self.assertEqual(max(len(rows) for rows in FORMS.values()), 12)
+        waits = [int(x) for x in re.findall(r"waitUntilQuiet\(page, \d+, (\d+)\)", spec)]
+        self.assertEqual(waits, [10000, 10000])
+        for slug, rows in FORMS.items():
+            # 8 s a row, the slowest of the F-series, each wait to its end
+            # (before the walk, after `home`, after `focused`), and 30 s for
+            # the start of VoiceOver and the page.
+            with self.subTest(slug=slug):
+                self.assertLessEqual(len(rows) * 8000 + sum(waits) + 10000 + 5000 + 30000, limit)
 
     def late(self, heard, late):
         return node("const h = %s; const l = %s; const [s, r] = ['good-navigation-bar', 'orders'];\n"

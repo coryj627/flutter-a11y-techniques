@@ -158,6 +158,28 @@ export function placeAfter(slug, row, phrases) {
 }
 
 /**
+ * Puts DOM focus on Back, where the walk starts. While Back's tooltip is
+ * open, Chromium names the button "Back Back", and a lookup by the exact name
+ * finds nothing: I16's first recording lost three attempts to that, each
+ * waiting for Back until the test's time was up. (The pointer seems to follow
+ * VoiceOver's cursor.) So the pointer is moved away first, Back is found with
+ * its tooltip open too, and a Back that is not found fails the attempt after
+ * ten seconds. Copied from web_tests/vo/i16_vo_walks.js.
+ */
+export async function focusBack(page) {
+  await page.mouse.move(500, 600);
+  await page.getByRole('button', { name: 'Back' }).focus({ timeout: 10000 });
+}
+
+/**
+ * Puts DOM focus on Orders in the bar: a tab, or in bad-no-current a button.
+ * A tab has a tooltip too, but its name is an aria-label, which stays the
+ * same while the tooltip is open; the button has none.
+ */
+export const focusOrders = (page) => page.getByRole('tab', { name: 'Orders', exact: true })
+  .or(page.getByRole('button', { name: 'Orders', exact: true })).focus({ timeout: 10000 });
+
+/**
  * What starts `row`: a move, Orders given DOM focus by `focusOrders()`, or
  * VoiceOver's own activation. Without the option Guidepup reads VoiceOver
  * itself before a command returns.
@@ -193,6 +215,18 @@ export function stateOf(slug, row) {
 // a tab has been recorded yet.
 
 /**
+ * A role as a hint names it, whole: the word that may stand before it
+ * ("selected", "selectable" and "empty" are recorded: "a selectable list
+ * item", I16; "clickable" is in VoiceOver's own strings), then a role of
+ * more than one word, or a heading's level, or one word. A role that is cut
+ * in two leaves its second word as if it were the page's speech.
+ */
+const ROLE = '(?:(?:selected|selectable|clickable|empty) )?(?:heading level \\d' +
+  '|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text (?:field|area|element)' +
+  '|search (?:field|text field)|check ?box|list item|combo box|list box|menu (?:item|bar)' +
+  '|(?:tab|radio) group|tab panel|[a-z]+ landmark|web (?:area|content)|alert dialog|[a-z]+)';
+
+/**
  * VoiceOver's own hints, which it reads after a pause on an element: where
  * the cursor is ("You are currently on a button, inside of web content.",
  * "You are currently in a group."), and how to act on it ("To click this
@@ -201,12 +235,12 @@ export function stateOf(slug, row) {
  * before or after it in the same phrase is still judged (Codex, round 4).
  */
 const HINT_SENTENCES = [
-  // Where the cursor is, in its exact shape: the role VoiceOver names (its
-  // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
+  // Where the cursor is, in its exact shape: the role VoiceOver names
+  // (ROLE), and where it is ("inside of web content"),
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:selected )?(?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|list box|menu (?:item|bar)|tab (?:group|panel)|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, group)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|tab (?:group|panel)|group|[a-z]+))?\.?/g,
+  new RegExp(`You are currently (?:on|in) (?:a|an) ${ROLE}(?:, \\d+ of \\d+)?(?:, group)?(?:, inside of (?:a |an )?${ROLE})?\\.?`, 'g'),
   // How to act, up to the exact key command, or two (a list's: S08), so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
@@ -262,7 +296,9 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
  * heading's as recorded (S06); a tab's as a radio button's was ("a radio
  * button, 3 of 5", "a selected radio button, 4 of 5", and "To select this
  * option", F18; VoiceOver's own strings hold no other for a control of that
- * kind), "selected" only where the row's destination is; and the landmark's where `home` may be it.
+ * kind), "selected" only where the row's destination is; and the landmark's
+ * where `home` may be it. No stop of these examples is a text in a list
+ * item, so "selectable list item" (I16) is wrong at each.
  */
 function rolesOf(slug, row) {
   const own = EXPECTED[slug][row].at(-1)[0];

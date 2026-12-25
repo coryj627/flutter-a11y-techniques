@@ -5,7 +5,7 @@
 // build/web.
 import { test, expect } from '@playwright/test';
 import { byId, exampleHeading, technique } from './support/techniques.js';
-import { observeOf, stateOf } from './vo/i15_vo_walks.js';
+import { focusBack, focusOrders, observeOf, stateOf } from './vo/i15_vo_walks.js';
 
 const { open, expectCount } = technique('I15', { countLabel: 'Activations', ready: exampleHeading, settle: 600 });
 
@@ -378,5 +378,36 @@ test('the VoiceOver walk\'s readings of the page are what its judge expects, bef
     await expect(page.getByText(TEXTS[1], { exact: true })).toBeVisible();
     await page.waitForTimeout(700);
     expect(await read(slug, 'opened'), slug).toEqual(stateOf(slug, 'opened'));
+  }
+});
+
+test('the VoiceOver walk finds Back and Orders, and reads the page, also while their tooltips are open', async ({ page }) => {
+  // I16's first recording lost three attempts to Back's tooltip (focusBack).
+  /** The pointer comes to `control` and stays until its tooltip is open, if it has one. */
+  const hover = async (control, tooltip) => {
+    const { x, y, width, height } = await control.boundingBox();
+    const element = await control.elementHandle();
+    await page.mouse.move(x + width / 2, y + height / 2);
+    // Flutter ties an open tooltip to its control with aria-owns.
+    if (tooltip) await expect.poll(() => element.getAttribute('aria-owns')).not.toBeNull();
+    else await page.waitForTimeout(1500);
+    return element;
+  };
+  for (const slug of SLUGS) {
+    await openApp(page, slug);
+    const back = page.getByRole('button', { name: 'Back', exact: true });
+    const orders = destination(page, slug, 'Orders');
+    await byId(page, `i15-${slug}-action`).focus();
+    await hover(back, true);
+    // What I16's first recording waited for is not there.
+    await expect(back, slug).toHaveCount(0);
+    await focusBack(page);
+    await expect(back, slug).toBeFocused();
+    // A tab keeps its name; the buttons of bad-no-current have no tooltip.
+    const element = await hover(orders, BARS.includes(slug));
+    if (!BARS.includes(slug)) expect(await element.getAttribute('aria-owns'), slug).toBeNull();
+    await focusOrders(page);
+    await expect(orders, slug).toBeFocused();
+    for (const name of ['page', 'title', 'focus']) expect(await observeOf(page)[name](), `${slug} ${name}`).toBe(stateOf(slug, 'focused')[name]);
   }
 });

@@ -14,13 +14,9 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, abortedRecord, commandOf, observeOf, walkAll } from './i15_vo_walks.js';
+import { ALL, abortedRecord, commandOf, focusBack, focusOrders, observeOf, walkAll } from './i15_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="i15-${slug}-${name}"]`);
-
-/** Orders in the bar: a tab, or in bad-no-current a button. */
-const orders = (page) => page.getByRole('tab', { name: 'Orders', exact: true })
-  .or(page.getByRole('button', { name: 'Orders', exact: true }));
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -36,13 +32,13 @@ for (const slug of ALL) {
     await part(page, slug, 'open').click();
     await expect(page.getByText('Two parcels are on their way.', { exact: true })).toBeVisible();
     await waitUntilQuiet(page, 2000, 10000);
-    await page.getByRole('button', { name: 'Back', exact: true }).focus();
+    await focusBack(page);
     await waitUntilQuiet(page, 2000, 10000);
     const verdicts = await walkAll({
       browser: browserName,
       slug,
       log,
-      command: (row) => commandOf(row, voiceOver, () => orders(page).focus()),
+      command: (row) => commandOf(row, voiceOver, () => focusOrders(page)),
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page),
