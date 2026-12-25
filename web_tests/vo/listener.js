@@ -24,12 +24,16 @@
 //   until the next row's action, that is, to the row before, and then it is
 //   late. Before the first action it belongs to no row, and is not handed on.
 // - Every new phrase is handed on at once, before anything else is read:
-//   judge it there, and hold what is already wrong.
+//   judge it there, and hold what is already wrong. The handler must do its
+//   work before it returns. It is not waited for, since a slow one would keep
+//   the next read waiting; one that returns a promise fails the walk.
 // - After a failure no attempt can be right, so the first one is thrown;
 //   what was said until then has been handed on.
 //
-// What is promised: a phrase that stands for one wait and one read is never
-// lost, from the first action until the walk has ended. What is not:
+// What is promised: a phrase that stands for one wait and two reads is never
+// lost, from the first action until the walk has ended. (Two, since a read
+// may look at VoiceOver as it begins, and the next one only as it ends.)
+// What is not:
 // - a phrase that stands for less, or only while a read fails;
 // - anything said after `giveUpAfter` reads, or waits, have failed in a row;
 // - words said again with nothing read between: they look like no speech.
@@ -69,24 +73,28 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
   const throwFailure = () => {
     if (failure) throw failure.error;
   };
-
-  /** Awaits `call()`; false if it failed. */
-  const survives = async (call) => {
+  /** Gives what `call()` does. Its failure is kept as it happens, if it is the first. */
+  const kept = async (call) => {
     try {
-      await call();
-      return true;
+      return await call();
     } catch (error) {
       failure ??= { error };
-      return false;
+      throw error;
     }
   };
+  /** Awaits `call()`; false if it failed. */
+  const survives = (call) => kept(call).then(() => true, () => false);
 
   const read = async () => {
     const phrase = String((await readPhrase()) ?? '').replace(/\s+/g, ' ').trim();
     if (phrase === last) return;
     last = phrase;
     changedAt = now();
-    if (phrase !== '') row?.onPhrase(phrase, row.late);
+    const answer = phrase === '' ? null : row?.onPhrase(phrase, row.late);
+    if (typeof answer?.then === 'function') {
+      answer.then(null, () => {});
+      throw new Error('onPhrase returned a promise: it must do its work before it returns');
+    }
   };
 
   const poll = async () => {
@@ -110,31 +118,32 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
      * One row: reads once more for the row before, runs `action()`, listens
      * for `ms` from when that has ended, and closes with a read that began
      * after those. `onPhrase(phrase, late)` gets every new phrase from the
-     * action until the next row's, `late` those after the closing read.
-     * Returns what `action` returned. If anything failed before the action,
-     * that is thrown and the action not run; if within the row, it is thrown
-     * at the close, since a failed read or wait cuts nothing short: judge a
-     * row as whole only once this has returned.
+     * action until the next row's, `late` those after the closing read; it
+     * must not be async. Returns what `action` returned. If anything failed
+     * before the action, that is thrown and the action not run; if within the
+     * row, it is thrown at the close, since a failed read or wait cuts
+     * nothing short: judge a row as whole only once this has returned.
      */
     async row(onPhrase, action, ms) {
       const mine = { onPhrase, late: false };
       const result = await afterRead(() => true, () => {
         throwFailure();
         row = mine;
-        return action();
+        return kept(action);
       });
       const end = now() + ms;
       await afterRead((began) => began >= end, () => {
-        throwFailure();
         mine.late = true;
+        throwFailure();
       });
       return result;
     },
 
     /**
      * Waits until VoiceOver's last phrase has not changed for `quietMs`, at
-     * most `limitMs`. What is said meanwhile is the last row's, and late. A
-     * failure is thrown by the next row, or at the end.
+     * most `limitMs`, both to within one wait and one read. What is said
+     * meanwhile is the last row's, and late. A failure is thrown by the next
+     * row, or at the end.
      */
     async quiet(quietMs, limitMs) {
       const since = now();
