@@ -33,8 +33,8 @@ the panel.
 | Limitation ([FL-850](../flutter-limitations.md#fl-850)) | Limitation ([FL-850](../flutter-limitations.md#fl-850), [FL-320](../flutter-limitations.md#fl-320)) | Limitation ([FL-851](../flutter-limitations.md#fl-851), [FL-852](../flutter-limitations.md#fl-852), [FL-853](../flutter-limitations.md#fl-853)) |
 
 The statuses follow the owner's standing rule: a requirement that no
-documented parameter meets makes the platform a limitation. They are for
-the principal to confirm with the owner before merge.
+documented parameter meets makes the platform a limitation. The owner
+confirmed all three on 2026-12-24.
 
 The reasons:
 
@@ -241,7 +241,8 @@ widget tests (as Android and as iOS), in Chromium, on the Android emulator
 and in the iOS simulator, with native tabs or a plain HTML version of
 APG's pattern beside them. It found FL-850 to FL-854 below. A good example
 exists on every platform, and on each at least one requirement is not met,
-so all three platforms are limitations, to be confirmed with the owner.
+so all three platforms are limitations, as the owner confirmed on
+2026-12-24.
 
 ### The tabs, the list and the panel
 
