@@ -1,0 +1,74 @@
+import XCTest
+
+// Throwaway probe (I15): every move of VoiceOver's cursor, back and then
+// forward, on the Orders screen after a double tap on Orders. On the
+// committed examples. Kept as docs/evidence/probes/i15/.
+final class ProbeI15BackUITests: XCTestCase, TechniqueUITest {
+  static let technique = "I15"
+  let app = XCUIApplication()
+
+  private func log(_ s: String) { print("I15BACK \(s)") }
+
+  private func titles() -> String {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Home' OR label == 'Orders'"))
+      .allElementsBoundByIndex.map { "\($0.label) type=\($0.elementType.rawValue)" }.joined(separator: ", ")
+  }
+
+  func testBack() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func said(_ f: () throws -> String) -> String {
+      do { return VoiceOverWalk.normalized(try f()) } catch let e as NSError { return "(\(e.domain) \(e.code))" }
+    }
+    // (example, seconds to wait after the double tap, VoiceOver off and on
+    // again, the cursor brought to Orders by a walk from the top)
+    let runs: [(String, UInt32, Bool, Bool)] = [
+      ("good-navigation-bar", 6, false, true),
+      ("good-navigation-bar", 6, false, false),
+      ("good-navigation-bar", 20, false, true),
+      ("good-navigation-bar", 6, true, true),
+      ("bad-no-current", 6, false, true),
+      ("bad-no-bypass", 6, false, true),
+      ("bad-no-bypass", 6, false, false),
+    ]
+    for (n, (slug, wait, restart, walked)) in runs.enumerated() {
+      let id = "\(n + 1) \(slug)"
+      log("\(id): wait \(wait) s, VoiceOver restarted: \(restart), page walked before: \(walked)")
+      open(slug, waitingFor: element("i15-\(slug)-open"), settle: 500_000)
+      element("i15-\(slug)-open").tap()
+      XCTAssertTrue(element(labelled: "Two parcels are on their way.").waitForExistence(timeout: 5))
+      usleep(700_000)
+      let name = slug == "bad-no-current" ? "Orders" : "Orders\nTab 2 of 3"
+      let frame = app.buttons[name].frame
+      let at = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      if walked {
+        for i in 1...9 { log("\(id) home forward \(i): \(said { try vo.moveForward().utterance })") }
+      }
+      at.tap()
+      sleep(2)
+      log("\(id) on: \(said { try vo.currentSpeech().utterance })")
+      at.doubleTap()
+      sleep(wait)
+      XCTAssertTrue(element(labelled: "Three orders in the last 30 days.").exists)
+      log("\(id) titles in the tree: \(titles())")
+      if restart {
+        try vo.disable()
+        sleep(2)
+        try vo.enable()
+        sleep(2)
+        log("\(id) restarted: \(said { try vo.currentSpeech().utterance })")
+      }
+      for i in 1...9 { log("\(id) back \(i): \(said { try vo.moveBackward().utterance })") }
+      for i in 1...11 { log("\(id) forward \(i): \(said { try vo.moveForward().utterance })") }
+      log("\(id) titles at the end: \(titles())")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

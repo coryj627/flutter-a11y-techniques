@@ -1,0 +1,382 @@
+// I15 probe (throwaway, never committed as code; kept as
+// docs/evidence/probes/i15/probe.dart.txt). Every fixture is a route of its
+// own, /p01 to /p26: a screen of an app with three destinations, Home, Orders
+// and Account. Choosing one changes the screen's title, text and button.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() => runApp(const ProbeApp());
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final id = fixtures.containsKey(name) ? name : 'p01';
+      return MaterialPageRoute<void>(
+        settings: s,
+        builder: (_) => name.isEmpty
+            ? const Scaffold(body: Center(child: Text('Probe start')))
+            : Screen(id: id, f: fixtures[id]!),
+      );
+    },
+  );
+}
+
+const names = ['Home', 'Orders', 'Account'];
+const icons = [
+  Icons.home_outlined,
+  Icons.receipt_long_outlined,
+  Icons.person_outlined,
+];
+const filled = [Icons.home, Icons.receipt_long, Icons.person];
+
+enum Mark { none, plain, named }
+
+class Fixture {
+  const Fixture(
+    this.title,
+    this.nav, {
+    this.place = 'bottom',
+    this.mark = Mark.none,
+    this.heading = true,
+    this.long = false,
+    this.groups = false,
+    this.push = false,
+  });
+  final String title;
+  final Widget Function(int index, ValueChanged<int> open) nav;
+  final String place;
+  final Mark mark;
+  final bool heading;
+  final bool long;
+  final bool groups;
+
+  /// Each destination is a route of its own, put in place of the last.
+  final bool push;
+}
+
+class Screen extends StatefulWidget {
+  const Screen({super.key, required this.id, required this.f, this.at = 0});
+  final String id;
+  final Fixture f;
+  final int at;
+  @override
+  State<Screen> createState() => _ScreenState();
+}
+
+class _ScreenState extends State<Screen> {
+  late int index = widget.at;
+  int presses = 0;
+  String focus = 'none';
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    super.dispose();
+  }
+
+  void _focus() {
+    final now = focusName();
+    if (mounted && now != focus) setState(() => focus = now);
+  }
+
+  void _open(int i) {
+    if (widget.f.push) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => Screen(id: widget.id, f: widget.f, at: i),
+        ),
+      );
+    } else {
+      setState(() => index = i);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.f;
+    final n = names[index];
+    Widget nav = f.nav(index, _open);
+    nav = switch (f.mark) {
+      Mark.none => nav,
+      Mark.plain => Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.navigation,
+        child: nav,
+      ),
+      Mark.named => Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.navigation,
+        label: 'Main',
+        child: nav,
+      ),
+    };
+    final title = Text(n, style: Theme.of(context).textTheme.headlineSmall);
+    Widget page = SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (f.place != 'bottom')
+            f.heading ? Semantics(headingLevel: 1, child: title) : title,
+          Semantics(
+            identifier: '${widget.id}-text',
+            child: Text('$n screen text.'),
+          ),
+          TextButton(
+            onPressed: () => setState(() => presses++),
+            child: Text('$n button'),
+          ),
+          Semantics(
+            identifier: '${widget.id}-presses',
+            child: Text('Presses: $presses'),
+          ),
+          Semantics(
+            identifier: '${widget.id}-focus',
+            child: Text('Focus: $focus'),
+          ),
+          if (f.long)
+            for (var i = 1; i <= 30; i++)
+              TextButton(onPressed: () {}, child: Text('Row $i')),
+        ],
+      ),
+    );
+    if (f.groups) {
+      page = FocusTraversalGroup(child: page);
+      nav = FocusTraversalGroup(child: nav);
+    }
+    return Title(
+      title: n,
+      color: const Color(0xFF000000),
+      child: Scaffold(
+        appBar: f.place == 'bottom'
+            ? AppBar(title: Semantics(headingLevel: 1, child: Text(n)))
+            : AppBar(),
+        bottomNavigationBar: f.place == 'bottom' ? nav : null,
+        body: switch (f.place) {
+          'top' => Column(
+            children: [
+              nav,
+              Expanded(
+                child: SizedBox(width: double.infinity, child: page),
+              ),
+            ],
+          ),
+          'side' => Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              nav,
+              Expanded(child: page),
+            ],
+          ),
+          _ => page,
+        },
+      ),
+    );
+  }
+}
+
+String focusName() {
+  final f = FocusManager.instance.primaryFocus;
+  final ctx = f?.context;
+  if (f == null || ctx == null) return 'none';
+  if (f is FocusScopeNode) return 'scope';
+  final out = <String>[];
+  void visit(Element e) {
+    final w = e.widget;
+    if (w is Text && w.data != null) out.add(w.data!);
+    e.visitChildren(visit);
+  }
+
+  (ctx as Element).visitChildren(visit);
+  return out.isEmpty ? '(no text)' : out.take(2).join('|');
+}
+
+Widget bar(int index, ValueChanged<int> open, [List<int>? order]) {
+  final o = order ?? const [0, 1, 2];
+  return NavigationBar(
+    selectedIndex: o.indexOf(index),
+    onDestinationSelected: (i) => open(o[i]),
+    destinations: [
+      for (final i in o)
+        NavigationDestination(
+          icon: Icon(icons[i]),
+          selectedIcon: Icon(filled[i]),
+          label: names[i],
+        ),
+    ],
+  );
+}
+
+/// Asks for the button role round a destination's label (measurement only).
+Widget label(int i, bool button) =>
+    button ? Semantics(button: true, child: Text(names[i])) : Text(names[i]);
+
+Widget rail(
+  int index,
+  ValueChanged<int> open, {
+  bool button = false,
+  bool extended = false,
+  NavigationRailLabelType? type = NavigationRailLabelType.all,
+}) => NavigationRail(
+  selectedIndex: index,
+  onDestinationSelected: open,
+  extended: extended,
+  labelType: extended ? null : type,
+  destinations: [
+    for (var i = 0; i < 3; i++)
+      NavigationRailDestination(icon: Icon(icons[i]), label: label(i, button)),
+  ],
+);
+
+Widget drawer(int index, ValueChanged<int> open, {bool button = false}) =>
+    SizedBox(
+      width: 220,
+      child: NavigationDrawer(
+        selectedIndex: index,
+        onDestinationSelected: open,
+        children: [
+          for (var i = 0; i < 3; i++)
+            NavigationDrawerDestination(
+              icon: Icon(icons[i]),
+              label: label(i, button),
+            ),
+        ],
+      ),
+    );
+
+Widget oldBar(int index, ValueChanged<int> open) => BottomNavigationBar(
+  currentIndex: index,
+  onTap: open,
+  items: [
+    for (var i = 0; i < 3; i++)
+      BottomNavigationBarItem(
+        icon: Icon(icons[i]),
+        activeIcon: Icon(filled[i]),
+        label: names[i],
+      ),
+  ],
+);
+
+/// Text buttons in a `BottomAppBar`; only the icon says which is current.
+Widget buttons(int index, ValueChanged<int> open) => BottomAppBar(
+  child: Row(
+    children: [
+      for (var i = 0; i < 3; i++)
+        Expanded(
+          child: TextButton(
+            onPressed: () => open(i),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(i == index ? filled[i] : icons[i]),
+                Text(names[i]),
+              ],
+            ),
+          ),
+        ),
+    ],
+  ),
+);
+
+final fixtures = <String, Fixture>{
+  'p01': const Fixture('NavigationBar', bar),
+  'p02': const Fixture('NavigationBar, landmark', bar, mark: Mark.plain),
+  'p03': const Fixture('NavigationBar, landmark "Main"', bar, mark: Mark.named),
+  'p04': const Fixture('Rail', rail, place: 'side'),
+  'p05': Fixture(
+    'Rail, button: true in the label',
+    (i, o) => rail(i, o, button: true),
+    place: 'side',
+  ),
+  'p06': const Fixture('Rail, landmark', rail, place: 'side', mark: Mark.plain),
+  'p07': const Fixture(
+    'Rail, landmark "Main"',
+    rail,
+    place: 'side',
+    mark: Mark.named,
+  ),
+  'p08': Fixture(
+    'Rail, labelType none, button: true',
+    (i, o) => rail(i, o, button: true, type: NavigationRailLabelType.none),
+    place: 'side',
+  ),
+  'p09': Fixture(
+    'Rail, labelType selected, button: true',
+    (i, o) => rail(i, o, button: true, type: NavigationRailLabelType.selected),
+    place: 'side',
+  ),
+  'p10': Fixture(
+    'Rail, extended, button: true',
+    (i, o) => rail(i, o, button: true, extended: true),
+    place: 'side',
+  ),
+  'p11': const Fixture('Drawer', drawer, place: 'side'),
+  'p12': Fixture(
+    'Drawer, button: true in the label',
+    (i, o) => drawer(i, o, button: true),
+    place: 'side',
+  ),
+  'p13': const Fixture('BottomNavigationBar', oldBar),
+  'p14': const Fixture(
+    'BottomNavigationBar, landmark',
+    oldBar,
+    mark: Mark.plain,
+  ),
+  'p15': const Fixture('Text buttons in a BottomAppBar', buttons),
+  'p16': const Fixture(
+    'NavigationBar first, no heading, no landmark',
+    bar,
+    place: 'top',
+    heading: false,
+  ),
+  'p17': const Fixture('NavigationBar first, heading only', bar, place: 'top'),
+  'p18': const Fixture(
+    'NavigationBar first, landmark only',
+    bar,
+    place: 'top',
+    heading: false,
+    mark: Mark.plain,
+  ),
+  'p19': const Fixture('NavigationBar, each a route', bar, push: true),
+  'p20': Fixture(
+    'NavigationBar, the current one first',
+    (i, o) => bar(i, o, [
+      i,
+      for (var j = 0; j < 3; j++)
+        if (j != i) j,
+    ]),
+  ),
+  'p21': const Fixture('NavigationBar, long page', bar, long: true),
+  'p22': const Fixture(
+    'NavigationBar, long page, groups',
+    bar,
+    long: true,
+    groups: true,
+  ),
+  'p23': const Fixture('Rail, long page', rail, place: 'side', long: true),
+  'p24': const Fixture(
+    'Rail, long page, groups',
+    rail,
+    place: 'side',
+    long: true,
+    groups: true,
+  ),
+  'p25': const Fixture(
+    'Rail as p01: no landmark, no heading',
+    rail,
+    place: 'side',
+    heading: false,
+  ),
+  'p26': const Fixture('BottomNavigationBar, each a route', oldBar, push: true),
+};

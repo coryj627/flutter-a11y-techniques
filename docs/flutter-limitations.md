@@ -62,7 +62,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-016](#fl-016) | Cupertino text fields have no label | All | Confirmed |
 | [FL-017](#fl-017) | The status and alert roles are announced on web only | Android, iOS | Confirmed |
 | [FL-018](#fl-018) | Announcements sent from code are reported as unsupported on Android, and assertiveness is web only | Android, iOS | Confirmed |
-| [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Observed |
+| [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation); Observed (the others) |
 | [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
@@ -234,12 +234,12 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-524](#fl-524) | A Material 3 `OutlinedButton` focused from the keyboard, hovered and pressed draws its focus, hover and press highlights together: its default text is about 4.2:1 on the result, with no splash | All with a keyboard and a pointer (measured in widget tests and Chromium) | Confirmed |
 | [FL-530](#fl-530) | A nested `Theme` gives its Cupertino widgets the Cupertino theme above it: in a section of another brightness, Cupertino text is drawn for the app's, and `cupertinoOverrideTheme` does not change that | All | Confirmed |
 | [FL-531](#fl-531) | On the web, the template's page has no `color-scheme` and no background: in dark mode it is white until the app's first frame | Web | Observed |
-| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs | All (a 1.4.4 failure on Android and iOS for a bar at its default, and for the navigation bars' labels; on the web 200% zoom enlarges them) | Confirmed |
+| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars turns the cap off. Only a size taken from the page's own scaler gets past it, a custom solution: a `Text` with that scaler as a title, middle or content, and font sizes computed from it for the navigation bars' labels | All (a 1.4.4 failure on Android and iOS for a bar at its defaults; on the web 200% zoom enlarges them) | Confirmed |
 | [FL-551](#fl-551) | A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit | All | Confirmed |
 | [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
 | [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
 | [FL-562](#fl-562) | On the web a letter and word spacing in em reach the app as the pixels of a 16-pixel font and are applied as those pixels to every text: text larger than 16 pixels gets less than the user set, smaller text more | Web | Confirmed |
-| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them | Android, iOS | Confirmed (source read; observed) |
+| [FL-563](#fl-563) | On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack says no role for either, and VoiceOver none for a rail's | Android, iOS | Confirmed (source read; observed) |
 | [FL-564](#fl-564) | On the web the engine writes a sideways scroll view's scroll offset to its element's `scrollTop`: where that element has vertical room, the elements of its parts are lifted by up to that room, away from what is drawn | Web | Confirmed (source read; reproduced in Chromium on macOS with 2 pixels of room added; observed on CI's Linux Chromium, 2 pixels) |
 | [FL-590](#fl-590) | A repeating animation does not stop when the platform asks for less motion: `repeat()`, `RepeatingAnimationBuilder`, the progress indicators, and `CupertinoActivityIndicator` move on with `disableAnimations` set, and so do `AnimationBehavior.preserve` and `PageController.nextPage` | All | Confirmed |
 | [FL-591](#fl-591) | With `disableAnimations` set, a loop built from `forward()` and `reverse()` in a status listener runs at twenty times its rate: each run takes 5% of its duration, so a slow pulse becomes a flash | Android, Web | Confirmed |
@@ -315,6 +315,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-830](#fl-830) | On the web a `NavigationBar` is a list of tabs with no tab panels | Web | Confirmed |
+| [FL-831](#fl-831) | On the web a `NavigationBar`'s destinations are tabs, and a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list: none of the four gives links | Web | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -919,7 +921,16 @@ yet), **Fixed in x.y** (verified on that version).
 **Landmark roles have an effect on web only.**
 
 - Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`). Chromium;
-  Android 17; iOS 27.0 with VoiceOver.
+  Android 17; iOS 27.0 with VoiceOver. The navigation landmark: Confirmed,
+  measured again in I15 (`docs/evidence/probes/i15/`). Source read: Android's
+  `RoleConfiguratorFactory.java` has no case for the role, and the iOS
+  embedder does not read a node's role. With no label, that nothing is said
+  of it is asserted by `I15NavigationStructureUITests.testVoiceOverSpeech`
+  and by I15's TalkBack walk (whole utterances of `good-navigation-bar`).
+  The web's role is asserted by I15's widget tests ("skipping the
+  destinations") and `web_tests/i15_navigation_structure.spec.js` ("the
+  navigation landmark (FL-019)"). The extra stop of a labelled one is
+  Observed (I15's probe, p03, p07).
 - WCAG: 1.3.1 Info and Relationships, 2.4.1 Bypass Blocks.
 - What happens: `Semantics(role: SemanticsRole.main)` and the `navigation`,
   `complementary`, `contentInfo`, `region`, and `form` roles become
@@ -929,6 +940,24 @@ yet), **Fixed in x.y** (verified on that version).
   becomes an extra stop on mobile that reads only the label ("Primary").
 - Effect: landmark navigation exists only on web. On mobile a labelled
   landmark adds a stop that says nothing about what it is.
+- The navigation landmark, measured in I15: `Semantics(container: true,
+  explicitChildNodes: true, role: SemanticsRole.navigation)` round a
+  `NavigationBar` (p02, p03), a `NavigationRail` (p06, p07) and a
+  `BottomNavigationBar` (p14).
+  - Web (Chromium): `role="navigation"` round the destinations, whose own
+    roles do not change. A `label:` is its name ("Main"); without one it
+    has none. It is no Tab stop, with a label or without.
+  - Android 17, TalkBack: nothing says it is a landmark. Without a label
+    TalkBack's "next" makes the same stops as with no landmark (p01, p02).
+    With one there is one more stop, which says only "Main" (p03, p07).
+  - iOS 27.2, VoiceOver: the same as Android. Without a label the stops are
+    those with no landmark (p01, p02); with one there is one more, which
+    says only "Main" (p03, p07).
+  - So on a screen with one navigation landmark the label is left out, as
+    MDN allows when there is only one: the web needs none, and on a phone
+    the label is an empty stop. On a phone a heading after the
+    destinations, or a bar after the page, is what lets a user get past
+    them.
 - Workaround: none found yet. To be worked out in S07.
 - Upstream issue: not searched yet.
 
@@ -3470,6 +3499,7 @@ yet), **Fixed in x.y** (verified on that version).
   keyboard focus added (`good-cupertino`), or a `GestureDetector` with
   `FocusableActionDetector` (`good-custom`), each inside
   `Semantics(link: true, linkUrl:)`.
+- The navigation widgets have no link either: [FL-831](#fl-831).
 - Upstream issue: not searched yet (D25).
 
 ## FL-240
@@ -5443,6 +5473,16 @@ yet), **Fixed in x.y** (verified on that version).
   (`android-talkback.md`). On iOS, after a double tap at the destination,
   VoiceOver's reads gave nothing new in eight seconds, and one move
   forward read "p10 Settings", the new title (`ios.txt`).
+- The same in I15 (`docs/evidence/probes/i15/`): with a `NavigationBar`
+  and a `BottomNavigationBar` whose page changes in place (p01, p13), the
+  pane title was still the first page's after the second was opened.
+  TalkBack's focus stayed on the destination, and
+  it said "Orders Tab 2 of 3 / selected". With each destination a route of
+  its own, `Navigator.pushReplacement` (p19, p26), the pane title was
+  "Orders" and TalkBack said it, and its focus went to the app bar's Back.
+  So the two ways differ in what they lose: the title, or the user's place
+  in the bar. VoiceOver on iOS did the same with its focus, and said no
+  title either way.
 - Workaround: none tried.
 - Upstream issue: not searched yet (D25).
 
@@ -6834,6 +6874,13 @@ yet), **Fixed in x.y** (verified on that version).
     column beside a taller picture", two-sided (out of order without the
     container, in order with it), and in landscape by V07's tests of the
     card's nodes and its screen-reader walks.
+- Measured again in I15 (2026-12-24), a `NavigationRail` beside its page
+  (p04 on the web, Android and iOS; p23 on the web;
+  `docs/evidence/probes/i15/`): Tab went Home, Orders, the
+  page's first button, Account. With a
+  `FocusTraversalGroup` round the rail and one round the page (p24), Tab
+  went through the rail and then the page, on the web and in the probe's
+  widget tests.
 - How to read this entry: this is how Flutter's default policy is
   documented to work, not a defect in it. It is logged because it differs
   from the platforms Flutter runs on, and because nothing ties the two
@@ -6950,6 +6997,13 @@ yet), **Fixed in x.y** (verified on that version).
   tried in the probe, with the same result in a widget test: an
   `OrderedTraversalPolicy` over the screen with the app bar ordered first
   and the grouped body second.
+- The same with a bar under the page, measured in I15: a `NavigationBar`
+  in `Scaffold.bottomNavigationBar` under a page that scrolls. In Chromium
+  Tab went from the last destination to "Row 19" of the page (p21,
+  `docs/evidence/probes/i15/`). With a `FocusTraversalGroup` round the
+  page's scroll view it left the page there (p22). Asserted by I15's widget tests "the bar under a
+  page that scrolls (FL-422)", with the group and without; I15's examples
+  have it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-430
@@ -8918,7 +8972,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-550
 
-**Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs.**
+**Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars turns the cap off. Only a size taken from the page's own scaler gets past it, a custom solution: a `Text` with that scaler as a title, middle or content, and font sizes computed from it for the navigation bars' labels.**
 
 - Status: Confirmed, Flutter 3.47.5. Asserted on the SDK alone by the V05
   widget tests ("FL-550", written to fail when a cap changes, and "FL-550:
@@ -8982,16 +9036,35 @@ yet), **Fixed in x.y** (verified on that version).
     at iOS's largest size, 43.65, whole, the banner growing to 64.
   - **A `MediaQuery` with the page's data round the title** (o2): the same
     as o1 on every layer, to the pixel.
-  - **The bars' own parameters**: `AppBar(toolbarHeight: 112)` and
-    `AppBar(titleTextStyle: 22)` keep the title at 134%; with the page's
-    scaler inside, the taller bar holds the title at 200% and cuts it at
-    312% in the widget tests' font. `NavigationBar(labelTextStyle:)` keeps
-    its labels at 130%, `BottomNavigationBar(selectedLabelStyle:)` at 100%
-    (the widget tests).
+  - **The bars' own parameters, at sizes that do not follow the text
+    size**: `AppBar(toolbarHeight: 112)` and `AppBar(titleTextStyle: 22)`
+    keep the title at 134%; with the page's scaler inside, the taller bar
+    holds the title at 200% and cuts it at 312% in the widget tests' font.
+    `NavigationBar(labelTextStyle: 12)` keeps its labels at 130%,
+    `BottomNavigationBar(selectedLabelStyle: 14)` at 100% (the widget
+    tests).
   - **The navigation bars' labels**: `NavigationDestination.label` and
     `BottomNavigationBarItem.label` are `String`s, so no `Text` can be put
-    in, and the clamp is inside the bar: neither of the routes above
-    exists. What the framework gives instead is a tooltip on a long press:
+    in, and the clamp is inside the bar: neither of the first two routes
+    exists. But the bars clamp the scale and not the font size, which is a
+    parameter. V05 had passed only the default sizes; I15's review found
+    that **sizes computed from the page's own scaler** lift both. Measured
+    in the widget tests only, in Roboto, with "Home", "Orders" and
+    "Account", at 320 and at 411 wide:
+    - `BottomNavigationBar`, `selectedFontSize` and `unselectedFontSize`
+      the page's scale of 14 and 12: drawn at 28 and 24 at 200%, whole, the
+      bar growing from 58 to 92. At 312%, 43.7 and 37.4 in a bar of 130:
+      "Account" is cut at 411 wide and all three at 320, unless the label
+      styles also have `overflow: TextOverflow.visible`; then none is cut,
+      the words that were break over two lines, and the bar is 192 high.
+    - `NavigationBar`, `labelTextStyle` with the page's scale of 12 divided
+      by the bar's own (up to 1.3): drawn at 24 at 200%, whole, in the
+      default bar of 80. At 312%, 37.4: past that bar, and "Account" cut (at
+      320 "Orders" too), unless `height` grows as well (80 and three times
+      what the label gained: 156, and 116 at 200%); then none is cut, and
+      the same words break over two lines.
+
+    What the framework gives instead is a tooltip on a long press:
     `NavigationDestination`'s is its label by default, a
     `BottomNavigationBarItem`'s only when `tooltip` is given. Measured in
     the widget tests only: the tooltip is drawn at 200% at 2.0 and 312% at
@@ -9001,27 +9074,39 @@ yet), **Fixed in x.y** (verified on that version).
   size is the user's means to enlarge text: a title or label left at its
   cap cannot reach 200%. With the page's scaler in the title, an `AppBar`,
   a `CupertinoNavigationBar` and a `MaterialBanner` reach 200% whole (the
-  probe, above). A `NavigationBar`'s or `BottomNavigationBar`'s label cannot
-  reach 200% where it is drawn; whether its long-press tooltip at 200% meets
-  1.4.4 is a judgement not made here. On the web 200% browser zoom enlarges
+  probe, above), and so do a `NavigationBar`'s and a `BottomNavigationBar`'s
+  labels at font sizes computed from it (widget tests only). At the bars'
+  defaults a label cannot reach 200% where it is drawn; whether its
+  long-press tooltip at 200% meets 1.4.4 is a judgement not made here. On
+  the web 200% browser zoom enlarges
   every bar with the page (V05 probe, zoom as the page sees it), and 1.4.4
   asks for one means.
 - Effect in this app: every screen's title is an `AppBar` title
   (`PageScaffold`, `lib/app/widgets.dart`), drawn at 134% when the platform
   asks for 200% (the V05 widget test on an example screen, and the probe's
   own screens on Android, iOS and the web). V05 is a limitation on Android
-  and iOS for the navigation bars' labels, which have no workaround in
-  place; the titles have one, below.
-- Workaround, for an `AppBar` title, a `CupertinoNavigationBar` middle and a
-  `MaterialBanner`'s content: give the bar a `Text` whose `textScaler` is
-  the page's own, read from a context above the bar. Custom solution: not
-  vetted by a real-world example; it reads the scaler past the bar's own
-  clamp, which the framework put there on purpose, and at iOS's largest
-  sizes the title outgrows its bar (cut in a `CupertinoNavigationBar`, past
-  the bar's edges in an `AppBar`). For the navigation bars' labels: none in
-  place; the long-press tooltip is the framework's own alternative (above).
+  and iOS for the bars' titles and labels alike: each has only a custom way
+  past the cap, below.
+- Workaround: a custom solution only, not vetted by a real-world example and
+  not built here. It reads the page's own scaler, from a context above the
+  bar, past the bar's own clamp, which the framework put there on purpose.
+  For an `AppBar` title, a `CupertinoNavigationBar` middle and a
+  `MaterialBanner`'s content: a `Text` whose `textScaler` is the page's. At
+  iOS's largest sizes the title outgrows its bar (cut in a
+  `CupertinoNavigationBar`, past the bar's edges in an `AppBar`). For the
+  navigation bars' labels: font sizes computed from it, `selectedFontSize`
+  and `unselectedFontSize` on a `BottomNavigationBar`, `labelTextStyle` with
+  `height:` on a `NavigationBar`; at 312% long words are cut or break
+  (above), and no device has been measured. The long-press tooltip is the
+  framework's own alternative.
   iOS offers its large content viewer for bars that do not grow; Flutter has
   no API for it ([FL-025](#fl-025)).
+- One of the two reasons for I15's limitation on Android, whose source asks
+  that a navigation bar's label has no limit on its height. A
+  `BottomNavigationBar` would give the other, a list
+  ([I15's spec](specs/I15-navigation-structure.md), section 4.1), and at its
+  defaults its labels are the ones that do not grow at all. The way past
+  the cap is a custom solution (above), and I15 does not build it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-551
@@ -9163,7 +9248,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-563
 
-**On Android and iOS a `NavigationRail`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack and VoiceOver say no role for them.**
+**On Android and iOS a `NavigationRail`'s and a `NavigationDrawer`'s destinations have no button role, where a `NavigationBar`'s have one: TalkBack says no role for either, and VoiceOver none for a rail's.**
 
 - Status: Confirmed (source read; observed on Android and iOS). Flutter
   3.47.5. `NavigationRail` (`material/navigation_rail.dart`, read) wraps
@@ -9203,8 +9288,23 @@ yet), **Fixed in x.y** (verified on that version).
   gap.
 - Reproduce: a `NavigationRail` with destinations, on Android with
   TalkBack or on iOS with VoiceOver; or V06's `bad-extended-rail`.
+- The same in a `NavigationDrawer` (I15's probe, p11): its destinations
+  are `android.view.View` with a tap action and the selected state, and
+  on iOS none is a button to XCUITest. TalkBack says no role for them:
+  "Orders Tab 2 of 3 / 2 of 3 / Double-tap to activate" (q12,
+  `docs/evidence/probes/i15/android-list-talkback.md`). VoiceOver was not
+  run on it.
 - Workaround: none within the framework's widget; the destinations are
-  built inside the rail, out of the app's reach.
+  built inside the rail, out of the app's reach. Tried in I15's probe
+  (p05, p08 to p10, p12): `Semantics(button: true)` round a destination's
+  `label`. The flag lands on the destination's own node, and its name does
+  not change: `android.widget.Button`, and TalkBack says "selected. / Home
+  Tab 1 of 3 / Button" (p05). On iOS VoiceOver says "selected Home Tab 1 of
+  3 Button" (p05), where p04 has no "Button". On the web nothing changes
+  (p05, p08, p10, p12; p09 was not run there).
+  No example does it: a role given to a control by hand is a custom
+  solution ([custom-solutions.md](custom-solutions.md)), not a parameter of
+  the rail, so it does not lift this limitation.
 - Upstream issue: not searched yet (D25).
 
 ## FL-564
@@ -12092,6 +12192,89 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-830
+
+**On the web a `NavigationBar` is a list of tabs with no tab panels.**
+
+- Status: Confirmed, Flutter 3.47.5, Chromium. Found in the I15 probe
+  (`docs/evidence/probes/i15/`, p01 to p03). Asserted by
+  `web_tests/i15_navigation_structure.spec.js` ("a NavigationBar's roles")
+  and I15's widget tests of the same name, written to fail when the roles
+  change. Framework source read: `material/navigation_bar.dart` builds
+  `Semantics(role: SemanticsRole.tabBar)` round `Semantics(role:
+  SemanticsRole.tab)` for each destination itself.
+- WCAG: 1.3.1 Info and Relationships.
+- What happens: `role="tablist"` with a `role="tab"` for each destination,
+  `aria-selected` true on the current one and false on the others. Nothing
+  has `role="tabpanel"`, no tab has `aria-controls`, and none has
+  `aria-current`.
+- What is asked: APG's tabs pattern gives each tab a `tabpanel` it
+  controls. WCAG technique ARIA26 marks the current item of a navigation bar
+  with `aria-current`; on a tab `aria-selected` is the right attribute
+  (MDN), so that part follows from the tab role and is no gap of its own.
+- Effect: a screen reader user is told of tabs, and there is no panel to
+  go to. Name, place and state are right.
+- `NavigationBar` has no parameter for a role: the roles are inside the
+  widget. An app could put `SemanticsRole.tabPanel` round its page; that
+  would call every screen of the app a tab panel, and was not tried.
+- `BottomNavigationBar` does not have this gap (p13, p14): its destinations
+  are in no tab list, and the current one has `aria-current="true"`. It has
+  gaps of its own ([FL-831](#fl-831), [FL-550](#fl-550)).
+- Upstream issue: not searched yet (D25).
+
+## FL-831
+
+**On the web a `NavigationBar`'s destinations are tabs, and a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list: none of the four gives links.**
+
+- Status: Confirmed, Flutter 3.47.5, Chromium. Found in the I15 probe
+  (`docs/evidence/probes/i15/`, p01, p04, p11, p13, p14). For
+  `NavigationBar` asserted by `web_tests/i15_navigation_structure.spec.js`
+  ("a NavigationBar's roles"). For all four asserted on the SDK alone by
+  I15's widget tests ("none of four navigation widgets gives links
+  (FL-831)"), written to fail when one does. Framework source read:
+  `material/navigation_bar.dart`, `bottom_navigation_bar.dart`
+  (`Semantics(button: true)`), `navigation_rail.dart` and
+  `navigation_drawer.dart`; none sets `link` or takes an address.
+- WCAG: none claimed. A button that opens a screen has a name and a role.
+- What is asked: MDN's `nav` is "a section of a page whose purpose is to
+  provide navigation links", and Flutter's own documentation of
+  `SemanticsRole.navigation` says "A region of a web page that contains
+  navigation links". WCAG
+  technique ARIA11 is less strict: "navigational elements (usually links)".
+  A plain HTML `nav` of links was run beside the probe
+  (`nav_control.html`).
+- What happens: inside the navigation landmark there are three tabs, or
+  three buttons, and no link. None has an address.
+- The words "Tab 1 of 3" are part of the button's name in a
+  `BottomNavigationBar`, a `NavigationRail` and a `NavigationDrawer`, on
+  the web as on Android. The web has no tab list there, so the name speaks
+  of a tab that no role backs. In a `NavigationBar` the web leaves the words
+  out: the tab is named "Home".
+- Workaround: none. No parameter of these widgets gives a link.
+- A link flag given by hand (I15's probe, Chromium, `probe_link.dart.txt`,
+  `web_link.txt`): `Semantics(link: true, linkUrl:)` round a
+  `NavigationRailDestination`'s label (l01), a
+  `NavigationDrawerDestination`'s label (l02) or a
+  `BottomNavigationBarItem`'s icon (l03) lands on the destination's own
+  node.
+  - The destination becomes an `a` with the `href`, and a link in Chromium's
+    tree. Its name ("Orders Tab 2 of 3") and `aria-current` stay.
+  - It is a Tab stop, and Enter and Space open the destination in the app,
+    which stays at its address.
+  - A mouse click, or the `click()` a screen reader makes, leaves the app:
+    the browser loads the link's address as a new document. Without the flag
+    (l05 to l07) both open the destination in the app.
+  - In a `NavigationBar`, the same round a destination's icon changes
+    nothing: it stays a tab (l04).
+  - No example does it: a role given to a control by hand is a custom
+    solution ([custom-solutions.md](custom-solutions.md)), so it does not
+    lift this limitation.
+- An app that builds its destinations itself can make each a link as C03
+  does; that is a custom solution ([FL-221](#fl-221)), and was not built. A
+  native `nav` of links in an `HtmlElementView` was not tried; it would be a
+  web-only workaround (D32), never a good example.
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 
