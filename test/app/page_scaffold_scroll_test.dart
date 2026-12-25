@@ -1,8 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/app/app.dart';
+import 'package:flutter_a11y_techniques/app/routes.dart';
+import 'package:flutter_a11y_techniques/app/screens.dart';
 import 'package:flutter_a11y_techniques/app/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/fake_catalog.dart';
 
 /// The scroll keys on a [PageScaffold], with focus outside its body: on
 /// nothing, as when a page has just opened, and on Back. They reach the
@@ -13,6 +18,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// The keys are the ones Flutter binds to scrolling off the web: Page Up,
 /// Page Down, and the arrow keys with Command (macOS) or Control. A browser
 /// binds the arrow keys alone, which web_tests/c01_button.spec.js presses.
+///
+/// The example screen is left out on purpose (docs/flutter-limitations.md,
+/// FL-890), and has a test of its own.
 void main() {
   const desktop = TargetPlatformVariant({
     TargetPlatform.linux,
@@ -145,4 +153,92 @@ void main() {
       expect(offset(tester, 'List'), 0, reason: 'the keys are its own again');
     }, variant: platforms);
   }
+
+  /// Opens [route] in the app, in a view low enough for each screen of the
+  /// fake catalog to scroll.
+  Future<void> pumpApp(WidgetTester tester, String route) async {
+    tester.view.physicalSize = const Size(400, 140);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      A11yTechniquesApp(registry: fakeRegistry(), initialRoute: route),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// The body of the [screen] on top.
+  Finder body(Type screen) => find.descendant(
+    of: find.byType(screen),
+    matching: find.byType(SingleChildScrollView),
+  );
+
+  ScrollPosition position(WidgetTester tester, Type screen) => tester
+      .state<ScrollableState>(
+        find
+            .descendant(of: body(screen), matching: find.byType(Scrollable))
+            .first,
+      )
+      .position;
+
+  /// Page Down and Page Up from where focus is: how far each has moved
+  /// [screen] from its top.
+  Future<List<double>> pageDownAndUp(WidgetTester tester, Type screen) async {
+    final at = position(tester, screen);
+    expect(at.maxScrollExtent, greaterThan(0), reason: 'it can scroll');
+    expect(at.pixels, 0);
+    await press(tester, LogicalKeyboardKey.pageDown);
+    final down = at.pixels;
+    await press(tester, LogicalKeyboardKey.pageUp);
+    return [down, at.pixels];
+  }
+
+  /// Focus on the first control of the app bar: Back, or the catalog's About.
+  Future<void> focusAppBar(WidgetTester tester) async {
+    await press(tester, LogicalKeyboardKey.tab);
+    final focused = tester.binding.focusManager.primaryFocus!.context!;
+    expect(focused.findAncestorWidgetOfExactType<AppBar>(), isNotNull);
+  }
+
+  const screens = {
+    CatalogScreen: AppRoutes.catalog,
+    TechniqueScreen: '/t/C01',
+    AboutScreen: AppRoutes.about,
+    NotFoundScreen: '/nowhere',
+  };
+  for (final MapEntry(key: screen, value: route) in screens.entries) {
+    testWidgets('$screen: Page Down and Page Up move it, with focus on nothing '
+        'and in the app bar', (tester) async {
+      await pumpApp(tester, route);
+      final moved = [greaterThan(0), 0];
+      expect(await pageDownAndUp(tester, screen), moved, reason: 'as it opens');
+      await focusAppBar(tester);
+      expect(
+        await pageDownAndUp(tester, screen),
+        moved,
+        reason: 'from the app bar',
+      );
+    }, variant: TargetPlatformVariant({...desktop.values, ...phones.values}));
+  }
+
+  testWidgets('ExampleScreen: the body has no primary set, so the keys do as '
+      'Flutter has them: nothing on a desktop platform (FL-890)', (
+    tester,
+  ) async {
+    await pumpApp(tester, '/t/C01/good-text');
+    final view = tester.widget<SingleChildScrollView>(body(ExampleScreen));
+    expect(view.primary, isNull);
+    final onPhone = phones.values.contains(defaultTargetPlatform);
+    final moved = [onPhone ? greaterThan(0) : 0, 0];
+    expect(
+      await pageDownAndUp(tester, ExampleScreen),
+      moved,
+      reason: 'as it opens',
+    );
+    await focusAppBar(tester);
+    expect(
+      await pageDownAndUp(tester, ExampleScreen),
+      moved,
+      reason: 'from Back',
+    );
+  }, variant: TargetPlatformVariant({...desktop.values, ...phones.values}));
 }
