@@ -30,7 +30,7 @@ TALKBACK_EXPECT = {
     "i13-good-widgets-trail": ([f"== checked. / Lake loop / Radio button / {_TOGGLE}"], []),
     "i13-bad-actions-only-trail": ([f"== Lake loop / {_ACTIONS}"], []),
     # The defect: a name, and nothing that can be done with it.
-    "i13-bad-drag-only-trail": (["== Lake loop"], []),
+    "i13-bad-drag-only-trail": (["== Lake loop"], ["Double-tap"]),
     "i13-bad-focus-lost-trail": ([f"== Lake loop / {_ACTIONS}"], []),
     # The move button, then its click action, as a double tap does, with
     # TalkBack's focus left there: the live region says the new place.
@@ -54,7 +54,8 @@ TALKBACK_METHOD = (
     "(`button`); the click action is performed on that button, as a double tap does, with "
     "TalkBack's focus left there (`click`). Where the list gives each trail its own actions, "
     "TalkBack's focus is put on Mill path (`row`) and its action Move down is performed, as "
-    "TalkBack's actions menu does (`own`). The test also reads the status line after each move. "
+    "TalkBack's actions menu does (`own`). After each move the test also reads the status line and "
+    "the trails' order. "
     "Speech is read from TalkBack's verbose log"
 )
 
@@ -62,7 +63,8 @@ VOICEOVER_IOS_METHOD = (
     "with VoiceOver on, `tap()` moves its cursor to the trail Lake loop, which it reads "
     "(`trail`), and then to a move button (`button`); `doubleTap()` presses the button, and what "
     "VoiceOver says by itself over five seconds is read (`after the double tap`); then "
-    "`moveBackward()` and `moveForward()` show where its cursor is (`one back`, `one forward`). "
+    "`moveBackward()` and `moveForward()` show where its cursor is (`one back`, `one forward`), "
+    "and the trails' order is read from the screen (`the order`). "
     "In `bad-actions-only` and `bad-drag-only`, which have no control, `moveForward()` goes from "
     "Lake loop to the status line. `XCUIVoiceOverService` has no call that performs an action, so "
     "the list's own actions are heard to be there (\"Actions available\") and not performed",
@@ -74,12 +76,12 @@ VOICEOVER_WEB_METHOD = (
     "the trail that is chosen, Lake loop, is given DOM focus on its radio button (`radio`), then "
     "a move button is (`button`; in `bad-focus-lost` another trail's button before it, "
     "`before`), and VoiceOver's cursor follows; then the button is activated with VoiceOver's own "
-    "command (VO-Space) and VoiceOver's phrases over the next five seconds are read, with the "
-    "status line and the name of the element with DOM focus, read in one browser call (`step`). "
-    "In `bad-actions-only` and `bad-drag-only`, which have no control, VO-Right goes from the "
-    "heading Example to the status line (`walk`). VoiceOver's last phrase is read every "
-    "50 ms from the moment a command is given, while it runs and after it. The page speech of a "
-    "row must be what the row expects, in order, each phrase once. A capture that has ended is "
-    "judged by itself first, silence included; what is said after it is marked `later`, and can "
-    "make the row worse but never better. VoiceOver's hints are shown and not judged"
+    "command (VO-Space), and the status line, the trails' order on the screen and the name of the "
+    "element with DOM focus are read in one browser call (`step`). In `bad-actions-only` and "
+    "`bad-drag-only`, which have no control, DOM focus is put on Back and VO-Right goes from there "
+    "to the status line (`walk`). VoiceOver's last phrase is read every 50 ms from the first "
+    "action to the end. The page speech of a row must be what the row expects, in order, each "
+    "phrase once. A row is judged when its listening ends, silence included; what is said after "
+    "that is marked `later`, and can make the row worse but never better. VoiceOver's hints are "
+    "shown and not judged"
 )

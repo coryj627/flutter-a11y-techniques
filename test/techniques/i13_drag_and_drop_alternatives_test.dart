@@ -1,7 +1,16 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui show ImageByteFormat;
 import 'dart:ui' show CheckedState, Tristate;
 
-import 'package:flutter/cupertino.dart' show CupertinoListTile, CupertinoRadio;
+import 'package:flutter/cupertino.dart'
+    show
+        CupertinoButton,
+        CupertinoListTile,
+        CupertinoRadio,
+        CupertinoTheme,
+        CupertinoThemeData;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OffsetLayer;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
@@ -156,6 +165,72 @@ void _tall(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+// --- Pixels, as test/techniques/v03_dark_light_themes_test.dart's ----------
+
+/// The device pixel ratio of the pixel tests.
+const _dpr = 3.0;
+
+void _tallForPixels(WidgetTester tester) {
+  tester.view.physicalSize = const Size(400 * _dpr, 1600 * _dpr);
+  tester.view.devicePixelRatio = _dpr;
+  addTearDown(tester.view.reset);
+}
+
+/// Reads what is painted now: gives the colour, 0xRRGGBB, at a point.
+Future<int Function(Offset)> _painted(WidgetTester tester) async {
+  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+  final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
+  final width = image.width;
+  final bytes = (await tester.runAsync(
+    () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+  ))!;
+  image.dispose();
+  return (at) {
+    final i = ((at.dy * _dpr).floor() * width + (at.dx * _dpr).floor()) * 4;
+    return bytes.getUint8(i) << 16 |
+        bytes.getUint8(i + 1) << 8 |
+        bytes.getUint8(i + 2);
+  };
+}
+
+/// WCAG's contrast ratio between two colours.
+double _ratio(int a, int b) {
+  double luminance(int c) {
+    double lin(int v) {
+      final s = v / 255;
+      return s <= 0.04045
+          ? s / 12.92
+          : math.pow((s + 0.055) / 1.055, 2.4).toDouble();
+    }
+
+    return 0.2126 * lin((c >> 16) & 255) +
+        0.7152 * lin((c >> 8) & 255) +
+        0.0722 * lin(c & 255);
+  }
+
+  final both = [luminance(a), luminance(b)]..sort();
+  return (both.last + 0.05) / (both.first + 0.05);
+}
+
+// Where a CupertinoRadio paints, from its centre: a disc of radius 7, a dot
+// of radius 3 in it when chosen, and a focus ring from 7 to 10
+// (cupertino/radio.dart).
+const _disc = [Offset(0, -5.5), Offset(-5.5, 0), Offset(0, 5.5)];
+const _ring = [Offset(0, -8.5), Offset(8.5, 0), Offset(0, 8.5)];
+const _pageBeside = Offset(0, -15);
+
+/// The contrast with the page beside it of what [radio] paints at [points].
+Future<List<double>> _contrast(
+  WidgetTester tester,
+  Finder radio,
+  List<Offset> points,
+) async {
+  final at = await _painted(tester);
+  final centre = tester.getCenter(radio);
+  final page = at(centre + _pageBeside);
+  return [for (final p in points) _ratio(at(centre + p), page)];
+}
+
 void main() {
   test('the technique has the examples named in the spec, none custom', () {
     final examples = i13DragAndDropAlternatives.examples;
@@ -168,15 +243,24 @@ void main() {
   });
 
   test('it applies everywhere, naming the limitations the examples meet', () {
-    for (final platform in AppPlatform.values) {
+    const everywhere = ['FL-001', 'FL-633'];
+    for (final (platform, ids) in [
+      (AppPlatform.android, [...everywhere, 'FL-045', 'FL-320', 'FL-814']),
+      (AppPlatform.ios, [...everywhere, 'FL-047', 'FL-320', 'FL-814']),
+      (AppPlatform.web, [...everywhere, 'FL-002', 'FL-010', 'FL-022']),
+    ]) {
       final status = i13DragAndDropAlternatives.platforms[platform]!;
       expect(status.applicability, Applicability.applies, reason: '$platform');
-      expect(status.note, contains('FL-633'), reason: '$platform');
-      expect(status.note, contains('FL-001'), reason: '$platform');
+      expect(
+        {for (final m in RegExp(r'FL-\d+').allMatches(status.note!)) m[0]!},
+        ids.toSet(),
+        reason: '$platform',
+      );
     }
-    final web = i13DragAndDropAlternatives.platforms[AppPlatform.web]!.note;
-    expect(web, contains('FL-002'));
-    expect(web, contains('FL-022'));
+    expect(
+      i13DragAndDropAlternatives.platforms[AppPlatform.ios]!.note,
+      contains('Not verified there'),
+    );
   });
 
   group('good examples', () {
@@ -229,19 +313,48 @@ void main() {
     }
   });
 
-  // FL-817: by default a CupertinoRadio that is not chosen is a white disc
-  // with a hairline round it.
+  // FL-817 and FL-431, by what is painted: the colour a parameter is given is
+  // not the colour that is drawn.
   for (final brightness in Brightness.values) {
-    testWidgets('good-cupertino: a radio button that is not chosen is 3:1 '
-        'or more on the page (${brightness.name})', (tester) async {
-      _tall(tester);
+    testWidgets('good-cupertino: every radio button, and the focus ring of '
+        'each control, is 3:1 or more on the page (${brightness.name})', (
+      tester,
+    ) async {
+      _tallForPixels(tester);
       await _open(tester, 'good-cupertino', brightness: brightness);
-      final radio = find.byType(CupertinoRadio<String>).last;
-      final disc = tester.widget<CupertinoRadio<String>>(radio).inactiveColor!;
-      final page = Theme.of(tester.element(radio)).colorScheme.surface;
-      final light = [disc, page].map((c) => c.computeLuminance()).toList()
-        ..sort();
-      expect((light.last + 0.05) / (light.first + 0.05), greaterThan(3));
+      final radios = find.byType(CupertinoRadio<String>);
+      final all3 = everyElement(greaterThanOrEqualTo(3));
+      Future<void> discs(String when) async {
+        for (var i = 0; i < trails.length; i++) {
+          expect(
+            await _contrast(tester, radios.at(i), _disc),
+            all3,
+            reason: '$when: ${trails[i]}',
+          );
+        }
+      }
+
+      await discs('at rest');
+      await _tabTo(tester, 'Lake loop');
+      await discs('focus on Lake loop');
+      expect(await _contrast(tester, radios.at(0), _ring), all3);
+      // The control: no ring where there is no focus.
+      expect(
+        await _contrast(tester, radios.at(1), _ring),
+        everyElement(closeTo(1, 0.01)),
+      );
+      await _key(tester, LogicalKeyboardKey.arrowDown);
+      await discs('focus on Mill path, now chosen');
+      expect(await _contrast(tester, radios.at(1), _ring), all3);
+      // A move button's ring is drawn just outside it.
+      final up = find.byType(CupertinoButton).first;
+      final edge = tester.getRect(up).centerLeft + const Offset(-1.75, 0);
+      final beside = edge - const Offset(6, 0);
+      var at = await _painted(tester);
+      expect(_ratio(at(edge), at(beside)), closeTo(1, 0.01));
+      await _tabTo(tester, 'Move Mill path up');
+      at = await _painted(tester);
+      expect(_ratio(at(edge), at(beside)), greaterThanOrEqualTo(3));
     });
   }
 
@@ -578,6 +691,56 @@ void main() {
       }, variant: _platforms);
     }
 
+    // FL-633 as it is ordinarily met: a trail that was not first, and plain
+    // Tab. Written to fail when focus stays on Move down.
+    for (final slug in _oneList) {
+      for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+        final name = key == LogicalKeyboardKey.enter ? 'Enter' : 'Space';
+        testWidgets('$slug: Mill path, chosen and moved with keys alone '
+            '($name): at the end focus is on Move up, and the next press moves '
+            'it back', (tester) async {
+          final handle = tester.ensureSemantics();
+          _tall(tester);
+          await _open(tester, slug);
+          await _tabTo(tester, 'Lake loop');
+          await _key(tester, LogicalKeyboardKey.arrowDown);
+          expect(_stop(tester), 'Mill path');
+          for (final stop in ['Move Mill path up', 'Move Mill path down']) {
+            await _key(tester, LogicalKeyboardKey.tab);
+            expect(_stop(tester), stop);
+          }
+          await _key(tester, key);
+          expect(_status(tester, slug), 'Mill path is now 3 of 4');
+          expect(_stop(tester), 'Move Mill path down');
+          await _key(tester, key);
+          expect(_status(tester, slug), 'Mill path is now 4 of 4');
+          expect(_order(tester), 'Lake loop, Fern walk, Ridge way, Mill path');
+          expect(_stop(tester), 'Move Mill path up');
+          await _key(tester, key);
+          expect(_status(tester, slug), 'Mill path is now 3 of 4');
+          expect(_order(tester), 'Lake loop, Fern walk, Mill path, Ridge way');
+          handle.dispose();
+        }, variant: _platforms);
+      }
+    }
+
+    testWidgets('good-widgets: Mill path, chosen and moved with keys alone', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      _tall(tester);
+      await _open(tester, 'good-widgets');
+      await _tabTo(tester, 'Lake loop');
+      await _key(tester, LogicalKeyboardKey.arrowDown);
+      await _key(tester, LogicalKeyboardKey.tab);
+      expect(_stop(tester), 'Move Mill path to Saturday');
+      await _key(tester, LogicalKeyboardKey.enter);
+      expect(_status(tester, 'good-widgets'), 'Mill path is now in Saturday');
+      expect(_order(tester), 'Lake loop, Fern walk | Ridge way, Mill path');
+      expect(_stop(tester), 'Move Mill path to Ideas');
+      handle.dispose();
+    }, variant: _platforms);
+
     testWidgets('good-widgets: Enter moves the trail there and back, with '
         'focus kept on the button', (tester) async {
       final handle = tester.ensureSemantics();
@@ -778,6 +941,72 @@ void main() {
         expect(_node('Ridge way').id, still);
         handle.dispose();
       }, variant: _platforms);
+    }
+
+    // FL-817, each part of the repair left out, on the app's own page colours.
+    for (final brightness in Brightness.values) {
+      testWidgets('FL-817: a CupertinoRadio that is not chosen: by default '
+          'under 3:1; with inactiveColor 3:1 on a light page only; with a '
+          'light CupertinoTheme round it as well, on both '
+          '(${brightness.name})', (tester) async {
+        _tallForPixels(tester);
+        await _open(tester, 'good-cupertino', brightness: brightness);
+        final colors = Theme.of(tester.element(find.text('Mill path')))
+            .colorScheme;
+        final byDefault = CupertinoRadio<String>(value: 'a');
+        final coloured = CupertinoRadio<String>(
+          value: 'b',
+          inactiveColor: colors.outline,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(colorScheme: colors),
+            home: Scaffold(
+              body: RadioGroup<String>(
+                groupValue: 'none',
+                onChanged: (_) {},
+                child: Column(
+                  children: [
+                    for (final radio in [
+                      byDefault,
+                      coloured,
+                      CupertinoTheme(
+                        data: const CupertinoThemeData(
+                          brightness: Brightness.light,
+                        ),
+                        child: coloured,
+                      ),
+                    ])
+                      SizedBox.square(dimension: 60, child: radio),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final radios = find.byType(CupertinoRadio<String>);
+        // Every point of the default, its hairline too.
+        expect(
+          await _contrast(tester, radios.at(0), [
+            for (var x = -9.0; x <= 9; x += 1 / 3)
+              for (var y = -9.0; y <= 9; y += 1 / 3) Offset(x, y),
+          ]),
+          everyElement(lessThan(3)),
+        );
+        expect(
+          await _contrast(tester, radios.at(1), _disc),
+          everyElement(
+            brightness == Brightness.light
+                ? greaterThanOrEqualTo(3)
+                : inInclusiveRange(1.2, 1.6),
+          ),
+        );
+        expect(
+          await _contrast(tester, radios.at(2), _disc),
+          everyElement(greaterThanOrEqualTo(3)),
+        );
+      });
     }
 
     testWidgets(

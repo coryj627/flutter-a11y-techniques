@@ -196,6 +196,37 @@ final class I13DragAndDropAlternativesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
+  /// FL-633 as it is ordinarily met: a trail that was not first, chosen with
+  /// the Down arrow and moved with Space, after Tab past Move up to Move
+  /// down. At the end one more Space moves it back, so focus is on Move up.
+  /// Written to fail when focus stays.
+  func testMillPathByKeyboard_atTheEndTheNextSpaceMovesItBack() {
+    for slug in Self.oneList {
+      open(slug)
+      for _ in 0..<2 { press(Self.tab) }
+      press(XCUIKeyboardKey.downArrow.rawValue)
+      wait("\(slug): Mill path chosen", for: "true") { "\(element(labelled: "Mill path").isSelected)" }
+      for _ in 0..<2 { press(Self.tab) }
+      for (place, expected) in [
+        (3, "Lake loop, Fern walk, Mill path, Ridge way"),
+        (4, "Lake loop, Fern walk, Ridge way, Mill path"),
+        (3, "Lake loop, Fern walk, Mill path, Ridge way"),
+      ] {
+        press(Self.space)
+        waitStatus(slug, "Mill path is now \(place) of 4")
+        waitOrder("\(slug): at \(place)", expected)
+      }
+    }
+    open("good-widgets")
+    for _ in 0..<2 { press(Self.tab) }
+    press(XCUIKeyboardKey.downArrow.rawValue)
+    wait("good-widgets: Mill path chosen", for: "true") { "\(element(labelled: "Mill path").isSelected)" }
+    press(Self.tab)
+    press(Self.space)
+    waitStatus("good-widgets", "Mill path is now in Saturday")
+    waitOrder("good-widgets: Mill path", "Lake loop, Fern walk | Ridge way, Mill path")
+  }
+
   /// FL-633, the other way there: Move up reached by Shift+Tab from Move
   /// down hands focus back to it at the start, and the next Space moves the
   /// same trail back down. Written to fail when focus stays.
@@ -214,29 +245,35 @@ final class I13DragAndDropAlternativesUITests: XCTestCase, TechniqueUITest {
   }
 
   /// No key moves a trail in the two examples with no control: the arrow
-  /// keys, then Space. The control, in the same launch: the only thing the
-  /// keyboard reaches is Back, where Space leaves the example. An arrow key
-  /// put focus there in the first run; where it does not, Tab does.
+  /// keys; then, with the example open again, Tab twice and Space, up to
+  /// three times. A stop on a trail would come after Back. The control: Back
+  /// is what Tab reaches, and Space there leaves the example.
   func testNoKeyMovesATrailWithoutAControl() {
     for (slug, at) in [("bad-actions-only", Self.start), ("bad-drag-only", Self.lists)] {
       open(slug)
       XCTAssertEqual(order(), at, slug)
+      func unmoved(_ what: String) {
+        XCTAssertEqual(order(), at, "\(slug): \(what)")
+        XCTAssertEqual(status(slug).label, "Nothing moved yet", "\(slug): \(what)")
+      }
       for key in [XCUIKeyboardKey.downArrow, .upArrow] { press(key.rawValue) }
-      XCTAssertEqual(order(), at, "\(slug): the arrow keys")
-      XCTAssertEqual(status(slug).label, "Nothing moved yet", slug)
-      func left() -> Bool {
+      unmoved("the arrow keys")
+      open(slug)
+      press(Self.tab)
+      var left = false
+      var tabs = 1
+      while !left && tabs < 4 {
+        press(Self.tab)
+        tabs += 1
+        unmoved("Tab \(tabs)")
+        press(Self.space)
         let end = Date().addingTimeInterval(4)
         while status(slug).exists && Date() < end { usleep(100_000) }
-        return !status(slug).exists
+        left = !status(slug).exists
+        if !left { unmoved("Space after Tab \(tabs)") }
       }
-      press(Self.space)
-      let atOnce = left()
-      print("I13KEYS \(slug) | Space after the arrow keys left the example: \(atOnce)")
-      if atOnce { continue }
-      XCTAssertEqual(order(), at, "\(slug): Space")
-      press(Self.tab)
-      press(Self.space)
-      XCTAssertTrue(left(), "\(slug): Space on Back, the first stop, left the example")
+      print("I13KEYS \(slug) | Space left the example after Tab \(tabs): \(left)")
+      XCTAssertTrue(left, "\(slug): Space on Back left the example")
     }
   }
 
@@ -250,25 +287,45 @@ final class I13DragAndDropAlternativesUITests: XCTestCase, TechniqueUITest {
     press(Self.space)
     print("I13KEYS bad-focus-lost | first Space: \(status("bad-focus-lost").label)")
     waitStatus("bad-focus-lost", "Fern walk is now 2 of 4")
+    waitOrder("the first Space", "Lake loop, Fern walk, Mill path, Ridge way")
     press(Self.space)
     print("I13KEYS bad-focus-lost | second Space: \(status("bad-focus-lost").label)")
-    XCTAssertFalse(status("bad-focus-lost").label.hasPrefix("Fern walk"), status("bad-focus-lost").label)
+    waitStatus("bad-focus-lost", "Lake loop is now 2 of 4")
+    waitOrder("the second Space", "Fern walk, Lake loop, Mill path, Ridge way")
   }
 
-  // The button pressed, and what VoiceOver reads on the chosen trail, by
-  // itself after a double tap on the button, and one move back and one
-  // forward after that. The last is the button again, so the cursor stayed;
-  // in bad-focus-lost, whose button moved, VoiceOver has gone to the first
-  // element, Back, and reads it by itself (docs/evidence/probes/i13/ios.txt).
-  private static let speech: [String: (button: String, trail: String, after: [String], again: String?)] = [
-    "good-material": ("Move Lake loop down", "selected Lake loop Button Actions available",
-                      ["Lake loop is now 2 of 4"], "Move Lake loop down Button"),
-    "good-cupertino": ("Move Lake loop down", "selected Lake loop Button Actions available",
-                       ["Lake loop is now 2 of 4"], "Move Lake loop down Button"),
-    "good-widgets": ("Move Lake loop to Saturday", "selected Lake loop Button",
-                     ["Lake loop is now in Saturday"], "Move Lake loop to Ideas Button"),
-    "bad-focus-lost": ("Move Fern walk up", "Lake loop Actions available",
-                       ["Fern walk is now 2 of 4", "Back Button"], nil),
+  /// What an example's VoiceOver walk gives: the button pressed; what is
+  /// read on the chosen trail; what VoiceOver says by itself after a double
+  /// tap on the button, and the trails' order then; and one move back and one
+  /// forward after that, which show where its cursor is.
+  private struct Walk {
+    let button: String
+    let trail: String
+    let after: [String]
+    let order: String
+    let back: String
+    let forward: String
+  }
+
+  // Forward is the button again, so the cursor stayed. In bad-focus-lost,
+  // whose button moved, VoiceOver has gone to the first element, Back, reads
+  // it by itself, and the next element is the title.
+  private static func inOneList(_ trail: String) -> Walk {
+    Walk(button: "Move Lake loop down", trail: trail, after: ["Lake loop is now 2 of 4"],
+         order: "Mill path, Lake loop, Fern walk, Ridge way",
+         back: "Move Lake loop up Button", forward: "Move Lake loop down Button")
+  }
+  private static let speech: [String: Walk] = [
+    "good-material": inOneList("selected Lake loop Button Actions available"),
+    "good-cupertino": inOneList("selected Lake loop Button Actions available"),
+    "good-widgets": Walk(
+      button: "Move Lake loop to Saturday", trail: "selected Lake loop Button", after: ["Lake loop is now in Saturday"],
+      order: "Mill path, Fern walk | Ridge way, Lake loop",
+      back: "selected Lake loop Button", forward: "Move Lake loop to Ideas Button"),
+    "bad-focus-lost": Walk(
+      button: "Move Fern walk up", trail: "Lake loop Actions available", after: ["Fern walk is now 2 of 4", "Back Button"],
+      order: "Lake loop, Fern walk, Mill path, Ridge way",
+      back: "Back Button", forward: "Move buttons in the rows that move Heading"),
   ]
 
   // L4. With VoiceOver on, tap() moves its cursor to the chosen trail, which
@@ -320,18 +377,20 @@ final class I13DragAndDropAlternativesUITests: XCTestCase, TechniqueUITest {
       let onButton = now()
       button(expected.button).doubleTap()
       let after = listen(5, after: onButton)
-      let moved = status(slug).label
+      let moved = (status(slug).label, order())
       let before = back()
       let again = forward()
       try voiceOver.disable()
       print("I13VO \(slug) | trail: \(trail) / button: \(onButton) / "
         + "after the double tap: \(after.isEmpty ? "(nothing new)" : after.joined(separator: " / ")) / "
-        + "one back: \(before) / one forward: \(again)")
+        + "one back: \(before) / one forward: \(again) / the order: \(moved.1)")
       XCTAssertEqual(trail, expected.trail, slug)
       XCTAssertEqual(onButton, "\(expected.button) Button", slug)
       XCTAssertEqual(after, expected.after, slug)
-      if let there = expected.again { XCTAssertEqual(again, there, slug) }
-      XCTAssertTrue(moved.contains("is now"), "\(slug): \(moved)")
+      XCTAssertEqual(before, expected.back, "\(slug): one back")
+      XCTAssertEqual(again, expected.forward, "\(slug): one forward")
+      XCTAssertEqual(moved.0, expected.after[0], "\(slug): the status line")
+      XCTAssertEqual(moved.1, expected.order, "\(slug): the order")
     }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27")

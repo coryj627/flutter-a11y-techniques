@@ -61,8 +61,7 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
     }
 
     /** The trails from top to bottom; "|" where the heading Saturday comes between two. */
-    private fun order(): String {
-        val nodes = all()
+    private fun order(nodes: List<AccessibilityNodeInfo> = all()): String {
         fun top(text: String) = nodes.firstOrNull { it.label() == text }?.bounds()?.centerY()
         val byTop = TRAILS.mapNotNull { t -> top(t)?.let { t to it } }.sortedBy { it.second }
         val line = top("Saturday") ?: return byTop.joinToString(", ") { it.first }
@@ -81,8 +80,10 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
     private fun waitStatus(slug: String, expected: String) = waitFor("$slug: the status line", expected) { status(slug) }
     private fun waitOrder(what: String, expected: String) = waitFor(what, expected) { order() }
 
+    /** A real tap, at the middle of the button. */
     private fun press(name: String) {
-        assertTrue("click $name", one(name).performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        val at = one(name).bounds()
+        assertTrue("tap $name at $at", device.click(at.centerX(), at.centerY()))
         Thread.sleep(700)
     }
 
@@ -115,11 +116,34 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
         Thread.sleep(700)
     }
 
+    private fun focused(): List<String> = all().filter { it.isFocused && it.label().isNotEmpty() }.map { it.label() }
+
     /** The label of the one node with keyboard focus, or "none". */
-    private fun stop(): String {
-        val focused = all().filter { it.isFocused && it.label().isNotEmpty() }
-        assertTrue("nodes with focus: ${focused.map { it.label() }}", focused.size <= 1)
-        return focused.firstOrNull()?.label() ?: "none"
+    private fun stop(focused: List<String> = focused()): String {
+        assertTrue("nodes with focus: $focused", focused.size <= 1)
+        return focused.firstOrNull() ?: "none"
+    }
+
+    /**
+     * [stop] after a key that must move focus from [from] to [to]. A read
+     * takes the nodes one by one, so one made during the move can find focus
+     * still on [from], or on both. Those two, and nothing else, are read
+     * again for up to three seconds. As C14's.
+     */
+    private fun stopAfterMove(from: String, to: String): String {
+        val end = System.currentTimeMillis() + 3_000
+        while (true) {
+            val focused = focused()
+            val moving = focused == listOf(from) || (focused.size == 2 && focused.toSet() == setOf(from, to))
+            if (!moving || System.currentTimeMillis() >= end) return stop(focused)
+            Thread.sleep(200)
+        }
+    }
+
+    /** Presses [key], which must move focus from [from] to [to]. */
+    private fun keyTo(slug: String, key: String, from: String, to: String) {
+        key(key)
+        assertEquals("$slug: focus after $key on \"$from\"", to, stopAfterMove(from, to))
     }
 
     /** Tab until [name] has focus. */
@@ -268,10 +292,8 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
         for (slug in ONE_LIST + "good-widgets") {
             open(slug)
             tabTo("Back", max = 3)
-            key("TAB")
-            assertEquals("$slug: after Back", "Lake loop", stop())
-            key("TAB")
-            assertEquals("$slug: after the trail", if (slug == "good-widgets") "Move Lake loop to Saturday" else "Move Lake loop down", stop())
+            keyTo(slug, "TAB", "Back", "Lake loop")
+            keyTo(slug, "TAB", "Lake loop", if (slug == "good-widgets") "Move Lake loop to Saturday" else "Move Lake loop down")
         }
         for (slug in listOf("bad-actions-only", "bad-drag-only")) {
             open(slug)
@@ -296,7 +318,7 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
             // trail's own radio button, where the next Enter moves nothing.
             key("ENTER")
             waitStatus(slug, "Lake loop is now 4 of 4")
-            assertEquals("$slug: focus at the end (FL-633)", "Lake loop", stop())
+            assertEquals("$slug: focus at the end (FL-633)", "Lake loop", stopAfterMove("Move Lake loop down", "Lake loop"))
             key("ENTER")
             assertEquals("$slug: the next Enter", "Mill path, Fern walk, Ridge way, Lake loop", order())
         }
@@ -309,6 +331,38 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
         }
     }
 
+    /**
+     * FL-633 as it is ordinarily met: a trail that was not first, chosen and
+     * moved with keys alone. Written to fail when focus stays.
+     */
+    @Test
+    fun millPathByKeyboard_atTheEndTheNextEnterMovesItBack() {
+        for (slug in ONE_LIST) {
+            open(slug)
+            tabTo("Lake loop")
+            keyTo(slug, "DPAD_DOWN", "Lake loop", "Mill path")
+            keyTo(slug, "TAB", "Mill path", "Move Mill path up")
+            keyTo(slug, "TAB", "Move Mill path up", "Move Mill path down")
+            key("ENTER")
+            waitStatus(slug, "Mill path is now 3 of 4")
+            assertEquals("$slug: focus at 3", "Move Mill path down", stop())
+            key("ENTER")
+            waitStatus(slug, "Mill path is now 4 of 4")
+            waitOrder("$slug: at the end", "Lake loop, Fern walk, Ridge way, Mill path")
+            assertEquals("$slug: focus at the end (FL-633)", "Move Mill path up", stopAfterMove("Move Mill path down", "Move Mill path up"))
+            key("ENTER")
+            waitStatus(slug, "Mill path is now 3 of 4")
+            waitOrder("$slug: one press too many", "Lake loop, Fern walk, Mill path, Ridge way")
+        }
+        open("good-widgets")
+        tabTo("Lake loop")
+        keyTo("good-widgets", "DPAD_DOWN", "Lake loop", "Mill path")
+        keyTo("good-widgets", "TAB", "Mill path", "Move Mill path to Saturday")
+        key("ENTER")
+        waitStatus("good-widgets", "Mill path is now in Saturday")
+        waitOrder("good-widgets: to Saturday", "Lake loop, Fern walk | Ridge way, Mill path")
+    }
+
     /** FL-633, the other way there. Written to fail when focus stays. */
     @Test
     fun atTheStartMoveUpHandsFocusToMoveDown_whichTheNextEnterPresses() {
@@ -318,12 +372,10 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
             key("ENTER")
             waitStatus(slug, "Lake loop is now 2 of 4")
             shiftTab()
-            assertEquals("$slug: Shift+Tab", "Move Lake loop up", stop())
+            assertEquals("$slug: Shift+Tab", "Move Lake loop up", stopAfterMove("Move Lake loop down", "Move Lake loop up"))
             key("ENTER")
             waitStatus(slug, "Lake loop is now 1 of 4")
-            // Waited for: read once, focus was still on Move up in one run at
-            // 320 by 640 (2026-12-25), and in none of the six after it.
-            waitFor("$slug: focus at the start (FL-633)", "Move Lake loop down") { stop() }
+            assertEquals("$slug: focus at the start (FL-633)", "Move Lake loop down", stopAfterMove("Move Lake loop up", "Move Lake loop down"))
             key("ENTER")
             waitStatus(slug, "Lake loop is now 2 of 4")
         }
@@ -336,7 +388,7 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
         tabTo("Move Fern walk up")
         key("ENTER")
         waitOrder("the first Enter", "Lake loop, Fern walk, Mill path, Ridge way")
-        assertEquals("focus after the first Enter", "Move Lake loop down", stop())
+        assertEquals("focus after the first Enter", "Move Lake loop down", stopAfterMove("Move Fern walk up", "Move Lake loop down"))
         key("ENTER")
         waitOrder("the second Enter", "Fern walk, Lake loop, Mill path, Ridge way")
         waitStatus("bad-focus-lost", "Lake loop is now 2 of 4")
@@ -368,8 +420,9 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
      * the button's click action is performed, as a double tap does, with
      * TalkBack's focus left there; and, where the list gives a trail its own
      * actions, Move down is performed on a trail that has TalkBack's focus,
-     * as TalkBack's actions menu does. Every step is recorded before
-     * anything fails.
+     * as TalkBack's actions menu does. After each move the status line and
+     * the trails' order are read. Every step is recorded before anything
+     * fails.
      */
     @Test
     fun talkBackWalk() {
@@ -386,7 +439,13 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
         for (slug in ALL) {
             openExampleInAnyWindow(slug) { it.viewIdResourceName == "i13-$slug-status" }
             Thread.sleep(8_000)
-            fun says(expected: String) = check("$slug: the status line", expected, nodeInAnyWindow("i13-$slug-status").label())
+            fun moved(status: String, order: String) {
+                check("$slug: the status line", status, nodeInAnyWindow("i13-$slug-status").label())
+                val nodes = automation.windows.map { nodesUnder(it.root) }.first { w -> w.any { it.viewIdResourceName == "i13-$slug-status" } }
+                val now = order(nodes)
+                Log.i(talkBackTag, "NOTE $slug: the order is $now")
+                check("$slug: the order", order, now)
+            }
             step("$slug-trail") { talkBackFocus("Lake loop") { anywhere("Lake loop") } }
             val button = when (slug) {
                 in ONE_LIST -> "Move Lake loop down"
@@ -399,11 +458,11 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
                 step("$slug-click") {
                     assertTrue("click $button", anywhere(button).performAction(AccessibilityNodeInfo.ACTION_CLICK))
                 }
-                says(when (slug) {
-                    "good-widgets" -> "Lake loop is now in Saturday"
-                    "bad-focus-lost" -> "Fern walk is now 2 of 4"
-                    else -> "Lake loop is now 2 of 4"
-                })
+                when (slug) {
+                    "good-widgets" -> moved("Lake loop is now in Saturday", "Mill path, Fern walk | Ridge way, Lake loop")
+                    "bad-focus-lost" -> moved("Fern walk is now 2 of 4", "Lake loop, Fern walk, Mill path, Ridge way")
+                    else -> moved("Lake loop is now 2 of 4", "Mill path, Lake loop, Fern walk, Ridge way")
+                }
                 Log.i(talkBackTag, "NOTE $slug: after the click TalkBack's focus is on \"${talkBackOn()}\"")
                 // On a button that stays where it is, TalkBack's focus stays;
                 // in bad-focus-lost it goes to the first node, Back.
@@ -419,7 +478,8 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
                 val down = row.actionList.first { it.label?.toString() == "Move down" }.id
                 step("$slug-own") { assertTrue("$slug: Move down", row.performAction(down)) }
                 // Mill path is first where the button was pressed, and second in bad-actions-only.
-                says(if (slug in ONE_LIST) "Mill path is now 2 of 4" else "Mill path is now 3 of 4")
+                if (slug in ONE_LIST) moved("Mill path is now 2 of 4", START)
+                else moved("Mill path is now 3 of 4", "Lake loop, Fern walk, Mill path, Ridge way")
                 Log.i(talkBackTag, "NOTE $slug: after its own action TalkBack's focus is on \"${talkBackOn()}\"")
                 // FL-814. Written to fail when TalkBack's focus stays on the trail.
                 check("$slug: TalkBack's focus after the list's own action (FL-814)", "Back", talkBackOn())

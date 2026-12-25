@@ -12,36 +12,47 @@ final i13DragAndDropAlternatives = Technique(
       'Whatever can be moved by dragging can also be moved with single taps '
       'or clicks on visible, named controls, and from the keyboard. The move '
       'is announced, and focus stays where the user can move the item again. '
-      'Flutter\'s lists and Draggable move by dragging only, so the controls '
-      'are the app\'s to add: a trail is chosen with a radio button and moved '
-      'with buttons that never move themselves.',
+      'Flutter\'s lists and Draggable come with no such control, so the '
+      'controls are the app\'s to add: a trail is chosen with a radio button '
+      'and moved with buttons that never move themselves.',
   platforms: const {
     AppPlatform.android: PlatformStatus.applies(
       note:
           'Limitations the good examples meet: a move button that is '
-          'disabled at the end of the list hands keyboard focus to the '
-          'control focused before it, which can be the button that moves the '
-          'trail back (FL-633), a disabled CupertinoButton is reported '
-          'enabled (FL-001), and after one of a list\'s own Move actions '
-          'TalkBack\'s focus goes to the top of the screen (FL-814); after '
-          'a move button it stays on the button.',
+          'disabled at an end of the list hands keyboard focus to the '
+          'control focused before it: with plain Tab, for any trail that was '
+          'not first, the button that moves it back, so one press too many '
+          'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
+          '(FL-001); TalkBack says no state for a radio button that is not '
+          'chosen (FL-045); the name of the radio group is a text before it, '
+          'not a group\'s name (FL-320); and after one of a list\'s own Move '
+          'actions TalkBack\'s focus goes to the top of the screen (FL-814). '
+          'After a move button it stays on the button.',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
           'Limitations the good examples meet: a move button that is '
-          'disabled at the end of the list hands keyboard focus to the '
-          'control focused before it, which can be the button that moves the '
-          'trail back (FL-633), and a disabled CupertinoButton is reported '
-          'enabled (FL-001).',
+          'disabled at an end of the list hands keyboard focus to the '
+          'control focused before it: with plain Tab, for any trail that was '
+          'not first, the button that moves it back, so one press too many '
+          'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
+          '(FL-001); a radio button is a button to VoiceOver (FL-047); and '
+          'the name of the radio group is a text before it, not a group\'s '
+          'name (FL-320). VoiceOver says that a trail of the two lists has '
+          'actions. Not verified there: the actions\' names, that VoiceOver '
+          'performs them, and where its cursor goes afterwards; the row\'s '
+          'node is a new one on iOS too (FL-814).',
     ),
     AppPlatform.web: PlatformStatus.applies(
       note:
           'Limitations the good examples meet: a move button that is '
-          'disabled at the end of the list hands keyboard focus to the '
-          'control focused before it, which can be the button that moves the '
-          'trail back (FL-633). A disabled CupertinoButton is reported '
-          'enabled (FL-001), and Enter does not press a CupertinoButton, '
-          'Space does (FL-002). The lists\' own Move up and Move down '
+          'disabled at an end of the list hands keyboard focus to the '
+          'control focused before it: with plain Tab, for any trail that was '
+          'not first, the button that moves it back, so one press too many '
+          'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
+          '(FL-001), and Enter does not press a CupertinoButton, Space does '
+          '(FL-002); and the status line\'s first text is announced as the '
+          'screen opens (FL-010). The lists\' own Move up and Move down '
           'actions do not reach the page (FL-022); the buttons do their work.',
     ),
   },
@@ -122,14 +133,14 @@ final i13DragAndDropAlternatives = Technique(
       variant: ExampleVariant.material,
       defect:
           'Someone who cannot drag finds no button and no key that moves a '
-          'trail. On Android and iOS a screen reader\'s actions menu does; on '
-          'the web nothing does, so there this is the same as the two lists '
-          'moved by dragging only.',
+          'trail. On Android and iOS a screen reader is offered the list\'s '
+          'own actions; on the web nothing is, so there this is the same as '
+          'the two lists with a drag handle and nothing else.',
       builder: (_) => const BadActionsOnly(),
     ),
     TechniqueExample.bad(
       slug: 'bad-drag-only',
-      title: 'Two lists moved by dragging only',
+      title: 'Two lists with a drag handle and nothing else',
       variant: ExampleVariant.widgets,
       defect:
           'Nobody can move a trail to the other list without dragging it: '
@@ -143,8 +154,9 @@ final i13DragAndDropAlternatives = Technique(
       variant: ExampleVariant.widgets,
       defect:
           'After one move keyboard focus is not on the button just pressed '
-          'but on the control used before it, often another trail\'s button: '
-          'pressing Enter again moves the wrong trail.',
+          'but on the last control used outside the two rows that changed '
+          'places, often another trail\'s button: pressing Enter again moves '
+          'the wrong trail.',
       builder: (_) => const BadFocusLost(),
     ),
   ],
