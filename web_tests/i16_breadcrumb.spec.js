@@ -46,11 +46,13 @@ const inOneLine = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
  * What the node `n` of Chromium's tree says besides its role and name:
  * description, value, and every property but those known to add nothing here.
  * Those are where the focus is (`focused`, which the keyboard tests read), a
- * link's address, that a button or a link can take focus, and level 1, which
- * the page's title and the items of a list that is in no other list have.
+ * link's address, that a button or a link can take focus, the id of the
+ * element that a description which is shown comes from, and level 1, which the
+ * page's title and the items of a list that is in no other list have.
  */
 function detailsOf(n) {
   const silent = ({ name, value }) => name === 'focused' || name === 'url'
+    || (name === 'describedby' && Boolean(n.description?.value))
     || (name === 'level' && value.value === 1)
     || (name === 'focusable' && ['button', 'link'].includes(n.role?.value));
   const shown = ({ name, value }) => `${name}=${value.value ?? JSON.stringify(value.relatedNodes ?? null)}`;
@@ -239,13 +241,15 @@ test.describe('what screen() leaves out of a tree, on made-up ones (no browser)'
     ['generic', 'Where you are', {}, 'generic Where you are'],
     ['none', 'Where you are', {}, 'none Where you are'],
     ['generic', '', { description: { value: 'Where you are' } }, 'generic description=Where you are'],
+    ['generic', '', { description: { value: 'Where you are' }, ...property('describedby', 'a') }, 'generic description=Where you are'],
+    ['generic', '', property('describedby', 'a'), 'generic describedby=a'],
     ['generic', '', property('live', 'polite'), 'generic live=polite'],
     ['generic', '', property('roledescription', 'trail'), 'generic roledescription=trail'],
     ['zebra', '', {}, 'zebra'],
     ['group', '', {}, 'group'],
     ['RootWebArea', 'Where you are', {}, 'RootWebArea Where you are'],
   ]) {
-    test(`shown: ${line}`, () => {
+    test(`shown: ${line}${more.description && more.properties ? ', without the id it comes from' : ''}`, () => {
       const deeper = (lines) => lines.map((l) => `  ${l}`);
       const at = tree.findIndex((l) => l.trim() === 'navigation Breadcrumb');
       const trail = madeUp(tree);
@@ -337,20 +341,37 @@ test.describe('what screen() leaves out of a tree, on made-up ones (no browser)'
   });
 });
 
+// The title of an AppBar names its route on Linux, where CI runs, and not on
+// a Mac (FL-304). So the tree is checked as both: each test sets what the
+// browser reports before the page loads. The rest of this file runs as the
+// machine it is on; run whole as Linux on a Mac, it gave the same.
+const PLATFORMS = {
+  // treeOf is the page as the VoiceOver walk meets it, on a Mac.
+  MacIntel: treeOf,
+  // The route's element: no role and no name, described by the page's title.
+  'Linux x86_64': (slug, name) => [`generic description=${name}`, ...treeOf(slug, name).map((l) => `  ${l}`)],
+};
+const report = (page, platform) => page.addInitScript((value) => {
+  Object.defineProperty(Navigator.prototype, 'platform', { get: () => value });
+}, platform);
+
 test.describe('each page of the shop, in reading order', () => {
-  for (const slug of SLUGS) {
-    test(`${slug}: landmark, list, crumbs and the current page; no separator is in the tree`, async ({ page }) => {
-      await openShop(page, slug);
-      // Written to fail when Flutter's buttons become links (FL-221), or the
-      // separators, which are drawn, are read.
-      await expect.poll(() => screen(page)).toEqual(treeOf(slug, 'Watering cans'));
-      await crumb(page, slug, 'Garden').click();
-      await onPage(page, 'Garden');
-      await expect.poll(() => screen(page)).toEqual(treeOf(slug, 'Garden'));
-      await crumb(page, slug, 'Home').click();
-      await onPage(page, 'Home');
-      await expect.poll(() => screen(page)).toEqual(treeOf(slug, 'Home'));
-    });
+  for (const [platform, expected] of Object.entries(PLATFORMS)) {
+    for (const slug of SLUGS) {
+      test(`${slug}: landmark, list, crumbs and the current page; no separator is in the tree (${platform})`, async ({ page }) => {
+        await report(page, platform);
+        await openShop(page, slug);
+        // Written to fail when Flutter's buttons become links (FL-221), or the
+        // separators, which are drawn, are read.
+        await expect.poll(() => screen(page)).toEqual(expected(slug, 'Watering cans'));
+        await crumb(page, slug, 'Garden').click();
+        await onPage(page, 'Garden');
+        await expect.poll(() => screen(page)).toEqual(expected(slug, 'Garden'));
+        await crumb(page, slug, 'Home').click();
+        await onPage(page, 'Home');
+        await expect.poll(() => screen(page)).toEqual(expected(slug, 'Home'));
+      });
+    }
   }
 
   test('control: a plain HTML trail, read by the same helper, has links, and aria-current where the page sets it', async ({ page }) => {
@@ -492,21 +513,24 @@ test.describe('keyboard', () => {
   }
 });
 
-test('in a window 280 pixels wide the trail wraps and its order stays', async ({ page }) => {
-  for (const slug of SLUGS) {
-    await page.setViewportSize({ width: 1000, height: 640 });
-    await openShop(page, slug);
-    const tops = () => page.getByRole('listitem').evaluateAll((items) => items.map((e) => Math.round(e.getBoundingClientRect().top)));
-    // The control: with room, one line.
-    const wide = await tops();
-    expect(Math.max(...wide) - Math.min(...wide), slug).toBeLessThan(24);
-    await page.setViewportSize({ width: 280, height: 640 });
-    await page.waitForTimeout(600);
-    const narrow = await tops();
-    expect(narrow[2] - narrow[0], slug).toBeGreaterThan(24);
-    expect(await screen(page), slug).toEqual(treeOf(slug, 'Watering cans'));
-  }
-});
+for (const [platform, expected] of Object.entries(PLATFORMS)) {
+  test(`in a window 280 pixels wide the trail wraps and its order stays (${platform})`, async ({ page }) => {
+    await report(page, platform);
+    for (const slug of SLUGS) {
+      await page.setViewportSize({ width: 1000, height: 640 });
+      await openShop(page, slug);
+      const tops = () => page.getByRole('listitem').evaluateAll((items) => items.map((e) => Math.round(e.getBoundingClientRect().top)));
+      // The control: with room, one line.
+      const wide = await tops();
+      expect(Math.max(...wide) - Math.min(...wide), slug).toBeLessThan(24);
+      await page.setViewportSize({ width: 280, height: 640 });
+      await page.waitForTimeout(600);
+      const narrow = await tops();
+      expect(narrow[2] - narrow[0], slug).toBeGreaterThan(24);
+      expect(await screen(page), slug).toEqual(expected(slug, 'Watering cans'));
+    }
+  });
+}
 
 test('the VoiceOver walk\'s reading of the page is what its judge expects', async ({ page }) => {
   // The walk itself needs VoiceOver (web_tests/vo/).
