@@ -321,29 +321,35 @@ each reading of the page after it with `stateOf`: the page shown, the
 document's title and, on `focused` and `opened`, the element with DOM
 focus. Orders on the page and in the title shows that VoiceOver's activation arrived.
 
-VoiceOver is listened to from the first command until after the last reading
-of the page, whatever the walk is awaiting (`web_tests/vo/listener.js`). A
-row is what is said from its command on; it closes three seconds after the
-command has ended, or five on `focused` and `opened`, and then the page is
-read. What is said after that, until the next row's command, is shown as
-"[late]" and judged with the row: it can make the row worse and never
-supplies what the row missed. A row that heard only a hint or a
-notification is incomplete, and is recorded again. One that heard nothing is
-wrong, but in `opened`: recordings of the same activation on other controls
-heard the new state alone ("selected", F18; "checked", F05 and F17), the
-state with the name and role ("checked Olives checkbox", F14), the name
-alone ("Olives", F14) or nothing (F17's `aria-current`). There nothing at
-all is allowed, and what the opened destination says of itself is required
-whole in `back`. Words said again with nothing read between look like no
-speech. So nothing new after Orders is opened is right only where the last
-read before the command gave VoiceOver's hint, or nothing, since the same
-words after either are new, or gave words that are a form the row allows. A
-hint can come late, or not at all (F18, F14, F05), so after `focused` the
-walk waits up to five seconds more for one, or for an empty read. With
-neither, the row is incomplete.
+VoiceOver is listened to from before the app is opened until after the last
+reading of the page, whatever the walk is awaiting
+(`web_tests/vo/listener.js`). Each command, the focus on Back and on Orders
+too, waits for VoiceOver's hint on the stop before, or for a limit made from
+the length of what it said there (`web_tests/vo/speech_end.js`); so does the
+end of the walk, before the last row is settled. A row is what is said from its
+command on; it closes three seconds after the command has ended, or five on
+`focused` and `opened`, and then the page is read. What is said after that,
+until the next row's command, is shown as "[late]" and judged with the row: it
+can make the row worse and never supplies what the row missed. A row that heard
+only a hint or a notification is incomplete, and is recorded again. So is one
+that heard nothing after a hint that its own stop would give too, since that
+hint can have come again, with the words lost between two reads. So is one that
+heard nothing until only a hint came in the wait after it. Any other that heard
+nothing is wrong, but in `opened`: recordings of the same activation on other
+controls heard the new state alone ("selected", F18; "checked", F05 and F17),
+the state with the name and role ("checked Olives checkbox", F14), the name
+alone ("Olives", F14) or nothing (F17's `aria-current`). There nothing at all
+is allowed, and what the opened destination says of itself is required whole in
+`back`. Words said again with nothing read between look like no speech. So
+nothing new after Orders is opened is right only where the last read before the
+command gave VoiceOver's hint, or nothing, since the same words after either
+are new, or gave words that are a form the row allows. A hint can come late, or
+not at all (F18, F14, F05), so after `focused` the walk waits up to five
+seconds more for one, or for an empty read. With neither, the row is
+incomplete.
 
-What follows `home` is decided when its late speech has been judged too,
-after two seconds with nothing new. If Home's own phrase was heard, the walk
+What follows `home` is decided inside the next command, after that wait, when
+its late speech has been judged too. If Home's own phrase was heard, the walk
 goes on. If "navigation" was heard on its own and no notification, the
 landmark is a stop, and `entered` is walked. Where only a notification or a
 hint was heard, or a notification may have taken Home's place, the place of
@@ -372,10 +378,11 @@ every stop. The others that could come here and would have been cut in two are
 group", "selectable button", "text element", "text area", "radio group"
 and "navigation landmark" (none recorded).
 
-Each example's walk has the shared limit of 180 s an attempt. The longest is
-12 rows (the three examples with a landmark, when it is a stop of its own).
-At 8 s a row, the slowest of earlier walks, with every wait at its longest and
-30 s for the start, that is 161 s.
+Each example's walk has a limit of 360 s an attempt. The longest is 12 rows
+(the three examples with a landmark, when it is a stop of its own). With no
+hint at all, so that every wait goes to its limit, that is 255 s at most: 30 for
+the start, 35 for the click and the lookups, 40 of listening, 126 of waits and
+24 for the moves and readings.
 
 While Back's tooltip is open, Chromium names the button "Back Back". Three of
 I16's attempts looked for a button named exactly "Back" then, and waited until

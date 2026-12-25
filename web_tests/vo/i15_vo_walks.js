@@ -13,12 +13,16 @@
 // that would mean a known defect. The first recording decides them, and the
 // lists are then cut to it; until then nothing here is evidence.
 //
-// listener.js listens throughout, beside whatever the walk awaits. A row is
-// a command, a time listened for from its end, and a closing read; then the
-// page is read. A row's phrases are those read from its command on; those
-// after its closing read, until the next row's command or the end of the
-// walk, are late: they can make their row worse and never supply what it
-// missed. So a row is printed only as the next one's command is given.
+// listener.js listens throughout, beside whatever the walk awaits. A row is a
+// command, a time listened for from its end, and a closing read; then the
+// page is read. Every command but the first, the click that opens the app,
+// waits for VoiceOver's hint on what the command before made it say, or for a
+// limit (speech_end.js); the focus on Back and Orders' are commands too. The
+// last row is waited for in the same way before it is settled. A row's
+// phrases are those read from its command on; those after its closing read,
+// until the next row's command or the end of the walk, are late: they can
+// make their row worse and never supply what it missed. So a row is printed
+// only as the next one's command is given.
 //
 // Words said again with nothing read between look like no speech. No row can
 // hide behind that: a row's required phrase is never the one of the row
@@ -36,19 +40,24 @@
 // in `back`.
 //
 // A row in which only a hint or a notification was heard is incomplete, also
-// `opened`: the reader may have missed the stop's own speech. In every other
-// row hearing nothing is wrong. And a hint after the row's own speech, or
-// late, is about the row's own stop: if it names a role which that has not,
-// the row is wrong (hintFault).
+// `opened`: the reader may have missed the stop's own speech. So is a row in
+// which nothing was heard after a hint that its own stop would give too: that
+// hint can have come again, unseen. In every other row but `opened` hearing
+// nothing is wrong, once the wait after the row is over: a hint that comes in
+// that wait makes the row incomplete. And a hint after the row's own speech,
+// or late, is about the row's own stop: if it names a role which that has
+// not, the row is wrong (hintFault).
 //
 // Whether the navigation landmark is a stop of its own is not known. If
 // `home` hears it alone, one more move is made, as the row `entered`, which
 // must hear Home itself. That is decided inside the next row's action, from
-// all that `home` heard, its late speech too, after two seconds with nothing
-// new. Where a notification or a hint took the place of the words, the walk
-// does not know where the cursor is: the attempt stops there, incomplete.
+// all that `home` heard, its late speech too, after the wait that comes
+// before every command. Where a notification or a hint took the place of the
+// words, the walk does not know where the cursor is: the attempt stops there,
+// incomplete.
 
 import { withListener } from './listener.js';
+import { speechEnd } from './speech_end.js';
 
 export const ALL = ['good-navigation-bar', 'bad-order-changes', 'bad-no-current', 'bad-no-bypass'];
 
@@ -413,6 +422,14 @@ const onlyHint = (phrase) => phrase !== '' && speech(phrase) === '';
  */
 const againIsNew = (before) => before !== null && speech(before) === '';
 
+/**
+ * Whether `before` is a hint that the stop of `row` would give too. If that
+ * came again, the row's own words and the empty phrase can have fallen
+ * between two reads.
+ */
+const givesToo = (slug, row, before) => /^You are currently /.test(before ?? '') && speech(before) === ''
+  && hintFault(slug, row, [], [before]) === null;
+
 /** Whether something was said in `phrases`, and none of it was the page's. */
 const onlyHints = (phrases) => phrases.some(onlyHint) && heardOf(phrases).length === 0;
 const HINT_ALONE = incomplete('only a hint or a notification was heard, record again');
@@ -433,6 +450,9 @@ export function judge(slug, row, heard, before = null) {
     const saidAgain = lists.some((l) => l.length > 0 && same(l, heardOf([before ?? ''])));
     if (heardOf(heard).length > 0 || againIsNew(before) || saidAgain) return { verdict: 'right', reason: 'as expected' };
     return incomplete('nothing new was heard, but the last words from before the command may have been said again, record again');
+  }
+  if (heard.length === 0 && givesToo(slug, row, before)) {
+    return incomplete('nothing new was heard after a hint that this stop gives too, record again');
   }
   return wrong(`${heardOf(heard).length === 0 ? 'nothing was heard; ' : ''}expected ${shownLists(lists)}`);
 }
@@ -463,33 +483,46 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
 
 /**
  * The verdict on a row whose capture ended with `heard` and `judged`, after
- * which `late` was said. A capture that ended wrong, silence included, stays
- * wrong whatever comes later. Late speech can only make a row worse: wrong where the
- * two together are, and otherwise, for a right row, incomplete where a
- * notification was read together with page speech, or where a row that was
- * right for its silence had a hint or a notification after all.
+ * which `late` was said; `over` is whether the wait after the row is. A wrong
+ * phrase stays wrong whatever comes later. Late speech can only make a row
+ * worse: wrong where the two together are, and otherwise, for a right row,
+ * incomplete where a notification was read together with page speech. But
+ * silence is not final until the wait is over: a row that had heard nothing,
+ * and then only a hint or a notification, is incomplete, as if that had come
+ * in time. Its own words are too late then, and it stays wrong.
  */
-export function lateVerdict(slug, row, heard, judged, late) {
+export function lateVerdict(slug, row, heard, judged, late, over = true) {
+  if (heard.length === 0 && onlyHints(late)) return HINT_ALONE;
+  if (heard.length === 0 && late.length === 0 && !over && judged.verdict === 'wrong') {
+    return incomplete('nothing was heard, and the wait after the row was not over');
+  }
   if (late.length === 0 || judged.verdict === 'wrong') return judged;
   const final = finalWrong(slug, row, heard, late);
   if (final) return { ...final, reason: `said after the capture: ${final.reason}` };
   if (judged.verdict === 'right' && mixedNotification(late)) {
     return { verdict: 'incomplete-notification', reason: 'a notification was read together with page speech, record again' };
   }
-  if (judged.verdict === 'right' && onlyHints([...heard, ...late])) return HINT_ALONE;
   return judged;
 }
 
 /** The error of a walk that does not know where VoiceOver's cursor is. */
 const LOST = 'VoiceOver\'s place after home is not known';
 
+/** How long `row` is listened for from the end of its command. */
+export const listenMs = (row) => (row === 'opened' || row === 'focused' ? 5000 : 3000);
+
 /** How a phrase said after its row's capture is shown in a record. */
 const LATE = '[late] ';
 
 /**
- * The walk of one example, as the spec runs it: `command(row)` gives what
- * starts a row, `observe` the readings of the page (observeOf), and
- * `readPhrase`, `wait` and `now` are listener.js's.
+ * The walk of one example, as the spec runs it: `open()` opens the app and
+ * `back()` puts DOM focus on Back; `command(row)` gives what starts a row,
+ * `observe` the readings of the page (observeOf); `readPhrase`, `wait` and
+ * `now` are listener.js's, and `note` is told of each wait that ended at its
+ * limit. `end` is speech_end.js: every read and every command goes through
+ * it, and before each command but the first, and at the end, the walk waits
+ * until VoiceOver has finished with the one before. What is said meanwhile is
+ * late, and the row's before.
  *
  * Each row is judged and held at once on every phrase, late or not, as it
  * closes, and after each reading. If its command, or a read, fails, it keeps
@@ -501,20 +534,32 @@ const LATE = '[late] ';
  * (placeAfter): `entered`, the next row, or, if the cursor's place is not
  * known and `home` was not wrong, an error that ends the attempt. Returns [row, verdict] pairs.
  */
-export async function walkAll({ browser, slug, log, command, readPhrase, wait, observe, now = Date.now }) {
+export async function walkAll({
+  browser, slug, log, open, back, command, readPhrase, wait, observe, now = Date.now, note,
+  end = speechEnd({ readPhrase, now, note }),
+}) {
   const verdicts = [];
+  let waited = () => {}; // told when the wait after the row before is over
   let settle = () => 'stop'; // prints the row before; gives where it left the cursor
   let last = null; // what the last read gave, '' too; null before the first
   let reads = 0;
   const read = async () => {
     reads += 1;
-    const phrase = await readPhrase();
+    const phrase = await end.readPhrase();
     last = String(phrase ?? '').replace(/\s+/g, ' ').trim();
     return phrase;
   };
   await withListener({ readPhrase: read, wait, now }, async (ear) => {
+    const finished = async () => {
+      await end.finished(() => ear.quiet(1, 1));
+      waited();
+    };
+    await end.command(open)();
+    await finished();
+    await end.command(back)();
     const rows = rowsOf(slug);
     while (rows.length > 0) {
+      await finished();
       let row = rows[0]; // or `entered`, as its action finds
       let lost = false; // whether its action found the cursor's place not known
       const heard = [];
@@ -522,9 +567,10 @@ export async function walkAll({ browser, slug, log, command, readPhrase, wait, o
       const seen = {};
       let before = null;
       let judged = null; // null until the row has closed
+      let over = false; // whether the wait after the row is
       const names = () => Object.keys(stateOf(slug, row));
       const recordOf = () => {
-        const speech = lateVerdict(slug, row, heard, judged ?? judgeSoFar(slug, row, heard), late);
+        const speech = lateVerdict(slug, row, heard, judged ?? judgeSoFar(slug, row, heard), late, over);
         const verdict = rowVerdict(slug, row, speech, seen, judged !== null && names().every((name) => name in seen));
         return { verdict, line: rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), verdict) };
       };
@@ -533,13 +579,17 @@ export async function walkAll({ browser, slug, log, command, readPhrase, wait, o
         if (lost) return;
         (isLate ? late : heard).push(phrase);
         hold();
-      }, () => {
+      }, end.command(() => {
         before = last;
         const place = settle();
         if (place === null) {
           lost = true;
           throw new Error(LOST);
         }
+        waited = () => {
+          over = true;
+          hold();
+        };
         if (place === 'landmark') row = 'entered';
         else rows.shift();
         settle = () => {
@@ -549,14 +599,13 @@ export async function walkAll({ browser, slug, log, command, readPhrase, wait, o
           return placeAfter(slug, row, [...heard, ...late]) ?? (verdict.verdict === 'wrong' ? 'stop' : null);
         };
         return command(row)();
-      }, row === 'opened' || row === 'focused' ? 5000 : 3000);
+      }), listenMs(row));
       judged = judge(slug, row, heard, before);
       hold();
       for (const name of names()) {
         seen[name] = await observe[name]();
         hold();
       }
-      if (row === 'home' && 'entered' in EXPECTED[slug]) await ear.quiet(2000, 10000);
       if (row === 'focused') {
         // Read by read, until one gives a hint or nothing. No read is begun
         // any more once the listener has given up.
@@ -566,6 +615,8 @@ export async function walkAll({ browser, slug, log, command, readPhrase, wait, o
         }
       }
     }
+    // The last row's hint, or its limit, before that row is settled.
+    await finished();
   });
   settle();
   return verdicts;
