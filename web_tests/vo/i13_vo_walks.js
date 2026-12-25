@@ -18,17 +18,21 @@
 // row's speech, and before that speech it is not judged: it may belong to
 // the row before. After it, or late, a hint that names a role the row does
 // not have is wrong (hintFault). The spec's table says where each allowed
-// form was recorded. "Not in I13's recording" means that I13's first
-// recording, which failed (2026-12-25, Chromium;
-// docs/evidence/probes/i13/web-voiceover-first-recording.md), did not have it.
+// form was recorded. "Not in I13's recordings" means that I13's first two
+// recordings, which both failed (2026-12-25, Chromium;
+// docs/evidence/probes/i13/web-voiceover-first-recording.md and
+// web-voiceover-second-recording.md), did not have it.
 //
 // A required phrase that a later one has passed over is wrong at once, and
 // does not wait for the row's end; only a notification heard between the
 // last phrase met and that later one excuses it (against).
 //
-// What is wrong is final. A capture that has ended is judged alone first,
-// silence included, and nothing heard after it, a notification either, can
-// weaken a wrong verdict: it can only make a right one worse.
+// What is wrong is final. A capture that has ended is judged alone first, and
+// nothing heard after it, a notification either, can weaken a wrong verdict:
+// it can only make a right one worse. A row on which only a hint was heard,
+// late or not, is incomplete: VoiceOver's words can be lost before it, as in
+// the second recording. So silence is wrong only when nothing more can be
+// heard of the row.
 import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.js';
 import { withListener } from './listener.js';
 
@@ -89,7 +93,7 @@ const RADIO = new RegExp(`^(?:${GROUP} )?Lake loop selected radio button(?: 1 of
  * as F12's are ("Decrease quantity button group"): " group".
  */
 const button = (name, group = 'group') => new RegExp(`^${name} button(?: ${group})?$`);
-/** Leaving a named group: a phrase of its own on a move with VO-Right (F18). On a change of focus not in I13's recording. */
+/** Leaving a named group: a phrase of its own on a move with VO-Right (F18). On a change of focus not in I13's recordings. */
 const leaving = (group) => new RegExp(`^end of ${group}$`);
 /** `text`, whole and alone. */
 const line = (text) => new RegExp(`^${plain(text).replace(/[$()*+?[\\\]^{|}]/g, '\\$&')}$`);
@@ -116,7 +120,7 @@ const moveButton = (name) => ({ name, roles: BUTTON_ROLES, lists: [[may(leaving(
 // bad-focus-lost: each row is a group with the trail's name, which VoiceOver
 // may say in the button's own phrase (F17's "Day button Calendar view
 // group") or before it, by itself: so with VO-Right (F18's "Rating group"),
-// on a change of focus not in I13's recording. An IconButton's tooltip is the
+// on a change of focus not in I13's recordings. An IconButton's tooltip is the
 // button's name again. Flutter announces it when it is SHOWN, by the
 // pointer, and not as the button gets focus (FL-248): that F12 and C16 heard
 // it after a change of focus suggests that the pointer follows VoiceOver's
@@ -145,7 +149,7 @@ const rowButton = (trail, way, left) => {
  * move changes the button's own name. That may be said by itself, as F18's
  * radio button said only "selected" when activated. Heard in each attempt
  * of good-widgets, before the status line. The button read again, with its
- * role, is not in I13's recording.
+ * role, is not in I13's recordings.
  */
 const step = (from, state, { renamed = false } = {}) => {
   const [said, again] = [must(line(state.status)), may(button(state.focus))];
@@ -166,26 +170,34 @@ const oneList = {
  * the page. Just before that Flutter's engine gives DOM focus to
  * `flutter-view`, the element round the page (safeRemoveSync), and some
  * milliseconds later it goes to the other trail's button: the web spec holds
- * both. In between VoiceOver's cursor can fall to the top of the page, and
- * the status line is then not heard: so in two of the first recording's
- * three attempts. That is the defect too. So the row is judged by the
- * page's state, and by where VoiceOver ends: at that button or at the top.
- * `free`: all that may be heard, each once and in any order. "Back" and
- * "Move Lake loop down" with no role look like tooltips, opened by the
- * pointer as it follows VoiceOver's cursor. The pressed button is not among
- * them, nor another trail's.
+ * both. VoiceOver may read that element, as a lone "group", and its cursor
+ * can fall to the top of the page; whenever it did, the status line was not
+ * heard: so in three of the recordings' five attempts. That is the defect
+ * too, and nothing wrong with the page. But lost words look the same, so an
+ * attempt without the new place is incomplete, never right.
+ * The row is judged by the page's state, by the new place said, and by where
+ * VoiceOver ends: at that button or at the top.
+ * `free`: all that may be heard, each once and in any order; but `before`
+ * is not heard once one of `landed` was. "Back" and "Move Lake loop down"
+ * with no role look like tooltips, opened by the pointer as it follows
+ * VoiceOver's cursor. The pressed button is not among them, nor another
+ * trail's.
  */
 const lostStep = () => {
   const { name, tooltip, read, into } = inRow('Lake loop', 'down');
   const state = { status: 'Fern walk is now 2 of 4', order: 'Lake loop, Fern walk, Mill path, Ridge way', focus: name };
   const top = [
     line('Back'), line(`Back ${LOST_TITLE}`),
-    // Not heard in that recording: C16 heard the first, before its rows
+    // Not heard in those recordings: C16 heard the first, before its rows
     // ("Back Back An AppBar whose ..."); F05 the second.
     line(`Back Back ${LOST_TITLE}`), line('Back button'),
   ];
   const ends = [tooltip, read, ...top];
-  return { from: ONE_LIST, state, roles: BUTTON_ROLES, ends, free: [line(state.status), leaving('Fern walk group'), into, ...ends] };
+  const before = line('group');
+  return {
+    from: ONE_LIST, state, roles: BUTTON_ROLES, ends, before, landed: [into, tooltip, read],
+    free: [before, line(state.status), leaving('Fern walk group'), into, ...ends],
+  };
 };
 
 /**
@@ -280,20 +292,21 @@ function against(phrases, list) {
   return { fault: null, missing: list.slice(at).find(({ required }) => required) ?? null, excused, lost };
 }
 
-/** Holds `phrases` against `free`, forms that may each be heard once, in any order: a `fault` as in `against`. */
-function freely(phrases, free) {
-  const left = [...free];
+/** Holds `phrases` against a row's `free`, forms that may each be heard once, in any order, but `before` not after `landed`: a `fault` as in `against`. */
+function freely(phrases, { free, before, landed }) {
+  let left = [...free];
   for (const p of cleanOf(phrases)) {
     const i = left.findIndex((form) => form.test(p));
     if (i < 0) return { fault: `"${p}" may not be heard here` };
     left.splice(i, 1);
+    if (landed.some((form) => form.test(p))) left = left.filter((form) => form !== before);
   }
   return { fault: null, missing: null, excused: false, lost: false };
 }
 
 /** The best of the row's lists for `phrases`: whole; or lacking only what a notification excuses; or with no fault yet; else the first. */
 const best = (row, phrases) => {
-  if (row.free) return freely(phrases, row.free);
+  if (row.free) return freely(phrases, row);
   const all = row.lists.map((list) => against(phrases, list));
   const open = all.filter(({ fault }) => fault === null);
   return open.find(({ missing, lost }) => missing === null && !lost)
@@ -336,16 +349,23 @@ function stateFault(slug, row, state, said) {
   return state.focus === row.state.focus ? null : wrong(`DOM focus is on "${state.focus}"`);
 }
 
-/** A finished step with nothing wrong in it, by where VoiceOver ended: the last thing said but the status line. */
+/**
+ * A finished step with nothing wrong in it, by the new place, which must be
+ * heard, and by where VoiceOver ended: the last thing said but that.
+ */
 function judgeEnd(row, phrases, said) {
-  if (phrases.length === 0) return wrong('nothing was said');
-  const heard = said.includes(row.state.status);
   const end = said.filter((p) => p !== row.state.status).at(-1);
-  if (end !== undefined && row.ends.some((form) => form.test(end))) {
-    return { verdict: 'right', reason: `focus is on another trail's button; VoiceOver ended on "${end}", and the new place was ${heard ? '' : 'not '}said` };
+  const ended = end !== undefined && row.ends.some((form) => form.test(end));
+  if (ended && said.includes(row.state.status)) {
+    return { verdict: 'right', reason: `focus is on another trail's button; VoiceOver said the new place, and ended on "${end}"` };
   }
-  return phrases.some(isSpoiled) ? spoiled : incomplete('where VoiceOver ended was not heard');
+  if (phrases.some(isSpoiled)) return spoiled;
+  return incomplete(ended ? `VoiceOver ended on "${end}", and the new place was not heard` : 'where VoiceOver ended was not heard');
 }
+
+/** Whether `phrases` hold a hint, and no page speech. */
+const onlyHint = (phrases) => cleanOf(phrases).length === 0 && phrases.some((p) => !isSpoiled(p));
+const HINT_ALONE = 'nothing was said but a hint: no proof the capture was live';
 
 /** The capture by itself. With `complete: false` it is still running, or its state is not read yet: only what is already final is wrong. */
 function judgeCapture(slug, key, phrases, state, complete) {
@@ -359,6 +379,7 @@ function judgeCapture(slug, key, phrases, state, complete) {
   if (fault) return fault;
   if (!complete) return phrases.some(isMixed) ? spoiled : incomplete('the capture did not finish');
   if (state !== null && !hasMoved(row, state)) return incomplete('the button did not get the activation');
+  if (phrases.length === 0) return { ...wrong('nothing was said'), silent: true };
   if (missing === null) {
     if (lost || phrases.some(isMixed)) return spoiled;
     return row.free ? judgeEnd(row, phrases, said) : { verdict: 'right', reason: 'as expected' };
@@ -366,10 +387,9 @@ function judgeCapture(slug, key, phrases, state, complete) {
   // A notification since the last item met may have taken the place of the next.
   if (excused) return spoiled;
   // A hint alone is no proof that this row was captured: it may be the row
-  // before's. After a move that arrived, it is proof that VoiceOver spoke,
-  // and did not say the new place.
-  if (said.length === 0 && phrases.length > 0 && state === null) return incomplete('nothing was said but a hint: no proof the capture was live');
-  return wrong(said.length === 0 && phrases.length === 0 ? 'nothing was said' : `not heard: ${missing.form.source}`);
+  // before's, or the words before it may be lost.
+  if (onlyHint(phrases)) return incomplete(HINT_ALONE);
+  return wrong(`not heard: ${missing.form.source}`);
 }
 
 /**
@@ -378,10 +398,13 @@ function judgeCapture(slug, key, phrases, state, complete) {
  * holds what VoiceOver said after the capture ended and before the next
  * began: it is judged after the capture, can make the row worse, and never
  * supplies what is missing. With `complete: false` the capture, or a step's
- * state, is not finished, and only what is already final is judged.
+ * state, is not finished, and only what is already final is judged. With
+ * `settled: false` more may still come in `late`, and silence is not final.
  */
-export function judge(slug, key, phrases, { late = [], state = null, complete = true } = {}) {
-  const alone = judgeCapture(slug, key, phrases, state, complete);
+export function judge(slug, key, phrases, { late = [], state = null, complete = true, settled = true } = {}) {
+  const { silent, ...alone } = judgeCapture(slug, key, phrases, state, complete);
+  if (silent && onlyHint(late)) return incomplete(HINT_ALONE);
+  if (silent && !settled && cleanOf(late).length === 0) return incomplete('nothing was said yet');
   if (alone.verdict === 'wrong') return alone;
   const { fault } = best(ROWS[slug][key], [...phrases, ...late]);
   if (fault) return wrong(`${fault}, after the capture`);
@@ -436,9 +459,9 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
   await withListener({ readPhrase, wait, now }, async (ear) => {
     for (const key of Object.keys(ROWS[slug])) {
       const [phrases, late] = [[], []];
-      let [state, complete] = [null, false];
+      let [state, complete, settled] = [null, false, false];
       const from = key === 'walk' ? 'Back, which has DOM focus' : null;
-      const judged = () => judge(slug, key, phrases, { late, state, complete });
+      const judged = () => judge(slug, key, phrases, { late, state, complete, settled });
       const recordOf = (verdict) => record(browser, slug, key, phrases, verdict, { late, state, from });
       const hold = () => log.hold(key, recordOf(heldOf(judged())));
       const atEnd = () => phrases.some((p) => speech(p) === NOTHING);
@@ -461,6 +484,7 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
       complete = true;
       hold();
       settle = () => {
+        settled = true;
         results[key] = judged();
         log.print(recordOf(results[key]), key);
       };

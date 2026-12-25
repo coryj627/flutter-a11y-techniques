@@ -269,8 +269,9 @@ class I13Walk(unittest.TestCase):
                     self.assertEqual(verdicts(got["whole"])[key], "wrong", got["whole"])
                     self.fails(slug, got["whole"], got["good"])
 
-    def test_the_first_recording_is_right(self):
-        # docs/evidence/probes/i13/web-voiceover-first-recording.md, as heard.
+    def test_what_the_recordings_heard(self):
+        # docs/evidence/probes/i13/web-voiceover-first-recording.md and
+        # web-voiceover-second-recording.md, as heard.
         title = "Back Move buttons in the rows that move"
         down = ["Move Lake loop down button Lake loop group", "Move Lake loop down"]
         for slug in ("good-material", "good-cupertino", "good-widgets"):
@@ -280,12 +281,32 @@ class I13Walk(unittest.TestCase):
                 self.assertIsNone(got["error"], got["whole"])
                 self.assertIn(f"later: {_CHOSEN_HINT}", got["whole"][0])
         for step in (["Back", _BUTTON_HINT], [title, down[0], "Back", down[1], _BUTTON_HINT],
-                     [down[0], "Fern walk is now 2 of 4", down[1], _BUTTON_HINT]):
+                     ["group", down[0], "Back", down[1], _BUTTON_HINT],
+                     [down[0], "Fern walk is now 2 of 4", down[1], _BUTTON_HINT],
+                     ["group", "Fern walk is now 2 of 4", down[1], _BUTTON_HINT]):
             with self.subTest(step=step):
                 got = walk("bad-focus-lost", says={"step": step})
-                self.assertIsNone(got["error"], got["whole"])
-                said = "said" if "Fern walk is now 2 of 4" in step else "not said"
-                self.assertIn(f"the new place was {said}", got["whole"][2])
+                self.assertEqual(verdicts(got["whole"]), {
+                    "before": "right", "button": "right",
+                    "step": "right" if "Fern walk is now 2 of 4" in step else "incomplete"})
+                if got["error"]:
+                    self.is_rescued("bad-focus-lost", got["whole"], got["good"])
+
+    def test_only_a_late_hint_is_incomplete_wherever_the_walk_is_stopped(self):
+        # The second recording's good-material-radio.
+        for slug, key in ROWS:
+            if key == "walk":
+                continue
+            # Not the words of the row before's last hint: VoiceOver's last
+            # phrase would be the same, and the listener could not tell.
+            hint = _CHOSEN_HINT if key == "radio" else "You are currently on a button."
+            with self.subTest(row=f"{slug}-{key}"):
+                got = walk(slug, mode="sweep", says={key: []}, late={key: hint})
+                self.assertEqual(verdicts(got["whole"])[key], "incomplete", got["whole"])
+                self.assertIn(f"later: {hint}", "".join(got["whole"]))
+                self.assertIsNone(got["firstWrong"])
+                self.assertEqual(got["nBad"], 0, got["bad"])
+                self.is_rescued(slug, got["whole"], got["good"])
 
     def test_focus_that_stayed_fails_the_run_at_the_top_of_the_page_too(self):
         for more in ({"state": {"focus": "Move Fern walk up"}}, {"says": {"step": ["Back", "Move Fern walk up button Fern walk group"]}}):
@@ -352,7 +373,7 @@ class I13Walk(unittest.TestCase):
     def test_nothing_heard_later_weakens_a_silent_row(self):
         for slug, key in ROWS:
             own = RIGHT[slug][key][0]
-            for late in (None, NOTIFICATION, f"{own} {NOTIFICATION}", _LIST_KEYS, own):
+            for late in (None, NOTIFICATION, f"{own} {NOTIFICATION}", own):
                 with self.subTest(row=f"{slug}-{key}", late=late):
                     # A walk's rows say nothing at all, or leave out a trail.
                     said = [p for p in RIGHT[slug][key] if p != "Mill path"] if key == "walk" else []
@@ -364,7 +385,7 @@ class I13Walk(unittest.TestCase):
                     self.fails(slug, lines, got["good"])
 
     def test_and_wherever_the_walk_is_stopped_after_it(self):
-        for late in (NOTIFICATION, _LIST_KEYS, _DOWN[0]):
+        for late in (NOTIFICATION, _DOWN[0]):
             with self.subTest(late=late):
                 got = walk("good-material", mode="sweep", says={"button": []}, late={"button": late})
                 self.assertIsNotNone(got["firstWrong"])

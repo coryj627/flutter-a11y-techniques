@@ -592,7 +592,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
       expect(verdict(slug, 'radio', [read, chosen])).toBe('right');
       // Never the announcement.
       expect(verdict(slug, 'radio', [chosen])).toBe('incomplete');
-      expect(verdict(slug, 'radio', [], { late: [chosen] })).toBe('wrong');
+      expect(verdict(slug, 'radio', [], { late: [chosen] })).toBe('incomplete');
       // On the button it is a hint of the row before, and nothing else.
       const button = `${ROWS[slug].button.name} button`;
       expect(verdict(slug, 'button', [chosen, button])).toBe('right');
@@ -611,12 +611,46 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
 
   const [said, read, tip, top] = ['Fern walk is now 2 of 4', 'Move Lake loop down button Lake loop group', 'Move Lake loop down', `Back ${LOST_TITLE}`];
 
-  test('the first recording: bad-focus-lost\'s step is right in all three attempts', () => {
-    for (const phrases of [['Back', HINT], [top, read, 'Back', tip, HINT], [read, said, tip, HINT]]) {
+  // And the second's (web-voiceover-second-recording.md, beside it).
+  test('both recordings: bad-focus-lost\'s step is right where the new place was heard, and incomplete where it was not', () => {
+    for (const phrases of [[read, said, tip, HINT], ['group', said, tip, HINT]]) {
+      expect(judge('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / '))
+        .toEqual({ verdict: 'right', reason: 'focus is on another trail\'s button; VoiceOver said the new place, and ended on "Move Lake loop down"' });
+    }
+    for (const [end, phrases] of [['Back', ['Back', HINT]], [tip, [top, read, 'Back', tip, HINT]], [tip, ['group', read, 'Back', tip, HINT]]]) {
+      expect(judge('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / '))
+        .toEqual({ verdict: 'incomplete', reason: `VoiceOver ended on "${end}", and the new place was not heard` });
+      // Nor does what is said later supply it.
+      expect(verdict('bad-focus-lost', 'step', phrases, { state: other, late: [said] })).toBe('incomplete');
+    }
+  });
+
+  // flutter-view, which has DOM focus for a moment, read by its role.
+  test('a lone "group" may be heard once in bad-focus-lost\'s step, before the control where focus lands, and nowhere else', () => {
+    for (const phrases of [['group', said, read], [said, 'group', tip], ['Back', 'group', said, tip], ['group', 'Lake loop group', read, said]]) {
       expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('right');
     }
-    expect(judge('bad-focus-lost', 'step', ['Back', HINT], { state: other }).reason).toBe('focus is on another trail\'s button; VoiceOver ended on "Back", and the new place was not said');
-    expect(judge('bad-focus-lost', 'step', [read, said, tip], { state: other }).reason).toBe('focus is on another trail\'s button; VoiceOver ended on "Move Lake loop down", and the new place was said');
+    for (const phrases of [['group', 'group', said, read], [read, 'group', said], [said, tip, 'group'], [said, 'Lake loop group', 'group', read], ['group group', said, read], ['end of group', said, read]]) {
+      expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('wrong');
+      expect(verdict('bad-focus-lost', 'step', phrases, { complete: false }), phrases.join(' / ')).toBe('wrong');
+    }
+    expect(verdict('bad-focus-lost', 'step', [said, read], { state: other, late: ['group'] })).toBe('wrong');
+    // It is not where VoiceOver ends, and says nothing of where focus is.
+    for (const phrases of [['group'], ['group', said]]) expect(verdict('bad-focus-lost', 'step', phrases, { state: other })).toBe('incomplete');
+    expect(verdict('bad-focus-lost', 'step', ['group', said, read], { state: { ...other, focus: 'Move Fern walk up' } })).toBe('wrong');
+    let rows = 0;
+    for (const [slug, all] of Object.entries(ROWS)) for (const [key, row] of Object.entries(all)) {
+      if (row.free) continue;
+      rows += 1;
+      const more = row.state ? { state: { arrived: true, ...row.state } } : {};
+      const right = row.state ? [row.state.status] : { radio: ['Lake loop selected radio button'], walk: [...TRAILS, 'Nothing moved yet'] }[key] ?? [`${row.name} button`];
+      expect(verdict(slug, key, right, more), `${slug}-${key}`).toBe('right');
+      for (const phrases of [['group'], ['group', ...right], [...right, 'group']]) {
+        expect(verdict(slug, key, phrases, more), `${slug}-${key}: ${phrases.join(' / ')}`).toBe('wrong');
+      }
+      expect(verdict(slug, key, right, { ...more, late: ['group'] }), `${slug}-${key}, late`).toBe('wrong');
+    }
+    expect(rows).toBe(13);
   });
 
   test('bad-focus-lost: a step is wrong if focus stayed, or if anything is read that is not on the way', () => {
@@ -652,7 +686,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('bad-focus-lost', 'step', [said], { state: other, late: [read] })).toBe('incomplete');
     expect(verdict('bad-focus-lost', 'step', [], { state: other })).toBe('wrong');
     expect(verdict('bad-focus-lost', 'step', ['Back'], { state: other, complete: false })).toBe('incomplete');
-    for (const phrases of [[said, 'end of Fern walk group', 'Lake loop group', read], ['Back button', said], [`Back ${top}`, 'Back']]) {
+    for (const phrases of [[said, 'end of Fern walk group', 'Lake loop group', read], ['Back button', said], [`Back ${top}`, said, 'Back']]) {
       expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('right');
     }
   });
@@ -715,7 +749,27 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     }
   });
 
-  test('a row with only a hint is incomplete, whatever role the hint names', () => {
+  test('a row with only a hint is incomplete, late or not, in every row and whatever role the hint names', () => {
+    for (const [slug, all] of Object.entries(ROWS)) for (const [key, row] of Object.entries(all)) {
+      const more = row.state ? { state: { arrived: true, ...row.state } } : {};
+      for (const hint of [HINT, SLIDER, 'You are currently on a selected radio button, 1 of 4.']) {
+        const name = `${slug}-${key}: ${hint}`;
+        expect(verdict(slug, key, [hint], more), name).toBe('incomplete');
+        expect(verdict(slug, key, [hint], { ...more, late: [hint] }), `${name}, twice`).toBe('incomplete');
+        for (const late of [[hint], [NOTIFICATION, hint], [hint, NOTIFICATION]]) {
+          expect(verdict(slug, key, [], { ...more, late }), `${name}, late`).toBe('incomplete');
+          // No page speech after it makes it right, and the wrong one wrong.
+          expect(verdict(slug, key, [], { ...more, late: [...late, 'Mill path button'] }), `${name}, late, and speech`).toBe('wrong');
+        }
+      }
+      // Silence is wrong, but not while a hint can still come.
+      expect(verdict(slug, key, [], more), `${slug}-${key}, silent`).toBe('wrong');
+      expect(verdict(slug, key, [], { ...more, late: [NOTIFICATION] }), `${slug}-${key}, silent, and a notification`).toBe('wrong');
+      expect(verdict(slug, key, [], { ...more, settled: false }), `${slug}-${key}, silent so far`).toBe('incomplete');
+      expect(verdict(slug, key, [], { ...more, settled: false, late: ['Mill path button'] }), `${slug}-${key}, not settled`).toBe('wrong');
+      // What the page shows to be wrong stays so.
+      if (row.state) expect(verdict(slug, key, [], { state: { ...more.state, focus: 'outside' }, late: [HINT] })).toBe('wrong');
+    }
     for (const hint of [HINT, SLIDER, on('list'), on('button, group'), on('alert dialog')]) {
       for (const [slug, key] of [['good-material', 'radio'], ['good-material', 'button'], ['bad-focus-lost', 'before'], ['bad-actions-only', 'walk']]) {
         expect(verdict(slug, key, [hint]), `${key}: ${hint}`).toBe('incomplete');
@@ -817,10 +871,11 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('a finished capture that is silent is wrong, but not after a hint alone, which may be the row before\'s', () => {
     expect(verdict('good-material', 'button', [])).toBe('wrong');
     expect(verdict('good-material', 'button', [HINT])).toBe('incomplete');
-    // After a move that arrived, a hint shows that VoiceOver spoke, and not
-    // of the new place.
+    // After a move that arrived too: the words before it may be lost.
     expect(verdict('good-material', 'step', [], { state: stepped })).toBe('wrong');
-    expect(verdict('good-material', 'step', [HINT], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'step', [HINT], { state: stepped })).toBe('incomplete');
+    // But not when the button was read and the new place was not.
+    expect(verdict('good-material', 'step', ['Move Lake loop down button', HINT], { state: stepped })).toBe('wrong');
     expect(verdict('good-material', 'button', [HINT, 'Move Lake loop down button'])).toBe('right');
   });
 
