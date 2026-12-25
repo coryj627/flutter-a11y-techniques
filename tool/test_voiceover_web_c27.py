@@ -661,6 +661,22 @@ console.log(JSON.stringify([held, printed, row.print().verdict, printed]));
                 self.assertEqual(verdicts([("good-data-points", r, [text, form]), ("good-data-points", r, [form])]),
                                  ["right", "incomplete"], form)
 
+    def test_a_hint_with_two_key_commands_is_help_whole(self):
+        # Recorded in docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt.
+        move = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
+        on_list = f"You are currently on a list, inside of web content. {move}"
+        rows = expected()["good-data-points"]
+        # A list is a role that no text has, so on a text its name is wrong
+        # (OTHER_HELP), and the sentence alone is help.
+        for r, hint in (*(("switch", h) for h in (move, on_list)), *(("example", h) for h in (move, on_list)), ("q1", move)):
+            for form in (hint, hint + "."):
+                with self.subTest(row=r, form=form):
+                    self.assertEqual(verdicts([("good-data-points", r, [rows[r], form]), ("good-data-points", r, [form]),
+                                               ("good-data-points", r, [rows[r], f"{form} Garden button 2 of 3"])]),
+                                     ["right", "incomplete", "wrong"])
+                    self.assertEqual(call(f"w.speech({json.dumps(form + ' Garden button 2 of 3')})"), "Garden button 2 of 3")
+        self.assertEqual(verdicts([("good-data-points", "q1", [rows["q1"], on_list])]), ["wrong"])
+
     def test_a_place_in_a_set_and_the_more_content_sentence_are_help(self):
         more = "Press Control-Option-Command-Slash to bring up the more content menu."
         for r, hint in (("title", "You are currently on a heading level 1, 1 of 2."), ("q1", "You are currently on a selectable text, 3 of 5."),
