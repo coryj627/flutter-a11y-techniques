@@ -1,0 +1,1270 @@
+
+Running 19 tests using 1 worker
+
+C07WEB html EL    <h3 > text=Overview heading
+C07WEB html EL    <h3 > text=Activity heading
+C07WEB html EL    <h3 > text=Files heading
+C07WEB html ARIA
+- button "Before"
+- tablist "Project Fern":
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview":
+  - heading "Overview heading" [level=3]
+  - paragraph: Overview first text.
+  - button "Overview button"
+- button "After"
+- paragraph: "Showing: Overview"
+C07WEB html KEYS tabs 
+   Tab -> tab "Overview" | ? | Showing: Overview | ?
+   ArrowRight -> tab "Activity" | ? | Showing: Overview | ?
+   ArrowRight -> tab "Files" | ? | Showing: Overview | ?
+   ArrowRight -> tab "Overview" | ? | Showing: Overview | ?
+   ArrowLeft -> tab "Files" | ? | Showing: Overview | ?
+   Home -> tab "Overview" | ? | Showing: Overview | ?
+   End -> tab "Files" | ? | Showing: Overview | ?
+   ArrowDown -> tab "Files" | ? | Showing: Overview | ?
+   Tab -> tabpanel "Overview headingOverview first text.Over" | ? | Showing: Overview | ?
+   Tab -> button "Overview button" | ? | Showing: Overview | ?
+   Tab -> button "After" | ? | Showing: Overview | ?
+   Tab -> body | ? | Showing: Overview | ?
+   Tab -> button "Before" | ? | Showing: Overview | ?
+   Tab -> tab "Overview" | ? | Showing: Overview | ?
+C07WEB html KEYS choose 
+   Tab -> tab "Overview" | ? | Showing: Overview | ?
+   Tab -> tabpanel "Overview headingOverview first text.Over" | ? | Showing: Overview | ?
+   Space -> tabpanel "Overview headingOverview first text.Over" | ? | Showing: Overview | ?
+   Tab -> button "Overview button" | ? | Showing: Overview | ?
+   Enter -> button "Overview button" | ? | Showing: Overview | ?
+   Tab -> button "After" | ? | Showing: Overview | ?
+   Shift+Tab -> button "Overview button" | ? | Showing: Overview | ?
+C07WEB html KEYS in panel 
+   ArrowRight -> button "Overview button" | ? | Showing: Overview | ?
+   ArrowLeft -> button "Overview button" | ? | Showing: Overview | ?
+   ArrowDown -> button "Overview button" | ? | Showing: Overview | ?
+   ArrowRight held -> button "Overview button" | ? | Showing: Overview | ?
+  ✓   1 c07_probe.spec.js:35:3 › html (26.9s)
+C07WEB p01 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p01 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p01 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p01 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p01 EL          <h2 id=flt-semantic-node-25> text=p01 TabBar and TabBarView as is
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p01-before>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p01 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel>
+C07WEB p01 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p01 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p01 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p01 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p01 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p01-after>
+C07WEB p01 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p01-value> text=Showing: Overview
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p01-presses> text=Presses: 0
+C07WEB p01 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p01-focus> text=Focus: scope
+C07WEB p01 ARIA
+- button "Back"
+- heading "p01 TabBar and TabBarView as is" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel:
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p01 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp01 TabBar and TabBarView as isBefor" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p01 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p01 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   2 c07_probe.spec.js:35:3 › p01 (27.1s)
+C07WEB p02 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p02 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p02 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p02 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p02 EL          <h2 id=flt-semantic-node-25> text=p02 Pages named, explicitChildNodes
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p02-before>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p02 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel aria-label=Overview>
+C07WEB p02 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p02 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p02 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p02 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p02 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p02-after>
+C07WEB p02 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p02-value> text=Showing: Overview
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p02-presses> text=Presses: 0
+C07WEB p02 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p02-focus> text=Focus: scope
+C07WEB p02 ARIA
+- button "Back"
+- heading "p02 Pages named, explicitChildNodes" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p02 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp02 Pages named, explicitChildNodesB" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p02 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p02 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   3 c07_probe.spec.js:35:3 › p02 (27.1s)
+C07WEB p03 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p03 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p03 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p03 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p03 EL          <h2 id=flt-semantic-node-25> text=p03 As p01, heading header: true
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p03-before>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p03 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel>
+C07WEB p03 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p03 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p03 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p03 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p03 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p03-after>
+C07WEB p03 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p03-value> text=Showing: Overview
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p03-presses> text=Presses: 0
+C07WEB p03 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p03-focus> text=Focus: scope
+C07WEB p03 ARIA
+- button "Back"
+- 'heading "p03 As p01, heading header: true" [level=2]'
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel:
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p03 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp03 As p01, heading header: trueBefo" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p03 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p03 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   4 c07_probe.spec.js:35:3 › p03 (27.1s)
+C07WEB p04 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p04 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p04 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p04 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p04 EL          <h2 id=flt-semantic-node-25> text=p04 As p02, heading header: true
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p04-before>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p04 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel aria-label=Overview>
+C07WEB p04 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p04 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p04 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p04 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p04 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p04-after>
+C07WEB p04 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p04-value> text=Showing: Overview
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p04-presses> text=Presses: 0
+C07WEB p04 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p04-focus> text=Focus: scope
+C07WEB p04 ARIA
+- button "Back"
+- 'heading "p04 As p02, heading header: true" [level=2]'
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p04 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp04 As p02, heading header: trueBefo" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p04 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p04 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   5 c07_probe.spec.js:35:3 › p04 (27.1s)
+C07WEB p05 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p05 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p05 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p05 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p05 EL          <h2 id=flt-semantic-node-25> text=p05 Semantics(button: true) in Tab.child
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p05-before>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p05 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel aria-label=Overview>
+C07WEB p05 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p05 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p05 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p05 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p05 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p05-after>
+C07WEB p05 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p05-value> text=Showing: Overview
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p05-presses> text=Presses: 0
+C07WEB p05 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p05-focus> text=Focus: scope
+C07WEB p05 ARIA
+- button "Back"
+- 'heading "p05 Semantics(button: true) in Tab.child" [level=2]'
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p05 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp05 Semantics(button: true) in Tab.c" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p05 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p05 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   6 c07_probe.spec.js:35:3 › p05 (27.1s)
+C07WEB p06 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p06 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p06 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p06 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-24>
+C07WEB p06 EL          <flt-semantics id=flt-semantic-node-25 role=button tabindex=0> text=Back
+C07WEB p06 EL          <h2 id=flt-semantic-node-26> text=p06 Semantics(label:) round the TabBar
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p06-before>
+C07WEB p06 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-6 role=group aria-label=Project>
+C07WEB p06 EL          <flt-semantics id=flt-semantic-node-7 role=tablist>
+C07WEB p06 EL           <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p06 EL           <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p06 EL           <flt-semantics id=flt-semantic-node-10 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-11>
+C07WEB p06 EL          <flt-semantics id=flt-semantic-node-18>
+C07WEB p06 EL           <flt-semantics id=flt-semantic-node-12 role=tabpanel aria-label=Overview>
+C07WEB p06 EL            <flt-semantics id=flt-semantic-node-13 role=group>
+C07WEB p06 EL             <h3 id=flt-semantic-node-14> text=Overview heading
+C07WEB p06 EL             <flt-semantics id=flt-semantic-node-15> text=Overview first text.
+C07WEB p06 EL             <flt-semantics id=flt-semantic-node-16> text=Overview second text.
+C07WEB p06 EL             <flt-semantics id=flt-semantic-node-17 role=button tabindex=0> text=Overview button
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-19 flt-semantics-identifier=p06-after>
+C07WEB p06 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=After
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p06-value> text=Showing: Overview
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p06-presses> text=Presses: 0
+C07WEB p06 EL         <flt-semantics id=flt-semantic-node-23 flt-semantics-identifier=p06-focus> text=Focus: scope
+C07WEB p06 ARIA
+- button "Back"
+- heading "p06 Semantics(label:) round the TabBar" [level=2]
+- button "Before"
+- group "Project":
+  - tablist:
+    - tab "Overview" [selected]
+    - tab "Activity"
+    - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p06 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp06 Semantics(label:) round the TabB" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p06 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p06 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   7 c07_probe.spec.js:35:3 › p06 (27.2s)
+C07WEB p07 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p07 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p07 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p07 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-24>
+C07WEB p07 EL          <flt-semantics id=flt-semantic-node-25 role=button tabindex=0> text=Back
+C07WEB p07 EL          <h2 id=flt-semantic-node-26> text=p07 Semantics(container, label) round the TabBar
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p07-before>
+C07WEB p07 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-6 role=group aria-label=Project>
+C07WEB p07 EL          <flt-semantics id=flt-semantic-node-7 role=tablist>
+C07WEB p07 EL           <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p07 EL           <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p07 EL           <flt-semantics id=flt-semantic-node-10 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-11>
+C07WEB p07 EL          <flt-semantics id=flt-semantic-node-18>
+C07WEB p07 EL           <flt-semantics id=flt-semantic-node-12 role=tabpanel aria-label=Overview>
+C07WEB p07 EL            <flt-semantics id=flt-semantic-node-13 role=group>
+C07WEB p07 EL             <h3 id=flt-semantic-node-14> text=Overview heading
+C07WEB p07 EL             <flt-semantics id=flt-semantic-node-15> text=Overview first text.
+C07WEB p07 EL             <flt-semantics id=flt-semantic-node-16> text=Overview second text.
+C07WEB p07 EL             <flt-semantics id=flt-semantic-node-17 role=button tabindex=0> text=Overview button
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-19 flt-semantics-identifier=p07-after>
+C07WEB p07 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=After
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p07-value> text=Showing: Overview
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p07-presses> text=Presses: 0
+C07WEB p07 EL         <flt-semantics id=flt-semantic-node-23 flt-semantics-identifier=p07-focus> text=Focus: scope
+C07WEB p07 ARIA
+- button "Back"
+- heading "p07 Semantics(container, label) round the TabBar" [level=2]
+- button "Before"
+- group "Project":
+  - tablist:
+    - tab "Overview" [selected]
+    - tab "Activity"
+    - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p07 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp07 Semantics(container, label) roun" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p07 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p07 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   8 c07_probe.spec.js:35:3 › p07 (27.1s)
+C07WEB p08 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p08 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p08 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p08 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-24>
+C07WEB p08 EL          <flt-semantics id=flt-semantic-node-25 role=button tabindex=0> text=Back
+C07WEB p08 EL          <h2 id=flt-semantic-node-26> text=p08 Scrollable icon tabs, count in the name
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p08-before>
+C07WEB p08 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-6 role=group>
+C07WEB p08 EL          <flt-semantics id=flt-semantic-node-7 role=tablist>
+C07WEB p08 EL           <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p08 EL           <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Messages, 3 new aria-selected=false>
+C07WEB p08 EL           <flt-semantics id=flt-semantic-node-10 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-11>
+C07WEB p08 EL          <flt-semantics id=flt-semantic-node-18>
+C07WEB p08 EL           <flt-semantics id=flt-semantic-node-12 role=tabpanel aria-label=Overview>
+C07WEB p08 EL            <flt-semantics id=flt-semantic-node-13 role=group>
+C07WEB p08 EL             <h3 id=flt-semantic-node-14> text=Overview heading
+C07WEB p08 EL             <flt-semantics id=flt-semantic-node-15> text=Overview first text.
+C07WEB p08 EL             <flt-semantics id=flt-semantic-node-16> text=Overview second text.
+C07WEB p08 EL             <flt-semantics id=flt-semantic-node-17 role=button tabindex=0> text=Overview button
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-19 flt-semantics-identifier=p08-after>
+C07WEB p08 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=After
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p08-value> text=Showing: Overview
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p08-presses> text=Presses: 0
+C07WEB p08 EL         <flt-semantics id=flt-semantic-node-23 flt-semantics-identifier=p08-focus> text=Focus: scope
+C07WEB p08 ARIA
+- button "Back"
+- heading "p08 Scrollable icon tabs, count in the name" [level=2]
+- button "Before"
+- group:
+  - tablist:
+    - tab "Overview" [selected]
+    - tab "Messages, 3 new"
+    - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p08 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Messages, 3 new" | Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp08 Scrollable icon tabs, count in t" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p08 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Messages, 3 new" | Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+   Space -> tab "Messages, 3 new" | Focus: Messages, 3 new|3 | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p08 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓   9 c07_probe.spec.js:35:3 › p08 (27.1s)
+C07WEB p09 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p09 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p09 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p09 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-24>
+C07WEB p09 EL          <flt-semantics id=flt-semantic-node-25 role=button tabindex=0> text=Back
+C07WEB p09 EL          <h2 id=flt-semantic-node-26> text=p09 Scrollable icon tabs, count as the value
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p09-before>
+C07WEB p09 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-6 role=group>
+C07WEB p09 EL          <flt-semantics id=flt-semantic-node-7 role=tablist>
+C07WEB p09 EL           <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p09 EL           <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Messages 3 new aria-selected=false>
+C07WEB p09 EL           <flt-semantics id=flt-semantic-node-10 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-11>
+C07WEB p09 EL          <flt-semantics id=flt-semantic-node-18>
+C07WEB p09 EL           <flt-semantics id=flt-semantic-node-12 role=tabpanel aria-label=Overview>
+C07WEB p09 EL            <flt-semantics id=flt-semantic-node-13 role=group>
+C07WEB p09 EL             <h3 id=flt-semantic-node-14> text=Overview heading
+C07WEB p09 EL             <flt-semantics id=flt-semantic-node-15> text=Overview first text.
+C07WEB p09 EL             <flt-semantics id=flt-semantic-node-16> text=Overview second text.
+C07WEB p09 EL             <flt-semantics id=flt-semantic-node-17 role=button tabindex=0> text=Overview button
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-19 flt-semantics-identifier=p09-after>
+C07WEB p09 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=After
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p09-value> text=Showing: Overview
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p09-presses> text=Presses: 0
+C07WEB p09 EL         <flt-semantics id=flt-semantic-node-23 flt-semantics-identifier=p09-focus> text=Focus: scope
+C07WEB p09 ARIA
+- button "Back"
+- heading "p09 Scrollable icon tabs, count as the value" [level=2]
+- button "Before"
+- group:
+  - tablist:
+    - tab "Overview" [selected]
+    - tab "Messages 3 new"
+    - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p09 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Messages 3 new" | Focus: Messages|3 | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp09 Scrollable icon tabs, count as t" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p09 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Messages 3 new" | Focus: Messages|3 | Showing: Overview | Presses: 0
+   Space -> tab "Messages 3 new" | Focus: Messages|3 | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p09 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  10 c07_probe.spec.js:35:3 › p09 (27.1s)
+C07WEB p10 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p10 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p10 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p10 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-15>
+C07WEB p10 EL          <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Back
+C07WEB p10 EL          <h2 id=flt-semantic-node-17> text=p10 NavigationBar
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p10-before>
+C07WEB p10 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p10 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p10 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p10 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-10 flt-semantics-identifier=p10-after>
+C07WEB p10 EL          <flt-semantics id=flt-semantic-node-11 role=button tabindex=0> text=After
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-12 flt-semantics-identifier=p10-value> text=Showing: Overview
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-13 flt-semantics-identifier=p10-presses> text=Presses: 0
+C07WEB p10 EL         <flt-semantics id=flt-semantic-node-14 flt-semantics-identifier=p10-focus> text=Focus: scope
+C07WEB p10 ARIA
+- button "Back"
+- heading "p10 NavigationBar" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p10 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp10 NavigationBarBeforeAfterShowing:" | Focus: scope | Showing: Overview | Presses: 0
+   Tab -> button "Back" | Focus: (no text) | Showing: Overview | Presses: 0
+C07WEB p10 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+  ✓  11 c07_probe.spec.js:35:3 › p10 (22.7s)
+C07WEB p11 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p11 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p11 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p11 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-19>
+C07WEB p11 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=Back
+C07WEB p11 EL          <h2 id=flt-semantic-node-21> text=p11 CupertinoTabBar
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p11-before>
+C07WEB p11 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-6 role=group>
+C07WEB p11 EL          <h3 id=flt-semantic-node-7> text=Overview heading
+C07WEB p11 EL          <flt-semantics id=flt-semantic-node-8> text=Overview first text.
+C07WEB p11 EL          <flt-semantics id=flt-semantic-node-9> text=Overview second text.
+C07WEB p11 EL          <flt-semantics id=flt-semantic-node-10 role=button tabindex=0> text=Overview button
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-11 role=button aria-description=Tab 1 of 3 aria-current=true> text=Overview
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-12 role=button aria-description=Tab 2 of 3 aria-current=false> text=Activity
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-13 role=button aria-description=Tab 3 of 3 aria-current=false> text=Files
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-14 flt-semantics-identifier=p11-after>
+C07WEB p11 EL          <flt-semantics id=flt-semantic-node-15 role=button tabindex=0> text=After
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-16 flt-semantics-identifier=p11-value> text=Showing: Overview
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-17 flt-semantics-identifier=p11-presses> text=Presses: 0
+C07WEB p11 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p11-focus> text=Focus: scope
+C07WEB p11 ARIA
+- button "Back"
+- heading "p11 CupertinoTabBar" [level=2]
+- button "Before"
+- group:
+  - heading "Overview heading" [level=3]
+  - text: Overview first text. Overview second text.
+  - button "Overview button"
+- button "Overview"
+- button "Activity"
+- button "Files"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p11 KEYS tabs 
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Home -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   End -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp11 CupertinoTabBarBeforeOverview he" | Focus: scope | Showing: Overview | Presses: 0
+   Tab -> button "Back" | Focus: (no text) | Showing: Overview | Presses: 0
+   Tab -> button "Before" | Focus: Before | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+C07WEB p11 KEYS choose 
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Space -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Enter -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp11 CupertinoTabBarBeforeOverview he" | Focus: scope | Showing: Overview | Presses: 0
+   Shift+Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+C07WEB p11 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  12 c07_probe.spec.js:35:3 › p11 (27.1s)
+C07WEB p12 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p12 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p12 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p12 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-19>
+C07WEB p12 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=Back
+C07WEB p12 EL          <h2 id=flt-semantic-node-21> text=p12 TextButtons used as tabs
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p12-before>
+C07WEB p12 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-6 role=button tabindex=0> text=Overview
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-7 role=button tabindex=0> text=Activity
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-8 role=button tabindex=0> text=Files
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-9 role=group>
+C07WEB p12 EL          <h3 id=flt-semantic-node-10> text=Overview heading
+C07WEB p12 EL          <flt-semantics id=flt-semantic-node-11> text=Overview first text.
+C07WEB p12 EL          <flt-semantics id=flt-semantic-node-12> text=Overview second text.
+C07WEB p12 EL          <flt-semantics id=flt-semantic-node-13 role=button tabindex=0> text=Overview button
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-14 flt-semantics-identifier=p12-after>
+C07WEB p12 EL          <flt-semantics id=flt-semantic-node-15 role=button tabindex=0> text=After
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-16 flt-semantics-identifier=p12-value> text=Showing: Overview
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-17 flt-semantics-identifier=p12-presses> text=Presses: 0
+C07WEB p12 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p12-focus> text=Focus: scope
+C07WEB p12 ARIA
+- button "Back"
+- heading "p12 TextButtons used as tabs" [level=2]
+- button "Before"
+- button "Overview"
+- button "Activity"
+- button "Files"
+- group:
+  - heading "Overview heading" [level=3]
+  - text: Overview first text. Overview second text.
+  - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p12 KEYS tabs 
+   Tab -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> button "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> button "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp12 TextButtons used as tabsBeforeOv" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p12 KEYS choose 
+   Tab -> button "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> button "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> button "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> button "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> button "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> button "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p12 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  13 c07_probe.spec.js:35:3 › p12 (27.1s)
+C07WEB p13 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p13 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p13 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p13 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-16>
+C07WEB p13 EL          <flt-semantics id=flt-semantic-node-17 role=button tabindex=0> text=Back
+C07WEB p13 EL          <h2 id=flt-semantic-node-18> text=p13 The panel outside a TabBarView (control)
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p13-before>
+C07WEB p13 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-6 role=group>
+C07WEB p13 EL          <h3 id=flt-semantic-node-7> text=Overview heading
+C07WEB p13 EL          <flt-semantics id=flt-semantic-node-8> text=Overview first text.
+C07WEB p13 EL          <flt-semantics id=flt-semantic-node-9> text=Overview second text.
+C07WEB p13 EL          <flt-semantics id=flt-semantic-node-10 role=button tabindex=0> text=Overview button
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-11 flt-semantics-identifier=p13-after>
+C07WEB p13 EL          <flt-semantics id=flt-semantic-node-12 role=button tabindex=0> text=After
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-13 flt-semantics-identifier=p13-value> text=Showing: Overview
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-14 flt-semantics-identifier=p13-presses> text=Presses: 0
+C07WEB p13 EL         <flt-semantics id=flt-semantic-node-15 flt-semantics-identifier=p13-focus> text=Focus: scope
+C07WEB p13 ARIA
+- button "Back"
+- heading "p13 The panel outside a TabBarView (control)" [level=2]
+- button "Before"
+- group:
+  - heading "Overview heading" [level=3]
+  - text: Overview first text. Overview second text.
+  - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p13 KEYS tabs 
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Home -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   End -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp13 The panel outside a TabBarView (" | Focus: scope | Showing: Overview | Presses: 0
+   Tab -> button "Back" | Focus: (no text) | Showing: Overview | Presses: 0
+   Tab -> button "Before" | Focus: Before | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+C07WEB p13 KEYS choose 
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Space -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Enter -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp13 The panel outside a TabBarView (" | Focus: scope | Showing: Overview | Presses: 0
+   Shift+Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+C07WEB p13 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  14 c07_probe.spec.js:35:3 › p13 (27.1s)
+C07WEB p14 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p14 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p14 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p14 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-22>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-23 role=button tabindex=0> text=Back
+C07WEB p14 EL          <h2 id=flt-semantic-node-24> text=p14 As p02, pages do not scroll
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p14-before>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-16>
+C07WEB p14 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel aria-label=Overview>
+C07WEB p14 EL            <h3 id=flt-semantic-node-12> text=Overview heading
+C07WEB p14 EL            <flt-semantics id=flt-semantic-node-13> text=Overview first text.
+C07WEB p14 EL            <flt-semantics id=flt-semantic-node-14> text=Overview second text.
+C07WEB p14 EL            <flt-semantics id=flt-semantic-node-15 role=button tabindex=0> text=Overview button
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-17 flt-semantics-identifier=p14-after>
+C07WEB p14 EL          <flt-semantics id=flt-semantic-node-18 role=button tabindex=0> text=After
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-19 flt-semantics-identifier=p14-value> text=Showing: Overview
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p14-presses> text=Presses: 0
+C07WEB p14 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p14-focus> text=Focus: scope
+C07WEB p14 ARIA
+- button "Back"
+- heading "p14 As p02, pages do not scroll" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview":
+  - heading "Overview heading" [level=3]
+  - text: Overview first text. Overview second text.
+  - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p14 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp14 As p02, pages do not scrollBefor" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p14 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p14 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  15 c07_probe.spec.js:35:3 › p14 (27.1s)
+C07WEB p15 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p15 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p15 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p15 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p15 EL          <h2 id=flt-semantic-node-25> text=p15 Semantics(container) round the page, no name
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p15-before>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p15 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel>
+C07WEB p15 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p15 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p15 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p15 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p15 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p15-after>
+C07WEB p15 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p15-value> text=Showing: Overview
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p15-presses> text=Presses: 0
+C07WEB p15 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p15-focus> text=Focus: scope
+C07WEB p15 ARIA
+- button "Back"
+- heading "p15 Semantics(container) round the page, no name" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel:
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p15 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp15 Semantics(container) round the p" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p15 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p15 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  16 c07_probe.spec.js:35:3 › p15 (27.1s)
+C07WEB p16 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p16 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p16 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p16 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-19>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=Back
+C07WEB p16 EL          <h2 id=flt-semantic-node-21> text=p16 As p01, pages do not scroll
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p16-before>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-13>
+C07WEB p16 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel aria-label=Overview heading\nOverview first text.\nOverview second text.>
+C07WEB p16 EL            <flt-semantics id=flt-semantic-node-12 role=button tabindex=0> text=Overview button
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-14 flt-semantics-identifier=p16-after>
+C07WEB p16 EL          <flt-semantics id=flt-semantic-node-15 role=button tabindex=0> text=After
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-16 flt-semantics-identifier=p16-value> text=Showing: Overview
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-17 flt-semantics-identifier=p16-presses> text=Presses: 0
+C07WEB p16 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p16-focus> text=Focus: scope
+C07WEB p16 ARIA
+- button "Back"
+- heading "p16 As p01, pages do not scroll" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview heading Overview first text. Overview second text.":
+  - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p16 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp16 As p01, pages do not scrollBefor" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p16 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p16 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  17 c07_probe.spec.js:35:3 › p16 (27.2s)
+C07WEB p17 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p17 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p17 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p17 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-23>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-24 role=button tabindex=0> text=Back
+C07WEB p17 EL          <h2 id=flt-semantic-node-25> text=p17 Text tab with a count as the value
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p17-before>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-6 role=tablist>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-7 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Activity 3 new aria-selected=false>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-10>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-17>
+C07WEB p17 EL           <flt-semantics id=flt-semantic-node-11 role=tabpanel aria-label=Overview>
+C07WEB p17 EL            <flt-semantics id=flt-semantic-node-12 role=group>
+C07WEB p17 EL             <h3 id=flt-semantic-node-13> text=Overview heading
+C07WEB p17 EL             <flt-semantics id=flt-semantic-node-14> text=Overview first text.
+C07WEB p17 EL             <flt-semantics id=flt-semantic-node-15> text=Overview second text.
+C07WEB p17 EL             <flt-semantics id=flt-semantic-node-16 role=button tabindex=0> text=Overview button
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-18 flt-semantics-identifier=p17-after>
+C07WEB p17 EL          <flt-semantics id=flt-semantic-node-19 role=button tabindex=0> text=After
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-20 flt-semantics-identifier=p17-value> text=Showing: Overview
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p17-presses> text=Presses: 0
+C07WEB p17 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p17-focus> text=Focus: scope
+C07WEB p17 ARIA
+- button "Back"
+- heading "p17 Text tab with a count as the value" [level=2]
+- button "Before"
+- tablist:
+  - tab "Overview" [selected]
+  - tab "Activity 3 new"
+  - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p17 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity 3 new" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp17 Text tab with a count as the val" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p17 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity 3 new" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity 3 new" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p17 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  18 c07_probe.spec.js:35:3 › p17 (27.2s)
+C07WEB p18 EL     <flt-semantics id=flt-semantic-node-0>
+C07WEB p18 EL      <flt-semantics id=flt-semantic-node-1>
+C07WEB p18 EL       <flt-semantics id=flt-semantic-node-2>
+C07WEB p18 EL        <flt-semantics id=flt-semantic-node-3>
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-24>
+C07WEB p18 EL          <flt-semantics id=flt-semantic-node-25 role=button tabindex=0> text=Back
+C07WEB p18 EL          <h2 id=flt-semantic-node-26> text=p18 A visible label and the TabBar in Semantics(container: true)
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-4 flt-semantics-identifier=p18-before>
+C07WEB p18 EL          <flt-semantics id=flt-semantic-node-5 role=button tabindex=0> text=Before
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-6 role=group aria-label=Project Fern>
+C07WEB p18 EL          <flt-semantics id=flt-semantic-node-7 role=tablist>
+C07WEB p18 EL           <flt-semantics id=flt-semantic-node-8 role=tab tabindex=0 aria-label=Overview aria-selected=true>
+C07WEB p18 EL           <flt-semantics id=flt-semantic-node-9 role=tab tabindex=0 aria-label=Activity aria-selected=false>
+C07WEB p18 EL           <flt-semantics id=flt-semantic-node-10 role=tab tabindex=0 aria-label=Files aria-selected=false>
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-11>
+C07WEB p18 EL          <flt-semantics id=flt-semantic-node-18>
+C07WEB p18 EL           <flt-semantics id=flt-semantic-node-12 role=tabpanel aria-label=Overview>
+C07WEB p18 EL            <flt-semantics id=flt-semantic-node-13 role=group>
+C07WEB p18 EL             <h3 id=flt-semantic-node-14> text=Overview heading
+C07WEB p18 EL             <flt-semantics id=flt-semantic-node-15> text=Overview first text.
+C07WEB p18 EL             <flt-semantics id=flt-semantic-node-16> text=Overview second text.
+C07WEB p18 EL             <flt-semantics id=flt-semantic-node-17 role=button tabindex=0> text=Overview button
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-19 flt-semantics-identifier=p18-after>
+C07WEB p18 EL          <flt-semantics id=flt-semantic-node-20 role=button tabindex=0> text=After
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-21 flt-semantics-identifier=p18-value> text=Showing: Overview
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-22 flt-semantics-identifier=p18-presses> text=Presses: 0
+C07WEB p18 EL         <flt-semantics id=flt-semantic-node-23 flt-semantics-identifier=p18-focus> text=Focus: scope
+C07WEB p18 ARIA
+- button "Back"
+- 'heading "p18 A visible label and the TabBar in Semantics(container: true)" [level=2]'
+- button "Before"
+- group "Project Fern":
+  - tablist:
+    - tab "Overview" [selected]
+    - tab "Activity"
+    - tab "Files"
+- tabpanel "Overview":
+  - group:
+    - heading "Overview heading" [level=3]
+    - text: Overview first text. Overview second text.
+    - button "Overview button"
+- button "After"
+- text: "Showing: Overview Presses: 0 Focus: scope"
+C07WEB p18 KEYS tabs 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowRight -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowLeft -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Home -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   End -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   ArrowDown -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Overview | Presses: 0
+   Tab -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   Tab -> button "After" | Focus: After | Showing: Overview | Presses: 0
+   Tab -> body | Focus: none | Showing: Overview | Presses: 0
+   Tab -> flutter-view "Backp18 A visible label and the TabBar i" | Focus: scope | Showing: Overview | Presses: 0
+C07WEB p18 KEYS choose 
+   Tab -> tab "Overview" | Focus: Overview | Showing: Overview | Presses: 0
+   Tab -> tab "Activity" | Focus: Activity | Showing: Overview | Presses: 0
+   Space -> tab "Activity" | Focus: Activity | Showing: Activity | Presses: 0
+   Tab -> tab "Files" | Focus: Files | Showing: Activity | Presses: 0
+   Enter -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+   Tab -> button "Files button" | Focus: Files button | Showing: Files | Presses: 0
+   Shift+Tab -> tab "Files" | Focus: Files | Showing: Files | Presses: 0
+C07WEB p18 KEYS in panel 
+   ArrowRight -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowLeft -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowDown -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+   ArrowRight held -> button "Overview button" | Focus: Overview button | Showing: Overview | Presses: 0
+  ✓  19 c07_probe.spec.js:35:3 › p18 (27.1s)
+
+  Slow test file: c07_probe.spec.js (8.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  19 passed (8.5m)

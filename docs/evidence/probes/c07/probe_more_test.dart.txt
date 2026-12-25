@@ -1,0 +1,103 @@
+// C07 probe, second round (throwaway; kept as
+// docs/evidence/probes/c07/probe_more_test.dart.txt): the trees of r01 and
+// r02, and Left and Right at both ends of a TabBar (r02) and a NavigationBar
+// (r05), on a phone's width and in a wider window, as Android and as iOS.
+// ignore_for_file: avoid_print
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe_more.dart' as p;
+import 'package:flutter_test/flutter_test.dart';
+
+final _platforms = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
+
+Future<void> _open(WidgetTester t, String id, Size size) async {
+  t.view.physicalSize = size;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  t.platformDispatcher.defaultRouteNameTestValue = '/$id';
+  await t.pumpWidget(p.ProbeApp(key: UniqueKey()));
+  await t.pumpAndSettle();
+}
+
+String _focus() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return 'none';
+  final found = <String>[];
+  void visit(Element e) {
+    final w = e.widget;
+    if (w is Text && w.data != null) found.add(w.data!);
+    if (w is Tooltip && w.message != null) found.add(w.message!);
+    e.visitChildren(visit);
+  }
+
+  (context as Element).visitChildren(visit);
+  if (found.isEmpty) {
+    final tip = context.findAncestorWidgetOfExactType<Tooltip>()?.message;
+    return tip ?? '(no text)';
+  }
+  return found.first;
+}
+
+void main() {
+  for (final id in ['r01', 'r02']) {
+    testWidgets('tree $id', (t) async {
+      final handle = t.ensureSemantics();
+      await _open(t, id, const Size(411, 923));
+      final root = t
+          .binding
+          .renderViews
+          .single
+          .owner!
+          .semanticsOwner!
+          .rootSemanticsNode!;
+      print('==== $id');
+      void visit(SemanticsNode n, int depth) {
+        final d = n.getSemanticsData();
+        if (d.label.isNotEmpty || d.role != SemanticsRole.none) {
+          print(
+            '${'  ' * depth}role=${d.role.name} '
+            'label="${d.label.replaceAll('\n', r'\n')}" id=${d.identifier}'
+            '${n.isMergedIntoParent ? ' (merged into its parent)' : ''}',
+          );
+        }
+        n.visitChildren((c) {
+          visit(c, depth + 1);
+          return true;
+        });
+      }
+
+      visit(root, 0);
+      handle.dispose();
+    });
+  }
+
+  for (final id in ['r02', 'r05']) {
+    for (final size in const [Size(411, 923), Size(800, 600)]) {
+      testWidgets('keys $id', (t) async {
+        await _open(t, id, size);
+        final out = <String>[];
+        Future<void> press(String name, LogicalKeyboardKey key, int n) async {
+          for (var i = 0; i < n; i++) {
+            await t.sendKeyEvent(key);
+            await t.pumpAndSettle();
+            out.add('$name -> ${_focus()}');
+          }
+        }
+
+        await press('Tab', LogicalKeyboardKey.tab, 4);
+        await press('Right', LogicalKeyboardKey.arrowRight, 1);
+        await press('Left', LogicalKeyboardKey.arrowLeft, 3);
+        print(
+          '==== $id ${id == 'r02' ? 'TabBar' : 'NavigationBar'}, '
+          '${size.width.toInt()} wide, ${debugDefaultTargetPlatformOverride!.name}\n'
+          '${out.join(' ; ')}',
+        );
+      }, variant: _platforms);
+    }
+  }
+}

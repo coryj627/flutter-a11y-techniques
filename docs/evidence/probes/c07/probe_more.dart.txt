@@ -1,0 +1,137 @@
+// C07 probe, second round (throwaway, never committed as code; kept as
+// docs/evidence/probes/c07/probe_more.dart.txt). Routes:
+//   r01  an identifier inside each Tab, and one round each page's content
+//   r02  the same without identifiers (control)
+//   r03  a TabBar of three fixed tabs, at 200% text
+//   r04  the same with isScrollable: true, at 200% text
+//   r05  a NavigationBar
+//   r06  a TabBar of three fixed tabs, at 100% text
+// Each has the page margin of C07's examples, 16. r03, r04 and r06 also show,
+// for each tab, the width its text was laid out in and the width it needs.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+void main() => runApp(const ProbeApp());
+
+const names = ['Overview', 'Activity', 'Files'];
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final id = RegExp(r'^r0[1-6]$').hasMatch(name) ? name : 'r01';
+      return MaterialPageRoute(
+        settings: s,
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(id == 'r03' || id == 'r04' ? 2 : 1),
+          ),
+          child: ProbePage(id, key: ValueKey(id)),
+        ),
+      );
+    },
+  );
+}
+
+class ProbePage extends StatefulWidget {
+  const ProbePage(this.id, {super.key});
+  final String id;
+  @override
+  State<ProbePage> createState() => _ProbePageState();
+}
+
+class _ProbePageState extends State<ProbePage> {
+  final _bar = GlobalKey();
+  int _index = 0;
+  String _widths = '';
+
+  bool get _ids => widget.id == 'r01';
+  bool get _measured => ['r03', 'r04', 'r06'].contains(widget.id);
+
+  Widget _identified(String id, Widget child) =>
+      _ids ? Semantics(identifier: id, child: child) : child;
+
+  /// "Overview 64 of 143": the width the text has, then the width it needs.
+  void _measure() {
+    final found = <String>[];
+    void visit(RenderObject o) {
+      if (o is RenderParagraph) {
+        found.add(
+          '${o.text.toPlainText()} ${o.size.width.toStringAsFixed(1)} of '
+          '${o.getMaxIntrinsicWidth(double.infinity).toStringAsFixed(1)}',
+        );
+      }
+      o.visitChildren(visit);
+    }
+
+    visit(_bar.currentContext!.findRenderObject()!);
+    setState(() => _widths = 'Widths: ${found.join(', ')}');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_measured) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // The web build loads its font after the first frame.
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (mounted) _measure();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.id)),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: widget.id == 'r05'
+          ? NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (i) => setState(() => _index = i),
+              destinations: [
+                for (final n in names)
+                  NavigationDestination(
+                    icon: const Icon(Icons.circle),
+                    label: n,
+                  ),
+              ],
+            )
+          : DefaultTabController(
+              length: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TabBar(
+                    key: _bar,
+                    isScrollable: widget.id == 'r04',
+                    tabAlignment: widget.id == 'r04'
+                        ? TabAlignment.start
+                        : null,
+                    tabs: [
+                      for (final n in names)
+                        _ids
+                            ? Tab(child: _identified('tab-$n', Text(n)))
+                            : Tab(text: n),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 160,
+                    child: TabBarView(
+                      children: [
+                        for (final n in names)
+                          _identified('page-$n', Text('$n text')),
+                      ],
+                    ),
+                  ),
+                  if (_measured)
+                    Semantics(identifier: 'widths', child: Text(_widths)),
+                ],
+              ),
+            ),
+    ),
+  );
+}

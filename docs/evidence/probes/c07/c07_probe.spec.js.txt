@@ -1,0 +1,76 @@
+// Throwaway C07 web probe; not committed as code (kept as
+// docs/evidence/probes/c07/c07_probe.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('C07WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return 'body';
+    return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+const line = (page, start) =>
+  page.evaluate((s) => [...document.querySelectorAll('flt-semantics, #value')].map((e) => [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim()).find((t) => t.startsWith(s)) ?? '?', start);
+const state = async (page) => `${await active(page)} | ${await line(page, 'Focus:')} | ${await line(page, 'Showing:')} | ${await line(page, 'Presses:')}`;
+
+async function open(page, p) {
+  await page.goto('about:blank');
+  await page.goto(p === 'html' ? '/tabs_control.html' : `/#/${p}`);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await page.waitForTimeout(800);
+}
+const dump = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('flt-semantics, flt-semantics-container h1, h2, h3')].map((e) => {
+      const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|flt-semantics-identifier|id$)/.test(x.name)).map((x) => `${x.name}=${x.value.replace(/\n/g, '\\n')}`).join(' ');
+      const text = [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim();
+      let depth = 0;
+      for (let q = e.parentElement; q; q = q.parentElement) depth++;
+      return `${' '.repeat(depth)}<${e.tagName.toLowerCase()} ${a}>${text ? ` text=${text}` : ''}`;
+    }));
+
+const ids = ['html', ...Array.from({ length: 18 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`)];
+for (const p of ids) {
+  test(p, async ({ page }) => {
+    await open(page, p);
+    for (const e of await dump(page)) log(p, 'EL', e);
+    log(p, 'ARIA\n' + (await page.locator('body').ariaSnapshot()));
+    const seq = async (name, keys) => {
+      await open(page, p);
+      await page.getByRole('button', { name: 'Before' }).focus();
+      await page.waitForTimeout(250);
+      const out = [];
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(600);
+        out.push(`${k} -> ${await state(page)}`);
+      }
+      log(p, name, '\n   ' + out.join('\n   '));
+    };
+    await seq('KEYS tabs', ['Tab', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'Home', 'End', 'ArrowDown', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab']);
+    await seq('KEYS choose', ['Tab', 'Tab', 'Space', 'Tab', 'Enter', 'Tab', 'Shift+Tab']);
+    // The arrow keys from inside the panel: on its button, pressed once and
+    // held for a second.
+    await open(page, p);
+    const b = page.getByRole('button', { name: 'Overview button' });
+    if (await b.count()) {
+      await b.focus();
+      await page.waitForTimeout(250);
+      const out = [];
+      for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowDown']) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(700);
+        out.push(`${k} -> ${await state(page)}`);
+      }
+      for (let i = 0; i < 25; i++) {
+        await page.keyboard.down('ArrowRight');
+        await page.waitForTimeout(40);
+      }
+      await page.keyboard.up('ArrowRight');
+      await page.waitForTimeout(900);
+      out.push(`ArrowRight held -> ${await state(page)}`);
+      log(p, 'KEYS in panel', '\n   ' + out.join('\n   '));
+    }
+  });
+}

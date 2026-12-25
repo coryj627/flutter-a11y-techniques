@@ -1,0 +1,62 @@
+widget tests (flutter test, 2026-12-24)
+==== r01
+        role=tabBar label="" id=
+          role=tab label="Tab 1 of 3\nOverview" id=tab-Overview
+            role=none label="Overview" id=tab-Overview (merged into its parent)
+          role=tab label="Tab 2 of 3\nActivity" id=tab-Activity
+            role=none label="Activity" id=tab-Activity (merged into its parent)
+          role=tab label="Tab 3 of 3\nFiles" id=tab-Files
+            role=none label="Files" id=tab-Files (merged into its parent)
+            role=tabPanel label="" id=
+              role=none label="Overview text" id=page-Overview
+          role=none label="Back" id=
+          role=none label="r01" id=
+==== r02
+        role=tabBar label="" id=
+          role=tab label="Overview\nTab 1 of 3" id=
+          role=tab label="Activity\nTab 2 of 3" id=
+          role=tab label="Files\nTab 3 of 3" id=
+            role=tabPanel label="Overview text" id=
+          role=none label="Back" id=
+          role=none label="r02" id=
+==== r02 TabBar, 411 wide, android
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r02 TabBar, 411 wide, iOS
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r02 TabBar, 800 wide, android
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r02 TabBar, 800 wide, iOS
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r05 NavigationBar, 411 wide, android
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r05 NavigationBar, 411 wide, iOS
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r05 NavigationBar, 800 wide, android
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+==== r05 NavigationBar, 800 wide, iOS
+Tab -> Back ; Tab -> Overview ; Tab -> Activity ; Tab -> Files ; Right -> Files ; Left -> Activity ; Left -> Overview ; Left -> Overview
+
+Chromium (2026-12-24), 'width laid out of width needed' for each tab's text
+
+
+C07WEB ==== r01
+role=button aria-label=null text="Back" id=
+role=tablist aria-label=null text="" id=
+role=tab aria-label="Overview" text="" id=tab-Overview
+role=tab aria-label="Activity" text="" id=tab-Activity
+role=tab aria-label="Files" text="" id=tab-Files
+role=tabpanel aria-label=null text="Overview text" id=
+C07WEB ==== r02
+role=button aria-label=null text="Back" id=
+role=tablist aria-label=null text="" id=
+role=tab aria-label="Overview" text="" id=
+role=tab aria-label="Activity" text="" id=
+role=tab aria-label="Files" text="" id=
+role=tabpanel aria-label="Overview text" text="" id=
+C07WEB ==== r03
+Widths: Overview 64.0 of 114.2, Activity 64.0 of 92.4, Files 58.8 of 58.8
+C07WEB ==== r04
+Widths: Overview 114.2 of 114.2, Activity 92.4 of 92.4, Files 58.8 of 58.8
+C07WEB ==== r06
+Widths: Overview 57.5 of 57.5, Activity 46.6 of 46.6, Files 29.7 of 29.7
+
