@@ -7,11 +7,21 @@
 // not verified on iOS. The keys are a hardware keyboard's with Full
 // Keyboard Access off (FL-824). Every keyboard test opens its example with
 // openWarmedUp, which sees Command arrive first, and reads the app's key
-// log: a key that moves nothing is one that arrived and was not used.
+// log: a key that moves nothing is one that arrived and was not used. Where
+// the same key is pressed twice, Command+period between them, which the log
+// counts as an Escape, says that the second is not the first one's entry
+// and that Command still arrives.
 //
-// XCUITest does not see where Flutter's focus is, so a stop of Tab is named
-// by what Enter does there: the line under the example says which button
-// was pressed.
+// XCUITest does not see where Flutter's focus is. In the boxes and the row a
+// stop of Tab is named by what Enter does there: the line under the example
+// says which button was pressed. The screens of text have no such line, and
+// both Back and Done close them, so their rounds are "after one Tab" and
+// "after two Tabs"; that focus is on Back and then on Done is checked by the
+// widget tests.
+//
+// Flutter cuts a part's frame to the scroll view it is in, so a part that is
+// partly out of view still ends inside it: only the room under the last part,
+// or the height of a button, says that all of it is in view.
 import XCTest
 
 final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
@@ -58,6 +68,19 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
   }
 
   private func lineDown() { press(XCUIKeyboardKey.downArrow.rawValue, .command, named: "Arrow Down") }
+  private func escapes() -> Int { Int(lastKey().components(separatedBy: "Escapes: ").last ?? "") ?? -1 }
+
+  /// Command+Down where it is to move nothing, and Command+period after it.
+  private func lineDownForNothing(file: StaticString = #filePath, line: UInt = #line) {
+    press(XCUIKeyboardKey.downArrow.rawValue, .command, named: "Arrow Down", file: file, line: line)
+    let before = escapes()
+    app.typeKey(".", modifierFlags: .command)
+    let deadline = Date().addingTimeInterval(3)
+    while escapes() <= before && Date() < deadline { usleep(50_000) }
+    XCTAssertGreaterThan(escapes(), before, "Command arrives beside the key: \(lastKey())", file: file, line: line)
+    usleep(700_000)
+  }
+
   private func lineUp() { press(XCUIKeyboardKey.upArrow.rawValue, .command, named: "Arrow Up") }
   private func tab() { press(XCUIKeyboardKey.tab.rawValue, named: "Tab") }
   /// "\n", as the other suites send Enter: XCUIKeyboardKey.return did not
@@ -77,63 +100,64 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     XCTAssertEqual(last.label, "Last pressed: \(what)", slug, file: file, line: line)
   }
 
-  /// Command+Down until all of the last part is above Done, and Command+Up
-  /// back to the start.
-  private func scrollToTheEndAndBack(_ slug: String, _ focus: String) {
+  /// Command+Down until all of the last part is in view, and Command+Up back
+  /// to the start. The part has 8 points of room under it and the text's view
+  /// ends 8 or 9 above Done: cut off, the part ends at 8 or 9 above Done, and
+  /// whole, at 16 or 17.
+  private func scrollToTheEndAndBack(_ slug: String, _ when: String) {
     let start = top(slug)
     let done = part(slug, "done").frame.minY
     var presses = 0
     func ended() -> Bool {
       let contact = part(slug, "contact")
-      return contact.exists && contact.frame.maxY <= done + 1 && contact.frame.height > 20
+      return contact.exists && contact.frame.maxY <= done - 12 && contact.frame.height > 20
     }
     XCTAssertFalse(ended(), "\(slug): the last part is out of view at the start")
     lineDown()
-    XCTAssertNotEqual(top(slug), start, "\(slug), focus on \(focus): Command+Down moves the text")
+    XCTAssertNotEqual(top(slug), start, "\(slug), \(when): Command+Down moves the text")
     presses += 1
     while !ended() && presses < 40 { lineDown(); presses += 1 }
-    XCTAssertTrue(ended(), "\(slug), focus on \(focus): the last part comes into view")
+    XCTAssertTrue(ended(), "\(slug), \(when): all of the last part comes into view")
     var back = 0
     while top(slug) != start && back < 45 { lineUp(); back += 1 }
-    XCTAssertEqual(top(slug), start, "\(slug), focus on \(focus): Command+Up goes back to the start")
-    print("I14KEYS \(slug), focus on \(focus): Command+Down \(presses) times to the end, Command+Up \(back) back")
+    XCTAssertEqual(top(slug), start, "\(slug), \(when): Command+Up goes back to the start")
+    print("I14KEYS \(slug), \(when): Command+Down \(presses) times to the end, Command+Up \(back) back")
   }
 
   private func goodScreen(_ slug: String) {
     open(slug, keys: true)
-    scrollToTheEndAndBack(slug, "nothing")
+    scrollToTheEndAndBack(slug, "just opened")
     tab()
-    scrollToTheEndAndBack(slug, "Back")
+    scrollToTheEndAndBack(slug, "after one Tab")
     tab()
-    scrollToTheEndAndBack(slug, "Done")
-    // Enter closes the screen, so focus was on Done.
+    scrollToTheEndAndBack(slug, "after two Tabs")
+    // Focus is on a button that closes the screen, Back or Done.
     enter()
-    XCTAssertTrue(part(slug, "open").waitForExistence(timeout: 5), "\(slug): Enter on Done")
+    XCTAssertTrue(part(slug, "open").waitForExistence(timeout: 5), "\(slug): Enter closes the screen")
   }
 
   func testGoodMaterialTextMovesWithTheScrollKeys() { goodScreen("good-material") }
 
   func testGoodCupertinoTextMovesWithTheScrollKeys() { goodScreen("good-cupertino") }
 
-  /// The defect: the keys arrive and the text does not move, with focus on
-  /// nothing, Back, and Done. The control: a finger moves it.
+  /// The defect: the keys arrive and the text does not move, as the screen
+  /// opens, after one Tab, and after two. The control: a finger moves it.
   func testBadOwnControllerTextDoesNotMoveWithTheScrollKeys() {
     let slug = "bad-own-controller"
     open(slug, keys: true)
     let start = top(slug)
-    for stop in ["nothing", "Back", "Done"] {
-      if stop != "nothing" { tab() }
+    for when in ["just opened", "after one Tab", "after two Tabs"] {
+      if when != "just opened" { tab() }
       for _ in 0..<2 {
-        lineDown()
-        usleep(800_000)
-        XCTAssertEqual(top(slug), start, "Command+Down with focus on \(stop)")
+        lineDownForNothing()
+        XCTAssertEqual(top(slug), start, "Command+Down, \(when)")
       }
     }
     app.swipeUp()
     usleep(1_500_000)
     XCTAssertNotEqual(top(slug), start, "a finger scrolls it")
     enter()
-    XCTAssertTrue(part(slug, "open").waitForExistence(timeout: 5), "focus was on Done")
+    XCTAssertTrue(part(slug, "open").waitForExistence(timeout: 5), "Enter closes the screen")
   }
 
   func testGoodControlsInsideIsScrolledByTabAndByTheScrollKeys() {
@@ -145,7 +169,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     for name in Self.parts {
       tab()
       let button = part(slug, "save-\(name)")
-      XCTAssertTrue(button.exists && button.frame.maxY <= end + 1 && button.frame.minY >= start - 8, "\(name)'s button is in the box: \(button.frame)")
+      XCTAssertTrue(button.exists && button.frame.height >= 40 && button.frame.maxY <= end + 1 && button.frame.minY >= start - 8, "all of \(name)'s button is in the box: \(button.frame)")
       enter()
       expectLastPressed(slug, "Save \(name.capitalized)")
     }
@@ -158,10 +182,10 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     tab()
     var presses = 0
     func ended() -> Bool {
-      // A button out of view has an empty frame (FL-823), which is above
-      // any line: its height says that it is in the box.
+      // A button out of view has an empty frame (FL-823), and one partly
+      // in view a low one: its height says that all of it is in the box.
       let last = part(slug, "save-refunds")
-      return last.exists && last.frame.height > 20 && last.frame.maxY <= end + 1
+      return last.exists && last.frame.height >= 40 && last.frame.maxY <= end + 1
     }
     XCTAssertFalse(ended(), "the last button is out of view at the start")
     while !ended() && presses < 30 { lineDown(); presses += 1 }
@@ -183,8 +207,7 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
     for stop in ["nothing", "Back", "Continue"] {
       if stop != "nothing" { tab() }
       for _ in 0..<2 {
-        lineDown()
-        usleep(800_000)
+        lineDownForNothing()
         XCTAssertEqual(inBox(), start, "Command+Down with focus on \(stop)")
       }
     }

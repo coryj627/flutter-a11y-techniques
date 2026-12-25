@@ -522,6 +522,24 @@ void main() {
       'SingleChildScrollView in a Scrollbar': Scrollbar(
         child: ListView(children: const [SizedBox(height: 900, child: text)]),
       ),
+      'NestedScrollView': NestedScrollView(
+        headerSliverBuilder: (_, _) => const [SliverToBoxAdapter(child: text)],
+        body: ListView(children: const [SizedBox(height: 900, child: text)]),
+      ),
+      'DraggableScrollableSheet': DraggableScrollableSheet(
+        builder: (_, controller) => ListView(
+          controller: controller,
+          children: const [SizedBox(height: 900, child: text)],
+        ),
+      ),
+      'ListWheelScrollView': ListWheelScrollView(
+        itemExtent: 40,
+        children: const [text, text, text],
+      ),
+      'InteractiveViewer': InteractiveViewer(
+        constrained: false,
+        child: const SizedBox(height: 900, child: text),
+      ),
     };
     for (final MapEntry(key: name, value: view) in views.entries) {
       testWidgets('$name with text alone: Tab goes from the button before it '
@@ -550,6 +568,106 @@ void main() {
         expect(_focused(), 'i14-after');
       });
     }
+  });
+
+  // Not scroll views: Flutter's widgets for text that can be selected, which
+  // scroll their own lines. What each costs a screen reader is in FL-820.
+  group('FL-820: text widgets that take focus and scroll their text', () {
+    final terms = [
+      for (var i = 1; i <= 40; i++) 'Line $i of the fictional terms',
+    ].join('\n');
+
+    Future<void> pumpBetween(WidgetTester tester, Widget box) => _pumpBare(
+      tester,
+      Column(
+        children: [
+          TextButton(
+            key: const ValueKey('i14-before'),
+            onPressed: () {},
+            child: const Text('Before'),
+          ),
+          KeyedSubtree(key: const ValueKey('i14-box'), child: box),
+          TextButton(
+            key: const ValueKey('i14-after'),
+            onPressed: () {},
+            child: const Text('After'),
+          ),
+        ],
+      ),
+    );
+
+    for (final name in [
+      'SelectableText with a focusNode',
+      'a read-only TextField',
+      'a read-only CupertinoTextField',
+    ]) {
+      testWidgets(
+        '$name is a stop of Tab, the page keys take it to its end and back, '
+        'and Arrow Up brings every line into view',
+        (tester) async {
+          final node = FocusNode();
+          final controller = TextEditingController(text: terms);
+          addTearDown(node.dispose);
+          addTearDown(controller.dispose);
+          await pumpBetween(tester, switch (name) {
+            'a read-only TextField' => TextField(
+              controller: controller,
+              readOnly: true,
+              maxLines: 6,
+            ),
+            'a read-only CupertinoTextField' => CupertinoTextField(
+              controller: controller,
+              readOnly: true,
+              maxLines: 6,
+            ),
+            _ => SelectableText(terms, maxLines: 6, focusNode: node),
+          });
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-before');
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-box');
+          final position = _position(tester, find.byType(EditableText));
+          expect(position.pixels, 0);
+          // Tab leaves the caret at the end of the text. On Android the page
+          // keys move the caret, so the first Page Down goes to the end and
+          // Page Up may pass over a line; Arrow Up goes line by line.
+          for (final (key, times) in [
+            (LogicalKeyboardKey.pageDown, 20),
+            (LogicalKeyboardKey.pageUp, 20),
+            (LogicalKeyboardKey.pageDown, 20),
+            (LogicalKeyboardKey.arrowUp, 90),
+          ]) {
+            var largest = 0.0;
+            for (var i = 0; i < times; i++) {
+              final before = position.pixels;
+              await _press(tester, key);
+              largest = math.max(largest, (position.pixels - before).abs());
+            }
+            expect(
+              position.pixels,
+              key == LogicalKeyboardKey.pageDown ? position.maxScrollExtent : 0,
+              reason: key.keyLabel,
+            );
+            if (key == LogicalKeyboardKey.arrowUp) {
+              expect(largest, lessThan(position.viewportDimension / 2));
+            }
+          }
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-after');
+        },
+        variant: _phones,
+      );
+    }
+
+    testWidgets('SelectableText with no focusNode is passed by Tab', (
+      tester,
+    ) async {
+      await pumpBetween(tester, SelectableText(terms, maxLines: 6));
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-before');
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-after');
+    }, variant: _phones);
   });
 
   group('FL-821: a scroll key goes to the nearest scroll view only', () {

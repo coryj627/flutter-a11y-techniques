@@ -105,8 +105,9 @@ test.describe('a screen of text (R1)', () => {
       await open(page, slug);
       await openScreen(page, slug);
       for (const where of ['nowhere', 'Back', 'Done']) {
-        if (where === 'Back') await press(page, 'Tab');
-        if (where === 'Done') expect(await tabTo(page, byId(page, id(slug, 'done')))).toBe(true);
+        // One Tab gives Back, and exactly one more gives Done.
+        if (where === 'Back') expect(await stops(page, 1)).toEqual([BACK]);
+        if (where === 'Done') expect(await stops(page, 1)).toEqual([id(slug, 'done')]);
         expect(await scrolled(page, slug), where).toBe(0);
         expect(await inView(page, slug, LAST_PART), where).toBe(false);
         await press(page, 'ArrowDown');
@@ -216,7 +217,7 @@ test.describe('a box of text on a page (R1)', () => {
     }
     // Never on the box: Back, Continue, and on past it.
     expect(seen.slice(0, 2)).toEqual([BACK, id(slug, 'continue')]);
-    expect(seen).not.toContain(expect.stringContaining('group'));
+    expect(seen).not.toContainEqual(expect.stringContaining('group'));
     await byId(page, id(slug, 'continue')).focus();
     await press(page, 'Shift+Tab');
     expect(await focused(page), 'and back past it').toBe(BACK);

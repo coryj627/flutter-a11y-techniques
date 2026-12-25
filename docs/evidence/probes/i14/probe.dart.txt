@@ -246,6 +246,9 @@ class _FixtureState extends State<Fixture> {
   final _own = ScrollController();
   final _side = ScrollController();
   final _ring = FocusNode(debugLabel: 'hand-built');
+  late final _terms = TextEditingController(
+    text: [for (var i = 1; i <= 8; i++) para(widget.id, i)].join('\n'),
+  );
 
   String get id => widget.id;
 
@@ -254,6 +257,7 @@ class _FixtureState extends State<Fixture> {
     _own.dispose();
     _side.dispose();
     _ring.dispose();
+    _terms.dispose();
     super.dispose();
   }
 
@@ -398,6 +402,52 @@ class _FixtureState extends State<Fixture> {
         );
       case 'b7': // the same column of parts, not in a box
         return text(8);
+      // Round 5: widgets that are not scroll views and scroll their text.
+      case 'f1' || 'f1c' || 'f2':
+        return Container(
+          margin: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(border: Border.all()),
+          child: TestId(
+            'i14-$id-box',
+            child: SelectableText(
+              _terms.text,
+              maxLines: 6,
+              focusNode: id == 'f2' ? null : _ring,
+              showCursor: id == 'f1c',
+            ),
+          ),
+        );
+      case 'f3':
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: TestId(
+            'i14-f3-box',
+            child: TextField(
+              controller: _terms,
+              focusNode: _ring,
+              readOnly: true,
+              maxLines: 6,
+              decoration: const InputDecoration(
+                labelText: 'f3 terms',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+        );
+      case 'f4':
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: TestId(
+            'i14-f4-box',
+            child: CupertinoTextField(
+              controller: _terms,
+              focusNode: _ring,
+              readOnly: true,
+              maxLines: 6,
+            ),
+          ),
+        );
       case 'b8': // a hand-built Focus and ring
         return _box(
           SingleChildScrollView(

@@ -69,12 +69,13 @@ with a single tap as well as a swipe.
 How each applies:
 
 - **2.1.1.** [ACT rule 0ssw9k](https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/)
-  (proposed) maps it: an element that scrolls passes when it, or
+  maps it: an element that scrolls passes when it, or
   something inside it, takes keyboard focus. `bad-text-box` fails it: a
   box of text with nothing focusable. A box with controls in it passes.
   The Compose reference goes further and wants the region to be a stop of
-  its own even with a control in it, citing 2.4.3; that is R2, recorded as
-  a limitation and not claimed as a failure of a criterion.
+  its own even with a control in it, citing 2.4.3; that is R2, asked on
+  Android alone, recorded as a limitation there and not claimed as a
+  failure of a criterion.
 - **`bad-own-controller`** fails 2.1.1 on a whole screen: the text cannot
   be scrolled from any stop.
 - **1.4.10.** [Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
@@ -90,16 +91,21 @@ How each applies:
   for focus indicators. The iOS reference asks for the same thing, a
   single tap alternative, and cites 2.5.1 Pointer Gestures for it; a
   scroll view follows the finger and does not depend on the path, so
-  2.5.7 is the closer fit. The claim is made for the sideways row only.
-  Read as strictly, a page or a box that scrolls down by a swipe would
-  need a tap alternative too; no source asks for one, and none is built.
+  2.5.7 is the closer fit. The claim is made for the sideways row only,
+  because the iOS reference asks it of sideways scrolling. The sources do
+  not settle whether the exception for a user agent's scrolling covers a
+  toolkit that draws its own. Understanding 2.5.7 applies the criterion to
+  content that does its own scrolling, whichever way it goes: read
+  strictly, `good-material`, `good-cupertino` and `good-controls-inside`
+  have no tap alternative on Android and iOS, and 2.5.7 is not claimed for
+  them.
 
 ## 4. Source requirements
 
 | # | Requirement | Source |
 | --- | --- | --- |
 | R1 | The part that scrolls, or something in it, takes keyboard focus, and keys then bring all of it into view | [ACT 0ssw9k](https://www.w3.org/WAI/standards-guidelines/act/rules/0ssw9k/), [iOS: Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md) (with Full Keyboard Access a scroll view needs a control in or after it), [Understanding 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) |
-| R2 | The part is a focus stop of its own, with an indicator that can be seen | [Android Compose: Scrolling Columns](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/interactions/ScrollingColumns.md) (2.1.1, 2.4.3, 2.4.7). Not met: FL-820 |
+| R2 (Android) | The part is a focus stop of its own, with an indicator that can be seen, also when a control is in it | [Android Compose: Scrolling Columns](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/interactions/ScrollingColumns.md) (2.1.1, 2.4.3, 2.4.7), and no other source: ACT 0ssw9k passes a part with a control in it, and iOS: Scroll Views asks for a control in or after the part and warns that one made focusable keeps focus from the controls in it. Not met: FL-820 |
 | R3 | Sideways scrolling only for content that needs two dimensions, or for pieces that each fit 320 pixels | [iOS: Horizontal Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/HorizontalScrollViews.md) (1.4.10), [Understanding 1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) |
 | R4 | What scrolls sideways can also be moved with single taps | iOS: Horizontal Scroll Views (2.5.1), [Understanding 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html) |
 | R5 | A region that takes focus on the web has a role and a name | [MDN: overflow, accessibility](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow#accessibility). Does not arise: no region takes focus (FL-820) |
@@ -162,10 +168,11 @@ Not built:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. The three limitations, each written to fail when the framework changes: six scroll widgets passed by Tab (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
-| L3 web | The same with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
-| L3 Android | The same with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. |
-| L3 iOS | The same with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control. |
+| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. The three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
+| L3, a screen of text | On the web and iOS: the first key moves the text, all of the last part comes into view, and the way back. That every part between them is shown is checked by L1, and on Android here too. |
+| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
+| L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. |
+| L3 iOS | The keys, Tab and taps of L1 with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control. On the screens of text the rounds are after no Tab, one and two: which button has focus after each is checked by L1 and not here, as XCUITest does not see focus and both buttons close the screen. |
 | L4 TalkBack | The button that opens a screen, then the screen's name and Back as it opens; its first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
 | L4 VoiceOver iOS | Each walk forward from the title or the heading to the line after the text: a stop with no speech, then every part in view when it opened, in order and whole, then what follows. That the walk leaves out parts out of view is asserted too, as FL-823's measurement, so that a change is noticed. |
 | L4 VoiceOver web | Section 6.1. |
@@ -181,34 +188,48 @@ from the row before. Its speech is compared whole with `EXPECTED`
 (`web_tests/vo/i14_vo_walks.js`) after VoiceOver's hints are taken out,
 and after it two readings of the page, one browser call each, are compared
 with `STATE`: what has DOM focus, and whether the part VoiceOver came to
-is in the view that scrolls. The walk is F05's: every phrase is judged as
+is in the view that scrolls: `inView: yes` means at least 16 pixels of its
+height and 40 of its width. That does not say that the move brought it
+there. Only `fern`, `hazel` and `save-luggage` start with less in view;
+`elm` starts with 64 of its 200 pixels. The walk is F05's: every phrase is judged as
 it is heard, a wrong one is final, and speech that is missing is judged
 when the row's capture ends.
 
 | Example | Row | Required (whole), both browsers | Allowed besides |
 | --- | --- | --- | --- |
-| `good-material`, `good-cupertino`, `bad-own-controller` | `opened` | "Back button"; in Chromium also "Back button group", or "group" then "Back button"; in Chromium for `good-cupertino` also "Back button, group" | Hints: where the cursor is, with or without "inside of web content", and how to act |
+| `good-material`, `good-cupertino`, `bad-own-controller` | `opened` | WebKit: "Back button". Chromium: phrases with nothing in them but Back, its role and the words for unnamed groups round it, the last naming Back | Hints: where the cursor is, with or without "inside of web content", and how to act |
 | the same | `title` | "heading level 1 Ferry terms" | the same |
 | the same | `booking`, `boarding` | the part's name and text in one phrase ("Booking Book at least one hour before the boat leaves, …") | the same |
 | `good-controls-inside` | from Save Booking: `boarding`, `save-boarding`, `luggage`, `save-luggage` | each part, then "Save Boarding button" and "Save Luggage button" | the same |
 | `good-sideways-cards` | from Alder: `birch` … `hazel`, `chosen` | "Birch button" and so on, "Chosen boat: none" | the same |
 | `bad-text-box` | from Back: `title`, `kind`, `defect`, `example`, `booking`, `boarding` | "heading level 1 Scrolling box of text alone", the page's own lines, "heading level 2 Example", then each part | the same |
 
-No row goes to text that starts out of view: how far VoiceOver's moves
-scroll a view on the web varied between recordings in S08 (FL-011), and
-nothing here claims it. `luggage` comes after a button whose focus scrolled
-the box, and whether it is in view is not judged.
+`luggage` is the one row that goes to text that starts out of view and
+takes no focus. Its speech is expected because S08 `bad-lazy-list` read
+such text (Orders 7 to 13) in Chromium and WebKit
+(`docs/evidence/S08/voiceover-web.md`). How far the box scrolls varied
+between S08's recordings (FL-011): it is not claimed, and the part's place
+is not judged.
 
-The forms of `opened` are those Chromium recordings of S06 and F05 hold for
-the first stop of a screen that opens; "Back button, group" was heard for
-Cupertino's Back alone (FL-303). No other form of "group", and no "end of
-group", is allowed on any row. A macOS notification alone is left out; read
-together with page speech it makes the row incomplete, to record again.
+What `opened` must show is that the cursor is on the new screen's Back.
+Chromium has read that stop in many forms: "Back button group"; "group",
+"Back button"; "empty group", "Back Back", "Back"; "Back and 2 more items
+group", "Back button, group"; "Back button, group group". So there the row
+is judged by its words. All 30 Chromium openings committed for S06 and F05
+are right by it (`docs/evidence/S06/voiceover-web.md`,
+`docs/evidence/F05/voiceover-web.md`, the three
+`docs/evidence/probes/s06/voiceover-web-*.md.txt` and
+`docs/evidence/probes/f05/voiceover-web-opening.md`), and any other word,
+as the name of the button that opened the screen, is wrong. No "group" is
+allowed on any other row. A macOS notification alone is left out; read
+together with page speech, during the row or late, it makes a row that is
+not wrong incomplete, to record again. Words said again after VoiceOver's
+last phrase was empty are new speech.
 A row where only a hint was heard is incomplete too, and never right. Every
 command is sent with Guidepup's own capture off, and the walk's reads start
 with the command and not after it, so that nothing said while it runs is
-missed; and a row that was wrong when its capture
-ended stays wrong whatever is said after it.
+missed; and a row that was wrong when its capture ended stays wrong
+whatever is said after it.
 
 The phrases in the table are predictions from the web tree and from what
 other techniques recorded. No web VoiceOver recording of I14 exists yet.
@@ -226,12 +247,17 @@ The probe, its fixtures and its raw output are in
 | The same; `primary: true` | the text | the text | the text |
 | The same; a controller of its own | nothing | nothing | nothing |
 | A control in a box | the box | the box | the box |
-| A control in a sideways row, a key for up or down | nothing | nothing | nothing |
+| A control in a sideways row, a key for up or down | nothing with Flutter's keys | nothing | nothing |
 | Beside a box of text | the page, never the box | the page, never the box | the page, never the box |
 
 - **Which keys.** Android: Page Down and Page Up, and Control with an arrow
   key; Home and End arrived and moved nothing. The web: Page Down, Page Up
-  and the arrow keys alone. iOS: Command with an arrow key. XCUITest's Page
+  and the arrow keys alone, and Space while no control has focus (on a
+  button it presses). In Chromium Home and End are not Flutter's keys: the
+  browser handles them and moves the nearest view round the focused
+  control that scrolls up and down, so from a sideways row the page moves;
+  with focus outside the view, as on Back in `good-material`, they move
+  nothing (`web1.txt`). iOS: Command with an arrow key. XCUITest's Page
   Down never reached the app on iOS, so the widget tests, with iOS's key
   map, are the only check of it there.
 - **`good-material` needs `primary: true` for the web only.** A vertical
@@ -246,10 +272,10 @@ The probe, its fixtures and its raw output are in
   the box's first button to the button after the box and back into the box,
   over and over, on all three platforms (FL-422). `good-controls-inside`
   has the group.
-- **V06 `good-scrolling-table`**, before it got its "Scroll left" and
-  "Scroll right" buttons, at 320 by 640: no key moved it on Android, nor in
-  WebKit; Chromium stopped on it by itself because it ended the page
-  (FL-820). On an iPhone 17 it fitted.
+- **V06 `good-scrolling-table`** without buttons, as merged in wave 5: no
+  key moved it on Android at 320 by 640, nor in WebKit at 360 by 740;
+  Chromium stopped on it by itself because it ended the page (FL-820). On
+  an iPhone 17 it fitted.
 - **The app's own pages** set no `primary: true` when they were probed, so
   in a desktop browser Page Down did nothing until focus was inside the
   page.
@@ -265,10 +291,6 @@ The probe, its fixtures and its raw output are in
   element and takes clicks meant for the scrollbar (FL-825). The cards have
   one-word names and room under them, and the web tests check both.
 - **Full Keyboard Access on iOS** was not turned on (FL-824).
-- **2.5.7 read strictly** would ask for a tap alternative for the vertical
-  views too. Flutter draws and handles its own scrolling, so the browser's
-  or system's own scrolling does not cover it. This technique claims the
-  sideways row only.
 - **TalkBack** (probe, `android-talkback.md`). Its "next" command, sent
   with its keyboard shortcut, went through every part of a screen of text,
   of a box, and of a sideways row, and scrolled each as it went, as it did

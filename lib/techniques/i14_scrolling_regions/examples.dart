@@ -297,11 +297,11 @@ class _TermsBoxState extends State<TermsBox> {
 
 // #region good-material
 /// A screen of text in a `SingleChildScrollView(primary: true)`. The
-/// screen's scroll keys (Page Down and Page Up, and on the web the arrows
-/// and Space too) go to its primary scroll view when focus is on Back or
-/// Done, which are outside it, or nowhere yet. By default a scroll view is
-/// primary on Android and iOS but not in a desktop browser, so it is said
-/// here.
+/// screen's scroll keys (Page Down and Page Up, on the web the arrows too,
+/// and Space there while no control has focus) go to its primary scroll
+/// view when focus is on Back or Done, which are outside it, or nowhere yet.
+/// By default a scroll view is primary on Android and iOS but not in a
+/// desktop browser, so it is said here.
 ///
 /// On iOS this works for a hardware keyboard with Full Keyboard Access off
 /// (docs/flutter-limitations.md, FL-824).
@@ -321,9 +321,10 @@ class GoodMaterial extends StatelessWidget {
 // #region good-cupertino
 /// The same screen in a `CupertinoPageScaffold`: `primary: true` works
 /// there in the same way, and on iOS under the same condition (FL-824).
-/// Two of Flutter's own defects come with its widgets: on iOS the bar's
-/// Back takes the tap in an element with no name (FL-303), and on the web
-/// Enter does not press Done, a `CupertinoButton`; Space does (FL-002).
+/// Two of Flutter's own defects come with its widgets: the bar's Back takes
+/// the tap on iOS, and the keyboard's focus on Android, in an element with
+/// no name (FL-303), and on the web Enter does not press Done, a
+/// `CupertinoButton`; Space does (FL-002).
 class GoodCupertino extends StatelessWidget {
   const GoodCupertino({super.key});
 

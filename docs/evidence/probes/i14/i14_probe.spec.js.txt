@@ -214,3 +214,33 @@ test('round 4: a control cut by the edge of its view', async ({ page, browserNam
     say(`${browserName} t5 after click ${i + 1} on the track: ${await status(page)} || ${await cards()}`);
   }
 });
+
+// Round 5, also in WebKit: text widgets that are not scroll views. Are they
+// a stop, is it seen that they have focus, do the keys bring every line into
+// view and back, and what is their element?
+test('round 5: SelectableText and read-only fields', async ({ page, browserName }) => {
+  const at = async () => { const m = (await status(page)).match(/f=(\S+) .*?V1=(\d+)\/(\d+)/); return m ? { f: m[1], y: +m[2], max: +m[3] } : null; };
+  const element = (id) => page.evaluate((id) => {
+    const box = document.querySelector(`[flt-semantics-identifier="i14-${id}-box"]`);
+    const show = (e) => `${e.tagName.toLowerCase()}${[...e.attributes].filter((a) => !['style', 'id'].includes(a.name)).map((a) => ` ${a.name}="${a.value.slice(0, 40)}"`).join('')} valueLength=${e.value?.length ?? '-'} disabled=${e.disabled ?? '-'} readOnly=${e.readOnly ?? '-'} textLength=${e.textContent.length}`;
+    return box ? [box, ...box.querySelectorAll('*')].map(show).join(' > ') : '(none)';
+  }, id);
+  const active = () => page.evaluate(() => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a ? `${a.tagName.toLowerCase()} role=${a.getAttribute('role')} label=${(a.getAttribute('aria-label') ?? '').slice(0, 24)} valueLength=${a.value?.length ?? '-'} readOnly=${a.readOnly ?? '-'}` : 'null'; });
+  for (const id of ['b1', 'f1', 'f1c', 'f2', 'f3', 'f4']) {
+    await open(page, `/${id}`);
+    say(`${browserName} ${id} element at rest: ${await element(id)}`);
+    const rest = await page.screenshot({ path: `../build/i14_logs/web5-${browserName}-${id}-rest.png` });
+    for (let i = 1; i <= 4; i++) { await press(page, 'Tab'); say(`${browserName} ${id} Tab ${i} || ${await status(page)} || ${await active()}`); }
+    await open(page, `/${id}`);
+    await press(page, 'Tab'); await press(page, 'Tab'); await press(page, 'Tab');
+    say(`${browserName} ${id} stop 3 || ${await status(page)} || element: ${await element(id)}`);
+    await page.screenshot({ path: `../build/i14_logs/web5-${browserName}-${id}-focused.png` });
+    for (const [down, up, limit] of [['PageDown', 'PageUp', 14], ['ArrowDown', 'ArrowUp', 70], ['End', 'Home', 2]]) {
+      for (const key of [down, up]) {
+        const ys = [];
+        for (let i = 0; i < limit; i++) { await page.keyboard.press(key); await page.waitForTimeout(limit > 20 ? 120 : 350); ys.push((await at())?.y); }
+        say(`${browserName} ${id} stop 3: ${key} x${limit}: ${ys.join(' ')} of ${(await at())?.max} || ${await status(page)}`);
+      }
+    }
+  }
+});

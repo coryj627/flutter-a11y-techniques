@@ -167,7 +167,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     }
 
     /** Where the parts of the example in view are: it changes when they scroll. */
-    private fun places(slug: String, names: List<String> = PARTS + "contact" + "groups" + "safety" + "vehicles"): Map<String, String> =
+    private fun places(slug: String, names: List<String> = PARTS + MORE_PARTS): Map<String, String> =
         names.mapNotNull { name -> find(id(slug, name))?.let { name to rect(it).toShortString() } }.toMap()
 
     /** The longest a key took to move something, in this test. */
@@ -205,12 +205,21 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         device.swipe(r.centerX(), r.centerY(), r.centerX(), maxOf(r.centerY() - dp(by), 1), 20)
     }
 
+    /** All of the button [id] is in view: what is on the screen of a node is cut to its scroll view. */
+    private fun wholeButton(id: String) = find(id)?.let { rect(it).height() >= dp(40) } ?: false
+
     private fun scrollsToTheEndAndBack(slug: String, where: String) {
         val start = places(slug)
+        val seen = start.keys.toMutableSet()
         var presses = 0
-        while (moves({ places(slug) }) { pageDown() }) presses++
+        while (moves({ places(slug) }) { pageDown() }) { presses++; seen += places(slug).keys }
         assertTrue("$slug, focus on $where: Page Down moves the text", presses > 0)
-        assertTrue("$slug, focus on $where: the last part is in view", find(id(slug, "contact")) != null)
+        assertEquals("$slug, focus on $where: every part comes into view", (PARTS + MORE_PARTS).toSet(), seen)
+        // The last part has 8 dp of room under it: cut off, it would end
+        // where its scroll view ends.
+        val last = rect(node(id(slug, "contact"))).bottom
+        val end = rect(scrollers("ScrollView").last()).bottom
+        assertTrue("$slug, focus on $where: all of the last part is in view: $last of $end", last <= end - dp(4))
         while (places(slug) != start && moves({ places(slug) }) { pageUp() }) Unit
         assertEquals("$slug, focus on $where: Page Up goes back to the start", start, places(slug))
         say("KEYS $slug, $where: Page Down $presses times to the end")
@@ -254,7 +263,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         val start = places(slug)
         for (part in PARTS) {
             tabTo(id(slug, "save-$part"))
-            assertTrue("save-$part is in view", find(id(slug, "save-$part")) != null)
+            assertTrue("all of save-$part is in view", wholeButton(id(slug, "save-$part")))
         }
         assertNotEquals("Tab scrolled the box", start, places(slug))
         tabTo(id(slug, "continue"))
@@ -268,7 +277,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         while (moves({ places(slug) }) { pageDown() }) { presses++; seen += places(slug).keys }
         assertTrue("Page Down moves the box", presses > 0)
         assertEquals("every part comes into view", PARTS.toSet(), seen)
-        assertTrue("the end of the last part is in view", find(id(slug, "save-refunds")) != null)
+        assertTrue("the end of the last part is in view", wholeButton(id(slug, "save-refunds")))
         // FL-821: at the box's end Page Down does not go on to the page.
         // Only on a screen where the page has room to scroll is that seen;
         // the control is the same key with focus on Continue.
@@ -276,13 +285,15 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         say("KEYS $slug: Page Down $presses times to the end; the page has room to scroll: $room")
         if (room && find(id(slug, "continue")) != null) {
             assertStays("the page, at the end of the box", outside) { pageDown() }
-            press("Tab", "KEY_TAB")
-            Thread.sleep(1_000)
-            while (focused() != id(slug, "continue")) { press("Tab", "KEY_TAB"); Thread.sleep(500) }
-            val page = scrollers("ScrollView").first()
-            if (page.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD }) {
-                assertTrue("the page, with focus on Continue", moves(outside) { pageDown() })
-            }
+            for (part in PARTS.drop(1)) tabTo(id(slug, "save-$part"))
+            tabTo(id(slug, "continue"))
+            // From the top of the page there is room for Page Down.
+            pageUp()
+            Thread.sleep(700)
+            assertTrue("the control: the page, with focus on Continue", moves(outside) { pageDown() })
+            say("KEYS $slug: at the end of the box Page Down did not move the page (FL-821); with focus on Continue it did")
+        } else {
+            say("KEYS $slug: FL-821 was not checked here: ${if (room) "Continue is out of view" else "the page has no room to scroll"}")
         }
     }
 
@@ -395,6 +406,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
 
     private companion object {
         const val CARDS = "good-sideways-cards"
+        val MORE_PARTS = listOf("vehicles", "food", "lost", "safety", "groups", "contact")
         val SCREENS = listOf("good-material", "good-cupertino", "bad-own-controller")
     }
 }
