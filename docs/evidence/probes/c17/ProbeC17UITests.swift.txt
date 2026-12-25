@@ -74,29 +74,38 @@ final class ProbeC17UITests: XCTestCase {
       }
       log("VO \(id) walk: \(walk.joined(separator: " / "))")
     }
+    // Next, then into the new slide: a first pass from where the cursor is
+    // left, then a second from Next slide touched again. Six launches each,
+    // since I15 found that the first pass varies (probes/i15/ios_change.txt).
     for id in ["e02", "e01"] {
-      for (name, times) in [("Next slide", 1), ("Next slide", 6), ("Previous slide", 6)] {
-        open(id)
-        let button = app.buttons[name].firstMatch
-        let at = button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        try vo.enable()
-        defer { try? vo.disable() }
-        sleep(2)
-        button.tap()
-        sleep(2)
-        log("VO \(id) on \(name): \(now())")
-        for n in 1...times {
-          let before = now()
-          // By place: the button is not looked up in the tree again.
-          at.doubleTap()
-          var heard: [String] = [], last = before
-          let end = Date().addingTimeInterval(5)
-          while Date() < end { let s = now(); if s != last { heard.append(s); last = s }; usleep(100_000) }
-          log("VO \(id) \(name) double tap \(n): \(heard.joined(separator: " / "))")
+      for (name, times, launches) in [("Next slide", 1, 6), ("Next slide", 6, 1), ("Previous slide", 6, 1)] {
+        for launch in 1...launches {
+          open(id)
+          let button = app.buttons[name].firstMatch
+          let at = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+          try vo.enable()
+          defer { try? vo.disable() }
+          sleep(2)
+          at.tap()
+          sleep(2)
+          log("VO \(id) \(launch) on \(name): \(now())")
+          for n in 1...times {
+            let before = now()
+            // By place: nothing is looked up in the tree again.
+            at.doubleTap()
+            var heard: [String] = [], last = before
+            let end = Date().addingTimeInterval(5)
+            while Date() < end { let s = now(); if s != last { heard.append(s); last = s }; usleep(100_000) }
+            log("VO \(id) \(launch) \(name) double tap \(n): \(heard.joined(separator: " / "))")
+          }
+          for pass in 1...2 {
+            if pass == 2 { at.tap(); sleep(2); log("VO \(id) \(launch) on it again: \(now())") }
+            var walk: [String] = []
+            for _ in 0..<8 { walk.append(fwd()) }
+            log("VO \(id) \(launch) \(name) x\(times), pass \(pass) forward: \(walk.joined(separator: " / "))")
+          }
         }
-        var walk: [String] = []
-        for _ in 0..<7 { walk.append(fwd()) }
-        log("VO \(id) \(name) x\(times), then forward: \(walk.joined(separator: " / "))")
       }
     }
     #else
