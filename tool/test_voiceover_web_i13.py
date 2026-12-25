@@ -227,10 +227,23 @@ class I13Walk(unittest.TestCase):
                     self.assertEqual(got["pastTheEnd"], 0, got["calls"])
 
     def test_every_hint_is_no_speech_of_the_page(self):
+        # First, as the hint of the row before; the row's own, late too.
         for hint in HINTS:
             with self.subTest(hint=hint):
-                got = walk("good-material", says={"button": [_DOWN[0], hint]}, late={"radio": hint})
+                got = walk("good-material", says={"button": [hint, _DOWN[0], _BUTTON_HINT]}, late={"radio": _RADIO_HINT, "button": _BUTTON_HINT})
                 self.assertIsNone(got["error"], got["whole"])
+
+    def test_a_hint_with_another_role_after_the_rows_own_words(self):
+        for slug, key in ROWS:
+            hint = "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+            for how in ({"says": {key: [*RIGHT[slug][key], hint]}}, {"late": {key: hint}}):
+                # After the end of a walk it can only be late.
+                if key == "walk" and "says" in how:
+                    how = {"says": {key: [*RIGHT[slug][key][:-1], hint, RIGHT[slug][key][-1]]}}
+                with self.subTest(row=f"{slug}-{key}", how=[*how]):
+                    got = walk(slug, **how)
+                    self.assertEqual(verdicts(got["whole"])[key], "wrong", got["whole"])
+                    self.fails(slug, got["whole"], got["good"])
 
     def test_the_record_shows_the_order_and_where_a_walk_began(self):
         self.assertIn("[Lake loop is now 2 of 4; order Mill path, Lake loop, Fern walk, Ridge way; focus on Move Lake loop down]",

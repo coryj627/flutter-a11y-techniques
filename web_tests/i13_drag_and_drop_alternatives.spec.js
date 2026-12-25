@@ -511,10 +511,10 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('bad-focus-lost: a button may be read with its own trail\'s group, and not with another\'s', () => {
     const [down, up] = ['Move Lake loop down', 'Move Fern walk up'];
     for (const [key, name, own, no] of [['before', down, 'Lake loop', 'Fern walk'], ['button', up, 'Fern walk', 'Lake loop']]) {
-      for (const read of [[`${name} button`], [`${name} button ${own} group`], [name, `${name} button ${own} group`], [`${name} button`, name]]) {
+      for (const read of [[`${name} button`], [`${name} button ${own} group`], [name, `${name} button ${own} group`], [`${name} button`, name], [`${own} group`, `${name} button`]]) {
         expect(verdict('bad-focus-lost', key, read), read.join(' / ')).toBe('right');
       }
-      for (const read of [[`${name} button ${no} group`], [`${name} button group`], [`${own} group`, `${name} button`], [`${no} group`, `${name} button`], [`end of ${own} group`, `${name} button`], [name]]) {
+      for (const read of [[`${name} button ${no} group`], [`${name} button group`], [`${own} group`], [`${name} button`, `${own} group`], [`${no} group`, `${name} button`], [`end of ${own} group`, `${name} button`], [name]]) {
         expect(verdict('bad-focus-lost', key, read), read.join(' / ')).toBe('wrong');
       }
     }
@@ -525,16 +525,79 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('bad-focus-lost: a step is right only with focus on the other trail\'s button, and that button read', () => {
     const [said, read, tip] = ['Fern walk is now 2 of 4', 'Move Lake loop down button Lake loop group', 'Move Lake loop down'];
     for (const phrases of [[said, read], [said, tip], [said, tip, read], [said, read, tip], [tip, read, said], [read, tip, said], [read, said, tip],
-      [said, 'end of Fern walk group', read]]) {
+      [said, 'end of Fern walk group', read], [said, 'end of Fern walk group', 'Lake loop group', read], ['Lake loop group', read, said]]) {
       expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('right');
     }
     expect(verdict('bad-focus-lost', 'step', [said, 'Move Lake loop down button Fern walk group'], { state: other })).toBe('wrong');
-    expect(verdict('bad-focus-lost', 'step', [said, 'end of Lake loop group', read], { state: other })).toBe('wrong');
+    for (const p of ['end of Lake loop group', 'Fern walk group']) {
+      expect(verdict('bad-focus-lost', 'step', [said, p, read], { state: other }), p).toBe('wrong');
+    }
+    expect(verdict('bad-focus-lost', 'step', [said, 'Lake loop group'], { state: other })).toBe('incomplete');
     expect(verdict('bad-focus-lost', 'step', [said, read], { state: { ...other, focus: 'Move Fern walk up' } })).toBe('wrong');
     // The status line alone does not show that VoiceOver went there.
     expect(verdict('bad-focus-lost', 'step', [said], { state: other })).toBe('incomplete');
     expect(verdict('bad-focus-lost', 'step', [said], { state: other, late: [read] })).toBe('incomplete');
     expect(verdict('bad-focus-lost', 'step', [], { state: other })).toBe('wrong');
+  });
+
+  test('good-widgets: the button\'s new name may be said by itself after the move, and only there', () => {
+    const { state } = ROWS['good-widgets'].step;
+    const at = { state: { arrived: true, ...state } };
+    for (const phrases of [[state.status, 'Move Lake loop to Ideas'], ['Move Lake loop to Ideas', state.status], [state.status, 'Move Lake loop to Ideas button']]) {
+      expect(verdict('good-widgets', 'step', phrases, at), phrases.join(' / ')).toBe('right');
+    }
+    expect(verdict('good-widgets', 'step', [state.status, 'Move Lake loop to Saturday'], at)).toBe('wrong');
+    expect(verdict('good-widgets', 'step', ['Move Lake loop to Ideas'], at)).toBe('wrong');
+    expect(verdict('good-widgets', 'button', ['Move Lake loop to Saturday'])).toBe('wrong');
+  });
+
+  // A hint names the role of the element VoiceOver is on.
+  const on = (role) => `You are currently on a ${role}, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.`;
+  const SLIDER = 'You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.';
+  const RIGHT = {
+    radio: [['good-material', 'radio', ['Lake loop selected radio button, 1 of 4']], ['radio button', 'radio button, group', 'radio group', 'group'], 'button'],
+    button: [['good-material', 'button', ['Move Lake loop down button']], ['button', 'button, group', 'group'], 'radio button'],
+    step: [['good-material', 'step', ['Lake loop is now 2 of 4'], { state: stepped }], ['button', 'button, group', 'group'], 'selectable text'],
+    inRow: [['bad-focus-lost', 'button', ['Move Fern walk up button Fern walk group']], ['button', 'button, group', 'group'], 'text field'],
+    lost: [['bad-focus-lost', 'step', ['Fern walk is now 2 of 4', 'Move Lake loop down button'], { state: other }], ['button', 'button, group', 'group'], 'menu item'],
+    walk: [['bad-actions-only', 'walk', [...TRAILS, 'Nothing moved yet']], ['selectable text', 'text element'], 'button'],
+  };
+
+  test('a hint after the row\'s own words, or late, that names a role the row does not have is wrong', () => {
+    for (const [name, [[slug, key, said, more = {}], own, not]] of Object.entries(RIGHT)) {
+      for (const role of own) {
+        expect(verdict(slug, key, [...said, on(role)], more), `${name}: ${role}`).toBe('right');
+        expect(verdict(slug, key, said, { ...more, late: [on(role)] }), `${name}: ${role}, late`).toBe('right');
+      }
+      const bad = [SLIDER, on(not), 'To toggle this switch, press Control-Option-Space.', 'You are currently on a list. To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow'];
+      for (const hint of bad) {
+        for (const [how, phrases, late] of [['after', [...said, hint], []], ['with', [...said.slice(0, -1), `${said.at(-1)} ${hint}`], []], ['late', said, [hint]]]) {
+          expect(verdict(slug, key, phrases, { ...more, late }), `${name}, ${how}: ${hint}`).toBe('wrong');
+          expect(verdict(slug, key, phrases, { ...more, late, complete: false }), `${name}, ${how}, not finished: ${hint}`).toBe('wrong');
+        }
+        // Before the row's own words it may be the hint of the row before.
+        expect(verdict(slug, key, [hint, ...said], more), `${name}, before: ${hint}`).toBe('right');
+        expect(verdict(slug, key, [`${hint}${hint.endsWith('.') ? '' : '.'} ${said[0]}`, ...said.slice(1)], more), `${name}, before, in one phrase: ${hint}`).toBe('right');
+      }
+    }
+  });
+
+  test('a row with only a hint is incomplete, whatever role the hint names', () => {
+    for (const hint of [HINT, SLIDER, on('list'), on('button, group'), on('alert dialog')]) {
+      for (const [slug, key] of [['good-material', 'radio'], ['good-material', 'button'], ['bad-focus-lost', 'before'], ['bad-actions-only', 'walk']]) {
+        expect(verdict(slug, key, [hint]), `${key}: ${hint}`).toBe('incomplete');
+        expect(verdict(slug, key, [hint], { late: [SLIDER] }), `${key}: ${hint}, and one late`).toBe('incomplete');
+      }
+    }
+  });
+
+  test('in a walk a hint is held against the heading or text just read', () => {
+    const read = ['heading level 3 Ideas', 'Lake loop', 'Mill path', 'Fern walk', 'heading level 3 Saturday', 'Ridge way', 'Nothing moved yet'];
+    const after = (i, role) => verdict('bad-drag-only', 'walk', [...read.slice(0, i + 1), on(role), ...read.slice(i + 1)]);
+    for (const [i, role, want] of [[0, 'heading level 3', 'right'], [0, 'heading level 2', 'wrong'], [0, 'selectable text', 'wrong'],
+      [1, 'selectable text', 'right'], [1, 'heading level 3', 'wrong'], [1, 'button', 'wrong'], [1, 'group', 'wrong'], [4, 'heading level 3', 'right']]) {
+      expect(after(i, role), `${read[i]}: ${role}`).toBe(want);
+    }
   });
 
   test('a lost activation is incomplete, but not when focus is elsewhere', () => {
@@ -617,7 +680,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
 
   test('a hint is no speech of the page, with one key command or with two', () => {
     for (const hint of [LIST_HINT, `${LIST_HINT}.`, `You are currently on a list, inside of web content. ${LIST_HINT}.`]) {
-      expect(verdict('good-material', 'button', ['Move Lake loop down button', hint]), hint).toBe('right');
+      expect(verdict('good-material', 'button', [hint, 'Move Lake loop down button']), hint).toBe('right');
       expect(verdict('good-material', 'button', [`${hint} Move Lake loop down button`]), hint).toBe('right');
       expect(verdict('good-material', 'button', [`${hint} Back button`]), hint).toBe('wrong');
     }

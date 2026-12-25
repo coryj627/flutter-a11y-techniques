@@ -170,17 +170,25 @@ Space moves there, and which way (iOS).
 
 No recording of I13 exists yet. An allowed form is one that a recording of
 another technique holds, or is marked. Everything else is wrong, and each form
-has a test that rejects it outside its row. VoiceOver's hints are shown and not
-judged.
+has a test that rejects it outside its row. A form marked "not heard yet" is
+one that recordings of the nearest kind of stop support; the first recording
+cuts the table to what was heard.
+
+VoiceOver's hints ("You are currently on a button") are no speech of a row, and
+a row with only a hint is incomplete. After the row's own words, or late, a hint
+must name a role the row has: on a radio button "radio button", "radio group" or
+"group"; on a button and after a step "button" or "group"; in a walk the
+heading's own level, or "selectable text" or "text element" on a text. Any other
+is wrong. Before the row's own words it may be the hint of the row before.
 
 | Example | Row | Required | Allowed too, and where it was recorded |
 | --- | --- | --- | --- |
-| `good-material`, `good-cupertino`, `good-widgets` | `radio` | "Lake loop selected radio button" | ", 1 of 4" and "Trail to move radio group" in the same phrase: [F18](../evidence/F18/voiceover-web.md). The group's name before it, or as a phrase of its own: not recorded yet |
-| the same | `button` | the button, by its whole name | " group" after it: [F12](../evidence/F12/voiceover-web.md), whose buttons are also directly inside the page's own unnamed group. "end of Trail to move radio group": F18, on a move with VO-Right; on a change of focus not recorded yet |
-| the same | `step` | the status line's new text; in the page that text, the trails' new order, and focus on the button | the button read again, with " group" or not: not recorded yet |
-| `bad-actions-only`, `bad-drag-only` | `walk` | the four trails in order, then "Nothing moved yet" | first the title, the "Bad example for" line, the "Defect:" line, "heading level 2 Example": [S05](../evidence/S05/voiceover-web.md), for its own pages; the instruction, and in `bad-drag-only` "heading level 3 Ideas" and "Saturday": not recorded yet |
-| `bad-focus-lost` | `before`, `button` | the button, by its whole name | its own trail's group in the same phrase, "button Lake loop group": the form of [F17](../evidence/F17/voiceover-web.md)'s "Day button Calendar view group". Its tooltip, the name alone: F12. In `button`, "end of Lake loop group": not recorded yet |
-| `bad-focus-lost` | `step` | "Fern walk is now 2 of 4"; in the page that text, the new order, and focus on "Move Lake loop down"; and that button, or its tooltip, read (if neither is, the row is incomplete) | both of them: F12, where the tooltip came after the status line, or after the button. In any other place beside the status line, and between the two: not recorded yet. "end of Fern walk group": not recorded yet |
+| `good-material`, `good-cupertino`, `good-widgets` | `radio` | "Lake loop selected radio button" | ", 1 of 4" and "Trail to move radio group" in the same phrase: [F18](../evidence/F18/voiceover-web.md). The group's name before it, or as a phrase of its own: not heard yet |
+| the same | `button` | the button, by its whole name | " group" after it: [F12](../evidence/F12/voiceover-web.md), whose buttons are also directly inside the page's own unnamed group. "end of Trail to move radio group": F18, on a move with VO-Right; on a change of focus not heard yet |
+| `good-material`, `good-cupertino`, `good-widgets` | `step` | the status line's new text; in the page that text, the trails' new order, and focus on the button | the button read again, with " group" or not: not heard yet. In `good-widgets`, whose button gets a new name, that name alone: not heard yet; the nearest is [F18](../evidence/F18/voiceover-web.md)'s radio button, which said only "selected" when activated |
+| `bad-actions-only`, `bad-drag-only` | `walk` | the four trails in order, then "Nothing moved yet" | first the title, the "Bad example for" line, the "Defect:" line, "heading level 2 Example": [S05](../evidence/S05/voiceover-web.md), for its own pages; the instruction, and in `bad-drag-only` "heading level 3 Ideas" and "Saturday": not heard yet |
+| `bad-focus-lost` | `before`, `button` | the button, by its whole name | its own trail's group in the same phrase, "button Lake loop group": the form of [F17](../evidence/F17/voiceover-web.md)'s "Day button Calendar view group". The group's name before the button, by itself: heard with VO-Right in F18 ("Rating group"), on a change of focus not heard yet. Its tooltip, the name alone: F12. In `button`, "end of Lake loop group": not heard yet |
+| `bad-focus-lost` | `step` | "Fern walk is now 2 of 4"; in the page that text, the new order, and focus on "Move Lake loop down"; and that button, or its tooltip, read (if neither is, the row is incomplete) | both of them: F12, where the tooltip came after the status line, or after the button. In any other place beside the status line, and between the two: not heard yet. "end of Fern walk group", and "Lake loop group" before the button: not heard yet |
 
 No bare " group" is allowed on a radio button or on a trail. The probe's lists
 (d19 and d21 in `web_rows.txt`) had an unnamed group between the radio group and
