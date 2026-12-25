@@ -109,6 +109,16 @@ class WholePhrasesOnly(unittest.TestCase):
             self.assertEqual(before, slug == "bad-no-bypass", slug)
             self.assertEqual(rows[-4:], ["focused", "opened", "after", "back"], slug)
 
+    def test_what_the_page_must_show_after_each_row(self):
+        states = json.loads(node(
+            "console.log(JSON.stringify(Object.fromEntries(w.ALL.map((s) => [s, Object.fromEntries(w.rowsOf(s).map((r) => [r, w.stateOf(s, r)]))]))));"))
+        home, orders = {"page": "Home", "title": "Home"}, {"page": "Orders", "title": "Orders"}
+        for slug in SLUGS:
+            expected = {row: home for row in EXPECTED[slug]}
+            expected.update({"focused": {**home, "focus": "Orders"}, "after": orders, "back": orders,
+                             "opened": {**orders, "focus": "Home" if slug == "bad-order-changes" else "Orders"}})
+            self.assertEqual(states[slug], expected, slug)
+
     def test_the_state_of_what_was_opened_is_required_whole_after_it(self):
         # `opened` may be silent, or "selected" alone; `back` may not.
         self.assertEqual({s: EXPECTED[s]["back"] for s in SLUGS}, {
@@ -693,6 +703,14 @@ class EveryAwaitOfTheWalkFails(WalkCase):
         for row, what in [("title", "page"), ("home", "title"), ("opened", "page"), ("opened", "title"), ("opened", "focus")]:
             with self.subTest(row=row, what=what):
                 self.check("good-navigation-bar", row, {"reading": what}, state={row: {what: "elsewhere"}})
+
+    def test_a_row_whose_reading_failed_is_not_right(self):
+        calls = run("good-navigation-bar")["calls"]
+        fails = [i for i, name in enumerate(calls) if name.startswith("read ")]
+        self.assertEqual(len(fails), 24)  # two on each of eleven rows, a third on two of them
+        for got in run_all("good-navigation-bar", [{"fail": i} for i in fails]):
+            stopped = list(verdicts(got).items())
+            self.assertEqual([v for _, v in stopped], ["right"] * (len(stopped) - 1) + ["incomplete"], got["lines"])
 
     def test_a_right_walk_is_never_wrong_and_a_stopped_one_is_rescued(self):
         for slug in SLUGS:
