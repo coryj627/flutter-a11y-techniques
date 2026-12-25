@@ -200,7 +200,7 @@ it over.
 Each command, the click that starts the page included, waits until VoiceOver
 has given its hint for the stop before, or for a limit made from the length of
 what it said (`web_tests/vo/speech_end.js`). What is said in that wait belongs
-to the row before.
+to the row before. After the last row the walk waits once more.
 
 A walk makes no further move once one has brought a notification, or nothing
 but a hint: that may have taken the place of a stop's words, the last stop's
@@ -213,7 +213,9 @@ A hint that is the same as the phrase before it is not heard as new, so a stop
 of which only that came looks silent. In a walk a required stop is therefore
 missing, and not passed over, where the last phrase before the gap is a hint
 alone, the row before's included, that names its role. The walk is then
-incomplete. A control that is really silent there is so in all three attempts,
+incomplete. So is a step of which nothing at all was heard after the button's
+hint, and a walk that ends after three moves in a row on which nothing was
+heard. A control that is really silent there is so in all three attempts,
 and fails the recording.
 
 The step ends on "Slide 2 of 5", which VoiceOver's last phrase would not show

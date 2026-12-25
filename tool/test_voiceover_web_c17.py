@@ -231,7 +231,7 @@ for (const sc of __SCENARIOS__) {
       if (fail < 0) throw new Error(`no call ${sc.fail}`);
     }
     const at = sc.failAt ?? fail;
-    const got = await run(sc, { fail: at, slow: sc.slow ? { call: sc.slowAt ?? at, ms: sc.slow } : null });
+    const got = await run(sc, { fail: at, slow: sc.slow ? { call: sc.slowAt ?? at, ms: sc.slow } : null, readMs: sc.hearMs ?? 0 });
     console.log(JSON.stringify({ lines: got.lines, error: got.error, calls: got.calls, notes: got.notes, end: got.end, early: got.early, sent: got.sent }));
     continue;
   }
@@ -805,12 +805,44 @@ class AWalkThatLostItsPlace(WalkCase):
         own = RIGHT[slug]["walk"]
         got = run(slug, say={"walk": ["", *own[1:]]})
         self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+        self.assert_never_passes(got, slug)
+
+    def assert_never_passes(self, got, slug):
+        """Rescued by a right attempt, and a failure if it is so three times:
+        the spec expects "right" of every row, so Playwright fails the last
+        attempt as well, and ends with 1."""
+        self.assert_rescued(got, slug)
         lines = [line.replace("[attempt 1]", f"[attempt {n}]") for n in (1, 2, 3) for line in got["lines"]]
-        # The spec expects "right" of every row, so Playwright fails the last
-        # attempt as well, and ends with 1.
         text, status = generate("C17", lines, returncode=1, failed=[slug] * 3)
         self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
         self.assertEqual(status, 1)
+
+    def test_a_silent_step_after_the_buttons_own_hint(self):
+        """The button's hint again would not be heard as new."""
+        for slug in ("good-widgets", "good-material"):
+            with self.subTest(slug):
+                got = run(slug, say={"next": [*NEXT, HINT], "step": []})
+                self.assertEqual(verdicts(got), {"next": "right", "step": "incomplete", "walk": "right"}, got["lines"])
+                self.assert_never_passes(got, slug)
+                # After words, or a hint that no button gives, it is wrong.
+                self.assert_fails(run(slug, say={"next": NEXT, "step": []}), slug, "step")
+                got = run(slug, say={"next": [ON["text"][0], *NEXT], "step": []})
+                self.assert_fails(got, slug, "step")
+
+    def test_a_walk_ends_after_three_silent_moves(self):
+        for slug, rows in RIGHT.items():
+            own = rows.get("walk", [])
+            for i in range(1, len(own)):
+                with self.subTest(slug=slug, silent_from=own[i]):
+                    got = run(slug, say={"walk": own[:i]})
+                    self.assertEqual(self.moves(got), i + 3)
+                    self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+                    self.assert_never_passes(got, slug)
+                    # Two do not end it, and a stop passed over is wrong.
+                    got = run(slug, say={"walk": [*own[:i], "", "", *own[i:]]})
+                    self.assertEqual(verdicts(got)["walk"], "right", got["lines"])
+        own = RIGHT["good-material"]["walk"]
+        self.assert_fails(run("good-material", say={"walk": [own[0], own[2]]}), "good-material", "walk")
 
     def test_a_lone_hint_that_names_what_is_not_there(self):
         for slug, rows in RIGHT.items():
@@ -849,7 +881,7 @@ class TheWaitBeforeEachCommand(WalkCase):
             source = f.read()
         wait = "const ready = () => end.finished(() => ear.quiet(1, 1));"
         self.assertEqual(source.count(wait), 1)
-        self.assertEqual(source.count("await ready();"), 2)
+        self.assertEqual(source.count("await ready();"), 3)
         left_out = "true" if n is None else f"waits++ === {n}"
         source = source.replace(wait, f"let waits = 0; const ready = async () => {{ if (!({left_out})) await end.finished(() => ear.quiet(1, 1)); }};")
         path = os.path.join(folder, f"without_{n}.mjs")
@@ -890,13 +922,22 @@ class TheWaitBeforeEachCommand(WalkCase):
         for slug, got in zip(RIGHT, run_all([{"slug": s, "noHints": True, "say": {"step": [TWO]}} for s in RIGHT])):
             with self.subTest(slug):
                 self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
-                # One for each command but the last (in bad-no-stop the page
-                # is read after it), counted from when that command was sent:
-                # so every command is noted.
+                # One for each command, counted from when it was sent: so every
+                # command is noted. In bad-no-stop one more, after the turn.
                 sent = sum(c["name"] in COMMANDS for c in got["calls"])
-                self.assertEqual(len(got["notes"]), sent if slug == "bad-no-stop" else sent - 1, got["notes"])
+                self.assertEqual(len(got["notes"]), sent + (slug == "bad-no-stop"), got["notes"])
                 for note, since in got["notes"]:
                     self.assertIn(f"no help {since} ms after the command", note)
+
+    def test_a_false_hint_after_the_last_row_has_closed(self):
+        """2.4 s after it: the walk still listens, for the last stop's hint."""
+        for slug, rows in RIGHT.items():
+            if "walk" in rows:
+                for hint in OTHER:
+                    with self.subTest(slug=slug, hint=hint):
+                        got = run(slug, late={"walk": hint}, lateBy=2400)
+                        self.assertIn("later: ", got["lines"][-1])
+                        self.assert_fails(got, slug, "walk")
 
     def test_a_slow_start_does_not_use_the_wait_up(self):
         for slug, call in (("good-material", "click"), ("bad-swipe-only", "click"), ("bad-swipe-only", "startOnBack")):
@@ -916,13 +957,16 @@ class TheWaitBeforeEachCommand(WalkCase):
         for slug, first, (name, text, save, saved) in (
                 ("bad-swipe-only", [*HEAD, "Recipes of the week group", "Slide 1 of 5"], SOUP), ("good-material", [*BACK, TWO], OMELETTE)):
             with self.subTest(slug):
-                said = [*first, *groups, name, text, save, f"end of {name}", *groups, "end of Recipes of the week group"]
-                said += [f"Item {i} of more" for i in range(moves - len(said) - 1)] + [saved]
-                got = run(slug, say={"walk": said, "step": [TWO]})
+                stops = [*first, *groups, name, text, save, f"end of {name}", *groups, "end of Recipes of the week group"]
+                spare = moves - len(stops) - 1
+                said = [p for i, stop in enumerate(stops) for p in ([stop, ""] if 2 <= i < 2 + spare else [stop])] + [saved]
+                # "": nothing new, which costs the limit of the words before.
+                said = [p or [] for p in said]
+                got = run(slug, say={"walk": said, "step": [TWO]}, hearMs=1300, noHints=True)
                 self.assertEqual(sum(c["name"] in ("moveNext", "movePrevious") for c in got["calls"]), moves)
                 # The rest is for the page, VoiceOver's start and the lookup of Back.
                 self.assertLess(got["end"], limit - 60000)
-                self.assertLess(limit, 4 * 60 * 1000)
+                self.assertLess(limit, 6 * 60 * 1000)
 
 
 @unittest.skipUnless(NODE, "needs node")

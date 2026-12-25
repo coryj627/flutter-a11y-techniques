@@ -655,6 +655,12 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     for (const before of ['', 'Slide 2 of 5', `Next slide button ${HINT}`, NOTIFICATION, 'You are currently on a selectable text, inside of web content.']) {
       expect(verdict('good-widgets', 'walk', WALK.slice(1), { before }), before).toBe('wrong');
     }
+    // Of a silent row too, and of a walk that ended in silence.
+    expect(verdict('good-widgets', 'step', [], { before: HINT, state: stepped })).toBe('incomplete');
+    expect(verdict('good-widgets', 'step', [], { before: 'Next slide button', state: stepped })).toBe('wrong');
+    expect(verdict('good-widgets', 'walk', WALK.slice(0, 2), { silent: true })).toBe('incomplete');
+    expect(verdict('good-widgets', 'walk', WALK.slice(0, 2))).toBe('wrong');
+    expect(verdict('good-widgets', 'walk', [WALK[0], WALK[2]], { silent: true })).toBe('wrong');
     // Later stops are not excused by it, nor one after the last phrase.
     expect(verdict('good-widgets', 'walk', [WALK[0], HINT, WALK[1], ...WALK.slice(3)])).toBe('wrong');
     expect(verdict('good-widgets', 'walk', [...WALK.slice(1, -1)], { before: HINT })).toBe('wrong');
