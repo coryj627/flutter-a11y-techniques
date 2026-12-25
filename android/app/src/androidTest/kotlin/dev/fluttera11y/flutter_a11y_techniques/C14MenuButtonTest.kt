@@ -131,13 +131,25 @@ class C14MenuButtonTest : TechniqueTest("C14") {
         Thread.sleep(700)
     }
 
+    /** The nodes with keyboard focus in one read of the screen. */
+    private fun focusedNodes(slug: String): List<AccessibilityNodeInfo> =
+        screen(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+
     /**
      * The control with keyboard focus, from one read of the screen: "back",
      * a part of the example by the last part of its identifier, or "none".
-     * Fails if two nodes have it.
+     * Fails if two nodes have it. A read takes the nodes one by one, so one
+     * made while focus moves can find it on the old control and on the new
+     * one (CI, API 35). Such a read is made again, for up to two seconds: two
+     * nodes that really have focus still have it then.
      */
     private fun stop(slug: String): String {
-        val focused = screen(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+        val end = System.currentTimeMillis() + 2_000
+        var focused = focusedNodes(slug)
+        while (focused.size > 1 && System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            focused = focusedNodes(slug)
+        }
         if (focused.isEmpty()) return "none"
         assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
         val node = focused.single()
