@@ -647,7 +647,11 @@ void main() {
       _tall(tester);
       await _open(tester, 'bad-drag-only');
       for (final trail in trails) {
-        expect(_node(trail).getSemanticsData().actions, 0, reason: trail);
+        final data = _node(trail).getSemanticsData();
+        // A node of its own, as in the good example: the drag is the one
+        // thing that is wrong here.
+        expect(data.label, trail);
+        expect(data.actions, 0, reason: trail);
       }
       handle.dispose();
     }, variant: _platforms);

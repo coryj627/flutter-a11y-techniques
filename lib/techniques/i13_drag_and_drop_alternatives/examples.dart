@@ -419,12 +419,11 @@ class BadDragOnly extends StatelessWidget {
     builder: (context, plan) => _TwoLists(
       onMoved: plan.say,
       builder: (context, lists) => lists.both(
-        (trail, handle) => Row(
+        (trail, handle) => ListTile(
           key: ValueKey(trail),
-          children: [
-            Expanded(child: Text(trail)),
-            handle,
-          ],
+          contentPadding: EdgeInsets.zero,
+          title: Text(trail),
+          trailing: handle,
         ),
       ),
     ),

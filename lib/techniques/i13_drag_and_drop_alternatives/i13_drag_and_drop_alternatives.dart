@@ -21,8 +21,10 @@ final i13DragAndDropAlternatives = Technique(
           'Limitations the good examples meet: a move button that is '
           'disabled at the end of the list hands keyboard focus to the '
           'control focused before it, which can be the button that moves the '
-          'trail back (FL-633), and a disabled CupertinoButton is reported '
-          'enabled (FL-001).',
+          'trail back (FL-633), a disabled CupertinoButton is reported '
+          'enabled (FL-001), and after one of a list\'s own Move actions '
+          'TalkBack\'s focus goes to the top of the screen (FL-814); after '
+          'a move button it stays on the button.',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:

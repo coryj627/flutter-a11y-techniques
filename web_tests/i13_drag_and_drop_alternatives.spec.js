@@ -88,7 +88,7 @@ async function tabTo(page, name) {
 /** The middle of the drag handle in the row of `trail`. */
 async function handle(page, slug, trail) {
   const row = await middle(page, trail);
-  const x = { 'bad-focus-lost': row.left + 24, 'bad-drag-only': row.right + 24 }[slug] ?? row.right - 24;
+  const x = slug === 'bad-focus-lost' ? row.left + 24 : row.right - 24;
   return { x, y: row.y };
 }
 
