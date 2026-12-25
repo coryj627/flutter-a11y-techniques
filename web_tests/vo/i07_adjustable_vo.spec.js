@@ -19,10 +19,11 @@
 //                                   quiet                      capture)
 //   capture: readPhrase() (before)  nothing new, or late        the row before, with it,
 //                                   speech of the row before    before the action
-//   capture: action                 the row before is printed  -
-//     focus (start), VO-Left,       (the phrase Guidepup logged
-//     VO-Right                      for a move is judged first,
-//                                   or held as stale)
+//   capture: action, with the       the row before is printed; as readPhrase() below; if
+//     reads and waits below going   the phrases so far         it fails, one more read,
+//     on beside it                                             held, then it is thrown
+//     focus (start), VO-Left,
+//     VO-Right
 //     readFocus (change)            the rows so far            -
 //     refocus, with no pause        where focus was            the change, held with it
 //     before the key
@@ -90,12 +91,6 @@ for (const slug of ALL) {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await waitUntilQuiet(page, 2000, 10000);
 
-    // The phrase Guidepup logged for a VO command: one read, 50 ms after
-    // it, which can be stale (see the walks file).
-    const move = (command) => async () => {
-      await command();
-      return { heard: [await voiceOver.lastSpokenPhrase()] };
-    };
     const { onStart, onChange, onBack, onMoves } = await walk({
       browser: browserName,
       slug,
@@ -110,8 +105,10 @@ for (const slug of ALL) {
       ...pageReaders(page, slug),
       refocus: () => start(page, slug).focus(),
       pressKey: (key) => page.keyboard.press(key),
-      previous: move(() => voiceOver.previous()),
-      next: move(() => voiceOver.next()),
+      // Without the option Guidepup reads VoiceOver itself before the
+      // command returns; the walk does that, beside it.
+      previous: () => voiceOver.previous({ capture: false }),
+      next: () => voiceOver.next({ capture: false }),
     });
     expect(onStart.verdict, `${slug}: ${onStart.reason}`).toBe('right');
     if (changes(slug)) expect(onChange.verdict, `${slug}: ${onChange.reason}`).toBe('right');

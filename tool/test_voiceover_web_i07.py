@@ -20,6 +20,7 @@ recordings fix them. No process is started for the tool, as in
 tool/test_voiceover_web_attempt_records.py, whose helpers are used."""
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -78,8 +79,11 @@ def key_of(name):
 # example with stand-ins, once whole (`fail` null) or
 # with one awaited call failing, then a retry in which everything is right.
 # The scenario: `phrases`, what each step named says (default: its row's
-# first form); `heard`, what a step's command returns as logged while it
-# ran; `late`, what is said once a step's capture has ended, at the next
+# first form), read from the end of its command on; `during`, what is said
+# while a step's command, or "refocus", still runs, which then takes one
+# wait for each phrase ('' for a phrase cleared); `failsAfter`, the step
+# whose command fails once it has run so long, and `lastWords`, what is said
+# just before that; `late`, what is said once a step's capture has ended, at the next
 # read; `quiet`, what is said while the walk waits for quiet after the
 # start, and `quietThrows`, whether that wait then throws; `state` (by
 # default the key arrived) and `focus`, what those readings return;
@@ -96,7 +100,7 @@ const names = ['START', ...(w.changes(slug) ? ['CHANGE'] : []), 'BACK', ...f.mov
 const rowOf = (n) => (n.startsWith('MOVE') ? f.moves[Number(n.slice(4)) - 1] : f[n.toLowerCase()]);
 let spoken = [];
 const said = (n) => [...(n === 'CHANGE' ? spoken : []), ...(sc.phrases?.[n] ?? [rowOf(n).forms[0]])];
-const waitsOf = (n) => (n === 'START' || n === 'CHANGE' ? 60 : 40);
+const msOf = (n) => (n === 'START' || n === 'CHANGE' ? 3000 : 2000);
 async function run(failAt) {
   const lines = [];
   const log0 = console.log;
@@ -115,20 +119,48 @@ async function run(failAt) {
   const calls = []; let firstWrong = null; let seen = null;
   spoken = [];
   let clock = 0; let step = -1; let reads = 0; let nFocus = 0; let last = 'before';
+  // The walk reads beside a command that still runs. `pending`: what is said
+  // meanwhile. `active`: the next waits let the command's own steps go first.
+  // `openUntil`: when the capture ends; `listened`: how long each went on
+  // after its command had ended; `at`: the time of each named call.
+  let pending = null; let active = 0; let dead = false; let until = 0; let openUntil = 0; let fresh = true;
+  const at = {}; const listened = {}; let ended = 0;
+  const closed = () => { if (step >= 0) listened[names[step]] = clock - ended; };
+  const tick = () => new Promise((resolve) => { setImmediate(resolve); });
+  const slow = async (what) => {
+    pending = sc.during?.[what] ?? null;
+    if (pending === null) return;
+    reads = 0; fresh = true;
+    // From the first read beside it. It ends too where nothing reads.
+    until = Infinity;
+    for (let idle = 0, was = clock; idle < 100 && clock < until; idle++, was = clock) {
+      await tick();
+      if (clock !== was) idle = 0;
+    }
+    last = pending[pending.length - 1];
+    pending = null;
+  };
   const call = (name, fn) => async (...args) => {
     if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
     calls.push(name);
+    at[name] = clock;
+    if (name !== 'read' && name !== 'wait') active = 3;
     if (calls.length - 1 === failAt) throw new Error(sc.error ?? `${name} failed`);
     return fn(...args);
   };
   const isBad = (kind, what) => sc.observe?.kind === kind && sc.observe.what === what;
-  const act = (name) => call(name, () => {
-    step += 1; reads = 0;
-    const logged = sc.heard?.[names[step]];
-    if (!logged) return undefined;
-    last = logged[logged.length - 1];
-    if (seen === null && isBad('heard', names[step])) seen = calls.length - 1;
-    return { heard: logged };
+  const act = (name) => call(name, async () => {
+    closed();
+    step += 1; reads = 0; fresh = true;
+    openUntil = Infinity;
+    await slow(names[step]);
+    ended = clock;
+    openUntil = clock + msOf(names[step]);
+    reads = 0; fresh = true; active = 3;
+    if (sc.failsAfter !== names[step]) return;
+    last = sc.lastWords ?? last;
+    dead = true;
+    throw new Error(sc.error ?? `${name} failed`);
   });
   const api = {
     quiet: call('quiet', (onPhrase) => {
@@ -141,31 +173,47 @@ async function run(failAt) {
     }),
     focusStart: act('focus'), pressKey: act('key'), previous: act('previous'), next: act('next'),
     readPhrase: call('read', () => {
-      const late = step < 0 || reads < waitsOf(names[step]) ? undefined : sc.late?.[names[step]];
+      if (dead) return last;
+      fresh = false;
+      if (pending !== null) {
+        if (until === Infinity) until = clock + 50 * pending.length;
+        last = pending[Math.min(reads, pending.length - 1)];
+        if (seen === null && isBad('during', last)) seen = calls.length - 1;
+        return last;
+      }
+      const late = clock < openUntil || step < 0 ? undefined : sc.late?.[names[step]];
       if (late !== undefined) {
         last = late;
         if (seen === null && isBad('late', names[step])) seen = calls.length - 1;
         return last;
       }
       // After the capture, and after quiet()'s own phrases, nothing new.
-      const s = step < 0 || (reads >= waitsOf(names[step])) ? [] : said(names[step]);
+      const s = clock >= openUntil ? [] : said(names[step]);
       if (s.length === 0) return last;
       last = s[Math.min(reads, s.length - 1)];
       if (seen === null && isBad('phrase', `${names[step]}:${last}`)) seen = calls.length - 1;
       return last;
     }),
-    wait: call('wait', () => { reads += 1; clock += 50; }),
+    wait: call('wait', async () => {
+      const beside = active > 0 || pending !== null;
+      if (beside) await tick();
+      // The phrase after one that was read; the first, if none was yet.
+      if (!fresh) reads += 1;
+      clock += 50; active -= 1;
+      if (beside) { await tick(); await tick(); await tick(); }
+    }),
     readState: call('readState', () => {
       if (isBad('state')) seen = calls.length - 1;
       return { arrived: true, ...(sc.state ?? w.STATE[slug]) };
     }),
     readFocus: call('readFocus', () => sc.focus?.[nFocus++] ?? true),
-    refocus: call('refocus', () => { spoken = sc.refocus ?? []; }),
+    refocus: call('refocus', async () => { spoken = sc.refocus ?? []; await slow('refocus'); }),
   };
   let error = 'an expectation failed';
   try {
     await w.walk({ browser: 'chromium', slug, log, now: () => clock, ...api });
   } catch (e) { error = e.message; }
+  closed();
   if (wrongHeld && firstWrong === null) firstWrong = calls.length - 1;
   await hook({}, { status: 'failed', error: { message: error } });
   retry = 1;
@@ -176,7 +224,7 @@ async function run(failAt) {
     await hook({}, { status: 'passed' });
   }
   console.log = log0;
-  return { lines, calls, firstWrong, seen };
+  return { lines, calls, firstWrong, seen, at, listened };
 }
 const full = await run(null);
 if (sc.mode !== 'sweep') {
@@ -381,91 +429,132 @@ class TheWalkItself(WalkCase):
         got = run(slug, phrases={"MOVE2": [two, one]})
         self.assertEqual(verdicts(got)[f"{slug}-moves"], "wrong")
 
-    def test_the_phrase_logged_for_a_command_is_judged(self):
+    def test_the_same_words_after_an_empty_read_were_said_again(self):
         slug = "good-material"
-        back = row_of(slug, "BACK")
-        got = run(slug, phrases={"BACK": back["hints"]}, heard={"BACK": [back["needs"]]})
+        before = row_of(slug, "CHANGE")["needs"]
+        for said, want in ((["", before, "Text size group"], "wrong"), ([before, "Text size group"], "right"),
+                           (["Text size group", "", "Text size group"], "right"), (["", "Text size group"], "right")):
+            with self.subTest(said):
+                got = run(slug, phrases={"BACK": said})
+                self.assertEqual(verdicts(got)[f"{slug}-back"], want, got["lines"])
+        # After the capture, too: the row before the move said again.
+        got = run(slug, phrases={"BACK": ["Text size group", ""]}, late={"BACK": before})
+        self.assertEqual(verdicts(got)[f"{slug}-back"], "wrong")
+        # And while the walk waits for quiet: shown, if no fault.
+        got = run(slug, quiet=["", row_of(slug, "START")["needs"]])
         self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
-        for name in ("BACK", "MOVE1"):
-            with self.subTest(name):
-                got = run(slug, heard={name: [WRONG]})
-                self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong")
+        self.assertIn(f"[late] {row_of(slug, 'START')['needs']}", got["lines"][0])
+
+    def test_the_hint_of_the_row_before_heard_first_is_shown_and_not_judged(self):
+        # It can come between the read before the move and the row's own
+        # speech. It is that row's, and never stands in for this one's.
+        slug = "good-material"
+        hint = row_of(slug, "CHANGE")["hints"][0]
+        for at in ("phrases", "during"):
+            for said, want in (([hint, "Text size group"], "right"), ([hint], "wrong"), ([hint, WRONG], "wrong"),
+                               ([hint, "Text size group", WRONG], "wrong"), (["Text size group", hint], "wrong"),
+                               ([hint, *row_of(slug, "BACK")["hints"][:1]], "incomplete")):
+                with self.subTest(at=at, said=said):
+                    scenario = {at: {"BACK": said}}
+                    if at == "during":
+                        scenario["phrases"] = {"BACK": []}
+                    line = [l for l in first_attempt(run(slug, **scenario)) if f" {slug}-back [" in l][-1]
+                    self.assertEqual(verdict_of(line), want, line)
+                    self.assertEqual(f"| [row before] {hint}" in line, said[0] == hint, line)
+        # Not a hint of any other row.
+        got = run(slug, phrases={"MOVE2": [row_of(slug, "MOVE3")["hints"][0], row_of(slug, "MOVE2")["needs"]]})
+        self.assertEqual(verdicts(got)[f"{slug}-moves"], "wrong")
 
 
 @unittest.skipUnless(NODE, "needs node")
-class APhraseLoggedForAMoveThatIsTheOneBeforeIt(WalkCase):
-    """Guidepup reads the last phrase once, 50 ms after a move, so what it
-    logs may have been said before the move or again after it. It is never
-    dropped, and never lets the row be right. In these walks the phrase
-    before the move back is the change's, "Large slider"."""
+class SpeechWhileACommandRuns(WalkCase):
+    """VoiceOver speaks, and replaces what it said, before the call that made
+    it speak has returned: the focus, the key and each move, in every row."""
 
-    slug = "good-material"
-    BEFORE = "Large slider"
+    def each(self, scenario, check):
+        """check(slug, name, what it gave) for scenario(row, name) in every row of every example."""
+        for slug in SLUGS:
+            steps = names(slug)
+            for name, got in zip(steps, run_all(slug, [scenario(row_of(slug, n), n) for n in steps])):
+                with self.subTest(slug=slug, step=name):
+                    check(slug, name, got)
 
-    def verdict(self, name, **scenario):
-        got = run(self.slug, **scenario)
-        line = [l for l in first_attempt(got) if f" {self.slug}-{key_of(name)} [" in l][-1]
-        return verdict_of(line), line
+    def test_wrong_then_right_is_wrong(self):
+        def check(slug, name, got):
+            self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong", got["lines"])
+            self.assert_fails(got, slug, key_of(name))
+        for after in (lambda row: [row["needs"]], lambda row: [row["needs"], row["hints"][0]],
+                      lambda row: [row["hints"][0]], lambda row: [""]):
+            self.each(lambda row, n: {"during": {n: [WRONG, *after(row)]}}, check)
 
-    def test_then_the_expected_phrase(self):
-        got, line = self.verdict("BACK", heard={"BACK": [self.BEFORE]})
-        self.assertEqual(got, "incomplete", line)
-        self.assertIn(f"| [as before] {self.BEFORE} / Text size group (incomplete: ", line)
+    def test_right_then_cleared_or_replaced_by_its_hint_is_right(self):
+        def check(slug, name, got):
+            self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+        for after in (lambda row: [], lambda row: [""], lambda row: ["", ""], lambda row: [row["hints"][0]],
+                      lambda row: ["", row["hints"][-1]]):
+            self.each(lambda row, n: {"during": {n: [row["needs"], *after(row)]}, "phrases": {n: [""]}}, check)
 
-    def test_then_only_a_hint(self):
-        for hint in row_of(self.slug, "BACK")["hints"]:
-            got, line = self.verdict("BACK", heard={"BACK": [self.BEFORE]}, phrases={"BACK": [hint]})
-            self.assertEqual(got, "incomplete", line)
-            self.assertIn("[as before]", line)
+    def test_wrong_and_then_a_failing_command_is_wrong(self):
+        def check(slug, name, got):
+            self.assertTrue(any("[aborted]" in l for l in first_attempt(got)))
+            self.assert_fails(got, slug, key_of(name))
+        for after in (lambda row: [], lambda row: [""], lambda row: [row["needs"]]):
+            self.each(lambda row, n: {"during": {n: [WRONG, *after(row)]}, "failsAfter": n}, check)
 
-    def test_then_a_failure(self):
-        got = run(self.slug, heard={"BACK": [self.BEFORE]}, fail=("previous", 0))
-        self.assertNotIn(f"{self.slug}-back", verdicts(got))
-        whole = run(self.slug, heard={"BACK": [self.BEFORE]})["calls"]
-        at = whole.index("previous")
-        reads = whole[:at].count("read")
-        got = run(self.slug, heard={"BACK": [self.BEFORE]}, fail=("read", reads))
-        held = [l for l in first_attempt(got) if f" {self.slug}-back [" in l]
-        self.assertEqual(len(held), 1, got["lines"])
-        self.assertIn(f"| [as before] {self.BEFORE} (incomplete: ", held[0])
-        self.assert_rescued(got, self.slug, "back")
+    def test_wrong_just_before_a_command_fails_is_wrong(self):
+        self.each(lambda row, n: {"during": {n: [row["needs"]]}, "failsAfter": n, "lastWords": WRONG},
+                  lambda slug, name, got: self.assert_fails(got, slug, key_of(name)))
 
-    def test_then_what_shows_it_wrong(self):
-        for then in ([WRONG], ["Text size group", WRONG], []):
-            with self.subTest(then):
-                got, line = self.verdict("BACK", heard={"BACK": [self.BEFORE]}, phrases={"BACK": then})
-                self.assertEqual(got, "wrong", line)
-                self.assertIn("[as before]", line)
+    def test_right_and_then_a_failing_command_is_rescued(self):
+        def check(slug, name, got):
+            self.assertNotIn("wrong", verdicts(got).values(), got["lines"])
+            self.assert_rescued(got, slug, key_of(name))
+        self.each(lambda row, n: {"during": {n: [row["needs"]]}, "failsAfter": n}, check)
 
-    def test_the_rows_own_hint_and_then_nothing_is_incomplete(self):
-        # Larger's hint is Smaller's too: a reader that missed "Larger
-        # button" heard only that.
-        slug = "good-cupertino"
-        hint = row_of(slug, "MOVE3")["hints"][0]
-        got = run(slug, phrases={"MOVE3": ["Smaller button", hint], "MOVE4": []}, heard={"MOVE4": [hint]})
-        self.assertEqual(verdicts(got)[f"{slug}-moves"], "incomplete", got["lines"])
+    def test_wrong_while_focus_is_given_again(self):
+        slug = "good-material"
+        for scenario in ({}, {"fail": ("key", 0)}, {"fail": ("readFocus", 1)}):
+            with self.subTest(scenario):
+                got = run(slug, focus=[False, True], during={"refocus": [WRONG, "Medium slider"]}, **scenario)
+                self.assert_fails(got, slug, "change")
+        got = run(slug, focus=[False, True], during={"refocus": ["Medium slider", ""]})
+        self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
 
-    def test_the_hint_of_the_row_before_is_as_good_as_the_phrase_before(self):
-        # It can come between the read before the move and the move.
-        hint = row_of(self.slug, "CHANGE")["hints"][0]
-        for then, want in ((None, "incomplete"), ([], "wrong"), ([WRONG], "wrong")):
-            with self.subTest(then):
-                got, line = self.verdict("BACK", heard={"BACK": [hint]},
-                                         **({} if then is None else {"phrases": {"BACK": then}}))
-                self.assertEqual(got, want, line)
-        # Not a hint of any other row, nor one that was polled.
-        got, line = self.verdict("MOVE2", heard={"MOVE2": [row_of(self.slug, "MOVE3")["hints"][0]]})
-        self.assertEqual(got, "wrong", line)
+    def test_a_read_that_fails_lets_the_command_end_before_the_walk_stops(self):
+        # What the command itself still observes is held, and nothing of a
+        # stopped attempt runs on into the next.
+        scenario = {"focus": [False, True], "during": {"refocus": [""]}}
+        calls = run("good-material", **scenario)["calls"]
+        for name in ("read", "wait"):
+            with self.subTest(name):
+                got = run("good-material", fail=(name, calls[:calls.index("refocus")].count(name)), **scenario)
+                self.assertEqual(got["calls"][-1], "key")
+                line = [l for l in first_attempt(got) if " good-material-change [" in l][-1]
+                self.assertIn("given again: on the slider at the key", line)
 
-    def test_the_hint_of_the_row_before_read_first_by_the_poll(self):
-        # Guidepup logs nothing where its one read is its own last phrase.
-        hint = row_of(self.slug, "CHANGE")["hints"][0]
-        for said, want in (([hint, "Text size group"], "incomplete"), ([hint], "wrong"),
-                           ([hint, WRONG], "wrong"), (["Text size group", hint], "wrong")):
-            with self.subTest(said):
-                got, line = self.verdict("BACK", phrases={"BACK": said})
-                self.assertEqual(got, want, line)
-                self.assertEqual("[as before]" in line, said[0] == hint, line)
+    def test_the_listening_time_counts_from_the_end_of_the_command(self):
+        def check(slug, name, got):
+            waits = 60 if name in ("START", "CHANGE") else 40
+            self.assertEqual(got["listened"], {n: 3000 if n in ("START", "CHANGE") else 2000 for n in names(slug)})
+            # Its own words at the last read of that time.
+            got = run(slug, during={name: [""] * 100}, phrases={name: [""] * (waits - 1) + [row_of(slug, name)["needs"]]})
+            self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+        self.each(lambda row, n: {"during": {n: [""] * 100}}, check)
+
+
+class EveryCommandOfTheSpecReturnsAtOnce(unittest.TestCase):
+    """Without `{ capture: false }` Guidepup reads VoiceOver itself before a
+    command returns, and its log holds one sample of what was said."""
+
+    COMMAND = re.compile(r"voiceOver\s*\.\s*(\w+)\s*\(([^()]*)\)")
+
+    def test_each_passes_the_option_and_none_reads_the_log(self):
+        with open(os.path.join(VO, "i07_adjustable_vo.spec.js"), encoding="utf-8") as f:
+            code = re.sub(r"^\s*//.*$", "", f.read(), flags=re.M)
+        commands = self.COMMAND.findall(code)
+        self.assertEqual(sorted(commands), [("next", "{ capture: false }"), ("previous", "{ capture: false }")])
+        # Every other mention is the test's own parameter.
+        self.assertEqual(len(re.findall(r"\bvoiceOver\b", code)), len(commands) + 1)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -723,9 +812,11 @@ class SpeechForGivingFocusAgain(WalkCase):
         self.assertNotIn("not shown", line)
 
     def test_the_key_follows_the_focus_with_no_pause(self):
-        calls = run("good-material", focus=self.LOST, refocus=READINGS[:1])["calls"]
-        at = calls.index("refocus")
-        self.assertEqual(calls[at:at + 3], ["refocus", "readFocus", "key"])
+        # The poll's reads and waits go on beside it; the time does not.
+        got = run("good-material", focus=self.LOST, refocus=READINGS[:1])
+        self.assertEqual([c for c in got["calls"] if c in ("refocus", "readFocus", "key")],
+                         ["readFocus", "refocus", "readFocus", "key"])
+        self.assertEqual(got["at"]["key"], got["at"]["refocus"])
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -743,13 +834,14 @@ class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
                ("a wrong phrase after the right one", {"phrases": {name: [row["needs"], WRONG]}})]
         if name != "CHANGE":
             out.append(("silence", {"phrases": {name: []}}))
+        out.append(("a wrong phrase while the command ran", {"during": {name: [WRONG]}}))
+        out.append(("one, then the hint, while the command ran", {
+            "during": {name: [WRONG, row["hints"][0]]}, "phrases": {name: [row["needs"]]}}))
         if name not in ("START", "CHANGE"):
             before = row_of(slug, steps[steps.index(name) - 1])
-            out.append(("a stale phrase alone", {"phrases": {name: []}, "heard": {name: [before["needs"]]}}))
             others = [h for h in before["hints"] if h not in row["hints"]]
             if others:
-                out.append(("a stale hint alone", {"phrases": {name: []}, "heard": {name: others[:1]}}))
-                out.append(("a stale hint alone, polled", {"phrases": {name: others[:1]}}))
+                out.append(("the hint of the row before alone", {"phrases": {name: others[:1]}}))
         if name == "CHANGE":
             moved = slug in MOVED
             lost = {"focus": [False, True], "quiet": row_of(slug, "START")["hints"][:1]}
@@ -863,12 +955,12 @@ class EveryAwaitOfTheWalkFails(WalkCase):
                 self.check(slug, key_of(name), "wait", phrases={name: [row_of(slug, name)["needs"], WRONG]},
                            observe={"kind": "phrase", "what": f"{name}:{WRONG}"})
 
-    def test_a_wrong_phrase_logged_for_a_command(self):
-        slug = "good-material"
-        for name in ("BACK", "MOVE1"):
-            with self.subTest(name):
-                self.check(slug, key_of(name), "read", heard={name: [WRONG]},
-                           observe={"kind": "heard", "what": name})
+    def test_a_wrong_phrase_while_the_command_runs(self):
+        for slug, name in (("good-material", "START"), ("good-material", "CHANGE"), ("good-material", "BACK"),
+                           ("bad-no-adjust", "START"), ("good-cupertino", "MOVE2")):
+            with self.subTest(slug=slug, step=name):
+                self.check(slug, key_of(name), "wait", during={name: ["", WRONG, row_of(slug, name)["hints"][0]]},
+                           observe={"kind": "during", "what": WRONG})
 
     def test_a_wrong_phrase_after_the_capture_of_every_row(self):
         for slug in ("good-material", "bad-no-adjust", "good-cupertino"):

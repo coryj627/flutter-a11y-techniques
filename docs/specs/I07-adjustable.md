@@ -174,13 +174,10 @@ required phrase must be heard; the hint of the same row is allowed and never
 stands in for it; anything else is wrong. Three kinds of phrase are kept apart
 in a record:
 
-- "[as before]": the phrase Guidepup logged for a move, where it is the one
-  VoiceOver said last before the move, or a hint of the row before. Guidepup
-  reads VoiceOver's last phrase once, 50 ms after the move, and compares it
-  with its own log only, so this can be old speech or the same words said
-  again. A hint of the row before is the same where the poll reads it
-  before anything else, Guidepup having logged nothing. The row is then incomplete, or wrong if what follows shows it wrong
-  or if nothing follows and the phrase is not one of the row's own.
+- "[row before]": a hint of the row before, heard before anything else. It
+  belongs to that row, so it is shown and not judged: the rest of what was
+  heard makes the row right or wrong, and with nothing else heard the row is
+  wrong, as in silence.
 - "[focus given again]": where DOM focus had left the slider (FL-127), it is
   given again and the key pressed with no pause, in which it could leave
   again. VoiceOver may read the slider for that, with its value from before
@@ -194,6 +191,13 @@ in a record:
   with that row, which it can make worse; it never supplies what the row
   requires. A capture that was wrong when it ended, silence included, stays
   wrong whatever is said later, a notification too.
+
+VoiceOver's last phrase is read every 50 ms from the moment a focus, a key or
+a move is sent, beside the call that sends it, since VoiceOver can speak and
+replace what it said before the call returns; the listening time counts from
+the call's end. Guidepup's commands are given `{ capture: false }`, so that they
+return once the key is sent, and Guidepup's own log is not used. If a call
+fails, what was heard is held first.
 
 The change is judged in this order: wrong speech; a count, or a value for
 that count, that the slider cannot have; too few changes after a key that

@@ -26,22 +26,17 @@
 //             only a hint or a notification. In bad-no-adjust it reaches
 //             the setting itself;
 //   moves     VO-Right, MOVES[slug] times, to the change count.
-// The phrase Guidepup logged for a VO move is taken as the first one heard,
-// then the poll goes on. It can be a stale one. @guidepup/playwright starts
-// VoiceOver with the "initial" capture, with which Guidepup reads
-// VoiceOver's last phrase once, 50 ms after the move, and logs it unless it
-// is the phrase Guidepup itself logged last (VoiceOverClient.js,
-// #pollForSpokenPhrases). It logs nothing for a focus or a key it did not
-// send, so what was said after those, or a hint, is logged again as the
-// next move's if VoiceOver has not spoken by then. A logged phrase that is
-// the one from before the move is therefore never dropped (VoiceOver may
-// have said it again, at the wrong place) and never lets a row be right
-// (nothing may have been said): the row is wrong if what follows shows it,
-// else incomplete. So is a hint of the row before, which can come between
-// the read before the move and the move, whether Guidepup logged it or,
-// where Guidepup logged nothing (its one read was its own last phrase, or
-// failed), the poll reads it before anything else. A poll that reads the
-// unchanged phrase is left out: it is a read, not something said.
+// A capture reads VoiceOver's last phrase from the moment its action is
+// called, beside it: VoiceOver can speak, and replace what it said, before
+// the call returns. The spec passes `{ capture: false }` to Guidepup's
+// commands, which then return once the key is sent (enqueueAndTap in
+// VoiceOverClient.js); its log, one sample a command, is not used. The
+// listening time counts from the action's end. If the action fails, what
+// was heard is judged and held, and then the walk stops.
+//
+// The first thing heard can be the hint of the row before, begun between
+// the read before the action and the row's own speech. It is shown, marked,
+// and not judged: it can make its row neither right nor wrong.
 //
 // What VoiceOver says after a capture has ended belongs to that row: while
 // the walk waits for quiet after the start, at the read before the next
@@ -226,11 +221,11 @@ export function faults(phrases, row, what) {
 }
 
 /**
- * What was heard of a row: `stale`, the phrases logged for its command that
- * may have been said before it; `phrases`, those said in its capture; and
- * `late`, those said after the capture ended.
+ * What was heard of a row: `before`, the hint of the row before, where that
+ * came first; `phrases`, what was said in its capture; and `late`, what was
+ * said after the capture ended.
  */
-export const heardNothing = () => ({ stale: [], phrases: [], late: [] });
+export const heardNothing = () => ({ before: [], phrases: [], late: [] });
 
 /** What is already final in a row's capture and its late speech (faults). */
 const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late], row, what);
@@ -244,10 +239,7 @@ const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late],
  * By itself: nothing final wrong (faults), and one of the row's `forms`
  * among the phrases heard. Where it is missing, a capture that heard only the
  * row's hint is incomplete (the reader missed the announcement, record
- * again), and one that heard nothing is wrong. With a stale phrase the row
- * is never right: wrong where nothing at all followed it and it is not the
- * row's own speech, since VoiceOver then either said that or said nothing;
- * else incomplete.
+ * again), and one that heard nothing is wrong.
  */
 export function judgeRow(heard, row, what) {
   const alone = judgeCapture(heard, row, what);
@@ -260,13 +252,6 @@ function judgeCapture(heard, row, what) {
   const f = faults(heard.phrases, row, what);
   if (f) return f;
   const said = pageSpeech(heard.phrases);
-  const own = [...row.forms, ...row.hints];
-  if (heard.stale.length) {
-    if (said.length === 0 && !heard.stale.some((p) => isOneOf(p, own))) {
-      return wrong(`${what}: nothing was said but "${heard.stale[0]}", from before it or again`);
-    }
-    return incomplete(`${what}: "${heard.stale[0]}" was logged for the move, which may be from before it or said again: record again`);
-  }
   if (said.length === 0) return wrong(`${what}: nothing was said`);
   if (!said.some((p) => isOneOf(p, row.forms))) {
     if (said.every((p) => isOneOf(p, row.hints))) return incomplete(`${what}: only VoiceOver's hint was heard, record again`);
@@ -394,7 +379,7 @@ export function judgeChange(slug, heard, { focus = { lost: null, atKey: null }, 
  * row, in order. With `lastOpen`, the last move is a capture still running,
  * judged only for what is already final. Any wrong move makes the moves
  * wrong; else a notification spoils them; else any move incomplete (one
- * that heard only a hint, or logged a stale phrase), fewer moves than MOVES, or an open move, is
+ * that heard only a hint), fewer moves than MOVES, or an open move, is
  * incomplete. Only then right.
  */
 export function judgeMoves(slug, moves, { lastOpen = false } = {}) {
@@ -424,44 +409,51 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
 
 /**
  * Reads the last phrase with `readPhrase()` (before), which `onBefore` is
- * told of before anything else is awaited, runs `action`, then reads it and
- * awaits `wait()` in turn until `ms` have passed (by `now`). `action` may
- * return `{ heard }`, the phrases Guidepup logged for a VO move: one that
- * is the phrase from before the action, or one of `earlier` (the hints of
- * the row before), is stale (see the top of this file); any other is the
- * first said. One of `earlier` that the poll reads before anything else
- * was said is stale too. Returns { stale, phrases, late, last }: `phrases`, each that
- * differs from the one before it, so that of the poll's reads only the
- * unchanged phrase from before the action is left out, and speech that
- * moves on and comes back to it is kept; `late`, none yet; `last`, the last
- * phrase read. `onHeard({ stale, phrases, late })` is called on every new
- * phrase, synchronously, before the next wait or read.
+ * told of before anything else is awaited; then calls `action` and, without
+ * awaiting it first, reads the phrase and awaits `wait()` in turn until `ms`
+ * have passed (by `now`) since the action ended. Returns { before, phrases,
+ * late, last }: `phrases`, each that differs from the read before it, so
+ * that only the unchanged phrase from before the action is left out, and
+ * the same words after another phrase or an empty read are kept; `before`,
+ * one of `earlier` (the hints of the row before) heard ahead of them;
+ * `late`, none yet; `last`, the last read. `onHeard({ before, phrases,
+ * late })` is called on every new phrase, synchronously, before the next
+ * wait or read. If the action fails, the phrase is read once more, and the
+ * failure thrown; if a read or a wait fails, the action ends first.
  */
 export async function capture({
   readPhrase, wait, action, ms, earlier = [], onBefore = () => {}, onHeard = () => {}, now = Date.now,
 }) {
-  const before = tidy(await readPhrase());
-  onBefore(before);
-  const done = (await action()) ?? {};
   const got = heardNothing();
-  let last = before;
-  const add = (list, phrase) => {
-    list.push(phrase);
-    last = phrase;
-    onHeard({ stale: [...got.stale], phrases: [...got.phrases], late: [] });
-  };
-  for (const raw of done.heard ?? []) {
-    const phrase = tidy(raw ?? '');
-    if (phrase === '') continue;
-    add(phrase === before || isOneOf(phrase, earlier) ? got.stale : got.phrases, phrase);
-  }
-  const end = now() + ms;
-  while (now() < end) {
+  let last = tidy(await readPhrase());
+  onBefore(last);
+  const listen = async () => {
     const phrase = tidy((await readPhrase()) ?? '');
     if (phrase !== '' && phrase !== last) {
-      add(got.phrases.length === 0 && isOneOf(phrase, earlier) ? got.stale : got.phrases, phrase);
+      (got.phrases.length === 0 && isOneOf(phrase, earlier) ? got.before : got.phrases).push(phrase);
+      onHeard({ before: [...got.before], phrases: [...got.phrases], late: [] });
     }
-    await wait();
+    last = phrase;
+  };
+  let end = Infinity;
+  let failed = false;
+  const acting = (async () => action())().then(
+    () => { end = now() + ms; },
+    (error) => {
+      failed = true;
+      end = now();
+      throw error;
+    },
+  );
+  acting.catch(() => {});
+  try {
+    while (now() < end) {
+      await listen();
+      await wait();
+    }
+    if (failed) await listen();
+  } finally {
+    await acting;
   }
   return { ...got, last };
 }
@@ -498,9 +490,8 @@ export async function walk({
   let settle = () => {};
   const hear = (raw) => {
     const phrase = tidy(raw ?? '');
-    if (phrase === '' || phrase === last) return;
+    if (phrase !== '' && phrase !== last) onLate(phrase);
     last = phrase;
-    onLate(phrase);
   };
   const cap = async (action, ms, onHeard, after = null, row = null) => {
     const { last: end, ...heard } = await capture({
@@ -654,16 +645,17 @@ export function status(judged) {
 }
 
 /**
- * How a stale phrase, one heard after its row's capture ended, and the
- * slider's old value where focus was given again, are shown in a record.
+ * How the hint of the row before, a phrase heard after its row's capture
+ * ended, and the slider's old value where focus was given again are shown
+ * in a record.
  */
-export const STALE = '[as before] ';
+export const BEFORE = '[row before] ';
 export const LATE = '[late] ';
 export const AGAIN = '[focus given again] ';
 
 /** `again` marks the phrases, captured and then late, shown with AGAIN. */
-const shownOf = ({ stale, phrases, late }, again = []) => [
-  ...stale.map((p) => STALE + tidy(p)),
+const shownOf = ({ before, phrases, late }, again = []) => [
+  ...before.map((p) => BEFORE + tidy(p)),
   ...phrases.map((p, i) => (again[i] ? AGAIN : '') + tidy(p)),
   ...late.map((p, i) => LATE + (again[phrases.length + i] ? AGAIN : '') + tidy(p)),
 ].join(' / ') || '(nothing new)';
