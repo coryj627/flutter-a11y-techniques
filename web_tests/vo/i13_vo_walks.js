@@ -181,7 +181,7 @@ const lostStep = () => {
   const top = [
     line('Back'), line(`Back ${LOST_TITLE}`),
     // Not heard in that recording: C16 heard the first, before its rows
-    // ("Back Back An AppBar whose ..."); the second is how Back is read.
+    // ("Back Back An AppBar whose ..."); F05 the second.
     line(`Back Back ${LOST_TITLE}`), line('Back button'),
   ];
   const ends = [tooltip, read, ...top];

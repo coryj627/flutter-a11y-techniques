@@ -302,7 +302,9 @@ class I13Walk(unittest.TestCase):
     def test_each_await_fails_after_a_wrong_phrase(self):
         for slug, key in ROWS:
             with self.subTest(row=f"{slug}-{key}"):
-                got = walk(slug, mode="sweep", says={key: [STRAY, *RIGHT[slug][key]]}, phrase=STRAY)
+                # The top of the page may be read in bad-focus-lost's step, the pressed button may not.
+                stray = "Move Fern walk up button" if (slug, key) == ("bad-focus-lost", "step") else STRAY
+                got = walk(slug, mode="sweep", says={key: [stray, *RIGHT[slug][key]]}, phrase=stray)
                 self.assertEqual(verdicts(got["whole"])[key], "wrong")
                 self.assertEqual(got["nBad"], 0, got["bad"])
                 self.assertGreater(got["seenIn"], 10)
