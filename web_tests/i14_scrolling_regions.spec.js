@@ -311,6 +311,64 @@ test.describe('sideways cards (R3, R4)', () => {
   }
 });
 
+test.describe('after the view was scrolled away from focus, Tab and Shift+Tab bring what they reach into view (FL-826)', () => {
+  /** Turns the wheel over the view round the element `name`, by `dx` and `dy`. */
+  async function wheel(page, slug, name, dx, dy) {
+    const at = await byId(page, id(slug, name)).evaluate((e, view) => {
+      const r = (0, eval)(view)(e).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, VIEW);
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.wheel(dx, dy);
+    await page.waitForTimeout(400);
+  }
+
+  /** Presses `key` for each of `names`, which must take focus in turn, wholly in view. */
+  async function through(page, slug, key, names) {
+    for (const name of names) {
+      await press(page, key);
+      expect(await focused(page), key).toBe(id(slug, name));
+      expect(await inView(page, slug, name), `${key}, ${name}`).toBe(true);
+      // The element is cut to what is in view: all of the button is there.
+      const size = await byId(page, id(slug, name)).evaluate((e) => [e.getBoundingClientRect().width, e.getBoundingClientRect().height]);
+      if (name.startsWith('save-')) expect(size[1], `${key}, ${name}`).toBeGreaterThanOrEqual(32);
+      else expect(size[0], `${key}, ${name}`).toBeGreaterThanOrEqual(199);
+    }
+  }
+
+  const saves = PARTS.map((p) => `save-${p}`);
+  for (const how of ['the scroll keys', 'the wheel']) {
+    test(`good-controls-inside: after ${how}`, async ({ page }) => {
+      const slug = 'good-controls-inside';
+      await open(page, slug);
+      const scroll = async (to) => {
+        if (how === 'the wheel') await wheel(page, slug, 'luggage', 0, to * 4000);
+        else for (let i = 0; i < 12; i++) await press(page, to > 0 ? 'PageDown' : 'PageUp');
+      };
+      expect(await tabTo(page, byId(page, id(slug, saves[0])))).toBe(true);
+      await scroll(1);
+      expect(await inView(page, slug, saves[0]), 'scrolled away').toBe(false);
+      await through(page, slug, 'Tab', saves.slice(1));
+      await scroll(-1);
+      expect(await inView(page, slug, saves.at(-1)), 'scrolled away').toBe(false);
+      await through(page, slug, 'Shift+Tab', [...saves].reverse().slice(1));
+    });
+  }
+
+  test('good-sideways-cards: after the wheel', async ({ page }) => {
+    const slug = 'good-sideways-cards';
+    await page.setViewportSize(PHONE);
+    await open(page, slug);
+    expect(await tabTo(page, byId(page, id(slug, BOATS[0])))).toBe(true);
+    await wheel(page, slug, 'cedar', 4000, 0);
+    expect(await inView(page, slug, BOATS[0]), 'scrolled away').toBe(false);
+    await through(page, slug, 'Tab', BOATS.slice(1));
+    await wheel(page, slug, 'elm', -4000, 0);
+    expect(await inView(page, slug, BOATS.at(-1)), 'scrolled away').toBe(false);
+    await through(page, slug, 'Shift+Tab', [...BOATS].reverse().slice(1));
+  });
+});
+
 test('at 320 pixels nothing but the row of cards scrolls sideways (1.4.10)', async ({ page }) => {
   await page.setViewportSize(PHONE);
   for (const slug of ['good-material', 'good-cupertino', 'good-controls-inside', 'good-sideways-cards', 'bad-text-box', 'bad-own-controller']) {

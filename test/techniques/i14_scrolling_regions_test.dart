@@ -500,6 +500,226 @@ void main() {
     }
   });
 
+  group('after the view was scrolled away from focus (FL-826)', () {
+    /// The rectangle of what has focus.
+    Rect focus() => FocusManager.instance.primaryFocus!.rect;
+
+    Future<void> shiftTab(WidgetTester tester) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    }
+
+    /// The mouse's wheel over [at], until [view] is at its end or its start.
+    Future<void> wheel(
+      WidgetTester tester,
+      Offset at,
+      ScrollPosition view, {
+      required bool toEnd,
+    }) async {
+      final by = toEnd ? 4000.0 : -4000.0;
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          position: at,
+          scrollDelta: view.axis == Axis.vertical
+              ? Offset(0, by)
+              : Offset(by, 0),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(view.pixels, toEnd ? view.maxScrollExtent : 0);
+    }
+
+    for (final how in ['the scroll keys', 'the wheel']) {
+      testWidgets('good-controls-inside: after $how Tab and Shift+Tab bring '
+          'the next button into view', (tester) async {
+        const slug = 'good-controls-inside';
+        await _open(tester, slug);
+        await tester.ensureVisible(byId('i14-$slug-continue'));
+        await tester.pumpAndSettle();
+        final box = _terms(tester, slug);
+        final view = _view(tester, _part(slug, 'booking'));
+        Future<void> scroll({required bool toEnd}) async {
+          if (how == 'the wheel') {
+            return wheel(tester, view.center, box, toEnd: toEnd);
+          }
+          for (var i = 0; i < 12; i++) {
+            await _press(
+              tester,
+              toEnd ? LogicalKeyboardKey.pageDown : LogicalKeyboardKey.pageUp,
+            );
+          }
+          expect(box.pixels, toEnd ? box.maxScrollExtent : 0);
+        }
+
+        await _press(tester, LogicalKeyboardKey.tab);
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_focused(), 'i14-$slug-save-booking');
+        await scroll(toEnd: true);
+        expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+        for (final part in terms.skip(1)) {
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-$slug-save-${part.$1.toLowerCase()}');
+          expect(_inside(focus(), view), isTrue, reason: 'Tab, ${part.$1}');
+        }
+        await scroll(toEnd: false);
+        expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+        for (final part in terms.reversed.skip(1)) {
+          await shiftTab(tester);
+          expect(_focused(), 'i14-$slug-save-${part.$1.toLowerCase()}');
+          expect(
+            _inside(focus(), view),
+            isTrue,
+            reason: 'Shift+Tab, ${part.$1}',
+          );
+        }
+      }, variant: _phones);
+    }
+
+    testWidgets('good-sideways-cards: after the wheel Tab and Shift+Tab bring '
+        'the next card into view', (tester) async {
+      const slug = 'good-sideways-cards';
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _open(tester, slug);
+      final first = byId('i14-$slug-alder');
+      await tester.ensureVisible(first);
+      await tester.pumpAndSettle();
+      final row = Scrollable.of(tester.element(first)).position;
+      final view = _view(tester, first);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-$slug-alder');
+      await wheel(tester, view.center, row, toEnd: true);
+      expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+      for (final boat in ['birch', 'cedar', 'elm', 'fern', 'hazel']) {
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_focused(), 'i14-$slug-$boat');
+        expect(_inside(focus(), view), isTrue, reason: 'Tab, $boat');
+      }
+      await wheel(tester, view.center, row, toEnd: false);
+      expect(_inside(focus(), view), isFalse, reason: 'scrolled away');
+      for (final boat in ['fern', 'elm', 'cedar', 'birch', 'alder']) {
+        await shiftTab(tester);
+        expect(_focused(), 'i14-$slug-$boat');
+        expect(_inside(focus(), view), isTrue, reason: 'Shift+Tab, $boat');
+      }
+    }, variant: _phones);
+
+    /// A page with a button, a box of eight controls [height] high, and
+    /// another button, with [focusInView] on the box's group and on the
+    /// page's, or the default.
+    Future<ScrollPosition> pumpBox(
+      WidgetTester tester, {
+      required bool inBox,
+      required bool onPage,
+      double height = 48,
+    }) async {
+      FocusTraversalPolicy policy(bool ours) => ReadingOrderTraversalPolicy(
+        requestFocusCallback: ours ? focusInView : null,
+      );
+      Widget button(String name, double height) => SizedBox(
+        height: height,
+        child: TextButton(
+          key: ValueKey('i14-$name'),
+          onPressed: () {},
+          child: Text(name),
+        ),
+      );
+      await _pumpBare(
+        tester,
+        FocusTraversalGroup(
+          policy: policy(onPage),
+          child: Column(
+            children: [
+              button('before', 48),
+              SizedBox(
+                height: 200,
+                child: FocusTraversalGroup(
+                  policy: policy(inBox),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        for (var i = 1; i <= 8; i++) ...[
+                          button('in$i', height),
+                          const SizedBox(height: 100),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              button('after', 48),
+            ],
+          ),
+        ),
+      );
+      return _position(tester, find.byType(Scaffold));
+    }
+
+    for (final (inBox, onPage, inside, outside) in [
+      (false, false, false, false),
+      (true, false, true, false),
+      (false, true, false, true),
+      (true, true, true, true),
+    ]) {
+      testWidgets(
+        'FL-826: with the callback on ${[if (inBox) 'the box', if (onPage) 'the page'].join(' and ')}'
+        '${!inBox && !onPage ? 'neither group' : ''} focus is in view '
+        '${inside ? '' : 'not '}inside the box and '
+        '${outside ? '' : 'not '}coming into it',
+        (tester) async {
+          final box = await pumpBox(tester, inBox: inBox, onPage: onPage);
+          final view = _view(tester, find.text('in1'));
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-before');
+          await wheel(tester, view.center, box, toEnd: true);
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-in1');
+          expect(_inside(focus(), view), outside, reason: 'Tab into the box');
+          await wheel(tester, view.center, box, toEnd: true);
+          await _press(tester, LogicalKeyboardKey.tab);
+          expect(_focused(), 'i14-in2');
+          expect(_inside(focus(), view), inside, reason: 'Tab in the box');
+          for (var i = 3; i <= 9; i++) {
+            await _press(tester, LogicalKeyboardKey.tab);
+          }
+          expect(_focused(), 'i14-after');
+          await wheel(tester, view.center, box, toEnd: false);
+          await shiftTab(tester);
+          expect(_focused(), 'i14-in8');
+          expect(_inside(focus(), view), outside, reason: 'Shift+Tab into it');
+          await wheel(tester, view.center, box, toEnd: false);
+          await shiftTab(tester);
+          expect(_focused(), 'i14-in7');
+          expect(
+            _inside(focus(), view),
+            inside,
+            reason: 'Shift+Tab in the box',
+          );
+        },
+        variant: _phones,
+      );
+    }
+
+    testWidgets('focusInView shows the start of a control taller than the '
+        'view, with Tab and with Shift+Tab', (tester) async {
+      final box = await pumpBox(tester, inBox: true, onPage: true, height: 300);
+      final view = _view(tester, find.text('in1'));
+      await _press(tester, LogicalKeyboardKey.tab);
+      for (var i = 1; i <= 3; i++) {
+        await _press(tester, LogicalKeyboardKey.tab);
+        expect(_focused(), 'i14-in$i');
+        expect(focus().top, closeTo(view.top, 1), reason: 'Tab, in$i');
+      }
+      await wheel(tester, view.center, box, toEnd: false);
+      await shiftTab(tester);
+      expect(_focused(), 'i14-in2');
+      expect(focus().top, closeTo(view.top, 1), reason: 'Shift+Tab');
+    }, variant: _phones);
+  });
+
   group('FL-820: no scroll view takes keyboard focus', () {
     const text = Text('Only text');
     final views = <String, Widget>{

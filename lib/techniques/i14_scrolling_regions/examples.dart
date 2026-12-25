@@ -132,6 +132,31 @@ ButtonStyle ringed(ColorScheme colors, {BorderSide? side}) => ButtonStyle(
   ),
 );
 
+/// Gives [node] the keyboard's focus and scrolls until all of it is in view.
+/// By default Tab scrolls only towards the end and Shift+Tab only towards
+/// the start, so focus goes out of sight in a view that was scrolled past
+/// the next control (docs/flutter-limitations.md, FL-826). The end first and
+/// the start second, so that a control taller than the view shows its start.
+///
+/// For `requestFocusCallback` of a [FocusTraversalGroup]'s policy: on the
+/// group round the page, and on every group inside it. The page round these
+/// examples is the app's own and does not have it.
+void focusInView(
+  FocusNode node, {
+  ScrollPositionAlignmentPolicy? alignmentPolicy,
+  double? alignment,
+  Duration? duration,
+  Curve? curve,
+}) {
+  node.requestFocus();
+  for (final edge in const [
+    ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+  ]) {
+    Scrollable.ensureVisible(node.context!, alignmentPolicy: edge);
+  }
+}
+
 /// The example, for a scroll view that fills a screen: one button,
 /// `i14-<slug>-open`, that opens the screen [route] builds.
 class OpenTerms extends StatelessWidget {
@@ -262,8 +287,12 @@ class _TermsBoxState extends State<TermsBox> {
             border: Border.all(color: colors.outline),
           ),
           // Keeps Tab going through the box's buttons in order as they
-          // scroll, before it goes on to Continue (FL-422).
+          // scroll, before it goes on to Continue (FL-422), and each in
+          // view (FL-826).
           child: FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(
+              requestFocusCallback: focusInView,
+            ),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -394,7 +423,8 @@ class GoodControlsInside extends StatelessWidget {
 
 // #region good-sideways-cards
 /// Cards in a sideways row, each narrow enough for a 320 pixel screen.
-/// Each card is a button, so Tab brings every one into view. The scrollbar
+/// Each card is a button, so Tab brings every one into view, wherever the
+/// row has been scrolled to (`focusInView`). The scrollbar
 /// is always shown, and one tap on its track moves the row by most of its
 /// width, so no one has to swipe. `RawScrollbar`, because Material's
 /// `Scrollbar` is on iOS a `CupertinoScrollbar`, which ignores a tap on its
@@ -428,6 +458,9 @@ class _GoodSidewaysCardsState extends State<GoodSidewaysCards> {
       spacing: 16,
       children: [
         FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(
+            requestFocusCallback: focusInView,
+          ),
           child: RawScrollbar(
             controller: _controller,
             thumbVisibility: true,

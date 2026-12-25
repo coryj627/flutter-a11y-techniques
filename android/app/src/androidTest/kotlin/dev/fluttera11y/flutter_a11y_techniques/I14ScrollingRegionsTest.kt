@@ -157,11 +157,16 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         n.name().ifEmpty { null } ?: (0 until n.childCount).firstNotNullOfOrNull { i -> n.getChild(i)?.let(::nameInside) }
 
     /** Presses Tab and waits up to 3 seconds for focus to be on [expected]. */
-    private fun tabTo(expected: String) {
-        press("Tab", "KEY_TAB")
+    private fun tabTo(expected: String) = focusMovesTo(expected, "KEY_TAB")
+
+    /** The same with Shift+Tab. */
+    private fun shiftTabTo(expected: String) = focusMovesTo(expected, "KEY_LEFTSHIFT", "KEY_TAB")
+
+    private fun focusMovesTo(expected: String, vararg chord: String) {
+        press("Tab", *chord)
         val end = System.currentTimeMillis() + 3_000
         while (focused() != expected && System.currentTimeMillis() < end) Thread.sleep(100)
-        assertEquals("after Tab", expected, focused())
+        assertEquals("after ${chord.joinToString("+")}", expected, focused())
         // Tab scrolls what it reaches into view.
         Thread.sleep(500)
     }
@@ -294,6 +299,59 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
             say("KEYS $slug: at the end of the box Page Down did not move the page (FL-821); with focus on Continue it did")
         } else {
             say("KEYS $slug: FL-821 was not checked here: ${if (room) "Continue is out of view" else "the page has no room to scroll"}")
+        }
+    }
+
+    /**
+     * FL-826: Tab scrolls only on, and Shift+Tab only back, by default. After
+     * the scroll keys have taken the box away from focus, each brings what it
+     * reaches wholly into view.
+     */
+    @Test
+    fun tabInTheBoxShowsWhatItReachesAfterTheScrollKeys() {
+        val slug = "good-controls-inside"
+        open(slug, keys = true)
+        tabTo("Back")
+        tabTo(id(slug, "save-booking"))
+        while (moves({ places(slug) }) { pageDown() }) Unit
+        assertTrue("the button with focus is scrolled away", find(id(slug, "save-booking")) == null)
+        for (part in PARTS.drop(1)) {
+            tabTo(id(slug, "save-$part"))
+            assertTrue("Tab: all of save-$part is in view", wholeButton(id(slug, "save-$part")))
+        }
+        while (moves({ places(slug) }) { pageUp() }) Unit
+        assertTrue("the button with focus is scrolled away", find(id(slug, "save-refunds")) == null)
+        for (part in PARTS.reversed().drop(1)) {
+            shiftTabTo(id(slug, "save-$part"))
+            assertTrue("Shift+Tab: all of save-$part is in view", wholeButton(id(slug, "save-$part")))
+        }
+    }
+
+    /** The same for the row (FL-826), scrolled away from focus by taps on its track. */
+    @Test
+    fun tabInTheRowShowsWhatItReachesAfterTheTrack() {
+        open(CARDS, keys = true)
+        val row = { rect(scrollers("HorizontalScrollView").last()) }
+        val read = { BOATS.mapNotNull { b -> find(id(CARDS, b))?.let { b to rect(it).left } }.toMap() }
+        fun whole(boat: String) = find(id(CARDS, boat))?.let { Math.abs(rect(it).width() - dp(200)) <= dp(2) } ?: false
+        tabTo("Back")
+        tabTo(id(CARDS, "alder"))
+        val y = rect(node(id(CARDS, "alder"))).bottom + dp(40 - 8)
+        assertTrue("the track is on the screen", y < device.displayHeight)
+        for (taps in 1..9) if (!moves(read) { device.click(row().right - dp(6), y) }) break
+        assertTrue("the card with focus is scrolled away", find(id(CARDS, "alder")) == null)
+        // The first key after a touch only leaves touch mode.
+        leaveTouchMode()
+        for (boat in BOATS.drop(1)) {
+            tabTo(id(CARDS, boat))
+            assertTrue("Tab: all of $boat is in view", whole(boat))
+        }
+        for (taps in 1..9) if (!moves(read) { device.click(row().left + dp(6), y) }) break
+        assertTrue("the card with focus is scrolled away", find(id(CARDS, "hazel")) == null)
+        leaveTouchMode()
+        for (boat in BOATS.reversed().drop(1)) {
+            shiftTabTo(id(CARDS, boat))
+            assertTrue("Shift+Tab: all of $boat is in view", whole(boat))
         }
     }
 
