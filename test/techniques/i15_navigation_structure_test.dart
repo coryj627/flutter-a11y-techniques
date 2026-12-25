@@ -80,7 +80,8 @@ const _known = {
 
 /// One node as a line: its role, its name with line breaks as spaces,
 /// whether it is a button, selected, or a heading, and whatever else it
-/// says: a value, a hint, and every flag but the `_known`.
+/// says: a value, a hint, a tooltip that is not the name, every action but
+/// taking keyboard focus and a button's tap, and every flag but the `_known`.
 String _line(SemanticsData d) {
   final flags = d.flagsCollection;
   final name = (d.label.isEmpty ? d.tooltip : d.label).replaceAll('\n', ' ');
@@ -93,6 +94,12 @@ String _line(SemanticsData d) {
     if (d.headingLevel > 0) 'heading ${d.headingLevel}',
     if (d.value.isNotEmpty) 'value ${d.value}',
     if (d.hint.isNotEmpty) 'hint ${d.hint}',
+    if (d.tooltip.isNotEmpty && d.tooltip != name) 'tooltip ${d.tooltip}',
+    for (final action in SemanticsAction.values)
+      if (d.hasAction(action) &&
+          action != SemanticsAction.focus &&
+          !(action == SemanticsAction.tap && flags.isButton))
+        'can ${action.name}',
     for (final flag in flags.toStrings())
       if (!_known.contains(flag) && !(flag == 'isHeader' && d.headingLevel > 0))
         flag,

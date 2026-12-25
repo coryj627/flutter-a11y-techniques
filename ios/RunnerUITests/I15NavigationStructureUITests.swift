@@ -49,6 +49,77 @@ final class I15NavigationStructureUITests: XCTestCase, CountedTechniqueUITest {
     }
   }
 
+  /// What an element of the screen says, as XCUITest gives it. Traits other
+  /// than these are not to be had, and an identifier is not said.
+  struct Said {
+    var type: XCUIElement.ElementType = .other
+    var label = ""
+    var value = ""
+    var title = ""
+    var placeholder = ""
+    var isSelected = false
+    var isEnabled = true
+
+    /// One line, or nil for an element that says nothing: an "other"
+    /// element, the app or its window, with nothing else to say.
+    var line: String? {
+      let name = label.replacingOccurrences(of: "\n", with: " ")
+      let more = [
+        name, value.isEmpty ? "" : "value \(value)", title.isEmpty ? "" : "title \(title)",
+        placeholder.isEmpty ? "" : "placeholder \(placeholder)", isSelected ? "selected" : "", isEnabled ? "" : "disabled",
+      ].filter { !$0.isEmpty }
+      if more.isEmpty && type == .other { return nil }
+      let kinds: [XCUIElement.ElementType: String] = [.button: "button", .staticText: "text", .scrollView: "scroll view", .other: "other"]
+      return ([kinds[type] ?? "type \(type.rawValue)"] + more).joined(separator: " | ")
+    }
+  }
+
+  /// Every element in the app's windows that says something, in the order of
+  /// one snapshot. The app and the windows themselves are left out: the
+  /// app's label is its own name.
+  private func screen() -> [String] {
+    guard let root = try? app.snapshot() else { return ["(no snapshot)"] }
+    var lines: [String] = []
+    func walk(_ s: XCUIElementSnapshot) {
+      if s.elementType != .application && s.elementType != .window {
+        let said = Said(
+          type: s.elementType, label: s.label, value: s.value.map { "\($0)" } ?? "", title: s.title,
+          placeholder: s.placeholderValue ?? "", isSelected: s.isSelected, isEnabled: s.isEnabled)
+        if let line = said.line { lines.append(line) }
+      }
+      s.children.forEach(walk)
+    }
+    walk(root)
+    return lines
+  }
+
+  /// The whole screen of the destination `i`. The scroll view is the page's
+  /// own, round its text and its button, and has no name.
+  static func expected(_ slug: String, _ i: Int) -> [String] {
+    let bar = zip(labels(slug, i), order(slug, i)).map { label, d in
+      "button | " + label.replacingOccurrences(of: "\n", with: " ") + (d == i && slug != "bad-no-current" ? " | selected" : "")
+    }
+    let page = ["text | \(texts[i])", "button | \(actions[i])", "text | Activations: 0"]
+    return slug == "bad-no-bypass"
+      ? ["button | Back"] + bar + ["scroll view", "text | \(names[i])"] + page
+      : ["button | Back", "other | \(names[i])", "scroll view"] + page + bar
+  }
+
+  /// The control for `screen()`, on made-up elements.
+  func testAnElementThatSaysSomethingIsALine() {
+    XCTAssertNil(Said().line, "a plain element")
+    XCTAssertEqual(
+      [
+        Said(type: .alert), Said(type: .scrollView), Said(type: .image), Said(type: .button), Said(label: "Where to"),
+        Said(value: "On"), Said(title: "Where to"), Said(placeholder: "Where to"), Said(isSelected: true), Said(isEnabled: false),
+      ].map(\.line),
+      [
+        "type \(XCUIElement.ElementType.alert.rawValue)", "scroll view",
+        "type \(XCUIElement.ElementType.image.rawValue)", "button", "other | Where to",
+        "other | value On", "other | title Where to", "other | placeholder Where to", "other | selected", "other | disabled",
+      ])
+  }
+
   func testEachScreensDestinationsInTheirOrder() {
     for slug in Self.slugs {
       openApp(slug)
@@ -59,6 +130,8 @@ final class I15NavigationStructureUITests: XCTestCase, CountedTechniqueUITest {
           XCTAssertTrue(shows(i), "\(slug): \(Self.names[i]) opened")
           usleep(700_000)
         }
+        // Everything on the screen, and nothing else.
+        XCTAssertEqual(screen(), Self.expected(slug, i), "\(slug), \(Self.names[i]): the whole screen")
         // From left to right on the screen, every button but Back and the
         // page's own.
         let bar = app.buttons.allElementsBoundByIndex

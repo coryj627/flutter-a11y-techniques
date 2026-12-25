@@ -21,6 +21,16 @@ private val NAMES = listOf("Home", "Orders", "Account")
 private val TEXTS = listOf("Two parcels are on their way.", "Three orders in the last 30 days.", "Signed in as Sam Fern.")
 private val ACTIONS = listOf("Track parcels", "Reorder tea", "Change address")
 
+/** Actions that every node has: they move a focus, or show the node. */
+private val EVERY_NODES = setOf(
+    AccessibilityNodeInfo.ACTION_FOCUS, AccessibilityNodeInfo.ACTION_CLEAR_FOCUS,
+    AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS,
+    AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id,
+)
+
+/** Actions that Android gives its own layouts. */
+private val SELECTS = setOf(AccessibilityNodeInfo.ACTION_SELECT, AccessibilityNodeInfo.ACTION_CLEAR_SELECTION)
+
 private val i15Titles = linkedMapOf(
     "good-navigation-bar" to "Navigation bar",
     "bad-order-changes" to "Destinations that change order",
@@ -47,13 +57,52 @@ class I15NavigationStructureTest : TechniqueTest("I15") {
     private fun label(n: AccessibilityNodeInfo) =
         n.name().ifEmpty { n.text?.toString().orEmpty() }.replace("\n", " ")
 
-    /** The nodes with a name, in the tree's order: class, name, and whether it is selected or a heading. */
-    private fun screen(): List<String> = everywhere().filter { label(it).isNotEmpty() }.map {
-        listOfNotNull(
-            it.type().substringAfterLast('.'), label(it),
-            "selected".takeIf { _ -> it.isSelected }, "heading".takeIf { _ -> it.isHeading },
-        ).joinToString(" | ")
+    /**
+     * What the node [n] says, or null if that is nothing: its class, its name,
+     * and every state, title, action and text of its own. Left out, since
+     * they say nothing here:
+     *
+     * - the class of a plain view, or of the three layouts Android puts round
+     *   Flutter's view, on a node with nothing else;
+     * - that a node with a name can take keyboard focus, and where that focus
+     *   or TalkBack's is (the keyboard tests read it);
+     * - that a button can be pressed: one that cannot says so;
+     * - the actions that every node has, which move a focus or show the node,
+     *   and on the layouts those that select.
+     */
+    private fun lineOf(n: AccessibilityNodeInfo): String? {
+        val type = n.type().substringAfterLast('.')
+        val layout = type == "FrameLayout" || type == "LinearLayout"
+        val name = label(n)
+        fun other(what: String, text: CharSequence?) =
+            text?.toString()?.takeIf { it.isNotEmpty() && it.replace("\n", " ") != name }?.let { "$what $it" }
+        val actions = n.actionList
+            .filter { it.id !in EVERY_NODES && !(layout && it.id in SELECTS) && !(type == "Button" && it.id == AccessibilityNodeInfo.ACTION_CLICK) }
+            .map { "can " + (it.label ?: it.toString().substringAfter("ACTION_").substringBefore(" ")) }
+        val said = listOfNotNull(
+            name.ifEmpty { null },
+            "selected".takeIf { _ -> n.isSelected }, "heading".takeIf { _ -> n.isHeading },
+            other("text", n.text), other("state", n.stateDescription), other("hint", n.hintText),
+            other("tooltip", n.tooltipText), other("error", n.error), other("pane", n.paneTitle),
+            other("role", n.extras?.getCharSequence("AccessibilityNodeInfo.roleDescription")),
+            "disabled".takeIf { _ -> !n.isEnabled }, "checkable".takeIf { _ -> n.isCheckable },
+            "checked".takeIf { _ -> n.isChecked }, "editable".takeIf { _ -> n.isEditable },
+            "password".takeIf { _ -> n.isPassword }, "scrollable".takeIf { _ -> n.isScrollable },
+            "dismissable".takeIf { _ -> n.isDismissable }, "invalid".takeIf { _ -> n.isContentInvalid },
+            "live region".takeIf { _ -> n.liveRegion != 0 },
+            n.collectionInfo?.let { "collection of ${it.rowCount} by ${it.columnCount}" },
+            n.collectionItemInfo?.let { "item ${it.rowIndex}, ${it.columnIndex}" },
+            n.rangeInfo?.let { "range ${it.current}" },
+            // A stop with no name.
+            "focusable".takeIf { _ -> n.isFocusable && name.isEmpty() },
+            "not clickable".takeIf { _ -> type == "Button" && !n.isClickable },
+        ) + actions
+        if (said.isEmpty() && (type == "View" || layout)) return null
+        return (listOf(type) + said).joinToString(" | ")
     }
+
+    /** Every node that says something, with a name or without, in the tree's order. */
+    private fun screen(): List<String> = everywhere().mapNotNull(::lineOf)
 
     /** Waits up to [ms] for [check] to be true, reading every 100 ms; a miss is caught, not thrown. */
     private fun waitFor(ms: Long, check: () -> Boolean): Boolean {
@@ -102,7 +151,9 @@ class I15NavigationStructureTest : TechniqueTest("I15") {
     }
 
     private fun expected(slug: String, i: Int): List<String> {
-        val back = listOf("Button | Back")
+        // Flutter's own view round it all, with no name: its pane title is the
+        // first screen's on every screen (FL-305).
+        val back = listOf("FrameLayout | pane ${NAMES[0]} | focusable", "Button | Back")
         val title = listOf("View | ${NAMES[i]} | heading")
         return when (slug) {
             "good-navigation-bar" -> back + title + page(i) + bar(listOf(0, 1, 2), i)
@@ -117,14 +168,60 @@ class I15NavigationStructureTest : TechniqueTest("I15") {
 
     @Test
     fun eachScreenInTheTreesOrder() {
+        // Every screen is read before the test fails.
+        val wrong = mutableListOf<String>()
         for (slug in i15Titles.keys) {
             openApp(slug)
             for (i in 0..2) {
                 if (i > 0) choose(slug, i)
                 waitFor(3_000) { screen() == expected(slug, i) }
-                assertEquals("$slug, ${NAMES[i]}", expected(slug, i), screen())
+                val got = screen()
+                if (got != expected(slug, i)) {
+                    wrong += "$slug, ${NAMES[i]}:\n  expected ${expected(slug, i)}\n  was      $got"
+                }
             }
         }
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    /** The control for [lineOf], on made-up nodes with no name. */
+    @Test
+    fun aNodeWithNoNameThatSaysSomethingIsALine() {
+        fun line(type: String, set: AccessibilityNodeInfo.() -> Unit = {}): String? {
+            @Suppress("DEPRECATION")
+            val n = AccessibilityNodeInfo.obtain()
+            n.className = type
+            n.isEnabled = true
+            n.set()
+            return lineOf(n)
+        }
+        val view = "android.view.View"
+        // The negative control: what is left out.
+        for (type in listOf(view, "android.widget.FrameLayout", "android.widget.LinearLayout")) assertEquals(type, null, line(type))
+        assertEquals(null, line(view) { addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS) })
+        val lines = listOf(
+            line("android.widget.ListView"), line("android.app.Dialog"), line(""), line("android.widget.Button"),
+            line(view) { paneTitle = "Where to" }, line(view) { stateDescription = "On" }, line(view) { tooltipText = "Where to" },
+            line(view) { extras.putCharSequence("AccessibilityNodeInfo.roleDescription", "trail") },
+            line(view) { isSelected = true }, line(view) { isHeading = true }, line(view) { isScrollable = true },
+            line(view) { isEnabled = false }, line(view) { isFocusable = true }, line(view) { liveRegion = 1 },
+            line(view) { addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK) },
+            line(view) { addAction(AccessibilityNodeInfo.AccessibilityAction(0x7f000001, "Archive")) },
+            line(view) { addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SELECT) },
+        )
+        assertEquals(
+            listOf(
+                "ListView", "Dialog", "", "Button | not clickable",
+                "View | pane Where to", "View | state On", "View | tooltip Where to",
+                "View | role trail",
+                "View | selected", "View | heading", "View | scrollable",
+                "View | disabled", "View | focusable", "View | live region",
+                "View | can CLICK",
+                "View | can Archive",
+                "View | can SELECT",
+            ),
+            lines,
+        )
     }
 
     private fun key(name: String) = device.executeShellCommand("input keyevent KEYCODE_$name")
