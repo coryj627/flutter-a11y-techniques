@@ -105,5 +105,6 @@ VOICEOVER_WEB_METHOD = (
     "capture was live (change); then VO-Right to the last tab, now open, out of the tabs' group, "
     "to the panel and its parts (panel). VoiceOver's last phrase is read every 50 ms, and each "
     "phrase is judged whole; one said after its capture ended (later:) is judged with it, and "
-    "never supplies what it missed (web_tests/vo/c07_vo_walks.js)"
+    "never supplies what it missed. In bad-cupertino-tab-bar what is said at the change and on the "
+    "move after it is recorded, not judged (web_tests/vo/c07_vo_walks.js)"
 )

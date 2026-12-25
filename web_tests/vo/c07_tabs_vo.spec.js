@@ -6,7 +6,9 @@
 //
 // The walk itself, its captures, judging and holds, is `walk` in
 // c07_vo_walks.js, which tool/test_voiceover_web_c07.py runs with stand-ins
-// that fail at each call it awaits.
+// that fail at each call it awaits. Each of Guidepup's commands is given
+// `{ capture: false }`: it returns once its key is sent, and reads nothing
+// itself; the walk listens from the moment the command is called.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, untilQuiet, waitUntilQuiet, READ_EVERY_MS } from './vo_helpers.js';
@@ -56,9 +58,9 @@ for (const slug of ALL) {
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       quiet: quietHearing(page),
       focusFirst: () => firstStop(page, slug).focus(),
-      previous: () => voiceOver.previous(),
-      next: () => voiceOver.next(),
-      act: () => voiceOver.act(),
+      previous: () => voiceOver.previous({ capture: false }),
+      next: () => voiceOver.next({ capture: false }),
+      act: () => voiceOver.act({ capture: false }),
       readShowing: () => line(page, slug).textContent(),
     });
     for (const [row, j] of Object.entries(judged)) expect(j.verdict, `${slug}: ${row}: ${j.reason}`).toBe('right');

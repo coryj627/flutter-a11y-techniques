@@ -164,6 +164,11 @@ test.describe('the tab list and its tabs (4.1.2)', () => {
     const group = nodes.filter((n) => n.role === 'group' && n.name === 'Overview');
     expect(group).toHaveLength(1);
     expect(under(nodes, group[0])).toEqual(['heading 3 About Fern', 'text A shared garden diary.', 'text Next meeting: 14 May.', 'button Follow Fern']);
+    // What VoiceOver enters on the way to the panel's button, which the
+    // walk's start form rests on (web_tests/vo/c07_vo_walks.js): the named
+    // group, then its scroll view's, with no name.
+    const button = nodes.find((n) => n.role === 'button' && n.name === 'Follow Fern');
+    expect(between(nodes, group[0], button)).toEqual(['group ""']);
   });
 
   // FL-854: opening a CupertinoTabBar's tab replaces its element, so where
@@ -312,6 +317,8 @@ test.describe('the VoiceOver judge', () => {
     const forms = [HINT, PLACED, PLACED.replace('3 of 5.', '3 of 5, inside of web content.'),
       PLACED.replace(/radio button/, 'tab'), 'You are currently on a selected radio button, 4 of 5.',
       'You are currently on a selected tab, 1 of 3, inside of web content.',
+      'You are currently on a tab panel.', 'You are currently on a tab panel, inside of web content.',
+      'You are currently on a heading level 3, inside of a tab panel.', 'You are currently on a tab, inside of a tab group.',
       'You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.'];
     for (const help of forms) {
       expect(walks.speech(help), help).toBe('');
@@ -365,7 +372,6 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.moveForms('bad-cupertino-tab-bar', 0)).toEqual(['end of Overview group']);
     expect(walks.moveForms('bad-cupertino-tab-bar', 1)).toEqual(['Overview Tab 1 of 3 current item button']);
     expect(walks.moveForms('bad-cupertino-tab-bar', 2)).toEqual(['Activity Tab 2 of 3 button']);
-    expect(walks.liveForms('bad-cupertino-tab-bar')).toEqual(['Activity Tab 2 of 3 button']);
     expect(walks.judgeTabs('good-material', [['Overview tab 1 of 3']]).verdict).toBe('wrong');
     expect(walks.judgeTabs('bad-no-selected-state', [['Overview selected button']]).verdict).toBe('wrong');
   });
@@ -402,8 +408,18 @@ test.describe('the VoiceOver judge', () => {
     expect(walks.status(walks.judgePanel('good-material', [parts[0], [NOTE], ['Back button']]))).toBe('wrong');
   });
 
+  test('the first stop in bad-cupertino-tab-bar may read the scroll view\'s unnamed group, never without the panel\'s name', async () => {
+    const start = (phrase) => walks.judgeStart('bad-cupertino-tab-bar', [phrase]).verdict;
+    expect(start('Follow Fern button Overview group')).toBe('right');
+    expect(start('Follow Fern button group Overview group')).toBe('right');
+    for (const other of ['Follow Fern button group', 'Follow Fern button group group', 'Follow Fern button']) expect(start(other), other).toBe('wrong');
+  });
+
+  // What bad-cupertino-tab-bar says is recorded, not judged: the test below.
+  const JUDGED = walks.ALL.filter((s) => s !== 'bad-cupertino-tab-bar');
+
   test('the change is judged only when the tab opened and the capture was live', async () => {
-    for (const slug of walks.ALL) {
+    for (const slug of JUDGED) {
       const said = walks.changeForms(slug).slice(0, 1);
       const judge = (phrases, showing, after) => walks.judgeChange(slug, phrases, showing, after, { baseline: HINT }).verdict;
       expect(judge(said, line(slug), live(slug)), slug).toBe('right');
@@ -414,8 +430,34 @@ test.describe('the VoiceOver judge', () => {
       expect(judge([], 'Showing: Overview', live(slug)), slug).toBe('incomplete');
       for (const unread of [null, '']) expect(judge(said, unread, live(slug)), slug).toBe('incomplete');
     }
-    expect(walks.judgeChange('good-material', [], line('good-material'), live('good-material')).verdict).toBe('wrong');
+    // What a change of tab says in a TabBar is not known: nothing is accepted
+    // as a silent row is.
+    for (const slug of JUDGED) {
+      const silent = (after, showing = line(slug), baseline = HINT) => walks.judgeChange(slug, [], showing, after, { baseline }).verdict;
+      expect(silent(live(slug)), slug).toBe('right');
+      expect(silent(walks.judgeLive(slug, [HINT])), slug).toBe('incomplete');
+      expect(silent(live(slug), line(slug), 'Files button'), slug).toBe('incomplete');
+      expect(walks.judgeChange(slug, ['Back button'], line(slug), live(slug), { baseline: HINT }).verdict, slug).toBe('wrong');
+    }
     expect(walks.judgeChange('bad-no-selected-state', ['selected'], line('bad-no-selected-state'), live('bad-no-selected-state')).verdict).toBe('wrong');
+  });
+
+  test('in bad-cupertino-tab-bar what is said at the change and after it is recorded, not judged', async () => {
+    const slug = 'bad-cupertino-tab-bar';
+    const judge = (said, showing, after) => walks.judgeChange(slug, said, showing, after === null ? null : walks.judgeLive(slug, after), { baseline: HINT });
+    for (const said of [[], ['Back button'], ['Files Tab 3 of 3 current item button'], [HINT]]) {
+      const judged = judge(said, line(slug), ['Follow Fern button']);
+      expect(judged.verdict).toBe('right');
+      expect(judged.reason).toContain('recorded, not judged');
+      // The line, and page speech on the move after it, are required.
+      expect(judge(said, line(slug), [HINT]).verdict).toBe('incomplete');
+      expect(judge(said, line(slug), []).verdict).toBe('incomplete');
+      expect(judge(said, 'Showing: Overview', ['Follow Fern button']).verdict).toBe('incomplete');
+      expect(judge(said, null, null).verdict).toBe('incomplete');
+      expect(walks.status(judge(said, 'Showing: Activity', ['Follow Fern button']))).toBe('wrong');
+    }
+    expect(walks.status(judge([NOTE], line(slug), ['Follow Fern button']))).toBe('incomplete-notification');
+    expect(walks.status(judge([], line(slug), [NOTE]))).toBe('incomplete-notification');
   });
 
   test('a line that names another section, or "selected" with nothing opened, is wrong before anything incomplete', async () => {
@@ -433,15 +475,15 @@ test.describe('the VoiceOver judge', () => {
     }
   });
 
-  test('silence is told from a repeat only after VoiceOver\'s own hint', async () => {
-    for (const slug of ['bad-no-selected-state', 'bad-cupertino-tab-bar']) {
+  test('silence is told from a repeat only after VoiceOver\'s own hint, or an empty read', async () => {
+    for (const slug of JUDGED) {
       const judge = (phrases, baseline) => walks.judgeChange(slug, phrases, line(slug), live(slug), { baseline });
-      expect(judge([], PLACED).verdict, slug).toBe('right');
-      for (const baseline of ['Files button', NOTE, '', undefined]) {
+      for (const baseline of [PLACED, HINT, '']) expect(judge([], baseline).verdict, `${slug} after "${baseline}"`).toBe('right');
+      for (const baseline of ['Files button', NOTE, undefined, null]) {
         expect(judge([], baseline).verdict, `${slug} after "${baseline}"`).toBe('incomplete');
       }
       expect(judge([], 'Files button').reason).toContain('a repeat could not be told from silence');
-      expect(judge(['Files button'], 'Files button').verdict, slug).toBe('wrong');
+      for (const baseline of ['Files button', '']) expect(judge(['Files button'], baseline).verdict, slug).toBe('wrong');
     }
   });
 
@@ -468,10 +510,29 @@ test.describe('the VoiceOver judge', () => {
     const change = (heard, after = live(slug)) => walks.judgeChange(slug, heard, line(slug), after, { baseline: HINT }).verdict;
     expect(change(late(['selected'], HINT))).toBe('right');
     expect(change(late(['selected'], 'Back button'))).toBe('wrong');
-    expect(change(late([], 'selected'))).toBe('wrong');
+    expect(change(late([], 'Back button'))).toBe('wrong');
     expect(change(late(['selected']), walks.judgeLive(slug, late(walks.liveForms(slug), 'Back button')))).toBe('wrong');
     const bad = 'bad-no-selected-state';
     expect(walks.judgeChange(bad, late([], 'selected'), line(bad), live(bad), { baseline: HINT }).verdict).toBe('wrong');
+  });
+
+  test('a capture that ended wrong stays wrong, whatever is said after it', async () => {
+    for (const slug of walks.ALL) {
+      const [form] = walks.startForms(slug);
+      const kinds = [[NOTE], [`${form} Claude, Done`], [HINT], [form]];
+      for (const said of kinds) {
+        const silent = { phrases: [], late: said };
+        expect(walks.status(walks.judgeStart(slug, silent)), `${slug} ${said}`).toBe('wrong');
+        const moves = movesOf(slug);
+        expect(walks.status(walks.judgeTabs(slug, [moves[0], silent, ...moves.slice(2)])), `${slug} ${said}`).toBe('wrong');
+        if (!walks.rows(slug).includes('panel')) continue;
+        expect(walks.status(walks.judgeBack(slug, silent)), `${slug} ${said}`).toBe('wrong');
+        const parts = walks.panelParts(slug).map((p) => [p]);
+        expect(walks.status(walks.judgePanel(slug, [parts[0], silent])), `${slug} ${said}`).toBe('wrong');
+        const never = [parts[0], parts[1], parts[2], ...Array(3).fill(['group'])];
+        if (slug !== 'bad-panel-merged') expect(walks.status(walks.judgePanel(slug, [...never, { phrases: ['group'], late: said }])), `${slug} ${said}`).toBe('wrong');
+      }
+    }
   });
 
   test('a notification spoils a capture, and never hides wrong speech', async () => {
