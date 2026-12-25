@@ -129,8 +129,8 @@ document. S09 does count it on Android, from its own measurement of a native
 group in TalkBack; C07 does not. On the web nothing asks for it. Three merged
 techniques build a named group of controls in the same way and do not count
 it on iOS: [F07](F07-checkbox.md), [F09](F09-switch.md) and
-[C16](C16-toolbar.md). Whether they should has been open for the owner since
-wave 3.
+[C16](C16-toolbar.md). Whether F07 and F09 should has been open for the
+owner since wave 3; C16 came later.
 
 Met by the good examples:
 
@@ -150,7 +150,8 @@ Met by the good examples:
 required, and the examples give nothing more. MDN's page on `nav` has the same
 form. G65's first example and MDN's recipe do set `aria-current="page"` on a
 current page that is plain text. The APG makes it optional there, G65's test
-does not ask for it, and Flutter has no way to give "page". The nearest property of `Semantics` is `selected`, and on the web it is
+does not ask for it, and Flutter has no way to give "page". The nearest
+property of `Semantics` is `selected`, and on the web it is
 `aria-current="true"`, not `"page"`
 ([FL-201](../flutter-limitations.md#fl-201)).
 
