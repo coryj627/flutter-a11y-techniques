@@ -67,18 +67,35 @@ Future<void> _choose(WidgetTester tester, String name) async {
   expect(find.text(_texts[_names.indexOf(name)]), findsOneWidget);
 }
 
-/// One node as a line: its role, its name with line breaks as spaces, and
-/// whether it is a button, selected, or a heading.
+/// The flags that `_line` tells in its own words, or that say nothing here:
+/// that a control is enabled, and that it can take keyboard focus.
+const _known = {
+  'isButton',
+  'hasSelectedState',
+  'isSelected',
+  'hasEnabledState',
+  'isEnabled',
+  'isFocusable',
+};
+
+/// One node as a line: its role, its name with line breaks as spaces,
+/// whether it is a button, selected, or a heading, and whatever else it
+/// says: a value, a hint, and every flag but the `_known`.
 String _line(SemanticsData d) {
   final flags = d.flagsCollection;
   final name = (d.label.isEmpty ? d.tooltip : d.label).replaceAll('\n', ' ');
   return [
     if (d.role != SemanticsRole.none) '[${d.role.name}]',
-    name,
+    if (name.isNotEmpty) name,
     if (flags.isButton) 'button',
     if (flags.isSelected == Tristate.isTrue) 'selected',
     if (flags.isSelected == Tristate.isFalse) 'not selected',
     if (d.headingLevel > 0) 'heading ${d.headingLevel}',
+    if (d.value.isNotEmpty) 'value ${d.value}',
+    if (d.hint.isNotEmpty) 'hint ${d.hint}',
+    for (final flag in flags.toStrings())
+      if (!_known.contains(flag) && !(flag == 'isHeader' && d.headingLevel > 0))
+        flag,
   ].join(' | ');
 }
 
@@ -87,6 +104,29 @@ List<String> _reading(WidgetTester tester) => [
   for (final n in tester.semantics.simulatedAccessibilityTraversal())
     _line(n.getSemanticsData()),
 ];
+
+/// What the other nodes say, those that `_reading` passes over: each with a
+/// line that is not empty. A role that holds others is here, and so is any
+/// other that nobody thought of.
+List<String> _passedOver(WidgetTester tester) {
+  final read = {
+    for (final n in tester.semantics.simulatedAccessibilityTraversal()) n.id,
+  };
+  final out = <String>[];
+  bool visit(SemanticsNode n) {
+    if (!n.isMergedIntoParent && !read.contains(n.id)) {
+      final line = _line(n.getSemanticsData());
+      if (line.isNotEmpty) out.add(line);
+    }
+    n.visitChildren(visit);
+    return true;
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+  );
+  return out;
+}
 
 /// The nodes with a role of their own that hold others: landmarks and lists.
 List<SemanticsData> _withRole(WidgetTester tester, SemanticsRole role) => [
@@ -197,6 +237,10 @@ void main() {
         '${_actions[i]} | button',
         'Activations: 0',
       ];
+      // An AppBar's title names the screen on Android, and not on iOS (S06).
+      String title(int i) =>
+          '${_names[i]} | heading 1'
+          '${platform == TargetPlatform.android ? ' | namesRoute' : ''}';
       String at(int i, int current, {int? place}) =>
           '[tab] | ${_names[i]} Tab ${(place ?? i) + 1} of 3 | button | '
           '${i == current ? 'selected' : 'not selected'}';
@@ -212,6 +256,26 @@ void main() {
         for (var i = 0; i < 3; i++) {
           if (i > 0) await _choose(tester, _names[i]);
           expect(_reading(tester), expected(i), reason: '$slug ${_names[i]}');
+          // The rest that says something: the route, the scroll view, and
+          // what is round the destinations. Nothing else is there.
+          expect(_passedOver(tester), switch (slug) {
+            'bad-no-bypass' => [
+              'scopesRoute',
+              '[tabBar]',
+              'hasImplicitScrolling',
+            ],
+            'bad-no-current' => [
+              'scopesRoute',
+              'hasImplicitScrolling',
+              '[navigation]',
+            ],
+            _ => [
+              'scopesRoute',
+              'hasImplicitScrolling',
+              '[navigation]',
+              '[tabBar]',
+            ],
+          }, reason: '$slug ${_names[i]}');
         }
         handle.dispose();
       });
@@ -224,7 +288,7 @@ void main() {
           'good-navigation-bar',
           (i) => [
             'Back | button',
-            '${_names[i]} | heading 1',
+            title(i),
             ...page(i),
             for (var d = 0; d < 3; d++) at(d, i),
           ],
@@ -241,7 +305,7 @@ void main() {
           ];
           return [
             'Back | button',
-            '${_names[i]} | heading 1',
+            title(i),
             ...page(i),
             for (final (place, d) in order.indexed) at(d, i, place: place),
           ];
@@ -255,7 +319,7 @@ void main() {
           'bad-no-current',
           (i) => [
             'Back | button',
-            '${_names[i]} | heading 1',
+            title(i),
             ...page(i),
             for (final name in _names) '$name | button',
           ],
@@ -270,12 +334,40 @@ void main() {
           (i) => [
             'Back | button',
             for (var d = 0; d < 3; d++) at(d, i),
-            _names[i],
+            '${_names[i]} | namesRoute',
             ...page(i),
           ],
         );
       });
     }
+  });
+
+  testWidgets('control: a role that nobody listed, on a node that the '
+      'reading passes over, is seen', (tester) async {
+    final handle = tester.ensureSemantics();
+    Future<List<String>> round(Widget Function(Widget page) wrap) async {
+      await tester.pumpWidget(
+        MaterialApp(home: Scaffold(body: wrap(const Text('The page')))),
+      );
+      expect(_reading(tester), ['The page']);
+      return _passedOver(tester);
+    }
+
+    expect(await round((page) => page), ['scopesRoute']);
+    for (final role in [SemanticsRole.main, SemanticsRole.list]) {
+      expect(
+        await round(
+          (page) => Semantics(
+            container: true,
+            explicitChildNodes: true,
+            role: role,
+            child: page,
+          ),
+        ),
+        ['scopesRoute', '[${role.name}]'],
+      );
+    }
+    handle.dispose();
   });
 
   group('skipping the destinations', () {

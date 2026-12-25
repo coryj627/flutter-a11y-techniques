@@ -1,5 +1,5 @@
 // L3 for I15 Navigation structure on web: the order, roles, names and states
-// of the destinations on each of the app's three screens, the landmark and
+// of everything on each of the app's three screens, the landmark and
 // the headings a screen reader can jump to, and the keys. Spec:
 // docs/specs/I15-navigation-structure.md. Runs against the release build in
 // build/web.
@@ -31,46 +31,122 @@ async function openApp(page, slug) {
 async function choose(page, slug, i) {
   await destination(page, slug, NAMES[i]).click();
   await expect(page.getByText(TEXTS[i], { exact: true })).toBeVisible();
+  // While the mouse is on a tab its tooltip, the name once more, is in it.
+  await page.mouse.move(500, 600);
   // The tab's state and the bar's own animation (500 ms).
   await page.waitForTimeout(700);
 }
 
+// From here to screen(): copied from web_tests/i16_breadcrumb.spec.js, whose
+// made-up trees test each rule; here a tab's and a tab list's own properties,
+// and where a description comes from, are left out as well.
+
+const inOneLine = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
+
 /**
- * What Chromium's accessibility tree holds, in reading order: every
- * landmark, heading, tab list, tab panel, tab and button, and every text of
- * the page, as "<role> <name>", and after it what the element says about being
- * the current one, "selected" (aria-selected) or "current=<value>"
- * (aria-current). Chromium's tree has no aria-current, so that is read from
- * the elements.
+ * What the node `n` of Chromium's tree says besides its role and name:
+ * description, value, and every property but those known to add nothing here.
+ * Those are where the focus is (`focused`, which the keyboard tests read), a
+ * link's address, that a button, a link or a tab can take focus, level 1,
+ * which the page's title and the items of a list that is in no other list
+ * have, where a description that is shown comes from, and what Chromium says
+ * of every tab list, that it is horizontal and takes one tab.
+ */
+function detailsOf(n) {
+  const silent = ({ name, value }) => name === 'focused' || name === 'url'
+    || (name === 'level' && value.value === 1)
+    || (name === 'focusable' && ['button', 'link', 'tab'].includes(n.role?.value))
+    || (name === 'describedby' && Boolean(n.description?.value))
+    || (n.role?.value === 'tablist' && ((name === 'multiselectable' && value.value === false) || (name === 'orientation' && value.value === 'horizontal')));
+  const shown = ({ name, value }) => `${name}=${value.value ?? JSON.stringify(value.relatedNodes ?? null)}`;
+  return [
+    n.description?.value ? `description=${inOneLine(n.description.value)}` : '',
+    n.value === undefined ? '' : `value=${n.value.value}`,
+    ...(n.properties ?? []).filter((p) => !silent(p)).map(shown),
+  ].filter(Boolean);
+}
+
+/**
+ * The lines of Chromium's accessibility tree `nodes`, as CDP gives them, in
+ * reading order: "<role> <name>" and detailsOf, two spaces deeper than the
+ * node it is in. Every role is kept but these, which say nothing:
+ *
+ * - a node Chromium marks as ignored: no screen reader is given it. What the
+ *   page hides (aria-hidden) is among them;
+ * - "RootWebArea" at the top: the document round everything. Its name is the
+ *   document's title, the example's and not the shop page's;
+ * - "generic" and "none" with no name, description or value: a plain element
+ *   round others. On these pages: Flutter's own hosts, the elements that
+ *   place the parts, and the two live regions of the engine, which are empty:
+ *   nothing in them gives a line, or is a text that repeats a name. A live
+ *   region that is not empty is a line. The view's host can take focus from
+ *   a script, so `focusable` on one is dropped as well: one that is a Tab
+ *   stop is for the keyboard tests to find;
+ * - "InlineTextBox" under a text: a line of that text, once more;
+ * - "StaticText" under a button, a link or a heading, if all the texts under
+ *   it together are its name: the name once more. A text or a box that has a
+ *   detail of its own is shown.
+ *
+ * What is left out is only the line: what is in such a node is still shown.
+ * Ignored nodes are looked through: "in", "under" and "at the top" are said of
+ * the tree without them. A node whose parent is not in the tree, or does not
+ * list it, is read like the rest, after it and with no indent. Not told: a
+ * child that is listed and has no node; the shop's pages had none.
+ * Gives [{ node, line }].
+ */
+function linesOf(nodes) {
+  const byNodeId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const roleOf = (n) => n?.role?.value ?? 'no role';
+  const childrenOf = (n) => (n.childIds ?? []).map((id) => byNodeId.get(id)).filter(Boolean);
+  const letters = (text) => text.replace(/\s+/g, '');
+  const isText = (n) => roleOf(n) === 'StaticText' && !n.ignored;
+  const textsIn = (n) => (isText(n) ? n.name?.value ?? '' : childrenOf(n).map(textsIn).join(''));
+  const isPlain = (n, isEmpty) => ['generic', 'none'].includes(roleOf(n)) && !inOneLine(n.name?.value)
+    && detailsOf(n).every((d) => d === 'focusable=true' || (isEmpty && /^(live|atomic|relevant)=/.test(d)));
+  /**
+   * The lines of `n` and of what is under it, and whether they, or a text left
+   * out as a repeat, say something. `holder` is the nearest node round it that
+   * is not ignored, or null; `named` whether the name of one round it is told
+   * by the texts under that one.
+   */
+  const visit = (n, holder, named) => {
+    const role = roleOf(n);
+    const names = !n.ignored && ['button', 'link', 'heading'].includes(role) && letters(textsIn(n)) === letters(n.name?.value ?? '');
+    const under = childrenOf(n).map((child) => visit(child, n.ignored ? holder : n, named || names));
+    const lines = under.flatMap((u) => u.lines);
+    const says = under.some((u) => u.says) || (isText(n) && inOneLine(n.name?.value) !== '');
+    const drop = n.ignored || isPlain(n, !says)
+      || (role === 'RootWebArea' && !holder)
+      || (detailsOf(n).length === 0 && ((role === 'InlineTextBox' && roleOf(holder) === 'StaticText') || (role === 'StaticText' && named)));
+    if (drop) return { lines, says };
+    const line = [role === 'StaticText' ? 'text' : role, inOneLine(n.name?.value), ...detailsOf(n)].filter(Boolean).join(' ');
+    return { lines: [{ node: n, line }, ...lines.map((l) => ({ ...l, line: `  ${l.line}` }))], says: true };
+  };
+  const isLost = (n) => n.parentId && !byNodeId.get(n.parentId)?.childIds?.includes(n.nodeId);
+  return [
+    ...nodes.filter((n) => !n.parentId).map((n) => visit(n, null, false)),
+    // Something was round these, and it is not known what: not the top.
+    ...nodes.filter(isLost).map((n) => visit(n, {}, false)),
+  ].flatMap(({ lines }) => lines);
+}
+
+/**
+ * What Chromium's accessibility tree holds on the screen: linesOf, and after
+ * a line "current=<value>" where the element, or one round it, has
+ * aria-current, which Chromium's tree does not show.
  */
 async function screen(page) {
   const client = await page.context().newCDPSession(page);
   const { nodes } = await client.send('Accessibility.getFullAXTree');
-  const byNodeId = new Map(nodes.map((n) => [n.nodeId, n]));
-  const kept = /^(navigation|main|banner|region|complementary|contentinfo|heading|tablist|tabpanel|tab|button|link|StaticText)$/;
-  const found = [];
-  const visit = (n, inside) => {
-    if (!n) return;
-    const role = n.role?.value;
-    const take = !n.ignored && kept.test(role ?? '') && !(role === 'StaticText' && inside);
-    if (take) found.push(n);
-    for (const id of n.childIds ?? []) visit(byNodeId.get(id), inside || (take && /^(heading|tab|button|link)$/.test(role)));
-  };
-  visit(nodes.find((n) => !n.parentId), false);
   const out = [];
-  for (const n of found) {
-    const name = (n.name?.value ?? '').replace(/\s+/g, ' ').trim();
-    const selected = n.properties?.find((p) => p.name === 'selected')?.value?.value;
-    let current = null;
-    if (/^(button|link)$/.test(n.role.value)) {
-      const { object } = await client.send('DOM.resolveNode', { backendNodeId: n.backendDOMNodeId });
-      const { result } = await client.send('Runtime.callFunctionOn', {
-        objectId: object.objectId, functionDeclaration: 'function () { return this.getAttribute("aria-current"); }', returnByValue: true,
-      });
-      current = result.value;
-    }
-    const role = n.role.value === 'StaticText' ? 'text' : n.role.value;
-    out.push([role, name, selected ? 'selected' : '', current && current !== 'false' ? `current=${current}` : ''].filter(Boolean).join(' '));
+  for (const { node, line } of linesOf(nodes)) {
+    const { object } = await client.send('DOM.resolveNode', { backendNodeId: node.backendDOMNodeId });
+    const { result } = await client.send('Runtime.callFunctionOn', {
+      objectId: object.objectId,
+      functionDeclaration: 'function () { const e = this.nodeType === 1 ? this : this.parentElement; return e.closest("[aria-current]")?.getAttribute("aria-current") ?? null; }',
+      returnByValue: true,
+    });
+    out.push(line + (result.value ? ` current=${result.value}` : ''));
   }
   await client.detach();
   return out;
@@ -94,41 +170,89 @@ async function press(page, ...keys) {
   return stops;
 }
 
-const pageLines = (i) => [`text ${TEXTS[i]}`, `button ${ACTIONS[i]}`, 'text Activations: 0'];
-const tabs = (order, current) => ['tablist', ...order.map((i) => `tab ${NAMES[i]}${i === current ? ' selected' : ''}`)];
+const inside = (lines) => lines.map((line) => `  ${line}`);
+/** The page: the scroll view round it is a group with no name (Flutter's web engine gives each one that role). */
+const group = (i, ...first) => ['group', ...inside([...first, `text ${TEXTS[i]}`, `button ${ACTIONS[i]}`, 'text Activations: 0'])];
+const tabs = (order, current) => ['tablist', ...inside(order.map((i) => `tab ${NAMES[i]} selected=${i === current}`))];
 const front = (current) => [current, ...[0, 1, 2].filter((i) => i !== current)];
+const navigation = (lines) => ['navigation', ...inside(lines)];
+/** The route's element: no role, described by the screen's title where a node names the route (FL-304). */
+const route = (i, lines) => [`generic description=${NAMES[i]}`, ...inside(lines)];
 
-// slug -> what is on the screen of the destination `i`, in order.
+// slug -> what is on the screen of the destination `i`, in order, each line
+// two spaces deeper than what it is in.
 const EXPECTED = {
-  'good-navigation-bar': (i) => ['button Back', `heading ${NAMES[i]}`, ...pageLines(i), 'navigation', ...tabs([0, 1, 2], i)],
+  'good-navigation-bar': (i) => ['button Back', `heading ${NAMES[i]}`, ...group(i), ...navigation(tabs([0, 1, 2], i))],
   // The defect: the current one moves to the front.
-  'bad-order-changes': (i) => ['button Back', `heading ${NAMES[i]}`, ...pageLines(i), 'navigation', ...tabs(front(i), i)],
+  'bad-order-changes': (i) => ['button Back', `heading ${NAMES[i]}`, ...group(i), ...navigation(tabs(front(i), i))],
   // The defect: nothing says which one is current.
-  'bad-no-current': (i) => ['button Back', `heading ${NAMES[i]}`, ...pageLines(i), 'navigation', ...NAMES.map((n) => `button ${n}`)],
-  // The defect: no landmark, no heading, and the destinations first.
-  'bad-no-bypass': (i) => ['button Back', ...tabs([0, 1, 2], i), `text ${NAMES[i]}`, ...pageLines(i)],
+  'bad-no-current': (i) => ['button Back', `heading ${NAMES[i]}`, ...group(i), ...navigation(NAMES.map((n) => `button ${n}`))],
+  // The defect: no landmark, no heading, and the destinations first. The
+  // title is no AppBar's here, and names the route itself.
+  'bad-no-bypass': (i) => route(i, ['button Back', ...tabs([0, 1, 2], i), ...group(i, `text ${NAMES[i]}`)]),
 };
 
+// An AppBar's title names its route on Linux, where CI runs, and not on a Mac
+// (FL-304): each case sets what the browser reports before the page loads.
+const PLATFORMS = { MacIntel: (slug, i) => EXPECTED[slug](i), 'Linux x86_64': (slug, i) => (slug === 'bad-no-bypass' ? EXPECTED[slug](i) : route(i, EXPECTED[slug](i))) };
+const report = (page, platform) => page.addInitScript((value) => {
+  Object.defineProperty(Navigator.prototype, 'platform', { get: () => value });
+}, platform);
+
 test.describe('each screen of the app, in reading order', () => {
-  for (const slug of SLUGS) {
-    test(`${slug}: landmark, heading, destinations and states`, async ({ page }) => {
-      await openApp(page, slug);
-      for (const i of [0, 1, 2]) {
-        if (i > 0) await choose(page, slug, i);
-        await expect.poll(() => screen(page), { message: NAMES[i] }).toEqual(EXPECTED[slug](i));
-        // The document's title follows the destination.
-        await expect(page).toHaveTitle(NAMES[i]);
-      }
-    });
+  for (const [platform, expected] of Object.entries(PLATFORMS)) {
+    for (const slug of SLUGS) {
+      test(`${slug}: landmark, heading, destinations and states, and nothing else (${platform})`, async ({ page }) => {
+        await report(page, platform);
+        await openApp(page, slug);
+        for (const i of [0, 1, 2]) {
+          if (i > 0) await choose(page, slug, i);
+          await expect.poll(() => screen(page), { message: NAMES[i] }).toEqual(expected(slug, i));
+          // The document's title follows the destination.
+          await expect(page).toHaveTitle(NAMES[i]);
+        }
+      });
+    }
   }
 
   test('control: a plain HTML nav of links, with aria-current="page", read by the same helper', async ({ page }) => {
     await page.setContent(`<!doctype html><title>Orders</title>
-      <nav><ul><li><a href="#h">Home</a></li><li><a href="#o" aria-current="page">Orders</a></li></ul></nav>
+      <nav><ul style="list-style: none"><li><a href="#h">Home</a></li><li><a href="#o" aria-current="page">Orders</a></li></ul></nav>
       <main><h1>Orders</h1><p>Three orders.</p></main>`);
     expect(await screen(page)).toEqual([
-      'navigation', 'link Home', 'link Orders current=page', 'main', 'heading Orders', 'text Three orders.',
+      'navigation', '  list', '    listitem', '      link Home', '    listitem', '      link Orders current=page',
+      'main', '  heading Orders', '  paragraph', '    text Three orders.',
     ]);
+  });
+
+  // Each put round the bar of the good example, in the page itself: a role
+  // that nobody listed, one with no name, and a plain element that says
+  // something. The last is the control: a plain element that says nothing.
+  test('control: whatever is put round the bar is a line, unless it says nothing', async ({ page }) => {
+    await openApp(page, 'good-navigation-bar');
+    const lines = EXPECTED['good-navigation-bar'](0);
+    const at = lines.indexOf('navigation');
+    await expect.poll(() => screen(page)).toEqual(lines);
+    for (const [attributes, line] of [
+      [{ role: 'dialog', 'aria-label': 'Where to' }, 'dialog Where to modal=false'],
+      [{ role: 'group' }, 'group'],
+      [{ role: 'toolbar' }, 'toolbar orientation=horizontal'],
+      [{ role: 'list' }, 'list'],
+      [{ 'aria-description': 'Where to' }, 'generic description=Where to'],
+      [{}, null],
+    ]) {
+      await page.getByRole('navigation').evaluate((nav, set) => {
+        const round = document.createElement('div');
+        round.id = 'round';
+        for (const [name, value] of Object.entries(set)) round.setAttribute(name, value);
+        nav.before(round);
+        round.append(nav);
+      }, attributes);
+      await expect.poll(() => screen(page), { message: line ?? 'nothing' })
+        .toEqual(line === null ? lines : [...lines.slice(0, at), line, ...inside(lines.slice(at))]);
+      await page.evaluate(() => { const round = document.getElementById('round'); round.replaceWith(...round.childNodes); });
+    }
+    await expect.poll(() => screen(page)).toEqual(lines);
   });
 });
 
