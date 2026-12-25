@@ -61,11 +61,13 @@ TALKBACK_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "On each example that opens a screen, DOM focus on its button and VoiceOver's activation "
     "(VO-Space), then VO-Right from the Back button it lands on; on each other example DOM focus "
-    "on the button the walk starts from, then VO-Right. VoiceOver's last phrase is read every 50 ms "
-    "from the start of each command until 3 s after it ended (6 s as a screen opens), and the page read after each: what has focus, and "
-    "whether the part VoiceOver came to is in the view that scrolls: at least 16 pixels of its "
-    "height and 40 of its width, which does not say that the move brought it there. Every command is given to "
-    "Guidepup with its own capture off, so that these reads are the only ones"
+    "on the button the walk starts from, then VO-Right. VoiceOver's last phrase is read all "
+    "through the walk (web_tests/vo/listener.js) and belongs to the row whose command had begun when "
+    "the read began. A row lasts until 3 s after its command ended (6 s as a screen opens); what came "
+    "after that is marked '[late]', and is wrong if it is the page's speech. The page is read after "
+    "each row: what has focus, and whether the part VoiceOver came to is in the view that scrolls: at "
+    "least 16 pixels of its height and 40 of its width, which does not say that the move brought it "
+    "there"
 )
 
 VOICEOVER_IOS_METHOD = (

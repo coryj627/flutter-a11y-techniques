@@ -144,7 +144,8 @@ function inScroller(slug, row) {
 // (through F13's and F05's copies); keep them the same, but for two roles
 // of the help that committed recordings hold: "button, group", for
 // Cupertino's Back (S06), and "selectable text", for text; a place (", 3 of
-// 5") after the role; and the sentence on the more content menu.
+// 5") after the role; the second command of a list's hint; and the sentence
+// on the more content menu.
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
@@ -163,7 +164,8 @@ const HINT_SENTENCES = [
   /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|selectable text|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
-  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  // A list's hint has two commands (recorded in S08's probe, round 4).
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   // Its other sentence, as committed recordings hold it.
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];

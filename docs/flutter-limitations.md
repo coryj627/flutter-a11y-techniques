@@ -321,6 +321,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-823](#fl-823) | On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view | iOS | Observed |
 | [FL-824](#fl-824) | Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text | iOS | Not verified |
 | [FL-825](#fl-825) | On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it | Web | Observed |
+| [FL-826](#fl-826) | Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight | Android, iOS, Web | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -7129,7 +7130,8 @@ yet), **Fixed in x.y** (verified on that version).
   Flutter has no counterpart to CSS `scroll-padding`, the web's way to
   keep focused content clear of a sticky bar (technique C43); a custom
   `FocusTraversalPolicy.requestFocusCallback` that scrolls with an
-  `alignment` could serve, and was not tried.
+  `alignment` could serve, and was not tried ([FL-826](#fl-826) uses the
+  callback for something else).
 - How to read this entry: Flutter has not added a way to tell scrolling
   what part of a view is covered yet.
 - Upstream issue: not searched yet (D25).
@@ -12473,6 +12475,58 @@ yet), **Fixed in x.y** (verified on that version).
   not depending on where the row has been scrolled to.
 - Workaround, in the SDK: text that cannot wrap in a sliver, such as a
   one-word name, and room under the row (I14 `good-sideways-cards`).
+- Upstream issue: not searched yet (D25).
+
+## FL-826
+
+**Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted by I14's widget tests, on
+  the Android and iOS key maps, with the names "FL-826: with the callback
+  on neither group" and "on the box" (written to fail when Flutter changes
+  it). Measured in Chromium and WebKit
+  (`docs/evidence/probes/i14/web7.txt`), and on this app's own page layout
+  in a widget test as macOS
+  (`docs/evidence/probes/i14/page_tab_after_scroll.txt`). Found by I14's
+  Android test at 320 by 640, which did not find focus on the next button.
+  Framework source read: `widgets/focus_traversal.dart`,
+  `widgets/scroll_position.dart`.
+- WCAG: 2.4.7 Focus Visible. The control has focus and an indicator, and
+  neither is on the screen.
+- What happens: someone scrolls with the mouse's wheel, the everyday way,
+  or with Page Down, and then presses Tab. Focus goes to the control after
+  the one that had it, which has been scrolled away, and the view does not
+  move. In I14 `good-controls-inside` without the workaround, 320 by 640:
+  with the box scrolled to its end, the next three presses of Tab each
+  gave focus to a button above the view; with it back at its start, four
+  presses of Shift+Tab each gave it to one below. In the sideways row, the
+  next three cards, both ways. The keys and the wheel gave the same.
+- Why (source read): the default `requestFocusCallback` calls
+  `Scrollable.ensureVisible` with `keepVisibleAtEnd` for Tab and
+  `keepVisibleAtStart` for Shift+Tab. The first scrolls only when the
+  control ends below the view's end, the second only when it starts above
+  its start. A control on the other side is left where it is.
+- Where: any `Scrollable`, up and down or sideways, and a whole page as
+  well as a box on it.
+- Effect: a keyboard user does not see where they are, and Enter presses
+  something they cannot see.
+- Workaround, in the SDK: `requestFocusCallback`, a documented parameter of
+  `ReadingOrderTraversalPolicy`, on a `FocusTraversalGroup`. The callback
+  gives focus and calls `Scrollable.ensureVisible` with both policies, the
+  end first and the start second, so that a control taller than the view
+  shows its start (`focusInView` in I14's examples; asserted by I14's
+  widget, web, Android and iOS tests, both directions).
+- **It must be on the group round the page and on every group inside it.**
+  A press of Tab uses the policy of the group that focus is in: the
+  callback on the box's group alone does not help focus come into a
+  scrolled box from outside, and on the page's group alone it does not
+  help between two controls in the box (I14's widget tests "FL-826").
+- In this app: I14's two examples have it on their own groups.
+  `PageScaffold`, the page round every example, does not, so focus that
+  comes into a scrolled box from outside is not covered here.
+- Not run: the default on Android and iOS outside widget tests and the one
+  Android run above; other browsers; the arrow keys, which move focus by
+  direction and use the same callback.
 - Upstream issue: not searched yet (D25).
 
 ## FL-890

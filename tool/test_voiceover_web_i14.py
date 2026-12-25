@@ -100,13 +100,14 @@ def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
 # For each scenario of a list, prints one line: the real walk of one example,
 # once whole (`fail` null) or with one awaited call failing, then the
 # attempt's afterEach and a retry in which everything is right. The scenario,
-# each but the last three by row: `phrases`, what the row says, one a poll
+# by row where it says a row: `phrases`, what the row says, one a poll
 # from the end of its command, or `delay` ms after it (default: its first
 # expected list); `during`, what is said while the command still runs, which
 # then takes one poll for each; `late`, what is said after the row's closing
 # read; `seen`, readings of the page in place of STATE's; `failsAfter`, a row
 # whose command fails once it has run so long, and `then`, what is said
-# after that; '' anywhere is a phrase cleared. `slow` and `insert` are the
+# after that; '' anywhere is a phrase cleared. `lastFails` is true for the
+# last read of the walk to fail. `slow` and `insert` are the
 # stand-in's.
 #
 # `mode` "sweep" fails each call in turn. `seen` is the call that made the
@@ -242,7 +243,7 @@ if (sc.mode === 'sweep') {
   }
   console.log(JSON.stringify({ ran, nBad: bad.length, bad: bad.slice(0, 3), kept: Object.values(kept) }));
 } else {
-  const got = await run(null);
+  const got = await run(sc.lastFails ? (await run(null)).calls.length - 1 : null);
   console.log(JSON.stringify({ lines: got.lines, firstWrong: got.firstWrong, verdicts: got.verdicts, calls: got.calls }));
 }
 }
@@ -470,6 +471,24 @@ class TheWalk(WalkCase):
 
         self.each(scenarios, check)
 
+    def test_nothing_is_right_until_the_walk_has_gone_on_from_it(self):
+        # Its last read failed: what that would have given is not known.
+        def check(sc, got):
+            *before, last = expected()[sc["slug"]]
+            self.assertIn("[verdict incomplete]", record_of(got, sc["slug"], last))
+            for r in before:
+                self.assertIn("[verdict right]", record_of(got, sc["slug"], r))
+            self.assert_result(got, sc["slug"], "PASS")
+
+        self.each([{"slug": slug, "lastFails": True} for slug in expected()], check)
+
+    def test_a_wrong_reading_beats_a_mixed_notification(self):
+        def check(sc, got):
+            self.assertIn("[verdict wrong]", record_of(got, sc["slug"], "elm"))
+            self.assert_result(got, sc["slug"], "FAIL")
+
+        self.each([{"slug": "good-sideways-cards", "during": {"elm": [MIXED]}, "seen": {"elm": {"focus": "nowhere"}}}], check)
+
     def test_late_page_speech_beside_a_notification_is_wrong(self):
         late = call(WALKS, f"w.lateFault('good-sideways-cards', 'elm', {json.dumps([MIXED, 'Fern button'])})")
         self.assertEqual(late["verdict"], "wrong")
@@ -546,6 +565,17 @@ class TheJudge(unittest.TestCase):
                 with self.subTest(hint=hint):
                     self.assertEqual(judge("good-material", "booking", [*want("good-material", "booking"), hint]), "right")
                     self.assertEqual(judge("good-material", "booking", [hint]), "incomplete")
+
+    def test_the_hint_of_a_list_has_two_commands(self):
+        # As recorded in docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt.
+        birch = want("good-sideways-cards", "birch")
+        move = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
+        for hint in (move, f"{move}.", f"You are currently on a list, inside of web content. {move}."):
+            with self.subTest(hint=hint):
+                self.assertEqual(judge("good-sideways-cards", "birch", [*birch, hint]), "right")
+                self.assertEqual(judge("good-sideways-cards", "birch", [f"{hint} {birch[0]}"]), "right")
+                self.assertEqual(judge("good-sideways-cards", "birch", [hint]), "incomplete")
+                self.assertEqual(judge("good-sideways-cards", "birch", [*birch, f"{hint} Fern button"]), "wrong")
 
     def test_a_row_is_not_the_next_ones(self):
         for slug, rows in expected().items():

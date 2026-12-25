@@ -60,6 +60,12 @@ with a single tap as well as a swipe.
   focused control and no further
   ([FL-821](../flutter-limitations.md#fl-821)): with focus on a card of a
   sideways row, Page Down moves neither the row nor the page.
+- **All three.** Tab scrolls only towards the end of a view and Shift+Tab
+  only towards its start, so after a wheel or Page Down focus can go to a
+  control out of sight ([FL-826](../flutter-limitations.md#fl-826)). The
+  box and the row work round it in their own `FocusTraversalGroup`s. The
+  page round them is the app's and does not: entering a scrolled box from
+  outside is not covered here.
 - **iOS.** Apple's Full Keyboard Access is not part of the claim: what the
   examples do there was not verified
   ([FL-824](../flutter-limitations.md#fl-824)). Tested with a hardware
@@ -74,10 +80,10 @@ with a single tap as well as a swipe.
 - **Android.** In `good-cupertino` the bar's unnamed outer Back is the one
   that takes keyboard focus (FL-303): a defect met, not called a failure of
   4.1.2 there.
-- **Web.** The browser tab keeps the title of the screen that `good-material`
-  and `good-cupertino` open after it closes
-  ([FL-300](../flutter-limitations.md#fl-300)). In `good-cupertino` Enter does not press Done, a
-  `CupertinoButton`; Space does
+- **Web.** The browser tab keeps the title of the screen that
+  `good-material` and `good-cupertino` open after it closes
+  ([FL-300](../flutter-limitations.md#fl-300)). In `good-cupertino` Enter
+  does not press Done, a `CupertinoButton`; Space does
   ([FL-002](../flutter-limitations.md#fl-002)). C01's workaround is not
   added here, as in C14: it is a fill outside the widget's own parameters.
 
@@ -105,6 +111,9 @@ How each applies:
   allows a part of a page to scroll sideways when each piece in it fits
   320 pixels, as cards in a row do. `good-sideways-cards` is such a row:
   its cards are 200 wide and nothing else on the page scrolls sideways.
+- **2.4.7 Focus Visible** is [V14](V14-focus-indicators.md)'s. It is met
+  here as a condition on R1: focus has to be on the screen, also after the
+  view was scrolled away from it (FL-826).
 - **2.5.7.** The criterion excepts dragging "determined by the user agent
   and not modified by the author", and
   [Understanding 2.5.7](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
@@ -141,7 +150,8 @@ Flutter references for the mechanisms used:
 [`PrimaryScrollController`](https://api.flutter.dev/flutter/widgets/PrimaryScrollController-class.html),
 [`ScrollAction`](https://api.flutter.dev/flutter/widgets/ScrollAction-class.html),
 [`RawScrollbar`](https://api.flutter.dev/flutter/widgets/RawScrollbar-class.html),
-[`FocusTraversalGroup`](https://api.flutter.dev/flutter/widgets/FocusTraversalGroup-class.html).
+[`FocusTraversalGroup`](https://api.flutter.dev/flutter/widgets/FocusTraversalGroup-class.html),
+[`FocusTraversalPolicy.requestFocusCallback`](https://api.flutter.dev/flutter/widgets/FocusTraversalPolicy/requestFocusCallback.html).
 
 ## 5. Examples
 
@@ -154,8 +164,8 @@ screen, six in a box.
 | --- | --- | --- | --- | --- |
 | `good-material` | Material | A button opens a screen of text with a Done button under it. The scroll keys move the text with focus nowhere, on Back, or on Done | `SingleChildScrollView(primary: true)` | R1 |
 | `good-cupertino` | Cupertino | The same screen in a `CupertinoPageScaffold` | The same | R1 |
-| `good-controls-inside` | Widgets layer | A box 240 pixels high on a page, with a Save button at the end of each of its six parts. Tab goes from button to button, bringing each into view, and with focus on one the scroll keys move the box | Nothing but the buttons; a `FocusTraversalGroup` keeps Tab in order as the box scrolls (FL-422) | R1 |
-| `good-sideways-cards` | Widgets layer | Six cards, each a button 200 pixels wide, in a sideways row with a scrollbar that is always shown. Tab brings each card into view; one tap on the track moves the row by most of its width | `RawScrollbar(thumbVisibility: true, trackVisibility: true, interactive: true)` with colours of 3:1 or more | R1, R3, R4 |
+| `good-controls-inside` | Widgets layer | A box 240 pixels high on a page, with a Save button at the end of each of its six parts. Tab goes from button to button, bringing each into view, and with focus on one the scroll keys move the box | Nothing but the buttons; a `FocusTraversalGroup` keeps Tab in order as the box scrolls (FL-422), and its policy's `requestFocusCallback` keeps what Tab reaches in view (FL-826) | R1 |
+| `good-sideways-cards` | Widgets layer | Six cards, each a button 200 pixels wide, in a sideways row with a scrollbar that is always shown. Tab brings each card into view; one tap on the track moves the row by most of its width | `RawScrollbar(thumbVisibility: true, trackVisibility: true, interactive: true)` with colours of 3:1 or more; the same `requestFocusCallback` (FL-826) | R1, R3, R4 |
 
 `primary: true` is said because the default differs: a vertical scroll
 view with no controller is the route's primary one on Android and iOS and
@@ -192,11 +202,11 @@ Not built:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. The three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control, and a read-only `TextField` scrolled to its last line and back with its text in the semantics (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
+| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. After the wheel, and in the box after the scroll keys, Tab and Shift+Tab bring each control into view; which groups need the callback, and that a control taller than the view shows its start (FL-826). The other three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control, and a read-only `TextField` scrolled to its last line and back with its text in the semantics (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
 | L3, a screen of text | On the web and iOS: the first key moves the text, all of the last part comes into view, and the way back. That every part between them is shown is checked by L1, and on Android here too. |
-| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
-| L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. |
-| L3 iOS | The keys, Tab and taps of L1 with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control. On the screens of text the rounds are after no Tab, one and two: which button has focus after each is checked by L1 and not here, as XCUITest does not see focus and both buttons close the screen. |
+| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Tab and Shift+Tab after the scroll keys and after the wheel (FL-826). Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
+| L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. Tab and Shift+Tab after Page Down and Page Up in the box, and after taps on the track in the row (FL-826). |
+| L3 iOS | The keys, Tab and taps of L1 with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control; Tab and Shift+Tab after the box was scrolled with them and the row with taps on its track (FL-826). On the screens of text the rounds are after no Tab, one and two: which button has focus after each is checked by L1 and not here, as XCUITest does not see focus and both buttons close the screen. |
 | L4 TalkBack | The button that opens a screen, then the screen's name and Back as it opens; its first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
 | L4 VoiceOver iOS | Each walk forward from the title or the heading to the line after the text: a stop with no speech, then every part in view when it opened, in order and whole, then what follows. That the walk leaves out parts out of view is asserted too, as FL-823's measurement, so that a change is noticed. |
 | L4 VoiceOver web | Section 6.1. |
@@ -215,9 +225,16 @@ with `STATE`: what has DOM focus, and whether the part VoiceOver came to
 is in the view that scrolls: `inView: yes` means at least 16 pixels of its
 height and 40 of its width. That does not say that the move brought it
 there. Only `fern`, `hazel` and `save-luggage` start with less in view;
-`elm` starts with 64 of its 200 pixels. The walk is F05's: every phrase is judged as
-it is heard, a wrong one is final, and speech that is missing is judged
-when the row's capture ends.
+`elm` starts with 64 of its 200 pixels.
+
+`web_tests/vo/listener.js` reads VoiceOver from the first row's command to
+the end of the walk, beside whatever the walk awaits. A row lasts from its
+command until 3 seconds after it ended (6 for `opened`), and a closing
+read; what comes after that, up to the next row's command, is late, and is
+wrong if it is page speech. Every phrase is judged as it is heard, a wrong
+one is final, and speech that is missing is judged when the row has
+closed. A row whose command failed never closes, so it is incomplete and
+not silent.
 
 | Example | Row | Required (whole), both browsers | Allowed besides |
 | --- | --- | --- | --- |
@@ -248,12 +265,10 @@ as the name of the button that opened the screen, is wrong. No "group" is
 allowed on any other row. A macOS notification alone is left out; read
 together with page speech, during the row or late, it makes a row that is
 not wrong incomplete, to record again. Words said again after VoiceOver's
-last phrase was empty are new speech.
-A row where only a hint was heard is incomplete too, and never right. Every
-command is sent with Guidepup's own capture off, and the walk's reads start
-with the command and not after it, so that nothing said while it runs is
-missed; and a row that was wrong when its capture ended stays wrong
-whatever is said after it.
+last phrase was empty are new speech. A row where only a hint was heard is
+incomplete too, and never right. Every command is sent with Guidepup's own
+capture off. `tool/test_voiceover_web_i14.py` runs this walk with a wrong
+phrase at every moment of it, and with every await slow and failing.
 
 The phrases in the table are predictions from the web tree and from what
 other techniques recorded. No web VoiceOver recording of I14 exists yet.
@@ -294,8 +309,8 @@ The probe, its fixtures and its raw output are in
   its focus shows, and TalkBack and VoiceOver read its label and all of its
   text in one stop. `SelectableText` and a read-only `CupertinoTextField`
   did the same with nothing to show their focus.
-- **The same on the web** (Chromium and WebKit). `SelectionArea`, a read-only `TextField` and `SelectableText`
-  with a `focusNode` take focus, and Page Down and Page Up brought every
+- **The same on the web** (Chromium and WebKit). `SelectionArea`, a
+  read-only `TextField` and `SelectableText` with a `focusNode` take focus, and Page Down and Page Up brought every
   line into view and back; Tab passed the same text in a scroll view. In
   the page at rest, with nothing focused, only the `SelectionArea`'s text
   was there. Only the `TextField` showed that it had focus.
@@ -305,13 +320,23 @@ The probe, its fixtures and its raw output are in
   the box's first button to the button after the box and back into the box,
   over and over, on all three platforms (FL-422). `good-controls-inside`
   has the group.
+- **Tab after scrolling** (FL-826). With the default policy Tab from Save
+  Booking, with the box scrolled to its end, gave focus to three buttons in
+  turn that were above the view, in Chromium and WebKit, after Page Down
+  and after the wheel; Shift+Tab from the other end, and the cards, the
+  same (`web7.txt`). The examples had this fault until the Android test at
+  320 by 640 found it.
 - **V06 `good-scrolling-table`** without buttons, as merged in wave 5: no
   key moved it on Android at 320 by 640, nor in WebKit at 360 by 740;
   Chromium stopped on it by itself because it ended the page (FL-820). On
   an iPhone 17 it fitted.
 - **The app's own pages** set no `primary: true` when they were probed, so
   in a desktop browser Page Down did nothing until focus was inside the
-  page.
+  page. They set it now, but for the page round an example, which keeps
+  Flutter's default. On the web `primary: true` takes the arrow keys from a
+  control that has the browser's focus and none of Flutter's, such as a
+  `CupertinoSlider` ([FL-890](../flutter-limitations.md#fl-890)); Back and
+  Done are not such controls.
 - **The scrollbar.** One tap on a `RawScrollbar`'s track pages the row on
   all three platforms. On iOS a `Scrollbar` and a `CupertinoScrollbar` do
   not (FL-822).

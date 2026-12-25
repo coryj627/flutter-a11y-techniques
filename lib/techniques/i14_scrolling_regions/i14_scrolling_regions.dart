@@ -24,7 +24,12 @@ final i14ScrollingRegions = Technique(
       'and one utterance, and it holds plain text only, no headings and no '
       'controls. A scroll key goes only to the nearest scroll view round '
       'the focused control, and is used up there when that one scrolls the '
-      'other way or is at its end (limitation FL-821). In good-cupertino '
+      'other way or is at its end (limitation FL-821). '
+      'Tab scrolls only towards the end of a view, so after the '
+      'view was scrolled away it can leave focus out of sight; the good '
+      'examples correct that inside the box and the row, not for focus '
+      'that comes in from the page (limitation FL-826). '
+      'In good-cupertino '
       'the navigation bar\'s own Back button takes the keyboard\'s focus in '
       'an element with no name (limitation FL-303).',
     ),
@@ -38,7 +43,12 @@ final i14ScrollingRegions = Technique(
           'its text is one stop and one utterance, and it holds plain text '
           'only, no headings and no controls. A scroll key goes only to the '
           'nearest scroll view round the focused control (limitation '
-          'FL-821). This is for a hardware '
+          'FL-821). '
+          'Tab scrolls only towards the end of a view, so after the '
+          'view was scrolled away it can leave focus out of sight; the good '
+          'examples correct that inside the box and the row, not for focus '
+          'that comes in from the page (limitation FL-826). '
+          'This is for a hardware '
           'keyboard with Full Keyboard Access off; with it on nothing was '
           'verified (limitation FL-824). In the simulator VoiceOver\'s move '
           'forward, sent through XCTest, left out what was out of view '
@@ -58,7 +68,12 @@ final i14ScrollingRegions = Technique(
       'that shows no focus (limitation FL-245). A scroll key goes only to '
       'the nearest scroll view round the focused control, and is used up there '
       'when that one scrolls the other way or is at its end (limitation '
-      'FL-821). In good-cupertino Space presses Done and Enter does not '
+      'FL-821). '
+      'Tab scrolls only towards the end of a view, so after the '
+      'view was scrolled away it can leave focus out of sight; the good '
+      'examples correct that inside the box and the row, not for focus '
+      'that comes in from the page (limitation FL-826). '
+      'In good-cupertino Space presses Done and Enter does not '
       '(limitation FL-002). In good-material and good-cupertino the browser '
       'tab keeps the title of the opened screen after it closes (limitation '
       'FL-300).',
@@ -113,6 +128,10 @@ final i14ScrollingRegions = Technique(
     SourceLink(
       'Flutter API: ScrollAction',
       'https://api.flutter.dev/flutter/widgets/ScrollAction-class.html',
+    ),
+    SourceLink(
+      'Flutter API: FocusTraversalPolicy.requestFocusCallback',
+      'https://api.flutter.dev/flutter/widgets/FocusTraversalPolicy/requestFocusCallback.html',
     ),
     SourceLink(
       'Flutter API: RawScrollbar',
