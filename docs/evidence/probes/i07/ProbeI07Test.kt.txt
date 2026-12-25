@@ -1,0 +1,139 @@
+// I07 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i07/ProbeI07Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). Each fixture shows "pNN value: N" and
+// "pNN changes: N", and its control has the id "pNN-control".
+//
+// tree(): the control's node, then the scroll-forward and scroll-backward
+// actions (what TalkBack's adjust sends), with every different description
+// read in the two seconds after each.
+// keys(): keys from `input keyevent`: Tab n times and then the Right arrow.
+// ends(): p01's and p10's step buttons at a limit, with keyboard focus.
+// talkBack(): TalkBack's focus kept on the control, up and down, three times.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private const val FORWARD = AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+private const val BACKWARD = AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+
+@RunWith(AndroidJUnit4::class)
+class ProbeI07Test : TechniqueTest("I07") {
+    private val ids = (1..11).map { "p%02d".format(it) }
+
+    private fun log(s: String) = Log.i("I07PROBE", s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-value" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun control(id: String) = nodeInAnyWindow("$id-control")
+
+    private fun state(id: String) =
+        "${nodeInAnyWindow("$id-value").name()}, ${nodeInAnyWindow("$id-changes").name()}"
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val actions = n.actionList.mapNotNull {
+            when (it.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                FORWARD -> "scrollForward"
+                BACKWARD -> "scrollBackward"
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id -> "setProgress"
+                else -> null
+            }
+        }
+        return "${n.type()} desc=\"${n.name().replace("\n", "\\n")}\" state=\"${n.stateDescription ?: ""}\" " +
+            "range=${n.rangeInfo} focusable=${n.isFocusable} $actions"
+    }
+
+    /** Every different description in the two seconds after [action], with the milliseconds. */
+    private fun act(id: String, action: Int): String {
+        val seen = mutableListOf<String>()
+        val start = System.currentTimeMillis()
+        val done = control(id).performAction(action)
+        var last: String? = null
+        while (System.currentTimeMillis() - start < 2_000) {
+            val now = control(id).name()
+            if (now != last) seen += "${System.currentTimeMillis() - start} ms \"$now\""
+            last = now
+        }
+        return "performed=$done $seen; ${state(id)}"
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            log("$id start: ${describe(control(id))}")
+            log("$id forward: ${act(id, FORWARD)}")
+            log("$id backward: ${act(id, BACKWARD)}")
+            log("$id end: ${describe(control(id))}")
+        }
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(700)
+    }
+
+    private fun focused() = all().filter { it.isFocused }.map { it.name().ifEmpty { it.viewIdResourceName ?: it.type() } }
+
+    @Test
+    fun keys() {
+        for (id in listOf("p01", "p04", "p05", "p07", "p11")) {
+            for (n in 2..4) {
+                launch(id)
+                repeat(n) { key("TAB") }
+                val at = focused()
+                key("DPAD_RIGHT")
+                log("$id Tab x$n, focused $at, Right: focused ${focused()}; ${state(id)}")
+            }
+        }
+    }
+
+    @Test
+    fun ends() {
+        launch("p01")
+        repeat(8) { if (focused() != listOf("Larger")) key("TAB") }
+        for (i in 1..4) {
+            log("p01 focused ${focused()}; ${state("p01")}; Larger enabled=${named("Larger").isEnabled} click=${named("Larger").hasClickAction()}")
+            key("SPACE")
+        }
+        log("p01 focused ${focused()}; ${state("p01")}")
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        fun mark(marker: String) = Log.i(talkBackTag, "FOCUS $marker")
+        for (id in ids) {
+            launch(id)
+            Thread.sleep(6_000)
+            mark("$id-control")
+            talkBackFocus(id) { control(id) }
+            Thread.sleep(5_000)
+            val rounds = if (id == "p01" || id == "p03" || id == "p06") 3 else 1
+            for (r in 1..rounds) for ((name, action) in listOf("up" to FORWARD, "down" to BACKWARD)) {
+                mark("$id-$name$r")
+                val done = control(id).performAction(action)
+                Thread.sleep(4_000)
+                log("$id $name$r performed=$done kept=${control(id).isAccessibilityFocused} \"${control(id).name()}\"; ${state(id)}")
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}

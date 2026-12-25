@@ -99,6 +99,7 @@ example is added without a decision.
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
 | [I04 Keyboard actions and shortcuts](#i04-keyboard-actions-and-shortcuts) | 3 | 3 | 0 | 0 |
+| [I07 Adjustable (increase / decrease)](#i07-adjustable-increase--decrease) | 2 | 0 | 0 | 2 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
@@ -128,7 +129,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 206 | 56 | 15 | 135 |
+| All | 208 | 56 | 15 | 137 |
 
 ## C01 Button
 
@@ -509,6 +510,15 @@ Flagged: `good-on-focus`, `good-turn-off`, `good-remap`.
 | `good-on-focus` | The keys of a thumbnail strip: a `Shortcuts` mapping Left, Right, Home, End, and F to intents, and `Actions` for them | None: no widget has a strip with keys of its own | none | R1, R2, R3, R4, R5, R6: Android Compose: Keyboard Actions, MDN: Keyboard-navigable JavaScript widgets, APG: Toolbar, WCAG 2.2: 2.1.4, Understanding 2.1.4, WCAG 2.2 glossary, EditableText's documentation on shortcuts and text input | custom |
 | `good-turn-off` | A `CallbackShortcuts` for F that a switch turns off; the strip's keys in a `Focus(onKeyEvent:)`; a `Shortcuts` that keeps F for the text field | None | A shortcut above a text field takes its key ([FL-460](flutter-limitations.md#fl-460)); [FL-464](flutter-limitations.md#fl-464) | R1, R2, R3, R4, R5, R6: Android Compose: Keyboard Actions, MDN: Keyboard-navigable JavaScript widgets, APG: Toolbar, WCAG 2.2: 2.1.4, Understanding 2.1.4, WCAG 2.2 glossary, EditableText's documentation on shortcuts and text input | custom |
 | `good-remap` | A `CallbackShortcuts` bound to F or to Control+F; the strip's keys in a `CallbackShortcuts` | None | [FL-460](flutter-limitations.md#fl-460); [FL-464](flutter-limitations.md#fl-464) | R1, R2, R3, R4, R5, R6: Android Compose: Keyboard Actions, MDN: Keyboard-navigable JavaScript widgets, APG: Toolbar, WCAG 2.2: 2.1.4, Understanding 2.1.4, WCAG 2.2 glossary, EditableText's documentation on shortcuts and text input | custom |
+
+## I07 Adjustable (increase / decrease)
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `Slider` with `divisions` and `semanticFormatterCallback`, merged with its text (`MergeSemantics`, through `TestId`), the visible value in `ExcludeSemantics` | `Slider` | none | R1, R2, R3, R4, R5, R6, R7: iOS AdjustableAction, Apple accessibilityIncrement(), MDN aria-valuetext, APG Slider | not custom |
+| `good-cupertino` | Nothing: a `CupertinoSlider` with `divisions`, merged with its text; `Semantics(value:, increasedValue:, decreasedValue:)` round it adds only words, and the slider keeps its own role and actions, which are the `onIncrease` and `onDecrease` those words' documentation asks for; two `CupertinoButton`s | `CupertinoSlider` | It has no parameter for the words of its value ([FL-691](flutter-limitations.md#fl-691)); it takes no keyboard focus ([FL-120](flutter-limitations.md#fl-120)) and no tap ([FL-121](flutter-limitations.md#fl-121)), which the buttons are for | R1, R2, R3, R4, R5, R6, R7: iOS AdjustableAction, Apple accessibilityIncrement(), MDN aria-valuetext, APG Slider | not custom |
 
 ## I08 Dismiss and escape
 

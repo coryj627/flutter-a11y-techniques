@@ -103,8 +103,8 @@ without changing the rating, probe r07, and no state); a row of buttons
 cannot take the radio group's keys without a hand-built shortcut, so the
 example became the slider with no value, framework widgets only.
 
-No Cupertino example: `CupertinoSlider` cannot word its value, which is
-always a percentage ([FL-691](../flutter-limitations.md#fl-691)), and takes
+No Cupertino example: `CupertinoSlider` has no parameter to word its value
+([FL-691](../flutter-limitations.md#fl-691), which now has a workaround, I07), and takes
 no keyboard focus ([FL-120](../flutter-limitations.md#fl-120)); a
 Cupertino radio row needs the labelled row F08 assembled by hand
 (borderline there). No widgets-layer example: a drawn rating with
@@ -177,7 +177,7 @@ button (FL-045), and iOS reads radio buttons as buttons (FL-047).
   VoiceOver on iOS "Rating adjustable …", then an empty utterance after
   each adjust gesture; VoiceOver on the web "1 slider Rating group" and "1
   slider", the stand-in number (FL-125).
-- `CupertinoSlider` is read "60%" with no way to word it (FL-691) and takes
+- `CupertinoSlider` is read "60%" with no parameter to word it (FL-691) and takes
   no focus (FL-120): no Cupertino example. `CupertinoRadio` in the probe
   did not change on VoiceOver's double tap on iOS (one observation, r05);
   not built, not pursued.

@@ -1,0 +1,81 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p01 start: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+12-24 13:09:46.780 25663 25663 I flutter : I07PROBE p01 value: 2.0
+p01 forward: performed=true [7 ms "Large, Text size"]; p01 value: 2.00, p01 changes: 1
+12-24 13:09:48.777 25663 25663 I flutter : I07PROBE p01 value: 1.0
+p01 backward: performed=true [2 ms "Medium, Text size"]; p01 value: 1.00, p01 changes: 2
+p01 end: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p02 start: android.widget.SeekBar desc="33%, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+12-24 13:09:53.359 25663 25663 I flutter : I07PROBE p02 value: 2.0
+p02 forward: performed=true [6 ms "67%, Text size"]; p02 value: 2.00, p02 changes: 1
+12-24 13:09:55.356 25663 25663 I flutter : I07PROBE p02 value: 1.0
+p02 backward: performed=true [3 ms "33%, Text size"]; p02 value: 1.00, p02 changes: 2
+p02 end: android.widget.SeekBar desc="33%, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p03 start: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+12-24 13:09:59.869 25663 25663 I flutter : I07PROBE p03 value: 2.0
+p03 forward: performed=true [10 ms "67%, Text size", 40 ms "Large, Text size"]; p03 value: 2.00, p03 changes: 1
+12-24 13:10:01.864 25663 25663 I flutter : I07PROBE p03 value: 1.0
+p03 backward: performed=true [2 ms "33%, Text size", 13 ms "Medium, Text size"]; p03 value: 1.00, p03 changes: 2
+p03 end: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p04 start: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+12-24 13:10:06.425 25663 25663 I flutter : I07PROBE p04 value: 2.0
+p04 forward: performed=true [4 ms "Large, Text size"]; p04 value: 2.00, p04 changes: 1
+12-24 13:10:08.423 25663 25663 I flutter : I07PROBE p04 value: 1.0
+p04 backward: performed=true [3 ms "Medium, Text size"]; p04 value: 1.00, p04 changes: 2
+p04 end: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p05 start: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p05 forward: performed=true [5 ms "Medium, Text size"]; p05 value: 1.00, p05 changes: 0
+p05 backward: performed=true [2 ms "Medium, Text size"]; p05 value: 1.00, p05 changes: 0
+p05 end: android.widget.SeekBar desc="Medium, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p06 start: android.widget.SeekBar desc="1.00, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p06 forward: performed=true [6 ms "1.15, Text size", 15 ms "1.00, Text size"]; p06 value: 1.00, p06 changes: 0
+p06 backward: performed=true [2 ms "0.85, Text size", 12 ms "1.00, Text size"]; p06 value: 1.00, p06 changes: 0
+p06 end: android.widget.SeekBar desc="1.00, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p07 start: android.view.View desc="Medium, Text size" state="" range=null focusable=true []
+p07 forward: performed=false [3 ms "Medium, Text size"]; p07 value: 1.00, p07 changes: 0
+p07 backward: performed=false [1 ms "Medium, Text size"]; p07 value: 1.00, p07 changes: 0
+p07 end: android.view.View desc="Medium, Text size" state="" range=null focusable=true []
+p08 start: android.widget.SeekBar desc="Extra large, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p08 forward: performed=true [3 ms "Extra large, Text size"]; p08 value: 3.00, p08 changes: 0
+12-24 13:10:34.444 25663 25663 I flutter : I07PROBE p08 value: 2.0
+p08 backward: performed=true [4 ms "Large, Text size"]; p08 value: 2.00, p08 changes: 1
+p08 end: android.widget.SeekBar desc="Large, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p09 start: android.widget.SeekBar desc="Extra large, Text size" state="" range=null focusable=true [scrollBackward]
+p09 forward: performed=false [1 ms "Extra large, Text size"]; p09 value: 3.00, p09 changes: 0
+12-24 13:10:40.986 25663 25663 I flutter : I07PROBE p09 value: 2.0
+p09 backward: performed=true [9 ms "Large, Text size"]; p09 value: 2.00, p09 changes: 1
+p09 end: android.widget.SeekBar desc="Large, Text size" state="" range=null focusable=true [scrollForward, scrollBackward]
+p10 start: android.widget.SeekBar desc="Extra large, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p10 forward: performed=true [3 ms "Extra large, Text size"]; p10 value: 3.00, p10 changes: 0
+12-24 13:10:47.635 25663 25663 I flutter : I07PROBE p10 value: 2.0
+p10 backward: performed=true [3 ms "Large, Text size"]; p10 value: 2.00, p10 changes: 1
+p10 end: android.widget.SeekBar desc="Large, Text size" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p11 start: android.widget.SeekBar desc="20 dollars, Price" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+12-24 13:10:52.222 25663 25663 I flutter : I07PROBE p11 value: 35.5
+p11 forward: performed=true [5 ms "36 dollars, Price"]; p11 value: 35.50, p11 changes: 1
+12-24 13:10:54.221 25663 25663 I flutter : I07PROBE p11 value: 20.0
+p11 backward: performed=true [3 ms "20 dollars, Price"]; p11 value: 20.00, p11 changes: 2
+p11 end: android.widget.SeekBar desc="20 dollars, Price" state="" range=null focusable=true [click, scrollForward, scrollBackward]
+p01 Tab x2, focused [android.widget.FrameLayout, Back], Right: focused [android.widget.FrameLayout, Before p01]; p01 value: 1.00, p01 changes: 0
+p01 Tab x3, focused [android.widget.FrameLayout, Smaller], Right: focused [android.widget.FrameLayout, Larger]; p01 value: 1.00, p01 changes: 0
+p01 Tab x4, focused [android.widget.FrameLayout, Larger], Right: focused [android.widget.FrameLayout, Larger]; p01 value: 1.00, p01 changes: 0
+p04 Tab x2, focused [android.widget.FrameLayout, Before p04], Right: focused [android.widget.FrameLayout, Before p04]; p04 value: 1.00, p04 changes: 0
+12-24 13:11:21.837 26564 26564 I flutter : I07PROBE p04 value: 2.0
+p04 Tab x3, focused [android.widget.FrameLayout, Before p04], Right: focused [android.widget.FrameLayout, Before p04]; p04 value: 2.00, p04 changes: 1
+p04 Tab x4, focused [android.widget.FrameLayout, After p04], Right: focused [android.widget.FrameLayout, After p04]; p04 value: 1.00, p04 changes: 0
+p05 Tab x2, focused [android.widget.FrameLayout, Before p05], Right: focused [android.widget.FrameLayout, Before p05]; p05 value: 1.00, p05 changes: 0
+p05 Tab x3, focused [android.widget.FrameLayout, Before p05], Right: focused [android.widget.FrameLayout, Before p05]; p05 value: 1.00, p05 changes: 0
+p05 Tab x4, focused [android.widget.FrameLayout, After p05], Right: focused [android.widget.FrameLayout, After p05]; p05 value: 1.00, p05 changes: 0
+p07 Tab x2, focused [android.widget.FrameLayout, Before p07], Right: focused [android.widget.FrameLayout, Before p07]; p07 value: 1.00, p07 changes: 0
+p07 Tab x3, focused [android.widget.FrameLayout, After p07], Right: focused [android.widget.FrameLayout, After p07]; p07 value: 1.00, p07 changes: 0
+p07 Tab x4, focused [android.widget.FrameLayout, Back], Right: focused [android.widget.FrameLayout, Before p07]; p07 value: 1.00, p07 changes: 0
+p11 Tab x2, focused [android.widget.FrameLayout, Before p11], Right: focused [android.widget.FrameLayout, Before p11]; p11 value: 20.00, p11 changes: 0
+12-24 13:12:01.651 26564 26564 I flutter : I07PROBE p11 value: 35.5
+p11 Tab x3, focused [android.widget.FrameLayout, Before p11], Right: focused [android.widget.FrameLayout, Before p11]; p11 value: 35.50, p11 changes: 1
+p11 Tab x4, focused [android.widget.FrameLayout, After p11], Right: focused [android.widget.FrameLayout, After p11]; p11 value: 20.00, p11 changes: 0
+p01 focused [android.widget.FrameLayout, Smaller]; p01 value: 1.00, p01 changes: 0; Larger enabled=true click=true
+12-24 13:12:19.095 27826 27826 I flutter : I07PROBE p01 value: 0.0
+p01 focused [android.widget.FrameLayout, Before p01]; p01 value: 0.00, p01 changes: 1; Larger enabled=true click=true
+p01 focused [android.widget.FrameLayout, Before p01]; p01 value: 0.00, p01 changes: 1; Larger enabled=true click=true
+p01 focused [android.widget.FrameLayout, Before p01]; p01 value: 0.00, p01 changes: 1; Larger enabled=true click=true
+p01 focused [android.widget.FrameLayout, Before p01]; p01 value: 0.00, p01 changes: 1

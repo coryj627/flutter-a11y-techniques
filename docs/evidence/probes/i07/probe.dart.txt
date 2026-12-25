@@ -1,0 +1,286 @@
+// I07 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i07/probe.dart.txt): what Flutter's own adjustable
+// widgets give assistive technology, how big one step is, and what is read
+// after it. One setting throughout: "Text size", Small, Medium, Large,
+// Extra large (0 to 3), starting at Medium unless the fixture says so.
+//
+// One fixture per route, `/p01` to `/p11`; `/` lists them. Each fixture is a
+// Scaffold with a button "Before pNN", the control, identified
+// "pNN-control", a button "After pNN", and two lines the tests read:
+// "pNN value: N" (what the app holds) and "pNN changes: N" (how many times
+// it changed).
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+typedef Build = Widget Function(_FixtureState s);
+
+const sizes = ['Small', 'Medium', 'Large', 'Extra large'];
+
+String word(num i) => sizes[i.round().clamp(0, 3)];
+
+final Map<String, (String, double, Build)> fixtures = {
+  'p01': (
+    'CupertinoSlider, divisions 3, value, increasedValue and decreasedValue '
+        'in words round it, merged with its text; two step buttons',
+    1,
+    (s) => s.cupertino(Words.all, buttons: true),
+  ),
+  'p02': (
+    'CupertinoSlider, divisions 3, merged with its text, no words (control)',
+    1,
+    (s) => s.cupertino(Words.none),
+  ),
+  'p03': (
+    'p01 with value only: no increasedValue or decreasedValue',
+    1,
+    (s) => s.cupertino(Words.valueOnly),
+  ),
+  'p04': (
+    'Slider, divisions 3, semanticFormatterCallback, merged with its text',
+    1,
+    (s) => s.material(divisions: 3),
+  ),
+  'p05': (
+    'p04 with no divisions; onChanged and the formatter round',
+    1,
+    (s) => s.material(),
+  ),
+  'p06': (
+    'p05 with a formatter that does not round, two decimals',
+    1,
+    (s) => s.material(format: (v) => v.toStringAsFixed(2)),
+  ),
+  'p07': (
+    'Semantics(label:, value:, excludeSemantics: true) round a CupertinoSlider',
+    1,
+    (s) => s.noAdjust(),
+  ),
+  'p08': ('p04 starting at its last value', 3, (s) => s.material(divisions: 3)),
+  'p09': (
+    'CupertinoPicker of the four sizes, starting at its last',
+    3,
+    (s) => s.picker(),
+  ),
+  'p10': (
+    'p01 starting at its last value',
+    3,
+    (s) => s.cupertino(Words.all, buttons: true),
+  ),
+  'p11': (
+    'Slider 20 to 330, whole dollars, no divisions: the sample of '
+        'semanticFormatterCallback',
+    20,
+    (s) => s.dollars(),
+  ),
+};
+
+enum Words { none, valueOnly, all }
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.indigo),
+    onGenerateRoute: (settings) {
+      final name = (settings.name ?? '/').replaceFirst('/', '');
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => fixtures.containsKey(name)
+            ? FixtureScreen(id: name)
+            : const HomeScreen(),
+      );
+    },
+  );
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('I07 probe home')),
+    body: ListView(
+      children: [
+        for (final MapEntry(key: id, value: (title, _, _)) in fixtures.entries)
+          ListTile(
+            title: Text('$id $title'),
+            onTap: () => Navigator.pushNamed(context, '/$id'),
+          ),
+      ],
+    ),
+  );
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  late double value = fixtures[widget.id]!.$2;
+  int changes = 0;
+
+  String get id => widget.id;
+
+  void set(double v) {
+    if (v == value) return;
+    setState(() {
+      value = v;
+      changes++;
+    });
+    debugPrint('I07PROBE $id value: $value');
+  }
+
+  void setRounded(double v) => set(v.roundToDouble());
+
+  Widget _merged(List<Widget> children) => MergeSemantics(
+    child: Semantics(
+      identifier: '$id-control',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: children,
+      ),
+    ),
+  );
+
+  Widget cupertino(Words words, {bool buttons = false}) {
+    Widget slider = SizedBox(
+      width: double.infinity,
+      child: CupertinoSlider(
+        value: value,
+        max: 3,
+        divisions: 3,
+        onChanged: setRounded,
+      ),
+    );
+    if (words != Words.none) {
+      final all = words == Words.all;
+      slider = Semantics(
+        value: word(value),
+        increasedValue: all ? word(value + 1) : null,
+        decreasedValue: all ? word(value - 1) : null,
+        child: slider,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _merged([
+          const Text('Text size'),
+          slider,
+          ExcludeSemantics(child: Text(word(value))),
+        ]),
+        if (buttons)
+          Wrap(
+            spacing: 8,
+            children: [
+              CupertinoButton.tinted(
+                onPressed: value > 0 ? () => set(value - 1) : null,
+                child: const Text('Smaller'),
+              ),
+              CupertinoButton.tinted(
+                onPressed: value < 3 ? () => set(value + 1) : null,
+                child: const Text('Larger'),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget material({int? divisions, String Function(double)? format}) =>
+      _merged([
+        const Text('Text size'),
+        Slider(
+          value: value,
+          max: 3,
+          divisions: divisions,
+          semanticFormatterCallback: format ?? word,
+          onChanged: setRounded,
+        ),
+        ExcludeSemantics(child: Text(word(value))),
+      ]);
+
+  Widget noAdjust() => Semantics(
+    identifier: '$id-control',
+    label: 'Text size',
+    value: word(value),
+    excludeSemantics: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Text size'),
+        CupertinoSlider(
+          value: value,
+          max: 3,
+          divisions: 3,
+          onChanged: setRounded,
+        ),
+        Text(word(value)),
+      ],
+    ),
+  );
+
+  Widget picker() => _merged([
+    const Text('Text size'),
+    SizedBox(
+      height: 160,
+      child: CupertinoPicker(
+        itemExtent: 40,
+        scrollController: _wheel,
+        onSelectedItemChanged: (i) => set(i.toDouble()),
+        children: [for (final s in sizes) Center(child: Text(s))],
+      ),
+    ),
+  ]);
+
+  late final _wheel = FixedExtentScrollController(initialItem: value.round());
+
+  Widget dollars() => _merged([
+    const Text('Price'),
+    Slider(
+      value: value,
+      min: 20,
+      max: 330,
+      semanticFormatterCallback: (v) => '${v.round()} dollars',
+      onChanged: set,
+    ),
+    ExcludeSemantics(child: Text('\$${value.toStringAsFixed(2)}')),
+  ]);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('$id probe')),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 16,
+        children: [
+          TextButton(onPressed: () {}, child: Text('Before $id')),
+          fixtures[id]!.$3(this),
+          TextButton(onPressed: () {}, child: Text('After $id')),
+          Semantics(
+            identifier: '$id-value',
+            child: Text('$id value: ${value.toStringAsFixed(2)}'),
+          ),
+          Semantics(
+            identifier: '$id-changes',
+            child: Text('$id changes: $changes'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

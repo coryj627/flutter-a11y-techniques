@@ -81,7 +81,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-035](#fl-035) | A checkbox is a switch for VoiceOver on iOS | iOS | Confirmed (source read) |
 | [FL-036](#fl-036) | No way to reword the state of a switch or checkbox; `value` on one is handled three different ways | All | Confirmed |
 | [FL-037](#fl-037) | On web a `value` is appended to the accessible name | Web | Confirmed |
-| [FL-038](#fl-038) | On Android an adjustable node shows `increasedValue` as its value straight after the action | Android | Confirmed (source read) |
+| [FL-038](#fl-038) | On Android an adjustable node shows `increasedValue` as its value straight after the action, and it is what TalkBack says | Android | Confirmed |
 | [FL-039](#fl-039) | On Android a hint is the end of the content description, not a hint | Android | Confirmed (source read) |
 | [FL-040](#fl-040) | `Semantics(hint:)` around a Material button stays on a node of its own | All | Confirmed |
 | [FL-041](#fl-041) | On web a hint on a node with no label is not rendered, unless the node is a text field | Web | Confirmed (source read) |
@@ -289,7 +289,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-681](#fl-681) | A one-choice `SegmentedButton` has no radio group's keyboard: each segment is a Tab stop, and the arrow keys move focus without choosing on Android and iOS and do nothing on the web | All | Confirmed |
 | [FL-682](#fl-682) | A segment in `disabledChildren` of a Cupertino segmented control is not reported disabled: it has no enabled state, keeps its tap action, and is announced as an ordinary segment | All | Confirmed |
 | [FL-690](#fl-690) | Flutter has no rating widget: a star rating that can be set is built from a `Slider` or a radio group, neither of which draws stars | All | Confirmed (source read) |
-| [FL-691](#fl-691) | A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed |
+| [FL-691](#fl-691) | A `CupertinoSlider` has no parameter to word its value: by itself it is always a percentage of its range, "60%" for 3 of 5 stars | All | Confirmed; workaround |
 | [FL-692](#fl-692) | On Android a Material `Slider` with keyboard focus is not reported as focused: the control focused before it, Back, still is | Android | Observed |
 | **FL-700 to FL-799** | Wave 7, dialogs and overlays | | |
 | [FL-700](#fl-700) | On the web a Material dialog has no accessible name: the name `AlertDialog` and `SimpleDialog` give their route, `semanticLabel` included, is on a node inside the dialog's, and a `Dialog` has none | Web | Confirmed |
@@ -317,6 +317,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-800](#fl-800) | No parameter sets the adjust step of a slider without `divisions`: a screen reader's step and an arrow key are a fixed 5% or 10% of the range, whatever the values mean | All | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -348,6 +349,14 @@ yet), **Fixed in x.y** (verified on that version).
   Button", "Button. disabled", `aria-disabled="true"`). The stray tap action
   remains but does nothing.
 - Also in F12 (2026-12-18): `good-cupertino`'s Increase, disabled at its maximum, is enabled with its tap action on Android and iOS and has no `aria-disabled` on the web; asserted by every F12 tree layer. Flutter's keyboard focus still leaves it (FL-633).
+- Also in I07 (2026-12-24): `good-cupertino`'s Larger, disabled at Extra
+  large, is enabled with its click action on Android, enabled on iOS, and
+  has no `aria-disabled` on the web; asserted by the tests at Extra large
+  (FL-633) in `test/techniques/i07_adjustable_test.dart`,
+  `web_tests/i07_adjustable.spec.js`, `I07AdjustableTest`
+  (`cupertino_tabGoesPastTheSliderToTheButtonsAndSpaceMovesTheSize`) and
+  `I07AdjustableUITests` (`testGoodCupertinoAtTheEndFocusGoesToSmaller`),
+  each written to fail when this is fixed.
 - Upstream issue: none found in three searches of flutter/flutter on
   2026-11-12. To be filed.
 
@@ -401,6 +410,13 @@ yet), **Fixed in x.y** (verified on that version).
   `showCupertinoModalPopup`, does not open on Enter on the web; Space
   does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
   Space as the positive control in the same test.
+- Also in I07 (2026-12-24): Enter does nothing on Larger in
+  `good-cupertino`, `bad-no-adjust` and `bad-next-value` on the web, and
+  Space presses it. Asserted by `web_tests/i07_adjustable.spec.js`,
+  written to fail when Enter presses it, with Space as the positive control
+  in the same test. The buttons are those examples' only way for the
+  keyboard ([FL-120](#fl-120)); the web is a limitation for I07 in any
+  case ([FL-028](#fl-028)).
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -1344,6 +1360,15 @@ yet), **Fixed in x.y** (verified on that version).
   not (the F13 probe's p07 and p12). Asserted by
   `web_tests/f13_select_picker_listbox.spec.js` for `good-picker` and
   `good-popup-picker`; part of [FL-640](#fl-640).
+- The same in I07 (2026-12-24): each of I07's four sliders, two Material
+  and two Cupertino, has an `<input type="range">` with an empty
+  accessible name, the label "Text size" on the element around it
+  (`web_tests/i07_adjustable.spec.js`, "the sliders"). Every node with an
+  increase or decrease action is such an input, so on the web no adjustable
+  control has a name, and this entry is why I07 is a limitation there.
+  Heard with VoiceOver in Chromium (`docs/evidence/I07/voiceover-web.md`):
+  "Medium slider Text size group" when the slider is given focus, "Text size
+  group" as a stop of its own, and at the slider only "Large slider".
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -1777,7 +1802,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-038
 
-**On Android an adjustable node shows `increasedValue` as its value straight after the action.**
+**On Android an adjustable node shows `increasedValue` as its value straight after the action, and it is what TalkBack says.**
 
 - Status: Confirmed, Flutter 3.47.5, Android. Asserted by
   `S14ValuesAndStateDescriptionsTest.badStaleValueKeepsItsFirstValue`.
@@ -1817,6 +1842,38 @@ yet), **Fixed in x.y** (verified on that version).
   app's own change count. At the last value `Slider` repeats the value as
   `increasedValue`, so an increase there shows the same value. The F10
   custom sliders do the same.
+- I07 (2026-12-24), measured with a wrong `increasedValue`: a
+  `CupertinoSlider` whose value is worded "Medium" by `Semantics(value:)`
+  round it, with its own percentages left as the next values
+  (`bad-next-value`). On Android the node read "67%, Text size" for about
+  30 milliseconds after the increase action, then "Large, Text size", the
+  app's update (`docs/evidence/probes/i07/android-tree.txt`, p03), and
+  TalkBack said "67%", not "Large", in three of three increases, and "33%",
+  not "Medium", in three of three decreases (`android-talkback.md` there;
+  `docs/evidence/I07/talkback-android.md`). So the app's update wins in the
+  tree and not in the speech.
+- Not on iOS (I07 probe, 2026-12-24): with the same slider VoiceOver said
+  "Large" and "Medium", the app's own values, in three of three steps each
+  way, and with p06 below "1.00", the value it kept (`ios.txt` there;
+  asserted by `I07AdjustableUITests.testVoiceOverSpeech`). The iOS engine's
+  `accessibilityIncrement` does assign `increasedValue` to the node's value
+  before it sends the action (source read, `SemanticsObject.mm`), but
+  `node` is a property that returns the struct by value, so by our reading
+  only a copy changes.
+- Where the app does not act at all, the guess stays unless something else
+  makes it send an update: with a `Slider` whose `onChanged` rounds the
+  step away, TalkBack said the value the step would have given, "1.15",
+  each time while the value stayed 1.00 (the I07 probe's p06). I07
+  `bad-stuck-step` words that value too, so that the only defect is that
+  nothing moves.
+- And at the ends: in I07 `bad-next-value` a decrease at Small, which
+  changes nothing, leaves the node reading "0%, Text size" while the screen
+  says "Small", and an increase at Extra large "100%, Text size"
+  (`I07AdjustableTest`,
+  `eachAdjustActionMovesItOneSizeAndItStopsAtTheEnds`).
+- Neither value reaches the web page: `aria-valuetext` is the current value
+  (I07's web test of `bad-next-value`), and after a step VoiceOver in
+  Chromium said "Large slider" (`docs/evidence/I07/voiceover-web.md`).
 - Upstream issue: not searched yet (D25). This is probably intended.
 
 ## FL-039
@@ -2403,6 +2460,10 @@ yet), **Fixed in x.y** (verified on that version).
   the slider's `<input>`.
 - How to read this entry: Flutter has not added keyboard support to the
   Cupertino slider yet. Re-check when the pinned version changes.
+- The same in I07 (2026-12-24): Tab goes from Back past the slider to the
+  step buttons in `good-cupertino`, `bad-no-adjust` and `bad-next-value`
+  (I07's widget, web, Android and iOS tests). The buttons are the keyboard's
+  way to change the setting; the slider itself still has none.
 - Upstream issue: not searched yet (D25).
 
 ## FL-121
@@ -2554,6 +2615,15 @@ yet), **Fixed in x.y** (verified on that version).
   Home move nothing.
 - The same in F13 (2026-12-18): a `CupertinoPicker`'s range input on the
   web is a stand-in of the same kind; its value text is the chosen item.
+- The same in I07 (2026-12-24): each slider's input has the stand-ins 0, 1
+  and 2 for a value of 1 in a range of 0 to 3. At the last value a
+  step up moves the input and changes nothing. On the `CupertinoSlider`
+  further steps up then send no event; on the Material `Slider` each one
+  sends its event and moves the stand-in numbers up by one, with
+  `aria-valuetext` unchanged. On both the next step down works
+  (`docs/evidence/probes/i07/web.txt`). A plain range input at its maximum
+  sends no event either. A `CupertinoPicker` at its last item has no
+  increase action, and its input's maximum is its value.
 - Upstream issue: not searched yet (D25).
 
 ## FL-126
@@ -2647,6 +2717,11 @@ yet), **Fixed in x.y** (verified on that version).
   says in the change's record when it had left the slider; it gives focus
   again only on a slider. On the radio group (`good-radio`) focus must
   not have moved, and the change is wrong if it has.
+- The same in I07 (2026-12-25, Chromium): in the web VoiceOver walk DOM focus
+  had left the slider before the key in all four slider walks, two Material
+  and two Cupertino, and was given again
+  (`docs/evidence/I07/voiceover-web.md`). VoiceOver called none of them
+  "dimmed".
 - Upstream issue: not searched yet (D25).
 
 ## FL-140
@@ -9684,6 +9759,11 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: any F12 example; the probe's fixtures.
 - Workaround: none through any widget's parameters. This is why F12 is a
   limitation on every platform.
+- I07 (2026-12-24): the same is so of every node with an increase or a
+  decrease action, whatever it is: a `SeekBar` that TalkBack calls
+  "Slider" on Android and an `<input type="range" role="slider">` on the
+  web, the `CupertinoPicker` too, whose node has no slider flag (the I07
+  probe's p09). iOS calls each "adjustable".
 - Upstream issue: not searched yet (D25).
 
 ## FL-631
@@ -9849,6 +9929,12 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: F12 `good-live-value`: Tab to Increase, Enter twice.
 - Workaround: none through the buttons' parameters. Leaving a button
   enabled (n06) trades this for no disabled state at the limit.
+- The same in I07 (2026-12-24), `good-cupertino`: Tab to Larger and Space
+  twice takes the size to Extra large, where Larger is disabled; focus goes
+  to Smaller, and the next Space takes the size back to Large. In the probe
+  the other end did the same: Space on Smaller, reached by Tab, at Small
+  sent focus to the control before Smaller. Asserted by I07's widget, web,
+  Android and iOS tests, each written to fail when focus stays.
 - Upstream issue: not searched yet (D25).
 
 ## FL-634
@@ -10977,7 +11063,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-691
 
-**A `CupertinoSlider` cannot word its value: it is always a percentage of its range, "60%" for 3 of 5 stars.**
+**A `CupertinoSlider` has no parameter to word its value: by itself it is always a percentage of its range, "60%" for 3 of 5 stars.**
 
 - Status: Confirmed, Flutter 3.47.5, all platforms. Found in the F18 probe
   (`docs/evidence/probes/f18/`, fixture r03): the semantics value is "60%"
@@ -10991,10 +11077,28 @@ yet), **Fixed in x.y** (verified on that version).
   is not a proportion is announced in the wrong unit.
 - Effect: a screen reader user hears "60%" where the screen shows
   "3 of 5 stars".
-- Workaround: none on a `CupertinoSlider` in the SDK. Use a Material
-  `Slider` with `semanticFormatterCallback` (F18 `good-slider`, F10
-  `good-value-text`). F18 has no Cupertino example for this reason and
-  for [FL-120](#fl-120).
+- `Slider.adaptive` too: on iOS and macOS it is a `CupertinoSlider`, and
+  `semanticFormatterCallback` is "Ignored if this slider is created with
+  Slider.adaptive" (its documentation, `material/slider.dart`).
+- Workaround (I07 `good-cupertino`, 2026-12-24; this entry first said there
+  was none): `Semantics(value:, increasedValue:, decreasedValue:)` round the
+  slider, inside the `MergeSemantics` that joins it to its text. In a merge
+  the parent's words are read in place of the slider's percentages, and the
+  slider keeps its own role and its own increase and decrease actions.
+  The documentation of `increasedValue` and `decreasedValue` asks for
+  `onIncrease` and `onDecrease` with them: here they are the slider's own,
+  on the same node after the merge.
+  Measured on every platform with the same slider without the words as the
+  control (`docs/evidence/probes/i07/`, p01 and p02): TalkBack "Medium" and
+  "Large" where the control said "33%" and "67%"; VoiceOver
+  on iOS "Text size Medium adjustable" and "Large" where it said "33%" and
+  "67%"; on the web
+  `aria-valuetext` "Medium" and "Large". All three
+  values are needed: with `value:` alone TalkBack says the percentages after
+  each step (I07 `bad-next-value`, [FL-038](#fl-038)).
+- F18 has no Cupertino example. This entry was one of its two reasons; the
+  other, no keyboard focus ([FL-120](#fl-120)), still holds, and needs step
+  buttons, as in I07.
 - Upstream issue: not searched yet (D25).
 
 ## FL-692
@@ -11026,6 +11130,10 @@ yet), **Fixed in x.y** (verified on that version).
   iOS.
 - Not looked into: whether TalkBack's own keyboard navigation is affected,
   and other focusable widgets on Android.
+- The same in I07 (2026-12-24): with `good-material`'s slider focused and
+  moved by the arrow keys, Back is the node that reports focus
+  (`I07AdjustableTest`,
+  `goodMaterial_tabReachesTheSliderAndEachArrowKeyIsOneSize`).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-700 to FL-799: Wave 7, dialogs and overlays. Entries in this range go below, in id order. -->
@@ -12199,6 +12307,41 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-800
+
+**No parameter sets the adjust step of a slider without `divisions`: a screen reader's step and an arrow key are a fixed 5% or 10% of the range, whatever the values mean.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Asserted by I07's widget
+  test "FL-800" as Android and as iOS, written to fail when the step
+  changes, and heard in the I07 probe (`docs/evidence/probes/i07/`, p11).
+  Framework source read: `material/slider.dart` (`_semanticActionUnit`,
+  `_adjustmentUnit`) and `cupertino/slider.dart`.
+- WCAG: 4.1.2 Name, Role, Value (a value the user can set can be set by
+  assistive technology) and 2.1.1 Keyboard.
+- What happens: `Slider` moves by one division, or, with no `divisions`, by
+  5% of its range, 10% on iOS and macOS, for the increase and decrease
+  actions and for the arrow keys; `CupertinoSlider` by one division or 10%.
+  `divisions` is the only parameter that sets the step, and it also makes a
+  drag snap to the same steps. There is none for a slider that is dragged
+  freely and stepped by a suitable amount.
+- Measured on a slider with the numbers and the wording of Flutter's sample
+  for `semanticFormatterCallback`, from 20 to 330 read in whole dollars
+  with no `divisions`, whose `onChanged` keeps the exact value (p11): from
+  20 one step goes to 35.50 as Android and to 51 as iOS. TalkBack says "36
+  dollars" for 35.50, and VoiceOver on iOS "51 dollars". The sample itself
+  rounds in its `onChanged`, so there it is 36.
+- Effect: a screen reader or keyboard user cannot reach most of the values a
+  drag can. Where the app rounds to a coarse value the step can round back
+  to where it was, and then these users cannot change it at all (I07
+  `bad-stuck-step`).
+- Workaround: always give `divisions`, chosen so that one step is one
+  meaningful unit (with `divisions: 310` the same slider goes to 21, then
+  22). The drag then snaps to those units too. None through the
+  widget's parameters for a slider that has to be dragged freely; adjust
+  actions written by hand round it were not tried.
+- Reproduce: `/t/I07/bad-stuck-step`; `Slider(min: 20, max: 330, ...)` and
+  one swipe up.
 
 ## FL-890
 

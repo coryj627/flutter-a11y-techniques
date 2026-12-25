@@ -1,0 +1,256 @@
+npm notice run npx
+npm notice run 'playwright' test -c i07probe.config.js
+
+Running 12 tests using 3 workers
+
+I07WEB p02 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p02-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="33%" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p03 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p03-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Medium" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p02 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="33%" disabled=false
+I07WEB p03 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false
+I07WEB p01 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p01-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Medium" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p01 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false
+I07WEB p02 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="67%" disabled=false | p02 value: 2.00, p02 changes: 1
+I07WEB p03 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Large" disabled=false | p03 value: 2.00, p03 changes: 1
+I07WEB p01 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Large" disabled=false | p01 value: 2.00, p01 changes: 1
+I07WEB p02 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="100%" disabled=false | p02 value: 3.00, p02 changes: 2
+I07WEB p03 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p03 value: 3.00, p03 changes: 2
+I07WEB p01 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p01 value: 3.00, p01 changes: 2
+I07WEB p02 step up | 3 to 4, change sent | value=4 min=2 max=4 now=3 valuemin=2 valuemax=4 text="100%" disabled=false | p02 value: 3.00, p02 changes: 2
+I07WEB p03 step up | 3 to 4, change sent | value=4 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p03 value: 3.00, p03 changes: 2
+I07WEB p01 step up | 3 to 4, change sent | value=4 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p01 value: 3.00, p01 changes: 2
+I07WEB p02 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="67%" disabled=false | p02 value: 2.00, p02 changes: 3
+I07WEB p03 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Large" disabled=false | p03 value: 2.00, p03 changes: 3
+I07WEB p01 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Large" disabled=false | p01 value: 2.00, p01 changes: 3
+I07WEB p03 focused by script, ArrowRight | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Large" disabled=false | p03 value: 2.00, p03 changes: 1
+I07WEB p02 focused by script, ArrowRight | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="67%" disabled=false | p02 value: 2.00, p02 changes: 1
+I07WEB p01 focused by script, ArrowRight | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Large" disabled=false | p01 value: 2.00, p01 changes: 1
+I07WEB p03 focused by script, ArrowRight | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p03 value: 3.00, p03 changes: 2
+I07WEB p02 focused by script, ArrowRight | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="100%" disabled=false | p02 value: 3.00, p02 changes: 2
+I07WEB p01 focused by script, ArrowRight | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p01 value: 3.00, p01 changes: 2
+I07WEB p03 focused by script, ArrowRight | value=4 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p03 value: 3.00, p03 changes: 2
+I07WEB p02 focused by script, ArrowRight | value=4 min=2 max=4 now=3 valuemin=2 valuemax=4 text="100%" disabled=false | p02 value: 3.00, p02 changes: 2
+I07WEB p01 focused by script, ArrowRight | value=4 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p01 value: 3.00, p01 changes: 2
+I07WEB p02 focused by script, ArrowLeft | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="67%" disabled=false | p02 value: 2.00, p02 changes: 3
+I07WEB p03 focused by script, ArrowLeft | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Large" disabled=false | p03 value: 2.00, p03 changes: 3
+I07WEB p01 focused by script, ArrowLeft | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Large" disabled=false | p01 value: 2.00, p01 changes: 3
+I07WEB p03 keys Tab -> flt-semantics button "Back" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys Tab -> flt-semantics button "Back" | p02 value: 1.00, p02 changes: 0
+I07WEB p03 keys ArrowRight -> flt-semantics button "Back" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys ArrowRight -> flt-semantics button "Back" | p02 value: 1.00, p02 changes: 0
+I07WEB p01 keys Tab -> flt-semantics button "Back" | p01 value: 1.00, p01 changes: 0
+I07WEB p03 keys Tab -> flt-semantics button "Before p03" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys Tab -> flt-semantics button "Before p02" | p02 value: 1.00, p02 changes: 0
+I07WEB p01 keys ArrowRight -> flt-semantics button "Back" | p01 value: 1.00, p01 changes: 0
+I07WEB p02 keys ArrowRight -> flt-semantics button "Before p02" | p02 value: 1.00, p02 changes: 0
+I07WEB p03 keys ArrowRight -> flt-semantics button "Before p03" | p03 value: 1.00, p03 changes: 0
+I07WEB p01 keys Tab -> flt-semantics button "Before p01" | p01 value: 1.00, p01 changes: 0
+I07WEB p02 keys Tab -> flt-semantics button "After p02" | p02 value: 1.00, p02 changes: 0
+I07WEB p03 keys Tab -> flt-semantics button "After p03" | p03 value: 1.00, p03 changes: 0
+I07WEB p01 keys ArrowRight -> flt-semantics button "Before p01" | p01 value: 1.00, p01 changes: 0
+I07WEB p02 keys ArrowRight -> flt-semantics button "After p02" | p02 value: 1.00, p02 changes: 0
+I07WEB p03 keys ArrowRight -> flt-semantics button "After p03" | p03 value: 1.00, p03 changes: 0
+I07WEB p01 keys Tab -> flt-semantics button "Smaller" | p01 value: 1.00, p01 changes: 0
+I07WEB p02 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p02 value: 1.00, p02 changes: 0
+I07WEB p03 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p03 value: 1.00, p03 changes: 0
+I07WEB p01 keys ArrowRight -> flt-semantics button "Smaller" | p01 value: 1.00, p01 changes: 0
+I07WEB p03 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p02 value: 1.00, p02 changes: 0
+I07WEB p01 keys Tab -> flt-semantics button "Larger" | p01 value: 1.00, p01 changes: 0
+I07WEB p03 keys Tab -> flutter-view  "Backp03 probeBefore p03After p" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys Tab -> flutter-view  "Backp02 probeBefore p02After p" | p02 value: 1.00, p02 changes: 0
+I07WEB p01 keys ArrowRight -> flt-semantics button "Larger" | p01 value: 1.00, p01 changes: 0
+I07WEB p03 keys ArrowRight -> flutter-view  "Backp03 probeBefore p03After p" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys ArrowRight -> flutter-view  "Backp02 probeBefore p02After p" | p02 value: 1.00, p02 changes: 0
+I07WEB p01 keys Tab -> flt-semantics button "After p01" | p01 value: 1.00, p01 changes: 0
+I07WEB p03 keys Tab -> flt-semantics button "Back" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys Tab -> flt-semantics button "Back" | p02 value: 1.00, p02 changes: 0
+I07WEB p01 keys ArrowRight -> flt-semantics button "After p01" | p01 value: 1.00, p01 changes: 0
+I07WEB p03 keys ArrowRight -> flt-semantics button "Back" | p03 value: 1.00, p03 changes: 0
+I07WEB p02 keys ArrowRight -> flt-semantics button "Back" | p02 value: 1.00, p02 changes: 0
+  ✓   1 i07_probe.spec.js:42:3 › p03 (10.2s)
+  ✓   3 i07_probe.spec.js:42:3 › p02 (10.2s)
+I07WEB p01 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p01 value: 1.00, p01 changes: 0
+I07WEB p01 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p01 value: 1.00, p01 changes: 0
+  ✓   2 i07_probe.spec.js:42:3 › p01 (10.5s)
+I07WEB p04 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p04-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Medium" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p05 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p05-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Medium" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p05 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false
+I07WEB p04 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false
+I07WEB p06 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p06-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="1.00" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p06 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="1.00" disabled=false
+I07WEB p05 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p04 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Large" disabled=false | p04 value: 2.00, p04 changes: 1
+I07WEB p06 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p05 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p04 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p04 value: 3.00, p04 changes: 2
+I07WEB p06 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p05 step up | 3 to 4, change sent | value=4 min=3 max=5 now=4 valuemin=3 valuemax=5 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p04 step up | 3 to 4, change sent | value=4 min=3 max=5 now=4 valuemin=3 valuemax=5 text="Extra large" disabled=false | p04 value: 3.00, p04 changes: 2
+I07WEB p06 step up | 3 to 4, change sent | value=4 min=3 max=5 now=4 valuemin=3 valuemax=5 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p04 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Large" disabled=false | p04 value: 2.00, p04 changes: 3
+I07WEB p05 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p06 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p04 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Large" disabled=false | p04 value: 2.00, p04 changes: 1
+I07WEB p05 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p06 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p05 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p04 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p04 value: 3.00, p04 changes: 2
+I07WEB p06 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p04 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p04 value: 3.00, p04 changes: 2
+I07WEB p05 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p06 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p05 focused by script, ArrowLeft | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Medium" disabled=false | p05 value: 1.00, p05 changes: 0
+I07WEB p04 focused by script, ArrowLeft | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Large" disabled=false | p04 value: 2.00, p04 changes: 3
+I07WEB p06 focused by script, ArrowLeft | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="1.00" disabled=false | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys Tab -> flt-semantics button "Back" | p04 value: 1.00, p04 changes: 0
+I07WEB p05 keys Tab -> flt-semantics button "Back" | p05 value: 1.00, p05 changes: 0
+I07WEB p04 keys ArrowRight -> flt-semantics button "Back" | p04 value: 1.00, p04 changes: 0
+I07WEB p05 keys ArrowRight -> flt-semantics button "Back" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys Tab -> flt-semantics button "Back" | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys Tab -> flt-semantics button "Before p04" | p04 value: 1.00, p04 changes: 0
+I07WEB p06 keys ArrowRight -> flt-semantics button "Back" | p06 value: 1.00, p06 changes: 0
+I07WEB p05 keys Tab -> flt-semantics button "Before p05" | p05 value: 1.00, p05 changes: 0
+I07WEB p04 keys ArrowRight -> flt-semantics button "Before p04" | p04 value: 1.00, p04 changes: 0
+I07WEB p05 keys ArrowRight -> flt-semantics button "Before p05" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys Tab -> flt-semantics button "Before p06" | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys Tab -> input slider "" | p04 value: 1.00, p04 changes: 0
+I07WEB p05 keys Tab -> input slider "" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys ArrowRight -> flt-semantics button "Before p06" | p06 value: 1.00, p06 changes: 0
+I07WEB p05 keys ArrowRight -> input slider "" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys Tab -> input slider "" | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys ArrowRight -> input slider "" | p04 value: 2.00, p04 changes: 1
+I07WEB p05 keys Tab -> flt-semantics button "After p05" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys ArrowRight -> input slider "" | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys Tab -> flt-semantics button "After p04" | p04 value: 2.00, p04 changes: 1
+I07WEB p05 keys ArrowRight -> flt-semantics button "After p05" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys Tab -> flt-semantics button "After p06" | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys ArrowRight -> flt-semantics button "After p04" | p04 value: 2.00, p04 changes: 1
+I07WEB p06 keys ArrowRight -> flt-semantics button "After p06" | p06 value: 1.00, p06 changes: 0
+I07WEB p05 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p05 value: 1.00, p05 changes: 0
+I07WEB p04 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p04 value: 2.00, p04 changes: 1
+I07WEB p05 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p06 value: 1.00, p06 changes: 0
+I07WEB p04 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p04 value: 2.00, p04 changes: 1
+I07WEB p06 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p06 value: 1.00, p06 changes: 0
+I07WEB p05 keys Tab -> flutter-view  "Backp05 probeBefore p05After p" | p05 value: 1.00, p05 changes: 0
+I07WEB p04 keys Tab -> flutter-view  "Backp04 probeBefore p04After p" | p04 value: 2.00, p04 changes: 1
+I07WEB p05 keys ArrowRight -> flutter-view  "Backp05 probeBefore p05After p" | p05 value: 1.00, p05 changes: 0
+I07WEB p06 keys Tab -> flutter-view  "Backp06 probeBefore p06After p" | p06 value: 1.00, p06 changes: 0
+  ✓   5 i07_probe.spec.js:42:3 › p05 (10.0s)
+I07WEB p04 keys ArrowRight -> flutter-view  "Backp04 probeBefore p04After p" | p04 value: 2.00, p04 changes: 1
+  ✓   4 i07_probe.spec.js:42:3 › p04 (10.0s)
+I07WEB p06 keys ArrowRight -> flutter-view  "Backp06 probeBefore p06After p" | p06 value: 1.00, p06 changes: 0
+  ✓   6 i07_probe.spec.js:42:3 › p06 (9.9s)
+I07WEB p08 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p08-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Extra large" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p08 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false
+I07WEB p07 elements <flt-semantics flt-semantics-identifier="p07-control"> <span >Text size Medium
+I07WEB p07 no range input
+I07WEB p09 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p09-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Extra large" max="1" aria-valuemax="1" min="0" aria-valuemin="0">
+I07WEB p09 start value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false
+I07WEB p08 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="Extra large" disabled=false | p08 value: 3.00, p08 changes: 0
+I07WEB p09 step up | the input did not move from 1: no event | value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false | p09 value: 3.00, p09 changes: 0
+I07WEB p08 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Extra large" disabled=false | p08 value: 3.00, p08 changes: 0
+I07WEB p09 step up | the input did not move from 1: no event | value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false | p09 value: 3.00, p09 changes: 0
+I07WEB p08 step up | 3 to 4, change sent | value=4 min=3 max=5 now=4 valuemin=3 valuemax=5 text="Extra large" disabled=false | p08 value: 3.00, p08 changes: 0
+I07WEB p07 keys Tab -> flt-semantics button "Back" | p07 value: 1.00, p07 changes: 0
+I07WEB p09 step up | the input did not move from 1: no event | value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false | p09 value: 3.00, p09 changes: 0
+I07WEB p07 keys ArrowRight -> flt-semantics button "Back" | p07 value: 1.00, p07 changes: 0
+I07WEB p08 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="Large" disabled=false | p08 value: 2.00, p08 changes: 1
+I07WEB p07 keys Tab -> flt-semantics button "Before p07" | p07 value: 1.00, p07 changes: 0
+I07WEB p09 step down | 1 to 0, change sent | value=0 min=-1 max=1 now=0 valuemin=-1 valuemax=1 text="Large" disabled=false | p09 value: 2.00, p09 changes: 1
+I07WEB p07 keys ArrowRight -> flt-semantics button "Before p07" | p07 value: 1.00, p07 changes: 0
+I07WEB p07 keys Tab -> flt-semantics button "After p07" | p07 value: 1.00, p07 changes: 0
+I07WEB p07 keys ArrowRight -> flt-semantics button "After p07" | p07 value: 1.00, p07 changes: 0
+I07WEB p07 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p07 value: 1.00, p07 changes: 0
+I07WEB p08 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p08 value: 3.00, p08 changes: 0
+I07WEB p07 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p07 value: 1.00, p07 changes: 0
+I07WEB p07 keys Tab -> flutter-view  "Backp07 probeBefore p07Text si" | p07 value: 1.00, p07 changes: 0
+I07WEB p09 focused by script, ArrowRight | value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false | p09 value: 3.00, p09 changes: 0
+I07WEB p08 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p08 value: 3.00, p08 changes: 0
+I07WEB p07 keys ArrowRight -> flutter-view  "Backp07 probeBefore p07Text si" | p07 value: 1.00, p07 changes: 0
+I07WEB p09 focused by script, ArrowRight | value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false | p09 value: 3.00, p09 changes: 0
+I07WEB p07 keys Tab -> flt-semantics button "Back" | p07 value: 1.00, p07 changes: 0
+I07WEB p08 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p08 value: 3.00, p08 changes: 0
+I07WEB p07 keys ArrowRight -> flt-semantics button "Back" | p07 value: 1.00, p07 changes: 0
+  ✓   7 i07_probe.spec.js:42:3 › p07 (5.6s)
+I07WEB p09 focused by script, ArrowRight | value=1 min=0 max=1 now=1 valuemin=0 valuemax=1 text="Extra large" disabled=false | p09 value: 3.00, p09 changes: 0
+I07WEB p08 focused by script, ArrowLeft | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Large" disabled=false | p08 value: 2.00, p08 changes: 1
+I07WEB p09 focused by script, ArrowLeft | value=0 min=-1 max=1 now=0 valuemin=-1 valuemax=1 text="Large" disabled=false | p09 value: 2.00, p09 changes: 1
+I07WEB p10 elements <flt-semantics aria-label="Text size" flt-semantics-identifier="p10-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Extra large" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p10 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false
+I07WEB p08 keys Tab -> flt-semantics button "Back" | p08 value: 3.00, p08 changes: 0
+I07WEB p08 keys ArrowRight -> flt-semantics button "Back" | p08 value: 3.00, p08 changes: 0
+I07WEB p10 step up | 1 to 2, change sent | value=2 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p10 value: 3.00, p10 changes: 0
+I07WEB p09 keys Tab -> flt-semantics button "Back" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys Tab -> flt-semantics button "Before p08" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys ArrowRight -> flt-semantics button "Back" | p09 value: 3.00, p09 changes: 0
+I07WEB p10 step up | the input did not move from 2: no event | value=2 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p10 value: 3.00, p10 changes: 0
+I07WEB p08 keys ArrowRight -> flt-semantics button "Before p08" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys Tab -> flt-semantics button "Before p09" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys Tab -> input slider "" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys ArrowRight -> flt-semantics button "Before p09" | p09 value: 3.00, p09 changes: 0
+I07WEB p10 step up | the input did not move from 2: no event | value=2 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p10 value: 3.00, p10 changes: 0
+I07WEB p08 keys ArrowRight -> input slider "" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys Tab -> flt-semantics button "After p09" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys Tab -> flt-semantics button "After p08" | p08 value: 3.00, p08 changes: 0
+I07WEB p10 step down | 2 to 1, change sent | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Large" disabled=false | p10 value: 2.00, p10 changes: 1
+I07WEB p09 keys ArrowRight -> flt-semantics button "After p09" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys ArrowRight -> flt-semantics button "After p08" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys Tab -> flutter-view  "Backp09 probeBefore p09After p" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys Tab -> flutter-view  "Backp08 probeBefore p08After p" | p08 value: 3.00, p08 changes: 0
+I07WEB p09 keys ArrowRight -> flutter-view  "Backp09 probeBefore p09After p" | p09 value: 3.00, p09 changes: 0
+I07WEB p08 keys ArrowRight -> flutter-view  "Backp08 probeBefore p08After p" | p08 value: 3.00, p08 changes: 0
+  ✓   8 i07_probe.spec.js:42:3 › p08 (9.9s)
+I07WEB p09 keys Tab -> flt-semantics button "Back" | p09 value: 3.00, p09 changes: 0
+I07WEB p10 focused by script, ArrowRight | value=2 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p10 value: 3.00, p10 changes: 0
+I07WEB p09 keys ArrowRight -> flt-semantics button "Back" | p09 value: 3.00, p09 changes: 0
+  ✓   9 i07_probe.spec.js:42:3 › p09 (10.1s)
+I07WEB h01 plain input put back by its listener ArrowRight value=1 min=0 max=3 now=null valuemin=null valuemax=null text="Medium" disabled=false changes heard: 1
+I07WEB h01 plain input put back by its listener ArrowRight value=1 min=0 max=3 now=null valuemin=null valuemax=null text="Medium" disabled=false changes heard: 2
+I07WEB h01 at its maximum, ArrowRight value=3 min=0 max=3 now=null valuemin=null valuemax=null text="Medium" disabled=false changes heard: 0
+  ✓  12 i07_probe.spec.js:72:1 › h01 (67ms)
+I07WEB p10 focused by script, ArrowRight | value=2 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p10 value: 3.00, p10 changes: 0
+I07WEB p10 focused by script, ArrowRight | value=2 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Extra large" disabled=false | p10 value: 3.00, p10 changes: 0
+I07WEB p11 elements <flt-semantics aria-label="Price" flt-semantics-identifier="p11-control"> <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="20 dollars" max="2" aria-valuemax="2" min="0" aria-valuemin="0">
+I07WEB p11 start value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="20 dollars" disabled=false
+I07WEB p10 focused by script, ArrowLeft | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="Large" disabled=false | p10 value: 2.00, p10 changes: 1
+I07WEB p11 step up | 1 to 2, change sent | value=2 min=1 max=3 now=2 valuemin=1 valuemax=3 text="51 dollars" disabled=false | p11 value: 51.00, p11 changes: 1
+I07WEB p11 step up | 2 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="82 dollars" disabled=false | p11 value: 82.00, p11 changes: 2
+I07WEB p11 step up | 3 to 4, change sent | value=4 min=3 max=5 now=4 valuemin=3 valuemax=5 text="113 dollars" disabled=false | p11 value: 113.00, p11 changes: 3
+I07WEB p11 step down | 4 to 3, change sent | value=3 min=2 max=4 now=3 valuemin=2 valuemax=4 text="82 dollars" disabled=false | p11 value: 82.00, p11 changes: 4
+I07WEB p10 keys Tab -> flt-semantics button "Back" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys ArrowRight -> flt-semantics button "Back" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys Tab -> flt-semantics button "Before p10" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys ArrowRight -> flt-semantics button "Before p10" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys Tab -> flt-semantics button "Smaller" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys ArrowRight -> flt-semantics button "Smaller" | p10 value: 3.00, p10 changes: 0
+I07WEB p11 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="51 dollars" disabled=false | p11 value: 51.00, p11 changes: 1
+I07WEB p10 keys Tab -> flt-semantics button "After p10" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys ArrowRight -> flt-semantics button "After p10" | p10 value: 3.00, p10 changes: 0
+I07WEB p11 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="82 dollars" disabled=false | p11 value: 82.00, p11 changes: 2
+I07WEB p10 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p10 value: 3.00, p10 changes: 0
+I07WEB p11 focused by script, ArrowRight | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="113 dollars" disabled=false | p11 value: 113.00, p11 changes: 3
+I07WEB p10 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p10 value: 3.00, p10 changes: 0
+I07WEB p10 keys Tab -> flutter-view  "Backp10 probeBefore p10Smaller" | p10 value: 3.00, p10 changes: 0
+I07WEB p11 focused by script, ArrowLeft | value=1 min=0 max=2 now=1 valuemin=0 valuemax=2 text="82 dollars" disabled=false | p11 value: 82.00, p11 changes: 4
+I07WEB p10 keys ArrowRight -> flutter-view  "Backp10 probeBefore p10Smaller" | p10 value: 3.00, p10 changes: 0
+  ✓  10 i07_probe.spec.js:42:3 › p10 (10.2s)
+I07WEB p11 keys Tab -> flt-semantics button "Back" | p11 value: 20.00, p11 changes: 0
+I07WEB p11 keys ArrowRight -> flt-semantics button "Back" | p11 value: 20.00, p11 changes: 0
+I07WEB p11 keys Tab -> flt-semantics button "Before p11" | p11 value: 20.00, p11 changes: 0
+I07WEB p11 keys ArrowRight -> flt-semantics button "Before p11" | p11 value: 20.00, p11 changes: 0
+I07WEB p11 keys Tab -> input slider "" | p11 value: 20.00, p11 changes: 0
+I07WEB p11 keys ArrowRight -> input slider "" | p11 value: 51.00, p11 changes: 1
+I07WEB p11 keys Tab -> flt-semantics button "After p11" | p11 value: 51.00, p11 changes: 1
+I07WEB p11 keys ArrowRight -> flt-semantics button "After p11" | p11 value: 51.00, p11 changes: 1
+I07WEB p11 keys Tab -> body  "\n  \n  \n\n\nflutter typography me" | p11 value: 51.00, p11 changes: 1
+I07WEB p11 keys ArrowRight -> body  "\n  \n  \n\n\nflutter typography me" | p11 value: 51.00, p11 changes: 1
+I07WEB p11 keys Tab -> flutter-view  "Backp11 probeBefore p11After p" | p11 value: 51.00, p11 changes: 1
+I07WEB p11 keys ArrowRight -> flutter-view  "Backp11 probeBefore p11After p" | p11 value: 51.00, p11 changes: 1
+  ✓  11 i07_probe.spec.js:42:3 › p11 (9.9s)
+
+  12 passed (40.5s)
