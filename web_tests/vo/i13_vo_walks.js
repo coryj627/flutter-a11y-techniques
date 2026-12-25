@@ -468,6 +468,8 @@ export async function walk({ browser, slug, log, end, wait, now = Date.now, clic
     // finished. They are for speech that comes after the hint, or after a
     // command that was slow to return, whose limit runs from its start.
     const listenOn = () => ear.quiet(2000, 10000);
+    // One read first: what was said before the click is not the click's.
+    await ear.quiet(1, 1);
     await end.command(click)();
     await listenOn();
     if (ROWS[slug].walk) {

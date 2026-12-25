@@ -237,11 +237,11 @@ const TEXT = __TEXT_HINT__;
 async function run({ slug, right, after = 2600, skip = null, hints = true }) {
   const vo = standIn();
   const early = []; const sent = []; const waits = []; const notes = [];
-  let pending = []; let until = 0; let waited = 0; let moved = -1;
+  let pending = []; let until = 0; let waited = 0; let moved = -1; let noted = false;
   const said = () => pending.filter((p) => p.at <= vo.now()).at(-1)?.phrase ?? 'before';
   const command = (name, phrasesOf) => vo.call(name, async (key) => {
     const phrases = phrasesOf(key); const t = vo.now(); const id = [name, key].filter(Boolean).join(' ');
-    sent.push({ id, waited }); waited = 0;
+    sent.push({ id, waited, noted }); waited = 0;
     const words = phrases.filter((p) => !p.startsWith('You are currently')); const hint = phrases.find((p) => p.startsWith('You are currently'));
     const dropped = t < until;
     if (dropped) early.push(id);
@@ -256,7 +256,9 @@ async function run({ slug, right, after = 2600, skip = null, hints = true }) {
     if (hint && hints) { until = at + HINT_MS; pending.push({ at: until, phrase: hint }); }
   });
   const real = speechEnd({ readPhrase: vo.call('read', said), now: vo.now, note: (n) => { notes.push(n); } });
-  const end = { ...real, finished: async (step) => {
+  // `noted`: whether a command goes through end.command, as speech_end.js needs.
+  const through = (send) => real.command(async (...args) => { noted = true; try { return await send(...args); } finally { noted = false; } });
+  const end = { ...real, command: through, finished: async (step) => {
     const n = waits.push(vo.now()) - 1;
     if (skip === 'all' || skip === n) return false;
     const got = await real.finished(step); waited += 1; return got;
@@ -300,6 +302,7 @@ class I13Waits(unittest.TestCase):
                 [got] = drops(slug, {})
                 self.assertEqual([s["id"] for s in got["sent"]], self.commands(slug))
                 self.assertEqual([s["waited"] > 0 for s in got["sent"]], [False] + [True] * (len(got["sent"]) - 1))
+                self.assertEqual({s["noted"] for s in got["sent"]}, {True})
                 self.assertEqual(got["early"], [])
                 self.assertEqual(got["notes"], [])
                 self.assertEqual(set(got["verdicts"].values()), {"right"}, got["lines"])
@@ -328,8 +331,8 @@ class I13Waits(unittest.TestCase):
                 # A walk's end is first heard in the wait for one more move, which is then not made.
                 self.assertEqual(len(got["notes"]), len(got["sent"]) - 1 + ("walk" in RIGHT[slug]))
                 self.assertEqual(set(got["verdicts"].values()), {"right"}, got["lines"])
-                # The config gives a test 180 s, VoiceOver's start (20 s) included.
-                self.assertLess(got["end"], 150_000)
+                # The spec's sum, 172 s, without VoiceOver's start.
+                self.assertLess(got["end"], 152_000)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -498,7 +501,7 @@ class I13Walk(unittest.TestCase):
                 self.assertEqual(sorted(got["rows"]), sorted(RIGHT[slug]))
                 self.assertGreater(got["ran"], 500)
 
-    def test_a_command_that_fails_with_nothing_heard_is_no_silence(self):
+    def test_a_throughthat_fails_with_nothing_heard_is_no_silence(self):
         for slug, key in ROWS:
             with self.subTest(row=f"{slug}-{key}"):
                 got = walk(slug, says={key: []}, failsAfter=key)
@@ -506,7 +509,7 @@ class I13Walk(unittest.TestCase):
                 self.assertIn("[aborted]", got["whole"][-1])
                 self.is_rescued(slug, got["whole"], got["good"])
 
-    def test_a_wrong_phrase_after_a_command_that_failed(self):
+    def test_a_wrong_phrase_after_a_throughthat_failed(self):
         got = walk("good-material", says={"step": [STRAY]}, failsAfter="step", after=2000)
         self.assertEqual(verdicts(got["whole"])["step"], "wrong")
         self.fails("good-material", got["whole"], got["good"])

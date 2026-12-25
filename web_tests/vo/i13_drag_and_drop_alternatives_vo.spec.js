@@ -20,10 +20,13 @@ const status = (page, slug) => page.locator(`[flt-semantics-identifier="i13-${sl
 
 const begin = keepAttempts(test, abortedRecord);
 
-// The config's 3 minutes are enough. The longest walk, bad-drag-only's, has
-// 14 stops of up to 188 characters: if VoiceOver gives no hint at all, the
-// waits take 82 s (longestWait), the rows 15 s and the three times it
-// listens on 30 s at most; VoiceOver's start, about 20 s, comes on top: 147 s.
+// The longest walk is bad-drag-only's: 14 commands, each with a text of its
+// own, of up to 188 characters. If VoiceOver gives no hint at all the waits
+// take 89 s at most (longestWait), and 18 s more if the move after the longest
+// text says nothing; the rows take 15 s, the three times it listens on 30 s
+// at most, and VoiceOver's start about 20 s: 172 s. (bad-actions-only: 12
+// commands, a text of 251 characters: 170 s.) No wait follows a press here.
+test.describe.configure({ timeout: 4 * 60 * 1000 });
 // A click or a focus that finds nothing does not wait for that.
 test.use({ actionTimeout: 10000 });
 
