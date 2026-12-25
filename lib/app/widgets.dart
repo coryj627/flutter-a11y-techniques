@@ -19,11 +19,26 @@ class PageScaffold extends StatelessWidget {
     required this.title,
     required this.children,
     this.actions,
+    this.primary = true,
   });
 
   final String title;
   final List<Widget> children;
   final List<Widget>? actions;
+
+  /// The body's `SingleChildScrollView.primary`. True makes the body the
+  /// route's primary scroll view, so that the scroll keys (Page Down and the
+  /// like) move the page also with focus on Back or on nothing, as when it
+  /// has just opened. That is Flutter's default on Android and iOS only, not
+  /// in a desktop browser:
+  /// https://api.flutter.dev/flutter/widgets/ScrollView/primary.html
+  ///
+  /// [ExampleScreen] passes null, Flutter's default. On the web a primary
+  /// scroll view takes the scroll keys from a control that has the browser's
+  /// focus and none of Flutter's, such as a `CupertinoSlider`
+  /// (docs/flutter-limitations.md, FL-890), and an example shows what its
+  /// control does by default.
+  final bool? primary;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +72,7 @@ class PageScaffold extends StatelessWidget {
               // placed by its own rectangle, which is the view's.
               child: FocusTraversalGroup(
                 child: SingleChildScrollView(
+                  primary: primary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
