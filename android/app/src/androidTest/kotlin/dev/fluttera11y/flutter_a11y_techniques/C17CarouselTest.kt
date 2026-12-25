@@ -127,7 +127,7 @@ class C17CarouselTest : TechniqueTest("C17") {
             assertEquals("$slug: the carousel's name", "Recipes of the week", root.label())
             val inside = nodesUnder(root).drop(1)
             for (name in listOf("Previous slide", "Next slide", "Save Lentil soup")) {
-                assertEquals("$slug: $name", BUTTON, inside.single { it.label() == name }.type())
+                assertEquals("$slug: $name", "android.widget.Button", inside.single { it.label() == name }.type())
             }
             assertEquals("$slug: live", View.ACCESSIBILITY_LIVE_REGION_POLITE, node("c17-$slug-position").liveRegion)
             val slide = inside.single { it.label() == SLIDES[0].first }
