@@ -57,6 +57,13 @@ class PageScaffold extends StatelessWidget {
               // placed by its own rectangle, which is the view's.
               child: FocusTraversalGroup(
                 child: SingleChildScrollView(
+                  // The route's primary scroll view, so that the scroll keys
+                  // (Page Down and the like) move the page also with focus
+                  // on Back or on nothing, as when it has just opened. That
+                  // is the default on Android and iOS only, not in a desktop
+                  // browser:
+                  // https://api.flutter.dev/flutter/widgets/ScrollView/primary.html
+                  primary: true,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
