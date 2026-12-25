@@ -203,10 +203,11 @@ The forms of `opened` are those Chromium recordings of S06 and F05 hold for
 the first stop of a screen that opens; "Back button, group" was heard for
 Cupertino's Back alone (FL-303). No other form of "group", and no "end of
 group", is allowed on any row. A macOS notification alone is left out; read
-together with page speech it makes the row incomplete, to record again. So
-does a phrase logged for a move that is the one from before it: it is shown
-as "[as before]", since VoiceOver may have said it again or not yet spoken.
-A row where only a hint was heard is incomplete too, and never right.
+together with page speech it makes the row incomplete, to record again.
+A row where only a hint was heard is incomplete too, and never right. Every
+command is sent with Guidepup's own capture off, so that nothing said while
+it would have listened is missed, and a row that was wrong when its capture
+ended stays wrong whatever is said after it.
 
 The phrases in the table are predictions from the web tree and from what
 other techniques recorded. No web VoiceOver recording of I14 exists yet.

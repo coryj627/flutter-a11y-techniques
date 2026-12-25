@@ -63,10 +63,8 @@ VOICEOVER_WEB_METHOD = (
     "(VO-Space), then VO-Right from the Back button it lands on; on each other example DOM focus "
     "on the button the walk starts from, then VO-Right. VoiceOver's last phrase is read every 50 ms "
     "for 3 s after each (6 s as a screen opens), and the page read after each: what has focus, and "
-    "whether the part VoiceOver came to is in the view that scrolls. Guidepup's one read of "
-    "VoiceOver's last phrase after each action (its \"initial\" capture) is read at once after it "
-    "and judged as the row's first phrase, marked [logged], before the polling. One that is "
-    "exactly the phrase from before the action is shown as [as before], and its row is recorded again"
+    "whether the part VoiceOver came to is in the view that scrolls. Every command is given to "
+    "Guidepup with its own capture off, so that these reads hear all that is said after it"
 )
 
 VOICEOVER_IOS_METHOD = (

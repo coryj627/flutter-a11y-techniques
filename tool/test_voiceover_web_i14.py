@@ -67,8 +67,9 @@ def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
 
 # The real walk (walkAll) of one example with counted stand-ins for every
 # awaited call: prepare, the action, VoiceOver's reads, the polling waits,
-# the phrase Guidepup logged for a move (`logged`, by row; '' if not
-# given), and each reading of the page. VoiceOver's last phrase is `current`: an
+# and each reading of the page. VoiceOver's last phrase is `current`: what is
+# said while an action is awaited (`during`, by row) is there when it
+# returns; then an
 # action queues the row's phrases (by default its first expected list), one
 # of which arrives at each wait; after a row's last reading a late phrase
 # may arrive (`late`). Run once to find the call whose answer makes the walk
@@ -106,19 +107,11 @@ function run(failAt) {
   const values = (r) => ({ ...w.STATE[slug][r], ...(sc.seen?.[r] ?? {}) });
   const isBad = (r, kind, what) => sc.observe.row === r && sc.observe.kind === kind && (what === undefined || sc.observe.what === what);
   const api = {
-    prepare: (r) => count('prepare', () => { row = r; acted = false; return count('action', () => { acted = true; queue = [...phrases(r)]; }); })(),
+    prepare: (r) => count('prepare', () => { row = r; acted = false; return count('action', () => { acted = true; queue = [...phrases(r)]; if (sc.during?.[r] !== undefined) current = sc.during[r]; }); })(),
     readPhrase: () => count('read', () => {
       if (seen === null && acted && sc.observe.kind === 'phrase' && current === sc.observe.what && isBad(row, 'phrase')) seen = calls.length - 1;
       if (seen === null && sc.observe.kind === 'late' && current === sc.observe.what) seen = calls.length - 1;
       return current;
-    })(),
-    readLogged: () => count('logged', () => {
-      if (seen === null && isBad(row, 'logged')) seen = calls.length - 1;
-      const entry = sc.logged?.[row] ?? '';
-      // VoiceOver's last phrase is then what Guidepup read (`vo`, or the
-      // whole entry, one read), unless the entry was only the baseline.
-      if (w.loggedPhrases(entry, current).length) current = sc.vo?.[row] ?? entry.replace(/\s+/g, ' ').trim();
-      return entry;
     })(),
     wait: () => count('wait', () => { clock += 50; if (queue.length) current = queue.shift(); })(),
     observe: Object.fromEntries(w.OBSERVED.map((k, i) => [k, () => count(`observe:${k}`, () => {
@@ -147,6 +140,10 @@ function run(failAt) {
   })();
 }
 const full = await run(-1);
+if (sc.once) {
+  console.log(JSON.stringify({ firstWrong: full.firstWrong, full: full.lines }));
+  process.exit(0);
+}
 let seen = full.seen;
 if (sc.observe.kind === 'silence') {
   // A silent row is wrong once its capture ends: its last wait.
@@ -235,24 +232,18 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
         self.check({"slug": "good-sideways-cards", "phrases": {"elm": [BUTTON_HELP]}, "seen": {"elm": {"focus": "nowhere"}},
                     "observe": {"row": "elm", "kind": "reading", "what": "focus"}}, "observe:inView")
 
-    def test_wrong_logged_speech_then_right_polling(self):
-        for slug, r, logged in (("good-cupertino", "booking", "Done button"),
-                                ("good-sideways-cards", "elm", "Fern button"),
-                                ("good-sideways-cards", "elm", "Cedar button. Elm button"),
-                                ("good-sideways-cards", "elm", BUTTON_HELP + " Fern button")):
-            with self.subTest(slug=slug, row=r, logged=logged):
-                self.check({"slug": slug, "logged": {r: logged}, "observe": {"row": r, "kind": "logged"}}, "read")
+    def test_a_wrong_phrase_said_while_the_action_is_awaited(self):
+        for slug, r in self.rows():
+            with self.subTest(slug=slug, row=r):
+                self.check({"slug": slug, "during": {r: "Changes: 0"},
+                            "observe": {"row": r, "kind": "phrase", "what": "Changes: 0"}}, "wait")
 
-    def test_a_return_to_the_baseline_after_the_log_is_kept(self):
-        self.check({"slug": "good-sideways-cards", "logged": {"elm": "Elm button"},
-                    "phrases": {"elm": ["Cedar button"]},
-                    "observe": {"row": "elm", "kind": "phrase", "what": "Cedar button"}}, "wait")
-
-    def test_a_first_poll_of_part_of_the_logged_entry_is_new_speech(self):
-        part = "Book at least one hour before the boat leaves"
-        self.check({"slug": "good-cupertino", "logged": {"booking": want("good-cupertino", "booking")[0]},
-                    "vo": {"booking": part}, "phrases": {"booking": []},
-                    "observe": {"row": "booking", "kind": "phrase", "what": part}}, "wait")
+    def test_a_return_to_the_phrase_before_is_new_speech(self):
+        # "Cedar button" is what was last said before the row's action.
+        got = sweep({"slug": "good-sideways-cards", "phrases": {"elm": ["Elm button", "Cedar button"]},
+                     "observe": {"row": None, "kind": "none"}})
+        line = next(l for l in got["full"] if "good-sideways-cards-elm [verdict" in l)
+        self.assertIn("[verdict wrong] [attempt 1] | Elm button / Cedar button", line)
 
     def test_each_wrong_reading_of_each_row(self):
         for slug, r in self.rows():
@@ -285,16 +276,15 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.assertIn("| 1 | incomplete", retried(text))
                 self.assertNotIn("| 1 | wrong", retried(text))
 
-    def test_right_speech_logged_then_repeated_or_only_help_polled_is_right(self):
+    def test_right_speech_said_while_the_action_is_awaited_or_with_its_help_is_right(self):
         for slug in expected():
             rows = expected()[slug]
             said = {r: rows[r]["chromium"][0][0] for r in rows}
             for name, scenario in (
-                    ("repeated", {"logged": said}),
-                    ("help", {"logged": said, "phrases": {r: [BUTTON_HELP] for r in rows}}),
-                    ("whole", {"logged": {r: f"{s} {BUTTON_HELP}" for r, s in said.items()}, "phrases": {r: [] for r in rows}}),
-                    ("help left", {"logged": {r: f"{s} {BUTTON_HELP}" for r, s in said.items()},
-                                   "vo": {r: BUTTON_HELP for r in rows}, "phrases": {r: [] for r in rows}})):
+                    ("during", {"during": said}),
+                    ("during, then help", {"during": said, "phrases": {r: [BUTTON_HELP] for r in rows}}),
+                    ("help first", {"phrases": {r: [BUTTON_HELP, s] for r, s in said.items()}}),
+                    ("whole", {"phrases": {r: [f"{s} {BUTTON_HELP}"] for r, s in said.items()}})):
                 with self.subTest(slug=slug, case=name):
                     got = sweep({"slug": slug, **scenario, "observe": {"row": None, "kind": "none"}})
                     self.assertIsNone(got["firstWrong"], got["full"])
@@ -302,32 +292,33 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                     self.assertEqual(len(printed), len(rows))
                     self.assertTrue(all("[verdict right]" in l for l in printed), printed)
 
-    def stale(self, slug, r, **scenario):
-        """The record of row `r` when the phrase logged for it is the one
-        before it, the row before's."""
-        rows = list(expected()[slug])
-        before = want(slug, rows[rows.index(r) - 1])[-1]
-        got = sweep({"slug": slug, "logged": {r: before}, **scenario, "observe": {"row": None, "kind": "none"}})
-        return next(l for l in got["full"] if f"{slug}-{r} [verdict" in l), before
-
-    def test_a_logged_phrase_that_is_the_one_before_is_shown_and_never_right(self):
-        for slug in expected():
-            for r in list(expected()[slug])[1:]:
-                with self.subTest(slug=slug, row=r):
-                    line, before = self.stale(slug, r)
-                    self.assertIn("[verdict incomplete]", line)
-                    self.assertIn(f"| [as before] {before} / {want(slug, r)[0]} [", line)
-                    line, _ = self.stale(slug, r, phrases={r: []})
-                    self.assertIn("[verdict wrong]", line)
-                    line, _ = self.stale(slug, r, phrases={r: ["Back button, dimmed"]})
-                    self.assertIn("[verdict wrong]", line)
-                    line, _ = self.stale(slug, r, seen={r: {"focus": "nowhere"}})
-                    self.assertIn("[verdict wrong]", line)
+    def test_a_finished_wrong_row_stays_wrong_whatever_is_said_late(self):
+        """Every row, wrong when its capture ended in each way there is,
+        and then each kind of late phrase; a passing retry follows, and the
+        run must still fail."""
+        for slug, rows in expected().items():
+            names = list(rows)
+            for i, r in enumerate(names):
+                right = want(slug, r)
+                late = {"nothing": None, "a notification": NOTE, "one with page speech": MIXED, "a hint": BUTTON_HELP,
+                        "the row's own words": right[-1], "the next row's": want(slug, names[(i + 1) % len(names)])[0]}
+                for how, phrases in (("silent", []), ("a wrong phrase", ["Back button, dimmed"]),
+                                     ("said twice", [*right, BUTTON_HELP, *right])):
+                    for kind, phrase in late.items():
+                        with self.subTest(slug=slug, row=r, wrong=how, late=kind):
+                            got = sweep({"slug": slug, "phrases": {r: phrases}, "once": True,
+                                         **({} if phrase is None else {"late": {r: phrase}}),
+                                         "observe": {"row": None, "kind": "none"}})
+                            line = next(l for l in got["full"] if f"{slug}-{r} [verdict" in l and "[attempt 1]" in l)
+                            self.assertIn("[verdict wrong]", line)
+                            text, status = tool(got["full"], slug)
+                            self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+                            self.assertEqual(status, 1)
 
     def test_a_notification_alone_is_left_out_and_mixed_is_incomplete(self):
-        got = sweep({"slug": "good-sideways-cards", "logged": {"elm": NOTE}, "observe": {"row": None, "kind": "none"}})
+        got = sweep({"slug": "good-sideways-cards", "during": {"elm": NOTE}, "observe": {"row": None, "kind": "none"}})
         self.assertIsNone(got["firstWrong"])
-        got = sweep({"slug": "good-sideways-cards", "logged": {"elm": MIXED}, "observe": {"row": None, "kind": "none"}})
+        got = sweep({"slug": "good-sideways-cards", "during": {"elm": MIXED}, "observe": {"row": None, "kind": "none"}})
         self.assertIsNone(got["firstWrong"])
         line = next(l for l in got["full"] if "good-sideways-cards-elm [verdict" in l)
         self.assertIn("[verdict incomplete-notification]", line)
@@ -373,6 +364,14 @@ class TheJudge(unittest.TestCase):
             names = list(rows)
             for a, b in zip(names, names[1:]):
                 self.assertEqual(judge(slug, a, want(slug, b)), "wrong", (slug, a, b))
+
+    def test_after_a_notification_the_order_still_counts(self):
+        one, two = "group", "Back button"
+        for heard, verdict in (([MIXED, one, two], "incomplete-notification"), ([MIXED, two], "incomplete-notification"),
+                               ([MIXED, two, one], "wrong"), ([MIXED, two, two], "wrong"), ([one, MIXED, one], "wrong"),
+                               ([MIXED, "Fern button"], "wrong"), ([MIXED], "incomplete-notification")):
+            with self.subTest(heard=heard):
+                self.assertEqual(judge("good-material", "opened", heard), verdict)
 
     def test_so_far_a_stray_phrase_is_wrong_and_silence_incomplete(self):
         self.assertEqual(judge_so_far("good-sideways-cards", "elm", ["Fern button"]), "wrong")
@@ -441,6 +440,59 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
                     self.assertEqual(value, f"i14-{slug}-" + ("" if name == "focus" else row))
 
 
+# The real prepareOf with a stand-in VoiceOver. As Guidepup's, its commands
+# return at once when given { capture: false }, and otherwise only after half a
+# second, in which two phrases are said, the second in place of the first.
+COMMANDS = """
+import * as w from __WALKS__;
+const out = {};
+for (const slug of w.ALL) {
+  let clock = 0; let sent = 0; let current = 'before';
+  const at = (t) => (t < 100 ? 'before' : t < 300 ? 'first' : 'second');
+  const command = async (options) => { sent = clock; if (options?.capture !== false) clock += 500; };
+  const steps = [];
+  const locator = { focus: async () => { steps.push('focus'); } };
+  const page = { getByRole: () => locator, locator: () => locator };
+  const prepare = w.prepareOf(page, { next: command, act: command }, slug, async () => { steps.push('quiet'); });
+  const heard = {};
+  for (const row of w.rowsOf(slug)) {
+    const action = await prepare(row);
+    const got = await w.capture({ action, before: 'before', ms: 1000, now: () => clock,
+      readPhrase: async () => at(clock - sent), wait: async () => { clock += 50; } });
+    heard[row] = got.phrases;
+  }
+  out[slug] = { heard, steps };
+}
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class SpeechWhileACommandRuns(unittest.TestCase):
+    def commands(self, walks=WALKS):
+        return json.loads(node(COMMANDS.replace("__WALKS__", json.dumps(walks))).splitlines()[-1])
+
+    def test_every_row_hears_what_is_said_and_replaced(self):
+        for slug, got in self.commands().items():
+            self.assertEqual(got["steps"], ["focus", "quiet"], slug)
+            for row, heard in got["heard"].items():
+                with self.subTest(slug=slug, row=row):
+                    self.assertEqual(heard, ["first", "second"])
+
+    def test_with_guidepups_own_capture_the_first_phrase_is_lost(self):
+        folder, path = mutated("const SENT = { capture: false };", "const SENT = undefined;")
+        try:
+            for got in self.commands(path).values():
+                for heard in got["heard"].values():
+                    self.assertEqual(heard, ["second"])
+        finally:
+            shutil.rmtree(folder)
+
+    def test_the_spec_sends_no_command_of_its_own(self):
+        with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
+            self.assertNotIn("voiceOver.", re.sub(r"//.*", "", f.read()))
+
+
 def mutated(old, new, *more):
     """A copy of the walks file in a temporary folder beside it, with `old`
     replaced by `new` (which must be found), and each further (old, new)
@@ -471,7 +523,7 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
             shutil.rmtree(folder)
 
     def test_holding_nothing_on_a_new_phrase_loses_it(self):
-        got = self.run_mutant("onPhrase: (sofar) => held(", "onPhrase: (sofar) => (() => {})(",
+        got = self.run_mutant("keep(rowRecord(browser, slug, row, sofar, '', verdict), verdict);", "",
                               {"phrases": {"elm": ["Back button"]},
                                "observe": {"row": "elm", "kind": "phrase", "what": "Back button"}})
         self.assertNotEqual(got["missing"], [])
@@ -488,22 +540,23 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
                               {"late": {"elm": "Changes: 0"}, "observe": {"kind": "late", "what": "Changes: 0"}})
         self.assertIsNone(got["firstWrong"])
 
-    def test_not_holding_the_logged_phrase_loses_it(self):
-        got = self.run_mutant("if (logged.length || stale.length) held(logged);", "",
-                              {"logged": {"elm": "Fern button"}, "observe": {"row": "elm", "kind": "logged"}})
-        self.assertNotEqual(got["missing"], [])
+    def test_a_record_held_wrong_survives_a_finish_that_would_weaken_it(self):
+        got = self.run_mutant("const final = verdict.verdict === 'wrong' ? verdict : (lateFault(slug, row, late) ?? verdict);",
+                              "const final = late.length ? { verdict: 'incomplete', reason: 'late' } : verdict;",
+                              {"phrases": {"elm": []}, "late": {"elm": NOTE}, "once": True,
+                               "observe": {"row": None, "kind": "none"}})
+        line = next(l for l in got["full"] if "good-sideways-cards-elm [verdict" in l and "[attempt 1]" in l)
+        # finishRow judges the finished capture first; were that lost, the
+        # record held wrong at the capture's end is still the one printed.
+        self.assertIn("[verdict wrong]", line)
 
-    def test_seeding_the_polling_with_the_baseline_loses_a_return_to_it(self):
-        got = self.run_mutant("let last = seed.length ? null : before;", "let last = before;",
-                              {"logged": {"elm": "Elm button"}, "vo": {"elm": "Cedar button"}, "phrases": {"elm": []},
-                               "observe": {"row": "elm", "kind": "phrase", "what": "Cedar button"}})
-        self.assertIsNone(got["firstWrong"])
-
-    def test_dropping_a_logged_phrase_that_is_the_one_before_lets_the_row_pass(self):
-        got = self.run_mutant("if (staleLogged(entry, before)) stale = [STALE + entry];", "",
-                              {"logged": {"elm": "Cedar button"}, "observe": {"row": None, "kind": "none"}})
-        line = next(l for l in got["full"] if "good-sideways-cards-elm [verdict" in l)
-        self.assertIn("[verdict right]", line)
+    def test_not_judging_the_order_after_a_notification_lets_a_repeat_pass(self):
+        folder, path = mutated("if (!lists.some((l) => isWithin(clean, l)))", "if (false)")
+        try:
+            self.assertEqual(judge("good-material", "opened", [MIXED, "Back button", "Back button"], walks=path),
+                             "incomplete-notification")
+        finally:
+            shutil.rmtree(folder)
 
     def test_a_judge_that_ignores_missing_speech_lets_a_silent_row_pass(self):
         folder, path = mutated("a.length === b.length && a.every((x, i) => x === b[i]);\n",
@@ -515,11 +568,13 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
         self.assertEqual(judge("good-sideways-cards", "elm", []), "wrong")
 
     def test_a_judge_that_ignores_extra_speech_lets_it_pass(self):
-        # Two checks refuse it, either enough alone: a phrase in none of the
-        # row's lists, and phrases that start none of them.
+        # Three checks refuse it, each enough alone: a phrase in none of the
+        # row's lists, phrases out of a list's order, and phrases that start
+        # none of them.
         folder, path = mutated("a.length <= b.length && a.every((x, i) => x === b[i]);\n",
                                "a.every((x, i) => !(i in b) || x === b[i]);\n",
-                               ("clean.find((p) => !lists.some((l) => l.includes(p)))", "undefined"))
+                               ("clean.find((p) => !lists.some((l) => l.includes(p)))", "undefined"),
+                               ("if (!lists.some((l) => isWithin(clean, l)))", "if (false)"))
         try:
             self.assertEqual(judge_so_far("good-sideways-cards", "elm", ["Elm button", "group"], walks=path),
                              "incomplete")
