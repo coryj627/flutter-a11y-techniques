@@ -39,8 +39,9 @@
 // empty read. What the opened destination says of itself is required whole
 // in `back`.
 //
-// A row in which only a hint or a notification was heard is incomplete, also
-// `opened`: the reader may have missed the stop's own speech. So is a row in
+// A row in which only hints or notifications were heard, in time, late or
+// both, is incomplete, also `opened`: the reader may have missed the stop's
+// own speech. So is a row in
 // which nothing was heard after a hint that its own stop would give too: that
 // hint can have come again, unseen. In every other row but `opened` hearing
 // nothing is wrong, once the wait after the row is over: a hint that comes in
@@ -340,7 +341,9 @@ function roleIn(hint) {
 /**
  * Wrong at the first hint in `heard` after the row's own speech began, or
  * anywhere in `late`, that names a role the row does not have, or null. A
- * hint before the row's speech may be the one of the row before, read late.
+ * hint before the row's speech may be the one of the row before, read late;
+ * where only hints or notifications were heard in time, that holds in `late`
+ * too, until page speech comes.
  * A phrase in which a notification was read together with page speech is set
  * aside, as in finalWrong.
  */
@@ -349,7 +352,7 @@ function hintFault(slug, row, heard, late) {
   let spoken = false;
   const clean = (phrases) => phrases.filter((p) => !isNotification(p) && mixedNotification([p]) === null);
   for (const [i, phrase] of [...clean(heard), ...clean(late)].entries()) {
-    if (i >= clean(heard).length) spoken = true;
+    if (i >= clean(heard).length && !onlyHints(heard)) spoken = true;
     let at = 0;
     const hints = HINT_SENTENCES.slice(0, 2).flatMap((re) => [...phrase.matchAll(re)]).sort((a, b) => a.index - b.index);
     for (const m of hints) {
@@ -487,12 +490,13 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
  * phrase stays wrong whatever comes later. Late speech can only make a row
  * worse: wrong where the two together are, and otherwise, for a right row,
  * incomplete where a notification was read together with page speech. But
- * silence is not final until the wait is over: a row that had heard nothing,
- * and then only a hint or a notification, is incomplete, as if that had come
- * in time. Its own words are too late then, and it stays wrong.
+ * where something was said and none of it, in time or late, is the page's
+ * speech, the row is incomplete, whatever role a hint names. And silence is
+ * not final until the wait is over; the row's own words are too late then,
+ * and it stays wrong.
  */
 export function lateVerdict(slug, row, heard, judged, late, over = true) {
-  if (heard.length === 0 && onlyHints(late)) return HINT_ALONE;
+  if (onlyHints([...heard, ...late])) return HINT_ALONE;
   if (heard.length === 0 && late.length === 0 && !over && judged.verdict === 'wrong') {
     return incomplete('nothing was heard, and the wait after the row was not over');
   }
@@ -550,8 +554,10 @@ export async function walkAll({
     return phrase;
   };
   await withListener({ readPhrase: read, wait, now }, async (ear) => {
+    // One more read. Not quiet(1, 1): that makes none if the clock ticks as it begins.
+    const oneRead = () => ear.quiet(20, 20);
     const finished = async () => {
-      await end.finished(() => ear.quiet(1, 1));
+      await end.finished(oneRead);
       waited();
     };
     await end.command(open)();
@@ -611,7 +617,7 @@ export async function walkAll({
         // any more once the listener has given up.
         for (let end = now() + 5000, n = -1; now() < end && n !== reads && !againIsNew(last);) {
           n = reads;
-          await ear.quiet(1, 1);
+          await oneRead();
         }
       }
     }
@@ -666,8 +672,9 @@ const ABORTS = [
 
 /** Why an attempt stopped, from its error message, as ABORTS words it. */
 export function abortReason(error) {
-  // Playwright colours its messages: the codes are taken out before matching.
-  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '');
+  // Playwright colours its messages, and puts the error's name before them
+  // ("TimeoutError: locator.focus: ..."): both are taken out before matching.
+  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '').replace(/^\w*Error: /, '');
   for (const [pattern, words] of ABORTS) {
     const m = message.match(pattern);
     if (m) return words(m);

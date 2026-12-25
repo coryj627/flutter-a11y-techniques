@@ -528,6 +528,27 @@ class CommandsAndLateSpeech(unittest.TestCase):
             self.assertEqual(self.late([], heard), "wrong")
         self.assertEqual(self.late([HINT], right), "incomplete")
 
+    def test_hints_in_time_and_late_are_no_page_speech(self):
+        # Of whatever role, in every row, `opened` too. With a false phrase
+        # in time or late, or a hint for another role after the row's own
+        # words, the row is wrong all the same.
+        short, other = HERE % "button", HERE % "slider"
+        cases = []
+        for slug in SLUGS:
+            for row in EXPECTED[slug]:
+                words = own(slug, row)
+                for heard, late in (([short], [HINT]), ([NOTIFICATION], [HINT]), ([NOTIFICATION], [other]), ([HINT], [NOTIFICATION, other]),
+                                    ([short, NOTIFICATION], [HINT])):
+                    cases += [[slug, row, heard, late, "incomplete"], [slug, row, heard, [*late, words], "incomplete"],
+                              [slug, row, heard, [*late, WRONG + "!"], "wrong"], [slug, row, heard, [WRONG + "!", *late], "wrong"],
+                              [slug, row, [*heard, WRONG + "!"], late, "wrong"], [slug, row, heard, [words, other], "wrong"],
+                              [slug, row, [*heard, words], [other], "wrong"]]
+        got = json.loads(node("console.log(JSON.stringify(%s.map(([s, r, h, l]) => w.lateVerdict(s, r, h, w.judge(s, r, h), l).verdict)));"
+                              % json.dumps([c[:4] for c in cases])))
+        for case, verdict in zip(cases, got, strict=True):
+            with self.subTest(case=case):
+                self.assertEqual(verdict, case[4])
+
 
 @unittest.skipUnless(NODE, "needs node")
 class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
@@ -543,6 +564,16 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
     def test_a_timeout_is_named(self):
         self.assertIn("locator.focus: Timeout 30000ms exceeded",
                       node("console.log(w.abortedRecord('chromium', 'x', 'locator.focus: Timeout 30000ms exceeded.'));"))
+
+    def test_the_name_of_an_error_is_looked_past(self):
+        for message, words in [("TimeoutError: locator.focus: Timeout 10000ms exceeded.\nZEBRA", "| locator.focus: Timeout 10000ms exceeded"),
+                               ("\x1b[31mTimeoutError: locator.focus: Timeout 10000ms exceeded.\x1b[39m", "| locator.focus: Timeout 10000ms exceeded"),
+                               ("Error: AppleScript failed: ZEBRA", "| AppleScript failed (its output not recorded)"),
+                               ("Error: ZEBRA", "| stopped on an error not recorded here")]:
+            with self.subTest(message=message):
+                line = node(f"console.log(w.abortedRecord('chromium', 'x', new Error({json.dumps(message)})));")
+                self.assertIn(words, line)
+                self.assertNotIn("ZEBRA", line)
 
 
 # A stand-in for Playwright's page, which counts its calls.
@@ -574,7 +605,8 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
 # `state`, readings that are not as expected; `fail`, the number of the call
 # that throws; `insert` and `slow` as the stand-in's; `rows`, those walked, if
 # `entered` is one of them; `at`, by row, [phrase, ms from the end of its
-# command] pairs in place of `phrases`; `deafAfter`, the row after whose
+# command] pairs in place of `phrases`; `ticks`, whether the walk's clock moves
+# on by 1 ms each time it is read; `deafAfter`, the row after whose
 # page readings every read of VoiceOver fails. And `landmark`: VoiceOver's
 # cursor goes from stop to stop, one a move, whatever row the walk takes it
 # for, until Orders is given focus; "a stop": the navigation landmark is one
@@ -622,6 +654,8 @@ async function run(fail, more = {}) {
   const log = begin('chromium', slug);
   const opts = { fail, insert: sc.insert, slow: sc.slow, pollMs: sc.pollMs, readMs: sc.readMs, ...more };
   const vo = standIn(opts);
+  let ticks = 0;
+  const now_ = () => vo.now() + (sc.ticks ? ticks++ : 0);
   const poll = (opts.pollMs ?? 50) + (opts.readMs ?? 0);
   // `firstWrong`: the last call before a wrong record was first held or printed.
   let firstWrong = null;
@@ -680,7 +714,7 @@ async function run(fail, more = {}) {
     };
   }
   try {
-    verdicts = await vo.run(w.walkAll({ ...own, browser: 'chromium', slug, log, now: vo.now, open, back, readPhrase, wait: vo.wait, command, observe, note: (n) => { notes.push(n); } }));
+    verdicts = await vo.run(w.walkAll({ ...own, browser: 'chromium', slug, log, now: now_, open, back, readPhrase, wait: vo.wait, command, observe, note: (n) => { notes.push(n); } }));
     log.done();
   } catch (e) { error = e.message; }
   await hook({}, { status: 'failed', error: { message: error } });
@@ -1036,6 +1070,14 @@ class TheWalkItself(WalkCase):
         # The five seconds more are a hundred reads.
         self.assertLess(late, none - 50)
 
+    def test_each_wait_reads_though_the_clock_ticks_as_it_begins(self):
+        # The empty read, which makes the silent row right, comes only in the
+        # wait for the hint after `focused`.
+        for slug in SLUGS:
+            with self.subTest(slug=slug):
+                got = run(slug, ticks=True, at={"focused": [[own(slug, "focused"), 300], ["", 7000]], "opened": []})
+                self.assertEqual(verdicts(got), all_right(slug), got["lines"])
+
     def test_the_wait_for_the_hint_ends_when_voiceover_cannot_be_read(self):
         got = run("good-navigation-bar", at={"focused": [["Orders tab, 2 of 3", 300]]}, deafAfter="focused")
         self.assertNotIn("wrong", verdicts(got).values(), got["lines"])
@@ -1084,6 +1126,26 @@ class NoCommandIsSentTooEarly(unittest.TestCase):
                     got = run(slug, at={"back": [words, [late, 3900]]})
                     self.assertIn(f"[late] {late}", line_of(got, slug, "back"))
                     self.assertEqual(verdicts(got), {**all_right(slug), "back": verdict}, got["lines"])
+
+    def test_a_hint_in_time_and_one_after_the_row_closed_are_a_row_to_record_again(self):
+        # Codex, round 4. The false phrase, or the page's wrong state, is
+        # what makes the row wrong where there is one.
+        for slug, row in [("good-navigation-bar", "title"), ("good-navigation-bar", "orders"), ("good-navigation-bar", "opened"),
+                          ("bad-no-bypass", "text"), ("bad-no-bypass", "opened"), ("bad-no-current", "opened"), ("bad-order-changes", "back")]:
+            # The wait after `title` lasts; the others' may end with the first hint.
+            late = 3900 if row == "title" else 5100 if row == "opened" else 3100
+            forms = [HERE % "button", HINT]
+            if slug == "bad-no-current":
+                forms.reverse()  # The row before ends with the short form.
+            cases = []
+            for first in (forms[0], NOTIFICATION):
+                hints = [[first, 300], [forms[1], late]]
+                cases += [({"at": {row: hints}}, "incomplete"), ({"at": {row: [hints[0], [WRONG + "!", 1500], hints[1]]}}, "wrong"),
+                          ({"at": {row: hints}, "state": {row: {"title": "elsewhere"}}}, "wrong")]
+            for (said, verdict), got in zip(cases, run_all(slug, [said for said, _ in cases])):
+                with self.subTest(slug=slug, said=said):
+                    self.assertIn(f"[late] {forms[1]}", line_of(got, slug, row))
+                    self.assertEqual(verdicts(got), {**all_right(slug), row: verdict}, got["lines"])
 
     def test_a_wait_that_ends_at_its_limit_is_noted_and_changes_no_verdict(self):
         for slug in SLUGS:

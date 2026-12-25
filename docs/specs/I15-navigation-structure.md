@@ -331,10 +331,10 @@ command on; it closes three seconds after the command has ended, or five on
 `focused` and `opened`, and then the page is read. What is said after that,
 until the next row's command, is shown as "[late]" and judged with the row: it
 can make the row worse and never supplies what the row missed. A row that heard
-only a hint or a notification is incomplete, and is recorded again. So is one
+only hints or notifications, before it closed, after it or both, is incomplete,
+and is recorded again. So is one
 that heard nothing after a hint that its own stop would give too, since that
-hint can have come again, with the words lost between two reads. So is one that
-heard nothing until only a hint came in the wait after it. Any other that heard
+hint can have come again, with the words lost between two reads. Any other that heard
 nothing is wrong, but in `opened`: recordings of the same activation on other
 controls heard the new state alone ("selected", F18; "checked", F05 and F17),
 the state with the name and role ("checked Olives checkbox", F14), the name
