@@ -24,7 +24,12 @@ where the next move can be made.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies. Limitations the good examples meet: a move button that is disabled at the end of the list hands keyboard focus to the control focused before it, which can be the button that moves the trail back ([FL-633](../flutter-limitations.md#fl-633)); a disabled `CupertinoButton` is reported enabled ([FL-001](../flutter-limitations.md#fl-001)); and after one of a list's own Move actions TalkBack's focus goes to the top of the screen ([FL-814](../flutter-limitations.md#fl-814)) | Applies. Limitations: FL-633, FL-001. Where VoiceOver's cursor goes after a list's own action was not measured | Applies. The same limitations: FL-633, FL-001; and Enter does not press a `CupertinoButton`, Space does ([FL-002](../flutter-limitations.md#fl-002)); the lists' own Move up and Move down actions do not reach the page ([FL-022](../flutter-limitations.md#fl-022)), and the buttons do their work |
+| Applies. Limitations the good examples meet: a move button that is disabled at an end of the list hands keyboard focus to the control focused before it ([FL-633](../flutter-limitations.md#fl-633)): with plain Tab, for any trail that was not first, that is the button that moves it back, so one press too many undoes the move; a disabled `CupertinoButton` is reported enabled ([FL-001](../flutter-limitations.md#fl-001)); TalkBack says no state for a radio button that is not chosen ([FL-045](../flutter-limitations.md#fl-045)), and does not say the radio group's name with a trail ([FL-320](../flutter-limitations.md#fl-320)); and after one of a list's own Move actions TalkBack's focus goes to the top of the screen ([FL-814](../flutter-limitations.md#fl-814)). After a move button it stays on the button | Applies. Limitations: FL-633 and FL-001, as on Android; and a radio button is a button to VoiceOver ([FL-047](../flutter-limitations.md#fl-047)), which does not say the radio group's name with a trail (FL-320). Not verified: the names of the lists' own actions as VoiceOver gives them, that it performs them, and where its cursor goes afterwards; the row's node is a new one on iOS too (FL-814) | Applies. Limitations: FL-633 and FL-001, as on Android; Enter does not press a `CupertinoButton`, Space does ([FL-002](../flutter-limitations.md#fl-002)); the status line's first text is announced as the screen opens ([FL-010](../flutter-limitations.md#fl-010)); and the lists' own Move up and Move down actions do not reach the page ([FL-022](../flutter-limitations.md#fl-022)), where the buttons do their work |
+
+R6 is met in full where the button is never disabled (`good-widgets`).
+Disabling a button at the end of its list is this project's choice, so what
+FL-633 does there is no reason for a limitation status. FL-320 is met on the
+way and not a requirement: no source here asks for the group's name.
 
 Flutter's own lists and `Draggable` meet none of R1, R2 and R4 as they come
 ([FL-810](../flutter-limitations.md#fl-810),
@@ -34,10 +39,14 @@ each used as documented.
 
 R5 has only an iOS source, so it is asked of iOS alone. `good-material` and
 `good-cupertino` meet it, with the actions the list gives each row; Android
-gets them too. **`good-widgets` has none on any platform**, since `Draggable`
-gives none: its visible button is the only alternative, and no action is added
-by hand. VoiceOver on iOS says "Actions available" on each such trail. Not
-verified: that it performs them, as `XCUIVoiceOverService` has no call for it.
+gets them too. What is proved, and where: their names and effect in the widget
+tests, run as iOS, and the engine passes the names to UIKit
+(`accessibility_bridge.mm`, source read); on the simulator VoiceOver says
+"Actions available" on the chosen trail of those two. Not verified: the names
+heard there, performing them, as `XCUIVoiceOverService` has no call for it, and
+where the cursor goes afterwards. **`good-widgets` has none on any platform**,
+since `Draggable` gives none: its visible button is the only alternative, and
+no action is added by hand.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -57,7 +66,7 @@ verified: that it performs them, as `XCUIVoiceOverService` has no call for it.
 | R3 | The alternative is visible and named: Move up, Move down | [iOS: Drag and Drop](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/DragDrop.md) |
 | R4 | The user is told that the items can be moved, and how | iOS: Drag and Drop (a hint; here a visible instruction, which everyone gets) |
 | R5 | iOS only: each item has the actions Move Up and Move Down | iOS: Drag and Drop |
-| R6 | The new place is announced, and focus stays with the item or the control | [APG: Listbox with rearrangeable options](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/) |
+| R6 | The new place is announced, and focus stays with the moved item, or on the button that moved it | [APG: Listbox with rearrangeable options](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/examples/listbox-rearrangeable/) for the moved item. The button is this project's reading: APG says nothing of focus after its toolbar's buttons, and from there the next move can be made |
 
 Not a requirement: a "draggable" state. `aria-grabbed` is deprecated, and MDN's
 [`draggable`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/draggable)
@@ -87,7 +96,8 @@ web it depends on the list and on the row's key
 ([FL-813](../flutter-limitations.md#fl-813)). Asking for focus again after the
 move does not bring the browser's focus back
 ([FL-815](../flutter-limitations.md#fl-815)). Buttons below the list never
-move, and keep focus on every platform.
+move, and keep focus on every platform until one is disabled at an end
+(FL-633).
 
 **Why the rows are not `RadioListTile`s** in the two reorderable lists: that
 tile makes a node of its own and leaves the list's Move actions on another,
@@ -95,34 +105,46 @@ with no name ([FL-811](../flutter-limitations.md#fl-811)). A row of a radio
 button, a text and a handle is one node: name, role, state and actions. A tap
 on the name is a `GestureDetector` that adds nothing to the tree.
 
-**R6 is met by the buttons, not by the lists' own actions.** After Move down
-in TalkBack's actions menu the new place is announced, but the row's node is
+**R6 is met by the buttons, not by the lists' own actions.** After the list's
+Move down action, which TalkBack's actions menu offers, is performed on the
+trail with TalkBack's focus, the new place is announced, but the row's node is
 a new one and TalkBack's focus goes to the screen's first control (FL-814).
 The buttons are there for a TalkBack user too, and after them focus stays.
+
+**Why `good-cupertino`'s radio buttons have three colours set**
+([FL-817](../flutter-limitations.md#fl-817)): by default one that is not chosen
+is under 3:1 in light and in dark. `inactiveColor` repairs it on a light page
+only, since on a dark one that colour is painted at 14% to 29%; a light
+`CupertinoTheme` round the radio button alone keeps it opaque. `focusColor`, on
+the radio buttons and the move buttons, makes the focus ring 3:1 on a light
+page ([FL-431](../flutter-limitations.md#fl-431)). The tests judge what is
+painted.
 
 ### Good
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | One list. A trail is chosen with a radio button and moved with "Move Lake loop up" and "Move Lake loop down", or dragged by its handle | `ReorderableListView` with `buildDefaultDragHandles: false`; `RadioGroup` and `Radio`; `TextButton`s with `onPressed: null` at the ends | R1, R2, R3, R4, R5, R6 |
-| `good-cupertino` | Cupertino | The same with Cupertino widgets | `ReorderableList`, as Cupertino has no reorderable list; `CupertinoListTile` with a `CupertinoRadio` and its `inactiveColor` ([FL-817](../flutter-limitations.md#fl-817)); a `GlobalKey` on each row; `CupertinoButton`s | R1, R2 (on the web Space, not Enter, FL-002), R3, R4, R5, R6 |
+| `good-material` | Material | One list. A trail is chosen with a radio button and moved with "Move Lake loop up" and "Move Lake loop down", or dragged by its handle | `ReorderableListView` with `buildDefaultDragHandles: false`; `RadioGroup` and `Radio`; `TextButton`s with `onPressed: null` at the ends | R1, R2, R3, R4, R5; R6, except at the ends (FL-633) and after the list's own action (FL-814) |
+| `good-cupertino` | Cupertino | The same with Cupertino widgets | `ReorderableList`, as Cupertino has no reorderable list; `CupertinoListTile` with a `CupertinoRadio`, its colours set (FL-817); a `GlobalKey` on each row; `CupertinoButton`s | R1, R2 (on the web Space, not Enter, FL-002), R3, R4, R5; R6, except at the ends (FL-633) and after the list's own action (FL-814) |
 | `good-widgets` | Widgets layer | Two lists. A trail is moved with "Move Lake loop to Saturday", or dragged to the other list by its handle | `Draggable`, `DragTarget`; `RadioListTile`; one `TextButton`, never disabled | R1, R2, R3, R4, R6; not R5: no actions on any platform, its button is the only alternative |
 
 **The hazard in the first two** (FL-633): where the trail is first or last,
 its button is disabled, Flutter's documented way to say a button does nothing,
-and keyboard focus goes to the control focused before. Coming with Tab that is
-the trail's radio button, where the next press moves nothing. Coming back with
-Shift+Tab from "Move Lake loop down" to "Move Lake loop up", it is "Move Lake
-loop down": pressing once more at the start moves the trail back. It is always
-the same trail that moves, never another.
+and keyboard focus goes to the control focused before. For any trail that was
+not first when the user tabbed, plain Tab goes Move up, then Move down: at the
+end focus goes to Move up, and one more press moves the trail back. Coming back
+with Shift+Tab from Move down to Move up it is the same at the start. Only for
+the trail that was first, whose Move up was disabled and skipped, is it the
+radio button, where the next press moves nothing. It is always the same trail
+that moves, never another.
 
 ### Bad
 
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
-| `bad-actions-only` | A `ReorderableListView` as it comes. Someone who cannot drag finds no button and no key. On Android and iOS a screen reader is given the list's own actions; on the web nothing is | R1, R2, R3 | 2.5.7, 2.1.1 |
+| `bad-actions-only` | A `ReorderableListView` as it comes. Someone who cannot drag finds no button and no key. On Android and iOS a screen reader is offered the list's own actions (performed in the Android tests only); on the web nothing is | R1, R2, R3 | 2.5.7, 2.1.1 |
 | `bad-drag-only` | `good-widgets` with nothing but the drag: no button, no key, nothing for a screen reader | R1, R2, R3 | 2.5.7, 2.1.1 |
-| `bad-focus-lost` | Buttons in the rows of a `ReorderableList`. After one move focus is on the control used before, often another trail's button: pressing Enter again moves the wrong trail | R6 | 2.4.3 |
+| `bad-focus-lost` | Buttons in the rows of a `ReorderableList`. After one move focus is on the last control used outside the two rows that changed places, often another trail's button: pressing Enter again moves the wrong trail | R6 | 2.4.3 |
 
 On the web the first two are the same: the list's actions do not reach the
 page (FL-022). They differ on Android and iOS only.
@@ -136,13 +158,35 @@ Space moves there, and which way (iOS).
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | As Android and as iOS. Guidelines in light and dark; 200% text at 320 by 640, choosing and moving. Each trail is one node with its name, radio button, state and only the actions that apply to it; `good-widgets` has no such action, and its two lists a heading each; the group is named "Trail to move". A tap on a name chooses it. Buttons and the list's own actions take a trail to both ends and back; the buttons are disabled there (`CupertinoButton`: no state, FL-001). The drag from the handle moves, from the name does not. Tab order; Enter and Space keep focus on the button until the end, then FL-633, both ways. `bad-actions-only` and `bad-drag-only`: no button and no stop but Back. `bad-focus-lost`: focus on "Move Lake loop down", which the next Enter presses. FL-811, FL-814 and FL-816, each with a control |
-| L3 web | The radio group, its named radio buttons and the headings; none of the list's actions in the page (FL-022); moves by click, each written to the live region, whose first text is "Nothing moved yet" (FL-010); `aria-disabled` at the ends (FL-001); the drag by mouse, with its control; Tab order, arrow keys, and where the browser's focus is after each move; FL-633 both ways; Enter and Space on `good-cupertino` (FL-002). Every key is shown to have arrived. The web VoiceOver judge, on made-up phrases |
-| L3 Android | One node a trail: `RadioButton`, checked, clickable, and the list's actions; the actions performed, to both ends; the buttons clicked, to both ends; a tap on a name; the drag, with its control; Tab order and the whole round in the examples with no control; Enter, FL-633 both ways, FL-813 |
-| L3 iOS | One element a trail, a selected button when chosen (FL-047); the buttons, to both ends; a tap on a name; the drag, with its control; Space, FL-633 both ways, FL-813; no key moves a trail in the examples with no control, with Space on Back as the proof that keys arrive |
-| L4 TalkBack | `talkBackWalk`: TalkBack's focus is put on the chosen trail (name, role, state, "Actions available" where the list gives them) and on a move button; its click action is performed, and the new place is said with TalkBack's focus still there, but in `bad-focus-lost` it is on Back; then the list's own Move down on another trail, after which it is on Back (FL-814). Each row whole, in order |
-| L4 VoiceOver iOS | `testVoiceOverSpeech`: the chosen trail and a move button read; after a double tap, the new place said by itself, and the cursor still on the button, shown by one move back and one forward; in `bad-focus-lost` it has gone to Back. The two examples with no control walked from the first trail to the status line. Every phrase whole |
-| L4 VoiceOver web | Judged in `web_tests/vo/i13_vo_walks.js`, each phrase whole: the chosen radio button and a move button given DOM focus; after VoiceOver's own activation, the new place said and DOM focus on the same button, or, in `bad-focus-lost`, on another trail's; a walk over the two examples with no control, which reads the trails and no control |
+| L1 widget tests | As Android and as iOS. Guidelines in light and dark; 200% text at 320 by 640, choosing and moving. `good-cupertino`'s radio buttons and focus rings, by the painted pixels, in light and dark (FL-817, FL-431). Each trail is one node with its name, radio button, state and only the actions that apply to it; `good-widgets` has no such action, and its two lists a heading each; the group is named "Trail to move". A tap on a name chooses it. Buttons and the list's own actions take a trail to both ends and back; the buttons are disabled there (`CupertinoButton`: no state, FL-001). The drag from the handle moves, from the name does not. Tab order; Enter and Space keep focus on the button until the end, then FL-633: Mill path, chosen and moved with keys alone, comes back with one press more; Lake loop, both ways. `bad-actions-only` and `bad-drag-only`: no button and no stop but Back. `bad-focus-lost`: focus on "Move Lake loop down", which the next Enter presses. FL-811, FL-814 and FL-816, each with a control |
+| L3 web | The radio group, its named radio buttons, with nothing that has a role between, and the headings; the groups in the page; none of the list's actions in the page (FL-022); moves by click, each written to the live region, whose first text is "Nothing moved yet" (FL-010); `aria-disabled` at the ends (FL-001); the drag by mouse, with its control; Tab order, arrow keys, and where the browser's focus is after each move; FL-633, Mill path with keys alone and Lake loop both ways; Enter and Space on `good-cupertino` (FL-002). Every key is shown to have arrived. The web VoiceOver judge, on made-up phrases |
+| L3 Android | One node a trail: `RadioButton`, checked, clickable, and the list's actions; the actions performed, to both ends; the buttons tapped, to both ends; a tap on a name; the drag, with its control; Tab order and the whole round in the examples with no control; Enter, FL-633, Mill path with keys alone and Lake loop both ways, FL-813 |
+| L3 iOS | One element a trail, a selected button when chosen (FL-047); the buttons, to both ends; a tap on a name; the drag, with its control; Space, FL-633, Mill path with keys alone and Lake loop both ways, FL-813; no key, the arrow keys, Tab and Space, moves a trail in the examples with no control, where Space on Back leaves the example, the proof that keys arrive |
+| L4 TalkBack | `talkBackWalk`: TalkBack's focus is put on the chosen trail (name, role, state, "Actions available" where the list gives them) and on a move button; its click action is performed, and the new place is said with TalkBack's focus still there, but in `bad-focus-lost` it is on Back; then the list's own Move down on another trail, after which it is on Back (FL-814). The status line and the trails' order after each move. Each row whole, in order |
+| L4 VoiceOver iOS | `testVoiceOverSpeech`: the chosen trail and a move button read; after a double tap, the new place said by itself, and the cursor still on the button, shown by one move back and one forward; in `bad-focus-lost` it has gone to Back; and the trails' order. The two examples with no control walked from the first trail to the status line. Every phrase whole |
+| L4 VoiceOver web | Judged in `web_tests/vo/i13_vo_walks.js`, each phrase whole: the chosen radio button and a move button given DOM focus; after VoiceOver's own activation, the new place said, and in the page the status line, the trails' order, and DOM focus on the same button, or, in `bad-focus-lost`, on another trail's, which must be read; a walk from Back over the two examples with no control, which reads the trails and no control. `web_tests/vo/listener.js` hears VoiceOver from the first action to the end |
+
+### VoiceOver on the web: what a row requires, and what it allows
+
+No recording of I13 exists yet. An allowed form is one that a recording of
+another technique holds, or is marked. Everything else is wrong, and each form
+has a test that rejects it outside its row. VoiceOver's hints are shown and not
+judged.
+
+| Example | Row | Required | Allowed too, and where it was recorded |
+| --- | --- | --- | --- |
+| `good-material`, `good-cupertino`, `good-widgets` | `radio` | "Lake loop selected radio button" | ", 1 of 4" and "Trail to move radio group" in the same phrase: [F18](../evidence/F18/voiceover-web.md). The group's name before it, or as a phrase of its own: not recorded yet |
+| the same | `button` | the button, by its whole name | " group" after it: [F12](../evidence/F12/voiceover-web.md), whose buttons are also directly inside the page's own unnamed group. "end of Trail to move radio group": F18, on a move with VO-Right; on a change of focus not recorded yet |
+| the same | `step` | the status line's new text; in the page that text, the trails' new order, and focus on the button | the button read again, with " group" or not: not recorded yet |
+| `bad-actions-only`, `bad-drag-only` | `walk` | the four trails in order, then "Nothing moved yet" | first the title, the "Bad example for" line, the "Defect:" line, "heading level 2 Example": [S05](../evidence/S05/voiceover-web.md), for its own pages; the instruction, and in `bad-drag-only` "heading level 3 Ideas" and "Saturday": not recorded yet |
+| `bad-focus-lost` | `before`, `button` | the button, by its whole name | its own trail's group in the same phrase, "button Lake loop group": the form of [F17](../evidence/F17/voiceover-web.md)'s "Day button Calendar view group". Its tooltip, the name alone: F12. In `button`, "end of Lake loop group": not recorded yet |
+| `bad-focus-lost` | `step` | "Fern walk is now 2 of 4"; in the page that text, the new order, and focus on "Move Lake loop down"; and that button, or its tooltip, read (if neither is, the row is incomplete) | both of them: F12, where the tooltip came after the status line, or after the button. In any other place beside the status line, and between the two: not recorded yet. "end of Fern walk group": not recorded yet |
+
+No bare " group" is allowed on a radio button or on a trail. The probe's lists
+(d19 and d21 in `web_rows.txt`) had an unnamed group between the radio group and
+its radio buttons, because they had Flutter's default scroll physics. The
+examples' lists have `NeverScrollableScrollPhysics` and no such group. The
+probe is not the page here: the web tests hold the page to it.
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -168,6 +212,6 @@ the output of each platform.
    `ListTile`s now.
 
 **Not done yet.** Android before 17; a real hardware keyboard on Android and
-iOS; Switch Access and Switch Control; VoiceOver's actions on iOS; VoiceOver
-on the web, whose walk is written and tested but not recorded; a horizontal
-list; right-to-left.
+iOS; TalkBack's own actions menu and gestures; Switch Access and Switch
+Control; VoiceOver's actions on iOS; VoiceOver on the web, whose walk is
+written and tested but not recorded; a horizontal list; right-to-left.

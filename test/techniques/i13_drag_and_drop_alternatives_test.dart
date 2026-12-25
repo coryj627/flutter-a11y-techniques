@@ -1006,6 +1006,16 @@ void main() {
           await _contrast(tester, radios.at(2), _disc),
           everyElement(greaterThanOrEqualTo(3)),
         );
+        // FL-431: the default focus ring.
+        await _key(tester, LogicalKeyboardKey.tab);
+        expect(
+          await _contrast(tester, radios.at(0), _ring),
+          everyElement(
+            brightness == Brightness.light
+                ? inInclusiveRange(1.8, 2)
+                : greaterThanOrEqualTo(3),
+          ),
+        );
       });
     }
 

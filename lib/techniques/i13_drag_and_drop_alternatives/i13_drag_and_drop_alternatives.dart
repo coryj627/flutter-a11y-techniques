@@ -24,10 +24,10 @@ final i13DragAndDropAlternatives = Technique(
           'not first, the button that moves it back, so one press too many '
           'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
           '(FL-001); TalkBack says no state for a radio button that is not '
-          'chosen (FL-045); the name of the radio group is a text before it, '
-          'not a group\'s name (FL-320); and after one of a list\'s own Move '
-          'actions TalkBack\'s focus goes to the top of the screen (FL-814). '
-          'After a move button it stays on the button.',
+          'chosen (FL-045), and does not say the radio group\'s name with a '
+          'trail (FL-320); and after one of a list\'s own Move actions '
+          'TalkBack\'s focus goes to the top of the screen (FL-814). After a '
+          'move button it stays on the button.',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
@@ -36,9 +36,9 @@ final i13DragAndDropAlternatives = Technique(
           'control focused before it: with plain Tab, for any trail that was '
           'not first, the button that moves it back, so one press too many '
           'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
-          '(FL-001); a radio button is a button to VoiceOver (FL-047); and '
-          'the name of the radio group is a text before it, not a group\'s '
-          'name (FL-320). VoiceOver says that a trail of the two lists has '
+          '(FL-001); and a radio button is a button to VoiceOver (FL-047), '
+          'which does not say the radio group\'s name with a trail (FL-320). '
+          'VoiceOver says that the chosen trail of the two lists has '
           'actions. Not verified there: the actions\' names, that VoiceOver '
           'performs them, and where its cursor goes afterwards; the row\'s '
           'node is a new one on iOS too (FL-814).',

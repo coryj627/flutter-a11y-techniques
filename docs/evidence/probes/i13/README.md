@@ -27,7 +27,7 @@ focus, every press, and the status line.
 | File | What |
 | --- | --- |
 | `web_focus_round1.txt`, `web_focus_round2.txt` | `i13_probe.spec.js.txt`: after each key, `document.activeElement` and Flutter's focus, in one read. The lines "html" are the control: a plain HTML list whose rows are moved with `insertBefore` |
-| `web_rows.txt` | The rows' ARIA tree and Tab stops, d10, d19, d20 |
+| `web_rows.txt` | The rows' ARIA tree and Tab stops, d10, d19 to d22. The unnamed group between the radio group and its radio buttons in d19 and d21 comes from these lists' default scroll physics; the examples' lists have `NeverScrollableScrollPhysics` and no such group (2026-12-25) |
 | `flutter_test.txt` | `i13_probe_test.dart.txt`: the same presses, as Android and as iOS. Its four failures are d08 and d09, whose rows are too wide for the test font (a layout overflow, nothing about focus). `i13_shape_test.dart.txt` dumps the rows' semantics |
 | `android-tree.txt` | `ProbeI13Test.kt.txt`, run by `probe_android.py.txt` on the Android 17 emulator: the trees, the list's own actions performed, the keys, the Tab stops |
 | `android-talkback.md`, `android-talkback-markers.txt` | TalkBack's speech per marker, and where its focus was |
@@ -42,7 +42,8 @@ focus, every press, and the status line.
    is moved instead keeps focus, in HTML and in d06. Calling `focus()` after
    the move repairs it in HTML.
 2. **Web: with a `ValueKey` in a `ReorderableList` (d03, d15) focus goes to
-   the control focused before**, often another trail's button.
+   the last control used outside the two rows that changed places**, often
+   another trail's button.
 3. **Web: `requestFocus()` after the frame (d17) gives back Flutter's focus
    and not the browser's**; at once (d18) it repairs nothing.
 4. **Web: buttons below the list (d07, d19 to d22) keep focus** on every
