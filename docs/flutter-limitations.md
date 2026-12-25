@@ -92,6 +92,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-046](#fl-046) | `RadioGroup` has no label parameter: it is named by text inside it, and a label around it misses | All | Confirmed |
 | [FL-047](#fl-047) | A radio button is a button for VoiceOver on iOS, and a hand-built one has no state there | iOS | Confirmed (source read) |
 | **FL-048 to FL-069** | Work outside the waves | | |
+| [FL-048](#fl-048) | An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back | iOS; Android by its source, not run | Confirmed |
+| [FL-049](#fl-049) | On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, until the app is started again | iOS | Confirmed |
 | **FL-070 to FL-099** | Wave 10, the limitation entries | | |
 | **FL-100 to FL-199** | Wave 1, forms | | |
 | [FL-100](#fl-100) | TalkBack says "checked" as well as "on" for a switch that is on | Android | Confirmed; cause not found |
@@ -2217,6 +2219,99 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-048 to FL-069: Work outside the waves. Entries in this range go below, in id order. -->
+
+## FL-048
+
+**An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back.**
+
+- Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
+  the iOS simulator (26.5 on CI, 27.2 locally). Android: source read only.
+  Found while looking into F15's iOS tests, which failed now and then on CI
+  ([probe](evidence/probes/ios-lost-input/README.md)).
+- WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
+- What happens: the overlay is still open and on the screen, but its
+  items are no longer in the tree. On iOS 27.2, on a screen of Flutter's own
+  widgets, VoiceOver read the page's four elements and "Item one" and "Item
+  two" of an open `MenuAnchor`; after the page's body had been excluded from
+  semantics for one frame, it read the four and neither item. With the menu
+  closed, eight such frames changed nothing.
+- Cause, from the source: an `OverlayPortal`'s child is painted in the
+  overlay but sent, off the web, as a child in traversal order of the widget
+  it hangs from (`semantics/semantics.dart`). When that widget leaves the
+  tree, the engine drops all that hung from it, the overlay's nodes with it
+  (`accessibility_bridge.mm`, `AccessibilityBridge.java`). When the widget
+  comes back, the framework sends it again, but not the overlay's nodes:
+  they never left the framework's own tree, so they are not marked as
+  changed. The widget then names a child that the engine does not have.
+- Seen with, in widget tests that kept the engine's list of nodes beside
+  what the framework sent: `MenuAnchor`, a plain `OverlayPortal`,
+  `Autocomplete` and an editable `DropdownMenu`.
+- What makes the widget leave: `ExcludeSemantics` or `Visibility` switched
+  round it, or a page body with no height left. A dialog opened over the
+  menu and closed again did not do it. In F15 it was the keyboard: as it
+  went away or came back after a key, `Scaffold`'s body was gone from the
+  semantics for one update. Why was not found; the keyboard's height in that
+  frame was not recorded. In the widget test a keyboard 733 of the screen's
+  874 points high, for one frame, did it, and one of 667 did not.
+- How often: rare in F15. On CI 3 of 226 launches (1,783 keys) had such an
+  update.
+- Effect: a screen reader user has a menu or list open that they cannot
+  reach, and is told nothing. On iOS the whole app can go too (FL-049).
+- Reproduce: open a `MenuAnchor`'s menu, put its button under
+  `ExcludeSemantics(excluding: true)` for one frame, and read the screen
+  with VoiceOver.
+- It comes back when the menu is closed and opened again (widget test
+  only).
+- Workaround, in the SDK: none for all cases. `Scaffold(
+  resizeToAvoidBottomInset: false)` kept the body in the tree in the widget
+  test of the keyboard case; the keyboard can then cover the page. An app
+  that hides the widget itself can close its overlay first (not tested).
+- Android: the engine makes an empty node with the missing child's own id
+  (`getOrCreateSemanticsNode`), so by its source the overlay's items are
+  lost there too, and nothing more. Not run on a device. The web keeps the
+  overlay where it is painted and is not affected, by the source.
+- Upstream issue: two web searches found none; the tracker is not searched
+  yet (D25).
+
+## FL-049
+
+**On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, until the app is started again.**
+
+- Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
+  the iOS 26.5 simulator on CI. Not checked on an iPhone. Found with FL-048,
+  the one case known in which the framework sends such an update.
+- WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
+- What happens: the app is drawn as before, but its accessibility tree
+  is one element with no size and no children.
+  Flutter's own semantics tree is whole: 21 nodes at one such moment. In
+  F15 this followed a key in a field whose suggestions were open, in
+  `good-autocomplete` and `bad-no-label`.
+- Cause, from the source: `AccessibilityBridge::UpdateSemantics`
+  (`accessibility_bridge.mm`) goes through the update's map of nodes. For a
+  child it does not have, `GetOrCreateObject` looks the child up in that
+  same map with `updates[uid]`, which adds an empty node when there is none.
+  An empty node's id is 0, which is the root's. If the loop then reaches
+  the added node, it gives the root no size and no children, and drops
+  every other node. Whether it does depends on the order of the map, so on
+  the ids; otherwise only the overlay is lost (FL-048).
+- Measured: one update sent on purpose, naming a child that does not
+  exist, emptied the tree in 4 of 4 launches. Of the 226 launches on CI,
+  the tree was lost in the 3 in which the framework had sent such an update
+  by itself, and in no other. A model of the loop on ids alone emptied the
+  root in about 5 in 100 made-up pages; that is not a measured rate.
+- It does not come back: not in 45 seconds, nor after a key, a tap, Home
+  and back, a layout-changed or screen-changed notification, or setting the
+  view's `accessibilityElements` again. The next launch has it.
+- Effect: VoiceOver has no element of the app left to read until the app
+  is closed and opened again. **DRAFT: this is from the tree; what VoiceOver
+  does is to be added from the second VoiceOver run.**
+- Reproduce: as FL-048, with different numbers of elements on the page until
+  the tree goes; or send with `FlutterView.updateSemantics` an update in
+  which a node names a child that was never sent.
+- Workaround, in the SDK: none once it has happened. Before it, those of
+  FL-048.
+- Upstream issue: two web searches found none; the tracker is not searched
+  yet (D25).
 
 <!-- FL-070 to FL-099: Wave 10, the limitation entries. Entries in this range go below, in id order. -->
 
