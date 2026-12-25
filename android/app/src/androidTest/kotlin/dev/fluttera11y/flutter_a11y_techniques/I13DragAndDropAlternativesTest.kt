@@ -255,8 +255,9 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
             val to = one("Ridge way").bounds()
             device.swipe(from.centerX(), from.centerY(), from.centerX(), to.centerY(), 60)
             Thread.sleep(1_500)
-            assertEquals("$slug: a drag from the name", LISTS, order())
+            // On a small screen that drag scrolled the page.
             scrollToEnd()
+            assertEquals("$slug: a drag from the name", LISTS, order())
             device.swipe(from.right - inset, one("Lake loop").bounds().centerY(), from.centerX(), one("Ridge way").bounds().centerY(), 60)
             waitOrder("$slug: a drag from the handle", "Mill path, Fern walk | Ridge way, Lake loop")
         }
@@ -320,7 +321,9 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
             assertEquals("$slug: Shift+Tab", "Move Lake loop up", stop())
             key("ENTER")
             waitStatus(slug, "Lake loop is now 1 of 4")
-            assertEquals("$slug: focus at the start (FL-633)", "Move Lake loop down", stop())
+            // Waited for: read once, focus was still on Move up in one run at
+            // 320 by 640 (2026-12-25), and in none of the six after it.
+            waitFor("$slug: focus at the start (FL-633)", "Move Lake loop down") { stop() }
             key("ENTER")
             waitStatus(slug, "Lake loop is now 2 of 4")
         }
