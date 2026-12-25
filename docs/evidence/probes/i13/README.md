@@ -71,5 +71,9 @@ focus, every press, and the status line.
 
 Not usable: TalkBack's next-item steps (`altright`, `swipe` in
 `android-talkback.md`) moved nothing, so they show nothing about the unnamed
-node. In `ios.txt` the drag test stopped at e05 (finding 11), and the
-VoiceOver test at d01's second press, whose row had moved off the screen.
+node. Two tests in `ios.txt` stopped early, so their last rows are
+missing, and nothing here or in the entries rests on them: the drag test at
+e05 (finding 11), its last fixture, and the VoiceOver test at the second of
+d01's two presses, its last row, where XCUITest found the button not hittable.
+The VoiceOver test had no `defer` round its `enable()` and left VoiceOver on;
+the copy here has one, and has not been run since.

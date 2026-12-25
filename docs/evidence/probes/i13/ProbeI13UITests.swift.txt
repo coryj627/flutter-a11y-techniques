@@ -96,6 +96,10 @@ final class ProbeI13UITests: XCTestCase {
     }
   }
 
+  // Changed after its run of 2026-12-24, never run since: each enable() is now
+  // followed by a defer that turns VoiceOver off. As it was run it had none,
+  // the test threw at d01's second press, and VoiceOver was left on in the
+  // simulator, which broke the next run there.
   func testVoiceOver() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
@@ -107,6 +111,7 @@ final class ProbeI13UITests: XCTestCase {
     for id in ["d19", "e01", "e02", "e03", "e04", "e05", "e06"] {
       open(id)
       try vo.enable()
+      defer { try? vo.disable() }
       sleep(2)
       var walk: [String] = []
       for _ in 0..<24 {
@@ -114,13 +119,18 @@ final class ProbeI13UITests: XCTestCase {
         if walk.last!.hasPrefix("\(id) order") { break }
       }
       log("VO \(id) walk: \(walk.joined(separator: " / "))")
-      try vo.disable()
     }
     for (id, target, times) in [("e01", "i13-good-material-down", 3), ("e02", "i13-good-cupertino-down", 3),
                                 ("e03", "i13-good-widgets-move", 2), ("e06", "i13-bad-focus-lost-fern-up", 2),
                                 ("d01", "d01-fern-up", 2)] {
+      open(id)
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      el(target).tap()
+      sleep(2)
+      log("VO \(id) on \(target): \(now())")
       for n in 1...times {
-        if n == 1 { open(id); try vo.enable(); sleep(2); el(target).tap(); sleep(2); log("VO \(id) on \(target): \(now())") }
         let before = now()
         el(target).doubleTap()
         var heard: [String] = [], last = before
@@ -129,7 +139,6 @@ final class ProbeI13UITests: XCTestCase {
         let back = bwd(), again = fwd()
         log("VO \(id) \(target) double tap \(n): \(heard.joined(separator: " / ")) | one back: \(back) | one forward: \(again) | \(state(id))")
       }
-      try vo.disable()
     }
     #else
     throw XCTSkip("needs Xcode 27")
