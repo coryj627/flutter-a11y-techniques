@@ -119,8 +119,9 @@ const isButton = (slug, row) => EXPECTED[slug][row].chromium[0][0].endsWith(' bu
  * as the spec reads it (OBSERVED, in order): `focus`, what has DOM focus (a
  * part of the example, or 'Back'): the last button VoiceOver's cursor came
  * to, as text takes no focus; `inView`, "yes" where at least 16 pixels of
- * the height and 40 of the width of the row's part are in the view that
- * scrolls, or "(none)" for a row that does not judge it. It does not say
+ * the height and 40 of the width of the row's part are in sight: inside the
+ * view that scrolls, everything round it that clips, and the browser's
+ * viewport; or "(none)" for a row that does not judge it. It does not say
  * that a move brought the part there: only `fern`, `hazel` and
  * `save-luggage` start with less than that in view, and `elm` starts with
  * 64 of its 200 pixels.
@@ -484,13 +485,22 @@ export const observeOf = (page, slug) => ({
   inView: (row) => (inScroller(slug, row) ? page.evaluate((id) => {
     const found = document.querySelectorAll(`[flt-semantics-identifier="${id}"]`);
     if (found.length !== 1) return `(${found.length} elements)`;
-    let view = found[0].parentElement;
-    while (view && !/scroll|hidden/.test(getComputedStyle(view).overflow)) view = view.parentElement;
-    if (!view) return '(no scroll view)';
     const a = found[0].getBoundingClientRect();
-    const b = view.getBoundingClientRect();
-    const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-    const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    // What is in sight: the part, less what the viewport and each element
+    // round it that clips leave out.
+    let [left, top, right, bottom] = [Math.max(a.left, 0), Math.max(a.top, 0), Math.min(a.right, innerWidth), Math.min(a.bottom, innerHeight)];
+    let views = 0;
+    for (let v = found[0].parentElement; v; v = v.parentElement) {
+      const { overflow } = getComputedStyle(v);
+      if (overflow === 'visible') continue;
+      const b = v.getBoundingClientRect();
+      [left, top, right, bottom] = [Math.max(left, b.left), Math.max(top, b.top), Math.min(right, b.right), Math.min(bottom, b.bottom)];
+      // The page's body clips too, and is no scroll view.
+      if (v !== document.body && /scroll|hidden/.test(overflow)) views += 1;
+    }
+    if (!views) return '(no scroll view)';
+    const high = bottom - top;
+    const wide = right - left;
     // About a line of its text, and a fifth of a card's width.
     return high >= 16 && wide >= 40 ? 'yes' : 'no';
   }, `i14-${slug}-${row}`) : Promise.resolve('(none)')),

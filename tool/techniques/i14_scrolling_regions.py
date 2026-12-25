@@ -65,9 +65,9 @@ VOICEOVER_WEB_METHOD = (
     "through the walk (web_tests/vo/listener.js) and belongs to the row whose command had begun when "
     "the read began. A row lasts until 3 s after its command ended (6 s as a screen opens); what came "
     "after that is marked '[late]', and is wrong if it is the page's speech. The page is read after "
-    "each row: what has focus, and whether the part VoiceOver came to is in the view that scrolls: at "
-    "least 16 pixels of its height and 40 of its width, which does not say that the move brought it "
-    "there"
+    "each row: what has focus, and whether the part VoiceOver came to is in sight: at least 16 pixels "
+    "of its height and 40 of its width inside the view that scrolls, everything round it that clips "
+    "and the browser's viewport, which does not say that the move brought it there"
 )
 
 VOICEOVER_IOS_METHOD = (

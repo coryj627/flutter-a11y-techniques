@@ -42,7 +42,7 @@ const VIEW = `(el) => {
 /** The scrolling element of the terms on this screen, whichever parts it has now. */
 const termsView = (page, slug) => page.evaluateHandle(([start, view]) => {
   const part = [...document.querySelectorAll(`[flt-semantics-identifier^="${start}"]`)]
-    .find((e) => !/-(done|continue|last|open)$/.test(e.getAttribute('flt-semantics-identifier')));
+    .find((e) => !/-(done|continue|last|open|chosen)$/.test(e.getAttribute('flt-semantics-identifier')));
   return (0, eval)(view)(part);
 }, [id(slug, ''), VIEW]);
 
@@ -50,41 +50,68 @@ const termsView = (page, slug) => page.evaluateHandle(([start, view]) => {
 const scrolled = async (page, slug) => (await termsView(page, slug)).evaluate((v) => Math.round(v.scrollTop));
 
 /**
- * Whether the element `name` is in the scrolling element round it, to 2
- * pixels: also so for a piece of it, as the element is cut to what is in
- * view. Enough for "scrolled away"; for "all of it", see `whole`.
+ * Full sizes, [width, height] in pixels at the browser's default text size,
+ * measured on the pages where each control is clear of every edge. A
+ * control that is cut, or that changed size, does not match, so `whole`
+ * fails; `the sizes `whole` goes by are the controls' own` holds the table
+ * to the pages.
  */
-const inView = (page, slug, name) => page.evaluate(([which, view]) => {
+const CARD = [200, 88];
+const SAVES = {
+  'save-booking': [109.3, 32],
+  'save-boarding': [114.5, 32],
+  'save-luggage': [112.1, 32],
+  'save-animals': [109.3, 32],
+  'save-weather': [110.3, 32],
+  'save-refunds': [110.1, 32],
+};
+/** The first and the last part of the screens of text, by the window's width. */
+const TEXTS = { 320: [296, 96], 768: [456, 72], 1280: [456, 72] };
+
+/** The full size of the control `name` in a window `width` wide. */
+function fullSize(name, width) {
+  const size = BOATS.includes(name) ? CARD : ['booking', LAST_PART].includes(name) ? TEXTS[width] : SAVES[name];
+  if (!size) throw new Error(`no full size for ${name} at ${width} pixels`);
+  return size;
+}
+
+/**
+ * Whether all of the element `name` is in view, to 2 pixels: as wide and as
+ * high as the whole control (`fullSize`), both by its own rectangle, which
+ * the engine cuts to what is in view, and by what is left of it inside every
+ * element round it that clips and inside the browser's viewport. (At 768
+ * pixels the scrollbar's track stops 1.6 short of the row's end.) The last
+ * part has 8 pixels of room under it as well, in view only at the text's end.
+ */
+const whole = (page, slug, name) => page.evaluate(([which, view, [wide, high], room]) => {
   const el = document.querySelector(`[flt-semantics-identifier="${which}"]`);
   if (!el) return false;
   const a = el.getBoundingClientRect();
-  const b = (0, eval)(view)(el).getBoundingClientRect();
-  return a.height > 20 && a.top >= b.top - 2 && a.bottom <= b.bottom + 2 && a.left >= b.left - 2 && a.right <= b.right + 2;
-}, [id(slug, name), VIEW]);
+  if (Math.abs(a.width - wide) > 2 || Math.abs(a.height - high) > 2) return false;
+  let [left, top, right, bottom] = [Math.max(a.left, 0), Math.max(a.top, 0), Math.min(a.right, innerWidth), Math.min(a.bottom, innerHeight)];
+  for (let v = el.parentElement; v; v = v.parentElement) {
+    if (getComputedStyle(v).overflow === 'visible') continue;
+    const b = v.getBoundingClientRect();
+    [left, top, right, bottom] = [Math.max(left, b.left), Math.max(top, b.top), Math.min(right, b.right), Math.min(bottom, b.bottom)];
+  }
+  if (right - left < wide - 2 || bottom - top < high - 2) return false;
+  return !room || a.bottom <= (0, eval)(view)(el).getBoundingClientRect().bottom - 4;
+}, [id(slug, name), VIEW, fullSize(name, page.viewportSize().width), name === LAST_PART]);
 
 /**
- * Whether all of the element `name` is in view: `inView`, inside the
- * browser's viewport too, to 2 pixels, and as large as the whole of it. A
- * card is 200 wide, and at 768 pixels the track stops 1.6 short of the
- * row's end; a save- button is at least 32 high; the last part has 8 pixels
- * of room under it, which are in view only once all of it is.
+ * Whether the element `name` is out of the view that scrolls because that
+ * view was scrolled: the view itself is all in the browser's viewport, to 2
+ * pixels, so nothing is out of sight by the page's own edge, and the element
+ * has no part in it, or is so far off that the browser no longer has it.
  */
-const whole = async (page, slug, name) => (await inView(page, slug, name)) && page.evaluate(([which, view, kind]) => {
+const outOfView = async (page, slug, name) => (await termsView(page, slug)).evaluate((v, which) => {
+  const b = v.getBoundingClientRect();
+  if (b.top < -2 || b.left < -2 || b.bottom > innerHeight + 2 || b.right > innerWidth + 2) return false;
   const el = document.querySelector(`[flt-semantics-identifier="${which}"]`);
+  if (!el) return true;
   const a = el.getBoundingClientRect();
-  if (a.top < -2 || a.left < -2 || a.bottom > innerHeight + 2 || a.right > innerWidth + 2) return false;
-  if (kind === 'card') return a.width >= 195;
-  if (kind === 'save') return a.height >= 32;
-  return a.bottom <= (0, eval)(view)(el).getBoundingClientRect().bottom - 4;
-}, [id(slug, name), VIEW, kindOf(name)]);
-
-/** What `whole` measures of the element `name`. */
-function kindOf(name) {
-  if (BOATS.includes(name)) return 'card';
-  if (name.startsWith('save-')) return 'save';
-  if (name === LAST_PART) return 'last part';
-  throw new Error(`whole does not know how large ${name} is`);
-}
+  return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+}, id(slug, name));
 
 /** How far the row of cards has scrolled: from a card 200 wide, wholly in view. */
 const rowScrolled = (page) => page.evaluate(([boats, view]) => {
@@ -137,14 +164,14 @@ test.describe('a screen of text (R1)', () => {
         if (where === 'Back') expect(await stops(page, 1)).toEqual([BACK]);
         if (where === 'Done') expect(await stops(page, 1)).toEqual([id(slug, 'done')]);
         expect(await scrolled(page, slug), where).toBe(0);
-        expect(await inView(page, slug, LAST_PART), where).toBe(false);
+        expect(await outOfView(page, slug, LAST_PART), where).toBe(true);
         await press(page, 'ArrowDown');
         expect(await scrolled(page, slug), `${where}, ArrowDown`).toBe(50);
         for (let i = 0; i < 12 && !(await whole(page, slug, LAST_PART)); i++) await press(page, 'PageDown');
         expect(await whole(page, slug, LAST_PART), `${where}, PageDown to the end`).toBe(true);
         for (let i = 0; i < 12 && (await scrolled(page, slug)) > 0; i++) await press(page, 'PageUp');
         expect(await scrolled(page, slug), `${where}, PageUp to the start`).toBe(0);
-        expect(await inView(page, slug, 'booking'), where).toBe(true);
+        expect(await whole(page, slug, 'booking'), where).toBe(true);
       }
     });
   }
@@ -378,10 +405,14 @@ test.describe('after the view was scrolled away from focus, Tab and Shift+Tab br
       };
       expect(await tabTo(page, byId(page, id(slug, saves[0])))).toBe(true);
       await scroll(1);
-      expect(await inView(page, slug, saves[0]), 'scrolled away').toBe(false);
+      const end = await (await termsView(page, slug)).evaluate((v) => v.scrollHeight - v.clientHeight);
+      expect(Math.abs((await scrolled(page, slug)) - end), 'the box is at its end').toBeLessThanOrEqual(1);
+      expect(end, 'and that is a way').toBeGreaterThan(200);
+      expect(await outOfView(page, slug, saves[0]), 'scrolled away').toBe(true);
       await through(page, slug, 'Tab', saves.slice(1));
       await scroll(-1);
-      expect(await inView(page, slug, saves.at(-1)), 'scrolled away').toBe(false);
+      expect(await scrolled(page, slug), 'the box is at its start').toBe(0);
+      expect(await outOfView(page, slug, saves.at(-1)), 'scrolled away').toBe(true);
       await through(page, slug, 'Shift+Tab', [...saves].reverse().slice(1));
     });
   }
@@ -392,40 +423,117 @@ test.describe('after the view was scrolled away from focus, Tab and Shift+Tab br
     await open(page, slug);
     expect(await tabTo(page, byId(page, id(slug, BOATS[0])))).toBe(true);
     await wheel(page, slug, 'cedar', 4000, 0);
-    expect(await inView(page, slug, BOATS[0]), 'scrolled away').toBe(false);
+    // Six cards and five gaps, less the 288 pixels of the row in view.
+    expect(await rowScrolled(page), 'the row is at its end').toBe(6 * 200 + 5 * 8 - 288);
+    expect(await outOfView(page, slug, BOATS[0]), 'scrolled away').toBe(true);
     await through(page, slug, 'Tab', BOATS.slice(1));
     await wheel(page, slug, 'elm', -4000, 0);
-    expect(await inView(page, slug, BOATS.at(-1)), 'scrolled away').toBe(false);
+    expect(await rowScrolled(page), 'the row is at its start').toBe(0);
+    expect(await outOfView(page, slug, BOATS.at(-1)), 'scrolled away').toBe(true);
     await through(page, slug, 'Shift+Tab', [...BOATS].reverse().slice(1));
   });
 });
 
-test('the check for "all of it is in view" rejects a piece, and what is outside the viewport', async ({ page }) => {
+// The windows the tests use, and 320x568, which the phones' tests use.
+const WINDOWS = [[320, 420], [320, 568], [768, 640], [1280, 720]];
+
+for (const [width, height] of WINDOWS) {
+  test(`the sizes \`whole\` goes by are the controls' own, at ${width}x${height}`, async ({ page }) => {
+    test.setTimeout(120000);
+    await page.setViewportSize({ width, height });
+    for (const slug of ['good-material', 'good-cupertino']) {
+      await open(page, slug);
+      await openScreen(page, slug);
+      expect(await whole(page, slug, 'booking'), `${slug}, the first part`).toBe(true);
+      expect(await whole(page, slug, LAST_PART), `${slug}, the last part, before`).toBe(false);
+      for (let i = 0; i < 14 && !(await whole(page, slug, LAST_PART)); i++) await press(page, 'PageDown');
+      expect(await whole(page, slug, LAST_PART), `${slug}, the last part`).toBe(true);
+      expect(await whole(page, slug, 'booking'), `${slug}, the first part, after`).toBe(false);
+    }
+    for (const [slug, names] of [['good-controls-inside', PARTS.map((p) => `save-${p}`)], ['good-sideways-cards', BOATS]]) {
+      await open(page, slug);
+      expect(await stops(page, 1)).toEqual([BACK]);
+      for (const name of names) {
+        expect(await stops(page, 1)).toEqual([id(slug, name)]);
+        expect(await whole(page, slug, name), name).toBe(true);
+      }
+    }
+  });
+}
+
+/**
+ * One element at `el` in views at each of `views`, the inner one first, each
+ * [left, top, width, height] in the viewport, as a page of its own.
+ */
+async function drawn(page, name, el, ...views) {
+  const box = ([left, top, width, height]) => `position: fixed; left: ${left}px; top: ${top}px; width: ${width}px; height: ${height}px;`;
+  const inner = `<div flt-semantics-identifier="${id('x', name)}" style="${box(el)}"></div>`;
+  await page.setContent(views.reduce((html, view) => `<div style="overflow: scroll; ${box(view)}">${html}</div>`, inner));
+}
+
+for (const [width, height] of WINDOWS) {
+  test(`the check for "all of it is in view" rejects a piece, and what is outside a view or the viewport, at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const check = async (...args) => { await drawn(page, ...args); return whole(page, 'x', args[0]); };
+    const [wide, high] = fullSize(LAST_PART, width);
+    const text = [12, 60, wide, 300];
+    const row = [16, 100, 288, 88];
+    const all = [0, 0, width, height];
+    // Whole; the last card also as the track leaves it at 768 pixels.
+    const right = [
+      ['contact', [12, 352 - high, wide, high], text],
+      ['hazel', [104, 100, 200, 88], row],
+      ['hazel', [104, 100, 198.4, 88], row],
+      ...Object.entries(SAVES).map(([name, [w, h]]) => [name, [16, 328, w, h], text]),
+    ];
+    for (const [name, el, view] of right) {
+      expect(await check(name, el, view), `${name} ${el}`).toBe(true);
+      expect(await check(name, el, view, all), `${name} ${el}, in a page`).toBe(true);
+    }
+    // Cut to its view, as the engine does it, with the edge it is cut by.
+    const [w, h] = SAVES['save-refunds'];
+    for (const [why, name, el, view] of [
+      ['a card cut from below', 'hazel', [104, 158, 200, 30], row],
+      ['a card cut from above', 'hazel', [104, 100, 200, 30], row],
+      ['a card cut from the right', 'hazel', [127, 100, 177, 88], row],
+      ['a card cut from the left', 'hazel', [16, 100, 177, 88], row],
+      ['a Save button cut from the left', 'save-refunds', [12, 200, w - 40, h], text],
+      ['a Save button cut from the right', 'save-refunds', [12 + wide - w + 40, 200, w - 40, h], text],
+      ['a Save button cut from below', 'save-refunds', [16, 339, w, 21], text],
+      ['a Save button cut from above', 'save-refunds', [16, 60, w, 21], text],
+      ['the last part cut from above, its room in view', 'contact', [12, 60, wide, 40], [12, 60, wide, 48]],
+      ['the last part cut from below', 'contact', [12, 330, wide, 30], text],
+      ['the last part cut from the side', 'contact', [12, 352 - high, wide - 50, high], text],
+      ['the last part without its room', 'contact', [12, 360 - high, wide, high], text],
+      ['a card larger than the table has it', 'hazel', [50, 100, 220, 88], row],
+    ]) expect(await check(name, el, view), why).toBe(false);
+    // As large as the whole, and past an edge: of its view, of the page
+    // round its view, and of the viewport.
+    for (const [dx, dy] of [[30, 0], [-120, 0], [0, 30], [0, -30]]) {
+      const card = [104 + dx, 100 + dy, 200, 88];
+      expect(await check('hazel', card, row), `past its view, ${dx}, ${dy}`).toBe(false);
+      expect(await check('hazel', card, [-400, -400, 3000, 3000], row), `past the page round its view, ${dx}, ${dy}`).toBe(false);
+    }
+    for (const [left, top] of [[16, height + 40], [16, height - 60], [16, -40], [width - 170, 100], [-30, 100]]) {
+      expect(await check('hazel', [left, top, 200, 88], [left, top, 288, 88]), `past the viewport, at ${left}, ${top}`).toBe(false);
+    }
+  });
+}
+
+test('the check for "scrolled away" is about the view that scrolls, not the edge of the page', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  /** One element at `el` in a view at `view`, each [left, top, width, height] in the viewport. */
-  const check = async (name, el, view) => {
-    const box = ([left, top, width, height]) => `position: fixed; left: ${left}px; top: ${top}px; width: ${width}px; height: ${height}px;`;
-    await page.setContent(`<div style="overflow: scroll; ${box(view)}"><div flt-semantics-identifier="${id('x', name)}" style="${box(el)}"></div></div>`);
-    return { whole: await whole(page, 'x', name), inView: await inView(page, 'x', name) };
-  };
-  const text = [16, 100, 288, 400];
+  const out = async (el, view) => { await drawn(page, 'hazel', el, view); return outOfView(page, 'x', 'hazel'); };
   const row = [16, 100, 288, 88];
-  // Whole, with the room there is; the card as the track leaves it at 768.
-  expect(await check('contact', [16, 372, 288, 120], text)).toEqual({ whole: true, inView: true });
-  expect(await check('hazel', [104, 100, 198.4, 88], row)).toEqual({ whole: true, inView: true });
-  expect(await check('save-refunds', [16, 460, 110, 32], text)).toEqual({ whole: true, inView: true });
-  // Cut to the view, as the engine does it: `inView` alone lets each pass.
-  expect(await check('contact', [16, 470, 288, 30], text)).toEqual({ whole: false, inView: true });
-  expect(await check('hazel', [294, 100, 10, 88], row)).toEqual({ whole: false, inView: true });
-  expect(await check('hazel', [127, 100, 177, 88], row)).toEqual({ whole: false, inView: true });
-  expect(await check('save-refunds', [16, 479, 110, 21], text)).toEqual({ whole: false, inView: true });
-  // As large as the whole, and past its view's edge.
-  expect(await check('hazel', [110, 100, 200, 88], row)).toEqual({ whole: false, inView: false });
-  // Whole in its view, and the view past an edge of the viewport.
-  for (const [dx, dy] of [[0, 600], [0, -140], [40, 0], [-120, 0]]) {
-    const at = ([left, top, width, height]) => [left + dx, top + dy, width, height];
-    expect(await check('hazel', at([104, 100, 200, 88]), at(row)), `${dx}, ${dy}`).toEqual({ whole: false, inView: true });
-  }
+  expect(await out([320, 100, 200, 88], row), 'past the row').toBe(true);
+  expect(await out([-200, 100, 200, 88], row), 'before the row').toBe(true);
+  expect(await out([16, 190, 200, 88], row), 'under the view').toBe(true);
+  expect(await out([16, 10, 200, 88], row), 'above the view').toBe(true);
+  expect(await out([16, 100, 10, 88], row), 'a piece is still in the row').toBe(false);
+  expect(await out([104, 700, 200, 88], [16, 700, 288, 88]), 'in the row, and both under the fold').toBe(false);
+  expect(await out([320, 700, 200, 88], [16, 700, 288, 88]), 'past the row, and the row under the fold').toBe(false);
+  // Off the browser's list altogether, with another card still there.
+  await drawn(page, 'alder', [16, 100, 200, 88], row);
+  expect(await outOfView(page, 'x', 'hazel'), 'no longer there').toBe(true);
 });
 
 test('at 320 pixels nothing but the row of cards scrolls sideways (1.4.10)', async ({ page }) => {

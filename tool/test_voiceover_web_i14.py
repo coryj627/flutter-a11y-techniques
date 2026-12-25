@@ -788,6 +788,79 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
                     self.assertEqual(value, f"i14-{slug}-" + ("" if name == "focus" else row))
 
 
+# The real observeOf on a stand-in page: `card` in elements round it, the
+# inner one first, each [overflow, left, top, right, bottom], in a window of
+# `size`.
+IN_SIGHT = """
+import * as w from __WALKS__;
+const out = {};
+for (const [why, { size, card, round }] of Object.entries(__CASES__)) {
+  const el = ([overflow, left, top, right, bottom]) => ({ overflow, parentElement: null, getBoundingClientRect: () => ({ left, top, right, bottom, width: right - left, height: bottom - top }) });
+  const body = el(['hidden', 0, 0, ...size]);
+  const chain = [el(['visible', ...card]), ...round.map(el), body, el(['visible', 0, 0, size[0], 0])];
+  chain.forEach((e, i) => { e.parentElement = chain[i + 1] ?? null; });
+  globalThis.document = { body, querySelectorAll: () => [chain[0]] };
+  globalThis.getComputedStyle = (e) => ({ overflow: e.overflow });
+  [globalThis.innerWidth, globalThis.innerHeight] = size;
+  const page = { evaluate: async (fn, arg) => fn(arg) };
+  out[why] = await w.observeOf(page, 'good-sideways-cards').inView('elm');
+}
+console.log(JSON.stringify(out));
+"""
+ROW = ["scroll auto", 16, 100, 304, 228]
+SAVE = ["auto scroll", 16, 100, 304, 340]
+# why -> the reading, the part's rectangle, and what is round it.
+SIGHT = {
+    "a whole card": ("yes", [104, 100, 304, 188], [ROW]),
+    "a whole Save button": ("yes", [28, 300, 138, 332], [SAVE]),
+    "a line and a fifth of a card": ("yes", [264, 172, 464, 260], [["scroll auto", 16, 100, 304, 188]]),
+    "too narrow a piece at the row's right": ("no", [265, 100, 465, 188], [ROW]),
+    "too narrow a piece at the row's left": ("no", [-145, 100, 55, 188], [ROW]),
+    "a card cut from below": ("no", [104, 213, 304, 301], [ROW]),
+    "a card cut from above": ("no", [104, 27, 304, 115], [ROW]),
+    "a Save button cut from the left": ("no", [-55, 200, 55, 232], [SAVE]),
+    "a Save button cut from the right": ("no", [265, 200, 375, 232], [SAVE]),
+    "the last part cut from above": ("no", [16, 19, 304, 115], [SAVE]),
+    "the engine's own cut, a piece as it is given": ("no", [104, 100, 304, 115], [ROW]),
+    "a row wholly below the viewport": ("no", [16, 900, 216, 988], [["scroll auto", 16, 900, 304, 1028]]),
+    "a row wholly above the viewport": ("no", [16, -300, 216, -212], [["scroll auto", 16, -300, 304, -172]]),
+    "a row past the viewport's right": ("no", [300, 100, 500, 188], [["scroll auto", 300, 100, 588, 228]]),
+    "a row past the viewport's left": ("no", [-190, 100, 10, 188], [["scroll auto", -190, 100, 98, 228]]),
+    "a row cut by the page round it": ("no", [16, 340, 216, 428], [["scroll auto", 16, 340, 304, 468],
+                                                                  ["visible", 0, 0, 320, 640],
+                                                                  ["auto scroll", 0, 56, 320, 350]]),
+    "a row partly cut by the page round it": ("yes", [16, 330, 216, 418], [["scroll auto", 16, 330, 304, 458],
+                                                                         ["auto scroll", 0, 56, 320, 350]]),
+    "a parent that does not clip": ("yes", [104, 100, 304, 188], [ROW, ["visible", 0, 0, 0, 0]]),
+    "a row whose overflow is hidden after the mouse": ("no", [104, 213, 304, 301], [["hidden", 16, 100, 304, 228]]),
+    "no view that scrolls, only the page's body": ("(no scroll view)", [104, 100, 304, 188],
+                                                  [["visible", 0, 0, 320, 640]]),
+}
+WINDOWS = [[320, 420], [320, 568], [320, 640], [768, 640], [1280, 720]]
+
+
+def in_sight(size, only=None, walks=WALKS):
+    """What `inView` reads for each case of SIGHT in a window of `size`."""
+    cases = {why: {"size": size, "card": card, "round": around} for why, (_, card, around) in SIGHT.items()
+             if only is None or why in only}
+    return json.loads(node(IN_SIGHT.replace("__WALKS__", json.dumps(walks)).replace("__CASES__", json.dumps(cases)))
+                      .splitlines()[-1])
+
+
+@unittest.skipUnless(NODE, "needs node")
+class InViewIsWhatIsInSight(unittest.TestCase):
+    def test_every_edge_that_clips_counts(self):
+        got = in_sight([320, 640])
+        for why, (reading, _, _) in SIGHT.items():
+            with self.subTest(why):
+                self.assertEqual(got[why], reading)
+
+    def test_a_whole_control_is_in_view_in_every_window(self):
+        for size in WINDOWS:
+            with self.subTest(size):
+                self.assertEqual(set(in_sight(size, ("a whole card", "a whole Save button")).values()), {"yes"})
+
+
 # The real commandsOf with a stand-in VoiceOver that records its commands.
 COMMANDS = """
 import * as w from __WALKS__;
@@ -873,6 +946,27 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
         got = self.swept("      }, listenMs(r.row));\n      r.closed = true;",
                          "      }, listenMs(r.row)).catch((e) => { r.closed = true; hold(r); throw e; });\n      r.closed = true;")
         self.assertNotEqual(got["early"], [])
+
+    def test_a_reading_that_leaves_an_edge_out_says_a_hidden_part_is_in_view(self):
+        viewport = "[Math.max(a.left, 0), Math.max(a.top, 0), Math.min(a.right, innerWidth), Math.min(a.bottom, innerHeight)]"
+        for why, old, new in (
+                ("a row cut by the page round it", "let v = found[0].parentElement; v; v = v.parentElement",
+                 "let v = found[0].parentElement; v && !views; v = v.parentElement"),
+                ("a card cut from below", "Math.min(bottom, b.bottom)", "bottom"),
+                ("a card cut from above", "Math.max(top, b.top)", "top"),
+                ("a Save button cut from the left", "Math.max(left, b.left)", "left"),
+                ("a Save button cut from the right", "Math.min(right, b.right)", "right")):
+            with self.subTest(why):
+                got = self.with_mutant(lambda path: in_sight([320, 640], (why,), walks=path), old, new)
+                self.assertEqual(got, {why: "yes"})
+        # The body clips at the viewport as well, so both are taken out.
+        for why in [w for w in SIGHT if "viewport" in w]:
+            with self.subTest(why):
+                got = self.with_mutant(lambda path: in_sight([320, 640], (why,), walks=path),
+                                       viewport, "[a.left, a.top, a.right, a.bottom]",
+                                       ("if (overflow === 'visible') continue;",
+                                        "if (overflow === 'visible' || v === document.body) continue;"))
+                self.assertEqual(got, {why: "yes"})
 
     def test_not_judging_the_order_after_a_notification_lets_a_repeat_pass(self):
         heard = [MIXED, "Elm button", "Elm button"]
