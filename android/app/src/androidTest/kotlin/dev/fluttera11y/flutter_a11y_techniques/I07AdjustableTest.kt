@@ -218,15 +218,20 @@ class I07AdjustableTest : TechniqueTest("I07") {
             key(name)
             assertNothingChanges(slug, name, 0, "Medium, Text size")
         }
-        // The positive control for the keys: the next Tab goes from the
-        // slider, the last stop, round to Back, whose Space closes the
-        // example. So the keys arrive, and focus was on the slider.
+        // The positive control for the keys. Tab goes from the slider, the
+        // last stop, round to Back; Down from Back to the slider; Tab to
+        // Back again, whose Space closes the example. Without the Down,
+        // Tab would go on to the slider, and Space there does nothing. So
+        // an arrow key arrives by this path in this launch, and focus was
+        // on the slider; not that each of the five above arrived.
+        key("TAB")
+        key("DPAD_DOWN")
         key("TAB")
         key("SPACE")
         val end = System.currentTimeMillis() + 5_000
         val isOpen = { all().any { it.viewIdResourceName == "i07-$slug-count" } }
         while (isOpen() && System.currentTimeMillis() < end) Thread.sleep(100)
-        assertFalse("$slug: Tab goes on to Back, and Space there closes the example", isOpen())
+        assertFalse("$slug: Tab, Down, Tab end on Back, and Space there closes the example", isOpen())
         open(slug)
         for (action in listOf(FORWARD, FORWARD, BACKWARD, BACKWARD)) {
             assertTrue("the slider takes the action", control(slug).performAction(action))

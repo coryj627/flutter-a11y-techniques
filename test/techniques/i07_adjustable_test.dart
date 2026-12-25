@@ -366,6 +366,12 @@ void main() {
         expect(_stop(slug), 'size');
       }
       expect(_count(tester, slug), 0);
+      // The way the phones' tests show that an arrow key arrives: from
+      // Back, Down goes to the slider.
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_stop(slug), isNull);
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+      expect(_stop(slug), 'size');
       // The positive control: the slider works by pointer.
       final track = tester.getRect(_slider(slug));
       await tester.tapAt(Offset(track.right - 2, track.center.dy));

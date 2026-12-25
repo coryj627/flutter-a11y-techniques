@@ -182,12 +182,17 @@ final class I07AdjustableUITests: XCTestCase, CountedTechniqueUITest {
       XCTAssertEqual(count(slug), 0, "after \(key.rawValue)")
       XCTAssertEqual(value(slug), "Medium", "after \(key.rawValue)")
     }
-    // The positive control for the keys: the next Tab goes from the slider,
-    // the last stop, round to Back, whose Space closes the example. So the
-    // keys arrive, and focus was on the slider.
+    // The positive control for the keys. Tab goes from the slider, the last
+    // stop, round to Back; Down from Back to the slider; Tab to Back again,
+    // whose Space closes the example. Without the Down, Tab would go on to
+    // the slider, and Space there does nothing. So an arrow key arrives by
+    // this path in this launch, and focus was on the slider; not that each
+    // of the five above arrived.
+    press(Self.tab)
+    press(XCUIKeyboardKey.downArrow.rawValue)
     press(Self.tab)
     press(Self.space)
-    XCTAssertTrue(countElement(slug).waitForNonExistence(timeout: 5), "Tab goes on to Back, and Space there closes it")
+    XCTAssertTrue(countElement(slug).waitForNonExistence(timeout: 5), "Tab, Down, Tab end on Back, and Space there closes it")
     open(slug)
     // The positive control for the slider: it works by touch.
     point(setting(slug), along: 0.98).tap()

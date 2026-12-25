@@ -14,8 +14,23 @@ final i07Adjustable = Technique(
       'it one step, and what is spoken afterwards is the value it now has. '
       'Flutter\'s sliders and wheel picker send the actions themselves.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(),
-    AppPlatform.ios: PlatformStatus.applies(),
+    AppPlatform.android: PlatformStatus.applies(
+      note:
+          'Limitations the good examples meet: a CupertinoSlider takes no '
+          'keyboard focus, so its step buttons are its keyboard (FL-120); a '
+          'CupertinoButton disabled at a limit is not reported as disabled '
+          '(FL-001) and hands keyboard focus to the control focused before '
+          'it (FL-633); and a Material Slider\'s keyboard focus is reported '
+          'on Back, while the arrow keys move the slider (FL-692).',
+    ),
+    AppPlatform.ios: PlatformStatus.applies(
+      note:
+          'Limitations the good examples meet: a CupertinoSlider takes no '
+          'keyboard focus, so its step buttons are its keyboard (FL-120); '
+          'and a CupertinoButton disabled at a limit is not reported as '
+          'disabled (FL-001) and hands keyboard focus to the control '
+          'focused before it (FL-633).',
+    ),
     AppPlatform.web: PlatformStatus.limitation(
       'On the web an adjustable control has no name: Flutter 3.47 makes '
       'every one a slider element and puts the label on an element around it '
