@@ -173,15 +173,13 @@ class C17CarouselTest : TechniqueTest("C17") {
         }
     }
 
-    /** The scroll actions of the slides' node, which TalkBack's two-finger swipe performs. */
+    /** The scroll actions of the slides' node. */
     @Test
     fun aScreenReadersScrollChangesTheSlide() {
         for (slug in GOOD) {
             open(slug)
-            fun view() = nodesUnder(node("c17-$slug-carousel")).drop(1).first { n ->
-                n.actionList.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT) ||
-                    n.actionList.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT)
-            }
+            // A slide's own scroll view, deeper, has nothing to scroll here.
+            fun view() = nodesUnder(node("c17-$slug-carousel")).drop(1).first { it.isScrollable }
             assertTrue("$slug: scroll", view().performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))
             Thread.sleep(1_500)
             expectSlide("$slug: scrolled forward", slug, 2)

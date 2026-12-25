@@ -1,7 +1,8 @@
 # C17 probe: PageView, CarouselView and TabPageSelector
 
-Flutter 3.47.5, 2026-12-24. Widget tests and Playwright's Chromium. The
-Android and iOS files are written and have not been run yet.
+Flutter 3.47.5, 2026-12-24 and 25. Widget tests, Playwright's Chromium, the
+Pixel_10a emulator on Android 17 (1080 by 2424 at 420: 411.4 wide, the view
+379.4) and the iPhone 17 simulator on iOS 27.2 (402 wide, the view 370).
 
 `probe.dart.txt` was built as `lib/probe.dart`, never committed: one
 fixture a route. `c01` to `c23` are `CarouselView`, `PageView` and lists in
@@ -20,8 +21,8 @@ bad-tappable-slides).
 | The page's elements, Tab, keys, clicks and every write to the live region; the role descriptions of plain HTML (FL-860) | `c17_probe.spec.js.txt` | `web.txt` |
 | Tab after Save, then Enter, with and without `ExcludeFocus` (FL-864) | the last tests of the same file | `web_enter.txt` |
 | Page Down, Page Up, Home, End and the arrows at 200%, 300% and 400% text, 320 by 640 | `c17_probe_keys.spec.js.txt` | `web_keys.txt`, `web_keys400.txt` |
-| Android: tree, swipes at the emulator's own width, Tab, TalkBack | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | not run |
-| iOS: elements, swipes, VoiceOver into the new slide | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | not run |
+| Android: tree and Tab | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
+| iOS: elements, swipes, VoiceOver into the new slide | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
 
 The web build of these runs was made before fixture `c23` was added: `c23`
 was read in the widget tests only. `c17probe.config.js.txt` is the
@@ -49,3 +50,14 @@ Playwright configuration.
   do nothing though the page has more to scroll: the slide's own scroll
   view uses them up. End and Home, the browser's own keys, move the page.
   At 400% the third slide has something to scroll, and the keys scroll it.
+- Android: the unseen Tab stop is there too (`c03`: Flutter's focus on
+  `c03-save1`, on no node), and not in `e01`, `e02` or `c13`. `c23` has a
+  collection of 1 by 5; the other views have none.
+- iOS, VoiceOver through `XCUIVoiceOverService`: after Next, moving forward
+  from the button read the whole new slide in both passes of six launches
+  of each good example, with nothing read from the tree in between. The
+  position was said once a press, past both ends. In the endless
+  `CarouselView` (`e01`, `e06`) one move before the slide gave no speech.
+- iOS swipes at 370 wide: `c03`, `e01` and `e02` went on by one slide each
+  time, to the fifth. Those of `c13` and `c19` were made on the row of
+  buttons above the view and show nothing.

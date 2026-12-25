@@ -27,6 +27,8 @@ class ProbeC17Test : TechniqueTest("C17") {
         inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .putExtra("route", "/$id"))
+        // The fixture opened before can still be there for a moment.
+        Thread.sleep(2_000)
         val end = System.currentTimeMillis() + 20_000
         while (!anyWindowHas { it.viewIdResourceName == "$id-focus" }) {
             if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
@@ -72,12 +74,15 @@ class ProbeC17Test : TechniqueTest("C17") {
         }
     }
 
-    /** The slides' own node: the first, below the page's, that scrolls sideways. */
-    private fun view(): AccessibilityNodeInfo? = nodes().map { it.second }.firstOrNull { n ->
-        n.actionList.any {
-            it == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT ||
-                it == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT
-        }
+    /**
+     * The slides' own node. Flutter gives a sideways view the actions
+     * ACTION_SCROLL_FORWARD and ACTION_SCROLL_BACKWARD (android-tree.txt),
+     * as it does the page, whose node holds the button After.
+     */
+    private fun view(): AccessibilityNodeInfo? = nodes().map { it.second }.lastOrNull { n ->
+        val under = mutableListOf<Pair<Int, AccessibilityNodeInfo>>().also { collect(n, 0, it) }
+        n.isScrollable && under.none { label(it.second).startsWith("After") } &&
+            under.any { (_, u) -> NAMES.any { label(u).startsWith(it) } }
     }
 
     @Test
@@ -147,20 +152,21 @@ class ProbeC17Test : TechniqueTest("C17") {
                 // Past both ends: 1, 2, 3, 4, 5, 1 and back below the first.
                 for (n in 1..6) step("$id-$w-click$n") { find { label(it) == way }.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
             }
-            // Next item, by a swipe, from Next slide on into the slide.
             step("$id-again") { talkBackFocus("Next slide") { find { label(it) == "Next slide" } } }
-            for (n in 1..6) step("$id-item$n", 3_000) { device.executeShellCommand("input swipe 300 1300 800 1300 80") }
             // The slides' own scroll, as TalkBack's two-finger swipe does.
             step("$id-scroll") { say("$id scroll returned ${view()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}") }
             Log.i(talkBackTag, "END $id")
         }
-        // A list with a count of its children (FL-861), and the dots with a name (FL-863).
-        for (id in listOf("c23", "c13", "c09")) {
+        // A list with a count of its children (FL-861) against a PageView, and
+        // the row of dots (FL-863).
+        for ((id, first) in listOf("c23" to "Soup", "c13" to "Soup", "c09" to "Tab 2 of 5")) {
             launch(id)
             Thread.sleep(7_000)
             step("$id-before") { talkBackFocus("Before") { find { label(it) == "Before $id" } } }
-            for (n in 1..6) step("$id-item$n", 3_000) { device.executeShellCommand("input swipe 300 1300 800 1300 80") }
-            step("$id-scroll") { say("$id scroll returned ${view()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}") }
+            step("$id-first") { talkBackFocus(first) { find { label(it) == first } } }
+            if (id != "c09") {
+                step("$id-scroll") { say("$id scroll returned ${view()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}") }
+            }
             Log.i(talkBackTag, "END $id")
         }
     }

@@ -1,0 +1,272 @@
+device: iPhone 17 simulator, iOS 27.2, screen 402 by 874
+== testVoiceOver
+VO e02 walk: e02 probe / Before e02 Button / Recipes of the week / Previous slide Button / Next slide Button / Slide 1 of 5 / Lentil soup / Red lentils and cumin. Ready in 30 minutes. / Save Lentil soup Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 walk: e01 probe / Before e01 Button / Recipes of the week / Previous slide Button / Next slide Button / Slide 1 of 5 / (error 3) / Lentil soup / Red lentils and cumin. Ready in 30 minutes. / Save Lentil soup Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e06 walk: e06 probe / Before e06 Button / Recipes of the week / Previous slide Button / Next slide Button / Slide 1 of 5 / (error 3) / Lentil soup Red lentils and cumin. Ready in 30 minutes. / After e06 Button / e06 focus: _ModalScopeState<dynamic> Focus Scope
+VO c23 walk: c23 probe / Before c23 Button / Soup / Save Soup Button / After c23 Button / c23 focus: _ModalScopeState<dynamic> Focus Scope
+VO c13 walk: c13 probe / Before c13 Button / Previous Button / Next Button / Slide 1 of 5 / Soup / Save Soup Button / After c13 Button / c13 focus: _ModalScopeState<dynamic> Focus Scope
+VO c09 walk: c09 probe / Before c09 Button / Tab 2 of 5 / After c09 Button / c09 focus: _ModalScopeState<dynamic> Focus Scope
+VO e02 1 on Next slide: Next slide Button
+VO e02 1 Next slide double tap 1: Slide 2 of 5
+VO e02 1 Next slide x1, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 1 on it again: Next slide Button
+VO e02 1 Next slide x1, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 2 on Next slide: Next slide Button
+VO e02 2 Next slide double tap 1: Slide 2 of 5
+VO e02 2 Next slide x1, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 2 on it again: Next slide Button
+VO e02 2 Next slide x1, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 3 on Next slide: Next slide Button
+VO e02 3 Next slide double tap 1: Slide 2 of 5
+VO e02 3 Next slide x1, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 3 on it again: Next slide Button
+VO e02 3 Next slide x1, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 4 on Next slide: Next slide Button
+VO e02 4 Next slide double tap 1: Slide 2 of 5
+VO e02 4 Next slide x1, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 4 on it again: Next slide Button
+VO e02 4 Next slide x1, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 5 on Next slide: Next slide Button
+VO e02 5 Next slide double tap 1: Slide 2 of 5
+VO e02 5 Next slide x1, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 5 on it again: Next slide Button
+VO e02 5 Next slide x1, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 6 on Next slide: Next slide Button
+VO e02 6 Next slide double tap 1: Slide 2 of 5
+VO e02 6 Next slide x1, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 6 on it again: Next slide Button
+VO e02 6 Next slide x1, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 1 on Next slide: Next slide Button
+VO e02 1 Next slide double tap 1: Slide 2 of 5
+VO e02 1 Next slide double tap 2: Slide 3 of 5
+VO e02 1 Next slide double tap 3: Slide 4 of 5
+VO e02 1 Next slide double tap 4: Slide 5 of 5
+VO e02 1 Next slide double tap 5: Slide 1 of 5
+VO e02 1 Next slide double tap 6: Slide 2 of 5
+VO e02 1 Next slide x6, pass 1 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 1 on it again: Next slide Button
+VO e02 1 Next slide x6, pass 2 forward: Slide 2 of 5 / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope / e02 pixels: 370.0
+VO e02 1 on Previous slide: Previous slide Button
+VO e02 1 Previous slide double tap 1: Slide 5 of 5
+VO e02 1 Previous slide double tap 2: Slide 4 of 5
+VO e02 1 Previous slide double tap 3: Slide 3 of 5
+VO e02 1 Previous slide double tap 4: Slide 2 of 5
+VO e02 1 Previous slide double tap 5: Slide 1 of 5
+VO e02 1 Previous slide double tap 6: Slide 5 of 5
+VO e02 1 Previous slide x6, pass 1 forward: Next slide Button / Slide 5 of 5 / Apple crumble / Baked apples and oats. Ready in 50 minutes. / Save Apple crumble Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope
+VO e02 1 on it again: Previous slide Button
+VO e02 1 Previous slide x6, pass 2 forward: Next slide Button / Slide 5 of 5 / Apple crumble / Baked apples and oats. Ready in 50 minutes. / Save Apple crumble Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 1 on Next slide: Next slide Button
+VO e01 1 Next slide double tap 1: Slide 2 of 5
+VO e01 1 Next slide x1, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 1 on it again: Next slide Button
+VO e01 1 Next slide x1, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 2 on Next slide: Next slide Button
+VO e01 2 Next slide double tap 1: Slide 2 of 5
+VO e01 2 Next slide x1, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 2 on it again: Next slide Button
+VO e01 2 Next slide x1, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 3 on Next slide: Next slide Button
+VO e01 3 Next slide double tap 1: Slide 2 of 5
+VO e01 3 Next slide x1, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 3 on it again: Next slide Button
+VO e01 3 Next slide x1, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 4 on Next slide: Next slide Button
+VO e01 4 Next slide double tap 1: Slide 2 of 5
+VO e01 4 Next slide x1, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 4 on it again: Next slide Button
+VO e01 4 Next slide x1, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 5 on Next slide: Next slide Button
+VO e01 5 Next slide double tap 1: Slide 2 of 5
+VO e01 5 Next slide x1, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 5 on it again: Next slide Button
+VO e01 5 Next slide x1, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 6 on Next slide: Next slide Button
+VO e01 6 Next slide double tap 1: Slide 2 of 5
+VO e01 6 Next slide x1, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 6 on it again: Next slide Button
+VO e01 6 Next slide x1, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 1 on Next slide: Next slide Button
+VO e01 1 Next slide double tap 1: Slide 2 of 5
+VO e01 1 Next slide double tap 2: Slide 3 of 5
+VO e01 1 Next slide double tap 3: Slide 4 of 5
+VO e01 1 Next slide double tap 4: Slide 5 of 5
+VO e01 1 Next slide double tap 5: Slide 1 of 5
+VO e01 1 Next slide double tap 6: Slide 2 of 5
+VO e01 1 Next slide x6, pass 1 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 1 on it again: Next slide Button
+VO e01 1 Next slide x6, pass 2 forward: Slide 2 of 5 / (error 3) / Herb omelette / Three eggs and chives. Ready in 10 minutes. / Save Herb omelette Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+VO e01 1 on Previous slide: Previous slide Button
+VO e01 1 Previous slide double tap 1: Slide 5 of 5
+VO e01 1 Previous slide double tap 2: Slide 4 of 5
+VO e01 1 Previous slide double tap 3: Slide 3 of 5
+VO e01 1 Previous slide double tap 4: Slide 2 of 5
+VO e01 1 Previous slide double tap 5: Slide 1 of 5
+VO e01 1 Previous slide double tap 6: Slide 5 of 5
+VO e01 1 Previous slide x6, pass 1 forward: Next slide Button / Slide 5 of 5 / (error 3) / Apple crumble / Baked apples and oats. Ready in 50 minutes. / Save Apple crumble Button / Saved: none / After e01 Button
+VO e01 1 on it again: Previous slide Button
+VO e01 1 Previous slide x6, pass 2 forward: Next slide Button / Slide 5 of 5 / (error 3) / Apple crumble / Baked apples and oats. Ready in 50 minutes. / Save Apple crumble Button / Saved: none / After e01 Button
+Test Case '-[RunnerUITests.ProbeC17UITests testVoiceOver]' passed (1084.318 seconds).
+== testSwipes
+c03 swipe 1, screen 402.0: c03 pixels: 370.0 | c03 log: index 1 | c03 focus: _ModalScopeState<dynamic> Focus Scope
+c03 swipe 2, screen 402.0: c03 pixels: 740.0 | c03 log: index 1, index 2 | c03 focus: _ModalScopeState<dynamic> Focus Scope
+c03 swipe 3, screen 402.0: c03 pixels: 1110.0 | c03 log: index 1, index 2, index 3 | c03 focus: _ModalScopeState<dynamic> Focus Scope
+c03 swipe 4, screen 402.0: c03 pixels: 1480.0 | c03 log: index 1, index 2, index 3, index 4 | c03 focus: _ModalScopeState<dynamic> Focus Scope
+c03 swipe 5, screen 402.0: c03 pixels: 1480.0 | c03 log: index 1, index 2, index 3, index 4 | c03 focus: _ModalScopeState<dynamic> Focus Scope
+c03 swipe 6, screen 402.0: c03 pixels: 1480.0 | c03 log: index 1, index 2, index 3, index 4 | c03 focus: _ModalScopeState<dynamic> Focus Scope
+c13 swipe 1, screen 402.0: c13 pixels: 0.0 | c13 log:  | c13 focus: _ModalScopeState<dynamic> Focus Scope
+c13 swipe 2, screen 402.0: c13 pixels: 0.0 | c13 log:  | c13 focus: _ModalScopeState<dynamic> Focus Scope
+c13 swipe 3, screen 402.0: c13 pixels: 0.0 | c13 log:  | c13 focus: _ModalScopeState<dynamic> Focus Scope
+c13 swipe 4, screen 402.0: c13 pixels: 0.0 | c13 log:  | c13 focus: _ModalScopeState<dynamic> Focus Scope
+c13 swipe 5, screen 402.0: c13 pixels: 0.0 | c13 log:  | c13 focus: _ModalScopeState<dynamic> Focus Scope
+c13 swipe 6, screen 402.0: c13 pixels: 0.0 | c13 log:  | c13 focus: _ModalScopeState<dynamic> Focus Scope
+c19 swipe 1, screen 402.0: c19 pixels: 0.0 | c19 log:  | c19 focus: _ModalScopeState<dynamic> Focus Scope
+c19 swipe 2, screen 402.0: c19 pixels: 0.0 | c19 log:  | c19 focus: _ModalScopeState<dynamic> Focus Scope
+c19 swipe 3, screen 402.0: c19 pixels: 0.0 | c19 log:  | c19 focus: _ModalScopeState<dynamic> Focus Scope
+c19 swipe 4, screen 402.0: c19 pixels: 0.0 | c19 log:  | c19 focus: _ModalScopeState<dynamic> Focus Scope
+c19 swipe 5, screen 402.0: c19 pixels: 0.0 | c19 log:  | c19 focus: _ModalScopeState<dynamic> Focus Scope
+c19 swipe 6, screen 402.0: c19 pixels: 0.0 | c19 log:  | c19 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe 1, screen 402.0: e01 pixels: 2220.0 | e01 log:  | e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe 2, screen 402.0: e01 pixels: 2590.0 | e01 log:  | e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe 3, screen 402.0: e01 pixels: 2960.0 | e01 log:  | e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe 4, screen 402.0: e01 pixels: 3330.0 | e01 log:  | e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe 5, screen 402.0: e01 pixels: 3700.0 | e01 log:  | e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe 6, screen 402.0: e01 pixels: 4070.0 | e01 log:  | e01 focus: _ModalScopeState<dynamic> Focus Scope
+e02 swipe 1, screen 402.0: e02 pixels: 370.0 | e02 log:  | e02 focus: _ModalScopeState<dynamic> Focus Scope
+e02 swipe 2, screen 402.0: e02 pixels: 740.0 | e02 log:  | e02 focus: _ModalScopeState<dynamic> Focus Scope
+e02 swipe 3, screen 402.0: e02 pixels: 1110.0 | e02 log:  | e02 focus: _ModalScopeState<dynamic> Focus Scope
+e02 swipe 4, screen 402.0: e02 pixels: 1480.0 | e02 log:  | e02 focus: _ModalScopeState<dynamic> Focus Scope
+e02 swipe 5, screen 402.0: e02 pixels: 1480.0 | e02 log:  | e02 focus: _ModalScopeState<dynamic> Focus Scope
+e02 swipe 6, screen 402.0: e02 pixels: 1480.0 | e02 log:  | e02 focus: _ModalScopeState<dynamic> Focus Scope
+Test Case '-[RunnerUITests.ProbeC17UITests testSwipes]' passed (117.731 seconds).
+== testTree
+==== c01
+c01 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+c01 type=48 id= label="c01 probe" value=Optional() frame=(155.06640625, 76.0, 91.8671875, 28.0)
+c01 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 328.0)
+c01 type=9 id=c01-before label="Before c01" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+c01 type=9 id=c01-after label="After c01" value=Optional() frame=(16.0, 302.0, 370.0, 48.0)
+c01 type=48 id=c01-focus label="c01 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 350.0, 370.0, 40.0)
+c01 type=48 id=c01-pixels label="c01 pixels: 0.0" value=Optional() frame=(16.0, 390.0, 370.0, 20.0)
+c01 type=48 id=c01-log label="c01 log: " value=Optional() frame=(16.0, 410.0, 370.0, 20.0)
+c01 type=46 id= label="" value=Optional() frame=(16.0, 182.0, 370.0, 120.0)
+c01 type=48 id= label="Soup" value=Optional() frame=(16.0, 182.0, 370.0, 120.0)
+==== c03
+c03 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+c03 type=48 id= label="c03 probe" value=Optional() frame=(153.326171875, 76.0, 95.34765625, 28.0)
+c03 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 328.0)
+c03 type=9 id=c03-before label="Before c03" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+c03 type=9 id=c03-after label="After c03" value=Optional() frame=(16.0, 302.0, 370.0, 48.0)
+c03 type=48 id=c03-focus label="c03 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 350.0, 370.0, 40.0)
+c03 type=48 id=c03-pixels label="c03 pixels: 0.0" value=Optional() frame=(16.0, 390.0, 370.0, 20.0)
+c03 type=48 id=c03-log label="c03 log: " value=Optional() frame=(16.0, 410.0, 370.0, 20.0)
+c03 type=46 id= label="" value=Optional() frame=(16.0, 182.0, 370.0, 120.0)
+c03 type=1 id= label="Soup" value=Optional() frame=(16.0, 182.0, 370.0, 120.0)
+c03 type=9 id=c03-save0 label="Save Soup" value=Optional() frame=(70.90625, 186.0, 95.66352335611981, 48.0)
+==== c09
+c09 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+c09 type=48 id= label="c09 probe" value=Optional() frame=(153.046875, 76.0, 95.90625, 28.0)
+c09 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 248.0)
+c09 type=9 id=c09-before label="Before c09" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+c09 type=48 id= label="Tab 2 of 5" value=Optional() frame=(151.0, 182.0, 100.0, 20.0)
+c09 type=9 id=c09-after label="After c09" value=Optional() frame=(16.0, 222.0, 370.0, 48.0)
+c09 type=48 id=c09-focus label="c09 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 270.0, 370.0, 40.0)
+c09 type=48 id=c09-pixels label="c09 pixels: 0.0" value=Optional() frame=(16.0, 310.0, 370.0, 20.0)
+c09 type=48 id=c09-log label="c09 log: " value=Optional() frame=(16.0, 330.0, 370.0, 20.0)
+==== c13
+c13 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+c13 type=48 id= label="c13 probe" value=Optional() frame=(155.2275390625, 76.0, 91.544921875, 28.0)
+c13 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 396.0)
+c13 type=9 id=c13-before label="Before c13" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+c13 type=9 id=c13-previous label="Previous" value=Optional() frame=(16.0, 182.0, 106.97174072265625, 48.0)
+c13 type=9 id=c13-next label="Next" value=Optional() frame=(122.97174072265625, 182.0, 79.68247477213541, 48.0)
+c13 type=1 id=c13-live label="Slide 1 of 5" value=Optional() frame=(16.0, 230.0, 370.0, 20.0)
+c13 type=9 id=c13-after label="After c13" value=Optional() frame=(16.0, 370.0, 370.0, 48.0)
+c13 type=48 id=c13-focus label="c13 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 418.0, 370.0, 40.0)
+c13 type=48 id=c13-pixels label="c13 pixels: 0.0" value=Optional() frame=(16.0, 458.0, 370.0, 20.0)
+c13 type=48 id=c13-log label="c13 log: " value=Optional() frame=(16.0, 478.0, 370.0, 20.0)
+c13 type=1 id= label="Soup" value=Optional() frame=(16.0, 250.0, 370.0, 120.0)
+c13 type=9 id=c13-save0 label="Save Soup" value=Optional() frame=(66.90625, 250.0, 95.66352335611981, 48.0)
+==== c23
+c23 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+c23 type=48 id= label="c23 probe" value=Optional() frame=(153.77197265625, 76.0, 94.4560546875, 28.0)
+c23 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 328.0)
+c23 type=9 id=c23-before label="Before c23" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+c23 type=9 id=c23-after label="After c23" value=Optional() frame=(16.0, 302.0, 370.0, 48.0)
+c23 type=48 id=c23-focus label="c23 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 350.0, 370.0, 40.0)
+c23 type=48 id=c23-pixels label="c23 pixels: 0.0" value=Optional() frame=(16.0, 390.0, 370.0, 20.0)
+c23 type=48 id=c23-log label="c23 log: " value=Optional() frame=(16.0, 410.0, 370.0, 20.0)
+c23 type=1 id= label="Soup" value=Optional() frame=(16.0, 182.0, 370.0, 120.0)
+c23 type=9 id=c23-save0 label="Save Soup" value=Optional() frame=(66.90625, 182.0, 95.66352335611981, 48.0)
+c23 type=1 id= label="Omelette" value=Optional() frame=(0.0, 0.0, 0.0, 0.0)
+c23 type=9 id=c23-save1 label="Save Omelette" value=Optional() frame=(0.0, 0.0, 0.0, 0.0)
+==== e01
+e01 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+e01 type=48 id= label="e01 probe" value=Optional() frame=(154.94287109375, 76.0, 92.1142578125, 28.0)
+e01 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 528.0)
+e01 type=9 id=e01-before label="Before e01" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+e01 type=1 id=c17-good-material-saved label="Saved: none" value=Optional() frame=(16.0, 482.0, 370.0, 20.0)
+e01 type=9 id=e01-after label="After e01" value=Optional() frame=(16.0, 502.0, 370.0, 48.0)
+e01 type=48 id=e01-focus label="e01 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 550.0, 370.0, 40.0)
+e01 type=48 id=e01-pixels label="e01 pixels: 0.0" value=Optional() frame=(16.0, 590.0, 370.0, 20.0)
+e01 type=48 id=e01-log label="e01 log: " value=Optional() frame=(16.0, 610.0, 370.0, 20.0)
+e01 type=1 id=c17-good-material-carousel label="Recipes of the week" value=Optional() frame=(16.0, 182.0, 370.0, 292.0)
+e01 type=9 id=c17-good-material-previous label="Previous slide" value=Optional() frame=(16.0, 214.0, 143.22012329101562, 48.0)
+e01 type=9 id=c17-good-material-next label="Next slide" value=Optional() frame=(167.22012329101562, 214.0, 115.93087768554688, 48.0)
+e01 type=1 id=c17-good-material-position label="Slide 1 of 5" value=Optional() frame=(16.0, 270.0, 75.81640625, 20.0)
+e01 type=46 id= label="" value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
+e01 type=46 id= label="" value=Optional() frame=(20.0, 302.0, 362.0, 168.0)
+e01 type=1 id= label="Lentil soup" value=Optional() frame=(36.0, 318.0, 330.0, 112.0)
+e01 type=48 id= label="Red lentils and cumin. Ready in 30 minutes." value=Optional() frame=(36.0, 354.0, 297.96875, 20.0)
+e01 type=9 id=c17-good-material-save label="Save Lentil soup" value=Optional() frame=(36.0, 382.0, 64.0, 48.0)
+==== e02
+e02 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+e02 type=48 id= label="e02 probe" value=Optional() frame=(153.5947265625, 76.0, 94.810546875, 28.0)
+e02 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 528.0)
+e02 type=9 id=e02-before label="Before e02" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+e02 type=1 id=c17-good-widgets-saved label="Saved: none" value=Optional() frame=(16.0, 482.0, 370.0, 20.0)
+e02 type=9 id=e02-after label="After e02" value=Optional() frame=(16.0, 502.0, 370.0, 48.0)
+e02 type=48 id=e02-focus label="e02 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 550.0, 370.0, 40.0)
+e02 type=48 id=e02-pixels label="e02 pixels: 0.0" value=Optional() frame=(16.0, 590.0, 370.0, 20.0)
+e02 type=48 id=e02-log label="e02 log: " value=Optional() frame=(16.0, 610.0, 370.0, 20.0)
+e02 type=1 id=c17-good-widgets-carousel label="Recipes of the week" value=Optional() frame=(16.0, 182.0, 370.0, 292.0)
+e02 type=9 id=c17-good-widgets-previous label="Previous slide" value=Optional() frame=(16.0, 214.0, 143.22012329101562, 48.0)
+e02 type=9 id=c17-good-widgets-next label="Next slide" value=Optional() frame=(167.22012329101562, 214.0, 115.93087768554688, 48.0)
+e02 type=1 id=c17-good-widgets-position label="Slide 1 of 5" value=Optional() frame=(16.0, 270.0, 75.81640625, 20.0)
+e02 type=46 id= label="" value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
+e02 type=1 id= label="Lentil soup" value=Optional() frame=(32.0, 314.0, 338.0, 112.0)
+e02 type=48 id= label="Red lentils and cumin. Ready in 30 minutes." value=Optional() frame=(32.0, 350.0, 297.96875, 20.0)
+e02 type=9 id=c17-good-widgets-save label="Save Lentil soup" value=Optional() frame=(32.0, 378.0, 64.0, 48.0)
+==== e05
+e05 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+e05 type=48 id= label="e05 probe" value=Optional() frame=(153.27783203125, 76.0, 95.4443359375, 28.0)
+e05 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 528.0)
+e05 type=9 id=e05-before label="Before e05" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+e05 type=1 id=c17-bad-dots-only-saved label="Saved: none" value=Optional() frame=(16.0, 482.0, 370.0, 20.0)
+e05 type=9 id=e05-after label="After e05" value=Optional() frame=(16.0, 502.0, 370.0, 48.0)
+e05 type=48 id=e05-focus label="e05 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 550.0, 370.0, 40.0)
+e05 type=48 id=e05-pixels label="e05 pixels: 0.0" value=Optional() frame=(16.0, 590.0, 370.0, 20.0)
+e05 type=48 id=e05-log label="e05 log: " value=Optional() frame=(16.0, 610.0, 370.0, 20.0)
+e05 type=1 id=c17-bad-dots-only-carousel label="Recipes of the week" value=Optional() frame=(16.0, 182.0, 370.0, 292.0)
+e05 type=9 id=c17-bad-dots-only-previous label="Previous slide" value=Optional() frame=(16.0, 214.0, 143.22012329101562, 48.0)
+e05 type=9 id=c17-bad-dots-only-next label="Next slide" value=Optional() frame=(167.22012329101562, 214.0, 115.93087768554688, 48.0)
+e05 type=46 id= label="" value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
+e05 type=1 id= label="Lentil soup" value=Optional() frame=(32.0, 314.0, 338.0, 112.0)
+e05 type=48 id= label="Red lentils and cumin. Ready in 30 minutes." value=Optional() frame=(32.0, 350.0, 297.96875, 20.0)
+e05 type=9 id=c17-bad-dots-only-save label="Save Lentil soup" value=Optional() frame=(32.0, 378.0, 64.0, 48.0)
+==== e06
+e06 type=9 id= label="Back" value=Optional() frame=(4.0, 66.0, 48.0, 48.0)
+e06 type=48 id= label="e06 probe" value=Optional() frame=(152.92333984375, 76.0, 96.1533203125, 28.0)
+e06 type=46 id= label="" value=Optional() frame=(0.0, 118.0, 402.0, 500.0)
+e06 type=9 id=e06-before label="Before e06" value=Optional() frame=(16.0, 134.0, 370.0, 48.0)
+e06 type=9 id=e06-after label="After e06" value=Optional() frame=(16.0, 474.0, 370.0, 48.0)
+e06 type=48 id=e06-focus label="e06 focus: _ModalScopeState<dynamic> Focus Scope" value=Optional() frame=(16.0, 522.0, 370.0, 40.0)
+e06 type=48 id=e06-pixels label="e06 pixels: 0.0" value=Optional() frame=(16.0, 562.0, 370.0, 20.0)
+e06 type=48 id=e06-log label="e06 log: " value=Optional() frame=(16.0, 582.0, 370.0, 20.0)
+e06 type=1 id=c17-bad-tappable-slides-carousel label="Recipes of the week" value=Optional() frame=(16.0, 182.0, 370.0, 292.0)
+e06 type=9 id=c17-bad-tappable-slides-previous label="Previous slide" value=Optional() frame=(16.0, 214.0, 143.22012329101562, 48.0)
+e06 type=9 id=c17-bad-tappable-slides-next label="Next slide" value=Optional() frame=(167.22012329101562, 214.0, 115.93087768554688, 48.0)
+e06 type=1 id=c17-bad-tappable-slides-position label="Slide 1 of 5" value=Optional() frame=(16.0, 270.0, 75.81640625, 20.0)
+e06 type=46 id= label="" value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
+e06 type=48 id= label="Lentil soup\nRed lentils and cumin. Ready in 30 minutes." value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
+Test Case '-[RunnerUITests.ProbeC17UITests testTree]' passed (66.512 seconds).

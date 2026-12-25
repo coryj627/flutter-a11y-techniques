@@ -54,6 +54,42 @@ final class ProbeC17UITests: XCTestCase {
     }
   }
 
+  /// Which views have the stop with no speech that testVoiceOver met in
+  /// good-material and not in good-widgets: one CarouselView parameter at a
+  /// time, a PageView, and a sideways scroll view. After a move with no
+  /// speech one move back and one forward show where the cursor is.
+  func testSilentStop() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func say(_ move: () throws -> String) -> String {
+      do { return try move().split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") } catch {
+        return "(error \((error as NSError).code))"
+      }
+    }
+    for id in ["c03", "c11", "c18", "c13", "c10", "e01", "e02"] {
+      open(id)
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      var walk: [String] = []
+      for _ in 0..<20 {
+        let said = say { try vo.moveForward().utterance }
+        walk.append(said)
+        if said.hasPrefix("(error") {
+          let back = say { try vo.moveBackward().utterance }
+          let again = say { try vo.moveForward().utterance }
+          walk.append("[one back: \(back); forward again: \(again)]")
+        }
+        if said.hasPrefix("\(id) focus") { break }
+      }
+      log("VO \(id) silent stop: \(walk.joined(separator: " / "))")
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+
   func testVoiceOver() throws {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
