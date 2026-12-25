@@ -435,15 +435,21 @@ export function record(browser, slug, key, phrases, judged, { late = [], state =
 /** The record of an attempt that stopped, with why in fixed words (abortReason). */
 export const abortedRecord = (browser, slug, error) => `I13VO ${browser} ${slug} [aborted] | ${abortReason(error)}`;
 
-/** How long a row is listened to after its action, and how often VO-Right is given at most. */
+/** How long a row is listened to after its action, at least, and how often VO-Right is given at most. */
 const MS = { step: 5000, walk: 1200 };
 const MOVES = 18;
 
 /**
- * The walk of one example. `focus(key)` gives DOM focus to the row's
- * control, `activate()` and `next()` are the commands, `readState()` reads
- * the page after a step; `readPhrase`, `wait` and `now` are listener.js's,
- * which listens from the first action to the end.
+ * The walk of one example. `click()` puts keyboard focus in the page,
+ * `focus(key)` gives DOM focus to the row's control, or to 'back',
+ * `activate()` and `next()` are the commands, `readState()` reads the page
+ * after a step; `end` is speech_end.js's, `wait` and `now` are listener.js's,
+ * which listens from before the click to the end.
+ *
+ * Before each command but the click the walk waits until VoiceOver has given
+ * its hint for the stop before, or for a limit made from that stop's length
+ * (speech_end.js). What is said meanwhile is the row's before, late. An
+ * announcement has no hint, but nothing is commanded after a step.
  *
  * Every phrase is judged and held as it is heard, late or not, with its
  * row; the row again when its listening has ended and, for a step, its
@@ -453,10 +459,24 @@ const MOVES = 18;
  * and one that is stopped before its end is never called silent. Returns
  * the judgements by row.
  */
-export async function walk({ browser, slug, log, readPhrase, wait, now = Date.now, focus, activate, next, readState }) {
+export async function walk({ browser, slug, log, end, wait, now = Date.now, click, focus, activate, next, readState }) {
   const results = {};
   let settle = () => {};
-  await withListener({ readPhrase, wait, now }, async (ear) => {
+  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+    const finished = () => end.finished(() => ear.quiet(1, 1));
+    // Two seconds without a new phrase are no proof that VoiceOver has
+    // finished. They are for speech that comes after the hint, or after a
+    // command that was slow to return, whose limit runs from its start.
+    const listenOn = () => ear.quiet(2000, 10000);
+    await end.command(click)();
+    await listenOn();
+    if (ROWS[slug].walk) {
+      // Where VoiceOver's cursor is after that click is not known. It
+      // follows DOM focus, so the walk begins at Back.
+      await finished();
+      await end.command(focus)('back');
+      await listenOn();
+    }
     for (const key of Object.keys(ROWS[slug])) {
       const [phrases, late] = [[], []];
       let [state, complete, settled] = [null, false, false];
@@ -465,9 +485,10 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
       const recordOf = (verdict) => record(browser, slug, key, phrases, verdict, { late, state, from });
       const hold = () => log.hold(key, recordOf(heldOf(judged())));
       const atEnd = () => phrases.some((p) => speech(p) === NOTHING);
-      const command = { step: activate, walk: next }[key] ?? (() => focus(key));
+      const command = end.command({ step: activate, walk: next }[key] ?? (() => focus(key)));
       const moves = key === 'walk' ? MOVES : 1;
       for (let move = 1; move <= moves && !atEnd(); move++) {
+        await finished();
         await ear.row((phrase, isLate) => {
           // Between two moves of a walk it is still the same capture.
           (isLate && (move === moves || atEnd()) ? late : phrases).push(phrase);
@@ -488,7 +509,7 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
         results[key] = judged();
         log.print(recordOf(results[key]), key);
       };
-      await ear.quiet(2000, 10000);
+      await listenOn();
     }
   });
   settle();

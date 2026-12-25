@@ -180,6 +180,10 @@ unless a number is given. A form that was not heard there is one that a
 recording of the nearest kind of stop holds, and says which. Everything else is wrong, and each
 form has a test that rejects it outside its row.
 
+Before each command the walk waits for VoiceOver's hint on the stop before, or
+for a limit made from the length of what it said
+(`web_tests/vo/speech_end.js`); what is said meanwhile is the row's before.
+
 VoiceOver's hints ("You are currently on a button") are no speech of a row, and
 a row on which only a hint was heard, late or not, is incomplete: VoiceOver's
 words can be lost before it, as in the second recording. A row on which nothing

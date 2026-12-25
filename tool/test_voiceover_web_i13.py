@@ -22,12 +22,14 @@ from test_vo_listener import STAND_IN  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
 WALKS = os.environ.get("I13_VO_WALKS", os.path.join(VO, "i13_vo_walks.js"))
+SPEECH_END = os.path.join(VO, "speech_end.js")
 NOTIFICATION = "Claude, Done, ZEBRA group To open the notifications menu, press Control-Option-N."
 STRAY = "Back button"
 _BUTTON_HINT = "You are currently on a button, inside of web content. To click this button, press Control-Option-Space."
 _RADIO_HINT = ("You are currently on a radio button, 1 of 4. To select this option, press Control-Option-Space. "
                "Press Control-Option-Command-Slash to bring up the more content menu.")
 _LIST_KEYS = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
+_TEXT_HINT = "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
 _CHOSEN_HINT = "You are currently on a selected radio button, 1 of 4."
 HINTS = [_BUTTON_HINT, _RADIO_HINT, _CHOSEN_HINT, _LIST_KEYS, f"{_LIST_KEYS}.",
          f"You are currently on a list, inside of web content. {_LIST_KEYS}."]
@@ -53,6 +55,25 @@ RIGHT = {
         "button": ["Move Fern walk up button Fern walk group", "Move Fern walk up", _BUTTON_HINT],
         "step": ["Fern walk is now 2 of 4", "Move Lake loop down", _BUTTON_HINT]},
 }
+# The walks with every phrase their pages can say, as recorded.
+LONGEST = {
+    "bad-actions-only": {"walk": [
+        "heading level 1 Reorderable list as it comes",
+        "Bad example for Drag and drop alternatives. Material.",
+        "Defect: Someone who cannot drag finds no button and no key that moves a trail. On Android and iOS a screen "
+        "reader is offered the list's own actions; on the web nothing is, so there this is the same as the two lists "
+        "with a drag handle and nothing else.",
+        "heading level 2 Example",
+        "Put the trails in the order you will walk them. On a phone, hold a trail and then drag it; on a computer, "
+        "drag it by its handle.", *_TRAILS, "Nothing moved yet"]},
+    "bad-drag-only": {"walk": [
+        "heading level 1 Two lists with a drag handle and nothing else",
+        "Bad example for Drag and drop alternatives. Widgets layer.",
+        "Defect: Nobody can move a trail to the other list without dragging it: there is no button, no key, and nothing "
+        "for a screen reader. On the web the reorderable list as it comes is the same.",
+        "heading level 2 Example", "Plan your Saturday. Drag a trail to the other list by its handle.",
+        "heading level 3 Ideas", *_TRAILS[:3], "heading level 3 Saturday", _TRAILS[3], "Nothing moved yet"]},
+}
 ROWS = [(slug, key) for slug, rows in RIGHT.items() for key in rows]
 
 # One scenario: `says`, the rows whose reading is not RIGHT's; `after`, ms
@@ -64,12 +85,13 @@ ROWS = [(slug, key) for slug, rows in RIGHT.items() for key in rows]
 RUNNER = r"""
 import * as w from __WALKS__;
 import { keepAttempts } from __ATTEMPTS__;
+import { speechEnd } from __SPEECH_END__;
 __STAND_IN__
 const sc = __SCENARIO__;
 const { slug } = sc;
 const keys = Object.keys(w.ROWS[slug]);
 const MS = { step: 5000, walk: 1200 };
-const isAction = (c) => ['focus', 'activate', 'next'].includes(c.name);
+const isAction = (c) => ['focus', 'activate', 'next'].includes(c.name); // the rows' own: not the click, nor Back's focus
 async function run(more = {}, retry = 0, says = { ...sc.right, ...sc.says }, late = sc.late ?? {}) {
   const lines = [];
   const log0 = console.log;
@@ -87,19 +109,27 @@ async function run(more = {}, retry = 0, says = { ...sc.right, ...sc.says }, lat
     };
   }
   let moved = -1;
+  // The click and Back, before the first row, and each move of a walk have
+  // their hint too: without one each wait lasts until its limit.
+  const start = (name, words) => vo.call(name, async () => {
+    [words, __TEXT_HINT__].forEach((p, i) => vo.say(p, (sc.after ?? 150) + i * (sc.gap ?? 900)));
+  }, 100);
+  const back = start('back', 'Back button');
   const command = (name, keyOf) => vo.call(name, async (arg) => {
     const key = keyOf(arg);
     const phrases = key === 'walk' ? says.walk.slice(++moved, moved + 1) : says[key];
     phrases.forEach((p, i) => vo.say(p, (sc.after ?? 150) + i * (sc.gap ?? 900)));
     const last = key !== 'walk' || moved === says.walk.length - 1;
+    if (key === 'walk' && phrases.length > 0) vo.say(__TEXT_HINT__, (sc.after ?? 150) + (sc.gap ?? 900));
     if (late[key] !== undefined && last) vo.say(late[key], (MS[key] ?? 3000) + 300);
     if (sc.failsAfter === key && retry === 0) throw new Error('AppleScript failed');
   }, 100);
   let error = null; let results = null;
   try {
     results = await vo.run(w.walk({
-      browser: 'chromium', slug, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait,
-      focus: command('focus', (key) => key), activate: command('activate', () => 'step'), next: command('next', () => 'walk'),
+      browser: 'chromium', slug, log, now: vo.now, end: speechEnd({ readPhrase: vo.readPhrase, now: vo.now }), wait: vo.wait,
+      click: start('click', 'heading level 2 Example'),
+      focus: (key) => (key === 'back' ? back() : command('focus', (k) => k)(key)), activate: command('activate', () => 'step'), next: command('next', () => 'walk'),
       readState: vo.call('readState', () => ({ arrived: true, ...w.ROWS[slug].step.state, ...(retry === 0 ? sc.state : {}) }), 30),
     }));
     if (Object.values(results).some(({ verdict }) => verdict !== 'right')) error = new Error('an expectation failed');
@@ -119,7 +149,7 @@ if (sc.mode === 'sweep') {
     const got = await run({ fail: i });
     if (got.error === null) out.bad.push([i, whole.calls[i].name, 'no error']);
     const began = got.calls.findIndex(isAction);
-    const heard = sc.phrase !== undefined && got.calls.some((c, k) => k > began && c.name === 'read' && !c.failed && c.gave === sc.phrase);
+    const heard = sc.phrase !== undefined && began >= 0 && got.calls.some((c, k) => k > began && c.name === 'read' && !c.failed && c.gave === sc.phrase);
     if (heard) out.seenIn += 1;
     const must = heard || (whole.firstWrong !== null && i > whole.firstWrong);
     if (must && !wrongIn(got)) out.bad.push([i, whole.calls[i].name, 'not wrong', got.lines]);
@@ -177,6 +207,7 @@ def node(code):
 def walk(slug, **scenario):
     return node(RUNNER.replace("__WALKS__", json.dumps(WALKS))
                 .replace("__ATTEMPTS__", json.dumps(os.path.join(VO, "vo_attempts.js")))
+                .replace("__SPEECH_END__", json.dumps(SPEECH_END)).replace("__TEXT_HINT__", json.dumps(_TEXT_HINT))
                 .replace("__STAND_IN__", STAND_IN)
                 .replace("__SCENARIO__", json.dumps({"slug": slug, "right": RIGHT[slug], **scenario})))
 
@@ -189,6 +220,116 @@ def with_retry(slug, lines, good):
 def verdicts(lines):
     return {l.split(" [verdict ")[0].rsplit("-", 1)[1]: l.split(" [verdict ")[1].split("]")[0]
             for l in lines if " [verdict " in l}
+
+
+# The real walk under a VoiceOver that takes a stop's words back at once when
+# the command came before it had given the hint of the stop before: a
+# stand-in for what was recorded, not a claim about how VoiceOver works. A
+# stop's words come `after` ms after its command, 60 ms a character, and its
+# hint `HINT_MS` after the last. `skip`: the wait that is left out, by its
+# number from 0, or "all". `early`: the commands sent before that hint.
+DROPS = r"""
+import * as w from __WALKS__;
+import { limitFor, speechEnd } from __SPEECH_END__;
+__STAND_IN__
+const HINT_MS = 1600;
+const TEXT = __TEXT_HINT__;
+async function run({ slug, right, after = 2600, skip = null, hints = true }) {
+  const vo = standIn();
+  const early = []; const sent = []; const waits = []; const notes = [];
+  let pending = []; let until = 0; let waited = 0; let moved = -1;
+  const said = () => pending.filter((p) => p.at <= vo.now()).at(-1)?.phrase ?? 'before';
+  const command = (name, phrasesOf) => vo.call(name, async (key) => {
+    const phrases = phrasesOf(key); const t = vo.now(); const id = [name, key].filter(Boolean).join(' ');
+    sent.push({ id, waited }); waited = 0;
+    const words = phrases.filter((p) => !p.startsWith('You are currently')); const hint = phrases.find((p) => p.startsWith('You are currently'));
+    const dropped = t < until;
+    if (dropped) early.push(id);
+    pending = pending.filter((p) => p.at <= t);
+    let at = t + (dropped ? 20 : after);
+    for (const p of words) {
+      pending.push({ at, phrase: p });
+      if (dropped) { pending.push({ at: at + 15, phrase: '' }); break; }
+      at += 60 * p.length;
+    }
+    until = 0;
+    if (hint && hints) { until = at + HINT_MS; pending.push({ at: until, phrase: hint }); }
+  });
+  const real = speechEnd({ readPhrase: vo.call('read', said), now: vo.now, note: (n) => { notes.push(n); } });
+  const end = { ...real, finished: async (step) => {
+    const n = waits.push(vo.now()) - 1;
+    if (skip === 'all' || skip === n) return false;
+    const got = await real.finished(step); waited += 1; return got;
+  } };
+  const lines = [];
+  const focus = command('focus', (key) => (key === 'back' ? ['Back button', TEXT] : right[key]));
+  const results = await vo.run(w.walk({
+    browser: 'chromium', slug, log: { hold: () => {}, print: (l) => lines.push(l) }, now: vo.now, wait: vo.wait, end, focus,
+    click: command('click', () => ['heading level 2 Example, and a long name after it for a long wait', TEXT]),
+    activate: command('activate', () => right.step),
+    next: command('next', () => [...right.walk.slice(++moved, moved + 1), TEXT]),
+    readState: vo.call('readState', () => ({ arrived: true, ...w.ROWS[slug].step.state }), 30),
+  }));
+  return { verdicts: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, v.verdict])), early, sent, waits: waits.length, notes, end: vo.now(), lines };
+}
+const out = [];
+for (const sc of __SCENARIOS__) out.push(await run(sc));
+console.log(JSON.stringify(out));
+"""
+
+
+def drops(slug, *scenarios, right=None):
+    return node(DROPS.replace("__WALKS__", json.dumps(WALKS)).replace("__SPEECH_END__", json.dumps(SPEECH_END))
+                .replace("__STAND_IN__", STAND_IN).replace("__TEXT_HINT__", json.dumps(_TEXT_HINT))
+                .replace("__SCENARIOS__", json.dumps([{"slug": slug, "right": right or RIGHT[slug], **s} for s in scenarios])))
+
+
+@unittest.skipUnless(NODE, "needs node")
+class I13Waits(unittest.TestCase):
+    """The wait before each command but the click (web_tests/vo/speech_end.js)."""
+
+    def commands(self, slug):
+        first = ["click"]
+        if "walk" in RIGHT[slug]:
+            return first + ["focus back"] + ["next"] * len(RIGHT[slug]["walk"])
+        return first + [f"focus {key}" for key in RIGHT[slug] if key != "step"] + ["activate"]
+
+    def test_every_command_is_sent_after_its_wait_and_no_words_are_lost(self):
+        for slug in RIGHT:
+            with self.subTest(slug=slug):
+                [got] = drops(slug, {})
+                self.assertEqual([s["id"] for s in got["sent"]], self.commands(slug))
+                self.assertEqual([s["waited"] > 0 for s in got["sent"]], [False] + [True] * (len(got["sent"]) - 1))
+                self.assertEqual(got["early"], [])
+                self.assertEqual(got["notes"], [])
+                self.assertEqual(set(got["verdicts"].values()), {"right"}, got["lines"])
+
+    def test_without_the_waits_words_are_lost(self):
+        for slug in RIGHT:
+            with self.subTest(slug=slug):
+                [got] = drops(slug, {"skip": "all"})
+                self.assertNotEqual(got["early"], [])
+                self.assertNotEqual(set(got["verdicts"].values()), {"right"}, got["lines"])
+
+    def test_each_wait_left_out_is_caught(self):
+        for slug in RIGHT:
+            names = self.commands(slug)
+            caught = drops(slug, *[{"skip": n} for n in range(len(names) - 1)])
+            for n, got in enumerate(caught):
+                with self.subTest(slug=slug, wait=n, before=names[n + 1]):
+                    # Its command, and no other, was sent without a wait and too early.
+                    self.assertEqual([i for i, s in enumerate(got["sent"]) if not s["waited"]], [0, n + 1])
+                    self.assertEqual(got["early"][:1], [names[n + 1]])
+
+    def test_no_hint_at_all_ends_each_wait_at_its_limit_and_the_walk_in_time(self):
+        for slug in RIGHT:
+            with self.subTest(slug=slug):
+                [got] = drops(slug, {"hints": False}, right=LONGEST.get(slug))
+                # A walk's end is first heard in the wait for one more move, which is then not made.
+                self.assertEqual(len(got["notes"]), len(got["sent"]) - 1 + ("walk" in RIGHT[slug]))
+                self.assertEqual(set(got["verdicts"].values()), {"right"}, got["lines"])
+                # The config gives a test 180 s, VoiceOver's start (20 s) included.
+                self.assertLess(got["end"], 150_000)
 
 
 @unittest.skipUnless(NODE, "needs node")
