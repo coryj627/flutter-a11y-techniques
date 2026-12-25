@@ -44,6 +44,7 @@ route of the real app under the same line, which is how V06's
 | `web6.txt` | Web, round 6, Chromium and WebKit: the keys with focus on the `SelectionArea` (`b4`, `b4g`) and the hand-built `Focus` (`b8`), and which parts' text is in the page |
 | `tab_after_scroll.spec.js.txt`, `web7.txt` | Web, round 7, Chromium and WebKit, on the app's own examples at 320 by 640: what Tab and Shift+Tab give focus to after the scroll keys and the wheel, and whether it is in view (FL-826), with Flutter's default policy and as committed |
 | `page_tab_after_scroll_test.dart.txt`, `page_tab_after_scroll.txt` | The same on `PageScaffold`, in a widget test as macOS, by the keys and by the wheel: the default, and the callback on a group outside it only |
+| `default_policy_phones.sh.txt`, `default_policy_phones.txt` | The same on both phones: the four FL-826 tests of each, run once on an app with Flutter's default policy in the examples. All eight failed |
 | `text_keys_test.dart.txt`, `text_keys.txt` | The text widgets on the framework's Android and iOS key maps |
 | `field_caret_test.dart.txt`, `field_caret.txt` | A read-only `TextField` on the same maps: where its caret is after Tab, and what the first keys do, with and without a selection in its controller |
 | `selection_area_test.dart.txt`, `selection_area.txt` | A `SelectionArea` in a scroll view on the same maps, with and without a `FocusTraversalGroup` |

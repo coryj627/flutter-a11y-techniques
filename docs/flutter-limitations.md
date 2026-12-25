@@ -12485,8 +12485,10 @@ yet), **Fixed in x.y** (verified on that version).
   the Android and iOS key maps, with the names "FL-826: with the callback
   on neither group" and "on the box" (written to fail when Flutter changes
   it). Measured in Chromium and WebKit
-  (`docs/evidence/probes/i14/web7.txt`), and on this app's own page layout
-  in a widget test as macOS
+  (`docs/evidence/probes/i14/web7.txt`), on the Android emulator and in the
+  iOS simulator with the default put back in I14's examples
+  (`docs/evidence/probes/i14/default_policy_phones.txt`), and on this app's
+  own page layout in a widget test as macOS
   (`docs/evidence/probes/i14/page_tab_after_scroll.txt`). Found by I14's
   Android test at 320 by 640, which did not find focus on the next button.
   Framework source read: `widgets/focus_traversal.dart`,
@@ -12536,9 +12538,9 @@ yet), **Fixed in x.y** (verified on that version).
   also scrolls the page round the box.
   `PageScaffold`, the page round every example, does not, so focus that
   comes into a scrolled box from outside is not covered here.
-- Not run: the default on Android and iOS outside widget tests and the one
-  Android run above; other browsers; the arrow keys, which move focus by
-  direction and use the same callback.
+- Not run: other browsers; a wheel on the phones, where the box was
+  scrolled with the keys and the row with taps on its track; the arrow
+  keys, which move focus by direction and use the same callback.
 - Upstream issue: not searched yet (D25).
 
 ## FL-890
