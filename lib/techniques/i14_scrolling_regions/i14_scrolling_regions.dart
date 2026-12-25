@@ -14,25 +14,36 @@ final i14ScrollingRegions = Technique(
       'on a page has controls in it that take focus.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
-      'No scroll view takes keyboard focus, and none has a parameter for '
-      'it, so a box of text with no control in it cannot be scrolled with '
-      'a keyboard (limitation FL-820). A scroll key goes only to the '
-      'nearest scroll view round the focused control, and is used up there '
-      'when that one scrolls the other way or is at its end (limitation '
-      'FL-821).',
+      'A part that scrolls should be a focus stop of its own, with controls '
+      'in it or not. No scroll view is one, and none has a parameter for it '
+      '(limitation FL-820). The good examples, a screen of text and a box '
+      'with controls in it, scroll with the keyboard all the same. For text '
+      'alone a read-only TextField with maxLines is such a stop, and shows '
+      'its focus. Its controller needs a selection at the start of the text, '
+      'or the first arrow key goes to the end; all of its text is one stop '
+      'and one utterance, and it holds plain text only, no headings and no '
+      'controls. A scroll key goes only to the nearest scroll view round '
+      'the focused control, and is used up there when that one scrolls the '
+      'other way or is at its end (limitation FL-821).',
     ),
-    AppPlatform.ios: PlatformStatus.limitation(
-      'No scroll view takes keyboard focus, and none has a parameter for '
-      'it, so a box of text with no control in it cannot be scrolled with '
-      'a keyboard (limitation FL-820). A scroll key goes only to the '
-      'nearest scroll view round the focused control (limitation FL-821). '
-      'The good examples work for a hardware keyboard with Full Keyboard '
-      'Access off; with it on they are not verified (limitation FL-824). '
-      'In the simulator VoiceOver\'s move forward, sent through XCTest, '
-      'also left out what was out of view (limitation FL-823), and stopped '
-      'once with no speech before the first part (limitation FL-855). In '
-      'good-cupertino the navigation bar\'s own Back button takes the tap '
-      'in an element with no name (limitation FL-303).',
+    AppPlatform.ios: PlatformStatus.applies(
+      note:
+          'No scroll view takes keyboard focus, and none has a parameter for '
+          'it (limitation FL-820). A box of text alone can be a read-only '
+          'TextField with maxLines, which takes focus, shows it, and scrolls '
+          'with the arrow keys. Its controller needs a selection at the '
+          'start of the text, or the first arrow key goes to the end; all of '
+          'its text is one stop and one utterance, and it holds plain text '
+          'only, no headings and no controls. A scroll key goes only to the '
+          'nearest scroll view round the focused control (limitation '
+          'FL-821). This is for a hardware '
+          'keyboard with Full Keyboard Access off; with it on nothing was '
+          'verified (limitation FL-824). In the simulator VoiceOver\'s move '
+          'forward, sent through XCTest, left out what was out of view '
+          '(limitation FL-823), and stopped once with no speech before the '
+          'first part (limitation FL-855). In good-cupertino the navigation '
+          'bar\'s own Back button takes the tap in an element with no name '
+          '(limitation FL-303).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'The good examples, a screen of text and a box with controls in it, '
@@ -42,8 +53,8 @@ final i14ScrollingRegions = Technique(
       'does not tell the page that it has it (limitation FL-820). A '
       'read-only TextField has no text in the page until it is focused '
       '(limitation FL-632). A SelectableText is an empty, disabled field '
-      'that shows no focus (limitation FL-245). A scroll key goes only to the '
-      'nearest scroll view round the focused control, and is used up there '
+      'that shows no focus (limitation FL-245). A scroll key goes only to '
+      'the nearest scroll view round the focused control, and is used up there '
       'when that one scrolls the other way or is at its end (limitation '
       'FL-821). In good-cupertino Space presses Done and Enter does not '
       '(limitation FL-002).',

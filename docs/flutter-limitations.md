@@ -12199,7 +12199,21 @@ yet), **Fixed in x.y** (verified on that version).
 - Not scroll views, but widgets of the SDK that take focus and move a box
   of text. Each was put between two buttons, with the same text in a plain
   scroll view (`b1`) as the control: Tab passed that one, and no key moved
-  it. On the web, in Chromium and WebKit with the same results (fixtures
+  it. What the app's author can use, for a box of plain text alone:
+  - On Android and iOS a read-only `TextField` with `maxLines`: every line
+    with the keys, focus that can be seen, and all of the text read. Its
+    costs: the text is one stop and one utterance, with nothing inside it
+    to stop at, and it holds plain text only, no headings and no controls.
+    Tab leaves the caret at the end of the text unless the field's
+    controller has a selection, and then the first arrow key goes to the
+    end. With a `TextEditingController` whose `selection` is at the start,
+    the arrow keys and Page Down go through the text from its first line
+    (widget tests on both key maps, `field_caret.txt`; the phones were run
+    without it).
+  - On the web none of them: each lacks something, below. An app that also
+    runs on the web needs controls in the box or a screen of its own for
+    the text.
+- On the web, in Chromium and WebKit with the same results (fixtures
   and `web5.txt`, `web6.txt` in `docs/evidence/probes/i14/`; what VoiceOver
   on the web says was not measured for any of them):
   - `SelectionArea` inside the box's scroll view (`b4`). With focus on it
@@ -12224,14 +12238,35 @@ yet), **Fixed in x.y** (verified on that version).
     and Page Up brought every line into view, 96 of 120 pixels at a time.
     Focus changed no pixel, with `showCursor: true` neither, and its
     element is an empty, disabled text field ([FL-245](#fl-245)).
-  - On Android's key map the page keys move the caret of the two kinds of
-    field, and Tab leaves the caret at the end of the text: the first Page
-    Down goes to the end, and Page Up can pass over a line. Arrow Up shows
-    every line. On iOS's map the page keys move the text by 80% of the box
-    (widget tests, `text_keys.txt`).
   - None is an I14 example. A border drawn by the app while the
     `SelectionArea`'s `focusNode` has focus is possible, is hand-built, was
     not tried, and would not repair the missing browser focus.
+- On the phones (Android 17 emulator and iOS 27.2 simulator, hardware keys,
+  the same fixtures and control; `android5.txt`, `android-talkback5.md`,
+  `ios5.txt`, `focus_pixels5.txt`):
+  - A read-only `TextField` (`f3`). One stop of Tab, with its outline and
+    label changed by focus. The arrow keys brought every line into view and
+    back. TalkBack and VoiceOver read its label and all eight parts of the
+    text as one utterance, in one stop, and said no role: the engine gives a
+    read-only field neither Android's `EditText` class
+    (`io/flutter/view/BaseRoleConfigurator.java`, lines 159 to 165) nor
+    iOS's text input object (`accessibility_bridge.mm`, line 269). Asserted
+    by I14's widget test "FL-820: a read-only TextField".
+  - `SelectableText` with a `focusNode` (`f1`) and a read-only
+    `CupertinoTextField` (`f4`): the same keys and the same reading. Focus
+    changed no pixel of the box, and they have no name.
+  - On Android the page keys move these fields' caret, and Tab leaves the
+    caret at the end of the text: the first Page Down went to the end, and
+    in `SelectableText` Page Up passed over a line (140 in a box of 120).
+    On iOS's key map the page keys move the text by 80% of the box (widget
+    tests, `text_keys.txt`; XCUITest cannot send them).
+  - `SelectionArea` in the scroll view (`b4g`). One stop; taking focus threw
+    the box to its end, and changed no pixel of it. On Android Page Up and
+    Control with an arrow moved it. On iOS no key XCUITest can send did,
+    Command with an arrow included; on iOS's key map Page Up and Page Down
+    move it (widget tests, `selection_area.txt`). Screen readers said the
+    same as without it, in the same stops: TalkBack all eight parts,
+    VoiceOver's moves the two in view (FL-823).
 - `Focus` round the text, with a ring drawn by hand (`b8`), took focus and
   the keys moved the box, with the same order and the same jump to the end.
   It is a hand-built control, which would also need a role and a name on

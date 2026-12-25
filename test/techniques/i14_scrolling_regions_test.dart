@@ -659,6 +659,64 @@ void main() {
       );
     }
 
+    // The iOS status, and part of the Android one, lean on this.
+    testWidgets('FL-820: a read-only TextField takes focus by Tab, the arrow '
+        'keys bring its last line into view and back, and all of its text is '
+        'in the semantics', (tester) async {
+      final semantics = tester.ensureSemantics();
+      // With no selection the caret would start at the end of the text, and
+      // the first key would go there.
+      final controller = TextEditingController.fromValue(
+        TextEditingValue(
+          text: terms,
+          selection: const TextSelection.collapsed(offset: 0),
+        ),
+      );
+      addTearDown(controller.dispose);
+      await pumpBetween(
+        tester,
+        TextField(
+          controller: controller,
+          readOnly: true,
+          maxLines: 6,
+          decoration: const InputDecoration(labelText: 'Terms'),
+        ),
+      );
+      void expectAllRead({required bool focused}) => expect(
+        tester.getSemantics(find.byType(EditableText)),
+        isSemantics(
+          label: 'Terms',
+          value: terms,
+          isReadOnly: true,
+          isFocused: focused,
+        ),
+      );
+      expectAllRead(focused: false);
+      await _press(tester, LogicalKeyboardKey.tab);
+      await _press(tester, LogicalKeyboardKey.tab);
+      expect(_focused(), 'i14-box');
+      expectAllRead(focused: true);
+      final position = _position(tester, find.byType(EditableText));
+      final end = position.maxScrollExtent;
+      expect(end, greaterThan(position.viewportDimension));
+      for (final (key, there) in [
+        (LogicalKeyboardKey.arrowDown, end),
+        (LogicalKeyboardKey.arrowUp, 0.0),
+      ]) {
+        for (var i = 0; i < 100; i++) {
+          final before = position.pixels;
+          await _press(tester, key);
+          expect(
+            (position.pixels - before).abs(),
+            lessThan(position.viewportDimension),
+            reason: 'no line is passed over',
+          );
+        }
+        expect(position.pixels, there, reason: key.keyLabel);
+      }
+      semantics.dispose();
+    }, variant: _phones);
+
     testWidgets('a SelectionArea in a scroll view takes focus and throws the '
         'box to its end, and Page Up and Page Down then move it', (
       tester,

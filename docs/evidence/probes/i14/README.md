@@ -43,11 +43,15 @@ route of the real app under the same line, which is how V06's
 | `web5.txt` | Web, round 5, Chromium and WebKit: the text widgets `f1` to `f4`, with `b1` as the control: their element, the order of Tab, and how far each key moves them |
 | `web6.txt` | Web, round 6, Chromium and WebKit: the keys with focus on the `SelectionArea` (`b4`, `b4g`) and the hand-built `Focus` (`b8`), and which parts' text is in the page |
 | `text_keys_test.dart.txt`, `text_keys.txt` | The text widgets on the framework's Android and iOS key maps |
+| `field_caret_test.dart.txt`, `field_caret.txt` | A read-only `TextField` on the same maps: where its caret is after Tab, and what the first keys do, with and without a selection in its controller |
 | `selection_area_test.dart.txt`, `selection_area.txt` | A `SelectionArea` in a scroll view on the same maps, with and without a `FocusTraversalGroup` |
 | `ProbeI14Test.kt.txt`, `android_probe.sh.txt`, `ProbeNativeActivity.kt.txt` | The Android probe, and a native screen to compare with |
 | `android.txt` | Android: the keys (a hardware keyboard made with `uinput`), the order of Tab, native views, scroll actions, taps on the track, and V06's table at 320 by 640 |
 | `android_talkback.py.txt`, `android-talkback.md`, `android-talkback-markers.txt` | TalkBack's "next" command, sent with its keyboard shortcut, through `b7`, `b1`, `d1` and the native screen: what was said, and where each view had scrolled to |
 | `I14ProbeUITests.swift.txt`, `ios_probe.sh.txt`, `Native.swift.txt`, `build_native_ios.sh.txt` | The iOS probe, and a native app to compare with |
+| `android_probe5.sh.txt`, `android5.txt`, `android-talkback5.md`, `android-talkback-markers5.txt` | Android, round 5: the text widgets, `b4g` and `b1` with hardware keys, then with TalkBack |
+| `ios_probe5.sh.txt`, `ios5.txt` | iOS, round 5: the same with hardware keys and with VoiceOver's moves |
+| `focus_pixels5.txt` | Round 5 on both phones: how many pixels of each box focus changes |
 | `ios.txt` | iOS: the keys, the order of Tab, taps on the track, and VoiceOver's moves through Flutter's and UIKit's boxes |
 | `ios2.txt`, `ios_probe2.sh.txt` | iOS, second run: taps down the whole height of the track (`testTrackScan`), and the parts a VoiceOver move leaves out, with their frames, before and after a drag, in a `SingleChildScrollView`, a `ListView` (`l1`) and a UIKit scroll view (`testSkippedParts`) |
 | `hidden_test.dart.txt`, `hidden.txt` | Every example laid out at 402 by 874 with Roboto as the font: the named elements hidden when it opens. Used to look for a committed iOS VoiceOver transcript that reads one (FL-823) |

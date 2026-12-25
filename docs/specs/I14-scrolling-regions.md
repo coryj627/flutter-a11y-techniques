@@ -30,20 +30,30 @@ with a single tap as well as a swipe.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Limitation | Limitation | Limitation |
+| Limitation | Applies, with a note | Limitation |
 
-- **All three.** A part that scrolls should be a keyboard stop of its own
-  (R2), and must be one when it holds text and nothing else (R1). No
-  Flutter scroll view takes focus and none has a parameter for it
-  ([FL-820](../flutter-limitations.md#fl-820)). The good examples meet R1
-  in two ways: a screen of text, and a box with controls in it.
+- **All three.** No Flutter scroll view takes focus and none has a
+  parameter for it ([FL-820](../flutter-limitations.md#fl-820)). The good
+  examples meet R1 in two ways: a screen of text, and a box with controls
+  in it.
+- **Android.** A part that scrolls should be a keyboard stop of its own,
+  with controls in it or not (R2). No scroll view is one: that is the
+  limitation.
+- **Android and iOS, a box of text alone.** A read-only `TextField` with
+  `maxLines` meets R1 and both its conditions (section 4), and on Android
+  is a stop of its own. All of its text is one stop and one utterance, with
+  nothing inside it to stop at, and it holds plain text only, no headings
+  and no controls. Its controller needs a `selection` at the start of the
+  text, or the first arrow key goes to the end. A widget test and the probe
+  check it (section 7); it is not an example.
 - **Web, a box of text alone.** Each widget that takes focus with text in
   it lacks one of R1's two conditions (section 4). A `SelectionArea` in
   the scroll view has its text in the page and the page keys scroll it;
   it shows no focus and does not tell the page that it has it (FL-820). A
   read-only `TextField` shows its focus and scrolls; its text is not in
   the page until it is first focused
-  ([FL-632](../flutter-limitations.md#fl-632)). A `SelectableText` with a
+  ([FL-632](../flutter-limitations.md#fl-632)), so what serves on the
+  phones does not serve here. A `SelectableText` with a
   `focusNode` scrolls; it is an empty, disabled field that shows no focus
   ([FL-245](../flutter-limitations.md#fl-245)).
 - **All three.** A scroll key goes to the nearest scroll view round the
@@ -177,7 +187,7 @@ Not built:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. The three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
+| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. The three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control, and a read-only `TextField` scrolled to its last line and back with its text in the semantics (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
 | L3, a screen of text | On the web and iOS: the first key moves the text, all of the last part comes into view, and the way back. That every part between them is shown is checked by L1, and on Android here too. |
 | L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
 | L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. |
@@ -274,8 +284,12 @@ The probe, its fixtures and its raw output are in
 - **A native Android `ScrollView`** with text alone took focus on Tab and
   scrolled with the keys, on the same emulator: FL-820 is Flutter's gap
   there and not Android's.
-- **Widgets that are not scroll views** (FL-820; web, Chromium and
-  WebKit). `SelectionArea`, a read-only `TextField` and `SelectableText`
+- **Widgets that are not scroll views, on the phones** (FL-820). The arrow
+  keys brought every line of a read-only `TextField` into view and back,
+  its focus shows, and TalkBack and VoiceOver read its label and all of its
+  text in one stop. `SelectableText` and a read-only `CupertinoTextField`
+  did the same with nothing to show their focus.
+- **The same on the web** (Chromium and WebKit). `SelectionArea`, a read-only `TextField` and `SelectableText`
   with a `focusNode` take focus, and Page Down and Page Up brought every
   line into view and back; Tab passed the same text in a scroll view. In
   the page at rest, with nothing focused, only the `SelectionArea`'s text

@@ -489,7 +489,10 @@ class _GoodSidewaysCardsState extends State<GoodSidewaysCards> {
 /// without the buttons: Tab goes past the box to Continue, and no key
 /// scrolls it, so someone with a keyboard reads its first lines and no
 /// more. A `SingleChildScrollView` takes no focus and has no parameter for
-/// it (docs/flutter-limitations.md, FL-820).
+/// it (docs/flutter-limitations.md, FL-820). The fix on every platform is
+/// controls that belong in the box, or a screen of its own for the text. On
+/// Android and iOS, not on the web, plain text can also be a read-only
+/// `TextField` with `maxLines`.
 class BadTextBox extends StatelessWidget {
   const BadTextBox({super.key});
 
