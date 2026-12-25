@@ -262,7 +262,7 @@ void drawSeries(
 
 /// This year's and last year's orders as two lines. One node per quarter
 /// says both values, each with its series' name: the nodes of one painter
-/// cannot be grouped by series (docs/flutter-limitations.md, FL-873).
+/// are a flat list (docs/flutter-limitations.md, FL-873).
 class OrderLines extends CustomPainter {
   const OrderLines({
     required this.slug,
@@ -357,9 +357,10 @@ class _KeyMark extends CustomPainter {
 /// The line chart with its title, its scale, its quarters, each line's
 /// numbers, and its key. A row of numbers begins with its line's mark and
 /// has no name: `bad-colour-only` uses this card too, and a name there
-/// would tell the two lines apart without colour. As in [OrdersCard], the
-/// numbers are for the eye, and the points say them to assistive
-/// technology.
+/// would tell the two lines apart without colour. So would the rows' order
+/// if it were the key's, so last year's row is first and last year's name
+/// is last. As in [OrdersCard], the numbers are for the eye, and the points
+/// say them to assistive technology.
 class LinesCard extends StatelessWidget {
   const LinesCard({super.key, required this.slug, required this.shapes});
 
@@ -433,7 +434,7 @@ class LinesCard extends StatelessWidget {
             ),
           ),
           row(null, const QuarterTexts(quarters)),
-          for (final year in [2025, 2024])
+          for (final year in [2024, 2025])
             row(
               mark(isLastYear: year == 2024),
               QuarterTexts([for (final o in ordersIn[year]!) '$o']),

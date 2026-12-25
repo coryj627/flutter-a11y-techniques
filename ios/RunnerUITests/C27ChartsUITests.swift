@@ -78,9 +78,24 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     }
   }
 
+  /// Every text on the screen, each as many times as it is there: what says
+  /// the example is one, its defect, and `content`. One of a point too many
+  /// fails, also one that says what another says, which VoiceOver's walk
+  /// cannot always tell (problem). Sorted, because painted points can come
+  /// after later texts in XCUITest's order; the empty labels are texts that
+  /// say nothing (F06). The two headings, the screen's title and "Example",
+  /// are no static texts to XCUITest.
+  private func expectTexts(
+    _ slug: String, _ content: [String], _ what: String = "", file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let texts = app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty }
+    XCTAssertEqual(texts.sorted(), (Self.about(slug) + content).sorted(), "\(slug) \(what)", file: file, line: line)
+  }
+
   func testGoodDataPointsIsOneTextWithItsQuarterAndItsNumberForEachBar() {
     open("good-data-points")
     expectPoints("good-data-points", Self.points2025)
+    expectTexts("good-data-points", Self.top2025 + Self.points2025 + [Self.legend])
     XCTAssertEqual(element("c27-good-data-points-title").label, "Orders in 2025")
     XCTAssertEqual(elements(labelled: "Q4 had the most orders.").count, 1)
     XCTAssertEqual(element("c27-good-data-points-legend").label, Self.legend)
@@ -89,8 +104,7 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
   func testGoodSeriesShapesNamesBothSeriesInEachQuarter() {
     open("good-series-shapes")
     expectPoints("good-series-shapes", Self.linePoints)
-    XCTAssertTrue(element(labelled: "This year").exists)
-    XCTAssertTrue(element(labelled: "Last year").exists)
+    expectTexts("good-series-shapes", Self.lineTexts)
   }
 
   func testThePointsFollowTheOtherYearAfterATap() {
@@ -99,6 +113,7 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     element("c27-good-data-points-switch").tap()
     waitForTitle("good-data-points", "Orders in 2024")
     expectPoints("good-data-points", Self.points2024, "after the tap")
+    expectTexts("good-data-points", Self.top2024 + Self.points2024 + [Self.legend], "after the tap")
   }
 
   /// XCUITest cannot see Flutter's keyboard focus. The first Tab is on Back
@@ -113,34 +128,25 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     app.typeKey("\n", modifierFlags: [])
     waitForTitle("good-data-points", "Orders in 2024")
     expectPoints("good-data-points", Self.points2024, "after Enter")
+    expectTexts("good-data-points", Self.top2024 + Self.points2024 + [Self.legend], "after Enter")
   }
 
   func testBadNothingExposedHasNoElementForTheChart() {
     open("bad-nothing-exposed")
-    // Every text on the screen, compared as a set: one of a point, or a
-    // name for the chart, would be one too many. A set, because painted
-    // points can come after later texts in XCUITest's order; the empty
-    // labels are texts that say nothing (F06). The two headings, the
-    // screen's title and "Example", are no static texts to XCUITest.
-    func words() -> Set<String> {
-      Set(app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty })
-    }
-    func screen(_ slug: String, _ content: [String]) -> Set<String> {
-      Set(["\(slug.hasPrefix("good") ? "Good" : "Bad") example for Charts. Widgets layer."]
-        + (Self.defects[slug].map { ["Defect: \($0)"] } ?? []) + content)
-    }
-    XCTAssertEqual(words(), screen("bad-nothing-exposed", Self.top2025 + [Self.legend]))
+    // A text of a point, or a name for the chart, would be one too many.
+    expectTexts("bad-nothing-exposed", Self.top2025 + [Self.legend])
     // A chart exposed as a named image is no static text: S02's good chart
     // is one, and this query finds it there.
     XCTAssertEqual(app.images.count, 0, "no image")
     // The control: the same reading has the four points where there are any.
     open("good-data-points")
-    XCTAssertEqual(words(), screen("good-data-points", Self.top2025 + Self.points2025 + [Self.legend]))
+    expectTexts("good-data-points", Self.top2025 + Self.points2025 + [Self.legend])
   }
 
   func testBadBareValuesIsFourNumbersWithNoQuarter() {
     open("bad-bare-values")
     expectPoints("bad-bare-values", Self.bareValues)
+    expectTexts("bad-bare-values", Self.top2025 + Self.bareValues + [Self.legend])
     let quarters = app.staticTexts.allElementsBoundByIndex.map(\.label).filter { $0.hasPrefix("Q1") || $0.hasPrefix("Q2") || $0.hasPrefix("Q3") }
     XCTAssertEqual(quarters, [], "no element names a quarter but the summary's Q4")
   }
@@ -148,6 +154,7 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
   func testBadColourInAlternativeNamesTheColourAndNeverTheBarsThatHaveIt() {
     open("bad-colour-in-alternative")
     expectPoints("bad-colour-in-alternative", Self.colourless)
+    expectTexts("bad-colour-in-alternative", Self.top2025 + Self.colourless + [Self.legendWithoutNumber])
     XCTAssertEqual(element("c27-bad-colour-in-alternative-legend").label, Self.legendWithoutNumber)
   }
 
@@ -155,11 +162,13 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     let slug = "bad-stale-points"
     open(slug)
     expectPoints(slug, Self.points2025)
+    expectTexts(slug, Self.top2025 + Self.points2025 + [Self.legend])
     expectBars(slug, Self.thisYear)
     element("c27-\(slug)-switch").tap()
     waitForTitle(slug, "Orders in 2024")
     expectBars(slug, Self.lastYear)
     expectPoints(slug, Self.points2025, "after the tap")
+    expectTexts(slug, Self.top2024 + Self.points2025 + [Self.legend], "after the tap")
     // Positive control: good-data-points draws the same bars after the same
     // tap, and its points follow.
     let good = "good-data-points"
@@ -313,6 +322,7 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     checkLines("bad-colour-only", shapes: false)
     // Its points are as good-series-shapes has them: colour is the one defect.
     expectPoints("bad-colour-only", Self.linePoints)
+    expectTexts("bad-colour-only", Self.lineTexts)
   }
 
   func testGoodDataPointsHatchesTheBarsBelowTheTargetAndNoOther() {
@@ -361,11 +371,11 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
 
   private static let top2025 = ["Orders in 2025", "Q4 had the most orders."]
   private static let top2024 = ["Orders in 2024", "Q3 had the most orders."]
+  private static let lineTexts = ["Orders, this year and last year"] + linePoints + ["This year", "Last year"]
   private static let speech: [(slug: String, after: Bool, content: [String])] = [
     ("good-data-points", false, top2025 + points2025 + [legend, "\(button) Button"]),
     ("good-data-points", true, top2024 + points2024 + [legend, "\(button) Button"]),
-    ("good-series-shapes", false,
-     ["Orders, this year and last year"] + linePoints + ["This year", "Last year"]),
+    ("good-series-shapes", false, lineTexts),
     // From the text above the chart to the one under it.
     ("bad-nothing-exposed", false, top2025 + [legend]),
     // Four numbers, and no quarter.
@@ -384,23 +394,36 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
       + "The chart has no data points, and the numbers and quarters round it are hidden from the screen reader, "
       + "as they are in the good chart.",
     "bad-bare-values": "A screen reader reads four numbers of orders and never which quarter each one is for.",
+    "bad-colour-only":
+      "Someone who cannot tell red from green cannot tell this year's line from last year's.",
     "bad-colour-in-alternative":
-      "A screen reader says that red bars are below the target, and never which quarters those are.",
+      "A screen reader says that red bars are below the target, and never which quarters those are "
+      + "or how many orders the target is.",
     "bad-stale-points":
       "After the button shows the other year, the bars change and a screen reader still reads the first year's numbers.",
   ]
 
+  /// The texts between a screen's title and its "Example" heading: what the
+  /// example is, and its defect.
+  private static func about(_ slug: String) -> [String] {
+    ["\(slug.hasPrefix("good") ? "Good" : "Bad") example for Charts. Widgets layer."]
+      + (defects[slug].map { ["Defect: \($0)"] } ?? [])
+  }
+
   /// The whole walk of a screen: its title, what it is, its defect, the
   /// "Example" heading, and the example.
   private static func whole(_ slug: String, _ content: [String]) -> [String] {
-    ["\(titles[slug]!) Heading",
-     "\(slug.hasPrefix("good") ? "Good" : "Bad") example for Charts. Widgets layer."]
-      + (defects[slug].map { ["Defect: \($0)"] } ?? []) + ["Example Heading"] + content
+    ["\(titles[slug]!) Heading"] + about(slug) + ["Example Heading"] + content
   }
 
-  /// Why `walk` is not the reading `want`, or nil.
+  /// Why `walk` is not the reading `want`, or nil. Two points side by side
+  /// that say the same are one stop to C03Walk and a repeat inside the walk,
+  /// which is refused: no two neighbours here say the same. The last stop
+  /// there twice cannot be told from the end of the walk, where the last one
+  /// is said again; the tree's texts are counted for that (expectTexts).
   static func problem(_ walk: C03Walk.Result, _ want: [String]) -> String? {
     guard walk.reachedEnd else { return "the walk did not reach the end: \(walk.stops)" }
+    guard walk.repeatedInside.isEmpty else { return "said twice in a row: \(walk.repeatedInside)" }
     for (i, (said, wanted)) in zip(walk.stops, want).enumerated() where !matches(said, wanted) {
       return "stop \(i + 1) was \"\(said)\" where \"\(wanted)\" was expected"
     }
@@ -438,6 +461,26 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     XCTAssertTrue(Self.matches(String(long.prefix(64)), long))
     XCTAssertFalse(Self.matches(String(long.prefix(63)), long))
     XCTAssertFalse(Self.matches("Q1", "Q1, 20 orders"))
+  }
+
+  /// The collector and the judge together, from what VoiceOver says at each
+  /// move to the end, where the last utterance comes twice more.
+  func testAPointReadTwiceInARowIsRefused() {
+    for example in Self.speech {
+      let want = Self.whole(example.slug, example.content)
+      func judge(_ said: [String]) -> String? {
+        var rest = (said + [want.last!, want.last!])[...]
+        return Self.problem(C03Walk.collect { rest.popFirst() ?? "(nothing left)" }, want)
+      }
+      XCTAssertNil(judge(want), "\(example.slug): the right reading")
+      for i in want.indices.dropLast() {
+        var said = want
+        said.insert(want[i], at: i)
+        XCTAssertEqual(judge(said), "said twice in a row: \([want[i]])", "\(example.slug): stop \(i + 1) twice")
+      }
+      // What the walk cannot see, and the count of the tree's texts can.
+      XCTAssertNil(judge(want + [want.last!]), "\(example.slug): the last stop twice looks like the end")
+    }
   }
 
   func testVoiceOverSpeech() throws {

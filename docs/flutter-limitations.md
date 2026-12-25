@@ -318,7 +318,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-870](#fl-870) | Flutter has no chart widget: a chart is drawn, and gives assistive technology nothing until the app says what each point is | All | Confirmed (source read) |
 | [FL-871](#fl-871) | A chart redrawn through `CustomPainter(repaint:)` can keep the old semantics: they follow only when something else in the frame has the chart's part of the tree built again | All | Confirmed |
 | [FL-872](#fl-872) | A painted node drops `attributedLabel` and its like, and `customSemanticsActions`, without a word | All | Confirmed |
-| [FL-873](#fl-873) | The nodes of one painter are a flat list: a point cannot hold other points, so they cannot be grouped by series | All | Confirmed (source read) |
+| [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -12220,24 +12220,28 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-873
 
-**The nodes of one painter are a flat list: a point cannot hold other points, so they cannot be grouped by series.**
+**The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children.**
 
 - Status: Confirmed (source read), Flutter 3.47.5: `semanticsBuilder`
   returns a `List<CustomPainterSemantics>`, a `CustomPainterSemantics` has
-  no children, and `RenderCustomPaint` makes every one a child of its own
-  node (`rendering/custom_paint.dart`).
+  no parameter for children, and `RenderCustomPaint` makes every one a
+  child of its own node (`rendering/custom_paint.dart`).
 - WCAG: 1.3.1 Info and Relationships is the criterion; no failure is
   claimed.
-- What happens: one painter cannot give a group for each series with its
-  points inside. A `Semantics(container: true, label:)` round a whole
+- What happens: `CustomPainterSemantics` has no parameter for points inside
+  a point, so a chart's points come as one list, whatever series they
+  belong to. A `Semantics(container: true, label:)` round a whole
   `CustomPaint` is a named group on the web (C27 probe, fixture p12). Off
   the web there is no named group: the name is a stop of its own before the
   points ([FL-320](#fl-320); p12).
 - Not tried: a `CustomPaint` for each series, each in a labelled container
   of its own; and `traversalParentIdentifier` and
   `traversalChildIdentifier` on the points, which a painted node keeps
-  (source read).
-- Effect: the reader of a point has to hear its series from the point.
+  (source read). In S11's probe the same two identifiers put one widget's
+  node under another's ([FL-420](#fl-420), fixture r13). What a screen
+  reader makes of a series built either way was not measured.
+- Effect: as C27 builds it, the reader of a point has to hear its series
+  from the point.
 - Workaround, in the SDK: name the series in every point's label. C27
   `good-series-shapes` has one point for each quarter that says both
   ("Q1, this year 20, last year 45 orders").

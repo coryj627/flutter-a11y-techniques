@@ -85,7 +85,8 @@ export const EXPECTED = {
   // The defect: red bars are below the target, and no point says it is one.
   'bad-colour-in-alternative': {
     ...above(false, 'Words that say a colour and not what it means',
-      'A screen reader says that red bars are below the target, and never which quarters those are.'),
+      'A screen reader says that red bars are below the target, and never which quarters those are ' +
+      'or how many orders the target is.'),
     ...top(2025, 'Q4'),
     ...points(['Q1, 20 orders', 'Q2, 35 orders', 'Q3, 50 orders', 'Q4, 80 orders']),
     legend: LEGEND_WITHOUT_NUMBER,
@@ -366,11 +367,20 @@ const MORE_HINTS = [
   /You are currently on (?:a|an) (?:heading level \d|button), \d+ of \d+(?:, inside of (?:web content|web area))?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
+
+/**
+ * VoiceOver's help that names another role than a text's, or a group. A
+ * phrase can leave a role out that its help says (F17's recording: "Bold /
+ * You are currently on a button."), and no text of these examples has one.
+ */
+const OTHER_HELP = /You are currently (?:on|in) (?:a|an) (?!selectable text)/;
 export const isTextRow = (row) => !['title', 'example', 'switch'].includes(row);
 
 /**
  * The page's speech in `phrases` at `row`, every hint allowed there taken
- * out. Where a hint was read in the same phrase, the full stop that joined
+ * out. On a text a phrase with help that names another role is kept whole,
+ * and is then wrong; it is looked for in the phrase as it was heard, since
+ * MORE_HINTS take such a sentence out. Where a hint was read in the same phrase, the full stop that joined
  * the two is not the page's: it is taken off a phrase that is not one of
  * the texts the examples have, when it is one without it.
  */
@@ -379,14 +389,21 @@ export function pageSpeech(row, phrases) {
   // here holds a whole notification or none.
   const hints = isTextRow(row) ? [...MORE_HINTS, TEXT_HINT] : MORE_HINTS;
   const own = phrases.map((p) => (isNotification(p) ? p : hints.reduce((q, hint) => q.replace(hint, ' '), p)));
-  return heardOf(own).map((p) => (!TEXTS.has(p) && p.endsWith('.') && TEXTS.has(p.slice(0, -1)) ? p.slice(0, -1) : p));
+  const other = (p) => isTextRow(row) && !isNotification(p) && OTHER_HELP.test(p);
+  const kept = own.map((p, i) => (other(phrases[i]) ? phrases[i] : speech(p))).filter((p) => p !== '');
+  return kept.map((p) => (!TEXTS.has(p) && p.endsWith('.') && TEXTS.has(p.slice(0, -1)) ? p.slice(0, -1) : p));
 }
 
 /** Every phrase of every walk. */
 const TEXTS = new Set(Object.values(EXPECTED).flatMap((rows) => Object.values(rows)));
 
-/** Whether `phrase` is VoiceOver's help and nothing else at `row`: no page speech, no notification. */
-const helpOnly = (row, phrase) => !isNotification(phrase) && pageSpeech(row, [phrase]).length === 0;
+/**
+ * Whether `phrase` is VoiceOver's help and nothing else at `row`: no page
+ * speech, and no notification, nor the end of one, which looks like help and
+ * is mixedNotification's to judge.
+ */
+const helpOnly = (row, phrase) => !isNotification(phrase) && mixedNotification([phrase]) === null
+  && pageSpeech(row, [phrase]).length === 0;
 
 /** How a phrase heard after a row's capture ended is shown in its record. */
 export const LATE = '[late] ';

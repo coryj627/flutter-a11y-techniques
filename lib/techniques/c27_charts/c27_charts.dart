@@ -14,27 +14,27 @@ final c27Charts = Technique(
     AppPlatform.android: PlatformStatus.applies(
       note:
           'Flutter has no chart widget, so the app exposes each point '
-          '(FL-870), and the points of one painter cannot be grouped by '
-          'series (FL-873). The year button of the good example draws a '
-          'focus outline of its own, because Material\'s focus tint is too '
-          'faint (FL-430).',
+          '(FL-870), and the points of one painter are a flat list, so each '
+          'names its series (FL-873). The year button of the good example '
+          'draws a focus outline of its own, because Material\'s focus tint is '
+          'too faint (FL-430).',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
           'Flutter has no chart widget, so the app exposes each point '
-          '(FL-870), and the points of one painter cannot be grouped by '
-          'series (FL-873). Flutter has no counterpart of iOS\'s audio '
-          'graphs (FL-025), which the iOS reference does not ask for. The '
+          '(FL-870), and the points of one painter are a flat list, so each '
+          'names its series (FL-873). Flutter has no counterpart of iOS\'s '
+          'audio graphs (FL-025), which the iOS reference does not ask for. The '
           'year button of the good example draws a focus outline of its own, '
           'because Material\'s focus tint is too faint (FL-430).',
     ),
     AppPlatform.web: PlatformStatus.applies(
       note:
           'Flutter has no chart widget, so the app exposes each point '
-          '(FL-870), and the points of one painter cannot be grouped by '
-          'series (FL-873). The year button of the good example draws a '
-          'focus outline of its own, because Material\'s focus tint is too '
-          'faint (FL-430). A Material button\'s text can lose contrast while '
+          '(FL-870), and the points of one painter are a flat list, so each '
+          'names its series (FL-873). The year button of the good example '
+          'draws a focus outline of its own, because Material\'s focus tint is '
+          'too faint (FL-430). A Material button\'s text can lose contrast while '
           'a mouse button is held on it (FL-515).',
     ),
   },
@@ -133,7 +133,7 @@ final c27Charts = Technique(
       variant: ExampleVariant.widgets,
       defect:
           'A screen reader says that red bars are below the target, and '
-          'never which quarters those are.',
+          'never which quarters those are or how many orders the target is.',
       builder: (_) => const BadColourInAlternative(),
     ),
     TechniqueExample.bad(

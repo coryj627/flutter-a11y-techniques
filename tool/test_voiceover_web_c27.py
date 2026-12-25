@@ -32,6 +32,11 @@ BUTTON_HELP = ("You are currently on a button, inside of web content. To click t
 HEADING_HELP = "You are currently on a heading level 2, inside of web content."
 MIXED = "Claude, Review complete, Cancel button"
 NOTE = "Claude, Review complete, Your run finished group To open the notifications menu, press Control-Option-N."
+# The end of one, its start lost.
+NOTE_END = "To open the notifications menu, press Control-Option-N."
+# Help that names a role that no text has.
+OTHER_HELP = (BUTTON_HELP, "You are currently on a button, 3 of 5.", "You are currently on an image, inside of web content.",
+              "You are currently in a group, inside of web content.", "You are currently on a link.", HEADING_HELP)
 # The rows whose stop is not a plain text, and VoiceOver's help there.
 HELP = {"title": HEADING_HELP, "example": HEADING_HELP, "switch": BUTTON_HELP}
 
@@ -398,6 +403,47 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                 self.assertEqual(verdict_of(lines, walk, row), "wrong", lines)
                 self.assertEqual(run_result(lines, walk), ("FAIL", 1))
 
+    def test_help_that_names_another_role_is_wrong_on_a_text_wherever_it_is_heard(self):
+        # A point has no role. Where VoiceOver's own phrase leaves a role
+        # out, only its help may name it (F17's recording: "Bold / You are
+        # currently on a button.").
+        walk = "good-data-points"
+        rows = expected()[walk]
+        for help_ in OTHER_HELP:
+            for row, scenario in (
+                    # In the row, after its own phrase and in it.
+                    ("q1", {"phrases": {"q1": [rows["q1"], help_]}}),
+                    ("q1", {"phrases": {"q1": [f"{rows['q1']}. {help_}"]}}),
+                    ("legend", {"phrases": {"legend": [rows["legend"], help_]}}),
+                    # Late.
+                    ("q1", {"late": {"q1": help_}}),
+                    ("q4", {"late": {"q4": help_}}),
+                    # First on the text after it, about the point before.
+                    ("q2", {"phrases": {"q2": [help_, rows["q2"]]}}),
+                    ("q2", {"phrases": {"q2": [help_, rows["q2"]]}, "takes": {"q2": 5}}),
+                    ("legend", {"phrases": {"legend": [help_, rows["legend"]]}})):
+                with self.subTest(row=row, scenario=scenario):
+                    [lines] = once([{"walk": walk, **scenario}])
+                    self.assertEqual(verdict_of(lines, walk, row), "wrong", lines)
+                    self.assertEqual(run_result(lines, walk), ("FAIL", 1))
+
+    def test_the_help_of_the_heading_before_heard_first_on_a_text_is_not_judged(self):
+        for walk, rows in expected().items():
+            for row in ("about", "chart"):
+                with self.subTest(walk=walk, row=row):
+                    [lines] = once([{"walk": walk, "phrases": {row: [HEADING_HELP, rows[row]]}}])
+                    self.assertEqual({verdict_of(lines, walk, r) for r in rows}, {"right"}, lines)
+
+    def test_the_cut_end_of_a_notification_heard_first_spoils_the_row(self):
+        # Its sender lost, it looks like VoiceOver's help for the row before.
+        walk = "good-data-points"
+        rows = expected()[walk]
+        for row in rows:
+            with self.subTest(row=row):
+                [lines] = once([{"walk": walk, "phrases": {row: [NOTE_END, rows[row]]}}])
+                self.assertEqual(verdict_of(lines, walk, row), "incomplete-notification", lines)
+                self.assertEqual(run_result(lines, walk), ("PASS", 0))
+
     def test_a_capture_that_ended_wrong_stays_wrong_whatever_comes_late(self):
         # Every row, every way for its capture to end wrong, and every kind of
         # late phrase, each with a passing retry.
@@ -471,6 +517,9 @@ class TheJudge(unittest.TestCase):
         self.assertEqual(verdicts([("good-data-points", "q1", [text, MIXED]), ("good-data-points", "q1", ["Q2", MIXED]),
                                    ("good-data-points", "q1", [MIXED, "Q2"])]),
                          ["incomplete-notification", "wrong", "wrong"])
+        # A whole one that says what help says is a notification all the same.
+        note = f"Claude, Done, You are currently on a button group {NOTE_END}"
+        self.assertEqual(verdicts([("good-data-points", "q1", [text, note])]), ["right"])
 
     def test_speech_still_missing_is_judged_only_at_the_end(self):
         self.assertEqual(verdicts([("good-data-points", "q1", [])], "judgeSoFar"), ["incomplete"])
@@ -527,8 +576,7 @@ console.log(JSON.stringify([error, ended]));
     def test_a_late_notification_that_is_not_whole_spoils_the_row(self):
         # The hint alone, its sender lost: taken out as help, it would leave
         # nothing to judge. Page speech beside either is wrong all the same.
-        hint = "To open the notifications menu, press Control-Option-N."
-        self.assertEqual(call(f"{json.dumps([[MIXED], [hint], [NOTE], [], [MIXED, 'Q2'], ['Q2', MIXED]])}"
+        self.assertEqual(call(f"{json.dumps([[MIXED], [NOTE_END], [NOTE], [], [MIXED, 'Q2'], ['Q2', MIXED]])}"
                               ".map((l) => w.lateFault('q1', l)?.verdict ?? null)"),
                          ["incomplete-notification", "incomplete-notification", None, None, "wrong", "wrong"])
 
@@ -565,6 +613,9 @@ console.log(JSON.stringify([error, ended]));
         for q in ("q1", "q2", "q3", "q4"):
             self.assertNotIn(q.upper(), rows["bad-bare-values"][q])
             self.assertNotIn("target", rows["bad-colour-in-alternative"][q])
+        self.assertNotIn("40", " ".join(rows["bad-colour-in-alternative"].values()))
+        self.assertIn("40 orders", good["legend"])
+        for q in ("q1", "q2", "q3", "q4"):
             self.assertEqual(stale[q], good[q])
             self.assertNotEqual(stale[q], after[q])
         self.assertEqual(stale["chart"], after["chart"])

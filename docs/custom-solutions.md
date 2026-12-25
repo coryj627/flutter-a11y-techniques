@@ -295,7 +295,7 @@ the property Flutter documents for a painter's semantics.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-data-points` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each bar; a `TextButton` with a focus outline through its own `style` | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); a faint focus tint on a `TextButton` ([FL-430](flutter-limitations.md#fl-430)), filled with its `style` | R1 to R6: iOS Charts, Android Compose Text Alternatives, W3C G95, F13 and F20, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
-| `good-series-shapes` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each quarter | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); one painter's points cannot be grouped by series ([FL-873](flutter-limitations.md#fl-873)), so each names both | R1, R2, R3, R5: iOS Charts, Android Compose Text Alternatives, W3C G111, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
+| `good-series-shapes` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each quarter | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); one painter's points are a flat list ([FL-873](flutter-limitations.md#fl-873)), so each names both series | R1, R2, R3, R5: iOS Charts, Android Compose Text Alternatives, W3C G111, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
 
 ## F01 Text fields and labels
 

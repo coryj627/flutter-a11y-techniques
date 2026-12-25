@@ -540,7 +540,8 @@ void main() {
     });
 
     // The same card in both: in `bad-colour-only` nothing but colour may
-    // say which row of numbers is which year's, so neither row has a name.
+    // say which row of numbers is which year's, so neither row has a name,
+    // and the rows stand in the other order from the key.
     for (final slug in ['good-series-shapes', 'bad-colour-only']) {
       testWidgets('$slug: the eight numbers are visible text, each under its '
           'quarter, and each row begins with its line\'s mark and no name', (
@@ -552,8 +553,8 @@ void main() {
           '80',
           '0',
           ...quarters,
-          for (final o in _orders[2025]!) '$o',
           for (final o in _orders[2024]!) '$o',
+          for (final o in _orders[2025]!) '$o',
           'This year',
           'Last year',
         ]);
@@ -741,10 +742,14 @@ void main() {
               _drawnShare(shot, then[0], then[1], green),
               shapes ? inInclusiveRange(0.3, 0.8) : greaterThan(0.85),
             );
-            // The two marks before the rows of numbers, and the two in the
-            // key: each pair the same shape only in the bad one.
+            // The two marks before the rows of numbers, last year's first,
+            // and the two in the key, this year's first: each pair the same
+            // shape only in the bad one.
             final marks = _keyMarks(tester);
-            for (final pair in [marks.sublist(0, 2), marks.sublist(2)]) {
+            for (final pair in [
+              marks.sublist(0, 2).reversed.toList(),
+              marks.sublist(2),
+            ]) {
               final [year, last] = [for (final m in pair) _mask(shot, m, page)];
               expect(year.where((d) => d), isNotEmpty);
               var differs = 0;

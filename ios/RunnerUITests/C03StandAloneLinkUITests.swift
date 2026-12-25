@@ -291,12 +291,16 @@ final class C03StandAloneLinkUITests: XCTestCase, TechniqueUITest {
 /// The C03 VoiceOver walk: from the top of the screen to its end, which is
 /// where moving on gives the last element again, twice. A move with no
 /// speech is handled as VoiceOverWalk.forward does (afterNoSpeech). Two
-/// neighbouring elements that VoiceOver reads alike would count as one; no
-/// C03 example has two.
+/// neighbouring elements that VoiceOver reads alike count as one stop; no
+/// C03 example has two. `repeatedInside` names them, for a technique whose
+/// stops can sound alike (C27), except at the end, where the last element
+/// there twice cannot be told from the end itself.
 enum C03Walk {
   struct Result: Equatable {
     var stops: [String]
     var reachedEnd: Bool
+    /// What was said again and then followed by something else.
+    var repeatedInside: [String] = []
   }
 
   /// Reads utterances from `next` until the same one has come three times
@@ -305,17 +309,19 @@ enum C03Walk {
   static func collect(max: Int = 24, _ next: () throws -> String) rethrows -> Result {
     var stops: [String] = []
     var repeats = 0
+    var repeatedInside: [String] = []
     for _ in 0..<max {
       let utterance = try next()
       if utterance == stops.last {
         repeats += 1
-        if repeats == 2 { return Result(stops: stops, reachedEnd: true) }
+        if repeats == 2 { return Result(stops: stops, reachedEnd: true, repeatedInside: repeatedInside) }
       } else {
+        if repeats > 0, let last = stops.last { repeatedInside.append(last) }
         repeats = 0
         stops.append(utterance)
       }
     }
-    return Result(stops: stops, reachedEnd: false)
+    return Result(stops: stops, reachedEnd: false, repeatedInside: repeatedInside)
   }
 
   /// Every stop after the last "Example Heading", to the end; nil when the
