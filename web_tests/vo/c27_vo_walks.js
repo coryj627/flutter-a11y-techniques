@@ -42,7 +42,7 @@
 // a walk after the button says "Q1, 20 orders" while the page shows 2024.
 
 import { withListener } from './listener.js';
-import { longestWait, speechEnd } from './speech_end.js';
+import { longestWait, speechEnd, wordsIn } from './speech_end.js';
 
 const QUARTERS = ['q1', 'q2', 'q3', 'q4'];
 const POINTS_2025 = ['Q1, 20 orders, below target', 'Q2, 35 orders, below target', 'Q3, 50 orders', 'Q4, 80 orders'];
@@ -67,7 +67,7 @@ const STALE = above(false, 'Data points left at the old numbers',
 
 /**
  * walk -> row -> the one phrase that is right there, in Chromium and in
- * WebKit, VoiceOver's hints taken out (speech). A walk
+ * WebKit, VoiceOver's help for the stop taken out (pageSpeech). A walk
  * ending `-after` starts once the button has been clicked and the chart's
  * title says 2024. bad-colour-only is not walked: its points say what
  * good-series-shapes's do, and its defect is for the eye.
@@ -199,9 +199,6 @@ export function speech(phrase) {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-/** The page's speech in `phrases`, hints taken out, phrases with none dropped. */
-export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
-
 /**
  * Whether `phrase` is nothing but VoiceOver's hints (or a notification).
  */
@@ -317,51 +314,40 @@ export const SENT = { capture: false };
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 
-/**
- * VoiceOver's hint on a plain text, "You are currently on a selectable
- * text, inside of web content.", whose two-word role the copied helpers do
- * not take out. F04's, F11's, F17's and F18's committed recordings heard it
- * on their texts. Taken out only on the rows whose stop is a text (the
- * headings and the button are not); on any other row it stays in the
- * phrase, which is then wrong. It never stands in for the row's own text.
- */
-const TEXT_HINT = /You are currently on (?:a|an) selectable text(?:, \d+ of \d+)?(?:, inside of (?:web content|web area))?\.?/g;
+/** The role of the stop at `row`, as VoiceOver's help names it. Every other row is a plain text. */
+const ROLES = { title: 'heading level 1', example: 'heading level 2', switch: 'button' };
+export const roleOf = (row) => (Object.hasOwn(ROLES, row) ? ROLES[row] : 'selectable text');
 
 /**
- * Two more forms of VoiceOver's help, which F18's recordings heard and the
- * copied helpers do not take out: where the cursor is with its place in a
- * set ("You are currently on a button, 3 of 5."), and the sentence on the
- * more content menu. No C27 recording has heard either on its stops.
+ * The help sentences allowed at a stop whose role is `role`, and no other:
+ * where the cursor is, with that role alone, also with its place in a set
+ * (F18's recordings) and "inside of web content"; how to click it, if it is
+ * a button; and the two that name no role, how to leave the web area and the
+ * more content menu (F18's too). Each is matched as a whole sentence, with or
+ * without its full stop, so that speech after it in the same phrase is kept.
  */
-const MORE_HINTS = [
-  /You are currently on (?:a|an) (?:heading level \d|button), \d+ of \d+(?:, inside of (?:web content|web area))?\.?/g,
-  /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
+const helpFor = (role) => [
+  new RegExp(`\\bYou are currently on an? ${role}(?:, \\d+ of \\d+)?(?:, inside of (?:web content|web area))?(?:\\.|(?= |$))`, 'g'),
+  ...(role === 'button' ? [/\bTo click this button, press Control-Option-Space(?:\.|(?= |$))/g] : []),
+  /\bTo exit this web area, press Control-Option-Shift-Up Arrow(?:\.|(?= |$))/g,
+  /\bPress Control-Option-Command-Slash to bring up the more content menu(?:\.|(?= |$))/g,
 ];
 
 /**
- * VoiceOver's help that names another role than a text's, or a group. A
- * phrase can leave a role out that its help says (F17's recording: "Bold /
- * You are currently on a button."), and no text of these examples has one.
- */
-const OTHER_HELP = /You are currently (?:on|in) (?:a|an) (?!selectable text)/;
-export const isTextRow = (row) => !['title', 'example', 'switch'].includes(row);
-
-/**
- * The page's speech in `phrases` at `row`, every hint allowed there taken
- * out. On a text a phrase with help that names another role is kept whole,
- * and is then wrong; it is looked for in the phrase as it was heard, since
- * MORE_HINTS take such a sentence out. Where a hint was read in the same
- * phrase, the full stop that joined the two is not the page's: it is taken
- * off a phrase that is not one of the texts the examples have, when it is
- * one without it.
+ * The page's speech in `phrases` at `row`, the help allowed there taken out.
+ * Any other help, which names another role or tells how to act on one ("To
+ * move between items in this list, ..."), stays, and is then wrong:
+ * VoiceOver's own phrase can leave a role out that its help says (F17's
+ * recording: "Bold / You are currently on a button."). Where help was read in
+ * the same phrase, the full stop that joined the two is not the page's: it is
+ * taken off a phrase that is not one of the texts the examples have, when it
+ * is one without it.
  */
 export function pageSpeech(row, phrases) {
   // The mixed-notification rule comes first in every judge, so a phrase
   // here holds a whole notification or none.
-  const hints = isTextRow(row) ? [...MORE_HINTS, TEXT_HINT] : MORE_HINTS;
-  const own = phrases.map((p) => (isNotification(p) ? p : hints.reduce((q, hint) => q.replace(hint, ' '), p)));
-  const other = (p) => isTextRow(row) && !isNotification(p) && OTHER_HELP.test(p);
-  const kept = own.map((p, i) => (other(phrases[i]) ? phrases[i] : speech(p))).filter((p) => p !== '');
+  const kept = phrases.map((p) => (isNotification(p) ? ''
+    : helpFor(roleOf(row)).reduce((q, help) => q.replace(help, ' '), p).replace(/\s+/g, ' ').trim())).filter((p) => p !== '');
   return kept.map((p) => (!TEXTS.has(p) && p.endsWith('.') && TEXTS.has(p.slice(0, -1)) ? p.slice(0, -1) : p));
 }
 
@@ -376,18 +362,25 @@ const TEXTS = new Set(Object.values(EXPECTED).flatMap((rows) => Object.values(ro
 const helpOnly = (row, phrase) => !isNotification(phrase) && mixedNotification([phrase]) === null
   && pageSpeech(row, [phrase]).length === 0;
 
-/** The role that VoiceOver's help names at `row` of `walk`. */
-const roleOf = (walk, row) => (isTextRow(row) ? 'selectable text' : EXPECTED[walk][row].match(/^heading level \d|button$/)[0]);
 /**
  * Whether `standing`, VoiceOver's last phrase as the move to `row` was made,
  * is a hint that this stop would give too. If nothing new is heard then, the
  * stop's words and an empty phrase can have come and gone between two reads,
  * and its hint cannot be told from the one before: incomplete, not silence.
  */
-const sameHint = (walk, row, standing) => helpOnly(row, standing) && standing.includes(`You are currently on a ${roleOf(walk, row)}`);
+const sameHint = (row, standing) => helpOnly(row, standing) && standing.includes('You are currently on ');
 /** How a row that has closed with nothing heard is held until the wait after it is over. */
 const NOTHING_YET = { verdict: 'incomplete', reason: 'nothing was heard, and the wait after the row did not end' };
 const ONLY_THE_SAME_HINT = { verdict: 'incomplete', reason: 'nothing new was heard, after a hint that this stop gives too: record again' };
+
+/** Whether `phrase` is VoiceOver's help and nothing else, whatever role it names. */
+const anyHelpOnly = (phrase) => mixedNotification([phrase]) === null && (isHint(phrase) || wordsIn(phrase) === '');
+/**
+ * What is judged of `late`, heard after a row closed. If the row had heard
+ * nothing (`silent`), VoiceOver's help alone leaves it incomplete, whatever
+ * role it names: with no words heard, nothing shows which stop it is about.
+ */
+const lateToJudge = (silent, late) => (silent ? late.filter((p) => !anyHelpOnly(p)) : late);
 
 /** How a phrase heard after a row closed is shown in its record. */
 export const LATE = '[late] ';
@@ -412,11 +405,12 @@ export function lateFault(row, late) {
 /**
  * `phrases`, heard on a move from the row `from` to `row`, without the help
  * for `from` that they begin with. The next move waits for that help, but not
- * for ever (speech_end.js), so the first thing heard on a heading or on the button
- * can still be the help of the text before. It is not `row`'s speech, for it or against it.
+ * for ever (speech_end.js), so the first thing heard can still be the help of
+ * the stop before. It is not `row`'s speech, for it or against it.
  * Only at the start, and only what is help and nothing else at `from`: the
  * same sentence after the row's own phrase, or late, is about this stop,
- * and is judged. The first row follows the Back button, no row (`from`
+ * and is judged, and so is help that names a role `from` does not have. The
+ * first row follows the Back button, no row (`from`
  * null), and has nothing left out.
  */
 function withoutHelpBefore(from, phrases) {
@@ -451,14 +445,15 @@ export function rowOfWalk({ browser, walk, row, from, standing, log }) {
     if (own.length > 0) return judge(walk, row, own);
     // Nothing but that help: something was said, and nothing of this stop.
     if (phrases.length > 0) return ONLY_A_HINT;
-    return sameHint(walk, row, standing) ? ONLY_THE_SAME_HINT : judge(walk, row, own);
+    return sameHint(row, standing) ? ONLY_THE_SAME_HINT : judge(walk, row, own);
   };
   let done = false;
   let last = null; // { record, verdict }
   const verdictNow = () => {
-    if (judged === null) return judgeSoFar(walk, row, withoutHelpBefore(from, [...heard, ...late]));
+    const later = lateToJudge(heard.length === 0, late);
+    if (judged === null) return judgeSoFar(walk, row, withoutHelpBefore(from, [...heard, ...later]));
     const verdict = rowVerdict(walk, judged, seen, done);
-    return verdict.verdict === 'wrong' ? verdict : (lateFault(row, late) ?? verdict);
+    return verdict.verdict === 'wrong' ? verdict : (lateFault(row, later) ?? verdict);
   };
   const hold = () => {
     const verdict = verdictNow();
@@ -481,7 +476,8 @@ export function rowOfWalk({ browser, walk, row, from, standing, log }) {
     over() {
       // A hint alone, late, is judged as it would be in time; words are late
       // whatever they are (lateFault).
-      if (heard.length === 0) judged = judgeAll(late);
+      // What is more than help in `late` is verdictNow's to judge.
+      if (heard.length === 0) judged = late.length > 0 ? ONLY_A_HINT : judgeAll([]);
       hold();
     },
     read(name, value) {
@@ -523,7 +519,7 @@ export function timesOf({ readPhrase, now, rows }) {
     if (phrase === '') return 'nothing';
     if (isNotification(phrase)) return 'notification';
     if (!phrase.includes('You are currently ')) return 'words';
-    return pageSpeech(current.row, [phrase]).length === 0 ? 'help' : 'words and help';
+    return wordsIn(phrase) === '' ? 'help' : 'words and help';
   };
   return {
     sent(row) {
@@ -607,7 +603,9 @@ export async function walkAll({ browser, walk, log, start, next, readPhrase, wai
   const clock = timesOf({ readPhrase: noted(readPhrase), now, rows: times });
   const end = speechEnd({ readPhrase: clock.readPhrase, now, note });
   await withListener({ readPhrase: end.readPhrase, wait: noted(wait), now }, async (ear) => {
-    const finished = () => end.finished(() => ear.quiet(1, 1));
+    // 20 ms and not 1: quiet() looks at the clock twice before it reads, and
+    // reads nothing if its whole time has passed between the two.
+    const finished = () => end.finished(() => ear.quiet(20, 20));
     for (const command of start) {
       await end.command(command)();
       await finished();

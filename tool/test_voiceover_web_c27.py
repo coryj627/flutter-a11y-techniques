@@ -14,6 +14,7 @@ for the tool."""
 import functools
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -31,6 +32,7 @@ TEXT_HELP_WHOLE = TEXT_HELP + " To exit this web area, press Control-Option-Shif
 BUTTON_HELP = ("You are currently on a button, inside of web content. To click this button, press "
                "Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.")
 HEADING_HELP = "You are currently on a heading level 2, inside of web content."
+TITLE_HELP = "You are currently on a heading level 1, inside of web content."
 MIXED = "Claude, Review complete, Cancel button"
 NOTE = "Claude, Review complete, Your run finished group To open the notifications menu, press Control-Option-N."
 # The end of one, its start lost.
@@ -38,8 +40,28 @@ NOTE_END = "To open the notifications menu, press Control-Option-N."
 # Help that names a role that no text has.
 OTHER_HELP = (BUTTON_HELP, "You are currently on a button, 3 of 5.", "You are currently on an image, inside of web content.",
               "You are currently in a group, inside of web content.", "You are currently on a link.", HEADING_HELP)
+CLICK = "To click this button, press Control-Option-Space."
+MOVE_IN_LIST = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow."
+WEB_AREA = "To exit this web area, press Control-Option-Shift-Up Arrow."
+# Help of every kind that names a role, and the sentences alone that name one.
+ROLE_HELP = (*OTHER_HELP, TITLE_HELP, TEXT_HELP, f"{TEXT_HELP} {WEB_AREA}", CLICK, MOVE_IN_LIST,
+             "You are currently on a slider.", "You are currently on a button, group.", f"{TEXT_HELP} {CLICK}",
+             f"You are currently on a list, inside of web content. {MOVE_IN_LIST} {WEB_AREA}",
+             "You are currently on a checkbox. To select or deselect this checkbox, press Control-Option-Space.",
+             "To select this option, press Control-Option-Space.", "To enter text in this field, type.",
+             "To interact with items in this group, press Control-Option-Shift-Down Arrow.",
+             "To exit this group, press Control-Option-Shift-Up Arrow.", "You are currently on a button, inside of a group.")
+
+
+def names_only(role, help_):
+    """Whether `help_`, one of ROLE_HELP, is right at a stop whose role is `role`."""
+    return help_ in {"heading level 1": (TITLE_HELP,), "heading level 2": (HEADING_HELP,),
+                     "button": (BUTTON_HELP, "You are currently on a button, 3 of 5.", CLICK)}.get(
+                         role, (TEXT_HELP, f"{TEXT_HELP} {WEB_AREA}"))
+
+
 # The rows whose stop is not a plain text, and VoiceOver's help there.
-HELP = {"title": HEADING_HELP, "example": HEADING_HELP, "switch": BUTTON_HELP}
+HELP = {"title": TITLE_HELP, "example": HEADING_HELP, "switch": BUTTON_HELP}
 
 
 def node(code):
@@ -75,6 +97,7 @@ def verdicts(cases, judge="judge"):
 # after, afterOf, drops }: each row's phrase is said `own` ms after its move
 # and its help `after` ms after that (null: never; `afterOf` names the rows
 # with another time), unless the next move comes first;
+# `ticks`, a clock that is 1 ms on each time it is looked at;
 # with `drops`, the phrase of a move made before that help stands 15 ms. That
 # stands in for what the probe saw at I07's start
 # (docs/evidence/probes/c27/README.md). '' is a phrase cleared.
@@ -114,7 +137,7 @@ async function run(sc, fail = null, more = {}) {
   log.print = (l, k) => { see(l); print(l, k); };
   // Each phrase halfway between two reads.
   const sayAll = (phrases, from = 0) => phrases.forEach((p, i) => vo.say(p, from + (i + 0.5) * poll));
-  let at = -1; let helpAt = -1;
+  let at = -1; let helpAt = -1; let looks = 0;
   const api = {
     start: [vo.call('click', () => { vo.say('web content', 0.5 * poll); vo.say(BUTTON, 2.5 * poll); }),
       vo.call('start', () => { const from = sc.startDelay ?? 0; vo.say('Back button', from + 0.5 * poll); vo.say(BUTTON, from + 2.5 * poll); })],
@@ -147,7 +170,7 @@ async function run(sc, fail = null, more = {}) {
   const times = []; const notes = [];
   let error = 'the test failed';
   try {
-    await vo.run(w.walkAll({ browser: 'chromium', walk, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait, times, note: (t) => { notes.push(t); }, ...api }));
+    await vo.run(w.walkAll({ browser: 'chromium', walk, log, now: sc.ticks ? () => vo.now() + (looks += 1) : vo.now, readPhrase: vo.readPhrase, wait: vo.wait, times, note: (t) => { notes.push(t); }, ...api }));
     log.done();
   } catch (e) { error = e.message; }
   const ended = vo.now();
@@ -440,6 +463,15 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
             self.assertEqual(verdict_of(lines, walk, "last-year"), verdict)
             self.assertTrue(any(f"-last-year [verdict {verdict}] [attempt 1]" in l and f"[late] {hint}" in l for l in lines))
 
+    def test_a_wait_reads_though_the_clock_ticks_between_two_looks_at_it(self):
+        # I14's first recording lost an attempt so: a pause of 1 ms was over
+        # before its first read, and the wait then had read nothing.
+        for walk, rows in expected().items():
+            with self.subTest(walk=walk):
+                [lines] = once([{"walk": walk, "ticks": True}])
+                self.assertEqual([l for l in lines if "[aborted]" in l], [])
+                self.assertEqual({verdict_of(lines, walk, r) for r in rows}, {"right"}, lines)
+
     def test_each_command_is_waited_for_as_a_stop_of_its_own(self):
         # Words that come long after their command, when the help of the stop
         # before had been heard: they are not the next stop's.
@@ -453,14 +485,15 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
 
     def test_silence_is_judged_when_the_wait_after_the_row_is_over(self):
         # Nothing in the row's time, and then late: a hint of this stop, as if
-        # in time; one that is wrong on it; the row's own words; a hint and words.
+        # in time; one of another role; the row's own words; a hint and words.
         cases = []
         for walk, rows in expected().items():
             for row, own in rows.items():
                 for late, verdict in ((None, "wrong"), (NOTE, "incomplete"), (MIXED, "incomplete-notification"),
+                                      (NOTE_END, "incomplete-notification"),
                                       (HELP.get(row, TEXT_HELP), "incomplete"), (own, "wrong"), ("Wrong words", "wrong"),
                                       (f"{own}. {HELP.get(row, TEXT_HELP)}", "wrong"),
-                                      *([(HELP["switch"], "wrong")] if row not in HELP else [])):
+                                      *([(HELP["switch"], "incomplete")] if row not in HELP else [])):
                     cases.append((walk, row, late, verdict))
         got = once([{"walk": walk, "phrases": {row: []}, **({"late": {row: late}} if late else {})} for walk, row, late, _ in cases])
         for (walk, row, late, verdict), lines in zip(cases, got):
@@ -680,11 +713,65 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                         self.assertEqual(verdict_of(lines, walk, row), "wrong", lines)
                         self.assertEqual(run_result(lines, walk), ("FAIL", 1))
 
+    def test_help_may_name_only_the_role_of_its_own_stop(self):
+        # On every kind of row: after the row's words, in one phrase with
+        # them, late, alone, and first in the row, where the help that is
+        # right for the stop before is left out.
+        walk = "good-data-points"
+        rows = expected()[walk]
+        roles = {"title": "heading level 1", "example": "heading level 2", "switch": "button"}
+        before = dict(zip(list(rows)[1:], rows))
+        cases = []
+        for row, own in rows.items():
+            joined = own if own.endswith(".") else own + "."
+            for help_ in ROLE_HELP:
+                mine = names_only(roles.get(row), help_)
+                theirs = row in before and names_only(roles.get(before[row]), help_)
+                cases += [(row, help_, {"phrases": {row: [own, help_]}}, "right" if mine else "wrong"),
+                          # The same without its last full stop.
+                          (row, help_, {"phrases": {row: [own, help_.removesuffix(".")]}}, "right" if mine else "wrong"),
+                          (row, help_, {"phrases": {row: [f"{joined} {help_}"]}}, "right" if mine else "wrong"),
+                          (row, help_, {"late": {row: help_}}, "right" if mine else "wrong"),
+                          (row, help_, {"phrases": {row: [help_]}}, "incomplete" if mine or theirs else "wrong"),
+                          (row, help_, {"phrases": {row: [help_, own]}}, "right" if mine or theirs else "wrong")]
+        self.assertGreater(sum(verdict == "wrong" for *_, verdict in cases), 800)
+        for (row, help_, scenario, verdict), lines in zip(cases, once([{"walk": walk, **c[2]} for c in cases])):
+            with self.subTest(row=row, scenario=scenario):
+                self.assertEqual(verdict_of(lines, walk, row), verdict, lines)
+                self.assertEqual(run_result(lines, walk), ("FAIL", 1) if verdict == "wrong" else ("PASS", 0))
+
+    def test_every_rows_role_is_the_one_its_phrase_says(self):
+        for walk, rows in expected().items():
+            for row, own in rows.items():
+                said = re.match(r"heading level \d|.*button$", own)
+                want = "selectable text" if not said else "button" if own.endswith("button") else said.group(0)
+                self.assertEqual(call(f"w.roleOf({json.dumps(row)})"), want, (walk, row))
+
+    def test_a_late_hint_of_another_role_after_silence(self):
+        # Nothing was heard in the row's time, so nothing shows which stop
+        # the hint is about: incomplete. With words it is wrong.
+        walk = "good-data-points"
+        rows = expected()[walk]
+        cases = [(row, late, "incomplete") for row in rows
+                 for late in ("You are currently on a slider.", MOVE_IN_LIST, "You are currently on an image, inside of web content.",
+                              f"You are currently on a list, inside of web content. {MOVE_IN_LIST} {WEB_AREA}")]
+        cases += [(row, f"{late} Garden button 2 of 3", "wrong") for row, late, _ in cases]
+        for (row, late, verdict), lines in zip(cases, once([{"walk": walk, "phrases": {row: []}, "late": {row: late}} for row, late, _ in cases])):
+            with self.subTest(row=row, late=late):
+                self.assertEqual(verdict_of(lines, walk, row), verdict)
+        # The hint of another kind of stop here too, and one of a move that failed.
+        for row in rows:
+            [lines, failed] = once([{"walk": walk, "phrases": {row: []}, "late": {row: TEXT_HELP if row in HELP else BUTTON_HELP}},
+                                    {"walk": walk, "phrases": {row: []}, "takes": {row: 5}, "fails": row,
+                                     "late": {row: "You are currently on a slider."}}])
+            self.assertEqual([verdict_of(x, walk, row) for x in (lines, failed)], ["incomplete"] * 2, row)
+
     def test_the_help_of_the_heading_before_heard_first_on_a_text_is_not_judged(self):
         for walk, rows in expected().items():
+            before = dict(zip(list(rows)[1:], rows))
             for row in ("about", "chart"):
                 with self.subTest(walk=walk, row=row):
-                    [lines] = once([{"walk": walk, "phrases": {row: [HEADING_HELP, rows[row]]}}])
+                    [lines] = once([{"walk": walk, "phrases": {row: [HELP[before[row]], rows[row]]}}])
                     self.assertEqual({verdict_of(lines, walk, r) for r in rows}, {"right"}, lines)
 
     def test_the_cut_end_of_a_notification_heard_first_spoils_the_row(self):
@@ -815,27 +902,26 @@ console.log(JSON.stringify([held, printed, row.print().verdict, printed]));
                          ["incomplete-notification", "incomplete-notification", None, None, "wrong", "wrong"])
 
     def test_each_hint_is_help_with_and_without_the_web_content(self):
-        for r, hint in (("title", HEADING_HELP), ("q1", TEXT_HELP), ("switch", BUTTON_HELP), ("switch", "You are currently in a group, inside of web content.")):
+        for r, hint in (("title", TITLE_HELP), ("q1", TEXT_HELP), ("example", HEADING_HELP), ("switch", BUTTON_HELP)):
             text = expected()["good-data-points"][r]
             for form in (hint, hint.replace(", inside of web content", "")):
                 self.assertEqual(verdicts([("good-data-points", r, [text, form]), ("good-data-points", r, [form])]),
                                  ["right", "incomplete"], form)
 
-    def test_a_hint_with_two_key_commands_is_help_whole(self):
+    def test_a_hint_with_two_key_commands_is_one_hint(self):
         # Recorded in docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt.
-        move = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
-        on_list = f"You are currently on a list, inside of web content. {move}"
+        # It is taken out whole, so that no key command is left as speech; and
+        # it names a list, which no stop here is, so it is wrong on each.
         rows = expected()["good-data-points"]
-        # A list is a role that no text has, so on a text its name is wrong
-        # (OTHER_HELP), and the sentence alone is help.
-        for r, hint in (*(("switch", h) for h in (move, on_list)), *(("example", h) for h in (move, on_list)), ("q1", move)):
-            for form in (hint, hint + "."):
-                with self.subTest(row=r, form=form):
-                    self.assertEqual(verdicts([("good-data-points", r, [rows[r], form]), ("good-data-points", r, [form]),
-                                               ("good-data-points", r, [rows[r], f"{form} Garden button 2 of 3"])]),
-                                     ["right", "incomplete", "wrong"])
-                    self.assertEqual(call(f"w.speech({json.dumps(form + ' Garden button 2 of 3')})"), "Garden button 2 of 3")
-        self.assertEqual(verdicts([("good-data-points", "q1", [rows["q1"], on_list])]), ["wrong"])
+        for hint in (MOVE_IN_LIST, f"You are currently on a list, inside of web content. {MOVE_IN_LIST}"):
+            for form in (hint, hint.rstrip(".")):
+                self.assertEqual(call(f"[w.speech({json.dumps(form)}), w.speech({json.dumps(form + ' Garden button 2 of 3')})]"),
+                                 ["", "Garden button 2 of 3"])
+                self.assertTrue(call(f"w.isHint({json.dumps(form)})"))
+                for r in ("title", "q1", "example", "switch"):
+                    with self.subTest(row=r, form=form):
+                        self.assertEqual(verdicts([("good-data-points", r, [rows[r], form]), ("good-data-points", r, [form]),
+                                                   ("good-data-points", r, [rows[r], f"{form} Garden button 2 of 3"])]), ["wrong"] * 3)
 
     def test_a_place_in_a_set_and_the_more_content_sentence_are_help(self):
         more = "Press Control-Option-Command-Slash to bring up the more content menu."
