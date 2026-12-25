@@ -30,8 +30,21 @@ const _bad = [
   'bad-stale-points',
 ];
 
+/// The text under the bar charts, which gives the target's number.
 const _legend =
+    'The dashed line is the target, 40 orders. Red, hatched bars are below '
+    'it.';
+
+/// The same without the number, in `bad-colour-in-alternative` alone.
+const _legendWithoutNumber =
     'The dashed line is the target. Red, hatched bars are below it.';
+
+/// The numbers the charts show, as this file expects them, so that a wrong
+/// number in the examples cannot be its own expected value.
+const _orders = {
+  2025: [20, 35, 50, 80],
+  2024: [45, 15, 60, 30],
+};
 
 /// The points of the bar charts, each year, as [_describe] writes them.
 const _points2025 = [
@@ -211,6 +224,40 @@ Rect _barRect(Rect chart, int i, int orders) {
   );
 }
 
+/// Checks the height of each bar of the chart on the screen: a row of
+/// pixels just under where its top belongs is all drawn, and one just over
+/// it is all the page's. The rows are as wide as the bar, because a hatched
+/// bar shows the page between its lines.
+void _expectBars(
+  WidgetTester tester,
+  _Shot shot,
+  int year, {
+  Brightness brightness = Brightness.light,
+}) {
+  final chart = tester.getRect(_bars);
+  final page = _pageColour[brightness]!;
+  final orders = _orders[year]!;
+  for (var i = 0; i < orders.length; i++) {
+    final bar = _barRect(chart, i, orders[i]);
+    List<int> row(double y) => [
+      for (var x = bar.left + 1; x < bar.right - 1; x++) shot.at(Offset(x, y)),
+    ];
+    final name = 'Q${i + 1}, ${orders[i]} orders';
+    expect(row(bar.top + 1), everyElement(isNot(page)), reason: name);
+    if (orders[i] < mostOrders) {
+      expect(row(bar.top - 2), everyElement(page), reason: 'over $name');
+    }
+  }
+}
+
+/// The visible texts of the example, whatever the semantics tree has.
+List<String> _seen(WidgetTester tester, Finder card) => [
+  for (final t in tester.widgetList<Text>(
+    find.descendant(of: card, matching: find.byType(Text)),
+  ))
+    t.data!,
+];
+
 /// The centre of the marker of [orders] in quarter [i] of a line chart.
 Offset _marker(Rect chart, int i, int orders) => Offset(
   quarterSlot(i, chart.size).shift(chart.topLeft).center.dx,
@@ -247,17 +294,15 @@ List<bool> _mask(_Shot shot, Rect area, int page) => [
   for (final c in shot.pixels(area)) c != page,
 ];
 
-/// The two marks of the key: this year's, then last year's.
+/// The marks that stand for a line: this year's and last year's, before
+/// their rows of numbers, and then the same two in the key.
 List<Rect> _keyMarks(WidgetTester tester) {
   final marks = find.byWidgetPredicate(
     (w) =>
         w is CustomPaint && w.size == const Size(48, 16) && w.painter != null,
   );
-  expect(marks, findsNWidgets(2));
-  return [
-    // Inside the ends' half markers.
-    for (var i = 0; i < 2; i++) tester.getRect(marks.at(i)),
-  ];
+  expect(marks, findsNWidgets(4));
+  return [for (var i = 0; i < 4; i++) tester.getRect(marks.at(i))];
 }
 
 // --- SDK alone ------------------------------------------------------------
@@ -370,6 +415,11 @@ void main() {
     );
   });
 
+  test('the examples show the numbers this file expects', () {
+    expect(ordersIn, _orders);
+    expect(target, 40);
+  });
+
   test('each point is under the 64 characters VoiceOver on iOS gives back', () {
     for (final p in [..._points2025, ..._points2024, ..._linePoints]) {
       expect(p.length, lessThan(64), reason: p);
@@ -450,9 +500,15 @@ void main() {
       testWidgets('good-data-points: after $how on the button the bars and '
           'the points are the other year\'s', (tester) async {
         final handle = tester.ensureSemantics();
-        await _open(tester, 'good-data-points');
+        final before = await _openForPixels(
+          tester,
+          'good-data-points',
+          Brightness.light,
+        );
+        _expectBars(tester, before, 2025);
         await press(tester);
         await tester.pumpAndSettle();
+        _expectBars(tester, await _shoot(tester), 2024);
         expect(_said(tester), [
           'Orders in 2024',
           'Q3 had the most orders.',
@@ -461,6 +517,68 @@ void main() {
           'Show the other year | button | tap',
         ]);
         handle.dispose();
+      });
+    }
+
+    // The full data is in the page's visible text, for someone who uses no
+    // screen reader (requirement R5).
+    testWidgets('good-data-points: each quarter\'s number and the target\'s '
+        'are visible text, in both years', (tester) async {
+      await _open(tester, 'good-data-points');
+      List<String> texts(int year) => [
+        'Orders in $year',
+        '${year == 2025 ? 'Q4' : 'Q3'} had the most orders.',
+        for (final o in _orders[year]!) '$o',
+        ...quarters,
+        _legend,
+        'Show the other year',
+      ];
+      expect(_seen(tester, find.byType(OrdersCard)), texts(2025));
+      await tester.tap(byId('c27-good-data-points-switch'));
+      await tester.pumpAndSettle();
+      expect(_seen(tester, find.byType(OrdersCard)), texts(2024));
+    });
+
+    // The same card in both: in `bad-colour-only` nothing but colour may
+    // say which row of numbers is which year's, so neither row has a name.
+    for (final slug in ['good-series-shapes', 'bad-colour-only']) {
+      testWidgets('$slug: the eight numbers are visible text, each under its '
+          'quarter, and each row begins with its line\'s mark and no name', (
+        tester,
+      ) async {
+        await _open(tester, slug);
+        expect(_seen(tester, find.byType(LinesCard)), [
+          'Orders, this year and last year',
+          '80',
+          '0',
+          ...quarters,
+          for (final o in _orders[2025]!) '$o',
+          for (final o in _orders[2024]!) '$o',
+          'This year',
+          'Last year',
+        ]);
+        final chart = tester.getRect(_lines);
+        final rows = find.byType(QuarterTexts);
+        expect(rows, findsNWidgets(3));
+        final marks = _keyMarks(tester);
+        for (var row = 0; row < 3; row++) {
+          final texts = find.descendant(
+            of: rows.at(row),
+            matching: find.byType(Text),
+          );
+          for (var i = 0; i < 4; i++) {
+            expect(
+              tester.getCenter(texts.at(i)).dx,
+              moreOrLessEquals(chart.left + (i + 0.5) * chart.width / 4),
+            );
+          }
+          if (row > 0) {
+            final numbers = tester.getRect(rows.at(row));
+            final mark = marks[row - 1];
+            expect(mark.right, lessThanOrEqualTo(numbers.left));
+            expect(mark.center.dy, moreOrLessEquals(numbers.center.dy));
+          }
+        }
       });
     }
 
@@ -533,23 +651,37 @@ void main() {
         expect(_ratio(line, page), greaterThanOrEqualTo(3));
       });
 
-      testWidgets('good-data-points: the button draws a 2 pixel outline in '
-          'the text colour only while it has focus (${brightness.name})', (
-        tester,
-      ) async {
+      testWidgets('good-data-points: the button draws a 2 pixel outline, 3:1 '
+          'or more on the page, only while it has focus '
+          '(${brightness.name})', (tester) async {
         final handle = tester.ensureSemantics();
-        await _open(tester, 'good-data-points', brightness: brightness);
         const id = 'c27-good-data-points-switch';
-        final button = tester.widget<TextButton>(
-          find.descendant(of: byId(id), matching: find.byType(TextButton)),
+        final before = await _openForPixels(
+          tester,
+          'good-data-points',
+          brightness,
         );
-        final colors = Theme.of(tester.element(byId(id))).colorScheme;
-        final side = button.style!.side!.resolve({WidgetState.focused})!;
-        expect(side.color, colors.onSurface);
-        expect(side.width, 2);
-        expect(button.style!.side!.resolve({}), isNull);
+        final page = _pageColour[brightness]!;
+        final button = tester.getRect(
+          find.descendant(of: byId(id), matching: find.byType(Material)),
+        );
+        // Down from the middle of the button's top edge, and up from the
+        // middle of its bottom edge.
+        List<int> edges(_Shot shot, double inside) => [
+          shot.at(button.topCenter + Offset(0, inside)),
+          shot.at(button.bottomCenter - Offset(0, inside)),
+        ];
+        for (final inside in [0.5, 1.5, 2.5]) {
+          expect(edges(before, inside), [page, page]);
+        }
         await tabTo(tester, id);
         await tester.pumpAndSettle();
+        final after = await _shoot(tester);
+        final outline = edges(after, 0.5);
+        expect(outline.toSet(), hasLength(1));
+        expect(edges(after, 1.5), outline);
+        expect(_ratio(outline.first, page), greaterThanOrEqualTo(3));
+        expect(edges(after, 2.5), everyElement(isNot(outline.first)));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         handle.dispose();
       });
@@ -609,17 +741,20 @@ void main() {
               _drawnShare(shot, then[0], then[1], green),
               shapes ? inInclusiveRange(0.3, 0.8) : greaterThan(0.85),
             );
-            // The key's two marks: the same shape only in the bad one.
+            // The two marks before the rows of numbers, and the two in the
+            // key: each pair the same shape only in the bad one.
             final marks = _keyMarks(tester);
-            final masks = [for (final m in marks) _mask(shot, m, page)];
-            expect(masks.first.where((d) => d), isNotEmpty);
-            var differs = 0;
-            for (var i = 0; i < masks.first.length; i++) {
-              if (masks[0][i] != masks[1][i]) differs++;
+            for (final pair in [marks.sublist(0, 2), marks.sublist(2)]) {
+              final [year, last] = [for (final m in pair) _mask(shot, m, page)];
+              expect(year.where((d) => d), isNotEmpty);
+              var differs = 0;
+              for (var i = 0; i < year.length; i++) {
+                if (year[i] != last[i]) differs++;
+              }
+              expect(differs, shapes ? greaterThan(100) : 0);
+              expect(shot.at(pair[0].center), red);
+              expect(shot.at(pair[1].center), green);
             }
-            expect(differs, shapes ? greaterThan(100) : 0);
-            expect(shot.at(marks[0].center), red);
-            expect(shot.at(marks[1].center), green);
           },
         );
       }
@@ -672,7 +807,7 @@ void main() {
 
   group('bad examples have their defect', () {
     testWidgets('bad-nothing-exposed: the chart is drawn as the good one is, '
-        'and no node says a quarter or a number', (tester) async {
+        'and no node says a quarter\'s number of orders', (tester) async {
       final handle = tester.ensureSemantics();
       final shot = await _openForPixels(
         tester,
@@ -735,9 +870,13 @@ void main() {
         'Q2, 35 orders',
         'Q3, 50 orders',
         'Q4, 80 orders',
-        _legend,
+        _legendWithoutNumber,
       ]);
-      expect(_legend, contains('Red'));
+      // With the target's number a listener could work out which are below.
+      expect(
+        _seen(tester, find.byType(OrdersCard)),
+        everyElement(isNot(contains('$target'))),
+      );
       handle.dispose();
     });
 
@@ -769,7 +908,8 @@ void main() {
       ]);
       final after = await _shoot(tester);
       final drawn = after.pixels(chart);
-      expect(drawn, isNot(before.pixels(chart)));
+      _expectBars(tester, before, 2025);
+      _expectBars(tester, after, 2024);
       // Positive control: the good chart, after the same press, draws the
       // same bars, and its points are 2024's.
       await tester.pumpWidget(const SizedBox());

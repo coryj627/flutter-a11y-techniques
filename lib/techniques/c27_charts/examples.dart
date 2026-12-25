@@ -120,23 +120,32 @@ void drawDashes(Canvas canvas, Offset a, Offset b, Paint paint) {
   }
 }
 
+/// What the marks of a bar chart mean, with the target's number, which the
+/// drawing shows only as the height of a line.
+const legendWithTarget =
+    'The dashed line is the target, $target orders. Red, hatched bars are '
+    'below it.';
+
 /// The texts round a bar chart: its title, a sentence that says its point,
-/// each bar's number and quarter, what the marks mean, and, with
+/// each bar's number and quarter, what the marks mean ([legend]), and, with
 /// [onSwitch], a button that shows the other year. The numbers and the
-/// quarters are `Text`, so that they follow the user's text size, and are
-/// kept from assistive technology, because the chart's points say them.
+/// quarters are `Text`, so that anyone can read them and they follow the
+/// user's text size. They are kept from assistive technology, because in
+/// the good chart the points say them.
 class OrdersCard extends StatelessWidget {
   const OrdersCard({
     super.key,
     required this.slug,
     required this.year,
     required this.chart,
+    this.legend = legendWithTarget,
     this.onSwitch,
   });
 
   final String slug;
   final int year;
   final Widget chart;
+  final String legend;
   final VoidCallback? onSwitch;
 
   @override
@@ -161,12 +170,7 @@ class OrdersCard extends StatelessWidget {
           QuarterTexts([for (final o in orders) '$o']),
           SizedBox(height: 120, width: double.infinity, child: chart),
           const QuarterTexts(quarters),
-          Semantics(
-            identifier: 'c27-$slug-legend',
-            child: const Text(
-              'The dashed line is the target. Red, hatched bars are below it.',
-            ),
-          ),
+          Semantics(identifier: 'c27-$slug-legend', child: Text(legend)),
           if (onSwitch != null)
             TestId(
               'c27-$slug-switch',
@@ -257,8 +261,8 @@ void drawSeries(
 }
 
 /// This year's and last year's orders as two lines. One node per quarter
-/// says both values, each with its series' name: painted nodes cannot be
-/// grouped by series (docs/flutter-limitations.md, FL-873).
+/// says both values, each with its series' name: the nodes of one painter
+/// cannot be grouped by series (docs/flutter-limitations.md, FL-873).
 class OrderLines extends CustomPainter {
   const OrderLines({
     required this.slug,
@@ -350,7 +354,12 @@ class _KeyMark extends CustomPainter {
       old.shapes != shapes;
 }
 
-/// The line chart with its title, its scale, its quarters, and its key.
+/// The line chart with its title, its scale, its quarters, each line's
+/// numbers, and its key. A row of numbers begins with its line's mark and
+/// has no name: `bad-colour-only` uses this card too, and a name there
+/// would tell the two lines apart without colour. As in [OrdersCard], the
+/// numbers are for the eye, and the points say them to assistive
+/// technology.
 class LinesCard extends StatelessWidget {
   const LinesCard({super.key, required this.slug, required this.shapes});
 
@@ -361,19 +370,30 @@ class LinesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     final colors = lineColors(brightness);
-    Widget key(String name, Color color, {required bool isLastYear}) => Row(
+    Widget mark({required bool isLastYear}) => CustomPaint(
+      size: const Size(48, 16),
+      painter: _KeyMark(
+        color: isLastYear ? colors.lastYear : colors.thisYear,
+        isLastYear: isLastYear,
+        shapes: shapes,
+      ),
+    );
+    Widget key(String name, {required bool isLastYear}) => Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 12,
       children: [
-        CustomPaint(
-          size: const Size(48, 16),
-          painter: _KeyMark(
-            color: color,
-            isLastYear: isLastYear,
-            shapes: shapes,
-          ),
-        ),
+        mark(isLastYear: isLastYear),
         Flexible(child: Text(name)),
+      ],
+    );
+    // What stands left of the chart, and what stands in or under it.
+    Widget row(Widget? left, Widget right) => Row(
+      children: [
+        SizedBox(
+          width: 56,
+          child: Align(alignment: Alignment.centerLeft, child: left),
+        ),
+        Expanded(child: right),
       ],
     );
     return ConstrainedBox(
@@ -389,45 +409,39 @@ class LinesCard extends StatelessWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              // The scale, for the eye only: the points say the numbers.
-              const ExcludeSemantics(
-                child: SizedBox(
-                  height: 160,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [Text('$mostOrders'), Text('0')],
-                  ),
-                ),
-              ),
-              Expanded(
+          row(
+            // The scale, for the eye only: the points say the numbers.
+            const ExcludeSemantics(
+              child: SizedBox(
+                height: 160,
                 child: Column(
-                  spacing: 8,
-                  children: [
-                    SizedBox(
-                      height: 160,
-                      width: double.infinity,
-                      child: CustomPaint(
-                        painter: OrderLines(
-                          slug: slug,
-                          brightness: brightness,
-                          shapes: shapes,
-                        ),
-                      ),
-                    ),
-                    const QuarterTexts(quarters),
-                  ],
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [Text('$mostOrders'), Text('0')],
                 ),
               ),
-            ],
+            ),
+            SizedBox(
+              height: 160,
+              width: double.infinity,
+              child: CustomPaint(
+                painter: OrderLines(
+                  slug: slug,
+                  brightness: brightness,
+                  shapes: shapes,
+                ),
+              ),
+            ),
           ),
-          key('This year', colors.thisYear, isLastYear: false),
+          row(null, const QuarterTexts(quarters)),
+          for (final year in [2025, 2024])
+            row(
+              mark(isLastYear: year == 2024),
+              QuarterTexts([for (final o in ordersIn[year]!) '$o']),
+            ),
+          key('This year', isLastYear: false),
           Semantics(
             identifier: 'c27-$slug-legend',
-            child: key('Last year', colors.lastYear, isLastYear: true),
+            child: key('Last year', isLastYear: true),
           ),
         ],
       ),
@@ -494,7 +508,9 @@ class _BarsWithPoints extends OrderBars {
 // #region good-series-shapes
 /// Two lines that differ by more than colour: this year's is solid with
 /// round markers, last year's dashed with square ones, and the key shows
-/// each. Each quarter is one node that names both series.
+/// each. Under the chart each line's numbers are text, for people who do
+/// not use a screen reader. Each quarter is one node that names both
+/// series.
 class GoodSeriesShapes extends StatelessWidget {
   const GoodSeriesShapes({super.key});
 
@@ -515,7 +531,11 @@ class BadNothingExposed extends StatelessWidget {
       slug: 'bad-nothing-exposed',
       year: 2025,
       // Defect: the painter has no `semanticsBuilder`, so the chart is not
-      // in the semantics tree, and none of its numbers is read.
+      // in the semantics tree, and no quarter's number of orders is read.
+      // `OrdersCard` hides the numbers and quarters it shows round the
+      // chart from assistive technology, as in the good chart. Without
+      // points that is a part of the same defect: if those texts were read,
+      // they would be the chart's text alternative.
       chart: CustomPaint(
         painter: OrderBars(
           orders: ordersIn[2025]!,
@@ -589,6 +609,10 @@ class BadColourInAlternative extends StatelessWidget {
     return OrdersCard(
       slug: 'bad-colour-in-alternative',
       year: 2025,
+      // Without the target's number, which the other bar charts give: from
+      // "40 orders" and the points a listener could work out which bars are
+      // below the target.
+      legend: 'The dashed line is the target. Red, hatched bars are below it.',
       chart: CustomPaint(
         painter: _BarsWithoutStatus(
           orders: ordersIn[2025]!,
@@ -611,8 +635,10 @@ class _BarsWithoutStatus extends OrderBars {
             rect: quarterSlot(i, size),
             properties: SemanticsProperties(
               identifier: 'c27-bad-colour-in-alternative-point-${quarters[i]}',
-              // Defect: the text under the chart says that red bars are
-              // below the target, and no point says that it is one.
+              // Defect: the text under the chart says that red, hatched
+              // bars are below the target, and no point says that it is
+              // one. `good-data-points` has the same words under it, and
+              // its points say "below target".
               label: '${quarters[i]}, ${orders[i]} orders',
               textDirection: TextDirection.ltr,
             ),

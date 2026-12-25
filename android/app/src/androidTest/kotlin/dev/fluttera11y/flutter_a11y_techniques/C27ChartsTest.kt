@@ -29,7 +29,10 @@ import kotlin.math.min
 import kotlin.math.pow
 
 private const val VIEW = "android.view.View"
-private const val LEGEND = "The dashed line is the target. Red, hatched bars are below it."
+private const val LEGEND = "The dashed line is the target, 40 orders. Red, hatched bars are below it."
+
+/** Without the target's number, in bad-colour-in-alternative alone. */
+private const val LEGEND_WITHOUT_NUMBER = "The dashed line is the target. Red, hatched bars are below it."
 private const val SWITCH = "Show the other year | Button | clickable"
 private val QUARTERS = listOf("Q1", "Q2", "Q3", "Q4")
 private val POINTS_2025 =
@@ -67,11 +70,27 @@ class C27ChartsTest : TechniqueTest("C27") {
         Thread.sleep(600)
     }
 
-    /** Tab until [id] has keyboard focus; the first Tab can be used up leaving touch mode. */
+    /**
+     * Reads [read] every 200 ms for up to three seconds until it is
+     * [wanted], and gives the last reading. After a key it is the wanted
+     * stop that is waited for, and not a change: the first Tab can be used
+     * up leaving touch mode, and changes nothing.
+     */
+    private fun <T> waitFor(wanted: T, read: () -> T): T {
+        val end = System.currentTimeMillis() + 3_000
+        var last = read()
+        while (last != wanted && System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            last = read()
+        }
+        return last
+    }
+
+    /** Tab until [id] has keyboard focus. */
     private fun tabTo(id: String) {
         for (i in 0 until 8) {
             key("TAB")
-            if (revealed(id).isFocused) return
+            if (waitFor(true) { revealed(id).isFocused }) return
         }
         throw AssertionError("Tab did not reach $id")
     }
@@ -154,15 +173,20 @@ class C27ChartsTest : TechniqueTest("C27") {
     fun tabGoesRoundBackAndTheButtonAndToNoPoint() {
         open("good-data-points")
         val focused = { all().filter { it.isFocused && it.name().isNotEmpty() }.map { it.name() } }
+        val back = listOf("Back")
+        val button = listOf("Show the other year")
         // The first Tab can be used up leaving touch mode.
         var tabs = 0
-        while (focused() != listOf("Back") && tabs++ < 3) key("TAB")
-        assertEquals("the first stop", listOf("Back"), focused())
-        val round = (1..2).map {
+        while (focused() != back && tabs++ < 3) {
             key("TAB")
-            focused()
+            waitFor(back, focused)
         }
-        assertEquals(listOf(listOf("Show the other year"), listOf("Back")), round)
+        assertEquals("the first stop", back, focused())
+        val round = listOf(button, back).map {
+            key("TAB")
+            waitFor(it, focused)
+        }
+        assertEquals(listOf(button, back), round)
     }
 
     @Test
@@ -218,7 +242,7 @@ class C27ChartsTest : TechniqueTest("C27") {
     fun badColourInAlternativeNamesTheColourAndNeverTheBarsThatHaveIt() {
         open("bad-colour-in-alternative")
         assertEquals(
-            texts(TOP_2025 + listOf("Q1, 20 orders", "Q2, 35 orders", "Q3, 50 orders", "Q4, 80 orders") + LEGEND),
+            texts(TOP_2025 + listOf("Q1, 20 orders", "Q2, 35 orders", "Q3, 50 orders", "Q4, 80 orders") + LEGEND_WITHOUT_NUMBER),
             exampleNodes(),
         )
     }
@@ -228,19 +252,19 @@ class C27ChartsTest : TechniqueTest("C27") {
         val slug = "bad-stale-points"
         open(slug)
         assertEquals(texts(TOP_2025 + POINTS_2025 + LEGEND) + SWITCH, exampleNodes())
-        // Bars over 42 orders: Q3 and Q4 in 2025, Q1 and Q3 in 2024.
-        assertEquals(listOf(false, false, true, true), barsOver(slug, 42))
+        expectBars(slug, THIS_YEAR)
         assertTrue(switchOf(slug).performAction(AccessibilityNodeInfo.ACTION_CLICK))
         waitForTitle(slug, "Orders in 2024")
-        assertEquals("the other year's bars are drawn", listOf(true, false, true, false), barsOver(slug, 42))
+        expectBars(slug, LAST_YEAR)
         assertEquals(texts(TOP_2024 + POINTS_2025 + LEGEND) + SWITCH, exampleNodes())
         // Positive control: good-data-points draws the same bars after the
         // same action, and its points follow.
         val good = "good-data-points"
         open(good)
+        expectBars(good, THIS_YEAR)
         assertTrue(switchOf(good).performAction(AccessibilityNodeInfo.ACTION_CLICK))
         waitForTitle(good, "Orders in 2024")
-        assertEquals(listOf(true, false, true, false), barsOver(good, 42))
+        expectBars(good, LAST_YEAR)
         assertEquals(texts(TOP_2024 + POINTS_2024 + LEGEND) + SWITCH, exampleNodes())
     }
 
@@ -287,15 +311,28 @@ class C27ChartsTest : TechniqueTest("C27") {
         return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 
-    /** Whether each quarter's bar is drawn at the height of [orders]. */
-    private fun barsOver(slug: String, orders: Int): List<Boolean> {
+    /**
+     * Checks the height of each bar of [slug] on the screen, in orders, to
+     * within 2, which is 3 dp. A bar's top is the highest row of pixels, as
+     * wide as the bar, that is drawn from side to side: a hatched bar's
+     * outline is such a row, and its hatching is not, nor are the target's
+     * dashes.
+     */
+    private fun expectBars(slug: String, orders: List<Int>) {
         val shot = Shot(slug)
         val c = shot.chart
-        return QUARTERS.indices.map { i ->
-            val x = c.left + c.width() * (i + 0.5f) / 4
-            val y = c.top + c.height() * (1 - orders.toFloat() / MOST) - 3 * shot.dp
-            !near(shot.at(x, y), shot.page)
+        val slot = c.width() / 4f
+        val drawn = QUARTERS.indices.map { i ->
+            val xs = (c.left + slot * i + 11 * shot.dp).toInt()..(c.left + slot * (i + 1) - 11 * shot.dp).toInt()
+            val top = (c.top until c.bottom).firstOrNull { y ->
+                xs.all { x -> !near(shot.at(x.toFloat(), y.toFloat()), shot.page) }
+            } ?: c.bottom
+            (c.bottom - top) * MOST.toFloat() / c.height()
         }
+        assertTrue(
+            "$slug: bars as tall as $drawn orders, expected $orders",
+            drawn.zip(orders).all { (d, o) -> abs(d - o) <= 2 },
+        )
     }
 
     /** What the two lines of [slug] look like. */

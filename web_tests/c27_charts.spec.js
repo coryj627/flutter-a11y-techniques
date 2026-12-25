@@ -9,7 +9,13 @@ import { decodePng } from './vo/v02_png.js';
 
 const { open } = technique('C27', { ready: exampleHeading, settle: 600 });
 
-const LEGEND = 'The dashed line is the target. Red, hatched bars are below it.';
+// Every test on a page as wide as a phone, at three pixels to the CSS pixel,
+// so that a bar's top is a sharp edge in a screenshot.
+test.use({ viewport: { width: 400, height: 900 }, deviceScaleFactor: 3 });
+
+const LEGEND = 'The dashed line is the target, 40 orders. Red, hatched bars are below it.';
+// Without the target's number, in bad-colour-in-alternative alone.
+const LEGEND_WITHOUT_NUMBER = 'The dashed line is the target. Red, hatched bars are below it.';
 const POINTS_2025 = [
   'Q1, 20 orders, below target', 'Q2, 35 orders, below target', 'Q3, 50 orders', 'Q4, 80 orders',
 ];
@@ -27,6 +33,8 @@ const YEAR = {
   2025: ['Orders in 2025', 'Q4 had the most orders.'],
   2024: ['Orders in 2024', 'Q3 had the most orders.'],
 };
+// What the bars show, Q1 to Q4.
+const BARS = { 2025: [20, 35, 50, 80], 2024: [45, 15, 60, 30] };
 
 /**
  * Every node of Chromium's accessibility tree after the "Example" heading
@@ -128,11 +136,14 @@ test.describe('good examples', () => {
       await page.keyboard.press('Space');
     }],
   ]) {
-    test(`good-data-points: after ${how} on the button every point is the other year's`, async ({ page }) => {
+    test(`good-data-points: after ${how} on the button every bar and every point is the other year's`, async ({ page }) => {
       await open(page, 'good-data-points');
+      expect(await barsOf(page, 'good-data-points')).toEqual(BARS[2025]);
       await press(page);
       await expect(title(page, 'good-data-points')).toHaveText('Orders in 2024', { timeout: 3000 });
       expect(await exampleNodes(page)).toEqual([...texts([...YEAR[2024], ...POINTS_2024, LEGEND]), BUTTON]);
+      await page.waitForTimeout(500);
+      expect(await barsOf(page, 'good-data-points')).toEqual(BARS[2024]);
     });
   }
 });
@@ -162,37 +173,21 @@ test.describe('bad examples have their defect', () => {
   test('bad-colour-in-alternative: red bars are below the target, and no point says it is one', async ({ page }) => {
     await open(page, 'bad-colour-in-alternative');
     expect(await exampleNodes(page)).toEqual(
-      texts([...YEAR[2025], 'Q1, 20 orders', 'Q2, 35 orders', 'Q3, 50 orders', 'Q4, 80 orders', LEGEND]),
+      texts([...YEAR[2025], 'Q1, 20 orders', 'Q2, 35 orders', 'Q3, 50 orders', 'Q4, 80 orders', LEGEND_WITHOUT_NUMBER]),
     );
   });
 
   test('bad-stale-points: after the button the title and the bars are 2024\'s and the points still 2025\'s', async ({ page }) => {
-    await page.setViewportSize({ width: 400, height: 900 });
     await open(page, 'bad-stale-points');
     expect(await exampleNodes(page)).toEqual([...texts([...YEAR[2025], ...POINTS_2025, LEGEND]), BUTTON]);
-    const before = await shoot(page);
-    const area = await chartBox(page, 'bad-stale-points');
+    expect(await barsOf(page, 'bad-stale-points')).toEqual(BARS[2025]);
+    // The same click is what brings the points up to date in
+    // good-data-points, above: that test is this one's positive control.
     await button(page, 'bad-stale-points').click();
     await expect(title(page, 'bad-stale-points')).toHaveText('Orders in 2024', { timeout: 3000 });
     await page.waitForTimeout(500);
     expect(await exampleNodes(page)).toEqual([...texts([...YEAR[2024], ...POINTS_2025, LEGEND]), BUTTON]);
-    // What is drawn: at the height of 40 to 50 orders, just over the
-    // target, 2025 has bars at Q3 and Q4 and 2024 at Q1 and Q3. Each bar's
-    // middle at 42 orders.
-    const after = await shoot(page);
-    expect(solidAt(before, area, 42)).toEqual([false, false, true, true]);
-    expect(solidAt(after, area, 42)).toEqual([true, false, true, false]);
-  });
-
-  test('bad-stale-points\' positive control: good-data-points draws the same bars after the same click, and its points follow', async ({ page }) => {
-    await page.setViewportSize({ width: 400, height: 900 });
-    await open(page, 'good-data-points');
-    const area = await chartBox(page, 'good-data-points');
-    expect(solidAt(await shoot(page), area, 42)).toEqual([false, false, true, true]);
-    await button(page, 'good-data-points').click();
-    await expect(pointOf(page, 'good-data-points', 'Q1')).toHaveText(POINTS_2024[0], { timeout: 3000 });
-    await page.waitForTimeout(500);
-    expect(solidAt(await shoot(page), area, 42)).toEqual([true, false, true, false]);
+    expect(await barsOf(page, 'bad-stale-points')).toEqual(BARS[2024]);
   });
 });
 
@@ -215,12 +210,24 @@ async function chartBox(page, slug) {
   return { x: first.x, y: first.y, width: last.x + last.width - first.x, height: first.height };
 }
 
-/** Whether each quarter's bar is as tall as `orders` or taller. */
-const solidAt = (shot, box, orders) => QUARTERS.map((_, i) => {
-  const x = box.x + (box.width * (i + 0.5)) / 4;
-  const y = box.y + box.height * (1 - orders / 80);
-  return shot.at(x, y - 3) !== PAGE.light;
+/**
+ * The number of orders each bar is as tall as, measured on `shot`: from the
+ * bottom of the chart up to the highest row of pixels, as wide as the bar,
+ * that is drawn from side to side. A hatched bar's outline is such a row,
+ * and its hatching is not; nor are the target's dashes. 80 orders are the
+ * chart's full height. A quarter with no such row gives 0.
+ */
+const barHeights = (shot, box, bg = PAGE.light) => QUARTERS.map((_, i) => {
+  const slot = box.width / 4;
+  const xs = [];
+  for (let x = box.x + slot * i + 10; x < box.x + slot * (i + 1) - 10; x += 1 / 3) xs.push(x);
+  const bottom = box.y + box.height;
+  for (let y = box.y + 1 / 6; y < bottom; y += 1 / 3) {
+    if (xs.every((x) => shot.at(x, y) !== bg)) return Math.round(((bottom - y) / box.height) * 80);
+  }
+  return 0;
 });
+const barsOf = async (page, slug) => barHeights(await shoot(page), await chartBox(page, slug));
 
 function luminance(c) {
   const lin = (v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
@@ -235,7 +242,19 @@ const THIS_YEAR = [20, 35, 50, 80];
 const LAST_YEAR = [45, 15, 60, 30];
 
 test.describe('what is drawn, from Chromium\'s screenshots', () => {
-  test.use({ viewport: { width: 400, height: 900 }, deviceScaleFactor: 3 });
+  // The measuring itself: a bar left at the other year's height shows,
+  // whichever side of the target both heights are on.
+  test('a drawing with one bar at the old height is not taken for the new one', async () => {
+    const box = { x: 0, y: 0, width: 320, height: 120 };
+    const drawing = (orders) => ({
+      at: (x, y) => {
+        const inBar = x % 80 >= 8 && x % 80 < 72;
+        return inBar && y >= 120 * (1 - orders[Math.floor(x / 80)] / 80) ? 0x4055a9 : PAGE.light;
+      },
+    });
+    expect(barHeights(drawing([45, 15, 60, 30]), box)).toEqual(BARS[2024]);
+    expect(barHeights(drawing([45, 35, 60, 30]), box)).toEqual([45, 35, 60, 30]);
+  });
 
   for (const scheme of ['light', 'dark']) {
     for (const [slug, shapes] of [['good-series-shapes', true], ['bad-colour-only', false]]) {

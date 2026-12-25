@@ -316,9 +316,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | [FL-870](#fl-870) | Flutter has no chart widget: a chart is drawn, and gives assistive technology nothing until the app says what each point is | All | Confirmed (source read) |
-| [FL-871](#fl-871) | A chart redrawn through `CustomPainter(repaint:)` keeps the old semantics, unless something beside it is laid out in the same frame | All | Confirmed |
+| [FL-871](#fl-871) | A chart redrawn through `CustomPainter(repaint:)` can keep the old semantics: they follow only when something else in the frame has the chart's part of the tree built again | All | Confirmed |
 | [FL-872](#fl-872) | A painted node drops `attributedLabel` and its like, and `customSemanticsActions`, without a word | All | Confirmed |
-| [FL-873](#fl-873) | A painter's nodes are one flat list: they cannot be grouped, by series for example | All | Confirmed (source read) |
+| [FL-873](#fl-873) | The nodes of one painter are a flat list: a point cannot hold other points, so they cannot be grouped by series | All | Confirmed (source read) |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -6231,8 +6231,10 @@ yet), **Fixed in x.y** (verified on that version).
   to be on the screen that is shown. A `/` route with two Arabic overrides
   on it, lying under an English screen opened by its URL, made VoiceOver
   say that screen's button as "Switch زر"; with `/` empty it said "Switch
-  Button". It ended with the launch: in the two launches after one that had
-  opened an Arabic fixture the button was "Switch Button".
+  Button". Later launches did not have it: in the two launches after one
+  that had opened an Arabic fixture the button was "Switch Button". The
+  launch with the fixture was not itself listened to, so that the override
+  ended with that launch is inferred.
 - Upstream issue: not searched yet (D25).
 
 ## FL-361
@@ -12131,7 +12133,8 @@ yet), **Fixed in x.y** (verified on that version).
 
 - Status: Confirmed (source read), Flutter 3.47.5, all platforms: no class
   in `packages/flutter/lib/src` is a chart. That a drawing alone gives
-  nothing is asserted by C27's `bad-nothing-exposed` on every layer.
+  nothing is asserted by C27's `bad-nothing-exposed` in the widget tests,
+  in the web, Android and iOS trees, and in VoiceOver's walk on iOS.
 - WCAG: 1.1.1 Non-text Content.
 - What happens: the iOS reference repository's Charts technique starts from
   Swift Charts, which gives each mark an accessibility element of its own,
@@ -12151,12 +12154,14 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-871
 
-**A chart redrawn through `CustomPainter(repaint:)` keeps the old semantics, unless something beside it is laid out in the same frame.**
+**A chart redrawn through `CustomPainter(repaint:)` can keep the old semantics: they follow only when something else in the frame has the chart's part of the tree built again.**
 
 - Status: Confirmed, Flutter 3.47.5. Found in the C27 probe
   (`docs/evidence/probes/c27/`, fixtures p05 to p08, p23 and p24).
   Asserted by C27's SDK-alone widget tests ("a repaint: listenable …") and
-  by `bad-stale-points` on every layer. SDK source read:
+  by `bad-stale-points` in the widget tests, in the web, Android and iOS
+  trees, and with TalkBack and VoiceOver on iOS (VoiceOver on the web is
+  not recorded yet). SDK source read:
   `RenderCustomPaint` adds `markNeedsPaint` as the painter's listener and
   nothing that marks its semantics (`rendering/custom_paint.dart`).
 - WCAG: 1.1.1 Non-text Content (F20, an alternative that is not updated).
@@ -12208,13 +12213,14 @@ yet), **Fixed in x.y** (verified on that version).
   (`LocaleStringAttribute`, `SpellOutStringAttribute`), and a point can
   have no custom action.
 - Workaround, in the SDK: `label`, `value` and `hint`, which are kept. For
-  the rest, a `Semantics` widget of the point's size over the drawing (C27
-  probe, fixture p04, measured with a label and a value only).
+  the rest, a `Semantics` widget, which keeps them (the widget test above;
+  fixture p18 for `attributedLabel`). Laying one of each point's size over
+  the drawing was not tried.
 - Upstream issue: not searched yet (D25).
 
 ## FL-873
 
-**A painter's nodes are one flat list: they cannot be grouped, by series for example.**
+**The nodes of one painter are a flat list: a point cannot hold other points, so they cannot be grouped by series.**
 
 - Status: Confirmed (source read), Flutter 3.47.5: `semanticsBuilder`
   returns a `List<CustomPainterSemantics>`, a `CustomPainterSemantics` has
@@ -12222,11 +12228,15 @@ yet), **Fixed in x.y** (verified on that version).
   node (`rendering/custom_paint.dart`).
 - WCAG: 1.3.1 Info and Relationships is the criterion; no failure is
   claimed.
-- What happens: a chart with two series cannot expose one group for each
-  with its points inside. A named group round the whole chart is a widget
-  (`Semantics(container: true, label:)`), and off the web it is a stop of
-  its own before the points and not a group
-  ([FL-320](#fl-320); C27 probe, fixture p12).
+- What happens: one painter cannot give a group for each series with its
+  points inside. A `Semantics(container: true, label:)` round a whole
+  `CustomPaint` is a named group on the web (C27 probe, fixture p12). Off
+  the web there is no named group: the name is a stop of its own before the
+  points ([FL-320](#fl-320); p12).
+- Not tried: a `CustomPaint` for each series, each in a labelled container
+  of its own; and `traversalParentIdentifier` and
+  `traversalChildIdentifier` on the points, which a painted node keeps
+  (source read).
 - Effect: the reader of a point has to hear its series from the point.
 - Workaround, in the SDK: name the series in every point's label. C27
   `good-series-shapes` has one point for each quarter that says both

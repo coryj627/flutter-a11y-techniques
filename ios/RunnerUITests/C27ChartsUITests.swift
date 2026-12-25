@@ -21,7 +21,9 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     "Q1, this year 20, last year 45 orders", "Q2, this year 35, last year 15 orders",
     "Q3, this year 50, last year 60 orders", "Q4, this year 80, last year 30 orders",
   ]
-  private static let legend = "The dashed line is the target. Red, hatched bars are below it."
+  private static let legend = "The dashed line is the target, 40 orders. Red, hatched bars are below it."
+  /// Without the target's number, in bad-colour-in-alternative alone.
+  private static let legendWithoutNumber = "The dashed line is the target. Red, hatched bars are below it."
   private static let button = "Show the other year"
   private static let thisYear = [20, 35, 50, 80]
   private static let lastYear = [45, 15, 60, 30]
@@ -115,16 +117,24 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
 
   func testBadNothingExposedHasNoElementForTheChart() {
     open("bad-nothing-exposed")
-    XCTAssertEqual(element("c27-bad-nothing-exposed-title").label, "Orders in 2025")
-    XCTAssertEqual(element("c27-bad-nothing-exposed-legend").label, Self.legend)
-    let texts = app.staticTexts.allElementsBoundByIndex.map(\.label)
-    let quarter = { (label: String) in Self.quarters.contains { label.hasPrefix("\($0), ") || label == $0 } }
-    XCTAssertEqual(texts.filter(quarter), [], "no quarter")
-    for n in Self.thisYear { XCTAssertFalse(texts.contains { $0.contains("\(n) orders") || $0 == "\(n)" }, "\(n) in \(texts)") }
+    // Every text on the screen, compared as a set: one of a point, or a
+    // name for the chart, would be one too many. A set, because painted
+    // points can come after later texts in XCUITest's order; the empty
+    // labels are texts that say nothing (F06).
+    func words() -> Set<String> {
+      Set(app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty })
+    }
+    func screen(_ slug: String, _ content: [String]) -> Set<String> {
+      Set([Self.titles[slug]!, "\(slug.hasPrefix("good") ? "Good" : "Bad") example for Charts. Widgets layer.", "Example"]
+        + (Self.defects[slug].map { ["Defect: \($0)"] } ?? []) + content)
+    }
+    XCTAssertEqual(words(), screen("bad-nothing-exposed", Self.top2025 + [Self.legend]))
+    // A chart exposed as a named image is no static text: S02's good chart
+    // is one, and this query finds it there.
     XCTAssertEqual(app.images.count, 0, "no image")
-    // The control: the same search finds the quarters where they are.
+    // The control: the same reading has the four points where there are any.
     open("good-data-points")
-    XCTAssertEqual(app.staticTexts.allElementsBoundByIndex.map(\.label).filter(quarter), Self.points2025)
+    XCTAssertEqual(words(), screen("good-data-points", Self.top2025 + Self.points2025 + [Self.legend]))
   }
 
   func testBadBareValuesIsFourNumbersWithNoQuarter() {
@@ -137,26 +147,26 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
   func testBadColourInAlternativeNamesTheColourAndNeverTheBarsThatHaveIt() {
     open("bad-colour-in-alternative")
     expectPoints("bad-colour-in-alternative", Self.colourless)
-    XCTAssertEqual(element("c27-bad-colour-in-alternative-legend").label, Self.legend)
+    XCTAssertEqual(element("c27-bad-colour-in-alternative-legend").label, Self.legendWithoutNumber)
   }
 
   func testBadStalePointsKeepsTheFirstYearsPointsUnderTheOtherYearsBars() {
     let slug = "bad-stale-points"
     open(slug)
     expectPoints(slug, Self.points2025)
-    // Bars over 42 orders: Q3 and Q4 in 2025, Q1 and Q3 in 2024.
-    XCTAssertEqual(barsOver(slug, 42), [false, false, true, true])
+    expectBars(slug, Self.thisYear)
     element("c27-\(slug)-switch").tap()
     waitForTitle(slug, "Orders in 2024")
-    XCTAssertEqual(barsOver(slug, 42), [true, false, true, false], "the other year's bars are drawn")
+    expectBars(slug, Self.lastYear)
     expectPoints(slug, Self.points2025, "after the tap")
     // Positive control: good-data-points draws the same bars after the same
     // tap, and its points follow.
     let good = "good-data-points"
     open(good)
+    expectBars(good, Self.thisYear)
     element("c27-\(good)-switch").tap()
     waitForTitle(good, "Orders in 2024")
-    XCTAssertEqual(barsOver(good, 42), [true, false, true, false])
+    expectBars(good, Self.lastYear)
     expectPoints(good, Self.points2024, "after the tap")
   }
 
@@ -223,15 +233,24 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
 
   private static func hex(_ c: UInt32) -> String { String(format: "%06X", c) }
 
-  /// Whether each quarter's bar is drawn at the height of `orders`.
-  private func barsOver(_ slug: String, _ orders: Int) -> [Bool] {
+  /// Checks the height of each bar of `slug` on the screen, in orders, to
+  /// within 2, which is 3 points. A bar's top is the highest row of pixels,
+  /// as wide as the bar, that is drawn from side to side: a hatched bar's
+  /// outline is such a row, and its hatching is not, nor are the target's
+  /// dashes.
+  private func expectBars(_ slug: String, _ orders: [Int], file: StaticString = #filePath, line: UInt = #line) {
     let shot = shot(slug)
     let c = shot.chart
-    return (0..<4).map { i in
-      let x = c.minX + c.width * (CGFloat(i) + 0.5) / 4
-      let y = c.minY + c.height * (1 - CGFloat(orders) / CGFloat(Self.most)) - 3
-      return !Self.near(shot.at(x, y), shot.page)
+    let slot = c.width / 4, page = shot.page
+    let drawn = (0..<4).map { i -> Double in
+      let xs = Array(stride(from: c.minX + slot * CGFloat(i) + 11, to: c.minX + slot * CGFloat(i + 1) - 11, by: 0.5))
+      let top = stride(from: c.minY, to: c.maxY, by: 0.5).first { y in
+        xs.allSatisfy { !Self.near(shot.at($0, y), page) }
+      } ?? c.maxY
+      return Double((c.maxY - top) / c.height) * Double(Self.most)
     }
+    XCTAssertTrue(zip(drawn, orders).allSatisfy { abs($0 - Double($1)) <= 2 },
+                  "\(slug): bars as tall as \(drawn) orders, expected \(orders)", file: file, line: line)
   }
 
   private func checkLines(_ slug: String, shapes: Bool) {
@@ -352,7 +371,7 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     ("bad-bare-values", false, top2025 + bareValues + [legend]),
     // Red bars are below the target; no point says that it is one.
     ("bad-colour-in-alternative", false,
-     top2025 + colourless + [legend]),
+     top2025 + colourless + [legendWithoutNumber]),
     ("bad-stale-points", false, top2025 + points2025 + [legend, "\(button) Button"]),
     // After the tap the title is 2024's, and the points are still 2025's.
     ("bad-stale-points", true, top2024 + points2025 + [legend, "\(button) Button"]),
@@ -360,7 +379,9 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
 
   private static let defects = [
     "bad-nothing-exposed":
-      "A screen reader goes from the text above the chart to the text under it: no quarter and no number is read.",
+      "A screen reader goes from the text above the chart to the text under it: no quarter's number of orders is read. "
+      + "The chart has no data points, and the numbers and quarters round it are hidden from the screen reader, "
+      + "as they are in the good chart.",
     "bad-bare-values": "A screen reader reads four numbers of orders and never which quarter each one is for.",
     "bad-colour-in-alternative":
       "A screen reader says that red bars are below the target, and never which quarters those are.",

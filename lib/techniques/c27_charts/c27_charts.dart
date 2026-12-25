@@ -13,26 +13,38 @@ final c27Charts = Technique(
   platforms: const {
     AppPlatform.android: PlatformStatus.applies(
       note:
-          'The year button of the good example draws a focus outline of its '
-          'own, because Material\'s focus tint is too faint (FL-430).',
+          'Flutter has no chart widget, so the app exposes each point '
+          '(FL-870), and the points of one painter cannot be grouped by '
+          'series (FL-873). The year button of the good example draws a '
+          'focus outline of its own, because Material\'s focus tint is too '
+          'faint (FL-430).',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
-          'Flutter has no counterpart of iOS\'s audio graphs (FL-025), which '
-          'the iOS reference does not ask for. The year button of the good '
-          'example draws a focus outline of its own, because Material\'s '
-          'focus tint is too faint (FL-430).',
+          'Flutter has no chart widget, so the app exposes each point '
+          '(FL-870), and the points of one painter cannot be grouped by '
+          'series (FL-873). Flutter has no counterpart of iOS\'s audio '
+          'graphs (FL-025), which the iOS reference does not ask for. The '
+          'year button of the good example draws a focus outline of its own, '
+          'because Material\'s focus tint is too faint (FL-430).',
     ),
     AppPlatform.web: PlatformStatus.applies(
       note:
-          'The year button of the good example draws a focus outline of its '
-          'own, because Material\'s focus tint is too faint (FL-430). A '
-          'Material button\'s text can lose contrast while a mouse button is '
-          'held on it (FL-515).',
+          'Flutter has no chart widget, so the app exposes each point '
+          '(FL-870), and the points of one painter cannot be grouped by '
+          'series (FL-873). The year button of the good example draws a '
+          'focus outline of its own, because Material\'s focus tint is too '
+          'faint (FL-430). A Material button\'s text can lose contrast while '
+          'a mouse button is held on it (FL-515).',
     ),
   },
   wcag: const [
     WcagCriterion('1.1.1', 'Non-text Content', 'non-text-content'),
+    WcagCriterion(
+      '1.3.3',
+      'Sensory Characteristics',
+      'sensory-characteristics',
+    ),
     WcagCriterion('1.4.1', 'Use of Color', 'use-of-color'),
   ],
   sources: const [
@@ -92,7 +104,9 @@ final c27Charts = Technique(
       variant: ExampleVariant.widgets,
       defect:
           'A screen reader goes from the text above the chart to the text '
-          'under it: no quarter and no number is read.',
+          'under it: no quarter\'s number of orders is read. The chart has '
+          'no data points, and the numbers and quarters round it are hidden '
+          'from the screen reader, as they are in the good chart.',
       builder: (_) => const BadNothingExposed(),
     ),
     TechniqueExample.bad(

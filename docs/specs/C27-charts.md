@@ -26,6 +26,12 @@ is told by colour alone, in the drawing or in the words.
 | --- | --- | --- |
 | Applies | Applies | Applies |
 
+Limitations the good examples meet: Flutter has no chart widget, so the
+app exposes each point ([FL-870](../flutter-limitations.md#fl-870)), and
+the points of one painter cannot be grouped by series
+([FL-873](../flutter-limitations.md#fl-873)), so each point of the line
+chart names both.
+
 One mechanism, `CustomPainter.semanticsBuilder` used as its documentation
 says, gives the same points on all three. It is not a custom solution: the
 points are text, with no role, state, focus, key or action (section 5).
@@ -36,8 +42,9 @@ Charts technique does not ask for one, so no requirement of section 4 is
 unmet (the principal's decision).
 
 The year button of `good-data-points` is a `TextButton`. Its own focus tint
-is under 3:1 on all three platforms ([FL-430](../flutter-limitations.md#fl-430)),
-so its `style` adds an outline. On the web a Material button's text can
+is under 3:1, measured in widget tests
+([FL-430](../flutter-limitations.md#fl-430)), so its `style` adds an
+outline on every platform. On the web a Material button's text can
 fall under 4.5:1 while a mouse button is held on it
 ([FL-515](../flutter-limitations.md#fl-515), measured on an
 `OutlinedButton`, not on this one). Neither is one of section 4's
@@ -48,6 +55,7 @@ requirements.
 | Criterion | Why it applies |
 | --- | --- |
 | [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content) | A chart is non-text content, and needs "a text alternative that serves the equivalent purpose". A drawing with none (`bad-nothing-exposed`) fails it. So does an alternative that leaves out what the chart says: which quarter a number is for (`bad-bare-values`), what a colour means for each bar (`bad-colour-in-alternative`, W3C failure F13), or the numbers now drawn (`bad-stale-points`, W3C failure F20) |
+| [1.3.3 Sensory Characteristics](https://www.w3.org/TR/WCAG22/#sensory-characteristics) | What the page says about a chart must not rely on shape and colour alone. "Red, hatched bars are below it" does where nothing else says which bars those are, so `bad-colour-in-alternative` fails it (F13, whose title names 1.1.1, 1.3.3 and 1.4.1). `good-data-points` has the same words and does not fail it: its points say "below target", and the target's number is in the text |
 | [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color) | Colour must not be "the only visual means of conveying information". Two lines that differ in hue alone fail it (`bad-colour-only`). Understanding 1.4.1 counts a difference in lightness of 3:1 or more as a second means, so the red and the green here are under 3:1 apart, and each is 3:1 or more on the page so that 1.4.11 is not failed as well |
 
 ## 4. Source requirements
@@ -58,7 +66,7 @@ requirements.
 | R2 | Each data point has a meaningful label and value | [iOS: Charts](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Charts.md) |
 | R3 | Colour is not the only cue: shapes, patterns or text tell series and statuses apart as well | iOS Charts, [Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html), [G111](https://www.w3.org/WAI/WCAG22/Techniques/general/G111) |
 | R4 | The alternative says what a colour means for each item, and not only that some are red | [F13](https://www.w3.org/WAI/WCAG22/Techniques/failures/F13) |
-| R5 | A brief description, and the full data in text or point by point | [G95](https://www.w3.org/WAI/WCAG22/Techniques/general/G95), [G92](https://www.w3.org/WAI/WCAG22/Techniques/general/G92), [Android Compose: Text Alternatives](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/content/TextAlternatives.md) |
+| R5 | A brief description, and the full data in the app's text nearby, or on a screen that a control nearby opens | [G95](https://www.w3.org/WAI/WCAG22/Techniques/general/G95), [G92](https://www.w3.org/WAI/WCAG22/Techniques/general/G92), [Android Compose: Text Alternatives](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/content/TextAlternatives.md) |
 | R6 | The alternative changes with the chart | [F20](https://www.w3.org/WAI/WCAG22/Techniques/failures/F20) |
 
 Neither Android repository has a chart document, and the APG has no chart
@@ -80,17 +88,36 @@ inline `svg` whose marks have names; it is not built or measured here.
 
 The bar chart shows made-up orders in four quarters, with a dashed line at
 a target of 40. A bar below the target is hatched as well as red; the text
-under the chart says so. The line chart shows this year and last year. The
-titles, the numbers, the quarters and the key are `Text`, so they follow
-the user's text size; the numbers and quarters that the points say are in
-`ExcludeSemantics`, so they are not read twice.
+under the chart says so, and says that the target is 40 orders. The line
+chart shows this year and last year. The title, and under the bar charts'
+title one sentence more, are the brief description.
+
+The full data is on the screen as `Text` (R5), for people who use no screen
+reader, and follows the user's text size: a number over each bar, the
+target's in the text under the chart, and under the line chart a row of
+four numbers for each line. The numbers and quarters are in
+`ExcludeSemantics`, because the points say them and they would be read
+twice.
+
+Two details keep a bad example's defect:
+
+- **The target's number.** "The dashed line is the target, 40 orders. Red,
+  hatched bars are below it." is under every bar chart but
+  `bad-colour-in-alternative`'s, which leaves the number out: with it, and
+  the points' numbers, a listener could work out which bars are below the
+  target.
+- **The rows of numbers under the line charts** begin with their line's
+  mark and have no name. `bad-colour-only` has the same card, and a row
+  named "This year" would tell its two lines apart without colour. As it
+  is, its rows too differ by colour alone; nothing says that they are in
+  the key's order.
 
 ### Good
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
 | `good-data-points` | Widgets layer | A bar chart with one node for each bar: "Q1, 20 orders, below target". A title, a sentence that says the chart's point, and a button that shows the other year; the points follow | `CustomPainter.semanticsBuilder`, one `CustomPainterSemantics(label:)` a quarter wide and the chart's full height for each bar; a new painter through `setState` | R1 to R6 |
-| `good-series-shapes` | Widgets layer | Two lines told apart by shape: solid with round markers, dashed with square ones, both in the key. One node for each quarter names both: "Q1, this year 20, last year 45 orders" | The same; dashes and squares drawn on the `Canvas` | R1, R2, R3, R5 |
+| `good-series-shapes` | Widgets layer | Two lines told apart by shape: solid with round markers, dashed with square ones, both in the key and before each line's row of numbers. One node for each quarter names both: "Q1, this year 20, last year 45 orders" | The same; dashes and squares drawn on the `Canvas` | R1, R2, R3, R5 |
 
 Neither is a custom solution
 ([custom-solutions.md](../custom-solutions.md#c27-charts)): Flutter has no
@@ -103,11 +130,15 @@ There is no Material or Cupertino variant: neither library has a chart, and
 
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
-| `bad-nothing-exposed` | No `semanticsBuilder`: a screen reader goes from the text above the chart to the text under it, and no quarter and no number is read | R1 | 1.1.1, on all three |
+| `bad-nothing-exposed` | No `semanticsBuilder`, so the chart has no points, and the numbers and quarters round it are hidden from assistive technology, as in the good chart: a screen reader goes from the text above the chart to the text under it, and no quarter's number of orders is read | R1, R5 | 1.1.1, on all three |
 | `bad-bare-values` | Each point says its number and never its quarter | R2 | 1.1.1, on all three |
 | `bad-colour-only` | Both lines are solid with round markers, in the chart and in the key: only red and green tell the years apart. The points are right | R3 | 1.4.1, on all three |
-| `bad-colour-in-alternative` | The text says that red bars are below the target, and no point says that it is one | R4 | 1.1.1 (F13), on all three |
+| `bad-colour-in-alternative` | The text says that red bars are below the target, and no point says that it is one | R4 | 1.1.1 and 1.3.3 (F13), on all three |
 | `bad-stale-points` | After the button the title and the bars are the other year's, and the points still say the first year's numbers | R6 | 1.1.1 (F20), on all three |
+
+`bad-nothing-exposed` has two causes and one defect. They are not
+separated, because readable numbers and quarters round the chart would
+themselves be its text alternative.
 
 What separates them from their neighbours: S02 `bad-no-label` is a picture
 with no name at all; here the picture is a set of numbers, and what is
@@ -132,11 +163,11 @@ Not built:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | The four guidelines on the good examples, light and dark. The whole list of nodes after the "Example" heading for every example. Each point: a label that starts with its quarter, no value, no role, no action, no focus. The button by tap, tap action, Enter and Space: the bars, read from pixels, and the points are the other year's. Tab stops. From pixels, light and dark: a bar below the target is hatched and one on it solid; every mark is 3:1 or more on the page; the two lines' shapes; red and green under 3:1 apart. 200% text at 320 by 640. Each bad example's defect. The SDK alone: FL-871, FL-872, the order of small points, and a right-to-left locale |
-| L3 web | Chromium's accessibility tree after the "Example" heading, whole, for every example, and again after the button by a click, Enter and Space. Points have no role, name attribute or tab stop, and lie side by side. `bad-stale-points`: the title and the bars (pixels) are 2024's and the points 2025's, with `good-data-points` as the control. The pixel checks of the widget tests, light and dark |
-| L3 Android | The named nodes after the "Example" heading, whole, for every example, and after the click action, a tap, and Tab then Enter. Points are `View`s with no action, and Tab goes round Back and the button and to no point. The stale points against the bars' pixels, with the control. The pixel checks, in the mode the emulator is in |
-| L3 iOS | Each point a static text with its label and no value, side by side; after a tap, and after two Tabs and Return, the other year's. No element of the chart in `bad-nothing-exposed`, with a control. The stale points against the bars' pixels, with the control. The pixel checks, in the mode the simulator is in |
-| L4 TalkBack | Focus moved to each point by action, each row judged as whole utterances: a point is one utterance, its label. After the click action: the title and the points again, right in `good-data-points` and stale in `bad-stale-points` |
+| L1 widget tests | The four guidelines on the good examples, light and dark. The whole list of nodes after the "Example" heading for every example. Each point: a label that starts with its quarter, no value, no role, no action, no focus. The button by tap, tap action, Enter and Space: each bar's own height, read from pixels, and the points are the other year's. Every number, the target's included, is visible text: in both years of the bar chart, and in both line charts, whose rows of numbers have a mark and no name. Tab stops. The button's focus outline, from pixels before and after focus: 2 pixels wide, 3:1 or more on the page. From pixels, light and dark: a bar below the target is hatched and one on it solid; every mark is 3:1 or more on the page; the two lines' shapes; red and green under 3:1 apart. 200% text at 320 by 640. Each bad example's defect. The SDK alone: FL-871, FL-872, the order of small points, and a right-to-left locale |
+| L3 web | Chromium's accessibility tree after the "Example" heading, whole, for every example, and again after the button by a click, Enter and Space. Points have no role, name attribute or tab stop, and lie side by side. Each bar's own height, measured from pixels, before and after the button. `bad-stale-points`: the title and the bars are 2024's and the points 2025's, with `good-data-points` as the control. The pixel checks of the widget tests, light and dark |
+| L3 Android | The named nodes after the "Example" heading, whole, for every example, and after the click action, a tap, and Tab then Enter. Points are `View`s with no action, and Tab goes round Back and the button and to no point. The stale points against each bar's height in pixels, with the control. The pixel checks, in the mode the emulator is in |
+| L3 iOS | Each point a static text with its label and no value, side by side; after a tap, and after two Tabs and Return, the other year's. In `bad-nothing-exposed` the screen's texts, compared as a set, are those round the chart and no other, and there is no image, with a control. The stale points against each bar's height in pixels, with the control. The pixel checks, in the mode the simulator is in |
+| L4 TalkBack | Focus moved to each point by action, each row judged as whole utterances: a point is one utterance, its label, with no role and no usage hint. After the click action: the title and the points again, right in `good-data-points` and stale in `bad-stale-points` |
 | L4 VoiceOver iOS | Every utterance of the screen, from its title to its end, as a whole list, for every example but `bad-colour-only`, and again after a tap for `good-data-points` and `bad-stale-points` |
 | L4 VoiceOver web | One move for each stop from the Back button to the last text, each judged whole as it is heard, with the chart's title in the page read after it, for the same examples, in Chromium and WebKit. `bad-stale-points` is walked only after the button |
 
@@ -149,10 +180,18 @@ What the web VoiceOver judge requires, and what it lets by
 
 | At a row | Required | Allowed beside it, never in its place |
 | --- | --- | --- |
-| A row where Guidepup logged the phrase from before the move | The same | That phrase, shown as `[as before]`: VoiceOver may have said it again, so the row is incomplete and recorded again, never right |
-| Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", also with a place, ", 3 of 5"; "To …, press Control-Option-…"; "Press Control-Option-Command-Slash …"); a macOS notification alone. A row where only these were heard is incomplete and recorded again. A notification read together with page speech spoils the row, unless a wrong phrase was heard |
+| Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help sentences ("You are currently on …", also with a place, ", 3 of 5"; "To …, press Control-Option-…"; "Press Control-Option-Command-Slash …"); a macOS notification alone. A row where only these were heard is incomplete and recorded again. A notification read together with page speech, during the row or after it, spoils the row, unless what was heard clean is wrong: a wrong phrase, one said twice, or one out of order |
 | A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts; no C27 recording has yet |
-| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | Not the selectable text help: it makes the row wrong |
+| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | The help for the text before, when it is the first thing heard: VoiceOver gives it at about the time of the next move. It is shown and not judged. Anywhere else the selectable text help makes the row wrong; so it does on the title, which follows the Back button |
+
+VoiceOver's last phrase is read from the start of each move, with
+Guidepup's own reading off, so that a phrase replaced while the move is
+awaited is heard. Once a row's listening has ended wrong, silence included,
+nothing heard later makes it anything else. The same words after an empty
+read were said again; said again with no empty read between, they cannot be
+told from silence. A stop too many is heard only before the last row: the
+walk does not move past it, and the tree tests read what is after it (on
+the web, in Chromium).
 
 "end of group" is not allowed anywhere: no C27 recording has heard it.
 
@@ -178,15 +217,17 @@ fixtures.
   ([FL-871](../flutter-limitations.md#fl-871), new; p05 to p08, p23, p24).
   The scoping brief expected the points to stay old. They do when nothing
   else changes; when a text beside the chart is laid out again in the same
-  frame, the points are built again with it. `bad-stale-points` changes its
-  title, so its chart is in a `Semantics(container: true)`, a node of its
+  frame, the points can be built again with it, and are then right. A text
+  changed inside a box of fixed size did not do it (widget test).
+  `bad-stale-points` changes its title, so its chart is in a `Semantics(container: true)`, a node of its
   own, which keeps the defect. The container is not the defect: with a new
   painter in the same container the points follow (p24).
 - **A painted node drops the attributed strings and custom actions**
   ([FL-872](../flutter-limitations.md#fl-872), new; p16, p17, p22).
-- **Nodes cannot be grouped by series**
+- **The nodes of one painter cannot be grouped by series**
   ([FL-873](../flutter-limitations.md#fl-873), new; source read), so each
-  point names both series.
+  point names both series. A painter for each series, each in a labelled
+  container of its own, was not tried.
 - **The order of the points** is by place on the screen (p09 to p11, p21):
   full-height points are one row, read left to right. Points as small as
   their marks are read by height, a rising line backwards; a `sortKey` on
