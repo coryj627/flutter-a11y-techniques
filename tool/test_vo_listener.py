@@ -316,11 +316,30 @@ console.log(JSON.stringify(at));""")
         self.assertEqual(got, ["first"])
 
     def test_an_actions_failure_is_the_first_wherever_a_read_fails_after_it(self):
-        # Thrown at once, by a promise, or by a promise in others, which the
-        # listener learns of some microtasks later (Codex, round 8); the next
-        # read, or the next wait, fails too, by a promise or thrown at once.
+        # Thrown at once, or by a promise; the next read, or the next wait, fails too.
         got = node("""
 const got = [];
+for (const action of [() => { throw new Error('action'); }, async () => { throw new Error('action'); }]) {
+  for (const next of ['read', 'wait']) {
+    let acted = false; let error = null;
+    const failing = (name) => async () => { if (acted && name === next) throw new Error(name); return ''; };
+    try {
+      await withListener({ readPhrase: failing('read'), wait: failing('wait') },
+        (ear) => ear.row(() => {}, () => { acted = true; return action(); }, 0));
+    } catch (e) { error = e.message; }
+    got.push(error);
+  }
+}
+console.log(JSON.stringify(got));""")
+        self.assertEqual(got, ["action"] * 4)
+
+    def test_an_action_and_the_next_read_or_wait_that_both_fail_at_once(self):
+        # Which of the two is reported is not promised (Codex, rounds 8 and
+        # 10). That the walk fails, that the row goes on, and that neither is
+        # left over is.
+        got = node("""
+const got = []; const left = [];
+process.on('unhandledRejection', (e) => left.push(e.message));
 const fails = async () => { throw new Error('action'); };
 const within = async () => fails();
 const actions = { 'thrown at once': () => { throw new Error('action'); }, rejected: fails, 'rejected through two': async () => within(),
@@ -328,22 +347,36 @@ const actions = { 'thrown at once': () => { throw new Error('action'); }, reject
 for (const [kind, action] of Object.entries(actions)) {
   for (const next of ['read', 'wait']) {
     for (const atOnce of [false, true]) {
-      let acted = false; let error = null;
-      const now = (name) => { if (acted && name === next) throw new Error(name); return ''; };
-      const failing = (name) => (atOnce ? () => now(name) : async () => now(name));
+      const vo = standIn(); const heard = []; let threw = null; let error = null; let due = false; let took = 0;
+      const once = (name, call) => () => {
+        if (!due || name !== next) return call();
+        due = false;
+        if (atOnce) throw new Error(name);
+        return Promise.reject(new Error(name));
+      };
       try {
-        await withListener({ readPhrase: failing('read'), wait: failing('wait') },
-          (ear) => ear.row(() => {}, () => { acted = true; return action(); }, 0));
+        await vo.run(withListener({ readPhrase: once('read', vo.readPhrase), wait: once('wait', vo.wait), now: vo.now }, async (ear) => {
+          const from = vo.now();
+          await ear.row((p, late) => heard.push([p, late]), () => {
+            due = true; vo.say('in the row', 480); vo.say('after', 700);
+            return action();
+          }, 500).catch((e) => { threw = e.message; });
+          took = vo.now() - from;
+          await vo.sleep(400);
+        }));
       } catch (e) { error = e.message; }
-      got.push([kind, next, atOnce, error]);
+      got.push([kind, next, atOnce, heard, [threw, error].every((e) => e === 'action' || e === next) && threw === error, took >= 500 && took < 600]);
     }
   }
 }
-console.log(JSON.stringify(got));""")
-        self.assertEqual(len(got), 16)
-        for *case, error in got:
+for (let i = 0; i < 5; i++) await new Promise((resolve) => { setImmediate(resolve); });
+console.log(JSON.stringify([got, left]));""")
+        self.assertEqual(got[1], [])
+        self.assertEqual(len(got[0]), 16)
+        for *case, heard, one_of_the_two, whole in got[0]:
             with self.subTest(case):
-                self.assertEqual(error, "action")
+                self.assertEqual(heard, [["in the row", False], ["after", True]])
+                self.assertEqual([one_of_the_two, whole], [True, True])
 
     def test_nothing_is_lost_while_the_event_loop_is_blocked(self):
         # Codex, round 9, on the real clock: the stand-in's stands still in a
@@ -392,18 +425,55 @@ console.log(JSON.stringify([released, between]));""")
         self.assertGreater(len(got[1]), 6)
         self.assertEqual([b for b in got[1] if b != [0, 0]], [])
 
-    def test_a_wait_that_fails_during_the_turn_is_not_left_over(self):
-        # An unhandled rejection would end node. It is thrown at the end.
+    def test_nothing_is_lost_when_work_is_due_with_the_end_of_the_wait(self):
+        # Codex, round 10, on the real clock. The read ends in the event
+        # loop's check phase. Then come 80 ms of work queued there, the wait's
+        # own timer (50 ms), 160 ms of work due just after it, and only then
+        # the next check phase: whatever the listener left to that would come
+        # after the wait, and nobody would read meanwhile.
         got = node("""
-let error = null; let acted = false; const left = [];
-process.on('unhandledRejection', (e) => left.push(e.message));
-const wait = () => (acted ? Promise.reject(new Error('wait')) : new Promise((resolve) => { setImmediate(resolve); }));
+const now = () => performance.now();
+const block = (ms) => { const end = now() + ms; while (now() < end); };
+const lost = []; let n = 0; let last = null; let waited = 0; let reading = 0;
+const readPhrase = async () => {
+  const began = now();
+  const stands = last && began - last.at <= reading + waited + 40;
+  if (last && !stands) lost.push([last.phrase, Math.round(began - last.at), Math.round(reading + waited)]);
+  const gave = stands ? last.phrase : 'something else';
+  await new Promise((resolve) => { setImmediate(resolve); setImmediate(() => block(80)); });
+  last = { phrase: `phrase ${n += 1}`, at: now() };
+  reading = now() - began;
+  return gave;
+};
+const wait = () => {
+  const began = now();
+  setTimeout(() => block(160), 52);
+  return new Promise((resolve) => { setTimeout(() => { waited = now() - began; resolve(); }, 50); });
+};
+await withListener({ readPhrase, wait, now }, async (ear) => { for (const ms of [0, 0, 600]) await ear.row(() => {}, () => {}, ms); });
+console.log(JSON.stringify([n, lost]));""")
+        self.assertGreater(got[0], 5)
+        self.assertEqual(got[1], [], "[phrase, ms it stood, ms promised]")
+
+    def test_a_waits_failure_is_not_replaced_by_a_later_one(self):
+        # Codex, round 10: the wait fails at once, and the action, still
+        # running, after 20 ms, with 80 ms of work before the next read.
+        got = node("""
+let acted = false; let once = false; let error = null;
+const block = (ms) => { const end = performance.now() + ms; while (performance.now() < end); };
+const readPhrase = () => new Promise((resolve) => { setImmediate(() => resolve('')); setImmediate(() => block(80)); });
+const wait = () => {
+  if (acted && !once) { once = true; return Promise.reject(new Error('wait')); }
+  return new Promise((resolve) => { setTimeout(resolve, 50); });
+};
 try {
-  await withListener({ readPhrase: async () => '', wait }, (ear) => ear.row(() => {}, () => { acted = true; }, 0));
+  await withListener({ readPhrase, wait }, (ear) => ear.row(() => {}, () => {
+    acted = true;
+    return new Promise((_, reject) => { setTimeout(() => reject(new Error('action')), 20); });
+  }, 200));
 } catch (e) { error = e.message; }
-for (let i = 0; i < 5; i++) await new Promise((resolve) => { setImmediate(resolve); });
-console.log(JSON.stringify([error, left]));""")
-        self.assertEqual(got, ["wait", []])
+console.log(JSON.stringify(error));""")
+        self.assertEqual(got, "wait")
 
     def test_a_read_already_under_way_does_not_count(self):
         # A row() called, or an action that ends, while a read is under way:

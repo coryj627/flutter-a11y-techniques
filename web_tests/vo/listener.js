@@ -32,10 +32,10 @@
 // - No failure within a row cuts it short, its action's neither: it is kept
 //   as it happens, the row is listened to and closed as any other, and then
 //   the first failure is thrown. (A command that failed may still have been
-//   sent.) First is the first that the listener learned of; that of an action
-//   which fails as it is called comes before the next wait's or read's. Only
-//   a poller that has given up, below, ends a row early. Once anything has
-//   failed no further row begins, and the walk fails.
+//   sent.) First is the first that the listener learned of: of two failures
+//   that come close together it may be either, since the walk fails anyway.
+//   Only a poller that has given up, below, ends a row early. Once anything
+//   has failed no further row begins, and the walk fails.
 //
 // What is promised: a phrase that stands for one wait and two reads is never
 // lost, from the first action until the walk has ended. (Two, since a read
@@ -78,29 +78,19 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
     const released = waiting.filter(some);
     waiting = waiting.filter((w) => !released.includes(w));
     for (const w of released) w.done();
-    return released.length > 0;
   };
-  // One whole turn of the event loop: what has already failed is then kept,
-  // through however many promises. What is still running is not waited for.
-  const turn = () => new Promise((resolve) => { setImmediate(resolve); });
   const throwFailure = () => {
     if (failure) throw failure.error;
   };
-  /** Gives { value } or { error } of `call()`, and never fails. */
-  const outcome = async (call) => {
+  /** Gives { value } of `call()`, or null if it failed: that is kept as it happens, if it is the first. */
+  const survives = async (call) => {
     try {
       return { value: await call() };
     } catch (error) {
-      return { error };
+      failure ??= { error };
+      return null;
     }
   };
-  /** Gives an outcome back, or null if it is a failure: that is kept, if it is the first. */
-  const keep = (done) => {
-    if (!('error' in done)) return done;
-    failure ??= done;
-    return null;
-  };
-  const survives = async (call) => keep(await outcome(call));
   const mustBeClosed = () => {
     if (open) failure ??= { error: new Error('a row had not closed: await each row() before the next, and before the walk ends') };
   };
@@ -122,13 +112,9 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
       const began = now();
       for (const w of waiting) w.open = w.ready(began);
       reads = (await survives(read)) ? 0 : reads + 1;
-      const released = reads === 0 && release((w) => w.open);
+      if (reads === 0) release((w) => w.open);
       if (over) return;
-      // Within the wait, so that the turn adds nothing to the time between two
-      // reads; and a wait's failure is kept after both.
-      const pause = outcome(wait);
-      if (released) await turn();
-      waits = keep(await pause) ? 0 : waits + 1;
+      waits = (await survives(wait)) ? 0 : waits + 1;
       if (Math.max(reads, waits) >= giveUpAfter) {
         gaveUp = true;
         release(() => true);
