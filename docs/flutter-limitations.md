@@ -12166,6 +12166,9 @@ yet), **Fixed in x.y** (verified on that version).
   index 1. They are not used in C17: such a list keeps the slides beside
   the shown one built, and Tab went to the button of all five (probe
   fixture `c23`).
+- Android (Pixel_10a emulator, Android 17): the list of `c23` has a
+  collection of 1 by 5; `PageView` and `CarouselView` have none
+  (`android-tree.txt`).
 - Effect: which slide this is, and of how many, is told only if the app
   says so.
 - Workaround, in the SDK: a visible text, "Slide 2 of 5", with
@@ -12215,7 +12218,9 @@ yet), **Fixed in x.y** (verified on that version).
   live region. A `TabPageSelectorIndicator`, one dot, has no semantics: a
   row of them says nothing (C17 `bad-dots-only`).
 - Effect: under a carousel, a screen reader user hears of a tab where there
-  is none, and is not told when it changes.
+  is none, and is not told when it changes. On Android 17 and iOS 27.2 the
+  row is a plain text, "Tab 2 of 5", as well (`android-tree.txt`,
+  `ios.txt`).
 - Workaround, in the SDK: a visible text, "Slide 2 of 5" (C17's good
   examples). `ExcludeSemantics` round the dots, with that text beside
   them, was not tried.
@@ -12238,7 +12243,8 @@ yet), **Fixed in x.y** (verified on that version).
   to slide 2's, which is drawn 0 pixels wide at the view's far edge and has
   no semantics node. Enter there presses it: slide 2 is saved while slide 1
   is shown. In Chromium the browser's focus stays on slide 1's button
-  meanwhile.
+  meanwhile. On Android 17 Flutter's focus is on slide 2's button too, and
+  no node of slide 2 is in the tree (`android-tree.txt`).
 - The other forms (`flutter_forms.txt`; view 368 and 379.4 wide): the same
   with `infinite: true` and without `itemSnapping`. With more than one
   weight (`[1, 1]`, `[7, 1]`, `[1, 7, 1]`, `[3, 2, 1]`) and with
