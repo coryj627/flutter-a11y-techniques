@@ -2278,7 +2278,8 @@ yet), **Fixed in x.y** (verified on that version).
 **On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, until the app is started again.**
 
 - Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
-  the iOS 26.5 simulator on CI. Not checked on an iPhone. Found with FL-048,
+  the iOS simulator (26.5 on CI, 27.2 locally). Not checked on an iPhone.
+  Found with FL-048,
   the one case known in which the framework sends such an update.
 - WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
 - What happens: the app is drawn as before, but its accessibility tree
@@ -2302,9 +2303,12 @@ yet), **Fixed in x.y** (verified on that version).
 - It does not come back: not in 45 seconds, nor after a key, a tap, Home
   and back, a layout-changed or screen-changed notification, or setting the
   view's `accessibilityElements` again. The next launch has it.
-- Effect: VoiceOver has no element of the app left to read until the app
-  is closed and opened again. **DRAFT: this is from the tree; what VoiceOver
-  does is to be added from the second VoiceOver run.**
+- Effect: VoiceOver has no element of the app left to read. On the iOS 27.2
+  simulator, on a screen of Flutter's own widgets with a menu open, the tree
+  went about three seconds after VoiceOver was switched on. Each of the
+  eighteen moves to the next element after that said only "Flutter A11Y
+  Techniques Demo open", the app's name and the page's title; no line,
+  button or menu item of the page was read.
 - Reproduce: as FL-048, with different numbers of elements on the page until
   the tree goes; or send with `FlutterView.updateSemantics` an update in
   which a node names a child that was never sent.
