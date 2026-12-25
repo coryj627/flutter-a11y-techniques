@@ -1,6 +1,6 @@
 # Spec: C07 Tabs
 
-Status: Draft 1 (2026-12-24), written with the build. Wave 8, navigation
+Status: Draft 2 (2026-12-24), after the first review. Wave 8, navigation
 and complex components. Flutter pin: 3.47.5.
 
 Tabs are a row of labels, one of them open, each of which shows a panel of
@@ -30,16 +30,23 @@ the panel.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Limitation ([FL-850](../flutter-limitations.md#fl-850)) | Limitation ([FL-850](../flutter-limitations.md#fl-850)) | Limitation ([FL-851](../flutter-limitations.md#fl-851), [FL-852](../flutter-limitations.md#fl-852), [FL-853](../flutter-limitations.md#fl-853)) |
+| Limitation ([FL-850](../flutter-limitations.md#fl-850)) | Limitation ([FL-850](../flutter-limitations.md#fl-850), [FL-320](../flutter-limitations.md#fl-320)) | Limitation ([FL-851](../flutter-limitations.md#fl-851), [FL-852](../flutter-limitations.md#fl-852), [FL-853](../flutter-limitations.md#fl-853)) |
 
 The statuses follow the owner's standing rule: a requirement that no
 documented parameter meets makes the platform a limitation. They are for
 the principal to confirm with the owner before merge.
 
+The reasons:
+
 - **Android and iOS**: a `TabBar`'s tab has no role, the bar is no list or
   tab bar, and the panel has no role (R1, R4, R6;
   [FL-850](../flutter-limitations.md#fl-850)). The names, the open state
   and the panel's structure are given.
+- **iOS** also: the name of the group round the tabs is read as an item of
+  its own, not with the tabs (R5, which the SwiftUI document asks for;
+  [FL-320](../flutter-limitations.md#fl-320), for which
+  [S09](S09-content-grouping.md) is a limitation too). On Android R5 is not
+  counted: its sources are web and iOS documents.
 - **Web**: the roles are given (`tablist`, `tab`, `tabpanel`,
   `aria-selected`), but the tab list has no name (R5;
   [FL-851](../flutter-limitations.md#fl-851)), every tab is a Tab stop and
@@ -47,9 +54,32 @@ the principal to confirm with the owner before merge.
   [FL-852](../flutter-limitations.md#fl-852)), and nothing ties the panel
   to its tab: no `aria-controls` and no `aria-labelledby` (R6;
   [FL-853](../flutter-limitations.md#fl-853)).
-- **Android and iOS keyboard**: each tab is a Tab stop and the arrow keys
-  move focus. APG's keyboard model is a web document, so on these platforms
-  it is recorded in FL-852, not counted in the status.
+
+Not the reasons, but the good examples meet these limitations too, and the
+app's status names them after the reasons:
+
+- **Android and iOS**: each tab is a Tab stop of its own
+  ([FL-852](../flutter-limitations.md#fl-852)); APG's keyboard model is a
+  web document, so R8 is not counted there. A panel takes its tab's name
+  only when the app gives it, as the good examples do
+  ([FL-853](../flutter-limitations.md#fl-853)).
+- **Android**: a group's name and a panel's are items of their own
+  ([FL-320](../flutter-limitations.md#fl-320)).
+- **iOS**: one stop with no speech where the bar scrolls, in the simulator
+  ([FL-855](../flutter-limitations.md#fl-855)).
+
+[FL-854](../flutter-limitations.md#fl-854) is in no status: only
+`bad-cupertino-tab-bar` uses that widget, and Tab reaches a `TabBar`.
+
+The list role was tried for R4, and is not used. With
+`role: SemanticsRole.list` on the container round the label and the bar,
+Android gives it the class of a list, and TalkBack says "Project Fern /
+List" on the container itself, but on the tabs what it says without the
+role: "selected. / Overview Tab 1 of 3", no "In list", in a fixed bar, a
+scrolling one that fits and one wider than the screen. Round three buttons
+the same container is heard: "Overview / Button. In list Project Fern". On
+iOS nothing changes (probe, second round:
+`docs/evidence/probes/c07/android-list-talkback.md`, `ios-list.txt`).
 
 Keyboard: a hardware keyboard on Android and iOS, the browser's on the
 web. Screen readers: TalkBack, VoiceOver on iOS, VoiceOver on macOS in
@@ -111,15 +141,16 @@ documented parameters
 
 `isScrollable: true` in `good-material` is for large text: a fixed
 `TabBar` gives each tab a third of the width, and at 200% text on a 320 by
-640 screen that cuts the names off.
+640 screen that cuts the longer names off (probe `more.txt`, r03: the web
+build gives "Overview" 64 of the 114 pixels it needs).
 
 ### Bad
 
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
 | `bad-no-selected-state` | `TextButton`s used as tabs: nothing says which panel is open; the line under the open one is only drawn. On the web a text button has no tab role either, which cannot be separated here; off the web a `TabBar`'s tab has none too | R2 | 4.1.2 |
-| `bad-panel-merged` | A page put straight into `TabBarView`: the panel's heading and texts are one item, one long heading on Android and iOS, the panel's own name with no heading on the web | R9 | 1.3.1 |
-| `bad-cupertino-tab-bar` | `CupertinoTabBar`: Flutter's Tab key never reaches the tabs ([FL-854](../flutter-limitations.md#fl-854)). The widget also loses a screen reader's focus when a tab is opened, on Android and iOS, which cannot be separated here | R8 | 2.1.1 |
+| `bad-panel-merged` | A page put straight into `TabBarView`: the panel's heading and texts are one item, one long heading on Android and iOS, the panel's own name with no heading on the web. Nothing gives the panel its tab's name either; both come from putting the page straight into the `TabBarView` | R9; the panel's name of R6 | 1.3.1 |
+| `bad-cupertino-tab-bar` | `CupertinoTabBar`: Flutter's Tab key never reaches the tabs ([FL-854](../flutter-limitations.md#fl-854)). On Android and iOS the widget also loses a screen reader's focus when a tab is opened. On the web its tabs are also buttons with `aria-current`, in no tab list, and the panel is no tab panel. Neither can be separated here: Cupertino has no tab panel, and a `TabBarView` would put Material's into a Cupertino example | R8; R1, R4 and R6 on the web | 2.1.1 |
 
 Not built, and why:
 
@@ -142,33 +173,46 @@ Not built, and why:
 A `Semantics(identifier:)` inside a `Tab` or round a panel's content is a
 node of its own: inside a tab it turns the name round ("Tab 1 of 3", then
 "Overview"), and round a page's content it parts the content from the
-panel (measured in the first run of the widget tests; FL-007 is the same
+panel (probe `more.txt`, r01 with r02 as the control; FL-007 is the same
 thing in a button). So no tab of a `TabBar` or `CupertinoTabBar` and no
 panel has an identifier: every layer finds them by role or name. The text
 buttons, the panel's button and the two lines have one.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark, and 200% text at 320 by 640, for the good examples, with no tab's text cut; a tap and the semantics tap open each panel, one panel at a time; each tab's label ("Overview", "Tab 1 of 3"), tab role, selected state, no button flag (FL-850), no controlled node; the unnamed tab bar in the group named "Project Fern" (FL-851); the panel's role, name, and its heading, texts and button apart; the defects of the three bad examples; the keyboard: a Tab stop per tab, arrow keys that move and open nothing, Home and End doing nothing (FL-852), Space and Enter opening with focus left on the tab, Tab going on to the panel; `bad-cupertino-tab-bar` with no tab a stop (FL-854). Run as Android and as iOS |
-| L3 web | The unnamed `tablist` in `group "Project Fern"` and its tabs; `aria-selected` true and false, no `aria-controls`; `bad-no-selected-state`'s buttons with no state and no tab role; `bad-cupertino-tab-bar`'s buttons with `aria-current` and no tab role; one `tabpanel`, named, with its parts apart, no `aria-labelledby` and no `tabindex`; `bad-panel-merged`'s panel named by all its text, with no heading; clicks; the keyboard as in L1, the arrow keys doing nothing; and the VoiceOver judge on made-up phrases |
-| L3 Android | Each tab's name, place and selected state, no role description, no `Button` class, no list round it (FL-850, FL-854); `bad-no-selected-state`'s `Button`s, none selected; the group; the panel named, its parts apart and its heading a heading; `bad-panel-merged`'s one heading; clicks; the keyboard as in L1 |
-| L3 iOS | Each tab's label and selected state, neither a button nor a tab to XCUITest, no tab bar (FL-850, FL-854); `bad-no-selected-state`'s buttons, none selected; the label and the panel's parts, each once; `bad-panel-merged`'s one element; taps; the keyboard, each stop named by what Space opens there |
+| L1 widget tests | Guidelines in light and dark, and 200% text at 320 by 640, for the good examples, with no tab's text cut; a tap and the semantics tap open each panel, one panel at a time; each tab's label ("Overview", "Tab 1 of 3"), tab role, selected state, no button flag (FL-850), no controlled node; the unnamed tab bar in the group named "Project Fern" (FL-851); the panel's role, name, and its heading, texts and button apart; the defects of the three bad examples; the keyboard: a Tab stop per tab, arrow keys that move and open nothing, Right on the last tab staying there, Left on the first staying there at a phone's width and going to Back in a window 800 wide (FL-792), Home and End doing nothing (FL-852), Space and Enter opening with focus left on the tab, Tab going on to the panel; `bad-cupertino-tab-bar` with no tab a stop (FL-854). Run as Android and as iOS |
+| L3 web | The unnamed `tablist` in `group "Project Fern"`, one unnamed group between the two, and its tabs; `aria-selected` true and false, no `aria-controls`; `bad-no-selected-state`'s buttons with no state and no tab role; `bad-cupertino-tab-bar`'s buttons with `aria-current`, their place as `aria-description`, and no tab, tab list or tab panel; the opened item's element replaced there and kept in a `TabBar` (FL-854); one `tabpanel`, named, with its parts apart, no `aria-labelledby` and no `tabindex`; `bad-panel-merged`'s panel named by all its text, with no heading; clicks; the keyboard as in L1, the arrow keys doing nothing; and the VoiceOver judge on made-up phrases |
+| L3 Android | Each tab's name, place and selected state, no role description and the class of a node with no role, no list round it, and no role on the bar or its scroll view (FL-850, FL-854); `bad-no-selected-state`'s `Button`s, none selected; the group; the panel named, with no role, its parts apart and its heading a heading; `bad-panel-merged`'s one heading; clicks; the keyboard as in L1, both ends of the bar at a phone's width; the whole round of Tab in `bad-cupertino-tab-bar` |
+| L3 iOS | Each tab's label and selected state, neither a button nor a tab to XCUITest, no tab bar (FL-850, FL-854); `bad-no-selected-state`'s buttons, none selected; the label and the panel's parts, each once; `bad-panel-merged`'s one element; taps; the keyboard, both ends of the bar included, each stop named by what Space opens there |
 | L4 TalkBack | The group, the first three tabs, the panel, its heading and first text, and the second tab opened with TalkBack's focus on it, whole utterances, and where that focus then is: on the tab, or on Back in `bad-cupertino-tab-bar` (FL-854) |
-| L4 VoiceOver iOS | The open tab, the move back, each tab and the panel's parts, each utterance whole; then the second tab opened by XCUITest's double tap, where VoiceOver's cursor ends (on the tab, or on Back in `bad-cupertino-tab-bar`, FL-854) and the "Showing:" line asserted |
-| L4 VoiceOver web | The open tab given focus, the move back to the list, each tab in turn, the last tab opened with VO-Space (with the "Showing:" line and a judged move back as proof that the capture was live), then the open tab, the panel and its parts, each phrase judged whole (`web_tests/vo/c07_vo_walks.js`). **Not recorded yet** |
+| L4 VoiceOver iOS | The open tab, the move back, each tab and the panel's parts, each utterance whole; then the second tab opened by XCUITest's double tap: that nothing new is said, the "Showing:" line, and one move forward and one back, which show the cursor is still on the tab; in `bad-cupertino-tab-bar` "Back Button" and nothing else (FL-854) |
+| L4 VoiceOver web | The open tab given focus, the move back to the group, each tab in turn, the last tab opened with VO-Space after VoiceOver's hint on it (with the "Showing:" line and a judged move back as proof that the capture was live), then the open tab, the panel and its parts, each phrase judged whole (`web_tests/vo/c07_vo_walks.js`; the walk run with stand-ins in `tool/test_voiceover_web_c07.py`). **Not recorded yet** |
 
 What the web VoiceOver judge requires and what it only allows. No web
-recording of C07 has been made, so every form here is written from the
-tree and from what other techniques' recordings heard for like roles; the
-first recording is expected to correct them.
+recording of C07 has been made. The forms are written from the tree, which
+the web test asserts, and from the committed recordings of like parts: a
+tab from V06 ("Home selected tab, 1 of 3"), a button with its place as the
+description from V06's rail ("Home Tab 1 of 3 current item button"), a named
+group and its end from F17, F18, C16 and S09. Not heard anywhere yet: what
+focus reads of the two unnamed groups round a tab, what a change of tab
+says, and where the move back starts in `bad-cupertino-tab-bar`, whose
+opened tab is a new element.
 
 | Row | Required | Also allowed, never in its place |
 | --- | --- | --- |
-| start | `TabBar`: "Overview selected tab 1 of 3 tab group", with or without "Project Fern group"; `bad-no-selected-state`: "Overview button Project Fern group"; `bad-cupertino-tab-bar`: "Follow Fern button", with or without "Overview group" | VoiceOver's own hints |
-| back | `TabBar`: "tab group" (the list has no name, FL-851); `bad-no-selected-state`: "Project Fern group" | VoiceOver's own hints |
-| tabs | Each tab, whole, in order: "Activity tab 2 of 3", the open one "selected"; buttons in `bad-no-selected-state`, with no state; "Overview current item button" in `bad-cupertino-tab-bar` | VoiceOver's own hints |
-| change | `TabBar`: "selected", or the whole tab with it; the buttons: nothing; the line "Showing: Files"; then the tab before, not open | VoiceOver's own hints |
-| panel | The last tab, open; "Files tab panel" ("Files group" in `bad-no-selected-state`); "heading level 3 Shared files"; "Garden plan, 2 pages." In `bad-panel-merged`, one panel named by all three texts | "group", the scroll view's own, once the panel has been read |
+| start | `TabBar`: "Overview selected tab 1 of 3 tab group Project Fern group", with "group" once more for the scroll view or without; `bad-no-selected-state`: "Overview button Project Fern group"; `bad-cupertino-tab-bar`: "Follow Fern button Overview group". The group's name is always required | VoiceOver's own hints |
+| back | "Project Fern group" (the list has no name, FL-851, and is no stop) | VoiceOver's own hints |
+| tabs | Each tab, whole, in order: "Activity tab 2 of 3", the open one "selected"; buttons in `bad-no-selected-state`, with no state; in `bad-cupertino-tab-bar` first "end of Overview group", then "Overview Tab 1 of 3 current item button" | VoiceOver's own hints |
+| change | `TabBar`: "selected", or the whole tab with it; the buttons: nothing, after VoiceOver's hint on the tab; the line "Showing: Files"; then the tab before, not open | VoiceOver's own hints |
+| panel | The last tab, open; "end of Project Fern group"; "Files tab panel"; "heading level 3 Shared files"; "Garden plan, 2 pages." In `bad-panel-merged`, after the group's end, one panel named by all three texts | "group", the scroll view's own, once the panel has been read |
+
+Wrong, and final, whatever else is heard or missed: a phrase that is none
+of a row's forms, said in its capture or after it, up to the next action; a
+move at which nothing was said; the line naming a tab the walk was not on;
+"selected" with nothing opened. Incomplete, to be recorded again: a move
+that heard only VoiceOver's hint; nothing said and nothing opened; and a
+change that must be silent with no hint before it, since the tab's words
+said again could not be told from silence.
 
 ## 7. What the build found (Flutter 3.47.5)
 
@@ -197,9 +241,11 @@ not scroll is merged into the panel's node (FL-853);
 every platform. Off the web that name is an item of its own, read before
 the panel's content (FL-320).
 
-A fixed `TabBar` cuts its tabs' names off at 200% text on a 320 by 640
-screen, which the first run of the widget tests found; so `good-material`
-is `isScrollable: true`.
+A fixed `TabBar` cuts its tabs' longer names off at 200% text on a 320 by
+640 screen: in the web build "Overview" has 64 of the 114 pixels it needs
+and "Activity" 64 of 92, and with `isScrollable: true` each has its whole
+width (probe `more.txt`, r03 and r04). So `good-material` is
+`isScrollable: true`.
 
 ### The badge's count: in the name, not the value
 
@@ -222,11 +268,19 @@ platform.
 ### The keyboard
 
 As the probe found, at every layer run: each tab is a Tab stop; on Android
-and iOS the arrow keys move focus, stop at the ends and open nothing, on
-the web they do nothing; Home and End do nothing anywhere; Space and Enter
+and iOS the arrow keys move focus and open nothing, on the web they do
+nothing; Home and End do nothing anywhere; Space and Enter
 open the tab with focus, and focus stays on it (FL-852). The same holds for
 a `NavigationBar`. Flutter's Tab key never reaches a `CupertinoTabBar`'s
 tab (FL-854).
+
+At the ends of the bar the arrow keys do not go round. On a phone Right on
+the last tab and Left on the first stay there, driven in the widget tests,
+on the emulator and in the simulator. What Left does depends on what lies
+further left ([FL-792](../flutter-limitations.md#fl-792)): in a window 800
+wide the example is centred, and Left on the first tab goes to the screen's
+Back button (widget tests). A `NavigationBar`'s two ends were driven in
+widget tests alone (probe `more.txt`), where both stay.
 
 ### The screen readers
 
@@ -241,8 +295,9 @@ in `bad-panel-merged` one item, "About Fern A shared garden diary. Next
 meeting: 14 May. Heading". `bad-no-selected-state` says "Overview Button"
 for the open tab and for the others alike. After XCUITest's double tap
 VoiceOver said nothing new, for the native bar too; that tap is not
-VoiceOver's own gesture, so on iOS only where the cursor ends is judged:
-on the tab, but in `bad-cupertino-tab-bar` on Back.
+VoiceOver's own gesture, so it is no evidence of what a user's double tap
+says. Where the cursor then is, one move forward and one back show: on the
+tab, but in `bad-cupertino-tab-bar` on Back.
 
 TalkBack (`docs/evidence/C07/talkback-android.md`): "selected. / Overview
 Tab 1 of 3", "Activity Tab 2 of 3", with no role; native views given a

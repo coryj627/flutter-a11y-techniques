@@ -189,10 +189,10 @@ class C07TabsTest : TechniqueTest("C07") {
 
     // A tab of a TabBar or a CupertinoTabBar has its name, "Tab 1 of 3" and
     // its selected state, and no role: no role description, and the class of
-    // a node with none (FL-850, FL-854). No ancestor is a list, and what is
-    // between a TabBar's tab and the group "Project Fern", the bar and its
-    // scroll view, has no role either (FL-850). Written to fail when Flutter
-    // gives a role or a list.
+    // a node with none (FL-850, FL-854). No ancestor is a list, and what
+    // holds a TabBar's tab, the bar, its scroll view and the group "Project
+    // Fern", has no role either (FL-850): SemanticsRole.list is a class, with
+    // no collection. Written to fail when Flutter gives a role or a list.
     @Test
     fun eachTabHasItsNameAndStateButNoRole() {
         for (slug in TAB_BARS + CUPERTINO) {
@@ -215,18 +215,18 @@ class C07TabsTest : TechniqueTest("C07") {
                     var bar = 0
                     var inGroup = slug != CUPERTINO
                     while (up != null) {
-                        if (up.says() == "Project Fern") inGroup = false
                         assertNull("$slug ${s.id}: an ancestor is a list: ${describe(up)}", up.collectionInfo)
                         assertNull("$slug ${s.id}: an ancestor has a role: ${describe(up)}", up.roleDescription())
                         if (inGroup) {
                             bar++
                             assertTrue("$slug ${s.id}: the bar has a class of its own: ${describe(up)}", up.type() in listOf(PLAIN, SCROLLS))
                         }
+                        if (up.says() == "Project Fern") inGroup = false
                         up = up.parent
                     }
                     if (slug != CUPERTINO) {
                         assertFalse("$slug ${s.id}: not in the group", inGroup)
-                        assertTrue("$slug ${s.id}: no bar between it and the group", bar > 0)
+                        assertTrue("$slug ${s.id}: no bar between it and the group", bar > 1)
                     }
                 }
             }

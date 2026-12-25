@@ -536,8 +536,9 @@ yet), **Fixed in x.y** (verified on that version).
   [FL-043](#fl-043).
 - The same in C07 (2026-12-24): an identifier inside a `Tab` is a node of
   its own and turns the tab's name round, "Tab 1 of 3" then "Overview"
-  (first run of C07's widget tests). C07's tabs have no identifier, and the
-  tests find them by role and name.
+  (widget test, `docs/evidence/probes/c07/more.txt`, r01, with r02 as the
+  control; on the web, where the name has no place in it, it does not).
+  C07's tabs have no identifier, and the tests find them by role and name.
 - Upstream issue: not searched yet (D25).
 
 ## FL-008
@@ -12114,7 +12115,10 @@ yet), **Fixed in x.y** (verified on that version).
   them by the app.
 - The same in C07 (2026-12-24): on Android and iOS Right on the button in
   an open panel goes to a tab of the `TabBar` above it (C07's probe,
-  fixtures p02 and p08).
+  fixtures p02 and p08). Left on the first tab goes to the screen's Back
+  button in a window 800 wide, where the example is centred and Back's
+  middle is left of the tab; at a phone's width it stays on the tab (C07's
+  widget tests, "Left on the first tab goes to ...").
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
@@ -12158,6 +12162,17 @@ yet), **Fixed in x.y** (verified on that version).
   `android.widget.Button`; VoiceOver on iOS "selected Overview Tab 1 of 3
   Button"). A button is not a tab, so no example does it. `SemanticsRole` is
   the documented way to give a role, and Flutter gives it already.
+- Tried for the group, and no fix: `role: SemanticsRole.list` on the
+  `Semantics(container: true)` round the visible label and the bar (C07's
+  probe, second round, `android-list-talkback.md`, q01 to q06). On Android
+  the container becomes an `android.widget.ListView`, and TalkBack says
+  "Project Fern / List" on it, but on the tabs only what it says without the
+  role, "selected. / Overview Tab 1 of 3", with no "In list" before or after,
+  in a fixed bar, a scrolling one that fits and one wider than the screen.
+  The same container round three text buttons is heard: "Overview / Button.
+  In list Project Fern", then "Out of list Project Fern". Why the tabs do
+  not get it was not looked into. On iOS XCUITest's elements and VoiceOver's
+  speech are the same with the role and without (`ios-list.txt`).
 - WCAG: 4.1.2 (role).
 - On the web the roles are given: `tablist`, `tab` with `aria-selected`,
   `tabpanel`.
@@ -12199,11 +12214,16 @@ yet), **Fixed in x.y** (verified on that version).
   `web_tests/c07_tabs.spec.js`, `C07TabsTest.tabStopsAndArrowKeys` and
   `C07TabsUITests.testTabStopsAndArrowKeys`. `NavigationBar` was measured in
   the probe only: widget tests (as Android and as iOS), Chromium, UI
-  Automator and XCUITest.
+  Automator and XCUITest; its two ends in widget tests alone (`more.txt`).
 - What happens, the same in both widgets: Tab stops on every tab in turn,
   whichever is open, then goes on past the bar. On Android and iOS Left and
-  Right move focus from tab to tab, stop at the ends and open nothing, and
-  Home and End do nothing. On the web the arrow keys, Home and End do
+  Right move focus from tab to tab and open nothing, and Home and End do
+  nothing. Right on the last tab and Left on the first stay there where no
+  control lies further that way: at a phone's width, driven for C07's
+  `TabBar`s in the widget tests, on the emulator and in the simulator. Where
+  one does, focus leaves the bar ([FL-792](#fl-792)): in a window 800 wide
+  Left on the first tab goes to the screen's Back button (widget tests).
+  They never go round, as APG's do. On the web the arrow keys, Home and End do
   nothing: focus stays on the tab. Space and Enter open the tab with focus
   on every platform, and focus stays on it.
 - What is asked: APG's tabs pattern makes the tabs one Tab stop, on the open
@@ -12218,9 +12238,9 @@ yet), **Fixed in x.y** (verified on that version).
 - The same cause as in a `SegmentedButton` ([FL-681](#fl-681)) and a toolbar
   ([FL-791](#fl-791)): each control is a stop, and on the web the app's
   default shortcuts give the arrow keys to scrolling. On Android and iOS an
-  arrow key can also leave the bar or the panel where another control lies
-  that way ([FL-792](#fl-792)): in the widget tests Right or Left on the
-  panel's button went to a tab (p02, p14).
+  arrow key can also leave the panel for the bar ([FL-792](#fl-792)): in the
+  widget tests Right or Left on the panel's button went to a tab (p02,
+  p14).
 - Upstream issue: not searched yet (D25).
 
 ## FL-853
@@ -12246,11 +12266,12 @@ yet), **Fixed in x.y** (verified on that version).
   node, and the parts stay apart, whether the page scrolls or not (C07's
   good examples; p02, p14).
 - Not met, on the web: the panel has `aria-label`, not an `aria-labelledby`
-  pointing at its tab; no tab has `aria-controls` (`TabBar` has no parameter
-  for it; see [FL-266](#fl-266)); and the panel is no Tab stop, which APG
+  pointing at its tab; no tab has `aria-controls` (neither `TabBar` nor
+  `TabBarView` has a parameter for it); and the panel is no Tab stop, which APG
   asks for when its content does not begin with something focusable.
-- Both panels are in the tree while the page slides (300 ms), then only the
-  open one is.
+- Not tried: `Semantics(controlsNodes:)` inside a tab, which might give
+  `aria-controls` if it is set in the update that builds the panel
+  ([FL-266](#fl-266)). Nothing gives `aria-labelledby`.
 - WCAG: 1.3.1 (the merge).
 - Upstream issue: not searched yet (D25).
 
@@ -12267,7 +12288,9 @@ yet), **Fixed in x.y** (verified on that version).
   source read: `cupertino/bottom_tab_bar.dart` builds each tab as a
   `GestureDetector` in `Semantics(selected:, hint:)`, with no focus node and
   no role.
-- Effect: a keyboard user cannot open another tab. 2.1.1 fails.
+- Effect: Flutter's Tab key cannot reach another tab, so 2.1.1 fails on
+  Android and the web, and on iOS unless Full Keyboard Access reaches the
+  tabs (not verified, below).
 - A screen reader's focus is lost when a tab is opened: the bar wraps only
   the open item in an `IconTheme` and a `DefaultTextStyle`
   (`_wrapActiveItem`), so the item is built anew and its semantics node is
@@ -12298,13 +12321,15 @@ yet), **Fixed in x.y** (verified on that version).
 - Status: Observed, Flutter 3.47.5, iOS 27.2 simulator, with
   `XCUIVoiceOverService`. Not measured with VoiceOver's own gestures or on
   a device. Asserted by `C07TabsUITests.testVoiceOverSpeech`
-  (`good-scrollable-icons`), and by the VoiceOver walks of S08
-  (`bad-lazy-list`) and V06 (`bad-scroll-row`), where it was met first.
+  (`good-scrollable-icons`), and by the VoiceOver walks of V14
+  (`good-notice-below`, `bad-notice-over-list`), S08 (`bad-lazy-list`) and
+  V06 (`bad-scroll-row`).
 - What happens: a `TabBar(isScrollable: true)` with more tabs than fit has
   one stop with no speech between the group's name and the first tab
   (`docs/evidence/C07/voiceover-ios.md`). With tabs that fit
   (`good-material`) there is none. The same stop is before a `ListView`
-  that scrolls (S08) and a sideways `SingleChildScrollView` (V06).
+  that scrolls (S08), a sideways `SingleChildScrollView` (V06) and an
+  upright one taller than its box (V14).
 - What the engine's source says (`FlutterSemanticsScrollView.mm`,
   `isAccessibilityElement`): while VoiceOver runs, a scroll view is an
   element only if it has a label; otherwise it is one when its content is

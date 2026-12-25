@@ -14,21 +14,24 @@ final c07Tabs = Technique(
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
       'A tab has its name, its place and its open state but no role, and the '
-      'bar and the panel have none (FL-850). Each tab is a Tab stop of its '
-      "own (FL-852). A panel takes its tab's name only when the app gives "
-      'it (FL-853). A CupertinoTabBar is never reached with Tab (FL-854).',
+      'bar and the panel have none (FL-850). Not the reason, but the good '
+      "examples meet them too: a group's name and a panel's are read as items "
+      'of their own (FL-320), each tab is a Tab stop of its own (FL-852), and '
+      "a panel takes its tab's name only when the app gives it (FL-853).",
     ),
     AppPlatform.ios: PlatformStatus.limitation(
-      'A tab has its name, its place and its open state but no role, and no '
-      'tab bar is announced (FL-850). Each tab is a Tab stop of its own '
-      "(FL-852). A panel takes its tab's name only when the app gives it "
-      "(FL-853). Flutter's Tab key never reaches a CupertinoTabBar (FL-854).",
+      'A tab has its name, its place and its open state but no role, and the '
+      'bar and the panel have none (FL-850). The name of the group round the '
+      'tabs is read as an item of its own, not with them (FL-320). Not the '
+      'reason, but the good examples meet them too: each tab is a Tab stop of '
+      "its own (FL-852), a panel takes its tab's name only when the app gives "
+      'it (FL-853), and in the simulator VoiceOver stops once with no speech '
+      'where the bar scrolls (FL-855).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'The tab list cannot be named (FL-851). Each tab is a Tab stop, and '
       'the arrow keys, Home and End do nothing (FL-852). Nothing ties a tab '
-      'to its panel (FL-853). A CupertinoTabBar has buttons, not tabs, and '
-      'Tab never reaches them (FL-854).',
+      'to its panel (FL-853).',
     ),
   },
   wcag: const [
