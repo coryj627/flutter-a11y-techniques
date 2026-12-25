@@ -98,6 +98,19 @@ async function round(page) {
   return stops;
 }
 
+const topOfNext = (page) => button(page, 'Next slide').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+
+/** Opens the example at 200% text, 320 by 640, and goes to `name` with Tab. */
+async function openLarge(page, slug, name) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '32px'; });
+  });
+  await open(page, slug);
+  await tabTo(page, name);
+  await page.waitForTimeout(400);
+}
+
 /** A swipe to the left with one finger, over 0.6 of the slide's width. */
 async function swipe(page, slug) {
   const box = await carousel(page, slug).boundingBox();
@@ -212,30 +225,52 @@ test.describe('the keyboard', () => {
 
     // As FL-821 says of any scroll view inside another: from a slide's
     // button Page Down is used up by the slide's own scroll view. End is
-    // the browser's own key.
+    // the browser's own key; in good-material the first one from Save is
+    // used up by the element of the sideways view (FL-866, below).
     test(`${slug}: at 200% text, 320 by 640, Page Down scrolls the page from Next and not from Save; End does from both`, async ({ page }) => {
       test.setTimeout(60_000);
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.addInitScript(() => {
-        document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '32px'; });
-      });
-      const top = () => button(page, 'Next slide').evaluate((e) => Math.round(e.getBoundingClientRect().top));
       for (const [name, key, moves] of [
         ['Next slide', 'PageDown', true], ['Next slide', 'End', true],
         ['Save Lentil soup', 'PageDown', false], ['Save Lentil soup', 'End', true],
       ]) {
-        await open(page, slug);
-        await tabTo(page, name);
-        await page.waitForTimeout(400);
-        const before = await top();
+        await openLarge(page, slug, name);
+        const before = await topOfNext(page);
         await press(page, key);
         await page.waitForTimeout(400);
-        const moved = (await top()) < before;
+        if (slug === 'good-material' && name !== 'Next slide' && key === 'End') {
+          expect(await topOfNext(page), 'the first End').toBe(before);
+          await press(page, key);
+          await page.waitForTimeout(400);
+        }
+        const moved = (await topOfNext(page)) < before;
         expect(moved, `${key} on ${name}`).toBe(moves);
         await expectSlide(page, slug, 1);
       }
     });
   }
+
+  // FL-866: written to fail when the engine no longer lets the element of a
+  // sideways view scroll up and down. The control is the PageView, whose
+  // element is no scroll box.
+  test('at 200% text End from Save moves the CarouselView\'s element in the page and not the picture; a PageView has no such element (FL-866)', async ({ page }) => {
+    const boxes = (slug) => carousel(page, slug).evaluate((root) => [...root.querySelectorAll('flt-semantics')]
+      .filter((e) => getComputedStyle(e).overflowX === 'scroll')
+      .map((e) => ({ y: getComputedStyle(e).overflowY, top: Math.round(e.scrollTop) })));
+    await openLarge(page, 'good-widgets', 'Save Lentil soup');
+    expect(await boxes('good-widgets')).toEqual([]);
+    await openLarge(page, 'good-material', 'Save Lentil soup');
+    expect(await boxes('good-material')).toEqual([{ y: 'auto', top: 0 }]);
+    const save = () => button(page, 'Save Lentil soup').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    // Without the page's scroll bar, at the right, which fades out.
+    const shot = () => page.screenshot({ clip: { x: 0, y: 0, width: 300, height: 640 } });
+    const [top, picture] = [await save(), await shot()];
+    await press(page, 'End');
+    await page.waitForTimeout(400);
+    const [box] = await boxes('good-material');
+    expect(box.top).toBeGreaterThan(20);
+    expect(top - (await save())).toBe(box.top);
+    expect((await shot()).equals(picture), 'the picture did not move').toBe(true);
+  });
 });
 
 test.describe('bad examples', () => {

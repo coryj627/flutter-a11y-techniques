@@ -35,11 +35,13 @@ moves by itself, or something before the slides stops it.
   ([FL-861](../flutter-limitations.md#fl-861)): a text does. A `PageView`
   has no keys ([FL-463](../flutter-limitations.md#fl-463)): the buttons do
   it. From a slide's button Page Down is used up by the slide's own scroll
-  view (I14's FL-821). `CarouselView` alone has three more
+  view (I14's FL-821). `CarouselView` alone has four more
   ([FL-862](../flutter-limitations.md#fl-862),
   [FL-864](../flutter-limitations.md#fl-864),
   [FL-865](../flutter-limitations.md#fl-865)), each met with a
-  parameter, `jumpTo` or an exclusion.
+  parameter, `jumpTo` or an exclusion, and on the web
+  [FL-866](../flutter-limitations.md#fl-866), which leaves no requirement
+  unmet.
 - **Android and iOS**: the named group and the role descriptions are asked
   for by a web document (APG) only, so there they are recorded and not
   counted in the status, as in F17. A group's name is read as text of its
@@ -144,7 +146,7 @@ settled there:
 | Layer | Asserts |
 | --- | --- |
 | Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
-| Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text; each defect with a control |
+| Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device. Not run yet |
 
 ### Web VoiceOver

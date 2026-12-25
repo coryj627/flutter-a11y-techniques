@@ -321,6 +321,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-863](#fl-863) | `TabPageSelector` says "Tab 2 of 5" whatever it stands for, in English only, and its dots say nothing | All | Confirmed |
 | [FL-864](#fl-864) | `CarouselView.weighted(flexWeights: [1])` builds the next slide with no width: it is in no tree, and Tab stops on its button all the same | All | Confirmed |
 | [FL-865](#fl-865) | `CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short with frames of 25 ms or more | All | Confirmed |
+| [FL-866](#fl-866) | On the web the element of a sideways `CarouselView` scrolls up and down as well: End, pressed on a button in a slide, can move that element away from the picture, and not the page | Web | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -12303,6 +12304,35 @@ yet), **Fixed in x.y** (verified on that version).
   goes from the first slide to the last ends on another.
 - Workaround, in the SDK: `jumpTo`, one width a slide (C17
   `good-material`), or a `PageView` (`good-widgets`).
+- Upstream issue: not searched yet (D25).
+
+## FL-866
+
+**On the web the element of a sideways `CarouselView` scrolls up and down as well: End, pressed on a button in a slide, can move that element away from the picture, and not the page.**
+
+- Status: Confirmed, Flutter 3.47.5, for `CarouselView.weighted(flexWeights:
+  [1])` in Chromium; asserted by C17's web test "at 200% text End from Save
+  ... (FL-866)", with a `PageView` as the control, written to fail when the
+  element no longer scrolls up and down. Engine source read:
+  `engine/semantics/scrollable.dart`, which gives the element of a sideways
+  scroll view `overflow-x: scroll` and leaves `overflow-y` unset, and a
+  browser makes that `auto`. By the source it is so for any sideways scroll
+  view that has a scroll element; only `CarouselView` was measured. A
+  `PageView` has no such element.
+- WCAG: none by itself; 2.1.1 as context.
+- What happens, in a window of 320 by 640 with text at 200%: the slide is cut
+  off by the window's edge, so what is in the element is 323 pixels high and
+  the element 252. With focus on the slide's button, End moves the element's
+  content up by 71 pixels, while the picture and the page stay. A second End
+  scrolls the page, and the element is then as high as its content. With
+  `infinite: true` Tab alone moved it by 71 pixels, before any key.
+- Effect: End seems to do nothing the first time, and until the page is
+  scrolled the elements a screen reader and a pointer use are not where the
+  picture shows them.
+- Workaround: none as a parameter. A `PageView` (C17 `good-widgets`). C17's
+  `good-material` keeps the fault, which was seen only with large text in a
+  small window.
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 
