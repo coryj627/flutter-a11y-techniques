@@ -80,7 +80,7 @@ EXPECTED = json.loads(node("console.log(JSON.stringify(w.EXPECTED));")) if NODE 
 HERE = "You are currently on a %s, inside of web content." + LEAVE
 SELECTABLE = ["selectable text"]
 BUTTON = ["button"]
-# A tab's, as both recordings heard them, are in roles(). These are not, or
+# A tab's, as all three recordings heard them, are in roles(). These are not, or
 # are so of another tab.
 TABS = [f"{state}tab, group, {place} of 3" for state in ("", "selected ") for place in (1, 2, 3)]
 NO_TAB = ["tab", "tab, 2 of 3", "tab, group", "tab, 2 of 3, group", "tab group", "button, group", "group", "option", "selected tab", "selected tab, 1 of 3", "selected tab, group"]

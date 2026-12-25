@@ -309,24 +309,24 @@ its own under 1.3.1 (S05); it cannot be separated from "no heading".
 ### 6.1 Web VoiceOver rows: required and allowed
 
 [The transcript](../evidence/I15/voiceover-web.md) (2026-12-25, Chromium only)
-passed, each example at its first attempt. It is the second recording. The first
-([kept with the probe](../evidence/probes/i15/web-voiceover-first-recording.md),
-the same day) lost no words and found every page as it should be, but failed on
-two things that the judge did not know: a tab's hint, and "group" in Home's own
-words on `entered` (below).
+passed, each example at its first attempt. It is the third recording of that
+day. The first two are kept with the probe. The
+[first](../evidence/probes/i15/web-voiceover-first-recording.md) lost no words
+and found every page as it should be, but failed on two things that the judge
+did not know: a tab's hint, and "group" in Home's own words on `entered`
+(below). The [second](../evidence/probes/i15/web-voiceover-second-recording.md)
+passed, but the walk did not yet measure the time between its reads, on which
+`bad-no-current-opened` rests.
 
-The required speech was written before both, from phrases VoiceOver said of the
-same roles in V06's and S06's recordings; where those had none, with every form
-that recordings of the nearest kind of stop support. It is now cut to what was
-heard: one form for each row, the same in both recordings. Any other is wrong
-until a recording shows it. Both recordings, judged again so, are right in every
-row but `bad-no-current-opened`, where the time between the reads was not
-measured (below). The second is
-[kept with the probe](../evidence/probes/i15/web-voiceover-second-recording.md)
-too.
+The required speech was written before all three, from phrases VoiceOver said of
+the same roles in V06's and S06's recordings; where those had none, with every
+form that recordings of the nearest kind of stop support. After the second it
+was cut to what was heard: one form for each row, the same in all three
+recordings. Any other is wrong until a recording shows it. The first two, judged
+again so, are right in every row but `bad-no-current-opened`.
 
-What VoiceOver says in Chromium. Counted are the walks through an example: four
-of each example with tabs, and two of `bad-no-current`.
+What VoiceOver says in Chromium. Counted are the walks through an example in the
+three recordings: five of each example with tabs, and three of `bad-no-current`.
 
 - **A tab**: the name, "selected" where it is, "tab" and the place ("Orders
   tab, 2 of 3", "Home selected tab, 1 of 3"). Its hint calls it "tab, group":
@@ -334,17 +334,17 @@ of each example with tabs, and two of `bad-no-current`.
   Control-Option-Space.", and on the selected one "You are currently on a
   selected tab, group, 1 of 3.", with nothing on how to act. In
   `bad-no-bypass`, which has no landmark, ", inside of web content" follows the
-  place. So on every tab moved to or given focus, in all twelve walks.
-- **The navigation landmark** is a stop of its own, "navigation", in 10 walks
-  of 10.
+  place. So on every tab moved to or given focus, in all fifteen walks.
+- **The navigation landmark** is a stop of its own, "navigation", in 13 walks
+  of 13.
 - **Home after it** has "group" in the tab's own words too: "Home selected tab,
-  group, 1 of 3", 8 of 8. No other row has. In `bad-no-current` it is "Home
+  group, 1 of 3", 10 of 10. No other row has. In `bad-no-current` it is "Home
   button".
-- **Orders opened** says only "selected", 8 of 8. In `bad-order-changes`, where
-  Home is then in its place, it says "Home", 4 of 4, and in `bad-no-current`
-  nothing, 2 of 2. The new screen's title is not said.
-- **A hint** came on every other stop but one: `bad-no-current-account`, in the
-  second recording.
+- **Orders opened** says only "selected", 10 of 10. In `bad-order-changes`, where
+  Home is then in its place, it says "Home", 5 of 5, and in `bad-no-current`
+  nothing, 3 of 3. The new screen's title is not said.
+- **A hint** came on every other stop but one, once: `bad-no-current-account`
+  had none in the second recording, and had it in the other two.
 
 Chromium only. Each row's speech is compared whole with `EXPECTED`
 (`web_tests/vo/i15_vo_walks.js`), after VoiceOver's hints are taken out, and
@@ -377,17 +377,17 @@ something could have been said unread, from the read before the command until th
 row is settled. Silence is right only below 1.5 s, which is less than a stop's
 words stand before its hint (1.7 s for the shortest known, about 2.1 s for
 "Orders button"; `WORDS_STAND_MS`). Otherwise, or without a measured time,
-the row is incomplete. A row that heard nothing in time says in its own words what
-its verdict rests on: which kind of read came before the command (nothing, a hint
-that this stop gives too, another hint or a notification, other words), and the
-time ("with at most 250 ms unread"). A transcript is judged again from that and
-nothing else, by the function the walk judges with (`verdictOf`), and must give
-the same verdict and reason. The first two recordings were made before the walk
-measured the time. They can be judged again only in a mode of the test asked for
-by name, which calls that row "not measured" and not right.
-A hint can come late, or not at all (F18, F14, F05, and one row
-here), so after `focused` the walk waits up to five seconds more for one, or for
-an empty read. With neither, the row is incomplete.
+the row is incomplete. A row that heard nothing in time says in its own words
+what its verdict rests on: which kind of read came before the command (nothing,
+a hint that this stop gives too, another hint or a notification, other words),
+and the time. In the transcript it is "a hint that this stop gives too, with at
+most 254 ms unread". A transcript is judged again from that and nothing else, by
+the function the walk judges with (`verdictOf`), and must give the same verdict
+and reason. The first two recordings can be judged again only in a mode of the
+test asked for by name, which calls that row "not measured" and not right. A
+hint can come late, or not at all (F18, F14, F05, and one row here), so after
+`focused` the walk waits up to five seconds more for one, or for an empty read.
+With neither, the row is incomplete.
 
 What follows `home` is decided inside the next command, after that wait, when
 its late speech has been judged too. If "navigation" was heard on its own and no

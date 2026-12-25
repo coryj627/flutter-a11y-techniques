@@ -144,6 +144,11 @@ the same hint again, and neither recording measured it. That is 152 rows in the 
 tab's, and the 80 that were right; the last attempt of each example that failed
 is in it twice) and 47 in the second.
 
+The third recording, which measures it, is the technique's transcript
+(`docs/evidence/I15/voiceover-web.md`). It has the words of the second in every
+row, and the hint on `bad-no-current-account` too. At most 254 ms at a time went
+unread on `bad-no-current-opened`.
+
 What was not measured with the probe app: VoiceOver on the web. TalkBack's command for the next
 heading: Meta+H, Alt+H and Meta+Alt+H did not move by heading (Meta+H opened
 the launcher). A screen reader on the drawer with the button role (p12).

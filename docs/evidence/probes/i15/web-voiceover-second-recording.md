@@ -1,8 +1,8 @@
 # I15 web VoiceOver, second recording (2026-12-25): it passed
 
 Copied from `docs/evidence/I15/voiceover-web.md` as `python3 tool/voiceover_web.py I15` wrote it in
-the second recording, at commit 962b480f, everything from the date on unchanged; the next recording
-writes that file again. The walk did not yet measure how far apart its reads of VoiceOver were, and
+the second recording, at commit 962b480f, everything from the date on unchanged; the third recording
+has written that file again. The walk did not yet measure how far apart its reads of VoiceOver were, and
 without that "(nothing new)" in `bad-no-current-opened` cannot be judged right. Judged again by the walk
 as it is now, every other row is right (`tool/test_voiceover_web_i15.py`, `TheRecordings`). Read for
 anything not from the app before commit.
