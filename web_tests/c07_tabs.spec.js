@@ -299,8 +299,7 @@ test.describe('the keyboard', () => {
 });
 
 // The judge of the VoiceOver walk (web_tests/vo/c07_vo_walks.js), on
-// made-up phrases: no VoiceOver, no browser page. The walk itself, with
-// speech between and after its captures, is run by
+// made-up phrases: no VoiceOver, no browser page. The walk itself is run by
 // tool/test_voiceover_web_c07.py.
 test.describe('the VoiceOver judge', () => {
   const NOTE = 'Claude, Done, The task finished group To open the notifications menu, press Control-Option-N.';

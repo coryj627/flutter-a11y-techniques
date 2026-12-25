@@ -229,8 +229,9 @@ opened; and a silent change with neither VoiceOver's hint nor an empty read
 before it, since the tab's words said again could not be told from silence.
 A change at which only VoiceOver's hint is heard counts as silent, on the
 same conditions, so words said only at the change, and lost before the
-hint, would not be noticed. The walk listens from the moment a command is
-called, and counts its two or three seconds from the command's end.
+hint, would not be noticed. VoiceOver is listened to all through the walk
+(`web_tests/vo/listener.js`), a row for two or three seconds from its
+command's end.
 
 ## 7. What the build found (Flutter 3.47.5)
 

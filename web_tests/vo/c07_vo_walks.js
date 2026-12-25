@@ -11,18 +11,11 @@
 // anywhere in a phrase would let another element's name or role lend
 // itself.
 //
-// What is said between two captures belongs to the row before: while the
-// walk waits for quiet or for VoiceOver's hint, at the read before the next
-// action, and at one more read after the last move. It is judged and held
-// before the next action, and can make its row worse, never supply what the
-// row missed.
-//
-// Only VoiceOver's last phrase can be read, so what it says and replaces
-// between two reads is lost. A Guidepup command reads that phrase itself
-// before it returns, for as long as the item's text is empty
-// (VoiceOverClient.js, enqueueAndTap): the spec tells it not to
-// (`{ capture: false }`), and `capture` reads from the moment the command is
-// called, not from its return.
+// listener.js hears VoiceOver from the first action to the end of the walk,
+// whatever the walk awaits. What is heard from a row's action to its closing
+// read is its capture. What is heard after that, until the next action, is
+// late: it is judged and held with that row, can make it worse, and never
+// supplies what it missed.
 //
 // A change that says nothing (which bad-no-selected-state's must, and a
 // TabBar's may) cannot be told from the tab's words said again while those
@@ -53,8 +46,9 @@
 // what they really are, and the forms are then cut to it.
 //
 // The helpers that take VoiceOver's hints and macOS notifications out are
-// copied from F17's f17_vo_walks.js; speech between captures is handled as
-// in I07's walk.
+// copied from F17's f17_vo_walks.js; the walk is built as I07's.
+
+import { withListener } from './listener.js';
 
 export const ALL = ['good-material', 'good-scrollable-icons', 'bad-no-selected-state', 'bad-panel-merged', 'bad-cupertino-tab-bar'];
 
@@ -157,12 +151,14 @@ export const PANEL_MOVES = 7;
  * phrase. Copied from C16, but for three things F18's recording heard in
  * the help for a radio button and a tab may have too: "selected" before the
  * role, the place after it (", 3 of 5"), and the sentence on the more
- * content menu; and for "tab panel" and "tab group", which no recording
- * holds: the help names the role in every like case.
+ * content menu; for "tab panel" and "tab group", which no recording
+ * holds: the help names the role in every like case; and for a second key
+ * command ("... Right Arrow or Control-Option-Left Arrow"), heard on a list
+ * (docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt).
  */
 const HINT_SENTENCES = [
   /You are currently (?:on|in) (?:a|an) (?:selected )?(?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab (?:group|panel)|web (?:area|content)|alert dialog|selectable text|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|tab (?:group|panel)|group|[a-z]+))?\.?/g,
-  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?\.?/g,
+  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
 
@@ -192,10 +188,12 @@ export const isHint = (phrase) => tidy(phrase) !== '' && !isNotification(phrase)
 
 /**
  * What was heard of one action: `phrases`, in its capture; `late`, after
- * the capture ended and before the next action. A list of phrases alone is
+ * its closing read and before the next action. A list of phrases alone is
  * taken as heard in the capture.
  */
 const of = (heard) => (Array.isArray(heard) ? { phrases: heard, late: [] } : heard);
+
+const heardNothing = () => ({ phrases: [], late: [] });
 
 /** What was heard in the capture alone, as it ended. */
 const endedOf = (heard) => ({ phrases: of(heard).phrases, late: [] });
@@ -406,53 +404,6 @@ const heldOf = (judged) => (judged.verdict === 'wrong' ? judged : incomplete(`th
 /** A phrase as read from VoiceOver, its runs of white space as one. */
 const tidy = (phrase) => (phrase ?? '').replace(/\s+/g, ' ').trim();
 
-/**
- * Reads the last phrase with `readPhrase()`, which `onBefore` is told of
- * before anything else is awaited; then calls `action` and, without
- * awaiting it first, reads the phrase and awaits `wait()` in turn until `ms`
- * have passed (by `now`) since the action ended. Returns the phrases said
- * since the action was called, and `end`, the last read: a phrase counts
- * when it differs from the read before it, so that only an unchanged phrase
- * is left out; speech that moves on and comes back is kept (Codex, F11
- * round 2), and so are the same words after an empty read.
- * `onPhrase(phrases)` is called on every new phrase, synchronously, before
- * the next wait or read, so that the walk's hold sees it even if the polling
- * then throws. If the action fails, the phrase is read once more, and the
- * failure thrown; if a read or a wait fails, the action ends first.
- */
-export async function capture({ readPhrase, wait, action, ms, onBefore = () => {}, onPhrase = () => {}, now = Date.now }) {
-  let end = tidy(await readPhrase());
-  onBefore(end);
-  const phrases = [];
-  const listen = async () => {
-    const phrase = tidy(await readPhrase());
-    if (phrase !== '' && phrase !== end) {
-      phrases.push(phrase);
-      onPhrase([...phrases]);
-    }
-    end = phrase;
-  };
-  let until = Infinity;
-  let failed = false;
-  const acting = (async () => action())().then(() => { until = now() + ms; }, (error) => {
-    failed = true;
-    until = now();
-    throw error;
-  });
-  // Awaited below; until then its failure is not an unhandled one.
-  acting.catch(() => {});
-  try {
-    while (now() < until) {
-      await listen();
-      await wait();
-    }
-    if (failed) await listen();
-  } finally {
-    await acting;
-  }
-  return { phrases, end };
-}
-
 /** How long the walk waits for VoiceOver's hint on the last tab before it opens it. */
 export const HINT_MS = 10000;
 
@@ -462,74 +413,67 @@ export const HINT_MS = 10000;
  * HINT_MS at most, for VoiceOver's hint on the last; VO-Space on it, the
  * line "Showing:" read, and one VO-Left, judged, to show the change's
  * capture was live (change); VO-Right from there: the last tab again, now
- * open, then its panel and its parts (panel); one more read. In
- * bad-cupertino-tab-bar the panel's button, which is just before the tabs,
- * is given focus, and there is no back or panel row.
+ * open, then its panel and its parts (panel). In bad-cupertino-tab-bar the
+ * panel's button, which is just before the tabs, is given focus, and there
+ * is no back or panel row. `readPhrase`, `wait` and `now` are listener.js's.
  *
- * Every observation is judged and held before the next await: each capture
- * on every new phrase and again when it ends; the line as soon as it is
- * read; and each phrase read between two captures, `quiet(onPhrase)`'s
- * included, with the row before. A row is printed, in place of what is
- * held, once the read before the next action has been judged with it.
- * Returns the judgements by row.
+ * Every observation is judged and held at once: each phrase, late or not,
+ * as it is heard; each row again when it has closed; the line as soon as it
+ * is read. A row is printed, in place of what is held, when nothing more can
+ * be heard of it: as the next row begins, before its command, or once the
+ * listener has stopped. A row cut off by a failure is never judged as if it
+ * had closed. Returns the judgements by row.
  */
 export async function walk({
-  browser, slug, log, readPhrase, wait, now = Date.now, quiet, focusFirst, previous, next, act, readShowing,
+  browser, slug, log, readPhrase, wait, now = Date.now, focusFirst, previous, next, act, readShowing,
 }) {
   const judged = {};
-  // The last read, and the last phrase that was not empty; and the row
-  // whose capture ended last: `onLate` takes what is said since, `settle`
-  // prints it.
+  // The last read, and the last phrase that was not empty.
   let end = '';
   let said = '';
-  let onLate = () => {};
+  const readAndKeep = async () => {
+    end = tidy(await readPhrase());
+    if (end !== '') said = end;
+    return end;
+  };
+  // Prints the row before.
   let settle = () => {};
-  const hear = (raw) => {
-    const phrase = tidy(raw);
-    if (phrase !== '' && phrase !== end) onLate(phrase);
-    if (phrase !== '') said = phrase;
-    end = phrase;
-  };
-  const cap = async (action, ms, onPhrase, onBefore = () => {}) => {
-    const got = await capture({
-      readPhrase, wait, action, ms, onPhrase, now,
-      onBefore: (phrase) => {
-        hear(phrase);
-        settle();
-        onLate = () => {};
-        settle = () => {};
-        onBefore();
-      },
-    });
-    end = got.end;
-    said = got.phrases.at(-1) ?? said;
-    return { phrases: got.phrases, late: [] };
-  };
+  /** One row of the listener's: what is heard goes into `heard`, and `hold` is called on each phrase. */
+  const listen = (ear, { heard, hold, action, ms }) => ear.row((phrase, late) => {
+    (late ? heard.late : heard.phrases).push(phrase);
+    hold();
+  }, () => {
+    settle();
+    settle = () => {};
+    return action();
+  }, ms);
 
-  const single = async (key, action, ms, judge) => {
-    const hold = (heard, open) => log.hold(key, record(browser, `${slug}-${key}`, heard, heldOf(judge(slug, heard, { open }))));
-    const heard = await cap(action, ms, (phrases) => hold(phrases, true));
-    hold(heard, false);
-    onLate = (phrase) => {
-      heard.late.push(phrase);
-      hold(heard, false);
-    };
+  const single = async (ear, key, action, ms, judge) => {
+    const heard = heardNothing();
+    let open = true;
+    const hold = () => log.hold(key, record(browser, `${slug}-${key}`, heard, heldOf(judge(slug, heard, { open }))));
+    await listen(ear, { heard, hold, action, ms });
+    open = false;
+    hold();
     settle = () => {
       judged[key] = judge(slug, heard);
       log.print(record(browser, `${slug}-${key}`, heard, judged[key]), key);
     };
   };
-  const many = async (key, judge, enough) => {
+  const many = async (ear, key, judge, enough) => {
     const moves = [];
-    const hold = (all, open) => log.hold(key, movesRecord(browser, `${slug}-${key}`, all, heldOf(judge(slug, all, { open }))));
+    let open = false;
+    const hold = () => log.hold(key, movesRecord(browser, `${slug}-${key}`, moves, heldOf(judge(slug, moves, { open }))));
     while (!enough(moves)) {
-      const move = await cap(next, 2000, (phrases) => hold([...moves, phrases], true));
-      moves.push(move);
-      hold(moves, false);
-      onLate = (phrase) => {
-        move.late.push(phrase);
-        hold(moves, false);
+      const heard = heardNothing();
+      const action = () => {
+        moves.push(heard);
+        open = true;
+        return next();
       };
+      await listen(ear, { heard, hold, action, ms: 2000 });
+      open = false;
+      hold();
     }
     settle = () => {
       judged[key] = judge(slug, moves);
@@ -537,59 +481,58 @@ export async function walk({
     };
   };
 
-  await single('start', focusFirst, 3000, judgeStart);
-  await quiet(hear);
-  if (rows(slug).includes('back')) await single('back', previous, 2000, judgeBack);
-  await many('tabs', judgeTabs, (moves) => moves.length === tabMoves(slug));
-  for (const until = now() + HINT_MS; !isHint(said) && now() < until;) {
-    hear(await readPhrase());
-    if (!isHint(said)) await wait();
-  }
-
-  let baseline = null;
-  let change = { phrases: [], late: [] };
-  let showing = null;
-  let after = null;
-  let open = true;
-  // Both captures as they ended first: nothing said later weakens a wrong.
-  const judgeNow = () => endedFirst([change, ...(after ? [after] : [])],
-    ([c, a]) => judgeChange(slug, c, showing, a ? judgeLive(slug, a, { open }) : null, { baseline }));
-  const changeRecord = (j) => record(browser, `${slug}-change`, change, j,
-    `; then ${showing === null ? '(not read)' : showing || '(the line was empty)'}${after ? `; a move after: ${shownOf(after)}` : ''}`);
-  const holdChange = () => log.hold('change', changeRecord(heldOf(judgeNow())));
-  change = await cap(act, 3000, (phrases) => {
-    change = { phrases, late: [] };
-    holdChange();
-  }, () => { baseline = end === '' ? '' : said; });
-  holdChange();
-  onLate = (phrase) => {
-    change.late.push(phrase);
-    holdChange();
+  const change = async (ear) => {
+    const heard = heardNothing();
+    const back = heardNothing();
+    let baseline = null;
+    let showing = null;
+    let after = null;
+    let open = true;
+    // Both captures as they ended first: nothing said later weakens a wrong.
+    const judgeNow = () => endedFirst([heard, ...(after ? [after] : [])],
+      ([c, a]) => judgeChange(slug, c, showing, a ? judgeLive(slug, a, { open }) : null, { baseline }));
+    const changeRecord = (j) => record(browser, `${slug}-change`, heard, j,
+      `; then ${showing === null ? '(not read)' : showing || '(the line was empty)'}${after ? `; a move after: ${shownOf(after)}` : ''}`);
+    const hold = () => log.hold('change', changeRecord(heldOf(judgeNow())));
+    await listen(ear, {
+      heard, hold, ms: 3000,
+      action: () => {
+        baseline = end === '' ? '' : said;
+        return act();
+      },
+    });
+    hold();
+    showing = tidy(await readShowing());
+    hold();
+    await listen(ear, {
+      heard: back, hold, ms: 2000,
+      action: () => {
+        after = back;
+        return previous();
+      },
+    });
+    open = false;
+    hold();
+    settle = () => {
+      judged.change = judgeNow();
+      log.print(changeRecord(judged.change), 'change');
+    };
   };
-  showing = tidy(await readShowing());
-  holdChange();
-  after = await cap(previous, 2000, (phrases) => {
-    after = { phrases, late: [] };
-    holdChange();
+
+  await withListener({ readPhrase: readAndKeep, wait, now }, async (ear) => {
+    await single(ear, 'start', focusFirst, 3000, judgeStart);
+    await ear.quiet(2000, 10000);
+    if (rows(slug).includes('back')) await single(ear, 'back', previous, 2000, judgeBack);
+    await many(ear, 'tabs', judgeTabs, (moves) => moves.length === tabMoves(slug));
+    for (const until = now() + HINT_MS; !isHint(said) && now() < until;) await wait();
+    await change(ear);
+    if (rows(slug).includes('panel')) {
+      // A move that missed something ends the row: it can no longer be right,
+      // and the moves after it may go on past the parts.
+      await many(ear, 'panel', judgePanel, (moves) => moves.length === PANEL_MOVES || panelDone(slug, moves) || moves.some((m) => missed(m))
+        || isWrong(judgePanel(slug, moves)));
+    }
   });
-  open = false;
-  holdChange();
-  onLate = (phrase) => {
-    after.late.push(phrase);
-    holdChange();
-  };
-  settle = () => {
-    judged.change = judgeNow();
-    log.print(changeRecord(judged.change), 'change');
-  };
-
-  if (rows(slug).includes('panel')) {
-    // A move that missed something ends the row: it can no longer be right,
-    // and the moves after it may go on past the parts.
-    await many('panel', judgePanel, (moves) => moves.length === PANEL_MOVES || panelDone(slug, moves) || moves.some((m) => missed(m))
-      || isWrong(judgePanel(slug, moves)));
-  }
-  hear(await readPhrase());
   settle();
   log.done();
   return judged;
