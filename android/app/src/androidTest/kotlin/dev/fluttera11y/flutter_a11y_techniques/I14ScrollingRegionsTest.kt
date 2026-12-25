@@ -305,7 +305,8 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
     /**
      * FL-826: Tab scrolls only on, and Shift+Tab only back, by default. After
      * the scroll keys have taken the box away from focus, each brings what it
-     * reaches wholly into view.
+     * reaches wholly into view. One test for each, so that each is seen to
+     * fail on its own.
      */
     @Test
     fun tabInTheBoxShowsWhatItReachesAfterTheScrollKeys() {
@@ -319,6 +320,14 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
             tabTo(id(slug, "save-$part"))
             assertTrue("Tab: all of save-$part is in view", wholeButton(id(slug, "save-$part")))
         }
+    }
+
+    @Test
+    fun shiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys() {
+        val slug = "good-controls-inside"
+        open(slug, keys = true)
+        tabTo("Back")
+        for (part in PARTS) tabTo(id(slug, "save-$part"))
         while (moves({ places(slug) }) { pageUp() }) Unit
         assertTrue("the button with focus is scrolled away", find(id(slug, "save-refunds")) == null)
         for (part in PARTS.reversed().drop(1)) {
@@ -329,29 +338,28 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
 
     /** The same for the row (FL-826), scrolled away from focus by taps on its track. */
     @Test
-    fun tabInTheRowShowsWhatItReachesAfterTheTrack() {
+    fun tabInTheRowShowsWhatItReachesAfterTheTrack() = cardsAfterTheTrack(back = false)
+
+    @Test
+    fun shiftTabInTheRowShowsWhatItReachesAfterTheTrack() = cardsAfterTheTrack(back = true)
+
+    private fun cardsAfterTheTrack(back: Boolean) {
         open(CARDS, keys = true)
         val row = { rect(scrollers("HorizontalScrollView").last()) }
         val read = { BOATS.mapNotNull { b -> find(id(CARDS, b))?.let { b to rect(it).left } }.toMap() }
         fun whole(boat: String) = find(id(CARDS, boat))?.let { Math.abs(rect(it).width() - dp(200)) <= dp(2) } ?: false
-        tabTo("Back")
-        tabTo(id(CARDS, "alder"))
         val y = rect(node(id(CARDS, "alder"))).bottom + dp(40 - 8)
         assertTrue("the track is on the screen", y < device.displayHeight)
-        for (taps in 1..9) if (!moves(read) { device.click(row().right - dp(6), y) }) break
-        assertTrue("the card with focus is scrolled away", find(id(CARDS, "alder")) == null)
+        tabTo("Back")
+        val boats = if (back) BOATS.reversed() else BOATS
+        for (boat in if (back) BOATS else BOATS.take(1)) tabTo(id(CARDS, boat))
+        for (taps in 1..9) if (!moves(read) { device.click(if (back) row().left + dp(6) else row().right - dp(6), y) }) break
+        assertTrue("the card with focus is scrolled away", find(id(CARDS, boats.first())) == null)
         // The first key after a touch only leaves touch mode.
         leaveTouchMode()
-        for (boat in BOATS.drop(1)) {
-            tabTo(id(CARDS, boat))
-            assertTrue("Tab: all of $boat is in view", whole(boat))
-        }
-        for (taps in 1..9) if (!moves(read) { device.click(row().left + dp(6), y) }) break
-        assertTrue("the card with focus is scrolled away", find(id(CARDS, "hazel")) == null)
-        leaveTouchMode()
-        for (boat in BOATS.reversed().drop(1)) {
-            shiftTabTo(id(CARDS, boat))
-            assertTrue("Shift+Tab: all of $boat is in view", whole(boat))
+        for (boat in boats.drop(1)) {
+            if (back) shiftTabTo(id(CARDS, boat)) else tabTo(id(CARDS, boat))
+            assertTrue("${if (back) "Shift+Tab" else "Tab"}: all of $boat is in view", whole(boat))
         }
     }
 

@@ -199,8 +199,12 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
 
   /// FL-826: Tab scrolls only on, and Shift+Tab only back, by default. After
   /// the scroll keys have taken the box away from focus, each brings what it
-  /// reaches wholly into view; Enter says what that is.
-  func testTabInTheBoxShowsWhatItReachesAfterTheScrollKeys() {
+  /// reaches wholly into view; Enter says what that is. One test for each, so
+  /// that each is seen to fail on its own.
+  func testTabInTheBoxShowsWhatItReachesAfterTheScrollKeys() { boxAfterTheScrollKeys(back: false) }
+  func testShiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys() { boxAfterTheScrollKeys(back: true) }
+
+  private func boxAfterTheScrollKeys(back: Bool) {
     let slug = "good-controls-inside"
     open(slug, keys: true)
     let start = top(slug)
@@ -209,23 +213,21 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
       let button = part(slug, "save-\(name)")
       return button.exists && button.frame.height >= 40 && button.frame.maxY <= end + 1 && button.frame.minY >= start - 8
     }
-    tab()
-    tab()
+    let names = back ? Self.parts.reversed() : Self.parts
+    // To Back, and to the first button, or on to the last.
+    for _ in 0...(back ? names.count : 1) { tab() }
+    enter()
+    expectLastPressed(slug, "Save \(names[0].capitalized)")
     var presses = 0
-    while !whole("refunds") && presses < 30 { lineDown(); presses += 1 }
-    XCTAssertTrue(whole("refunds") && !whole("booking"), "the button with focus is scrolled away")
-    for name in Self.parts.dropFirst() {
-      tab()
-      XCTAssertTrue(whole(name), "Tab: all of \(name)'s button is in the box")
-      enter()
-      expectLastPressed(slug, "Save \(name.capitalized)")
+    if back {
+      while top(slug) != start && presses < 40 { lineUp(); presses += 1 }
+    } else {
+      while !whole("refunds") && presses < 30 { lineDown(); presses += 1 }
     }
-    presses = 0
-    while top(slug) != start && presses < 40 { lineUp(); presses += 1 }
-    XCTAssertTrue(whole("booking") && !whole("refunds"), "the button with focus is scrolled away")
-    for name in Self.parts.reversed().dropFirst() {
-      shiftTab()
-      XCTAssertTrue(whole(name), "Shift+Tab: all of \(name)'s button is in the box")
+    XCTAssertTrue(whole(names.last!) && !whole(names[0]), "the button with focus is scrolled away")
+    for name in names.dropFirst() {
+      if back { shiftTab() } else { tab() }
+      XCTAssertTrue(whole(name), "\(back ? "Shift+Tab" : "Tab"): all of \(name)'s button is in the box")
       enter()
       expectLastPressed(slug, "Save \(name.capitalized)")
     }
@@ -233,40 +235,36 @@ final class I14ScrollingRegionsUITests: XCTestCase, TechniqueUITest {
 
   /// The same for the row (FL-826), scrolled away from focus by taps on its
   /// track.
-  func testTabInTheRowShowsWhatItReachesAfterTheTrack() {
+  func testTabInTheRowShowsWhatItReachesAfterTheTrack() { rowAfterTheTrack(back: false) }
+  func testShiftTabInTheRowShowsWhatItReachesAfterTheTrack() { rowAfterTheTrack(back: true) }
+
+  private func rowAfterTheTrack(back: Bool) {
     open(Self.cards, keys: true)
     let screen = app.windows.firstMatch.frame
-    tab()
-    tab()
     let first = part(Self.cards, "alder").frame
     func whole(_ boat: String) -> Bool {
       let card = part(Self.cards, boat)
       return card.exists && card.frame.width >= 199 && card.frame.minX >= first.minX - 1 && card.frame.maxX <= screen.maxX - first.minX + 1
     }
+    let boats = back ? Self.boats.reversed() : Self.boats
+    for _ in 0...(back ? boats.count : 1) { tab() }
+    enter()
+    XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: \(boats[0].capitalized)", "before the track")
     // The bar is the last 16 of the 40 points under the cards.
-    func tapTrack(_ x: CGFloat, until boat: String) {
-      var taps = 0
-      while !whole(boat) && taps < 9 {
-        app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
-          .withOffset(CGVector(dx: x, dy: first.maxY + 40 - 8)).tap()
-        usleep(900_000)
-        taps += 1
-      }
+    var taps = 0
+    while !whole(boats.last!) && taps < 9 {
+      app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        .withOffset(CGVector(dx: back ? first.minX + 6 : screen.maxX - first.minX - 6, dy: first.maxY + 40 - 8)).tap()
+      usleep(900_000)
+      taps += 1
     }
-    func through(_ boats: [String], _ key: String, _ move: () -> Void) {
-      for boat in boats {
-        move()
-        XCTAssertTrue(whole(boat), "\(key): all of \(boat) is in view")
-        enter()
-        XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: \(boat.capitalized)", key)
-      }
+    XCTAssertTrue(whole(boats.last!) && !whole(boats[0]), "the card with focus is scrolled away")
+    for boat in boats.dropFirst() {
+      if back { shiftTab() } else { tab() }
+      XCTAssertTrue(whole(boat), "\(back ? "Shift+Tab" : "Tab"): all of \(boat) is in view")
+      enter()
+      XCTAssertEqual(part(Self.cards, "chosen").label, "Chosen boat: \(boat.capitalized)", back ? "Shift+Tab" : "Tab")
     }
-    tapTrack(screen.maxX - first.minX - 6, until: "hazel")
-    XCTAssertTrue(whole("hazel") && !whole("alder"), "the card with focus is scrolled away")
-    through(Array(Self.boats.dropFirst()), "Tab", tab)
-    tapTrack(first.minX + 6, until: "alder")
-    XCTAssertTrue(whole("alder") && !whole("hazel"), "the card with focus is scrolled away")
-    through(Array(Self.boats.reversed().dropFirst()), "Shift+Tab", shiftTab)
   }
 
   /// The defect (FL-820): Tab goes from Back past the box to Continue, and

@@ -576,6 +576,69 @@ void main() {
       }, variant: _phones);
     }
 
+    // A small screen and large text, so that the page scrolls well past the
+    // box: bringing the box's button into the box moves it down the page.
+    for (final toEnd in [true, false]) {
+      final key = toEnd ? 'Tab' : 'Shift+Tab';
+      testWidgets(
+        'good-controls-inside: with the box scrolled away from focus and the '
+        'page at its ${toEnd ? 'start' : 'end'}, $key shows the next button in '
+        'the box and on the page',
+        (tester) async {
+          const slug = 'good-controls-inside';
+          tester.view.physicalSize = const Size(320, 568);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await _open(tester, slug, textScale: 2);
+          final box = _terms(tester, slug);
+          final boxed = find.byWidget(
+            Scrollable.of(tester.element(_part(slug, 'booking'))).widget,
+          );
+          final page = Scrollable.of(tester.element(boxed));
+          final pageView = tester.getRect(find.byWidget(page.widget));
+          final saves = [
+            for (final part in toEnd ? terms : terms.reversed)
+              'i14-$slug-save-${part.$1.toLowerCase()}',
+          ];
+          for (var i = 0; _focused() != saves.first; i++) {
+            expect(i, lessThan(10));
+            await _press(tester, LogicalKeyboardKey.tab);
+          }
+          for (var i = 0; i < 40; i++) {
+            await _press(
+              tester,
+              toEnd ? LogicalKeyboardKey.pageDown : LogicalKeyboardKey.pageUp,
+            );
+          }
+          expect(box.pixels, toEnd ? box.maxScrollExtent : 0);
+          for (final save in saves.skip(1)) {
+            // Over the page's margin, beside the box.
+            await wheel(
+              tester,
+              Offset(4, pageView.center.dy),
+              page.position,
+              toEnd: !toEnd,
+            );
+            toEnd
+                ? await _press(tester, LogicalKeyboardKey.tab)
+                : await shiftTab(tester);
+            expect(_focused(), save);
+            expect(
+              _inside(focus(), tester.getRect(boxed)),
+              isTrue,
+              reason: '$save in the box',
+            );
+            expect(
+              _inside(focus(), pageView),
+              isTrue,
+              reason: '$save on the page: ${focus()} of $pageView',
+            );
+          }
+        },
+        variant: _phones,
+      );
+    }
+
     testWidgets('good-sideways-cards: after the wheel Tab and Shift+Tab bring '
         'the next card into view', (tester) async {
       const slug = 'good-sideways-cards';
