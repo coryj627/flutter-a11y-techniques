@@ -1,0 +1,26 @@
+// C17: in bad-no-stop, do the position and the slide in the page change at
+// once? Run as web_tests/c17_zz_turn.spec.js, never committed, on the
+// release build in build/web; output in web_turn.txt. The page is read
+// between its own tasks, as a reading from outside is, for 45 seconds, and
+// every change is printed with its time in milliseconds.
+import { test } from '@playwright/test';
+test('turn states', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto('/#/t/C17/bad-no-stop');
+  await page.locator('[flt-semantics-identifier="c17-bad-no-stop-carousel"]').waitFor();
+  const log = await page.evaluate(async () => {
+    const root = () => document.querySelector('[flt-semantics-identifier="c17-bad-no-stop-carousel"]');
+    const read = () => ({
+      position: document.querySelector('[flt-semantics-identifier="c17-bad-no-stop-position"]').textContent.trim(),
+      slide: [...root().querySelectorAll('[role="group"][aria-label]')].map((g) => g.getAttribute('aria-label')).join(' and '),
+    });
+    const log = []; let last = ''; const t0 = performance.now();
+    const note = () => { const r = JSON.stringify(read()); if (r !== last) { last = r; log.push([Math.round(performance.now() - t0), r]); } };
+    const ch = new MessageChannel(); let on = true;
+    ch.port1.onmessage = () => { note(); if (on) setTimeout(() => ch.port2.postMessage(0), 0); };
+    ch.port2.postMessage(0);
+    await new Promise((r) => setTimeout(r, 45000)); on = false;
+    return log;
+  });
+  for (const [t, r] of log) console.log(t, r);
+});

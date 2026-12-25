@@ -1,6 +1,18 @@
 import '../../catalog/technique.dart';
 import 'examples.dart';
 
+/// What the good examples meet on every platform. None of it leaves a
+/// requirement unmet.
+const _everywhere =
+    'The good examples also meet these: neither view gives the number of '
+    'slides (FL-861), a PageView has no keys (FL-463), a slide\'s own scroll '
+    'view uses up Page Down (FL-821), a live text is also said when the '
+    'screen opens (FL-010), and a TextButton, Save, shows focus with a faint '
+    'tint (FL-430). In a CarouselView each slide is a control by default '
+    '(FL-862), and Tab stops on the unseen next one (FL-864).';
+const _group = 'A group\'s name is read as text of its own (FL-320).';
+const _end = 'A CarouselView\'s animateToItem can stop short (FL-865).';
+
 /// C17 Carousel. Spec: docs/specs/C17-carousel.md.
 /// Doc: docs/techniques/C17.md.
 final c17Carousel = Technique(
@@ -13,11 +25,20 @@ final c17Carousel = Technique(
       'changes. A slide out of view is out of the reading order and the Tab '
       'order, and no slide moves by itself unless something stops it.',
   platforms: const {
-    AppPlatform.android: PlatformStatus.applies(),
-    AppPlatform.ios: PlatformStatus.applies(),
+    AppPlatform.android: PlatformStatus.applies(
+      note: '$_everywhere $_group $_end',
+    ),
+    AppPlatform.ios: PlatformStatus.applies(
+      note:
+          '$_everywhere $_group VoiceOver makes one stop that says nothing '
+          'before a slide of a CarouselView (FL-855).',
+    ),
     AppPlatform.web: PlatformStatus.limitation(
       'Nothing says "carousel" or "slide": Flutter has no role description, '
-      'so each is a plain named group (FL-860).',
+      'so each is a plain named group (FL-860). $_everywhere $_end The '
+      'first End from its slide can move its element and not the page '
+      '(FL-866). A mouse button held on a Material button lowers the '
+      'contrast of its text (FL-515).',
     ),
   },
   wcag: const [

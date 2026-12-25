@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -725,7 +726,7 @@ void main() {
       expect(good.hasAction(SemanticsAction.tap), isFalse);
       expect(_focusable(good), isFalse);
       handle.dispose();
-    });
+    }, variant: _platforms);
   });
 
   // Each of these fails when Flutter closes the gap.
@@ -839,7 +840,8 @@ void main() {
     });
 
     testWidgets('FL-862: by default a slide is a stop that does nothing, and '
-        'its ink well takes the taps meant for a button in it', (tester) async {
+        'its ink well takes the taps meant for a button in it, and the drags '
+        'meant for its scroll view', (tester) async {
       final handle = tester.ensureSemantics();
       final log = <String>[];
       await pump(tester, weighted(enableSplash: true, children: slides(log)));
@@ -852,8 +854,33 @@ void main() {
       await tester.tapAt(tester.getCenter(find.text('S1')));
       await _settle(tester);
       expect(log, ['1']);
+
+      for (final (splash, moves) in [(true, false), (false, true)]) {
+        final inner = ScrollController();
+        addTearDown(inner.dispose);
+        await pump(
+          tester,
+          weighted(
+            enableSplash: splash,
+            children: [
+              SingleChildScrollView(
+                controller: inner,
+                child: const SizedBox(width: 90, height: 600),
+              ),
+              ...slides().skip(1),
+            ],
+          ),
+        );
+        await tester.timedDrag(
+          find.byType(CarouselView),
+          const Offset(0, -100),
+          const Duration(milliseconds: 300),
+        );
+        await _settle(tester);
+        expect(inner.offset, moves ? greaterThan(0) : 0, reason: '$splash');
+      }
       handle.dispose();
-    });
+    }, variant: _platforms);
 
     testWidgets('FL-863: TabPageSelector says "Tab 2 of 5", with no role, and '
         'its dot says nothing', (tester) async {
@@ -925,43 +952,51 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('FL-865: CarouselView.weighted(flexWeights: [1]) says it ends '
-        'too early: animateToItem(4) reaches slide 5 with frames of 16 ms and '
-        'stops short with frames of 50. jumpTo and a PageView get there with '
-        'both', (tester) async {
-      final handle = tester.ensureSemantics();
-      ScrollPosition position() =>
-          tester.state<ScrollableState>(find.byType(Scrollable)).position;
-      final carousel = CarouselController();
-      addTearDown(carousel.dispose);
-      final pages = PageController();
-      addTearDown(pages.dispose);
-      for (final (ms, animated) in [(16, '5'), (50, '4')]) {
-        Future<void> settle() =>
-            tester.pumpAndSettle(Duration(milliseconds: ms));
-        await pump(tester, weighted(controller: carousel));
-        // The last slide is four widths away; one slide and one with no
-        // width are built, so their average is half a width.
-        expect(position().maxScrollExtent, moreOrLessEquals(1.5 * 379.4));
-        carousel.animateToItem(4);
-        await settle();
-        expect(inTree(), animated, reason: 'animateToItem, $ms ms');
-        await pump(tester, const SizedBox());
-        await pump(tester, weighted(controller: carousel));
-        carousel.jumpTo(4 * 379.4);
-        await settle();
-        expect(inTree(), '5', reason: 'jumpTo, $ms ms');
-        await pump(tester, PageView(controller: pages, children: slides()));
-        expect(position().maxScrollExtent, moreOrLessEquals(4 * 379.4));
-        pages.animateToPage(
-          4,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.ease,
-        );
-        await settle();
-        expect(inTree(), '5', reason: 'PageView, $ms ms');
-      }
-      handle.dispose();
-    });
+    testWidgets(
+      'FL-865: CarouselView.weighted(flexWeights: [1]) says it ends '
+      'too early: animateToItem(4) reaches slide 5 with frames of 16 ms and '
+      'stops short with frames of 50, but not on iOS and macOS, whose '
+      'physics lets it past the end. jumpTo and a PageView get there with both',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        ScrollPosition position() =>
+            tester.state<ScrollableState>(find.byType(Scrollable)).position;
+        final carousel = CarouselController();
+        addTearDown(carousel.dispose);
+        final pages = PageController();
+        addTearDown(pages.dispose);
+        final bounces = {
+          TargetPlatform.iOS,
+          TargetPlatform.macOS,
+        }.contains(defaultTargetPlatform);
+        for (final (ms, animated) in [(16, '5'), (50, bounces ? '5' : '4')]) {
+          Future<void> settle() =>
+              tester.pumpAndSettle(Duration(milliseconds: ms));
+          await pump(tester, weighted(controller: carousel));
+          // The last slide is four widths away; one slide and one with no
+          // width are built, so their average is half a width.
+          expect(position().maxScrollExtent, moreOrLessEquals(1.5 * 379.4));
+          carousel.animateToItem(4);
+          await settle();
+          expect(inTree(), animated, reason: 'animateToItem, $ms ms');
+          await pump(tester, const SizedBox());
+          await pump(tester, weighted(controller: carousel));
+          carousel.jumpTo(4 * 379.4);
+          await settle();
+          expect(inTree(), '5', reason: 'jumpTo, $ms ms');
+          await pump(tester, PageView(controller: pages, children: slides()));
+          expect(position().maxScrollExtent, moreOrLessEquals(4 * 379.4));
+          pages.animateToPage(
+            4,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.ease,
+          );
+          await settle();
+          expect(inTree(), '5', reason: 'PageView, $ms ms');
+        }
+        handle.dispose();
+      },
+      variant: TargetPlatformVariant.all(),
+    );
   });
 }

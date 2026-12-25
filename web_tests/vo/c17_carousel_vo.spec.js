@@ -11,7 +11,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, abortedRecord, commands, walk } from './c17_vo_walks.js';
+import { ALL, ROWS, abortedRecord, commands, walk } from './c17_vo_walks.js';
 
 const carousel = (page, slug) => page.locator(`[flt-semantics-identifier="c17-${slug}-carousel"]`);
 
@@ -38,11 +38,17 @@ for (const slug of ALL) {
     await expect(carousel(page, slug)).toHaveAttribute('aria-label', 'Recipes of the week');
     await activateBrowser(browserName);
     await page.bringToFront();
-    // A real click, on inert text, puts keyboard focus in the page and
-    // VoiceOver's cursor on the heading above the example.
+    // A real click, on inert text, puts keyboard focus in the page. Where
+    // VoiceOver's cursor is after it is not known: the walk with no button
+    // to give focus to starts from Back.
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
+    if (!ROWS[slug].next) {
+      const back = page.getByRole('button', { name: 'Back', exact: true });
+      await back.focus();
+      await expect(back).toBeFocused();
+    }
     await waitUntilQuiet(page, 2000, 10000);
-    const { activate, next } = commands(voiceOver);
+    const { activate, next, previous } = commands(voiceOver);
     const results = await walk({
       browser: browserName,
       slug,
@@ -56,6 +62,7 @@ for (const slug of ALL) {
       }),
       activate,
       moveNext: next,
+      movePrevious: previous,
       readState: () => readState(page, slug),
     });
     for (const [key, { verdict, reason }] of Object.entries(results)) {

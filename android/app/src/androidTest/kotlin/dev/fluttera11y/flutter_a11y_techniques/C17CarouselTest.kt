@@ -40,10 +40,13 @@ class C17CarouselTest : TechniqueTest("C17") {
      * CI's 320 by 640 screen the carousel starts near the bottom. Then puts
      * the first slide back: when an example takes more than a second to come
      * up, [openExample] scrolls the first view that scrolls, which on a page
-     * that fits is the carousel.
+     * that fits is the carousel. How long it took, and the slide found, go to
+     * the log under C17Start.
      */
     private fun open(slug: String) {
+        val launched = System.currentTimeMillis()
         openExample(slug, By.res("c17-$slug-carousel"), settleMillis = 1_000)
+        val opened = System.currentTimeMillis() - launched - 1_000
         for (i in 0 until 8) {
             val page = all().firstOrNull { it.isScrollable && holds(it, "c17-$slug-carousel") } ?: break
             if (!page.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) break
@@ -52,6 +55,8 @@ class C17CarouselTest : TechniqueTest("C17") {
         device.waitForIdle()
         if (slug == "bad-no-stop") return // Its slides change by themselves.
         fun first() = labels().any { it.startsWith(SLIDES[0].first) }
+        val found = labels().filter { l -> SLIDES.any { l.startsWith(it.first) } || l.startsWith("Slide ") }
+        Log.i("C17Start", "$slug: ${if (first()) "on its first slide" else "PUT BACK"}, found $found, open after $opened ms")
         for (i in 0 until 4) {
             if (first()) break
             nodesUnder(node("c17-$slug-carousel")).drop(1).first { it.isScrollable }
@@ -234,7 +239,10 @@ class C17CarouselTest : TechniqueTest("C17") {
     fun tabReachesTheButtonsAndTheShownSlide_andEnterKeepsFocus() {
         for (slug in GOOD) {
             open(slug)
-            tabTo("Next slide")
+            // The whole round, each stop by its name: no slide out of view.
+            tabTo("Back")
+            assertEquals("$slug: after Back", "Previous slide", tab())
+            assertEquals("$slug: after Previous", "Next slide", tab())
             for (n in listOf(2, 3)) {
                 key("ENTER")
                 expectSlide("$slug: Enter", slug, n)
@@ -243,29 +251,50 @@ class C17CarouselTest : TechniqueTest("C17") {
             assertEquals("$slug: after Next", "Save Bean chilli", tab())
             key("ENTER")
             waitFor("$slug: saved", "Saved: Bean chilli") { node("c17-$slug-saved").label() }
-            // The end of the round: no stop out of view.
-            val after = tab()
-            assertTrue("$slug: after Save: $after", after in listOf("Back", "none"))
+            tab()
+            waitFor("$slug: after Save", "Back") { stop() }
             expectSlide("$slug: after the round", slug, 3)
+        }
+    }
+
+    private fun shell(command: String) = device.executeShellCommand(command).trim()
+
+    /**
+     * Runs [body] with the device's transitions on, and puts the setting
+     * back. CI's emulator turns them off, which tells the app to reduce
+     * motion, and the example then stands still.
+     */
+    private fun withTransitions(body: () -> Unit) {
+        val scale = "global transition_animation_scale"
+        val before = shell("settings get $scale")
+        try {
+            shell("settings put $scale 1.0")
+            assertEquals("transitions on", "1.0", shell("settings get $scale"))
+            body()
+        } finally {
+            shell(if (before == "null") "settings delete $scale" else "settings put $scale $before")
+            assertEquals("transitions put back", before, shell("settings get $scale"))
         }
     }
 
     @Test
     fun badNoStop_theSlideChangesWithFocusOnAButton() {
         val slug = "bad-no-stop"
-        open(slug)
-        tabTo("Next slide")
-        val seen = mutableSetOf<String>()
-        val end = System.currentTimeMillis() + 13_000
-        while (System.currentTimeMillis() < end) {
-            seen += node("c17-$slug-position").label()
-            Thread.sleep(500)
+        withTransitions {
+            open(slug)
+            tabTo("Next slide")
+            val seen = mutableSetOf<String>()
+            val end = System.currentTimeMillis() + 13_000
+            while (System.currentTimeMillis() < end) {
+                seen += node("c17-$slug-position").label()
+                Thread.sleep(500)
+            }
+            assertTrue("positions seen: $seen", seen.size >= 3)
+            assertEquals("focus", "Next slide", stop())
+            open("good-widgets")
+            Thread.sleep(9_000)
+            expectSlide("the control", "good-widgets", 1)
         }
-        assertTrue("positions seen: $seen", seen.size >= 3)
-        assertEquals("focus", "Next slide", stop())
-        open("good-widgets")
-        Thread.sleep(9_000)
-        expectSlide("the control", "good-widgets", 1)
     }
 
     @Test
@@ -295,10 +324,16 @@ class C17CarouselTest : TechniqueTest("C17") {
         open("bad-tappable-slides")
         val slide = all().single { it.label().startsWith("Lentil soup") }
         assertTrue("click action", slide.hasClickAction())
+        tabTo(slide.label())
         val before = labels()
         assertTrue(slide.performAction(AccessibilityNodeInfo.ACTION_CLICK))
-        Thread.sleep(700)
+        // A slide is changed, and said, within a second: nothing comes late.
+        Thread.sleep(3_000)
         assertEquals("after the click", before, labels())
+        // The control: the same action on Next slide changes the slide.
+        press("Next slide")
+        waitFor("after Next: the position", "Slide 2 of 5") { node("c17-bad-tappable-slides-position").label() }
+        waitFor("after Next: the slide", "true") { "${labels().any { it.startsWith("Herb omelette") }}" }
         open("good-material")
         assertFalse("good-material: click action", one("Lentil soup").hasClickAction())
     }

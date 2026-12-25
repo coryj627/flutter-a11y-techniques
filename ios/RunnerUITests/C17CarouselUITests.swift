@@ -6,6 +6,10 @@
 // Flutter's keyboard focus is, so it is named by what Space does there.
 // Return is not used (docs/evidence/probes/f12/ios.txt: it pressed nothing
 // in the simulator).
+//
+// bad-tappable-slides: XCUITest does not read the tap action or Flutter's
+// focus, and VoiceOver reads the slide as text. The defect on iOS is
+// asserted in the widget tests, run as iOS.
 import XCTest
 
 final class C17CarouselUITests: XCTestCase, TechniqueUITest {
@@ -115,8 +119,9 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  /// Tab goes Back, Previous, Next, Save: Space on Next changes the slide
-  /// each time, so focus stays; one Tab on, Space saves the shown slide.
+  /// Tab goes Back, Previous, Next, Save, and round: Space on Next changes
+  /// the slide each time, so focus stays; one Tab on, Space saves the shown
+  /// slide; and three more, past Back and Previous, it is Next again.
   func testSpaceOnNextKeepsFocus_andTabGoesToTheShownSlide() {
     for slug in Self.good {
       open(slug)
@@ -129,6 +134,9 @@ final class C17CarouselUITests: XCTestCase, TechniqueUITest {
       press(Self.space)
       wait("\(slug): saved", for: "Saved: Bean chilli") { saved(slug).label }
       expectSlide("\(slug): after Save", slug, 3)
+      for _ in 0..<3 { press(Self.tab) }
+      press(Self.space)
+      expectSlide("\(slug): Back, Previous, Next", slug, 4)
     }
   }
 

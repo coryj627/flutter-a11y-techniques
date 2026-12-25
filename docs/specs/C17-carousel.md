@@ -30,18 +30,27 @@ moves by itself, or something before the slides stops it.
 - **Web**: nothing says "carousel" or "slide" (R6, R7): Flutter has no role
   description, so each is a plain named group
   ([FL-860](../flutter-limitations.md#fl-860)).
-- **Every platform**: the good examples also meet these, and none leaves a
+- **Every platform**: The good examples also meet these, and none leaves a
   requirement unmet. The views do not give the number of slides
   ([FL-861](../flutter-limitations.md#fl-861)): a text does. A `PageView`
   has no keys ([FL-463](../flutter-limitations.md#fl-463)): the buttons do
   it. From a slide's button Page Down is used up by the slide's own scroll
-  view (I14's FL-821). `CarouselView` alone has four more
+  view (I14's FL-821). A live text is also said when the screen opens
+  ([FL-010](../flutter-limitations.md#fl-010)). A `TextButton` shows focus
+  with a faint tint ([FL-430](../flutter-limitations.md#fl-430)): Save has an
+  outline. An animated change of page does not follow the request for less
+  motion ([FL-590](../flutter-limitations.md#fl-590)): `jumpToPage` is used
+  then. `CarouselView` alone has two more
   ([FL-862](../flutter-limitations.md#fl-862),
-  [FL-864](../flutter-limitations.md#fl-864),
-  [FL-865](../flutter-limitations.md#fl-865)), each met with a
-  parameter, `jumpTo` or an exclusion, and on the web
-  [FL-866](../flutter-limitations.md#fl-866), which leaves no requirement
-  unmet.
+  [FL-864](../flutter-limitations.md#fl-864)), met with a parameter and an
+  exclusion.
+- **Android and the web**, but not iOS: `CarouselView`'s `animateToItem` can
+  stop short ([FL-865](../flutter-limitations.md#fl-865)); `jumpTo` is used.
+  On the web it depends on the system: not on a Mac or an iPhone.
+- **Web**: the first End from a slide of a `CarouselView` can move its
+  element and not the page ([FL-866](../flutter-limitations.md#fl-866)). A
+  mouse button held on a Material button lowers the contrast of its text
+  ([FL-515](../flutter-limitations.md#fl-515)).
 - **Android and iOS**: the named group and the role descriptions are asked
   for by a web document (APG) only, so there they are recorded and not
   counted in the status, as in F17. A group's name is read as text of its
@@ -51,7 +60,7 @@ moves by itself, or something before the slides stops it.
   before the slide (C07's FL-855). It costs one swipe, the slide is read
   whole after it, and no status rests on it. `PageView` has no such stop.
 
-The web limitation is for the principal to confirm with the owner. The
+The web limitation is for the owner to confirm. The
 iOS status rests on its tests and VoiceOver walk, and the Android status on
 its TalkBack walk and tests. The Android tests are to be run again: see 7.
 
@@ -59,10 +68,10 @@ its TalkBack walk and tests. The Android tests are to be run again: see 7.
 
 | Criterion | Why it applies |
 | --- | --- |
-| [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) | Slides that change by themselves for more than five seconds, beside other content, can be stopped. `bad-no-stop` fails it |
+| [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) | Slides that change by themselves, beside other content, can be paused, stopped or hidden, or how often they change can be set. This is auto-updating content, which has no five-second allowance. `bad-no-stop` fails it |
 | [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures) | A swipe is a path-based gesture: a single tap does the same. `bad-swipe-only` fails it |
 | [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard) | The slides can be changed from a keyboard. `bad-swipe-only` fails it |
-| [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) | The buttons' names and roles. `bad-tappable-slides` offers a control that is none |
+| [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value) | The buttons' names and roles. `bad-tappable-slides` offers a control that is none, on iOS to a keyboard user only |
 
 The inventory maps 2.2.2 and 4.1.2. As context: 1.4.4 Resize Text (R11),
 4.1.3 Status Messages (R9), 1.1.1 (`bad-dots-only`), and 2.5.7 Dragging
@@ -75,7 +84,7 @@ the scrolling of a slide's own text.
 | --- | --- | --- | --- |
 | R1 | A single tap does what the swipe does: buttons for the previous and the next slide | [iOS SwiftUI: Carousels](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Carousels.md), [APG Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/), 2.5.1 | the two buttons |
 | R2 | The buttons work from the keyboard, and pressing one does not move focus | APG Carousel, 2.1.1 | the two buttons |
-| R3 | No slide changes by itself, unless a control pauses it | iOS SwiftUI: Carousels, APG Carousel, 2.2.2 | not rotating |
+| R3 | No slide changes or loops by itself, unless a control pauses it | iOS SwiftUI: Carousels, APG Carousel, 2.2.2 | not rotating |
 | R4 | Rotation stops while keyboard focus or the pointer is on the carousel | APG Carousel | not rotating |
 | R5 | The control that stops the rotation comes before the slides | APG Carousel | not rotating |
 | R6 | The carousel is a region or group with a name and the role description "carousel" | APG Carousel | the name; the role description is unmet (FL-860) |
@@ -113,13 +122,19 @@ Decisions:
 
 - No good example rotates. No Flutter widget rotates slides, so a timer
   that stops on focus and hover would be a mechanism of the project's own.
+- After the last slide Next goes to the first. That is not the looping the
+  iOS document warns of: it happens only when the user presses the button, so
+  there is nothing to pause. The other choice, a button disabled at the end,
+  loses focus ([FL-633](../flutter-limitations.md#fl-633)).
 - No Cupertino example: Cupertino has no carousel.
 - `good-widgets` comes first and is the one recommended, because it needs
   no workaround and has no silent stop on iOS.
 - `bad-tappable-slides` has one cause, `enableSplash`, and its text names
   both things it does: the slide shown is a control that does nothing, and
   so is the next one, out of view. It has no button in its slides, since
-  the ink well would cover that too (FL-862).
+  the ink well would cover that too (FL-862). Nor have its slides a scroll
+  view (R11): the ink well takes the drag too (FL-862). At 200% text on 320
+  by 640 their text fits.
 - `bad-no-stop` stops for a request for less motion, so that its one defect
   is that nothing on the screen stops it.
 
@@ -132,7 +147,8 @@ settled there:
 - `CarouselView.weighted(flexWeights: [1])` leaves an unseen Tab stop and
   ends too early; its other forms are compared under FL-864 and FL-865.
 - `animateToItem` over several slides stops short with frames of 25 ms or
-  more, and gets there with 8 to 20 ms (FL-865). `jumpTo` and swipes were
+  more, and gets there with 8 to 20 ms, but on iOS and macOS with all of
+  them (FL-865). `jumpTo` and swipes were
   right with every frame length tried. The first runs had frames of 100 ms
   and a swipe made in one step, and said more than is so.
 - On iOS the silent stop of FL-855 is in a plain sideways scroll view and in
@@ -170,10 +186,16 @@ pause of 50 ms, and gives each phrase to the row whose action had begun. Each
 phrase is judged whole, in order and once, as it comes. A hint before the
 row's own words is only shown, since it can be the row before's; after them,
 or late, it is wrong if it names a role that the stop does not have. A row in
-which only a hint was heard is incomplete. What is said once a row has been listened to can make it wrong
-and never right. The first move of `walk` can read the words that the step
-ended on, which VoiceOver's last phrase does not show again: the position is
-then not required there, and the record says so.
+which only a hint was heard is incomplete. What is said once a row has been
+listened to can make it wrong and never right.
+
+The step ends on "Slide 2 of 5", which VoiceOver's last phrase would not show
+again if the walk read it first. So the walk of the good examples goes back
+to Previous slide and on from there. After a click on the page's heading the
+place of VoiceOver's cursor is not known, so the walk of `bad-swipe-only`,
+which has no button to begin on, starts from Back with focus given to it. A
+step whose activation never reached the page ends the attempt.
+
 `tool/test_voiceover_web_c17.py` runs the walk with stand-ins: a wrong phrase
 at every moment, with every call in turn slow and failing.
 
@@ -181,9 +203,9 @@ at every moment, with every call in turn slow and failing.
 | --- | --- | --- |
 | `next` | "Next slide button" and "Recipes of the week group", in one phrase or two | nothing |
 | `step` | "Slide 2 of 5"; in the page slide 2 alone, the position, and DOM focus on Next slide | "Next slide button" |
-| `walk` | the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "group", "end of group", and "end of" the slide's or the carousel's group |
-| `turn` (`bad-no-stop`) | in the page: a new position after five seconds in which nothing was done, focus still on Next slide | "Next slide button" |
-| `walk` of `bad-swipe-only` | the carousel's name, "Slide 1 of 5" and the slide, with no button before it | as `walk` |
+| `walk`: one VO-Left, then VO-Right | "Previous slide button", "Next slide button", the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "group", "end of group", and "end of" the slide's or the carousel's group |
+| `turn` (`bad-no-stop`) | in the page, after five seconds in which nothing was done: a new position and a new slide, and focus still on Next slide. A slide that is not its position's is read once more, half a second later: a right page has that for some 11 ms as a turn begins | "Next slide button" |
+| `walk` of `bad-swipe-only` | the carousel's name, "Slide 1 of 5" and the slide, with no button before it | as `walk`, and before it the page's head: its title, the line and the defect under it, and the heading Example |
 | `walk` of `bad-dots-only` | the slide, with no position before it | as `walk` |
 | `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | "group", "end of group" |
 
@@ -193,11 +215,11 @@ tappable card.
 
 ## 8. Not yet covered
 
-Switch Access; right-to-left text on iOS; slides picked by name; a carousel
+Switch Access; right-to-left text; slides picked by name; a carousel
 that shows parts of two slides at once.
 
-Known and not covered: at 320 by 640 and 130% text or more, focus can go to a
+Known and not covered: at 320 by 640 and 200% text, focus can go to a
 control out of view (2.4.7), first of all with Shift+Tab from the app bar's
 Back button to Save. It is Flutter's default for every page that scrolls,
-found by I14, and is to be put right on the page round the examples
+found by I14, and is open
 (`docs/evidence/probes/c17/flutter_focus_view.txt`).

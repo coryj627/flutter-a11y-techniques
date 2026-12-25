@@ -9,12 +9,17 @@
 // - `step`: VoiceOver's own activation (VO-Space) of that button: the new
 //   position said, and in the page the new slide, with DOM focus still on
 //   the button;
-// - `walk`: VO-Right from there (or, in the example with no buttons, from
-//   the heading Example) to the end of the example: what the slide is read
+// - `walk`: in the good examples one VO-Left, to Previous slide, and VO-Right
+//   from there, so that the position is never the phrase heard last before
+//   it; else VO-Right alone, from Next slide or, in the example with no
+//   buttons, from Back. To the end of the example: what the slide is read
 //   as, and that no other slide is read;
 // - `turn`, in bad-no-stop: five seconds in which nothing is done. The page
 //   is read before and after; of the speech only what may not be heard is
 //   judged, so nothing is claimed of a silence.
+//
+// After a step whose activation was lost there is no walk: the page still
+// shows the first slide, and the attempt is made again.
 //
 // listener.js listens throughout, beside whatever the walk awaits. What is
 // said from a row's action on is the row's; what is said once it has been
@@ -108,8 +113,17 @@ const reading = (...items) => ({ lists: [items.flat()], until: whole('Saved: non
 const good = {
   next,
   step,
-  walk: reading(must('Slide 2 of 5', TEXT), slide('Herb omelette', 'Three eggs and chives Ready in 10 minutes'), END),
+  // `back`: the first move is VO-Left.
+  walk: { back: true, ...reading(must('Previous slide button', BUTTON), must('Next slide button', BUTTON), must('Slide 2 of 5', TEXT), slide('Herb omelette', 'Three eggs and chives Ready in 10 minutes'), END) },
 };
+
+/** The page's head, from Back to the example: what S09's and V06's walks read there, with C17's own words. */
+const HEAD = [
+  may('heading level 1 Slides that only a swipe changes', ['heading level 1']),
+  may('Bad example for Carousel Widgets layer', TEXT),
+  may('Defect: No key and no single tap changes the slide: only a swipe does', TEXT),
+  may('heading level 2 Example', ['heading level 2']),
+];
 
 /** The rows of each example, and the lists each is judged by. A walk ends at its `until`. */
 export const ROWS = {
@@ -118,7 +132,7 @@ export const ROWS = {
   // Its defect is in the page, not in the speech: `turned`.
   'bad-no-stop': { next, turn: { lists: [[AGAIN]] } },
   // The defect: no button before the slide.
-  'bad-swipe-only': { walk: reading(must(CAROUSEL, GROUP), must('Slide 1 of 5', TEXT), SOUP, END) },
+  'bad-swipe-only': { walk: reading(HEAD, must(CAROUSEL, GROUP), must('Slide 1 of 5', TEXT), SOUP, END) },
   // The defect: nothing says which slide this is.
   'bad-dots-only': { next, walk: reading(SOUP, END) },
   // The defect: the slide is a button, which does nothing.
@@ -139,12 +153,9 @@ const incomplete = (reason) => ({ verdict: 'incomplete', reason });
  * Holds `said`, phrases of page speech, against `list`: `stray`, the first
  * that is not the list's next item or a later one, and `missing`, the first
  * required item that was not said. An item is said once: said again, or out
- * of order, a phrase is a stray. `before` is the page speech VoiceOver's
- * last phrase held as the row began: the same words said again cannot be
- * told from silence, so a list's first required item is not missing if it
- * is those.
+ * of order, a phrase is a stray.
  */
-function against(said, list, before) {
+function against(said, list) {
   let at = 0;
   const met = new Set();
   for (const p of said) {
@@ -153,15 +164,12 @@ function against(said, list, before) {
     met.add(i);
     at = i + 1;
   }
-  const first = list.findIndex(({ required }) => required);
-  const unheard = first >= 0 && !met.has(first) && before !== '' && list[first].form.test(before);
-  if (unheard) met.add(first);
-  return { stray: null, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null, unheard };
+  return { stray: null, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null };
 }
 
 /** The best of the row's lists for `said`: one with no stray and nothing missing, else one with no stray, else the first. */
-const best = (row, said, before = '') => {
-  const all = row.lists.map((list) => against(said, list, before));
+const best = (row, said) => {
+  const all = row.lists.map((list) => against(said, list));
   return all.find((r) => r.stray === null && r.missing === null) ?? all.find((r) => r.stray === null) ?? all[0];
 };
 
@@ -171,10 +179,28 @@ const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw)).map(speech).
 const spoiled = { ...incomplete('a notification was heard, record again'), notification: true };
 
 const FOCUS = 'Next slide';
+const SLIDES = ['Lentil soup', 'Herb omelette', 'Bean chilli', 'Tomato pasta', 'Apple crumble'];
+/**
+ * Whether the page, in the reading `state`, holds one slide and not the one
+ * its position names. A right page does so too, for some 11 ms as a turn
+ * begins (docs/evidence/probes/c17/web_turn.txt: at 8 of 11 turns), so one
+ * such reading proves nothing: the page is read again, once, half a second
+ * later or more, when the move of 300 ms is over and the next is seconds
+ * away. Two slides in the page are a move under way.
+ */
+const oneSlide = ({ slide }) => slide !== '' && !slide.includes(' and ');
+const unpaired = (state) => oneSlide(state) && state.position !== `Slide ${SLIDES.indexOf(state.slide) + 1} of 5`;
 /** What the page's state shows to be wrong, or null. What a command that never arrived also leaves is no evidence. */
 function stateFault(key, state, said) {
   if (state.focus !== FOCUS) return wrong(`DOM focus is on "${state.focus}"`);
-  if (key === 'turn') return state.from === state.position ? wrong(`the slide did not change: "${state.position}"`) : null;
+  if (key === 'turn') {
+    const { from, again } = state;
+    if (from.position === state.position) return wrong(`the position did not change: "${state.position}"`);
+    if (state.slide === '') return wrong('no slide is in the page');
+    if (from.slide === state.slide) return wrong(`the slide in the page did not change: "${state.slide}"`);
+    if (again && again.focus !== FOCUS) return wrong(`DOM focus is on "${again.focus}"`);
+    return again && unpaired(again) ? wrong(`twice the slide in the page was not its position's: "${again.position}", "${again.slide}"`) : null;
+  }
   if (!state.arrived && state.position === 'Slide 1 of 5' && state.slide === 'Lentil soup') {
     return said.includes('Slide 2 of 5') ? wrong('"Slide 2 of 5" was said, and nothing moved') : null;
   }
@@ -186,7 +212,7 @@ function stateFault(key, state, said) {
 function roleFault(row, phrases) {
   const clean = phrases.filter((raw) => !isMixed(raw) && !isNotification(raw));
   const said = clean.map(speech);
-  const list = row.lists.find((l) => against(said.filter((p) => p !== ''), l, '').stray === null) ?? [];
+  const list = row.lists.find((l) => against(said.filter((p) => p !== ''), l).stray === null) ?? [];
   let roles = null; // of the stop read last
   for (const [i, raw] of clean.entries()) {
     // A hint in one phrase with page speech is VoiceOver's after it.
@@ -203,9 +229,9 @@ function roleFault(row, phrases) {
 }
 
 /** The row as it closed. With `complete: false` it is still being listened to, or its state is not read yet: only what is already final is wrong. */
-function judgeClosed(slug, key, phrases, state, before, complete) {
+function judgeClosed(slug, key, phrases, state, complete) {
   const said = cleanOf(phrases);
-  const { stray, missing, unheard } = best(ROWS[slug][key], said, before);
+  const { stray, missing } = best(ROWS[slug][key], said);
   if (stray !== null) return wrong(`"${stray}" may not be heard here`);
   const fault = state && stateFault(key, state, said);
   if (fault) return fault;
@@ -218,9 +244,10 @@ function judgeClosed(slug, key, phrases, state, before, complete) {
       // Judged on the page. The button's own hint, late from the row before,
       // is expected; one that names something else is not understood.
       if (said.length === 0 && phrases.some((p) => hintFault(p, BUTTON))) return incomplete('only a hint was heard, and not the button\'s');
+      if (state && unpaired(state) && !(state.again && oneSlide(state.again))) return incomplete('the slide in the page was not its position\'s, and no later reading settled it');
       return { verdict: 'right', reason: 'the slide changed with nothing done' };
     }
-    return { verdict: 'right', reason: unheard ? `as expected; "${before}" was VoiceOver's last phrase already, and said again would not show` : 'as expected' };
+    return { verdict: 'right', reason: 'as expected' };
   }
   // A notification within the row may have taken the place of what is missing.
   if (phrases.some(isNotification)) return spoiled;
@@ -236,18 +263,23 @@ function judgeClosed(slug, key, phrases, state, before, complete) {
  * page after a step or a turn, in one browser call: `arrived`, whether the
  * button got the click VO-Space makes; `position`, the text that says which
  * slide it is; `slide`, the name of the slide that is in the page; `focus`,
- * the name of the element with DOM focus; and for a turn `from`, the
- * position before. `before`: see `against`. With `complete: false` the row,
- * or its state, is not finished, and only what is already final is judged.
+ * the name of the element with DOM focus; and for a turn `from`, the same as
+ * read before, and `again`, as read once more (see `unpaired`). With
+ * `complete: false` the row, or its state, is not finished, and only what is
+ * already final is judged.
  */
-export function judge(slug, key, phrases, { late = [], state = null, before = '', complete = true } = {}) {
-  const alone = judgeClosed(slug, key, phrases, state, before, complete);
+export function judge(slug, key, phrases, { late = [], state = null, complete = true } = {}) {
+  const alone = judgeClosed(slug, key, phrases, state, complete);
   if (alone.verdict === 'wrong') return alone;
   const { stray } = best(ROWS[slug][key], [...cleanOf(phrases), ...cleanOf(late)]);
   if (stray !== null) return wrong(`"${stray}" may not be heard here, after the row`);
   const role = roleFault(ROWS[slug][key], [...phrases, ...late]);
   if (role) return role;
   if (alone.verdict !== 'right') return alone;
+  // Of a turn nothing need be said, so nothing gave the hint its stop.
+  if (key === 'turn' && late.some((p) => !isMixed(p) && !isNotification(p) && hintFault(p, BUTTON))) {
+    return incomplete('a hint was heard after the row, and not the button\'s');
+  }
   return late.some(isMixed) ? spoiled : alone;
 }
 
@@ -256,8 +288,12 @@ const heldOf = (judged) => (judged.verdict === 'wrong' || judged.notification ? 
 
 /** The options every Guidepup command is given: it then returns once the key is sent, and reads nothing itself. */
 const COMMAND = { capture: false };
-/** The two VoiceOver commands of the walks: VO-Space, and VO-Right. */
-export const commands = (voiceOver) => ({ activate: () => voiceOver.act(COMMAND), next: () => voiceOver.next(COMMAND) });
+/** The VoiceOver commands of the walks: VO-Space, VO-Right and VO-Left. */
+export const commands = (voiceOver) => ({
+  activate: () => voiceOver.act(COMMAND),
+  next: () => voiceOver.next(COMMAND),
+  previous: () => voiceOver.previous(COMMAND),
+});
 
 /** The record of one judged row, its status in a field that no speech can fake. */
 export function record(browser, slug, key, phrases, judged, { late = [], state = null } = {}) {
@@ -265,8 +301,10 @@ export function record(browser, slug, key, phrases, judged, { late = [], state =
   // A notification's text is not the app's, and is never written down.
   const written = (p) => (isNotification(p) || isMixed(p) ? '(a notification, left out)' : p);
   const said = [...phrases.map(written), ...late.map((p) => `later: ${written(p)}`)].join(' / ') || '(nothing new)';
-  const from = state?.from === undefined ? '' : `${state.from}, then `;
-  const page = state === null ? '' : ` [${from}${state.position}: ${state.slide}; focus on ${state.focus}]`;
+  const seen = (r) => `${r.position}: ${r.slide}; focus on ${r.focus}`;
+  const from = state?.from === undefined ? '' : `${state.from.position}: ${state.from.slide}, then `;
+  const again = state?.again === undefined ? '' : `; read again, ${seen(state.again)}`;
+  const page = state === null ? '' : ` [${from}${seen(state)}${again}]`;
   return `C17VO ${browser} ${slug}-${key} [verdict ${status}] | ${said}${page} (${judged.verdict}: ${judged.reason})`;
 }
 
@@ -276,13 +314,15 @@ export const abortedRecord = (browser, slug, error) => `C17VO ${browser} ${slug}
 /** How long each row is listened to after its action, and how often a walk moves at most. */
 const MS = { next: 3000, step: 5000, walk: 1200, turn: 5000 };
 const MOVES = 16;
+/** How long after a reading in which slide and position do not go together the page is read again. */
+const AGAIN_MS = 500;
 
 /**
  * The walk of one example, as the spec runs it with VoiceOver and the page
  * (passed in, so that tool/test_voiceover_web_c17.py can run the same walk
  * with stand-ins that are slow or fail at any step): `focusNext` (next);
- * `arm`, which has the page note the click, and `activate` (step); `moveNext`,
- * once for each phrase of the walk; `readState`, one browser call.
+ * `arm`, which has the page note the click, and `activate` (step); `moveNext`
+ * and `movePrevious`, one for each phrase of the walk; `readState`, one browser call.
  * `readPhrase`, `wait` and `now` are listener.js's.
  *
  * Every phrase is judged and held as it comes, and the row again when it has
@@ -292,22 +332,21 @@ const MOVES = 16;
  * the one held. Returns the judgements, by row.
  */
 export async function walk({
-  browser, slug, log, readPhrase, wait, now = Date.now, focusNext, arm, activate, moveNext, readState,
+  browser, slug, log, readPhrase, wait, now = Date.now, focusNext, arm, activate, moveNext, movePrevious, readState,
 }) {
   const results = {};
-  let last = ''; // the page speech of the last phrase handed on
   let settle = () => {}; // prints the row before
 
+  /** One row. Gives whether the next can follow: not after a lost activation. */
   const row = async (ear, key) => {
     const { until } = ROWS[slug][key];
     const phrases = [];
     const late = [];
     let state = null;
     let from = null;
-    let before = '';
     let complete = false;
     let moves = 0;
-    const verdict = () => judge(slug, key, phrases, { late, state, before, complete });
+    const verdict = () => judge(slug, key, phrases, { late, state, complete });
     const shown = (judged) => record(browser, slug, key, phrases, judged, { late, state });
     const hold = () => log.hold(key, shown(heldOf(verdict())));
     // Whether no further move comes: what is late then is the row's end.
@@ -322,9 +361,9 @@ export async function walk({
       walk: async () => {
         if (ended()) return;
         moves += 1;
-        await moveNext();
+        await (moves === 1 && ROWS[slug][key].back ? movePrevious : moveNext)();
       },
-      turn: async () => { from = (await readState()).position; },
+      turn: async () => { from = await readState(); },
     };
     let begun = false;
     const begin = () => {
@@ -332,13 +371,11 @@ export async function walk({
       begun = true;
       settle();
       settle = () => {};
-      before = last;
       hold();
     };
     do {
       await ear.row((phrase, isLate) => {
         (isLate && ended() ? late : phrases).push(phrase);
-        last = speech(phrase);
         hold();
       }, () => {
         begin();
@@ -350,15 +387,25 @@ export async function walk({
     if (key === 'turn') state = { ...(await readState()), arrived: true, from };
     complete = true;
     hold();
+    if (key === 'turn' && unpaired(state)) {
+      const since = now();
+      await ear.quiet(AGAIN_MS, AGAIN_MS);
+      // A listener that gave up does not wait, and fails the attempt.
+      if (now() - since >= AGAIN_MS) state = { ...state, again: await readState() };
+      hold();
+    }
     settle = () => {
       results[key] = verdict();
       log.print(shown(results[key]), key);
     };
     await ear.quiet(2000, 10000);
+    return state?.arrived !== false;
   };
 
   await withListener({ readPhrase, wait, now }, async (ear) => {
-    for (const key of Object.keys(ROWS[slug])) await row(ear, key);
+    for (const key of Object.keys(ROWS[slug])) {
+      if (!(await row(ear, key))) break;
+    }
   });
   settle();
   log.done();

@@ -29,11 +29,13 @@ bad-tappable-slides).
 | Android: tree and Tab (its swipe lines found no view: see the next row) | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
 | Android: swipes and a screen reader's scroll action, by hand and by TalkBack | the same, a second run | `android-swipes.txt`, `android-talkback.md`, `android-talkback-markers.txt` |
 | Is a control that Tab or Shift+Tab goes to in view, at 320 by 640 and text at 100% to 300% | `probe_focus_view_test.dart.txt` | `flutter_focus_view.txt` |
+| `bad-no-stop` as the app has it, for 45 seconds: do the position and the slide in the page change at once | `c17_probe_turn.spec.js.txt` | `web_turn.txt` |
 | The technique's Android tests at 320 by 640 | `android_320x640.sh.txt` | `android_320x640.txt` |
 | iOS: elements, swipes, VoiceOver into the new slide; which views have the silent stop | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
 
 The web build of these runs was made before fixture `c23` was added: `c23`
-was read in the widget tests only. `c17probe.config.js.txt` is the
+was read in the widget tests and in the device probes (`android-tree.txt`,
+`ios.txt`), and not in a browser. `c17probe.config.js.txt` is the
 Playwright configuration.
 
 ## Why some of the old runs are wrong
@@ -71,6 +73,13 @@ run (`docs/evidence/C17/`).
   examples; from 200% on, so do Tab and Shift+Tab between controls after
   the page has been scrolled away. Flutter scrolls to a control only if it
   is past the edge that the key moves towards. I14 found the same.
+  `flutter_focus_view.txt` was made with the test font, whose letters are
+  wider than Roboto's: its 130%, and its 200% cases between controls, come
+  earlier than on a device.
+- In `bad-no-stop` the new position is in the page about 11 ms before the
+  new slide, at 8 of 11 turns (`web_turn.txt`): for that long the page says
+  "Slide 3 of 5" and holds slide 2 alone. A test that reads both has to read
+  again before it calls that wrong.
 - `android_320x640.txt` has one failure, and the evidence run of the same
   day another, in another test: each time `good-widgets` was one slide
   further than the test had asked for. The likely cause, read from the
@@ -94,8 +103,9 @@ run (`docs/evidence/C17/`).
   collection of 1 by 5; the other views have none.
 - iOS, VoiceOver through `XCUIVoiceOverService`: after Next, moving forward
   from the button read the whole new slide in both passes of six launches
-  of each good example, with nothing read from the tree in between. The
-  position was said once a press, past both ends. In the endless
+  of each good example, with nothing read from the tree in between. The new
+  position was said after each press, past both ends; a repeat of the same
+  words could not be heard by this probe. In the endless
   `CarouselView` (`e01`, `e06`) one move before the slide gave no speech.
 - iOS swipes at 370 wide: `c03`, `e01` and `e02` went on by one slide each
   time, to the fifth. Those of `c13` and `c19` were made on the row of
@@ -103,7 +113,10 @@ run (`docs/evidence/C17/`).
 - **The wrong end of FL-865 needs frames of 25 ms or more.** With frames of
   8, 16 or 20 ms `animateToItem(4)` reaches slide 5 at all 12 widths, and so
   it did in Chromium at five; with 25, 33 and 50 ms it stops at slide 4, and
-  one late frame among frames of 16 ms can do it too.
+  one late frame among frames of 16 ms can do it too. The widget tests ran
+  as Android. As iOS slide 5 is reached with 50 ms too (C17's own test),
+  and the Chromium run was on a Mac, where the physics is the same as on
+  iOS: it could not show the fault.
   Single steps and `jumpTo` were right with frames of 8 to 50 ms.
 - A swipe that stops at slide 3 was seen only where the test moved the
   finger all the way in one step, in views exactly 379.4 and 411.4 wide.
