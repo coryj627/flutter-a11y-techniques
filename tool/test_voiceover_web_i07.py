@@ -631,6 +631,7 @@ class SpeechForGivingFocusAgain(WalkCase):
                 with self.subTest(slug=slug, reading=reading):
                     verdict, line, got = self.change(slug, focus=self.LOST, refocus=[reading], phrases={"CHANGE": []})
                     self.assertEqual(verdict, "wrong", line)
+                    self.assertIn(f'only the value from before the key was read, "{reading}"', line)
                     self.assert_fails(got, slug, "change")
         # With the hint alone after it, the reader may have missed the change.
         hint = row_of("good-material", "CHANGE")["hints"][0]
