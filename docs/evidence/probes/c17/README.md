@@ -28,6 +28,8 @@ bad-tappable-slides).
 | `animateToItem(4)` in Chromium at five widths, with `animateToPage(4)` as the control | `c17_probe_end.spec.js.txt` | `web_end.txt` |
 | Android: tree and Tab (its swipe lines found no view: see the next row) | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
 | Android: swipes and a screen reader's scroll action, by hand and by TalkBack | the same, a second run | `android-swipes.txt`, `android-talkback.md`, `android-talkback-markers.txt` |
+| Is a control that Tab or Shift+Tab goes to in view, at 320 by 640 and text at 100% to 300% | `probe_focus_view_test.dart.txt` | `flutter_focus_view.txt` |
+| The technique's Android tests at 320 by 640 | `android_320x640.sh.txt` | `android_320x640.txt` |
 | iOS: elements, swipes, VoiceOver into the new slide; which views have the silent stop | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
 
 The web build of these runs was made before fixture `c23` was added: `c23`
@@ -64,6 +66,18 @@ run (`docs/evidence/C17/`).
   neither fault. At 43 of 566 widths it keeps the slide before in the tree
   while it stands exactly on slide 4: not "between two slides", as first
   read.
+- Focus can be out of view at 320 by 640: from 130% text on, Shift+Tab from
+  the app bar's Back goes to Save and scrolls nothing, in both good
+  examples; from 200% on, so do Tab and Shift+Tab between controls after
+  the page has been scrolled away. Flutter scrolls to a control only if it
+  is past the edge that the key moves towards. I14 found the same.
+- `android_320x640.txt` has one failure, and the evidence run of the same
+  day another, in another test: each time `good-widgets` was one slide
+  further than the test had asked for. The likely cause, read from the
+  code: `openExample` scrolls the first view that scrolls when an example
+  takes more than a second to come up, and that is the carousel. The test
+  now goes back to the first slide after opening, and has not been run
+  since.
 - An index callback says every slide that is passed: with `c12` and `c13`,
   a move from slide 5 to 1 wrote "Slide 4 of 5", "Slide 3 of 5", "Slide 2
   of 5" and "Slide 1 of 5" to the live region. A text set once from the

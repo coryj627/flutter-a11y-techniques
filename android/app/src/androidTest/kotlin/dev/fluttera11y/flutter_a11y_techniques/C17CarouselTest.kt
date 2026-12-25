@@ -36,9 +36,11 @@ private const val STEP_MILLIS = 6_000L
 class C17CarouselTest : TechniqueTest("C17") {
 
     /**
-     * Opens [slug] and scrolls the page, and not the slides, until the
-     * carousel is whole in view: on CI's 320 by 640 screen it starts near
-     * the bottom.
+     * Opens [slug] and scrolls the page to its end, and not the slides: on
+     * CI's 320 by 640 screen the carousel starts near the bottom. Then puts
+     * the first slide back: when an example takes more than a second to come
+     * up, [openExample] scrolls the first view that scrolls, which on a page
+     * that fits is the carousel.
      */
     private fun open(slug: String) {
         openExample(slug, By.res("c17-$slug-carousel"), settleMillis = 1_000)
@@ -48,6 +50,15 @@ class C17CarouselTest : TechniqueTest("C17") {
             Thread.sleep(500)
         }
         device.waitForIdle()
+        if (slug == "bad-no-stop") return // Its slides change by themselves.
+        fun first() = labels().any { it.startsWith(SLIDES[0].first) }
+        for (i in 0 until 4) {
+            if (first()) break
+            nodesUnder(node("c17-$slug-carousel")).drop(1).first { it.isScrollable }
+                .performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+            Thread.sleep(1_500)
+        }
+        assertTrue("$slug: opened on its first slide: ${labels()}", first())
     }
 
     private fun nodesUnder(root: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> =
@@ -95,17 +106,47 @@ class C17CarouselTest : TechniqueTest("C17") {
         Thread.sleep(700)
     }
 
+    private fun focused() = all().filter { it.isFocused }.map { it.label() }.filter { it.isNotEmpty() }
+
     /** The label of the one node with keyboard focus, or "none". */
     private fun stop(): String {
-        val focused = all().filter { it.isFocused && it.label().isNotEmpty() }
-        assertTrue("nodes with focus: ${focused.map { it.label() }}", focused.size <= 1)
-        return focused.firstOrNull()?.label() ?: "none"
+        val on = focused()
+        assertTrue("nodes with focus: $on", on.size <= 1)
+        return on.firstOrNull() ?: "none"
+    }
+
+    /**
+     * Presses Tab and returns the stop it goes to, waiting up to three
+     * seconds for focus to leave the one it is on. The nodes are read one by
+     * one, so a read made during the move can find focus on both: only that
+     * pair is read again, and focus must then be on its second.
+     */
+    private fun tab(): String {
+        val from = stop()
+        key("TAB")
+        val end = System.currentTimeMillis() + 3_000
+        var to: String? = null
+        while (true) {
+            val on = focused()
+            val late = System.currentTimeMillis() >= end
+            if (on.size > 1) {
+                val other = (on - from).singleOrNull()
+                assertTrue("nodes with focus after Tab from $from: $on", !late && on.size == 2 && other != null && (to == null || to == other))
+                to = other
+            } else {
+                val now = on.firstOrNull() ?: "none"
+                if (to != null) assertEquals("focus after Tab from $from", to, now)
+                // The first Tab can be used up leaving touch mode.
+                if (now != from || late || from == "none") return now
+            }
+            Thread.sleep(200)
+        }
     }
 
     private fun tabTo(name: String, max: Int = 10) {
         for (i in 0 until max) {
             if (stop() == name) return
-            key("TAB")
+            tab()
         }
         assertEquals("Tab to $name", name, stop())
     }
@@ -199,13 +240,12 @@ class C17CarouselTest : TechniqueTest("C17") {
                 expectSlide("$slug: Enter", slug, n)
                 assertEquals("$slug: focus after Enter", "Next slide", stop())
             }
-            key("TAB")
-            assertEquals("$slug: after Next", "Save Bean chilli", stop())
+            assertEquals("$slug: after Next", "Save Bean chilli", tab())
             key("ENTER")
             waitFor("$slug: saved", "Saved: Bean chilli") { node("c17-$slug-saved").label() }
             // The end of the round: no stop out of view.
-            key("TAB")
-            assertTrue("$slug: after Save: ${stop()}", stop() in listOf("Back", "none"))
+            val after = tab()
+            assertTrue("$slug: after Save: $after", after in listOf("Back", "none"))
             expectSlide("$slug: after the round", slug, 3)
         }
     }

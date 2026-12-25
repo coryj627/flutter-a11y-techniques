@@ -71,5 +71,6 @@ VOICEOVER_WEB_METHOD = (
     "(`turn`). VoiceOver's last phrase is read throughout, with a pause of 50 ms between two "
     "reads. The page speech of a row must be what the row expects, in order, each phrase once. "
     "What is said once the row has been listened to is marked `later`, and can make it worse but "
-    "never better. VoiceOver's hints are shown and not judged"
+    "never better. A hint of VoiceOver's before the row's own words is only shown; after them, or "
+    "late, it may not name a role that the stop does not have"
 )

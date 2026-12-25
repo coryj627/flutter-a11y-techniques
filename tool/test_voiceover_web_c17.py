@@ -28,7 +28,18 @@ HINT = "You are currently on a button, inside of web content. To click this butt
 # VoiceOver's hint for a list names two key commands
 # (docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt:34).
 LIST = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
-HINTS = [HINT, "You are currently on a group.", LIST, f"{LIST}.", f"You are currently on a list, inside of web content. {LIST}."]
+AREA = "To exit this web area, press Control-Option-Shift-Up Arrow."
+# The hints of the stops of the walk, each recorded on such a stop.
+ON = {
+    "button": [HINT, f"You are currently on a button, group, inside of web content. {AREA}",
+               "You are currently on a group."],
+    "group": [f"You are currently on a group, inside of web content. {AREA}", "You are currently in a group."],
+    "text": [f"You are currently on a selectable text, inside of web content. {AREA}"],
+}
+# None of the stops is any of these.
+OTHER = [LIST, f"{LIST}.", f"You are currently on a list, inside of web content. {LIST}.",
+         "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+         "You are currently on a empty group, inside of web content."]
 WRONG = "Back button"
 
 NEXT = ["Next slide button Recipes of the week group"]
@@ -51,7 +62,8 @@ RIGHT = {
 # "moments", what was wrong with the runs in which `x` was said at every
 # moment of the walk, `every` ms apart, with each call other than a read or
 # a wait slow and failing in turn (`polls`: those failing too). `harmless`:
-# what `x` is when it may make nothing wrong.
+# what `x` is when it may make nothing wrong; 'role', a hint of
+# another stop, only what it comes after.
 #
 # A scenario: `say`, by row, what is said for its command (default: right),
 # `walk` one entry a move, a list for more phrases; `during`, the same, said
@@ -177,6 +189,16 @@ for (const sc of __SCENARIOS__) {
         // Said so soon after the page's speech that no read need have heard that.
         if (got.told.some((t) => t <= at && at < t + insert.stands)) continue;
         heardIn += 1;
+        if (sc.harmless === 'role') {
+          // Wrong where it came after page speech of its row, nowhere else.
+          for (const l of rows) {
+            const parts = l.slice(l.indexOf(' | ') + 3).replace(/later: /g, '').split(' / ');
+            const at = parts.findIndex((p) => p.startsWith(sc.x));
+            const after = at > 0 && parts.slice(0, at).some((p) => !/^(To|You are currently) /.test(p));
+            if ((verdictOf(l) === 'wrong') !== after) say(`${rowsOf(l)} is ${verdictOf(l)}`);
+          }
+          continue;
+        }
         if (anyWrong) say('wrong');
         if (sc.harmless === 'hint' && name === null && (rows.length !== keys.length || rows.some((l) => verdictOf(l) !== 'right'))) say('not right');
         continue;
@@ -198,12 +220,20 @@ for (const sc of __SCENARIOS__) {
 """
 
 
+def stop_of(phrase):
+    """The kind of stop that `phrase` of a right walk is read on."""
+    if "button" in phrase:
+        return "button"
+    return "group" if phrase.endswith("group") else "text"
+
+
 def run_all(scenarios, limit=600):
     """What each of `scenarios` gave, all run by one node process."""
     code = (RUNNER.replace("__WALKS__", json.dumps(WALKS)).replace("__ATTEMPTS__", json.dumps(ATTEMPTS))
             .replace("__STAND_IN__", STAND_IN).replace("__RIGHT__", json.dumps(RIGHT))
             .replace("__SCENARIOS__", json.dumps(scenarios)))
-    out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+    # On stdin: Linux allows one argument 128 KiB.
+    out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True,
                          check=True, timeout=limit)
     return [json.loads(line) for line in out.stdout.splitlines()]
 
@@ -320,17 +350,56 @@ class TheWalk(WalkCase):
                 self.assertEqual(verdicts(got)["walk"], "wrong" if before else "right", got["lines"])
         self.assertEqual(seen, {True, False})
 
-    def test_a_hint_is_shown_and_never_judged(self):
-        for hint in HINTS:
+    def test_the_stops_own_hints_are_shown_and_change_nothing(self):
+        for i in range(3):
             for slug, key in every_row():
                 if key == "walk":
-                    said = {"walk": [[p, hint] for p in RIGHT[slug][key]]}
+                    said = [[p, ON[stop_of(p)][min(i, len(ON[stop_of(p)]) - 1)]] for p in RIGHT[slug][key]]
                 else:
-                    said = {key: [hint, *RIGHT[slug][key], hint]}
-                with self.subTest(hint=hint, row=f"{slug}-{key}"):
-                    got = run(slug, say=said)
+                    said = [ON["button"][i], *RIGHT[slug][key], ON["button"][(i + 1) % 3]]
+                with self.subTest(i=i, row=f"{slug}-{key}"):
+                    got = run(slug, say={key: said})
                     self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
+                    self.assertIn("You are currently", "".join(got["lines"]))
+
+    def test_a_hint_that_names_another_role(self):
+        """Before the row's own words it may be the row before's. After
+        them, or late, it is this row's, and wrong."""
+        for hint in OTHER:
+            for slug, key in every_row():
+                if key == "turn":
+                    continue
+                own = RIGHT[slug][key]
+                first = [[hint, own[0]], *own[1:]] if key == "walk" else [hint, *own]
+                with self.subTest(hint=hint, row=f"{slug}-{key}"):
+                    got = run(slug, say={key: first})
+                    self.assertEqual(verdicts(got)[key], "right", got["lines"])
                     self.assertIn(hint, "".join(got["lines"]))
+                    for i in range(len(own)):
+                        after = [*own[:i], [own[i], hint], *own[i + 1:]] if key == "walk" else [*own[:i + 1], hint, *own[i + 1:]]
+                        if own[i] != HINT:
+                            self.assert_fails(run(slug, say={key: after}), slug, key)
+                    self.assert_fails(run(slug, say={key: [*own[:-1], f"{own[-1]} {hint}"]}), slug, key)
+                    self.assert_fails(run(slug, late={key: hint}), slug, key)
+
+    def test_a_notification_between_changes_nothing_of_that(self):
+        for between in (NOTIFICATION, f"Next slide button {NOTIFICATION}"):
+            with self.subTest(between):
+                self.assert_fails(run("good-material", say={"next": [*NEXT, between, LIST]}), "good-material", "next")
+                got = run("good-material", say={"next": [*NEXT, between]})
+                self.assertNotIn("wrong", verdicts(got).values(), got["lines"])
+
+    def test_a_row_with_only_a_hint_is_incomplete(self):
+        for hint in (HINT, *OTHER):
+            for slug, key in (("good-material", "next"), ("good-material", "step"), ("bad-no-stop", "next")):
+                with self.subTest(hint=hint, row=f"{slug}-{key}"):
+                    for late in ({}, {"late": {key: hint}}):
+                        got = run(slug, say={key: [hint]}, **late)
+                        self.assertEqual(verdicts(got)[key], "incomplete", got["lines"])
+        # A turn is judged on the page: the button's own hint is expected.
+        self.assertEqual(verdicts(run("bad-no-stop", say={"turn": [HINT]}))["turn"], "right")
+        for hint in OTHER:
+            self.assertEqual(verdicts(run("bad-no-stop", say={"turn": [hint]}))["turn"], "incomplete")
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -349,7 +418,7 @@ class WhatIsWrongStaysWrong(WalkCase):
     def test_a_hint_or_a_notification_at_every_moment(self):
         scenarios = [{"slug": s, "mode": "moments", "x": x, "every": 700, "harmless": kind}
                      for s in RIGHT for x, kind in (
-                         (LIST, "hint"), (NOTIFICATION, "notification"), (f"Slide 2 of 5 {NOTIFICATION}", "notification"))]
+                         (AREA, "hint"), (LIST, "role"), (NOTIFICATION, "notification"), (f"Slide 2 of 5 {NOTIFICATION}", "notification"))]
         for sc, got in zip(scenarios, run_all(scenarios)):
             with self.subTest(slug=sc["slug"], x=sc["harmless"]):
                 self.assertEqual(got["nBad"], 0, json.dumps(got["bad"], indent=1))

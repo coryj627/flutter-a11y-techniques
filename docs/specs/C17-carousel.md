@@ -52,7 +52,8 @@ moves by itself, or something before the slides stops it.
   whole after it, and no status rests on it. `PageView` has no such stop.
 
 The web limitation is for the principal to confirm with the owner. The
-Android and iOS statuses are proposed: their tests have not been run yet.
+iOS status rests on its tests and VoiceOver walk, and the Android status on
+its TalkBack walk and tests. The Android tests are to be run again: see 7.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -147,15 +148,29 @@ settled there:
 | --- | --- |
 | Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
 | Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
-| Android, iOS | the same names, buttons, swipes, Tab and defects on the device. Not run yet |
+| Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
+
+iOS: all passed. Android: every test passed in one of two runs, and one
+failed in each, `tabReachesTheButtonsAndTheShownSlide_andEnterKeepsFocus` on
+the whole screen and `badNoStop_theSlideChangesWithFocusOnAButton` at 320 by
+640. Both found `good-widgets` one slide further than they had asked for,
+most likely because the test's own way of opening an example had scrolled the
+carousel. The test now checks for the first slide and goes back to it. It
+has not been run since
+([probes](../evidence/probes/c17/README.md#what-was-found)).
+
+Transcripts: [TalkBack](../evidence/C17/talkback-android.md),
+[VoiceOver on iOS](../evidence/C17/voiceover-ios.md).
 
 ### Web VoiceOver
 
 The rows and the walk are in `web_tests/vo/c17_vo_walks.js`. The shared
 `web_tests/vo/listener.js` reads VoiceOver's last phrase throughout, with a
 pause of 50 ms, and gives each phrase to the row whose action had begun. Each
-phrase is judged whole, in order and once, as it comes; hints are shown and
-not judged. What is said once a row has been listened to can make it wrong
+phrase is judged whole, in order and once, as it comes. A hint before the
+row's own words is only shown, since it can be the row before's; after them,
+or late, it is wrong if it names a role that the stop does not have. A row in
+which only a hint was heard is incomplete. What is said once a row has been listened to can make it wrong
 and never right. The first move of `walk` can read the words that the step
 ended on, which VoiceOver's last phrase does not show again: the position is
 then not required there, and the record says so.
@@ -172,9 +187,17 @@ at every moment, with every call in turn slow and failing.
 | `walk` of `bad-dots-only` | the slide, with no position before it | as `walk` |
 | `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | "group", "end of group" |
 
-These forms are taken from other techniques' recordings. C17 has none yet.
+None of these forms has been heard in C17 yet. They are taken from recordings
+of the nearest stops: F17's and F18's named groups, C18's text, buttons and
+tappable card.
 
 ## 8. Not yet covered
 
 Switch Access; right-to-left text on iOS; slides picked by name; a carousel
 that shows parts of two slides at once.
+
+Known and not covered: at 320 by 640 and 130% text or more, focus can go to a
+control out of view (2.4.7), first of all with Shift+Tab from the app bar's
+Back button to Save. It is Flutter's default for every page that scrolls,
+found by I14, and is to be put right on the page round the examples
+(`docs/evidence/probes/c17/flutter_focus_view.txt`).

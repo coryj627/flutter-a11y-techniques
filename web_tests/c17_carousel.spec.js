@@ -425,11 +425,25 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('a finished capture that is silent is wrong, but not after a hint alone, which may be the row before\'s', () => {
     expect(verdict('good-material', 'next', [])).toBe('wrong');
     expect(verdict('good-material', 'next', [HINT])).toBe('incomplete');
-    // After a step that arrived, a hint shows that VoiceOver spoke, and not
-    // of the new position.
     expect(verdict('good-material', 'step', [], { state: stepped })).toBe('wrong');
-    expect(verdict('good-material', 'step', [HINT], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'step', [HINT], { state: stepped })).toBe('incomplete');
     expect(verdict('good-material', 'next', [HINT, NEXT])).toBe('right');
+  });
+
+  test('a hint after the row\'s own words, or late, is wrong if it names a role the stop does not have', () => {
+    const slider = 'You are currently on a slider, inside of web content.';
+    const grouped = 'You are currently on a button, group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.';
+    for (const [hint, then] of [[slider, 'wrong'], ['To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow', 'wrong'], [HINT, 'right'], [grouped, 'right'], [GROUP_HINT, 'right']]) {
+      expect(verdict('good-material', 'next', [NEXT, hint]), hint).toBe(then);
+      expect(verdict('good-material', 'next', [`${NEXT} ${hint}`]), hint).toBe(then);
+      expect(verdict('good-material', 'next', [NEXT], { late: [hint] }), hint).toBe(then);
+      expect(verdict('good-material', 'next', [hint, NEXT]), hint).toBe('right');
+      expect(verdict('good-material', 'next', [hint]), hint).toBe('incomplete');
+    }
+    // In a walk, the role is that of the stop read last.
+    const text = 'You are currently on a selectable text, inside of web content.';
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 4), text, ...WALK.slice(4)])).toBe('right');
+    expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 5), text, ...WALK.slice(5)])).toBe('wrong');
   });
 
   test('the order counts, and a phrase said twice is wrong, also after a notification', () => {

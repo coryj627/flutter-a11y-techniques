@@ -23,9 +23,14 @@
 //
 // Each phrase is judged whole, VoiceOver's hints left out: the row's page
 // speech must be, in order and each once, part of one of the row's lists,
-// and must hold every phrase the row requires. A hint is shown in the record
-// and never judged, nor taken for the row's speech: the first one heard may
-// belong to the row before.
+// and must hold every phrase the row requires. No C17 phrase has been heard
+// yet: the forms are those that recordings of the nearest stops hold (F17's
+// and F18's named groups, C18's text, buttons and tappable card).
+//
+// A hint is never taken for the row's speech. Before any, it may belong to
+// the row before, and is only shown; after it, or late, it is wrong if it
+// names a role that the stop just read does not have. A row in which only a
+// hint was heard is incomplete, whatever the hint names.
 //
 // What is wrong is final. A row that was wrong when it closed, silent or
 // not, stays wrong whatever is said later, a notification too.
@@ -33,15 +38,34 @@ import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.j
 import { withListener } from './listener.js';
 
 /**
- * VoiceOver's own hints, whole sentences: where the cursor is, with a place
- * ("3 of 5") and "inside of web content" or without them; how to act; and
- * the "more content" sentence.
+ * VoiceOver's own hints, whole sentences: where the cursor is, with a place ("3 of 5") and "inside of web
+ * content" or without them; how to act; and the "more content" sentence.
  */
 const HINTS = [
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|selectable text|text element|web (?:area|content)|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|[a-z]+))?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|(?:empty|tab) group|selectable text|text element|(?:secure )?text field|search (?:text )?field|check ?box|combo box|list box|menu (?:item|bar)|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|alert dialog|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
+
+/** The roles VoiceOver's hints name on each kind of stop; every one has been recorded on such a stop. */
+const BUTTON = ['button', 'button, group', 'group'];
+const GROUP = ['group'];
+const TEXT = ['selectable text'];
+/** What a hint can name round the stop: "To exit this web area", "To exit this group". */
+const ROUND = ['web area', 'group'];
+
+/** The first sentence of the hints in `phrase` that names a role not in `roles`, or null. */
+function hintFault(phrase, roles) {
+  for (const re of HINTS) {
+    for (const [sentence] of phrase.matchAll(re)) {
+      const at = /^You are currently (?:on|in) an? ([a-z\d ]+(?:, group)?)/.exec(sentence)?.[1];
+      const act = /\b(?:this|the) ([a-z ]+), press/.exec(sentence)?.[1];
+      if (at && !roles.includes(at)) return sentence;
+      if (act && !roles.includes(act) && !ROUND.includes(act)) return sentence;
+    }
+  }
+  return null;
+}
 
 /** The page's speech in `phrase`: its hints taken out, commas and full stops as spaces; '' for a hint or a notification alone. */
 export function speech(phrase) {
@@ -54,35 +78,37 @@ export function speech(phrase) {
 const CAROUSEL = 'Recipes of the week group';
 const whole = (text) => new RegExp(`^${text}$`);
 
-/** An item of a row's list: the form of one phrase, and whether the row requires it. */
-const must = (text) => ({ form: whole(text), required: true });
-const may = (text) => ({ form: whole(text), required: false });
+/** An item of a row's list: the form of one phrase, the roles a hint after it may name, and whether the row requires it. */
+const must = (text, roles) => ({ form: whole(text), roles, required: true });
+const may = (text, roles) => ({ form: whole(text), roles, required: false });
 
 // The groups round the slides' scroll views have no name: "group", and the
 // phrase on leaving one.
-const UNNAMED = [may('group'), may('end of group')];
+const UNNAMED = [may('group', GROUP), may('end of group', GROUP)];
 
 // A control given focus in a named group: VoiceOver names the group with it,
 // as F17's "Day button Calendar view group", or in a phrase of its own.
-// Never without the group's name.
+// Never without the group's name. The cursor is on the button throughout.
 const next = { lists: [
-  [must(`Next slide button ${CAROUSEL}`)],
-  [must(CAROUSEL), must('Next slide button')],
-  [must('Next slide button'), must(CAROUSEL)],
+  [must(`Next slide button ${CAROUSEL}`, BUTTON)],
+  [must(CAROUSEL, BUTTON), must('Next slide button', BUTTON)],
+  [must('Next slide button', BUTTON), must(CAROUSEL, BUTTON)],
 ] };
-const AGAIN = may('Next slide button');
-const step = { lists: [[AGAIN, must('Slide 2 of 5')], [must('Slide 2 of 5'), AGAIN]] };
+const AGAIN = may('Next slide button', BUTTON);
+// Announced, with the cursor still on the button.
+const NEW = must('Slide 2 of 5', BUTTON);
+const step = { lists: [[AGAIN, NEW], [NEW, AGAIN]] };
 
 /** A slide read as a group named by its title, with its text and its Save, and left again. */
-const slide = (name, text) => [...UNNAMED, ...UNNAMED, must(`${name} group`), must(text), must(`Save ${name} button`), may(`end of ${name} group`), ...UNNAMED, ...UNNAMED];
-const END = [may(`end of ${CAROUSEL}`), must('Saved: none')];
+const slide = (name, text) => [...UNNAMED, ...UNNAMED, must(`${name} group`, GROUP), must(text, TEXT), must(`Save ${name} button`, BUTTON), may(`end of ${name} group`, GROUP), ...UNNAMED, ...UNNAMED];
+const END = [may(`end of ${CAROUSEL}`, GROUP), must('Saved: none', TEXT)];
 const SOUP = slide('Lentil soup', 'Red lentils and cumin Ready in 30 minutes');
 const reading = (...items) => ({ lists: [items.flat()], until: whole('Saved: none') });
 
 const good = {
   next,
   step,
-  walk: reading(must('Slide 2 of 5'), slide('Herb omelette', 'Three eggs and chives Ready in 10 minutes'), END),
+  walk: reading(must('Slide 2 of 5', TEXT), slide('Herb omelette', 'Three eggs and chives Ready in 10 minutes'), END),
 };
 
 /** The rows of each example, and the lists each is judged by. A walk ends at its `until`. */
@@ -92,14 +118,14 @@ export const ROWS = {
   // Its defect is in the page, not in the speech: `turned`.
   'bad-no-stop': { next, turn: { lists: [[AGAIN]] } },
   // The defect: no button before the slide.
-  'bad-swipe-only': { walk: reading(must(CAROUSEL), must('Slide 1 of 5'), SOUP, END) },
+  'bad-swipe-only': { walk: reading(must(CAROUSEL, GROUP), must('Slide 1 of 5', TEXT), SOUP, END) },
   // The defect: nothing says which slide this is.
   'bad-dots-only': { next, walk: reading(SOUP, END) },
   // The defect: the slide is a button, which does nothing.
   'bad-tappable-slides': {
     next,
     walk: {
-      lists: [[must('Slide 1 of 5'), ...UNNAMED, ...UNNAMED, must('Lentil soup Red lentils and cumin Ready in 30 minutes button')]],
+      lists: [[must('Slide 1 of 5', TEXT), ...UNNAMED, ...UNNAMED, must('Lentil soup Red lentils and cumin Ready in 30 minutes button', BUTTON)]],
       until: /^Lentil soup .* button$/,
     },
   },
@@ -156,6 +182,26 @@ function stateFault(key, state, said) {
   return state.slide === 'Herb omelette' ? null : wrong(`the slide in the page is "${state.slide}"`);
 }
 
+/** Wrong at the first hint in `phrases` that names a role which the stop read before it, in the same phrase or an earlier one, does not have; or null. */
+function roleFault(row, phrases) {
+  const clean = phrases.filter((raw) => !isMixed(raw) && !isNotification(raw));
+  const said = clean.map(speech);
+  const list = row.lists.find((l) => against(said.filter((p) => p !== ''), l, '').stray === null) ?? [];
+  let roles = null; // of the stop read last
+  for (const [i, raw] of clean.entries()) {
+    // A hint in one phrase with page speech is VoiceOver's after it.
+    if (said[i] !== '') {
+      // Items of one form have the same roles.
+      const item = list.find(({ form }) => form.test(said[i]));
+      if (!item) return null;
+      ({ roles } = item);
+    }
+    const hint = roles && hintFault(raw, roles);
+    if (hint) return wrong(`"${hint}" names a role that is not here`);
+  }
+  return null;
+}
+
 /** The row as it closed. With `complete: false` it is still being listened to, or its state is not read yet: only what is already final is wrong. */
 function judgeClosed(slug, key, phrases, state, before, complete) {
   const said = cleanOf(phrases);
@@ -168,15 +214,19 @@ function judgeClosed(slug, key, phrases, state, before, complete) {
   if (state !== null && !state.arrived) return incomplete('the button did not get the activation');
   if (mixed) return spoiled;
   if (missing === null) {
-    if (key === 'turn') return { verdict: 'right', reason: 'the slide changed with nothing done' };
+    if (key === 'turn') {
+      // Judged on the page. The button's own hint, late from the row before,
+      // is expected; one that names something else is not understood.
+      if (said.length === 0 && phrases.some((p) => hintFault(p, BUTTON))) return incomplete('only a hint was heard, and not the button\'s');
+      return { verdict: 'right', reason: 'the slide changed with nothing done' };
+    }
     return { verdict: 'right', reason: unheard ? `as expected; "${before}" was VoiceOver's last phrase already, and said again would not show` : 'as expected' };
   }
   // A notification within the row may have taken the place of what is missing.
   if (phrases.some(isNotification)) return spoiled;
   // A hint alone is no proof that this row was heard: it may be the row
-  // before's. After a step that arrived, it is proof that VoiceOver spoke,
-  // and did not say the new position.
-  if (said.length === 0 && phrases.length > 0 && state === null) return incomplete('nothing was said but a hint, which may be the row before\'s');
+  // before's.
+  if (said.length === 0 && phrases.length > 0) return incomplete('nothing was said but a hint, which may be the row before\'s');
   return wrong(said.length === 0 && phrases.length === 0 ? 'nothing was said' : `not heard: ${missing.form.source}`);
 }
 
@@ -195,6 +245,8 @@ export function judge(slug, key, phrases, { late = [], state = null, before = ''
   if (alone.verdict === 'wrong') return alone;
   const { stray } = best(ROWS[slug][key], [...cleanOf(phrases), ...cleanOf(late)]);
   if (stray !== null) return wrong(`"${stray}" may not be heard here, after the row`);
+  const role = roleFault(ROWS[slug][key], [...phrases, ...late]);
+  if (role) return role;
   if (alone.verdict !== 'right') return alone;
   return late.some(isMixed) ? spoiled : alone;
 }

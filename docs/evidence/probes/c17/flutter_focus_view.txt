@@ -1,0 +1,61 @@
+good-widgets | 1.0 | fresh, Shift+Tab from Back | Save Lentil soup: size 80x40, seen 80x40 | 0/4 of 584, 0/8 of 176
+good-widgets | 1.0 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 80x40, seen 80x40 | 0/4 of 584, 0/8 of 176
+good-widgets | 1.0 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 80x40, seen 80x40 | 4/4 of 584, 8/8 of 176
+good-widgets | 1.0 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 189x40, seen 189x40 | 0/4 of 584, 0/8 of 176
+good-widgets | 1.0 | on Previous, page put to the end, Tab | Next slide: size 189x40, seen 189x40 | 4/4 of 584, 8/8 of 176
+good-widgets | 1.0 | on Save, page at the end, Tab, Tab | Previous slide: size 245x40, seen 245x40 | 4/4 of 584, 8/8 of 176
+good-widgets | 1.3 | fresh, Shift+Tab from Back | Save Lentil soup: size 95x40, seen 95x0 | 0/147 of 584, 0/43 of 229
+good-widgets | 1.3 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 95x40, seen 95x40 | 81/147 of 584, 23/43 of 229
+good-widgets | 1.3 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 95x40, seen 95x40 | 147/147 of 584, 43/43 of 229
+good-widgets | 1.3 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 224x40, seen 224x40 | 0/147 of 584, 0/43 of 229
+good-widgets | 1.3 | on Previous, page put to the end, Tab | Next slide: size 224x40, seen 224x40 | 147/147 of 584, 43/43 of 229
+good-widgets | 1.3 | on Save, page at the end, Tab, Tab | Previous slide: size 288x52, seen 288x52 | 147/147 of 584, 43/43 of 229
+good-widgets | 1.5 | fresh, Shift+Tab from Back | Save Lentil soup: size 104x40, seen 104x0 | 0/270 of 584, 0/36 of 264
+good-widgets | 1.5 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 104x40, seen 104x40 | 200/270 of 584, 16/36 of 264
+good-widgets | 1.5 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 104x40, seen 104x40 | 270/270 of 584, 36/36 of 264
+good-widgets | 1.5 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 247x40, seen 247x40 | 0/270 of 584, 0/36 of 264
+good-widgets | 1.5 | on Previous, page put to the end, Tab | Next slide: size 247x40, seen 247x40 | 270/270 of 584, 36/36 of 264
+good-widgets | 1.5 | on Save, page at the end, Tab, Tab | Previous slide: size 288x60, seen 288x60 | 270/270 of 584, 36/36 of 264
+good-widgets | 2.0 | fresh, Shift+Tab from Back | Save Lentil soup: size 128x40, seen 128x0 | 0/760 of 584, 0/192 of 352
+good-widgets | 2.0 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 128x40, seen 128x40 | 640/760 of 584, 172/192 of 352
+good-widgets | 2.0 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 128x40, seen 128x40 | 760/760 of 584, 192/192 of 352
+good-widgets | 2.0 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 288x80, seen 288x0 | 0/760 of 584, 0/192 of 352
+good-widgets | 2.0 | on Previous, page put to the end, Tab | Next slide: size 288x80, seen 288x16 | 760/760 of 584, 192/192 of 352
+good-widgets | 2.0 | on Save, page at the end, Tab, Tab | Previous slide: size 288x80, seen 288x0 | 760/760 of 584, 192/192 of 352
+good-widgets | 3.0 | fresh, Shift+Tab from Back | Save Lentil soup: size 176x60, seen 176x0 | 0/1788 of 584, 0/396 of 528
+good-widgets | 3.0 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 176x60, seen 176x60 | 1628/1788 of 584, 380/396 of 528
+good-widgets | 3.0 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 176x60, seen 176x60 | 1788/1788 of 584, 396/396 of 528
+good-widgets | 3.0 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 288x120, seen 288x0 | 0/1788 of 584, 0/396 of 528
+good-widgets | 3.0 | on Previous, page put to the end, Tab | Next slide: size 288x120, seen 288x0 | 1788/1788 of 584, 396/396 of 528
+good-widgets | 3.0 | on Save, page at the end, Tab, Tab | Previous slide: size 288x180, seen 288x0 | 1788/1788 of 584, 396/396 of 528
+good-material | 1.0 | fresh, Shift+Tab from Back | Save Lentil soup: size 80x40, seen 80x40 | 0/4 of 584, 0/16 of 168
+good-material | 1.0 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 80x40, seen 80x40 | 0/4 of 584, 0/16 of 168
+good-material | 1.0 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 80x40, seen 80x40 | 4/4 of 584, 16/16 of 168
+good-material | 1.0 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 189x40, seen 189x40 | 0/4 of 584, 0/16 of 168
+good-material | 1.0 | on Previous, page put to the end, Tab | Next slide: size 189x40, seen 189x40 | 4/4 of 584, 16/16 of 168
+good-material | 1.0 | on Save, page at the end, Tab, Tab | Previous slide: size 245x40, seen 245x40 | 4/4 of 584, 16/16 of 168
+good-material | 1.3 | fresh, Shift+Tab from Back | Save Lentil soup: size 95x40, seen 95x0 | 0/116 of 584, 0/51 of 221
+good-material | 1.3 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 95x40, seen 95x40 | 46/116 of 584, 31/51 of 221
+good-material | 1.3 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 95x40, seen 95x40 | 116/116 of 584, 51/51 of 221
+good-material | 1.3 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 224x40, seen 224x40 | 0/116 of 584, 0/51 of 221
+good-material | 1.3 | on Previous, page put to the end, Tab | Next slide: size 224x40, seen 224x40 | 116/116 of 584, 51/51 of 221
+good-material | 1.3 | on Save, page at the end, Tab, Tab | Previous slide: size 288x52, seen 288x52 | 116/116 of 584, 51/51 of 221
+good-material | 1.5 | fresh, Shift+Tab from Back | Save Lentil soup: size 104x40, seen 104x0 | 0/234 of 584, 0/44 of 256
+good-material | 1.5 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 104x40, seen 104x40 | 160/234 of 584, 24/44 of 256
+good-material | 1.5 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 104x40, seen 104x40 | 234/234 of 584, 44/44 of 256
+good-material | 1.5 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 247x40, seen 247x40 | 0/234 of 584, 0/44 of 256
+good-material | 1.5 | on Previous, page put to the end, Tab | Next slide: size 247x40, seen 247x40 | 234/234 of 584, 44/44 of 256
+good-material | 1.5 | on Save, page at the end, Tab, Tab | Previous slide: size 288x60, seen 288x60 | 234/234 of 584, 44/44 of 256
+good-material | 2.0 | fresh, Shift+Tab from Back | Save Lentil soup: size 128x40, seen 128x0 | 0/760 of 584, 0/200 of 344
+good-material | 2.0 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 128x40, seen 128x40 | 636/760 of 584, 180/200 of 344
+good-material | 2.0 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 128x40, seen 128x40 | 760/760 of 584, 200/200 of 344
+good-material | 2.0 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 288x80, seen 288x0 | 0/760 of 584, 0/200 of 344
+good-material | 2.0 | on Previous, page put to the end, Tab | Next slide: size 288x80, seen 288x16 | 760/760 of 584, 200/200 of 344
+good-material | 2.0 | on Save, page at the end, Tab, Tab | Previous slide: size 288x80, seen 288x0 | 760/760 of 584, 200/200 of 344
+good-material | 3.0 | fresh, Shift+Tab from Back | Save Lentil soup: size 176x60, seen 176x0 | 0/1644 of 584, 0/524 of 520
+good-material | 3.0 | on Next, page and slide put to the top, Tab | Save Lentil soup: size 176x60, seen 176x60 | 1480/1644 of 584, 508/524 of 520
+good-material | 3.0 | on Next, page and slide put to the end, Tab | Save Lentil soup: size 176x60, seen 176x60 | 1644/1644 of 584, 524/524 of 520
+good-material | 3.0 | on Save, page and slide put to the top, Shift+Tab | Next slide: size 288x120, seen 288x0 | 0/1644 of 584, 0/524 of 520
+good-material | 3.0 | on Previous, page put to the end, Tab | Next slide: size 288x120, seen 288x0 | 1644/1644 of 584, 524/524 of 520
+good-material | 3.0 | on Save, page at the end, Tab, Tab | Previous slide: size 288x180, seen 288x0 | 1644/1644 of 584, 524/524 of 520
+00:04 +60: All tests passed!

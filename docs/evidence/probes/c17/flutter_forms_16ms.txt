@@ -1,4 +1,4 @@
-00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a657d09e28401d65d/test/zz_probe_forms_test.dart
+00:00 +0: loading test/zz_probe_forms_test.dart
 00:00 +0: weighted [1]
 weighted [1], 368.0 wide: Tab S1 60 wide at 0 > S2 0 wide at 368 > After; tree 1; max extent 552.0; asked for 5: first 5 at 0.0, tree 5, pixels 1472.0, max 1472.0; swipes 2, 3, 4, 5, 5
 weighted [1], 379.4 wide: Tab S1 60 wide at 0 > S2 0 wide at 379 > After; tree 1; max extent 569.1; asked for 5: first 5 at 0.0, tree 5, pixels 1517.6, max 1517.6; swipes 2, 3, 3, 3, 3

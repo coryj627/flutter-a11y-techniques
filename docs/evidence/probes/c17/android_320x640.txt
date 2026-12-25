@@ -1,0 +1,26 @@
+== Physical size: 1080x2424 Override size: 320x640  Physical density: 420 Override density: 160 
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :url_launcher_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preDebugAndroidTestBuild SKIPPED
+Starting 10 tests on Pixel_10a(AVD) - 17
+> Task :app:connectedDebugAndroidTest
+dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest > badNoStop_theSlideChangesWithFocusOnAButton[Pixel_10a(AVD) - 17] [31mFAILED [0m
+dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest > talkBackWalk[Pixel_10a(AVD) - 17] [33mSKIPPED [0m
+Tests on Pixel_10a(AVD) - 17 failed: There was 1 failure(s).
+Execute dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest.badNoStop_theSlideChangesWithFocusOnAButton: FAILED
+> Task :app:connectedDebugAndroidTest FAILED
+BUILD FAILED in 3m 37s
+  <testsuite name="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" tests="10" failures="1" errors="0" skipped="1" time="188.937" timestamp="2026-12-25T11:06:15" hostname="localhost">
+    <testcase name="badDotsOnly_nothingSaysWhichSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="8.679" />
+    <testcase name="badTappableSlides_theSlideHasAClickActionThatDoesNothing" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="6.569" />
+    <testcase name="aSwipeChangesTheSlide_toTheLast" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="56.912" />
+    <testcase name="tabReachesTheButtonsAndTheShownSlide_andEnterKeepsFocus" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="20.319" />
+    <testcase name="badSwipeOnly_noButtonAndNoKeyChangesTheSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="7.396" />
+    <testcase name="aScreenReadersScrollChangesTheSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="15.063" />
+    <testcase name="theCarouselIsNamed_andHoldsTheButtonsThePositionAndOneNamedSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="9.686" />
+    <testcase name="theButtonsGoThroughTheSlidesAndRound_andBack" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="26.438" />
+    <testcase name="badNoStop_theSlideChangesWithFocusOnAButton" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="37.875">
+      <failure>org.junit.ComparisonFailure: the control: the slides in the tree expected:&lt;[Lentil soup]&gt; but was:&lt;[Herb omelette]&gt;
+    <testcase name="talkBackWalk" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="0.0">
+      <skipped />
