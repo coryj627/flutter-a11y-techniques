@@ -308,7 +308,7 @@ list, because the way in requires it.
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
 | all | `title` | "heading level 1 Watering cans" | Hints: a Control-Option command; the role "heading level 1" |
-| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | Hints: a command; any role but a control's |
+| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | Hints: a command; a role that is no control (text, a group, a list, navigation, a heading, the web area) |
 | all | `list` | "list 3 items" | as `landmark` |
 | all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | Hints: a command; the roles "button", "button, group" and "group" |
 | all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" or "Watering cans" (expected) | as `landmark` |

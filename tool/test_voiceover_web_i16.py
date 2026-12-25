@@ -43,6 +43,18 @@ ROLE_OF = {"title": "heading level 1", "text": "selectable text",
            "landmark": "navigation", "list": "list", "current": "text", "list-end": "list", "landmark-end": "group"}
 
 
+# The rows whose hint nobody has recorded, and every role the hint pattern
+# names by itself, sorted by whether such a row may have it.
+OPEN_ROWS = ["landmark", "list", "current", "list-end", "landmark-end"]
+NO_CONTROL = ["selectable text", "text", "group", "tab group", "list", "navigation", "heading level 1",
+              "heading level 2", "web area", "web content"]
+REFUSED = ["radio button", "pop up button", "menu button", "toggle button", "disclosure triangle button", "tab button",
+           "text field", "secure text field", "search field", "search text field", "check box", "checkbox", "combo box",
+           "list box", "menu item", "menu bar", "alert dialog",
+           # By its one-word rest: controls, and a word made up.
+           "button", "link", "slider", "switch", "tab", "zebra"]
+
+
 def own_hint(slug, row):
     """A hint that names the role the row has."""
     if row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current"):
@@ -145,19 +157,17 @@ class WholePhrasesOnly(unittest.TestCase):
                 self.assertEqual(judge("good-material", "garden", [hint + " Back button"]), "wrong")
 
     def test_a_role_the_row_does_not_have_after_its_own_words_is_wrong(self):
-        open_rows = ("landmark", "list", "current", "list-end", "landmark-end")
-        controls = ["button", "link", "checkbox", "slider", "switch", "text field", "tab", "radio button"]
         calls = []
         for slug in SLUGS:
             for row, lists in EXPECTED[slug].items():
                 button = row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current")
-                for role in controls + ["heading level 2", "selectable text", "group", "navigation", "text"]:
+                for role in NO_CONTROL + REFUSED:
                     if button:
                         ok = role in ("button", "group")
-                    elif row in open_rows:
-                        ok = role not in controls
+                    elif row in OPEN_ROWS:
+                        ok = role in NO_CONTROL
                     else:
-                        ok = row == "text" and role == "selectable text"
+                        ok = role == {"title": "heading level 1", "text": "selectable text"}[row]
                     hint = f"You are currently on a {role}, inside of web content."
                     calls += [[slug, row, own, hint, ok] for own, in lists]
         got = json.loads(node("""
@@ -175,6 +185,25 @@ for (const [s, r, own, hint, ok] of %s) {
 }
 console.log(JSON.stringify(out));""" % (json.dumps(calls), json.dumps(NOTIFICATION))))
         self.assertEqual(got, [])
+
+    def test_the_sorted_roles_are_all_the_pattern_names(self):
+        # A role added to the hint pattern has to be sorted here as well.
+        with open(WALKS) as f:
+            self.assertIn(r"(?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|"
+                          r"(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|"
+                          r"list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)", f.read())
+
+    def test_the_reason_names_the_role(self):
+        for role in ("combo box", "zebra"):
+            reason = node("console.log(w.judge('good-material', 'current', ['Watering cans', "
+                          f"'You are currently on a {role}.']).reason);")
+            self.assertIn(f'"{role}"', reason)
+
+    def test_an_empty_group_is_wrong_on_the_current_page(self):
+        # FL-315's stop. The pattern does not know the role, so its "group." is speech.
+        for own, in EXPECTED["good-material"]["current"]:
+            for hint in ("You are currently in a empty group.", "You are currently on a empty group, inside of web content."):
+                self.assertEqual(judge("good-material", "current", [own, hint]), "wrong")
 
     def test_only_a_notification_is_incomplete(self):
         self.assertEqual(judge("good-material", "garden", [NOTIFICATION]), "incomplete")
@@ -348,6 +377,20 @@ class TheWalkItself(WalkCase):
         got = walk(during={"current": [[HINT, 50]]}, pageMs=400)
         self.assert_fails(got, "good-material", "current")
         self.assertIn("[late] You are currently on a button", first_line(got, "good-material", "current"))
+
+    def test_a_contradicting_hint_and_then_a_failed_move(self):
+        for row in OPEN_ROWS:
+            following = list(EXPECTED["good-material"])[list(EXPECTED["good-material"]).index(row) + 1]
+            for own, in EXPECTED["good-material"][row]:
+                for role in ("combo box", "zebra"):
+                    hint = f"You are currently on a {role}, inside of web content."
+                    for says, during, fails in [([[own, 60], [hint, 160]], {}, row), ([[f"{own} {hint}", 60]], {}, row),
+                                                ([[own, 60], [hint, 160]], {}, following),
+                                                ([[own, 60]], {row: [[hint, 50]]}, following)]:
+                        with self.subTest(own=own, role=role, during=bool(during), fails=fails):
+                            got = walk(rows={row: says}, during=during, pageMs=400, failRow=fails)
+                            self.assertEqual(got["error"], "the command failed")
+                            self.assert_fails(got, "good-material", row)
 
     def test_a_wrong_reading(self):
         for row in ("title", "garden", "text"):

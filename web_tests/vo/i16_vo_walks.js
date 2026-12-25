@@ -159,8 +159,11 @@ const ROLES = {
   garden: BUTTON_ROLES,
   text: ['selectable text'],
 };
-// On the other rows no hint was recorded: any role but a control's.
-const CONTROL = /\b(?:button|link|check ?box|slider|switch|text field|tab)\b(?! group)/;
+// On the other rows no hint was recorded: only a role that is no control, so
+// that a role nobody thought of is wrong. "empty group" is not here: the
+// pattern above leaves its "group." as speech, which is wrong, and on the
+// current page it would be FL-315.
+const NO_CONTROL = /^(?:selectable text|text|group|tab group|list|navigation|heading level \d|web area|web content)(?:, group)?$/;
 const rolesOf = (slug, row) => (slug === 'bad-current-looks-only' && row === 'current' ? BUTTON_ROLES : ROLES[row]);
 
 /**
@@ -175,7 +178,7 @@ function strayRole(slug, row, phrases) {
     for (const { 0: hint, index } of phrase.matchAll(HINT_SENTENCES[0])) {
       const role = hint.replace(/^You are currently (?:on|in) an? /, '').replace(/, inside of .*$/, '')
         .replace(/, \d+ of \d+/, '').replace(/\.$/, '');
-      const refused = roles ? !roles.includes(role) : CONTROL.test(role);
+      const refused = roles ? !roles.includes(role) : !NO_CONTROL.test(role);
       if (refused && (own || speech(phrase.slice(0, index)) !== '')) return role;
     }
     own ||= speech(phrase) !== '';
