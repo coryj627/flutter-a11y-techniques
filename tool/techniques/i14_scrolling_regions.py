@@ -64,7 +64,7 @@ VOICEOVER_WEB_METHOD = (
     "on the button the walk starts from, then VO-Right. VoiceOver's last phrase is read all "
     "through the walk (web_tests/vo/listener.js) and belongs to the row whose command had begun when "
     "the read began. Each command waits for VoiceOver's hint on what the one before made it say, or "
-    "for a limit (web_tests/vo/speech_end.js). A row lasts until 3 s after its command ended (6 s as a screen opens); what came "
+    "for a limit (web_tests/vo/speech_end.js), and the walk ends after the same wait. A row lasts until 3 s after its command ended (6 s as a screen opens); what came "
     "after that is marked '[late]', and is wrong if it is the page's speech. The page is read after "
     "each row: what has focus, and whether the part VoiceOver came to is in sight: at least 16 pixels "
     "of its height and 40 of its width inside the view that scrolls, everything round it that clips "

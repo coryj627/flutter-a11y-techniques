@@ -258,7 +258,7 @@ there. Only `fern`, `hazel` and `save-luggage` start with less in view;
 `web_tests/vo/listener.js` reads VoiceOver from the click that starts the
 walk to its end, beside whatever the walk awaits. Each command waits for
 VoiceOver's hint on what the one before made it say, or for a limit
-(`web_tests/vo/speech_end.js`). A row lasts from its
+(`web_tests/vo/speech_end.js`), and the walk ends after the same wait. A row lasts from its
 command until 3 seconds after it ended (6 for `opened`), and a closing
 read; what comes after that, up to the next row's command, is late, and is
 wrong if it is page speech. Every phrase is judged as it is heard, a wrong

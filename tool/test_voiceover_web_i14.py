@@ -927,13 +927,14 @@ console.log(JSON.stringify(out));
 # of a command sent before it had finished with the last: only the help is
 # said. With `slow` the help takes 2.9 s, and a screen that opens 4 s to be
 # read, so that no row's listening time is enough by itself. `skip` leaves out the wait before that command, counted from
-# 0, the click. Prints, for each scenario, the commands sent early and the
+# 0, the click, or, after the last command, the walk's last wait. `lastHelp`
+# is the help the last row gets in place of its own. Prints, for each scenario, the commands sent early and the
 # rows' verdicts, or what stopped the walk, and the notes.
 EARLY = """
 import * as w from __WALKS__;
 import { speechEnd } from __SPEECH_END__;
 __STAND_IN__
-for (const { slug, browser, help, skip, noHelp, slow } of __SCENARIOS__) {
+for (const { slug, browser, help, skip, noHelp, slow, lastHelp } of __SCENARIOS__) {
   const vo = standIn({ pollMs: 100 });
   const early = []; const notes = [];
   let n = -1; let doneAt = -Infinity;
@@ -944,7 +945,7 @@ for (const { slug, browser, help, skip, noHelp, slow } of __SCENARIOS__) {
     const wordsAt = slow && row === 'opened' ? 4000 : 300;
     const helpAt = wordsAt + (slow ? 2900 : 1600) + 37 * words(row).join(' ').length;
     if (!lost) words(row).forEach((p) => vo.say(p, wordsAt));
-    if (!noHelp) vo.say(help[row] ?? help[name], helpAt);
+    if (!noHelp) vo.say((row === w.rowsOf(slug).at(-1) && lastHelp) || (help[row] ?? help[name]), helpAt);
     doneAt = vo.now() + helpAt;
   });
   const end = speechEnd({ readPhrase: vo.readPhrase, now: vo.now, note: (line) => { notes.push(line); } });
@@ -980,8 +981,26 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
                 with self.subTest(**sc):
                     self.assertEqual(got["early"], [])
                     self.assertEqual(set(got["verdicts"]), {"right"})
-                    # Two commands start the walk, and nothing waits after the last row.
-                    self.assertEqual(len(got["notes"]), notes * (len(expected()[sc["slug"]]) + 1))
+                    # One wait after each command: two start the walk.
+                    self.assertEqual(len(got["notes"]), notes * (len(expected()[sc["slug"]]) + 2))
+
+    def test_the_last_rows_help_is_judged_though_it_comes_after_its_time(self):
+        """It comes 3.2 s and more after the command, and the row is listened
+        to for 3: right if it is the row's own, wrong if it is another's.
+        Without the walk's last wait nothing would hear it."""
+        scenarios = []
+        for sc in self.every_walk(slow=True):
+            rows = list(expected()[sc["slug"]])
+            for role in ("slider", "button", "selectable text", "heading level 3", "selectable list item"):
+                last = {**sc, "lastHelp": help_for(role)}
+                scenarios += [(last, "right" if role == role_of(sc["slug"], rows[-1]) else "wrong"),
+                              ({**last, "skip": len(rows) + 2}, "right")]
+        got = self.walked([sc for sc, _ in scenarios])
+        for (sc, verdict), one in zip(scenarios, got, strict=True):
+            with self.subTest(**sc):
+                self.assertEqual(one["early"], [])
+                self.assertEqual(one["verdicts"], [*["right"] * (len(one["verdicts"]) - 1), verdict])
+        self.assertEqual({v for _, v in scenarios}, {"right", "wrong"})
 
     def test_each_wait_left_out_is_caught(self):
         scenarios = [{**sc, "skip": n} for sc in self.every_walk(slow=True) for n in range(1, len(expected()[sc["slug"]]) + 2)]

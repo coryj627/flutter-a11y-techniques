@@ -9,11 +9,12 @@
 // listener.js reads VoiceOver from the click that starts the walk to its
 // end, beside whatever the walk awaits. Before each command after the click
 // the walk waits for VoiceOver's hint on what the command before made it
-// say, or for a limit (speech_end.js). A row is one command, a time
-// listened for from its end, a closing read, and then two readings of the
-// page: what has DOM focus, and whether the row's part is in view in the
-// part of the screen that scrolls. What is said after the closing read, up
-// to the next row's command or the end of the walk, is late.
+// say, or for a limit (speech_end.js), and so it does after the last. A row
+// is one command, a time listened for from its end, a closing read, and then
+// two readings of the page: what has DOM focus, and whether the row's part
+// is in view in the part of the screen that scrolls. What is said after the
+// closing read, up to the next row's command or the end of the walk, is
+// late.
 //
 // Every row is judged by whole utterances: its phrases, in order, must be
 // exactly one of its expected lists, and the readings those of STATE. No row
@@ -414,8 +415,8 @@ export const listenMs = (row) => (row === 'opened' ? 6000 : 3000);
 const STARTS = ['heading level 2 Example', 'Open ferry terms button'];
 
 /**
- * The most that the rows of `slug` and the waits round them take: each wait
- * at its limit, and 8 seconds a row for its listening, the reads and the
+ * The most that the rows of `slug` and the waits take: the one after each
+ * command, the last row's included, at its limit, and 8 seconds a row for its listening, the reads and the
  * page's readings.
  */
 export const longestWalk = (slug) => Math.max(...['chromium', 'webkit'].map((browser) =>
@@ -434,8 +435,8 @@ export const ATTEMPT_MS = 5 * 60 * 1000;
  * commands of `start`, in order, which put the page and VoiceOver where the
  * first row begins, and whose speech is no row's; then each row's command,
  * `move(row)`, its listening time, and its readings, `observe[name](row)` in
- * the order of OBSERVED. After each command, and before the next, `end`
- * (speech_end.js) waits for VoiceOver's hint, or for its limit, which `note`
+ * the order of OBSERVED. After each command, before the next or the end of
+ * the walk, `end` (speech_end.js) waits for VoiceOver's hint, or for its limit, which `note`
  * is told of; what is said meanwhile is the row's before, and late. The row
  * is judged and held (rowVerdict) before its command, on every phrase, as it
  * closes and after each reading, and printed when no more can be said in it:
@@ -460,7 +461,6 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
       await finished();
     }
     for (const [i, r] of rows.entries()) {
-      if (i > 0) await finished();
       await ear.row((phrase, late) => {
         (late ? r.late : r.heard).push(phrase);
         hold(r);
@@ -475,6 +475,8 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
         r.seen[name] = await observe[name](r.row);
         hold(r);
       }
+      // After the last row too: its hint is judged like any other's.
+      await finished();
     }
   });
   settle(rows.at(-1));
