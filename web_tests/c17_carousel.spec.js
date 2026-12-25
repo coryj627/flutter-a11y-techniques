@@ -602,6 +602,10 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     // Not of the last stop, nor of any up to the next one that is required.
     expect(lone(5, HINT)).toBe('wrong');
     expect(lone(2, 'You are currently on a slider, inside of web content.')).toBe('wrong');
+    // Once words follow, late, a hint is of them again.
+    const after = (hint) => verdict('good-widgets', 'walk', [...WALK.slice(0, 3), GROUP_HINT], { lostAt: 3, late: [WALK[4], WALK[5], hint] });
+    expect(after(text)).toBe('incomplete');
+    expect(after(GROUP_HINT)).toBe('wrong');
     // The hint of the words before it, in the same move.
     expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 3), text])).toBe('wrong');
   });

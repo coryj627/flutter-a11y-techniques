@@ -698,9 +698,14 @@ class AWalkThatLostItsPlace(WalkCase):
             step = {"step": [TWO]} if "step" in rows else {}
             for i, phrase in enumerate(own):
                 hint = ON[stop_of(phrase)][0]
-                for before in ([], ["end of Recipes of the week group"] if phrase == "Saved: none" else []):
+                ways = [([], hint)]
+                if i > 0:  # The hint of the stop before it, late.
+                    ways.append(([], ON[stop_of(own[i - 1])][0]))
+                if phrase == "Saved: none":
+                    ways.append((["end of Recipes of the week group"], hint))
+                for before, hint in ways:
                     said = [*own[:i], *before, hint, *own[i + 1:]]
-                    with self.subTest(slug=slug, lost=phrase, before=before):
+                    with self.subTest(slug=slug, lost=phrase, before=before, hint=hint):
                         got = run(slug, say={"walk": said, **step})
                         self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
                         self.assertEqual(self.moves(got), i + len(before) + 1)
