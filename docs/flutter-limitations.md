@@ -9076,6 +9076,11 @@ yet), **Fixed in x.y** (verified on that version).
   place; the long-press tooltip is the framework's own alternative (above).
   iOS offers its large content viewer for bars that do not grow; Flutter has
   no API for it ([FL-025](#fl-025)).
+- One of the two reasons for I15's limitation on Android, whose source asks
+  that a navigation bar's label has no limit on its height. A
+  `BottomNavigationBar` would give the other, a list
+  ([I15's spec](specs/I15-navigation-structure.md), section 4.1), and its
+  labels are the ones that do not grow at all.
 - Upstream issue: not searched yet (D25).
 
 ## FL-551

@@ -32,27 +32,42 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
 | --- | --- | --- |
 | Limitation | Applies | Limitation |
 
-- **Android.** The Compose reference asks for list semantics and for items
-  announced as "Tab" (R3). A `NavigationBar`'s destination is a button, and
-  its place is words in its name: "Orders Tab 2 of 3", "Button" (FL-850).
+- **Android.** No bar of the SDK gives everything that the Compose reference
+  asks of a navigation bar (R3). It asks that the items announce list
+  semantics, and that a label has no limit on its height.
+  - A `NavigationBar`'s destinations are in no list, even with a list role
+    round the bar (FL-850), and its labels stop growing at 130% of the text
+    size ([FL-550](../flutter-limitations.md#fl-550)).
+  - A `BottomNavigationBar`'s destinations are in a list once the bar has
+    that role, and its labels do not grow at all (FL-550).
+
+  Section 4.1 has what was tried. TalkBack says each destination of the good
+  example as a button, its place as words in its name: "Orders Tab 2 of 3",
+  "Button".
   V06's transcript has the same for its bar: "selected. / Home Tab 1 of 3 /
   Button / Double-tap to activate"
   ([talkback-android.md](../evidence/V06/talkback-android.md)).
-  TalkBack says the same of a `BottomNavigationBar`, and of a
-  `NavigationRail` without "Button". A `NavigationDrawer`'s destinations
-  are in a list and have no role (section 4.1 has each widget tried).
-  The good example also meets three smaller limitations: the pane title
-  stays the first screen's ([FL-305](../flutter-limitations.md#fl-305)), the
-  landmark does nothing ([FL-019](../flutter-limitations.md#fl-019)), and
-  the labels stop growing at 130% of the text size
-  ([FL-550](../flutter-limitations.md#fl-550)).
+  With no list role TalkBack says the same of a `BottomNavigationBar`, and
+  of a `NavigationRail` without "Button". A `NavigationDrawer`'s
+  destinations are in a list and have no role.
+  The good example also meets smaller limitations: the pane title stays the
+  first screen's ([FL-305](../flutter-limitations.md#fl-305)), the landmark
+  does nothing ([FL-019](../flutter-limitations.md#fl-019)), and each
+  destination is a Tab stop of its own (FL-852).
 - **iOS.** VoiceOver says each destination's name, its place, whether it is
   selected, and "Button". The bar comes after the page, and the screen's
-  title is a heading. Every requirement stated for iOS is met. The good
-  example meets two smaller limitations: the landmark does nothing
+  title is a heading. Every requirement stated for iOS is met. On the
+  simulator, the first way back from the bar after a destination is opened
+  can pass over the new title; the next way through reads it (section 7).
+  The good example also meets smaller limitations: a destination is a button
+  and the bar is no tab bar (FL-850), each destination is a Tab stop of its
+  own (FL-852), a new screen's title is not said when it opens
+  ([FL-302](../flutter-limitations.md#fl-302)), the landmark does nothing
   ([FL-019](../flutter-limitations.md#fl-019)), which no source asks for on
   iOS, and the labels stop growing at 130% of the text size
-  ([FL-550](../flutter-limitations.md#fl-550)).
+  ([FL-550](../flutter-limitations.md#fl-550)). C07, which is about tabs as
+  tabs, is a limitation on iOS for FL-850 and this technique is not: only
+  R7's role is asked here, and a button is one.
 - **Web.** The main destinations have to be links in a `nav` (R4). A
   `NavigationBar` gives tabs, and a `BottomNavigationBar`, a
   `NavigationRail` and a `NavigationDrawer` give buttons
@@ -61,8 +76,9 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   the limitations of `NavigationBar`'s tabs: no tab panels
   ([FL-830](../flutter-limitations.md#fl-830)), a tab list with no name
   (FL-851), no arrow keys (FL-852), and labels that stop growing at 130% of
-  the text size ([FL-550](../flutter-limitations.md#fl-550)). The table
-  shows the rest.
+  the text size ([FL-550](../flutter-limitations.md#fl-550)). After Back the
+  browser keeps the closed screen's title
+  ([FL-300](../flutter-limitations.md#fl-300)). The table shows the rest.
 
 The two bars on the web, each inside the same landmark (the probe, p02 and
 p14; text size from V05's probe, m7 and m8):
@@ -111,7 +127,7 @@ section 5 says for which platforms each criterion is claimed.
 | --- | --- | --- |
 | R1 | The destinations are in the same relative order on every screen | 3.2.3; [G61](https://www.w3.org/WAI/WCAG22/Techniques/general/G61); failure [F66](https://www.w3.org/WAI/WCAG22/Techniques/failures/F66) |
 | R2 | A user can get past the destinations to the page: a heading where the page starts, or on the web a landmark; or the destinations come after the page | 2.4.1; [H69](https://www.w3.org/WAI/WCAG22/Techniques/html/H69); [ARIA11](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA11); [Understanding 2.4.1](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html), which says that a skip link may be unnecessary for links at the bottom of a page |
-| R3 | Android: the framework's own bar; its items have list semantics and TalkBack announces them as "Tab"; each has a name and says whether it is selected; its label is always shown, with no limit on its lines or height; the icon is filled when it is selected | [Compose: NavigationBar Layouts](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/components/NavigationBarLayouts.md) |
+| R3 | Android: the framework's own bar; its items announce list semantics (what is asked), and Compose's own are announced as "Tab" (what is said of them); each has a name and says whether it is selected; its label is always shown, with no limit on its lines or height; the icon is filled when it is selected | [Compose: NavigationBar Layouts](https://github.com/cvs-health/android-compose-accessibility-techniques/blob/main/doc/components/NavigationBarLayouts.md) |
 | R4 | Web: the main destinations are links in a `nav`, "a section of a page whose purpose is to provide navigation links". It needs a label only when the page has more than one, and the label leaves out the word "navigation" | [MDN: nav](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [MDN: navigation role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/navigation_role) |
 | R5 | Web: the current destination is marked: `aria-current`, or `aria-selected` on a tab; destinations given as tabs have a tab panel each | [ARIA26](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA26), [MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [APG: Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) |
 | R6 | iOS: the framework's own navigation; the app does not move VoiceOver's focus itself | [iOS SwiftUI: Navigation](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/Navigation.md) |
@@ -129,8 +145,8 @@ Met by `good-navigation-bar`, as the tests show:
 | --- | --- | --- | --- |
 | R1 order | yes | yes | yes |
 | R2 a way past | yes: after the page, and a heading | yes: the same | yes: the same, and a landmark |
-| R3 list and "Tab" | **no** (FL-850) | not asked | not asked |
-| R3 label and icon | yes, but the label stops growing at 130% (FL-550) | not asked | not asked |
+| R3 list | **no** (FL-850) | not asked | not asked |
+| R3 label and icon | always shown, no limit on its lines, icon filled when selected: yes. No limit on its height: **no**. The bar has a fixed height, 80 unless `height:` is given, that does not follow the text size, and the label stops growing at 130% (FL-550). The example's one-word labels fit | not asked | not asked |
 | R4 links in a `nav` | not asked | not asked | the `nav` yes, links **no** (FL-831) |
 | R5 the current one, tab panels | not asked | not asked | the current one yes, panels **no** (FL-830) |
 | R6 focus left alone | not asked | yes | not asked |
@@ -154,12 +170,15 @@ the role asked for, and what was done with it. "Probe" is this technique's
 ([evidence/probes/i15](../evidence/probes/i15/README.md)); "source" is
 Flutter 3.47.5's, read.
 
-| Widget | R3: a list, and "Tab", on Android | R4: a link on the web |
+"Tab" is no reason for the status: the Compose page says that Compose's own
+items are announced so, and does not ask for it. Nothing tried gives it.
+
+| Widget | R3: a list, on Android | R4: a link on the web |
 | --- | --- | --- |
-| `NavigationBar` | Tried (p01, TalkBack): "Orders Tab 2 of 3", "Button", in no list | Tried (p01): a tab |
-| `BottomNavigationBar` | Tried (p13, TalkBack): the same | Tried (p13): a button |
-| `NavigationRail` | Tried (p04, TalkBack): the same without "Button" | Tried (p04): a button |
-| `NavigationDrawer` | Tried in the tree only (p11): **in a list** of three, as it holds a `ListView`, but `android.view.View` with no role. Not walked with TalkBack | Tried (p11): a button |
+| `NavigationBar` | Tried (p01, TalkBack): "Orders Tab 2 of 3", "Button", in no list. With a list role round it (q01, q02, q04): the same, no "In list" | Tried (p01): a tab. With a link flag round its icon (l04): still a tab |
+| `BottomNavigationBar` | Tried (p13, TalkBack): the same. With a list role round it (q07, q11): the same, and **"In list"** and "Out of list". But its labels stay at 100% whatever the text size, where a `NavigationBar`'s grow to 130%, and nothing lifts either ([FL-550](../flutter-limitations.md#fl-550)). And `SemanticsRole.list` is documented as a container of list items, which a `BottomNavigationBarItem` cannot be made | Tried (p13): a button. With a link flag round its icon (l03): a link, by hand (below) |
+| `NavigationRail` | Tried (p04, TalkBack): the same without "Button". With a list role round it (q09): the same, no "In list" | Tried (p04): a button. With a link flag round its label (l01): a link, by hand (below) |
+| `NavigationDrawer` | Tried (p11 in the tree, q12 with TalkBack): **in a list**, as it holds a `ListView`: "Orders Tab 2 of 3", "2 of 3", and "In list. 3 items" on the first, but no "Button" | Tried (p11): a button. With a link flag round its label (l02): a link, by hand (below) |
 | `TabBar` | Tried in C07 (FL-850): no role, and no list | C07: a tab |
 | `CupertinoTabBar` | Tried in C07 (FL-854): takes no keyboard focus, so it fails R7 first | The same |
 | `Drawer`, or a page, with a `ListView` of `ListTile`s | Not tried. Source: the list is the `ListView`'s; a `ListTile` with `onTap` is a button | Not tried. Source: a button |
@@ -168,6 +187,7 @@ Flutter 3.47.5's, read.
 | `Text.rich` with a `TapGestureRecognizer` | Not a tab | Tried in C04 ([FL-240](../flutter-limitations.md#fl-240)): a link with no address that Tab does not reach, so it fails R7 |
 | `SelectableText.rich` with the same | Not a tab | Tried in C04 ([FL-245](../flutter-limitations.md#fl-245)): its text and links are not in the page |
 | `Semantics(link: true, linkUrl:)` round an `InkWell` | Not a tab | Tried in C03: a link. It is a control built by hand, a custom solution ([FL-221](../flutter-limitations.md#fl-221)), and was not built here |
+| `HtmlElementView` with a native `nav` | Web only | Not tried; a web-only workaround (D32), never a good example |
 
 What the source adds:
 
@@ -178,13 +198,33 @@ What the source adds:
   set already, does not make TalkBack say a tab's role.
 - **A list on Android.** A scroll view with more than one child gives it
   (`AccessibilityBridge.java`, `shouldSetCollectionInfo`), and so does
-  `SemanticsRole.list` ([FL-311](../flutter-limitations.md#fl-311)). So the
-  list half of R3 can be met; the tab half was not met by anything tried.
-  C07 tried the list role round a `TabBar`, and TalkBack did not say "In
-  list" on its tabs (FL-850). It was not tried round a `NavigationBar`.
+  `SemanticsRole.list` ([FL-311](../flutter-limitations.md#fl-311)).
+  Round a bar, TalkBack says "In list" only where the destinations are the
+  list's own children in the tree
+  ([android-list-talkback.md](../evidence/probes/i15/android-list-talkback.md),
+  q01 to q12). Round a `NavigationBar`, inside the landmark, outside it and
+  with a name, and round a rail, it does not: the list has one child,
+  the bar's own node (in a `NavigationBar` it has the tab bar role). Round a
+  `BottomNavigationBar`, whose three destinations are the list's own
+  children, it does: "Orders Tab 2 of 3", "Button. In list". Three plain
+  buttons in the same role, the control, are heard the same way. A
+  `NavigationDrawer` is a list with no role given.
+- **The same list role on the web.** In Chromium the container is a
+  `role="list"` with no list item in it: round a `NavigationBar` it holds
+  the tab list, and round a `BottomNavigationBar` three buttons (q01, q07,
+  [web_list.txt](../evidence/probes/i15/web_list.txt)). No status rests on
+  it.
 - **A link.** Only `Semantics`' own `link`, and a `TextSpan`'s or
   `CustomPainter`'s, set the link flag in the framework. No widget in
   `material/` or `cupertino/` sets it.
+- **A link given by hand.** `Semantics(link: true, linkUrl:)` round a rail's
+  or a drawer's label, or round a `BottomNavigationBarItem`'s icon, makes
+  the destination a link with that address (l01 to l03,
+  [web_link.txt](../evidence/probes/i15/web_link.txt)). Tab reaches it, and
+  Enter and Space open the destination in the app. A click, a screen
+  reader's included, leaves the app: the browser loads the address as a new
+  document. It is a role given to a control by hand, a custom solution, so
+  the limitation stays ([FL-831](../flutter-limitations.md#fl-831)).
 
 ## 5. Examples
 
@@ -202,7 +242,7 @@ and Account, each with a title, a line of text, a button and a count.
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
 | `bad-order-changes` | The current destination moves to the front, so the order is different on each screen | R1 | 3.2.3 (F66), on all three under section 3's reading |
-| `bad-no-current` | Plain buttons: only a filled icon says which destination is the current one | R7, R5 | 1.3.1, on all three |
+| `bad-no-current` | Plain buttons: only a filled icon says which destination is the current one | R7, R5 | 1.3.1 and 4.1.2 (the selected state), on all three |
 | `bad-no-bypass` | The destinations come before the page, with no landmark round them, and the page's title is not a heading | R2 | 2.4.1, on all three under section 3's reading |
 
 **`bad-order-changes`.** Focus stays in its place in the bar when a page
@@ -222,9 +262,7 @@ both have to be missing. The control is in the tests: the same screen with
 only the heading, and with only the landmark (widget tests; probe p17 and
 p18). On Android and iOS only the heading helps there, since a landmark does
 nothing. A title that looks like a heading and is not one is also a fault of
-its own under 1.3.1 (S05); it cannot be separated from "no heading". The
-example is the shape of the first failed example of the ACT rule
-[Document has heading for non-repeated content](https://www.w3.org/WAI/standards-guidelines/act/rules/047fe0/).
+its own under 1.3.1 (S05); it cannot be separated from "no heading".
 
 ### Not built
 
@@ -240,11 +278,13 @@ example is the shape of the first failed example of the ACT rule
 - **A `NavigationDrawer`.** The same gap, measured in the probe.
 - **A `BottomNavigationBar`.** It meets more on the web than a
   `NavigationBar` does (section 2) and still gives no links, so it would not
-  change the status. On Android it is said as a `NavigationBar` is.
-  Flutter's documentation prefers `NavigationBar` for new applications, and
-  this bar's labels do not grow with the text size
-  ([FL-550](../flutter-limitations.md#fl-550)). The doc shows a reader what
-  each bar gives on the web. The principal's decision of 2026-12-24.
+  change the status. On Android it is said as a `NavigationBar` is, and with
+  a list role round it as a list too (section 4.1). That does not change the
+  status there either, since its labels do not grow with the text size at
+  all ([FL-550](../flutter-limitations.md#fl-550)).
+  Flutter's documentation prefers `NavigationBar` for new applications. The
+  doc shows a reader what each bar gives. The principal's decisions of
+  2026-12-24 and, after the list role was measured, of 2026-12-25.
 - **A widgets-layer example.** The widgets layer has no navigation control.
 
 ## 6. Assertions by layer
@@ -256,22 +296,23 @@ example is the shape of the first failed example of the ACT rule
 | L3 Android | Each screen's nodes in the order of the tree, with class, name, selected and heading. Tab through the whole screen and round to Back; Enter and Space, where focus is after each; Left and Right. |
 | L3 iOS | Each screen's destinations from left to right, with name and selected; the bar's place. Tab to each destination and to the page's button, Enter and Space, Left and Right, each shown by what opens. |
 | L4 TalkBack | On Home the title and each destination; Orders opened, and all that is said; the new title. Whole utterances (STRICT). TalkBack's focus after Orders is opened. |
-| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; one move on from Orders' place and one back, which show where the cursor is, since the last utterance is given however old it is; the Orders screen walked twice, the first walk in one of two forms, the whole screen or the screen with its new title passed over (section 7), and the row says which; the second always the whole screen. |
+| L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; one move on from Orders' place and one back, which show where the cursor is, since the last utterance is given however old it is; the Orders screen walked twice, the first walk in one of two forms, and the row says which: the whole screen, or the other form recorded (section 7), "the new title passed over" or in `bad-no-bypass` "the old title, then the whole page"; the second always the whole screen. |
 | L4 VoiceOver web | Section 6.1. Not recorded yet. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
 
 **Not recorded yet.** Web VoiceOver is run when the principal says so. The
 required speech below is written from phrases VoiceOver said of the same
-roles in V06's and S06's recordings. The rows marked "expected" have no such
-recording. The first recording decides them all, and no claim in this
-technique rests on this table.
+roles in V06's and S06's recordings. What is marked "not heard yet" is in no
+such recording. It has every form that recordings of the nearest kind of
+stop support, and none that would mean a known defect. The first recording
+decides them all, and the lists are then cut to what it heard. No claim in this technique rests on this table.
 
 Chromium only. Each row's speech is compared whole with `EXPECTED`
 (`web_tests/vo/i15_vo_walks.js`), after VoiceOver's hints are taken out, and
 each reading of the page after it with `stateOf`: the page shown, the
-document's title and, from `focused` on, the element with DOM focus. Orders
-on the page and in the title shows that VoiceOver's activation arrived.
+document's title and, on `focused` and `opened`, the element with DOM
+focus. Orders on the page and in the title shows that VoiceOver's activation arrived.
 
 VoiceOver is listened to from the first command until after the last reading
 of the page, whatever the walk is awaiting (`web_tests/vo/listener.js`). A
@@ -280,12 +321,22 @@ command has ended, or five on `focused` and `opened`, and then the page is
 read. What is said after that, until the next row's command, is shown as
 "[late]" and judged with the row: it can make the row worse and never
 supplies what the row missed. A row that heard only a hint or a
-notification is incomplete, and is recorded again; one that heard nothing is
-wrong. Words said again with nothing read between look like no speech. So
-nothing new after Orders is opened is right only where VoiceOver's hint was
-the last thing heard before. VoiceOver's hints come in two forms, with and
-without ", inside of web content" (both are in S06's and V06's recordings);
-both are known, as hints only.
+notification is incomplete, and is recorded again. One that heard nothing is
+wrong, but in `opened`: recordings of the same activation on other controls
+heard the new state alone ("selected", F18; "checked", F05 and F17), the
+state with the name and role ("checked Olives checkbox", F14), the name
+alone ("Olives", F14) or nothing (F17's `aria-current`). There nothing at all is allowed, and what
+the opened destination says of itself is required whole in `back`. Words
+said again with nothing read between look like no speech. So nothing new
+after Orders is opened is right only where VoiceOver's hint was the last
+thing heard before. VoiceOver's hints come in two forms, with and without ",
+inside of web content" (both are in S06's recording; no hint on a tab has
+been recorded yet); both are known, as hints only. A hint before a row's own
+speech may be the one of the row before, read late. One after it, or late,
+is about the row's own stop, and makes the row wrong if it names a role the
+stop does not have: "Orders tab, 2 of 3", then "You are currently on a
+slider". A tab's hint may name "tab", "tab group" or "group", and "selected
+tab" only where the destination is the selected one.
 
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
@@ -294,16 +345,26 @@ both are known, as hints only.
 | all | `text`, `action`, `count` | "Two parcels are on their way.", "Track parcels button", "Activations: 0" | the same |
 | all but `bad-no-current` | `home`, `orders`, `account` | "Home selected tab, 1 of 3", "Orders tab, 2 of 3", "Account tab, 3 of 3" | the same |
 | `bad-no-current` | `home`, `orders`, `account` | "Home button", "Orders button", "Account button" | the same |
-| all but `bad-no-current` | `focused` (Orders given DOM focus) | "Orders tab, 2 of 3" (expected) | the same |
-| `bad-no-current` | `focused` | "Orders button" (expected) | the same |
-| `good-navigation-bar`, `bad-no-bypass` | `opened` | "Orders selected tab, 2 of 3" (expected) | the same |
-| `bad-order-changes` | `opened` | "Home tab, 2 of 3" (expected) | the same |
-| `bad-no-current` | `opened` | nothing (expected); `after` shows that the capture was live | the same, and "Orders button" said again, which does not say that Orders is the current one either |
-| all but `bad-no-current` | `after` | "Account tab, 3 of 3" | the same |
+| all but `bad-no-bypass` | `home`, as the landmark is entered | as above, or "navigation" alone; or "navigation" before or after it, before it also as a phrase of its own (none heard yet) | the same |
+| all but `bad-no-bypass` | `entered`, walked only where `home` heard "navigation" alone | what `home` requires above | the same |
+| `good-navigation-bar`, `bad-order-changes` | `focused` (Orders given DOM focus) | "Orders tab, 2 of 3" (not heard yet) | the same |
+| `bad-no-bypass` | `focused` | the same, or with "tab group" or "group" after it, or before it as a phrase of its own (none heard yet): only here does focus come from outside the tab list, and other recordings name a group that focus jumps into (F17's "Day button group", F05's "group", "Back button") | the same |
+| `bad-no-current` | `focused` | "Orders button" (not heard yet) | the same |
+| `good-navigation-bar`, `bad-no-bypass` | `opened` | nothing, "selected", "selected Orders tab" with or without ", 2 of 3", "Orders", or "Orders selected tab, 2 of 3" (none heard yet) | the same, but a hint alone is incomplete |
+| `bad-order-changes` | `opened` | nothing, "Home", or "Home tab, 2 of 3" (none heard yet) | the same |
+| `bad-no-current` | `opened` | nothing, or "Orders button" said again, which does not say that Orders is the current one either (neither heard yet) | the same |
+| all but `bad-no-current` | `after` | "Account tab, 3 of 3"; it shows that the capture was live | Hints |
 | `bad-no-current` | `after` | "Account button" | the same |
+| `good-navigation-bar`, `bad-no-bypass` | `back` (one move back) | "Orders selected tab, 2 of 3" (not heard yet) | the same |
+| `bad-order-changes` | `back` | "Home tab, 2 of 3" (not heard yet) | the same |
+| `bad-no-current` | `back` | "Orders button" (not heard yet) | the same |
 
-Whether VoiceOver says "navigation" as it enters the landmark is not known.
-If it does, it will be added to the row where it is heard, and only there.
+Whether VoiceOver says "navigation" as it enters the landmark, and whether
+the landmark is a stop of its own, is not known. A named group and a list are
+stops of their own (S09's "Kitchen light group", S08's "list 3 items"), and
+an unnamed tab list was none (V06). So both are allowed. The walk never
+leaves the landmark, so it has no row for its end. In `bad-no-bypass`, which
+has no landmark, "navigation" is wrong everywhere.
 A notification read together with page speech makes a row incomplete.
 
 ## 7. What the build found (Flutter 3.47.5)
@@ -320,24 +381,31 @@ The probe is in
   inside one route: TalkBack's, VoiceOver's on iOS, and the browser's DOM
   focus. TalkBack says "selected" after the name; VoiceOver on iOS says
   nothing new, and "selected" when the user comes back to the destination.
-  The new screen's title is not said, and Android's pane title stays the
-  first screen's ([FL-305](../flutter-limitations.md#fl-305)). With each
+  The new screen's title is not said
+  ([FL-302](../flutter-limitations.md#fl-302) on iOS), and Android's pane
+  title stays the first screen's
+  ([FL-305](../flutter-limitations.md#fl-305)). With each
   destination a route of its own the title is said on Android, and focus
   goes to Back instead, on all three.
 - **The new title on iOS, on the first way back.** With Orders opened from
   the bar by VoiceOver's moves, going back from the bar stops at the page's
   last text, "Activations: 0", and goes no further. Forward from there
-  starts after the title. In `bad-no-bypass` the title met first is still
-  "Home". So it was in twenty openings of twenty on the speech test's
-  own path (`voiceover-ios_first_run.md`, `ios_back_swipe.txt`, and the
-  committed transcript, `docs/evidence/I15/voiceover-ios.md`, which two
-  runs gave alike). The next way
+  starts after the title. In `bad-no-bypass`, with the bar above the page,
+  Back is reached, the title met first is still "Home", and then the whole
+  new page is read. So it was in all sixteen openings recorded on the speech
+  test's own path (`voiceover-ios_first_run.md`, `ios_back_swipe.txt`, and
+  the committed transcript, `docs/evidence/I15/voiceover-ios.md`); in four
+  of them the waiting, or the moves just after Orders was opened, were
+  changed. The next way
   back, after a walk forward, reaches the title and Back. The speech test
   accepts the whole page or this form on the first walk, and nothing else;
   on the second only the whole page.
 
-  It is no Flutter limitation, because plain UIKit does the same
-  (`ios_change.txt`). Where a UIKit page's views are replaced, the way back
+  It is not logged as a Flutter limitation: plain UIKit can do the same
+  (`ios_change.txt`), with the bar below the page. UIKit was run only on a
+  path where Flutter's pages were read whole, not on the speech test's, and
+  not with the bar above the page, so whether the cause is the same is not
+  known. Where a UIKit page's views are replaced, the way back
   stuck in five runs of six: in a `UITabBarController` with
   `XCUIVoiceOverService`'s moves and with swipes, both times on the old
   page's button; with new views and nothing posted, with both; with new
@@ -351,9 +419,9 @@ The probe is in
   more than one thing (how the app was opened, how often Home was walked,
   how the double tap was sent), and which one matters was not found. Swipes
   were not tried on the path where Flutter's page sticks, and nothing was
-  measured on a real device. In another probe Orders was touched
-  before it was opened, and the title was reached in seven openings of
-  seven (`ios_back_tap.txt`); that the touch is the reason is not shown.
+  measured on a real device. Where Orders was touched before it was opened,
+  the title was reached in ten openings of ten (seven in `ios_back_tap.txt`,
+  three in `ios_back_swipe.txt`); that the touch is the reason is not shown.
 - **Tab and a page that scrolls.** Without a `FocusTraversalGroup` round
   the page, Tab goes to the bar before the page's last controls once the
   page has scrolled ([FL-422](../flutter-limitations.md#fl-422)). The
@@ -376,6 +444,9 @@ being said.
 - The web status rests on a requirement that both bars fail, links in a
   `nav`, and not on `NavigationBar`'s own gaps (the principal, 2026-12-24).
   I16 stands on the same ground.
+- The Android status rests on two of R3's requests, list semantics and a
+  label with no limit on its height, since no bar of the SDK meets both (the
+  principal, 2026-12-25).
 - The rail is not a good example, by the technique checklist.
 - No role is given to a control by hand. The measurement of it is in FL-563.
 - Text ready for C07's entries, to be put in once C07 is on `main`:
@@ -384,11 +455,18 @@ being said.
     tests ("what a screen reader comes to, in order"),
     `I15NavigationStructureTest.eachScreenInTheTreesOrder` and I15's
     TalkBack and VoiceOver walks, whole utterances." At its end: "The same
-    in I15, whose `good-navigation-bar` is a limitation on Android for it:
-    the Compose reference asks for list semantics and "Tab". A
-    `BottomNavigationBar` is said the same (I15's probe, p13). A
-    `NavigationDrawer`'s destinations are in a list (p11, the tree only),
-    and have no role."
+    in I15, whose `good-navigation-bar` is a limitation on Android for it
+    and for FL-550: the Compose reference asks that a navigation bar's items
+    announce list semantics, and a `NavigationBar`'s are in no list. `role:
+    SemanticsRole.list` on a container is heard only where the controls are
+    the list's own children in the tree. Round a bar that is a node of
+    its own, as the tab bar role makes a `NavigationBar`, the list has one
+    child, that node, and TalkBack does not say "In list": so with a `NavigationBar`, inside a navigation
+    landmark, outside one, and with a name (I15's probe,
+    `android-list-talkback.md`, q01, q02, q04), and with a `NavigationRail`
+    (q09), whose node has no role, as with C07's `TabBar`. Round a `BottomNavigationBar`, whose
+    destinations are the list's own children, it does (q07, q11): "Orders
+    Tab 2 of 3", "Button. In list"."
   - FL-851, in its status: "For `NavigationBar` asserted by
     `web_tests/i15_navigation_structure.spec.js` ("a NavigationBar's
     roles")." At its end: "The same in I15, where the list is in a
