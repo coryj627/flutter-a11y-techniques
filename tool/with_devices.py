@@ -91,19 +91,33 @@ WATCH = 2
 TURN = 0.2
 
 
-def wait_watching(child, started, timeout=None, mark=None, told=()):
+def look(child, started, mark, ending=False):
+    """Adds what the child has started to `started`.
+
+    While it is being ended, a look that fails is let go: it must not cost
+    the child the time it has to clean up. The looks after that, which show
+    that nothing is left, must succeed.
+    """
+    try:
+        device_lock.record(started, child.pid, mark)
+    except device_lock.LookFailed:
+        if not ending:
+            raise
+
+
+def wait_watching(child, started, timeout=None, mark=None, told=(), ending=False):
     """Waits for the child, adding what it starts to `started` as it goes.
 
     Returns its exit status, or None if `timeout` seconds pass first or a
     signal turns up in `told`, the list a signal handler adds to.
     """
     deadline = float("inf") if timeout is None else time.monotonic() + timeout
-    look = 0
+    due = 0
     while not told:
-        if time.monotonic() >= look:
-            device_lock.record(started, child.pid, mark)
-            look = time.monotonic() + WATCH
-        until = min(look, deadline, time.monotonic() + TURN)
+        if time.monotonic() >= due:
+            look(child, started, mark, ending)
+            due = time.monotonic() + WATCH
+        until = min(due, deadline, time.monotonic() + TURN)
         try:
             return child.wait(timeout=max(0, until - time.monotonic()))
         except subprocess.TimeoutExpired:
@@ -119,10 +133,10 @@ def end_group(child, started=None, mark=None):
     if child.poll() is None:
         # The command first, alone, so that it can clean up with commands of
         # its own.
-        device_lock.record(started, child.pid, mark)
+        look(child, started, mark, ending=True)
         child.terminate()
-        if wait_watching(child, started, timeout=GRACE, mark=mark) is None:
-            device_lock.record(started, child.pid, mark)
+        if wait_watching(child, started, timeout=GRACE, mark=mark, ending=True) is None:
+            look(child, started, mark, ending=True)
             signal_group(child, signal.SIGKILL)
     device_lock.end_group(child.pid, STRAGGLER_GRACE, reap=child.poll, started=started, mark=mark)
     if mark:

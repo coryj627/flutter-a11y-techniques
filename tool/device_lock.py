@@ -633,17 +633,25 @@ def run_to_the_end(command, timeout=None, **kwargs):
         # with_devices.run_group().
         received.append(signum)
 
+    def look():
+        """record(). Once this process has been told to stop, a look that
+        fails does not end the wait: the command still gets its interrupt and
+        its time to clean up. The looks after it has ended must succeed."""
+        try:
+            record(started, child.pid, mark)
+        except LookFailed:
+            if not received:
+                raise
+
     def interrupt():
         interrupted_at.append(time.monotonic())
+        # Before the interrupt: once the command has ended, what it started
+        # can no longer be traced to it.
+        look()
         try:
-            # Before the interrupt: once the command has ended, what it
-            # started can no longer be traced to it.
-            record(started, child.pid, mark)
-        finally:
-            try:
-                child.send_signal(signal.SIGINT)
-            except ProcessLookupError:
-                pass
+            child.send_signal(signal.SIGINT)
+        except ProcessLookupError:
+            pass
 
     previous = {}
     try:
@@ -677,7 +685,7 @@ def run_to_the_end(command, timeout=None, **kwargs):
             # it has ended, they can no longer be traced to it. And what
             # those have started in their turn, and the members of its
             # group, which stay traceable after it has ended.
-            record(started, child.pid, mark)
+            look()
             if timeout is not None and ended_at is None and now - begun >= timeout:
                 timed_out = True
             if not interrupted_at and ended_at is None and not timed_out:
