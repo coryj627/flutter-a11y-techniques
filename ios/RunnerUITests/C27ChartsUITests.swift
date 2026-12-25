@@ -120,12 +120,13 @@ final class C27ChartsUITests: XCTestCase, TechniqueUITest {
     // Every text on the screen, compared as a set: one of a point, or a
     // name for the chart, would be one too many. A set, because painted
     // points can come after later texts in XCUITest's order; the empty
-    // labels are texts that say nothing (F06).
+    // labels are texts that say nothing (F06). The two headings, the
+    // screen's title and "Example", are no static texts to XCUITest.
     func words() -> Set<String> {
       Set(app.staticTexts.allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty })
     }
     func screen(_ slug: String, _ content: [String]) -> Set<String> {
-      Set([Self.titles[slug]!, "\(slug.hasPrefix("good") ? "Good" : "Bad") example for Charts. Widgets layer.", "Example"]
+      Set(["\(slug.hasPrefix("good") ? "Good" : "Bad") example for Charts. Widgets layer."]
         + (Self.defects[slug].map { ["Defect: \($0)"] } ?? []) + content)
     }
     XCTAssertEqual(words(), screen("bad-nothing-exposed", Self.top2025 + [Self.legend]))

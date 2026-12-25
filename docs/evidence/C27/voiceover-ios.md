@@ -13,11 +13,11 @@ Result: PASS
 
 | Example | Spoken, in swipe order |
 | --- | --- |
-| `good-data-points` | Orders in 2025 / Q4 had the most orders. / Q1, 20 orders, below target / Q2, 35 orders, below target / Q3, 50 orders / Q4, 80 orders / The dashed line is the target. Red, hatched bars are below it. / Show the other year Button |
-| `good-data-points-after` | Orders in 2024 / Q3 had the most orders. / Q1, 45 orders / Q2, 15 orders, below target / Q3, 60 orders / Q4, 30 orders, below target / The dashed line is the target. Red, hatched bars are below it. / Show the other year Button |
+| `good-data-points` | Orders in 2025 / Q4 had the most orders. / Q1, 20 orders, below target / Q2, 35 orders, below target / Q3, 50 orders / Q4, 80 orders / The dashed line is the target, 40 orders. Red, hatched bars are below it. / Show the other year Button |
+| `good-data-points-after` | Orders in 2024 / Q3 had the most orders. / Q1, 45 orders / Q2, 15 orders, below target / Q3, 60 orders / Q4, 30 orders, below target / The dashed line is the target, 40 orders. Red, hatched bars are below it. / Show the other year Button |
 | `good-series-shapes` | Orders, this year and last year / Q1, this year 20, last year 45 orders / Q2, this year 35, last year 15 orders / Q3, this year 50, last year 60 orders / Q4, this year 80, last year 30 orders / This year / Last year |
-| `bad-nothing-exposed` | Orders in 2025 / Q4 had the most orders. / The dashed line is the target. Red, hatched bars are below it. |
-| `bad-bare-values` | Orders in 2025 / Q4 had the most orders. / 20 orders, below target / 35 orders, below target / 50 orders / 80 orders / The dashed line is the target. Red, hatched bars are below it. |
+| `bad-nothing-exposed` | Orders in 2025 / Q4 had the most orders. / The dashed line is the target, 40 orders. Red, hatched bars are below it. |
+| `bad-bare-values` | Orders in 2025 / Q4 had the most orders. / 20 orders, below target / 35 orders, below target / 50 orders / 80 orders / The dashed line is the target, 40 orders. Red, hatched bars are below it. |
 | `bad-colour-in-alternative` | Orders in 2025 / Q4 had the most orders. / Q1, 20 orders / Q2, 35 orders / Q3, 50 orders / Q4, 80 orders / The dashed line is the target. Red, hatched bars are below it. |
-| `bad-stale-points` | Orders in 2025 / Q4 had the most orders. / Q1, 20 orders, below target / Q2, 35 orders, below target / Q3, 50 orders / Q4, 80 orders / The dashed line is the target. Red, hatched bars are below it. / Show the other year Button |
-| `bad-stale-points-after` | Orders in 2024 / Q3 had the most orders. / Q1, 20 orders, below target / Q2, 35 orders, below target / Q3, 50 orders / Q4, 80 orders / The dashed line is the target. Red, hatched bars are below it. / Show the other year Button |
+| `bad-stale-points` | Orders in 2025 / Q4 had the most orders. / Q1, 20 orders, below target / Q2, 35 orders, below target / Q3, 50 orders / Q4, 80 orders / The dashed line is the target, 40 orders. Red, hatched bars are below it. / Show the other year Button |
+| `bad-stale-points-after` | Orders in 2024 / Q3 had the most orders. / Q1, 20 orders, below target / Q2, 35 orders, below target / Q3, 50 orders / Q4, 80 orders / The dashed line is the target, 40 orders. Red, hatched bars are below it. / Show the other year Button |

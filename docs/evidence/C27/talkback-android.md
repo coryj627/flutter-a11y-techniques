@@ -24,7 +24,7 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c27-good-data-points-q2` | Q2, 35 orders, below target |
 | `c27-good-data-points-q3` | Q3, 50 orders |
 | `c27-good-data-points-q4` | Q4, 80 orders |
-| `c27-good-data-points-legend` | The dashed line is the target. Red, hatched bars are below it. |
+| `c27-good-data-points-legend` | The dashed line is the target, 40 orders. Red, hatched bars are below it. |
 | `c27-good-data-points-switch` | Show the other year / Button / Double-tap to activate |
 | `c27-good-data-points-after-title` | Orders in 2024 |
 | `c27-good-data-points-after-q1` | Q1, 45 orders |
@@ -37,7 +37,7 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c27-good-series-shapes-q3` | Q3, this year 50, last year 60 orders |
 | `c27-good-series-shapes-q4` | Q4, this year 80, last year 30 orders |
 | `c27-bad-nothing-exposed-title` | Orders in 2025 |
-| `c27-bad-nothing-exposed-legend` | The dashed line is the target. Red, hatched bars are below it. |
+| `c27-bad-nothing-exposed-legend` | The dashed line is the target, 40 orders. Red, hatched bars are below it. |
 | `c27-bad-bare-values-q1` | 20 orders, below target |
 | `c27-bad-bare-values-q2` | 35 orders, below target |
 | `c27-bad-bare-values-q3` | 50 orders |
