@@ -38,9 +38,9 @@ signs between the names are not read.
   because its good links are kept as flagged custom solutions
   ([the register](../custom-solutions.md#c03-stand-alone-link)), and I16 has
   no custom example, so here the shortfall of Flutter's own widgets is a
-  limitation. The status rests on this one requirement. The landmark, its name, the list,
-  the order and the Tab key work. `good-cupertino` also meets a limitation of
-  its buttons: Enter does nothing
+  limitation. The status rests on this one requirement. The landmark, its
+  name, the list, the order and the Tab key work. `good-cupertino` also meets
+  a limitation of its buttons: Enter does nothing
   ([FL-002](../flutter-limitations.md#fl-002)).
 - **Android.** Every requirement counted there is met (section 4). TalkBack
   reads the name "Breadcrumb", "In list", each crumb as a button and the
@@ -124,8 +124,8 @@ Met by the good examples:
 
 **R4 and `aria-current`.** The current page is text, so nothing more is
 asked, and the examples give nothing more. MDN's page on `nav` has the same
-form. `Semantics(selected: true)` is all that Flutter offers here, and on the
-web it is `aria-current="true"`, not `"page"`
+form. The nearest property of `Semantics` is `selected`, and on the web it is
+`aria-current="true"`, not `"page"`
 ([FL-201](../flutter-limitations.md#fl-201)).
 
 ### 4.1 What in the SDK could make a crumb a link on the web
@@ -173,12 +173,13 @@ no second copy. The browser's Back returned to the deepest page. With
 new address puts a new page on top.
 
 Not covered for any of these: what a screen reader says, how keyboard focus
-looks, Android and iOS, and the Widgetbook. (On the phones C03 has a `CupertinoButton` in a link there:
-"Button Link" in VoiceOver, [FL-221](../flutter-limitations.md#fl-221).)
+looks, Android and iOS, and the Widgetbook. (C03 has a `CupertinoButton` in a
+link on the phones: "Button Link" in VoiceOver,
+[FL-221](../flutter-limitations.md#fl-221).)
 
 So no Flutter widget makes a link, and one can be made by hand with
-documented parameters. The examples do not use q01, for the
-reason in section 8; [C03](C03-stand-alone-link.md) shows links made this way.
+documented parameters. The examples do not use q01, for the reason in
+section 8; [C03](C03-stand-alone-link.md) shows links made by hand.
 
 Flutter references for the mechanisms used:
 
