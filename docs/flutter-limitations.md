@@ -234,7 +234,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-524](#fl-524) | A Material 3 `OutlinedButton` focused from the keyboard, hovered and pressed draws its focus, hover and press highlights together: its default text is about 4.2:1 on the result, with no splash | All with a keyboard and a pointer (measured in widget tests and Chromium) | Confirmed |
 | [FL-530](#fl-530) | A nested `Theme` gives its Cupertino widgets the Cupertino theme above it: in a section of another brightness, Cupertino text is drawn for the app's, and `cupertinoOverrideTheme` does not change that | All | Confirmed |
 | [FL-531](#fl-531) | On the web, the template's page has no `color-scheme` and no background: in dark mode it is white until the app's first frame | Web | Observed |
-| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs | All (a 1.4.4 failure on Android and iOS for a bar at its default, and for the navigation bars' labels; on the web 200% zoom enlarges them) | Confirmed |
+| [FL-550](#fl-550) | Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars turns the cap off. Only a size taken from the page's own scaler gets past it, a custom solution: a `Text` with that scaler as a title, middle or content, and font sizes computed from it for the navigation bars' labels | All (a 1.4.4 failure on Android and iOS for a bar at its defaults; on the web 200% zoom enlarges them) | Confirmed |
 | [FL-551](#fl-551) | A `CupertinoListTile` cuts its title and its subtitle to one line by default, and a `Text(maxLines: null)` in it keeps that limit | All | Confirmed |
 | [FL-560](#fl-560) | The space after paragraphs that a user sets reaches `MediaQuery`, and no framework widget applies it: `Text` and the Material widgets draw no space after a paragraph | Web (the only platform that sets it) | Confirmed |
 | [FL-561](#fl-561) | On the web a Material `Chip`, `RawChip` and the chips built on them are checkboxes, "not checked" when not selected, even with no action | Web | Confirmed (source read); Observed in Chromium's tree |
@@ -8972,7 +8972,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-550
 
-**Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars lifts the cap. A title, middle or content given its own `Text` with the page's scaler does lift it; the navigation bars' labels are Strings and nothing lifts theirs.**
+**Material's and Cupertino's bars cap their own text below 200% of the user's text size: an `AppBar` title at 134%, `NavigationBar` labels at 130%, `BottomNavigationBar` labels at 100%, a `MaterialBanner` at 150%, a `CupertinoNavigationBar` title at 124%. No parameter of the bars turns the cap off. Only a size taken from the page's own scaler gets past it, a custom solution: a `Text` with that scaler as a title, middle or content, and font sizes computed from it for the navigation bars' labels.**
 
 - Status: Confirmed, Flutter 3.47.5. Asserted on the SDK alone by the V05
   widget tests ("FL-550", written to fail when a cap changes, and "FL-550:
@@ -9036,16 +9036,35 @@ yet), **Fixed in x.y** (verified on that version).
     at iOS's largest size, 43.65, whole, the banner growing to 64.
   - **A `MediaQuery` with the page's data round the title** (o2): the same
     as o1 on every layer, to the pixel.
-  - **The bars' own parameters**: `AppBar(toolbarHeight: 112)` and
-    `AppBar(titleTextStyle: 22)` keep the title at 134%; with the page's
-    scaler inside, the taller bar holds the title at 200% and cuts it at
-    312% in the widget tests' font. `NavigationBar(labelTextStyle:)` keeps
-    its labels at 130%, `BottomNavigationBar(selectedLabelStyle:)` at 100%
-    (the widget tests).
+  - **The bars' own parameters, at sizes that do not follow the text
+    size**: `AppBar(toolbarHeight: 112)` and `AppBar(titleTextStyle: 22)`
+    keep the title at 134%; with the page's scaler inside, the taller bar
+    holds the title at 200% and cuts it at 312% in the widget tests' font.
+    `NavigationBar(labelTextStyle: 12)` keeps its labels at 130%,
+    `BottomNavigationBar(selectedLabelStyle: 14)` at 100% (the widget
+    tests).
   - **The navigation bars' labels**: `NavigationDestination.label` and
     `BottomNavigationBarItem.label` are `String`s, so no `Text` can be put
-    in, and the clamp is inside the bar: neither of the routes above
-    exists. What the framework gives instead is a tooltip on a long press:
+    in, and the clamp is inside the bar: neither of the first two routes
+    exists. But the bars clamp the scale and not the font size, which is a
+    parameter. V05 had passed only the default sizes; I15's review found
+    that **sizes computed from the page's own scaler** lift both. Measured
+    in the widget tests only, in Roboto, with "Home", "Orders" and
+    "Account", at 320 and at 411 wide:
+    - `BottomNavigationBar`, `selectedFontSize` and `unselectedFontSize`
+      the page's scale of 14 and 12: drawn at 28 and 24 at 200%, whole, the
+      bar growing from 58 to 92. At 312%, 43.7 and 37.4 in a bar of 130:
+      "Account" is cut at 411 wide and all three at 320, unless the label
+      styles also have `overflow: TextOverflow.visible`; then none is cut,
+      the words that were break over two lines, and the bar is 192 high.
+    - `NavigationBar`, `labelTextStyle` with the page's scale of 12 divided
+      by the bar's own (up to 1.3): drawn at 24 at 200%, whole, in the
+      default bar of 80. At 312%, 37.4: past that bar, and "Account" cut (at
+      320 "Orders" too), unless `height` grows as well (80 and three times
+      what the label gained: 156, and 116 at 200%); then none is cut, and
+      the same words break over two lines.
+
+    What the framework gives instead is a tooltip on a long press:
     `NavigationDestination`'s is its label by default, a
     `BottomNavigationBarItem`'s only when `tooltip` is given. Measured in
     the widget tests only: the tooltip is drawn at 200% at 2.0 and 312% at
@@ -9055,32 +9074,39 @@ yet), **Fixed in x.y** (verified on that version).
   size is the user's means to enlarge text: a title or label left at its
   cap cannot reach 200%. With the page's scaler in the title, an `AppBar`,
   a `CupertinoNavigationBar` and a `MaterialBanner` reach 200% whole (the
-  probe, above). A `NavigationBar`'s or `BottomNavigationBar`'s label cannot
-  reach 200% where it is drawn; whether its long-press tooltip at 200% meets
-  1.4.4 is a judgement not made here. On the web 200% browser zoom enlarges
+  probe, above), and so do a `NavigationBar`'s and a `BottomNavigationBar`'s
+  labels at font sizes computed from it (widget tests only). At the bars'
+  defaults a label cannot reach 200% where it is drawn; whether its
+  long-press tooltip at 200% meets 1.4.4 is a judgement not made here. On
+  the web 200% browser zoom enlarges
   every bar with the page (V05 probe, zoom as the page sees it), and 1.4.4
   asks for one means.
 - Effect in this app: every screen's title is an `AppBar` title
   (`PageScaffold`, `lib/app/widgets.dart`), drawn at 134% when the platform
   asks for 200% (the V05 widget test on an example screen, and the probe's
   own screens on Android, iOS and the web). V05 is a limitation on Android
-  and iOS for the navigation bars' labels, which have no workaround in
-  place; the titles have one, below.
-- Workaround, for an `AppBar` title, a `CupertinoNavigationBar` middle and a
-  `MaterialBanner`'s content: give the bar a `Text` whose `textScaler` is
-  the page's own, read from a context above the bar. Custom solution: not
-  vetted by a real-world example; it reads the scaler past the bar's own
-  clamp, which the framework put there on purpose, and at iOS's largest
-  sizes the title outgrows its bar (cut in a `CupertinoNavigationBar`, past
-  the bar's edges in an `AppBar`). For the navigation bars' labels: none in
-  place; the long-press tooltip is the framework's own alternative (above).
+  and iOS for the bars' titles and labels alike: each has only a custom way
+  past the cap, below.
+- Workaround: a custom solution only, not vetted by a real-world example and
+  not built here. It reads the page's own scaler, from a context above the
+  bar, past the bar's own clamp, which the framework put there on purpose.
+  For an `AppBar` title, a `CupertinoNavigationBar` middle and a
+  `MaterialBanner`'s content: a `Text` whose `textScaler` is the page's. At
+  iOS's largest sizes the title outgrows its bar (cut in a
+  `CupertinoNavigationBar`, past the bar's edges in an `AppBar`). For the
+  navigation bars' labels: font sizes computed from it, `selectedFontSize`
+  and `unselectedFontSize` on a `BottomNavigationBar`, `labelTextStyle` with
+  `height:` on a `NavigationBar`; at 312% long words are cut or break
+  (above), and no device has been measured. The long-press tooltip is the
+  framework's own alternative.
   iOS offers its large content viewer for bars that do not grow; Flutter has
   no API for it ([FL-025](#fl-025)).
 - One of the two reasons for I15's limitation on Android, whose source asks
   that a navigation bar's label has no limit on its height. A
   `BottomNavigationBar` would give the other, a list
-  ([I15's spec](specs/I15-navigation-structure.md), section 4.1), and its
-  labels are the ones that do not grow at all.
+  ([I15's spec](specs/I15-navigation-structure.md), section 4.1), and at its
+  defaults its labels are the ones that do not grow at all. The way past
+  the cap is a custom solution (above), and I15 does not build it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-551
