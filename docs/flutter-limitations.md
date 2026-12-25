@@ -320,7 +320,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-852](#fl-852) | Each tab of a `TabBar` and each destination of a `NavigationBar` is a Tab stop of its own; on the web the arrow keys, Home and End do not move between them | All | Confirmed |
 | [FL-853](#fl-853) | A `TabBarView`'s panel is not named by its tab and nothing ties the two; a page that does not scroll is merged into the panel's own node | All | Confirmed |
 | [FL-854](#fl-854) | `CupertinoTabBar` takes no keyboard focus from Flutter's Tab key, and its tabs have no role | All | Confirmed |
-| [FL-855](#fl-855) | In the iOS simulator VoiceOver stops with no speech on a scroll view whose content is larger than its frame | iOS | Observed |
+| [FL-855](#fl-855) | In the iOS simulator VoiceOver stops with no speech on some scroll views that scroll: a scrollable `TabBar`, a `ListView`, a `SingleChildScrollView` and a `CarouselView`, but not a `PageView` | iOS | Observed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -12331,7 +12331,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-855
 
-**In the iOS simulator VoiceOver stops with no speech on a scroll view whose content is larger than its frame.**
+**In the iOS simulator VoiceOver stops with no speech on some scroll views that scroll: a scrollable `TabBar`, a `ListView`, a `SingleChildScrollView` and a `CarouselView`, but not a `PageView`.**
 
 - Status: Observed, Flutter 3.47.5, iOS 27.2 simulator, with
   `XCUIVoiceOverService`. Not measured with VoiceOver's own gestures or on
@@ -12344,12 +12344,16 @@ yet), **Fixed in x.y** (verified on that version).
   (`docs/evidence/C07/voiceover-ios.md`). With tabs that fit
   (`good-material`) there is none. The same stop is before a `ListView`
   that scrolls (S08), a sideways `SingleChildScrollView` (V06) and an
-  upright one taller than its box (V14).
+  upright one taller than its box (V14). C17's probe, not merged yet, heard
+  it before a plain sideways `SingleChildScrollView` and before a
+  `CarouselView`, finite and endless, and heard none before a `PageView`,
+  in a plain fixture and in C17's `good-widgets`.
 - What the engine's source says (`FlutterSemanticsScrollView.mm`,
   `isAccessibilityElement`): while VoiceOver runs, a scroll view is an
   element only if it has a label; otherwise it is one when its content is
-  larger than its frame. The stop is what the second rule gives. Why it
-  held with VoiceOver switched on by the service was not looked into.
+  larger than its frame. The second rule fits the stops, but by it a
+  `PageView`, whose content is larger than its frame too, should have one,
+  and it has none. So the cause is not settled.
 - Effect: one swipe more, on a stop that says nothing. The names after it
   are read as usual.
 - No example works round it: a label on the scroll view would be a stop
