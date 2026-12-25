@@ -169,7 +169,7 @@ What the reads show:
   nothing. Four took 1.1 to 1.3 seconds, each just after a click or the focus
   on Back, before any row.
 - **C27.** Nothing was lost, so what lost four rows of its second recording is
-  still a guess.
+  a guess.
 
 That recording is kept whole in
 [web-voiceover-second-recording.md](web-voiceover-second-recording.md). It
@@ -181,7 +181,22 @@ four lost rows came after a row whose help had not been heard before the next
 move; the fourth, `bad-colour-in-alternative`'s Q3, came after one whose help
 had. That points to a move made too early, and does not show it.
 
-`web_tests/vo/speech_end.js` is what the walks wait with since then.
+`web_tests/vo/speech_end.js` is what the walks wait with since then. C27's
+third recording, the same day, is the first with it, and is C27's evidence
+([voiceover-web.md](../../C27/voiceover-web.md)): 14 walks right on the first
+try, and in all 146 rows the stop's own words and then its help. No wait ended
+at its limit. In 33 rows the help came after the row's 3 seconds. The second
+heard no help in 33 of its 177 rows, each attempt's counted once, and lost the
+words of four. This fits a move made too early as the cause, and one recording
+does not show it.
+
+The two agree on the words of every stop that both heard. They differ in the
+help in Chromium: the second heard "…, inside of web content. To exit this web
+area, press Control-Option-Shift-Up Arrow." in every row that had help, and
+the third in none. WebKit gave it in both. Why is not known.
+
+The first recording is not kept: it failed on one WebKit attempt that read a
+page of another run on the same Mac.
 
 The probe takes over the Mac's screen and speech for five minutes. To run it
 again, copy `phrase_probe.mjs.txt`, `phrase_probe_vo.spec.js.txt`,

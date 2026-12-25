@@ -12139,7 +12139,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Status: Confirmed (source read), Flutter 3.47.5, all platforms: no class
   in `packages/flutter/lib/src` is a chart. That a drawing alone gives
   nothing is asserted by C27's `bad-nothing-exposed` in the widget tests,
-  in the web, Android and iOS trees, and in VoiceOver's walk on iOS.
+  in the web, Android and iOS trees, and in VoiceOver's walks on iOS and on
+  the web.
 - WCAG: 1.1.1 Non-text Content.
 - What happens: the iOS reference repository's Charts technique starts from
   Swift Charts, which gives each mark an accessibility element of its own,
@@ -12147,9 +12148,10 @@ yet), **Fixed in x.y** (verified on that version).
   `CustomPaint`, or a package built on one (none was tried: this project
   uses the SDK alone). Its painter has no semantics by default
   (`semanticsBuilder` is null), so the chart is not in the semantics tree.
-- Effect: a chart drawn and left at that is silent. VoiceOver on iOS went
-  from the text above it to the text below it
-  (`docs/evidence/C27/voiceover-ios.md`, `bad-nothing-exposed`).
+- Effect: a chart drawn and left at that is silent. VoiceOver went from the
+  text above it to the text below it, on iOS and on the web in Chromium and
+  WebKit (`docs/evidence/C27/voiceover-ios.md` and `voiceover-web.md`,
+  `bad-nothing-exposed`).
 - Workaround, in the SDK: `CustomPainter.semanticsBuilder`, with one
   `CustomPainterSemantics` for each data point, whose label says its name
   and its value (C27 `good-data-points`, `good-series-shapes`), or one
@@ -12165,8 +12167,8 @@ yet), **Fixed in x.y** (verified on that version).
   (`docs/evidence/probes/c27/`, fixtures p05 to p08, p23 and p24).
   Asserted by C27's SDK-alone widget tests ("a repaint: listenable …") and
   by `bad-stale-points` in the widget tests, in the web, Android and iOS
-  trees, and with TalkBack and VoiceOver on iOS (VoiceOver on the web is
-  not recorded yet). SDK source read:
+  trees, and with TalkBack and VoiceOver on iOS and on the web. SDK source
+  read:
   `RenderCustomPaint` adds `markNeedsPaint` as the painter's listener and
   nothing that marks its semantics (`rendering/custom_paint.dart`).
 - WCAG: 1.1.1 Non-text Content (F20, an alternative that is not updated).

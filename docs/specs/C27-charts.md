@@ -182,8 +182,8 @@ What the web VoiceOver judge requires, and what it lets by
 | At a row | Required | Allowed beside it, never in its place |
 | --- | --- | --- |
 | Every row | The row's one text, as one phrase and nothing else; the chart's title in the page | VoiceOver's help, where it names the role of the row's own stop and no other ("You are currently on a …", also with a place, ", 3 of 5", and "inside of web content"), or names no role ("To exit this web area, …"; "Press Control-Option-Command-Slash …"); a macOS notification alone. Help that names any other role makes the row wrong, after the row's words, in one phrase with them, or late, and so does a sentence that names one by how to act on it ("To move between items in this list, …"). The help that is right for the stop before is shown and not judged when it is the first thing heard: it can come after the wait for it has ended. A whole notification before that help, or in it, changes nothing. A row where only allowed help was heard is incomplete and recorded again. A notification read together with page speech, during the row or after it, spoils the row, unless what was heard clean is wrong: a wrong phrase, one said twice, or one out of order |
-| A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts, and C27's second, which failed |
-| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings heard a last button after texts, and not "… button group" | A heading's help with its own level; the button's, and "To click this button, press Control-Option-Space". Before the title it is the Back button's help that is left out when it is the first thing heard; the words "Back button" there make the row wrong |
+| A plain text | The same | "You are currently on a selectable text", as F04's, F11's, F17's and F18's recordings heard on their texts, and C27's own |
+| A heading or the button | The same; the button in one form, "Show the other year button", as S10's recordings and C27's own heard a last button after texts, and not "… button group" | A heading's help with its own level; the button's, and "To click this button, press Control-Option-Space". Before the title it is the Back button's help that is left out when it is the first thing heard; the words "Back button" there make the row wrong |
 
 VoiceOver's last phrase is read from before the first move until after the last
 row, whatever the walk awaits
@@ -193,8 +193,9 @@ late, and can make the row worse and never better. The next move, and the end
 of the walk, wait until VoiceOver has given its help for the row, or until that
 is well overdue: 3 seconds and 75 ms a character after the row's words
 ([`speech_end.js`](../../web_tests/vo/speech_end.js)). The second recording
-moved on after the 3 seconds and lost the words of four rows; that moving on
-too early was the cause is a guess until a recording with the wait has passed
+moved on after the 3 seconds and lost the words of four rows. The third, with
+the wait, heard the words and the help of all 146 rows on the first try. That
+fits a move made too early as the cause; one recording does not show it
 ([evidence/probes/c27](../evidence/probes/c27/README.md#the-lost-words-on-the-web)).
 Silence is wrong once that wait is over, but for one case: when the last thing
 heard before the move was a hint that this stop gives too, its words can have
@@ -263,9 +264,6 @@ Skips and what they give up, in the tests:
   run the same painter.
 - XCUITest cannot read traits: that a point has no control's trait is
   heard in VoiceOver's walk, which says no role after it.
-- The web VoiceOver walk has not been recorded yet: its expectations are
-  the page's own texts, and the forms this Mac's VoiceOver gives headings
-  and buttons in other techniques' recordings.
 
 ## 8. Open questions
 

@@ -28,7 +28,8 @@
 // (docs/evidence/probes/c27/web-voiceover-second-recording.md) went on after
 // the 3 seconds, and four rows lost their own words. Three of them came after
 // a row whose help had not come yet. That this is why they were lost is a
-// guess: the probe that saw words lost so at I07's start lost none here.
+// guess: the probe that saw words lost so at I07's start lost none here, and
+// the third recording, the first with the wait, lost none either.
 //
 // Wrong is final. A row is judged and held anew at everything observed of it,
 // before anything else is awaited (rowOfWalk): each phrase, late or not, its
