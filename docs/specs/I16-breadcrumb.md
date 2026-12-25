@@ -291,7 +291,8 @@ the web only.
   is only the `aria-label` of an empty `listitem` (p02), the shape VoiceOver
   read as "empty group" in S08
   ([FL-315](../flutter-limitations.md#fl-315)). With it the text is an
-  element inside the item (p01).
+  element inside the item (p01). TalkBack and VoiceOver on iOS read both the
+  same.
 - **`isSemanticButton`** ([FL-221](../flutter-limitations.md#fl-221)).
   `TextButton` has a documented parameter that takes its button flag away.
   Alone it changes nothing on the web, which gives any node that can be
@@ -299,8 +300,16 @@ the web only.
   `<a href>` (p12), which a mouse click follows twice, ending where it began
   ([FL-013](../flutter-limitations.md#fl-013)). Other ways to a link are in
   section 4.1.
-- **The name with no role** is a `group` (p09); **the role with no name** is a
-  landmark called nothing (p08).
+- **The name with no role** is a `group` on the web (p09); **the role with no
+  name** is a landmark called nothing (p08). On Android and iOS the role adds
+  nothing, and the name is one more stop, "Breadcrumb"
+  ([FL-320](../flutter-limitations.md#fl-320)).
+- **`selected` on the current page** (p03, p04) makes TalkBack say "selected. /
+  Watering cans" and VoiceOver on iOS "selected Watering cans": no empty group
+  and no extra stop, and a word for a choice, which this is not. It is left
+  out. On the web only its attribute was read.
+- **The list** is heard in TalkBack alone: "In list" on the first crumb and
+  "Out of list" after the last (p01), and neither without it (p21).
 - **A second navigation landmark** must have a name as well: Flutter's debug
   check fails if one has none. A release build shows both (p22).
 - **While Back's tooltip shows**, Back's name in Chromium is "Back" twice. It

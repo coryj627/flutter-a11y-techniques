@@ -754,6 +754,15 @@ yet), **Fixed in x.y** (verified on that version).
     does not give it an address, and there is nothing to open in a new tab.
   - The control is C03's `MaterialLink` (p16): a click, a DOM click and Enter
     are each followed once, by the browser, and Space does nothing.
+- Measured in I16 for other widgets too, with an `onPressed` or `onTap` that
+  opens nothing (`docs/evidence/probes/i16/web-links.txt`, q01 to q10). Round
+  a `CupertinoButton` a click, a DOM click and Enter each follow the link
+  once, and Space opens nothing. Round a `TextButton`, an `InkWell` or a
+  `ListTile` a click follows it once and Enter does not follow it. The rest
+  are in I16's spec, section 4.1. Not covered: any screen reader, how focus
+  looks, Android and iOS, and the Widgetbook.
+  In an app whose pages follow the address (`MaterialApp.router`) a link to a
+  page already in the history opened no second copy of it.
 - Upstream issue: not searched yet.
 
 ## FL-014
@@ -956,7 +965,19 @@ yet), **Fixed in x.y** (verified on that version).
     landmark role should have a unique label" (I16's widget tests, "a second
     navigation landmark on a screen"). A release build shows both, the one
     with no name included (p22).
-  - Android and iOS: not measured with this trail yet.
+  - Android 17, TalkBack (`docs/evidence/probes/i16/android-talkback.md`,
+    `android-tree.txt`): nothing says that the trail is a landmark. The role
+    adds nothing to the tree or to the speech: with it and no name (p08) the
+    stops and the words are those of a trail with neither (p07), and with the
+    name and no role (p09) those of the full trail (p01). The name is a stop
+    of its own ([FL-320](#fl-320)).
+  - iOS 27.2, VoiceOver (`docs/evidence/probes/i16/ios.txt`): the same.
+    Nothing says that the trail is a landmark, p08 is read as p07, and p09 as
+    p01.
+  - iOS has a type for it: UIKit's `UIAccessibilityContainerType` has
+    `landmark` and `list` (`UIAccessibilityConstants.h`, iOS 27.2 SDK, read).
+    Flutter's engine sets no container type ([FL-310](#fl-310)). What
+    VoiceOver says for a native one was not measured.
 - Upstream issue: not searched yet.
 
 ## FL-020
@@ -3362,10 +3383,14 @@ yet), **Fixed in x.y** (verified on that version).
   (`docs/evidence/probes/i16/web.txt`): `Semantics(selected: true)` round the
   text is `aria-current="true"` on the text (p03), on its list item when it
   is merged into that (p04), and on a button (p06). ARIA has the value
-  `"page"` for this place, and Flutter has no way to give it: the engine
-  writes only true and false. The APG makes `aria-current` optional where the
+  `"page"` for this place, and no property of `Semantics` gives it: the
+  engine writes only true and false. The APG makes `aria-current` optional where the
   current page is not a link, so I16's examples leave it out, and no
-  requirement is unmet. What a screen reader says for it was not recorded.
+  requirement is unmet. TalkBack says "selected. / Watering cans" for the
+  text (p03, p04), a word for a choice, not for a place
+  (`docs/evidence/probes/i16/android-talkback.md`). VoiceOver on iOS says
+  "selected Watering cans" (`ios.txt` there). What it says
+  on the web was not recorded.
 - Upstream issue: not searched yet (D25).
 
 ## FL-202
@@ -3515,12 +3540,30 @@ yet), **Fixed in x.y** (verified on that version).
   - What opens then is wrong on the web, with the parameter or without
     ([FL-013](#fl-013)). So `isSemanticButton` does not replace C03's
     workaround below.
-  - TalkBack and VoiceOver on iOS: not measured yet.
+  - Android, TalkBack (`docs/evidence/probes/i16/android-talkback.md`): alone
+    (p11), or merged with a link that has an address (p12), "Garden /
+    Double-tap to activate", with no "Button": an `android.view.View`. With
+    the button flag kept (p15), or a link with no address (p13,
+    [FL-032](#fl-032)), "Garden / Button / Double-tap to activate".
+  - iOS, VoiceOver (`docs/evidence/probes/i16/ios.txt`): alone (p11)
+    "Garden", static text with no role; merged with a link (p12, p13) "Garden
+    Link"; with the button flag kept (p15) "Garden Button Link". Not merged
+    (p14) it is "Garden", and the link round it is not read.
 - Workaround, in the SDK: build the link from a widget that is not a
   button: `InkWell` (C03 `good-material`), `CupertinoListTile` with
   keyboard focus added (`good-cupertino`), or a `GestureDetector` with
   `FocusableActionDetector` (`good-custom`), each inside
   `Semantics(link: true, linkUrl:)`.
+- On the web alone a `CupertinoButton` can be the link (I16's probe,
+  `docs/evidence/probes/i16/web-links.txt`, q01): inside `Semantics(link:
+  true, linkUrl:)`, with an `onPressed` that does nothing there, it is one
+  `<a href>`, and a click, a DOM click and Enter each follow it once,
+  Command-click opens a tab and Space opens nothing. It needs none of C03's
+  key bindings, because the button leaves Enter alone
+  ([FL-002](#fl-002)): if that is fixed, Enter will stop following the link.
+  With a `TextButton`, an `InkWell` or a `ListTile` (q03 to q05) Enter runs
+  the empty handler and the link is not followed. Not covered: any screen
+  reader, how focus looks, Android and iOS, and the Widgetbook.
 - Also met by I16 Breadcrumb, whose crumbs should be links and are buttons:
   the reason for its limitation on the web.
 - Upstream issue: not searched yet (D25).
@@ -5857,6 +5900,14 @@ yet), **Fixed in x.y** (verified on that version).
     Button", as Flutter's do. So iOS has a named group that VoiceOver
     speaks on the way in, and Flutter does not reach it: no parameter of
     `Semantics` sets a container type.
+  - A landmark's name is the same (I16, 2026-12-24,
+    `docs/evidence/probes/i16/`): `Semantics(role: navigation, label:
+    'Breadcrumb')` round a trail is one more stop on Android, on which
+    TalkBack says "Breadcrumb" and nothing else (p01), and no stop without
+    the name (p08). The same with no role (p09). VoiceOver on
+    iOS does the same: "Breadcrumb" as a stop of its own (p01, p09), and no
+    stop without the name (p08). I16 keeps the name: it is the only thing
+    there that says what the crumbs are.
 - Effect: on Android and iOS a group's controls are read only by their own
   names, where a native group's first control is read with the group's
   name (TalkBack: "In Kitchen light"; VoiceOver: "Kitchen light On

@@ -51,14 +51,19 @@ How each platform was looked at, and the raw output:
 - **The Widgetbook**: `i16_widgetbook.spec.js.txt`, run once on the finished
   examples (4 passed). In each example the shop opens, Garden and Home go up,
   and Back leaves the shop, with the Widgetbook's page and address as before.
-- **Android and iOS**: written and not run yet. `ProbeI16Test.kt.txt` (run by
-  `probe_android.py.txt`) and `ProbeI16UITests.swift.txt` (run by
-  `ios_probe.sh.txt`) read the tree of p01 to p21 and what TalkBack and
-  VoiceOver say at each stop. `android_320x640.sh.txt` runs I16's committed
+- **Android** (Android 17 emulator): `ProbeI16Test.kt.txt`, run by
+  `probe_android.py.txt`. The tree of p01 to p21 (`android-tree.txt`), and
+  what TalkBack says at each stop (`android-talkback.md`; the stops are listed
+  in `android-talkback-markers.txt`). p16 and p19 were not walked.
+- **iOS** (iPhone 17 simulator, iOS 27.2): `ProbeI16UITests.swift.txt`, run by
+  `ios_probe.sh.txt`. The tree of p01 to p21 and, in the "VO" lines, what
+  VoiceOver says from the title to the end (`ios.txt`). p16 and p19 were not
+  walked.
+- `android_320x640.sh.txt` runs I16's committed
   Android tests at 320 by 640.
 
 What was not measured: VoiceOver on the web.
 
-The results are in FL-013, FL-019, FL-201, FL-221, FL-315 and FL-840 of the
+The results are in FL-013, FL-019, FL-201, FL-221, FL-315, FL-320 and FL-840 of the
 [limitations log](../../../flutter-limitations.md), and in the
 [spec](../../../specs/I16-breadcrumb.md), sections 2 and 7.
