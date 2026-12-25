@@ -150,7 +150,8 @@ def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
 # then takes one poll for each; `late`, what is said after the row's closing
 # read; `seen`, readings of the page in place of STATE's; `failsAfter`, a row
 # whose command fails once it has run so long, and `then`, what is said
-# after that; '' anywhere is a phrase cleared. `lastFails` is true for the
+# after that; `start`, what is said once the walk's first button has focus;
+# '' anywhere is a phrase cleared. `lastFails` is true for the
 # last read of the walk to fail. `slow` and `insert` are the
 # stand-in's.
 #
@@ -194,7 +195,7 @@ async function run(fail, more = {}) {
   try {
     verdicts = await vo.run(w.walkAll({
       browser, slug, log, now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait,
-      start: ['click the page', 'focus the button'].map((c) => vo.call(c, () => {})),
+      start: ['click the page', 'focus the button'].map((c, i) => vo.call(c, () => { if (i === 1) sayAll(sc.start ?? []); })),
       move: vo.call('move', async (r) => {
         const during = sc.during?.[r] ?? [];
         sayAll(during);
@@ -441,6 +442,35 @@ class TheWalk(WalkCase):
 
         self.each([{"slug": slug, "during": {r: [WRONG, *want(slug, r)]}, "phrases": {r: []}}
                    for slug, r in every_row()], check)
+
+    def test_silence_after_a_hint_the_stop_gives_too_is_incomplete(self):
+        """Its words, and the empty phrase after them, can have fallen between
+        two reads, and its own hint is then no new phrase. Never right; and
+        any other silent row is wrong, as is this one with a wrong reading or
+        page speech late."""
+        scenarios = []
+        for slug, rows in expected().items():
+            names = list(rows)
+            for i, r in enumerate(names):
+                prior, equal = role_before(slug, r), role_of(slug, r) == role_before(slug, r)
+                hint = help_for(prior)
+                words = want(slug, names[i - 1]) if i else ["Open ferry terms button"]
+                for said, more, verdict in (
+                        ([*words, hint], {}, "incomplete" if equal else "wrong"),
+                        ([*words, hint], {"late": {r: help_for(role_of(slug, r))}}, "incomplete" if equal else "wrong"),
+                        ([*words, hint], {"late": {r: WRONG}}, "wrong"),
+                        ([*words, hint], {"seen": {r: {"focus": "nowhere"}}}, "wrong"),
+                        ([*words, hint, ""], {}, "wrong"), ([f"{words[-1]} {hint}"], {}, "wrong"),
+                        (words, {}, "wrong"), ([*words, NOTE], {}, "wrong")):
+                    phrases = {r: [], **({names[i - 1]: said} if i else {})}
+                    scenarios.append({"slug": slug, "row": r, "start": [] if i else said, "phrases": phrases, **more, "expect": verdict})
+
+        def check(sc, got):
+            self.assertIn(f"[verdict {sc['expect']}]", record_of(got, sc["slug"], sc["row"]))
+            self.assert_result(got, sc["slug"], "FAIL" if sc["expect"] == "wrong" else "PASS")
+
+        self.each(scenarios, check)
+        self.assertGreater(sum(sc["expect"] == "incomplete" for sc in scenarios), 20)
 
     def test_a_command_that_fails(self):
         """Its row is listened to all the same. Nothing heard, or right
@@ -738,9 +768,9 @@ class TheJudge(unittest.TestCase):
     def test_an_attempt_has_time_for_the_longest_walk(self):
         longest = call(WALKS, "Object.fromEntries(w.ALL.map((s) => [s, w.longestWalk(s)]))")
         self.assertEqual(max(longest, key=longest.get), "bad-text-box")
-        self.assertEqual(round(longest["bad-text-box"] / 1000), 112)
+        self.assertEqual(round(longest["bad-text-box"] / 1000), 140)
         # The browser, two lookups, and VoiceOver's start.
-        self.assertGreaterEqual(call(WALKS, "w.ATTEMPT_MS"), longest["bad-text-box"] + (20 + 2 * 10 + 120) * 1000)
+        self.assertGreaterEqual(call(WALKS, "w.ATTEMPT_MS"), longest["bad-text-box"] + (20 + 2 * 10 + 175) * 1000)
         with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
             self.assertIn("test.describe.configure({ timeout: ATTEMPT_MS });", f.read())
 

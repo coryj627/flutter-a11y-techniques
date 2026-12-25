@@ -18,7 +18,8 @@
 //
 // Every row is judged by whole utterances: its phrases, in order, must be
 // exactly one of its expected lists, and the readings those of STATE. No row
-// may be silent, so there is no liveness row.
+// may be silent, so there is no liveness row: silence is wrong, or, right
+// after a hint that the row's stop gives too, incomplete (sameHint).
 //
 // Wrong is final. The row is judged again and held on every phrase, late
 // ones too, as it closes, and on every reading, so that what is wrong is
@@ -326,16 +327,29 @@ export function judgeSoFar(slug, row, phrases, browser) {
 }
 
 /**
+ * Whether `before`, the last phrase read before the command of `row`, is
+ * nothing but help, and help that the row's own stop gives too. The row's
+ * hint is then no new phrase, and its words, and an empty phrase after
+ * them, can have fallen between two reads: silence is no proof of anything.
+ */
+function sameHint(slug, row, before) {
+  if (!before || !isHint(before)) return false;
+  const roles = rolesNamed(before);
+  return roles.length > 0 && roles.every((role) => rolesOf(slug, row).includes(role));
+}
+
+/**
  * The judgement of what was heard at `row` of `slug`, once the row has
- * closed: wrong where finalWrong says so; incomplete-notification where a
+ * closed, `before` being the last phrase read before its command: wrong where finalWrong says so; incomplete-notification where a
  * notification was read together with page speech, to be recorded again;
  * right when the page's speech is exactly one of the expected lists, or, for
  * an opening in Chromium, when its last phrase names Back;
  * incomplete when hints alone were heard, which show that VoiceOver spoke
- * and not what it said first; wrong otherwise (speech missing, or nothing
- * heard).
+ * and not what it said first, or when nothing new was heard after a hint
+ * that this stop gives too (sameHint); wrong otherwise (speech missing, or
+ * nothing heard).
  */
-export function judge(slug, row, heard, browser) {
+export function judge(slug, row, heard, browser, before = null) {
   const final = finalWrong(slug, row, heard, browser);
   if (final) return final;
   const mixed = mixedNotification(heard);
@@ -346,6 +360,7 @@ export function judge(slug, row, heard, browser) {
   const said = heardOf(heard);
   if (words ? /\bBack\b/.test(said.at(-1) ?? '') : lists.some((l) => same(l, said))) return { verdict: 'right', reason: 'as expected' };
   if (heard.length > 0 && said.length === 0) return { verdict: 'incomplete', reason: `only a hint was heard; expected ${shown}` };
+  if (heard.length === 0 && sameHint(slug, row, before)) return { verdict: 'incomplete', reason: `nothing new was heard after a hint that this stop gives too; expected ${shown}` };
   return wrong(heard.length === 0 ? `nothing was heard; expected ${shown}` : `expected ${shown}`);
 }
 
@@ -391,8 +406,8 @@ export function lateFault(slug, row, late) {
 }
 
 /**
- * The verdict on a row of a walk as it stands: `{ row, heard, late, seen,
- * closed, ended }`, its phrases, those that came late, the page's readings
+ * The verdict on a row of a walk as it stands: `{ row, before, heard, late,
+ * seen, closed, ended }`, the last phrase before its command, its phrases, those that came late, the page's readings
  * so far, whether it has closed, and whether the walk has gone on from it.
  * What is wrong comes first, then what must be recorded again. Until the
  * walk has gone on, nothing else is more than incomplete: more may be said,
@@ -400,8 +415,8 @@ export function lateFault(slug, row, late) {
  * never closed, since something failed within it, has no late speech and no
  * silence to judge: only a wrong phrase makes it wrong.
  */
-export function rowVerdict(slug, browser, { row, heard, late, seen, closed, ended }) {
-  const spoken = closed ? judge(slug, row, heard, browser) : judgeSoFar(slug, row, [...heard, ...late], browser);
+export function rowVerdict(slug, browser, { row, before, heard, late, seen, closed, ended }) {
+  const spoken = closed ? judge(slug, row, heard, browser, before) : judgeSoFar(slug, row, [...heard, ...late], browser);
   const found = [spoken, judgeState(slug, row, seen), closed ? lateFault(slug, row, late) : null].filter((v) => v !== null);
   return found.find((v) => v.verdict === 'wrong')
     ?? found.find((v) => v.verdict === 'incomplete-notification')
@@ -416,19 +431,19 @@ const STARTS = ['heading level 2 Example', 'Open ferry terms button'];
 
 /**
  * The most that the rows of `slug` and the waits take: the one after each
- * command, the last row's included, at its limit, and 8 seconds a row for its listening, the reads and the
- * page's readings.
+ * command, the last row's included, at its limit, and 8 seconds a row for
+ * its command, its listening and the page's readings.
  */
 export const longestWalk = (slug) => Math.max(...['chromium', 'webkit'].map((browser) =>
   longestWait([...STARTS, ...rowsOf(slug).flatMap((row) => listsOf(slug, row, browser)[0])]))) + rowsOf(slug).length * 8000;
 
 /**
- * The time limit of one attempt: the longest walk (bad-text-box, 112
+ * The time limit of one attempt: the longest walk (bad-text-box, 140
  * seconds with every wait at its limit), 20 for the browser to come to the
- * front, 20 for the two lookups that start the walk, and two minutes and
- * more for VoiceOver's own start and the page's.
+ * front, 20 for the two lookups that start the walk, and nearly 3 minutes for
+ * VoiceOver's own start and the page's.
  */
-export const ATTEMPT_MS = 5 * 60 * 1000;
+export const ATTEMPT_MS = 6 * 60 * 1000;
 
 /**
  * The walk of one example, with listener.js listening throughout: the
@@ -444,7 +459,7 @@ export const ATTEMPT_MS = 5 * 60 * 1000;
  * read. Once wrong, its verdict stays. Returns [row, verdict] pairs.
  */
 export async function walkAll({ browser, slug, log, start, move, readPhrase, wait, observe, now = Date.now, note, end = speechEnd({ readPhrase, now, note }) }) {
-  const rows = rowsOf(slug).map((row) => ({ row, heard: [], late: [], seen: {}, closed: false, ended: false, verdict: null }));
+  const rows = rowsOf(slug).map((row) => ({ row, before: null, heard: [], late: [], seen: {}, closed: false, ended: false, verdict: null }));
   const judged = (r) => {
     if (r.verdict?.verdict !== 'wrong') r.verdict = rowVerdict(slug, browser, r);
     return rowRecord(browser, slug, r.row, [...r.heard, ...r.late.map((p) => LATE + p)], stateText(r.seen), r.verdict);
@@ -454,7 +469,13 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
     r.ended = true;
     log.print(judged(r), r.row);
   };
-  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+  let last = null; // what the last read gave, '' too
+  const read = async () => {
+    const phrase = await end.readPhrase();
+    last = String(phrase ?? '').replace(/\s+/g, ' ').trim();
+    return phrase;
+  };
+  await withListener({ readPhrase: read, wait, now }, async (ear) => {
     const finished = () => end.finished(() => ear.quiet(1, 1));
     for (const command of start) {
       await end.command(command)();
@@ -466,6 +487,7 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
         hold(r);
       }, end.command(() => {
         if (i > 0) settle(rows[i - 1]);
+        r.before = last;
         hold(r);
         return move(r.row);
       }), listenMs(r.row));

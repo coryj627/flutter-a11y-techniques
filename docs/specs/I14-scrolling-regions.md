@@ -263,8 +263,11 @@ command until 3 seconds after it ended (6 for `opened`), and a closing
 read; what comes after that, up to the next row's command, is late, and is
 wrong if it is page speech. Every phrase is judged as it is heard, a wrong
 one is final, and speech that is missing is judged when the row has
-closed. A row whose command failed never closes, so it is incomplete and
-not silent.
+closed. Silence is wrong, but for one case: when the last phrase before
+the command is a hint that the row's stop gives too, the row's own hint is
+no new phrase and its words can have fallen between two reads, so the row
+is incomplete. A row whose command failed never closes, so it is incomplete
+and not silent.
 
 | Example | Row | Required (whole), both browsers | Allowed besides |
 | --- | --- | --- | --- |
