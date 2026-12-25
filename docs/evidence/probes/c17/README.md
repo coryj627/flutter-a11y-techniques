@@ -32,6 +32,7 @@ bad-tappable-slides).
 | `bad-no-stop` as the app has it, for 45 seconds: do the position and the slide in the page change at once | `c17_probe_turn.spec.js.txt` | `web_turn.txt` |
 | The technique's Android tests as on CI's emulator: 320 by 640, the animation scales 0.0 | `android_320x640.sh.txt` | `android_320x640.txt` |
 | Which slide do those tests find as an example opens, and after how long | the log of the same tests | `android_start.txt` |
+| Does a slide's text fit at Android's font size 200%, with its height put through the text scaler and with it by the body text's size | `android_text_size.sh.txt`, `probe_text_size.dart.txt` | `android_text_size.txt` |
 | iOS: elements, swipes, VoiceOver into the new slide; which views have the silent stop | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
 
 The web build of these runs was made before fixture `c23` was added: `c23`
@@ -84,13 +85,19 @@ run (`docs/evidence/C17/`).
 - The Android tests pass on the whole screen and as on CI's emulator
   (`android_320x640.txt`). In the two runs before that one test had failed in
   each, a different one: `good-widgets` was one slide further than the test
-  had asked for. The cause is open. Read from the code, it is likely that
+  had asked for. The cause is not proven. Read from the code, it is likely that
   `openExample` had scrolled the carousel: it scrolls the first view that
   scrolls when an example takes more than a second to come up. The tests now
   go back to the first slide after opening, and log it, but for
-  `bad-no-stop`, whose slides move: it is not in the log. They have not had
-  to: all 32 openings logged in the two runs found the first slide
-  (`android_start.txt`).
+  `bad-no-stop`, whose slides move: it is not in the log. Of the 64 openings
+  logged in four runs one, `good-widgets` after 3.7 seconds, was on slide 2
+  with nothing done yet, and was put back (`android_start.txt`). So the
+  example can open one slide further in the test, as in the two failures.
+- At font size 200% Android makes 14 into 26 and leaves 176 as it is
+  (`android_text_size.txt`). With a slide's height put through the text
+  scaler the text of `bad-tappable-slides` needed 155 and had 136 at 320 by
+  640, on all five slides. By the body text's size the slide is 326.9 high
+  and the text has 286.9. At 100% the height is 176 both ways.
 - With CI's animation scales the app is told to reduce motion, and
   `bad-no-stop` stands still. Its test puts the scale to 1.0 for itself, and
   back.

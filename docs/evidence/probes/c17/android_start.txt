@@ -1,9 +1,10 @@
 C17's Android tests, 2026-12-25: the slide each opening found, and how long it
 took from the launch (C17CarouselTest.kt, open(), log tag C17Start). "PUT BACK"
-would mark an opening on another slide. There is none. bad-no-stop, whose
-slides move, is not in it.
+marks an opening on another slide. There is one in 64, in the second turn:
+good-widgets at 09:37:28, on slide 2. bad-no-stop, whose slides move, is not in
+it.
 
-== whole screen, the evidence run: 16 openings
+== first turn, whole screen, the evidence run: 16 openings
 08:18:04.432 bad-dots-only: on its first slide, found [Lentil soup], open after 4632 ms
 08:18:09.492 bad-tappable-slides: on its first slide, found [Slide 1 of 5, Lentil soup Red lentils ...], open after 1465 ms
 08:18:18.958 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1798 ms
@@ -21,7 +22,7 @@ slides move, is not in it.
 08:20:28.566 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1968 ms
 08:21:02.812 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 4257 ms
 
-== 320 by 640, animation scales 0.0: 16 openings
+== first turn, 320 by 640, animation scales 0.0: 16 openings
 08:29:29.203 bad-dots-only: on its first slide, found [Lentil soup], open after 3969 ms
 08:29:34.357 bad-tappable-slides: on its first slide, found [Slide 1 of 5, Lentil soup Red lentils ...], open after 1374 ms
 08:29:43.576 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1414 ms
@@ -38,3 +39,39 @@ slides move, is not in it.
 08:31:30.539 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3180 ms
 08:31:43.135 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1687 ms
 08:32:15.560 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3308 ms
+
+== second turn, whole screen, the evidence run: 16 openings
+09:35:31.311 bad-dots-only: on its first slide, found [Lentil soup], open after 4530 ms
+09:35:35.942 bad-tappable-slides: on its first slide, found [Slide 1 of 5, Lentil soup Red lentils ...], open after 1383 ms
+09:35:45.134 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1414 ms
+09:35:47.657 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1401 ms
+09:36:06.644 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3795 ms
+09:36:26.206 bad-swipe-only: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3500 ms
+09:36:45.976 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3592 ms
+09:36:55.148 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1427 ms
+09:37:03.745 bad-swipe-only: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1584 ms
+09:37:13.234 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3726 ms
+09:37:20.736 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3374 ms
+09:37:28.721 good-widgets: PUT BACK, found [Slide 2 of 5, Herb omelette], open after 3688 ms
+09:37:34.330 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3039 ms
+09:37:39.016 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3389 ms
+09:37:51.323 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1415 ms
+09:38:23.478 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3135 ms
+
+== second turn, 320 by 640, animation scales 0.0: 16 openings
+09:43:19.963 bad-dots-only: on its first slide, found [Lentil soup], open after 3891 ms
+09:43:25.073 bad-tappable-slides: on its first slide, found [Slide 1 of 5, Lentil soup Red lentils ...], open after 1338 ms
+09:43:34.107 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1344 ms
+09:43:36.581 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1357 ms
+09:43:55.680 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3441 ms
+09:44:14.865 bad-swipe-only: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3424 ms
+09:44:34.791 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3462 ms
+09:44:43.925 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1332 ms
+09:44:52.047 bad-swipe-only: on its first slide, found [Slide 1 of 5, Lentil soup], open after 1302 ms
+09:45:01.469 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3665 ms
+09:45:09.389 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3805 ms
+09:45:16.862 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3166 ms
+09:45:21.314 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3437 ms
+09:45:25.681 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 3232 ms
+09:45:38.775 good-material: on its first slide, found [Slide 1 of 5, Lentil soup], open after 2133 ms
+09:46:11.740 good-widgets: on its first slide, found [Slide 1 of 5, Lentil soup], open after 2551 ms

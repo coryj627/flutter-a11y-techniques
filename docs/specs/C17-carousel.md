@@ -134,7 +134,11 @@ Decisions:
   so is the next one, out of view. It has no button in its slides, since
   the ink well would cover that too (FL-862). Nor have its slides a scroll
   view (R11): the ink well takes the drag too (FL-862). At 200% text on 320
-  by 640 their text fits.
+  by 640 their text fits, on the Android emulator too
+  (`docs/evidence/probes/c17/android_text_size.txt`): it needs 155 of the
+  286.9 it has. The height of a slide grows as the body text does. Put
+  through the text scaler itself it stayed at 176 on Android, whose font
+  size 200% makes 14 into 26 and leaves 176 as it is, and the text was cut.
 - `bad-no-stop` stops for a request for less motion, so that its one defect
   is that nothing on the screen stops it.
 
@@ -162,15 +166,17 @@ settled there:
 
 | Layer | Asserts |
 | --- | --- |
-| Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
+| Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640, and that no slide cuts its text there at Android's sizes; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
 | Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
 
 iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640
 with its animations off. Two runs before that had one failure each, with
-`good-widgets` one slide further than the test had asked for. The cause is
-open; the tests now go back to the first slide after opening an example, but
-for `bad-no-stop`, whose slides move, and have not had to since
+`good-widgets` one slide further than the test had asked for. The likely
+cause, not proven, is that the shared test helper scrolls the carousel while
+it waits for the example. The tests now go back to the first slide after
+opening an example, but for `bad-no-stop`, whose slides move. They have had
+to once in 64 openings
 ([probes](../evidence/probes/c17/README.md#what-was-found)).
 
 Transcripts: [TalkBack](../evidence/C17/talkback-android.md),
