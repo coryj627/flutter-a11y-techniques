@@ -28,7 +28,7 @@ signs between the names are not read.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies | Applies | Limitation |
+| Applies | Limitation | Limitation |
 
 - **Web.** The crumbs have to be links (R3). No Flutter widget makes a link
   ([FL-221](../flutter-limitations.md#fl-221)), and there is no breadcrumb
@@ -49,16 +49,17 @@ signs between the names are not read.
   ([FL-019](../flutter-limitations.md#fl-019)), its name is a stop of its own
   before the crumbs ([FL-320](../flutter-limitations.md#fl-320)), and the list
   has no size ([FL-311](../flutter-limitations.md#fl-311)).
-- **iOS.** Every requirement counted there is met (section 4). VoiceOver reads
-  the name "Breadcrumb", each crumb as a button and the current page as text,
-  in order. The good examples also meet three smaller limitations: nothing
-  says that the trail is a landmark
+- **iOS.** The trail's name is not heard on its first crumb (R7). Flutter has
+  no group that VoiceOver names: "Breadcrumb" is a stop of its own, and then
+  comes "Home Button" ([FL-320](../flutter-limitations.md#fl-320)). There is
+  no workaround. The status rests on this one requirement. Each crumb is read
+  as a button and the current page as text, in order. The good examples also
+  meet two smaller limitations: nothing says that the trail is a landmark
   ([FL-019](../flutter-limitations.md#fl-019)) or that the crumbs are a list
-  ([FL-310](../flutter-limitations.md#fl-310)), and the name is a stop of its
-  own ([FL-320](../flutter-limitations.md#fl-320)).
+  ([FL-310](../flutter-limitations.md#fl-310)).
 
 By the owner's rule of 2026-11-23, a platform with a limitation has no good
-example: the two examples called good are right on Android and iOS, and on
+example: the two examples called good are right on Android, and on iOS and
 the web they meet every requirement but those marked "no" in section 4.
 
 ## 3. WCAG 2.2 success criteria
@@ -67,6 +68,10 @@ the web they meet every requirement but those marked "no" in section 4.
 | --- | --- |
 | [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships) | The row of names with chevrons between them, under the title, shows that they are a trail. That has to be in the tree or in text |
 | [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location) (AAA) | The user can find out where they are in a set of pages. A breadcrumb trail is a sufficient technique, [G65](https://www.w3.org/WAI/WCAG22/Techniques/general/G65) |
+
+G65's test also asks that the crumbs above the current page are links. These
+are buttons, so the examples do not pass that test on any platform, and 2.4.8
+is not claimed through it. WCAG techniques are not required.
 
 No failure of 2.4.8 is claimed for any example: a trail is one way of
 several, and both bad examples still show the way.
@@ -85,16 +90,22 @@ a name and a role. What is not met is the pattern.
 | R3 | The pages above are links: the trail "consists of a list of links to the parent pages of the current page in hierarchical order" | APG: Breadcrumb; G65; [MDN: breadcrumb recipe](https://developer.mozilla.org/en-US/docs/Web/CSS/How_to/Layout_cookbook/Breadcrumb_navigation) |
 | R4 | The current page is last and can be told from the pages above: a link to it has `aria-current="page"`. "If the element representing the current page is not a link, aria-current is optional" | APG: Breadcrumb; G65; [ARIA26](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA26); [MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current) |
 | R5 | Each page above is reached and opened with the keyboard. The APG adds no keys of its own ("Not applicable") | 2.1.1; APG: Breadcrumb |
-| R6 | The separators are not read | APG: Breadcrumb example |
+| R6 | The separators are not read | 1.1.1, as [S12](S12-hiding-content.md) reads it for decoration; APG: Breadcrumb example |
+| R7 | The screen reader says the trail's name when focus first comes to a crumb | [iOS SwiftUI: Grouping Controls](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/GroupingControls.md), for the name of any group of related controls |
 
 The Android and iOS reference repositories of this project have no
-breadcrumb page. Every source above is a web document, but the parts are not
-all asked by the web alone:
+breadcrumb page. Every source above but R7's is a web document, but the parts
+are not all asked by the web alone:
 
 - **Counted on every platform**, because WCAG asks for them of any content:
   that the trail can be known for what it is (the name in R1; 1.3.1), the
-  order (R2; 1.3.1), that the current page is not one more control and comes
-  last (R4), the keyboard (R5; 2.1.1), and that separators are not read (R6).
+  order (R2; 1.3.1), the keyboard (R5; 2.1.1), and that separators are not
+  read (R6; 1.1.1).
+- **Met on every platform**, so that no status depends on whether it is
+  counted: that the current page is last and is no control (R4). It comes
+  from the APG and G65.
+- **Counted on iOS**, because an iOS document asks for it: the name on entry
+  (R7).
 - **Not counted on Android and iOS**, because for a breadcrumb trail only a
   web document asks for them: the landmark role (R1), the list (R2) and links
   (R3). They are recorded here and give no limitation status there. F17 set
@@ -109,6 +120,18 @@ UIKit does have a landmark container type, which Flutter does not set
 ([FL-019](../flutter-limitations.md#fl-019)); no source of this project asks
 for it.
 
+**The name on entry (R7).** The iOS page names no kind of control, and the
+crumbs are related controls in a named group.
+[S09](S09-content-grouping.md) has the same requirement (its R4) for the same
+construct and is a limitation on iOS for it, and C07 Tabs, not on `main` yet,
+counts it there too. On Android it is not counted here: the page is an iOS
+document. S09 does count it on Android, from its own measurement of a native
+group in TalkBack; C07 does not. On the web nothing asks for it. Three merged
+techniques build a named group of controls in the same way and do not count
+it on iOS: [F07](F07-checkbox.md), [F09](F09-switch.md) and
+[C16](C16-toolbar.md). Whether they should has been open for the owner since
+wave 3.
+
 Met by the good examples:
 
 | | Web | Android | iOS |
@@ -121,10 +144,13 @@ Met by the good examples:
 | R4 the current page | yes: last, text, no control | yes | yes |
 | R5 keyboard | `good-material` yes; `good-cupertino` with Space, not Enter ([FL-002](../flutter-limitations.md#fl-002)) | yes | yes |
 | R6 separators | yes | yes | yes |
+| R7 the name on entry | not counted | not counted: no | **no**: a stop of its own, and the first crumb is read without it ([FL-320](../flutter-limitations.md#fl-320)) |
 
 **R4 and `aria-current`.** The current page is text, so nothing more is
-asked, and the examples give nothing more. MDN's page on `nav` has the same
-form. The nearest property of `Semantics` is `selected`, and on the web it is
+required, and the examples give nothing more. MDN's page on `nav` has the same
+form. G65's first example and MDN's recipe do set `aria-current="page"` on a
+current page that is plain text. The APG makes it optional there, G65's test
+does not ask for it, and Flutter has no way to give "page". The nearest property of `Semantics` is `selected`, and on the web it is
 `aria-current="true"`, not `"page"`
 ([FL-201](../flutter-limitations.md#fl-201)).
 
@@ -140,9 +166,11 @@ an app would open the page itself elsewhere.
 
 How the list was made: the SDK's source was searched for a class with "Link"
 or "Breadcrumb" in its name, and for every place that sets the link flag.
-Material, Cupertino and the widgets layer have no such widget (`LayerLink` is
-for overlays). The flag is set by `Semantics(link:)`, by `CustomPaint`'s
-semantics, and by a `TextSpan` with a recognizer, and nowhere else.
+Material, Cupertino and the widgets layer have no such widget for a hyperlink
+(`LayerLink` is for overlays, `PlatformViewLink` embeds a platform view). The
+flag is set by `Semantics(link:)` and its sliver form `SliverSemantics(link:)`,
+by `CustomPaint`'s semantics, and by a `TextSpan` with a recognizer, and
+nowhere else.
 
 | Candidate | Tried | Result |
 | --- | --- | --- |
@@ -200,8 +228,8 @@ top page and has no trail.
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | Home and Garden as text buttons, Watering cans as text | `TextButton` and `Text` in a `Wrap`; `Semantics` with the navigation role and a label, the list role, and the list item role with `explicitChildNodes`; `Icons.chevron_right` with no label | R1, R2, R4, R5, R6; R3 not on the web |
-| `good-cupertino` | Cupertino | The same with Cupertino's button and icon | `CupertinoButton`, `CupertinoIcons.forward` | the same, Enter on the web left out |
+| `good-material` | Material | Home and Garden as text buttons, Watering cans as text | `TextButton` and `Text` in a `Wrap`; `Semantics` with the navigation role and a label, the list role, and the list item role with `explicitChildNodes`; `Icons.chevron_right` with no label; a focus outline from the button's own `style` ([FL-430](../flutter-limitations.md#fl-430)) | R1, R2, R4, R5, R6; R3 on no platform (the crumbs are buttons); R7 not on iOS |
+| `good-cupertino` | Cupertino | The same with Cupertino's button and icon | `CupertinoButton`, `CupertinoIcons.forward`; `focusColor` for a focus ring that shows ([FL-431](../flutter-limitations.md#fl-431)) | the same, Enter on the web left out |
 
 ### Bad
 
@@ -240,11 +268,11 @@ place under the title do, to someone who sees them.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark on the example and all three pages; at 200% text at 320 by 640 no overflow, the trail on more lines and the same reading order. The trail's whole tree on each page, as Android and as iOS: landmark, name, list, items, buttons, text. What a screen reader comes to, in order. Each crumb, then Back: no second copy of a page. Tab, Enter, Space; the focus line. Separators that turn round and have no label. The SDK alone: `isSemanticButton`, two landmarks. |
-| L3 web | Each page in the order of Chromium's accessibility tree, whole: landmark and name, list, items, buttons, text; no separator, no link, no `aria-current`. The landmark is no Tab stop. The current page is text in its item. Each crumb, then Back. Tab, Shift+Tab, Enter, Space; Enter does nothing in `good-cupertino` (written to fail when FL-002 is fixed). The trail at 280 pixels. A plain HTML trail read by the same helper. |
-| L3 Android | Each page's nodes in the order of the tree. Each crumb, then Back. Tab the whole round, Enter and Space. |
+| L1 widget tests | Guidelines in light and dark on the example and all three pages; at 200% text at 320 by 640 no overflow, the trail on more lines and the same reading order. The trail's whole tree on each page, as Android and as iOS: landmark, name, list, items, buttons, text. What a screen reader comes to, in order. Each crumb, then Back, and the current page's crumb where it is a button, then Back: no second copy of a page. Tab, Enter, Space; the focus line, there with focus and not without. Right to left: the trail runs from the right, and its separators are turned round and have no label. The SDK alone: `isSemanticButton`, two landmarks. |
+| L3 web | Each page in the order of Chromium's accessibility tree, whole: landmark and name, list, items, buttons, text; no separator, no link, no `aria-current`. The landmark is no Tab stop. The current page is text in its item. Each crumb, then Back, as in L1. Tab, Shift+Tab, Enter, Space; Enter does nothing in `good-cupertino` (written to fail when FL-002 is fixed). The trail at 280 pixels. A plain HTML trail read by the same helper. |
+| L3 Android | Each page's nodes in the order of the tree, and which can be clicked. Each crumb, then Back, as in L1. Tab the whole round, Enter and Space. |
 | L3 iOS | The same, with the keyboard shown by what opens. |
-| L4 TalkBack | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT). |
+| L4 TalkBack | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT); no "Double-tap to activate" on a current page that is text. |
 | L4 VoiceOver iOS | The deepest page, every stop from the title to the end, whole. |
 | L4 VoiceOver web (not run yet) | Section 6.1. |
 
@@ -257,18 +285,17 @@ recording. The first recording decides them all, and no claim in this
 technique rests on this table.
 
 Chromium only. The walk starts with DOM focus on Back and moves with
-`voiceOver.next({ capture: false })`, one move a row. VoiceOver is read beside
-the move, from its start until three seconds after its end, so nothing said
-while the command runs is lost. Each row's speech is compared whole with
-`EXPECTED` (`web_tests/vo/i16_vo_walks.js`), after VoiceOver's hints are taken
-out, and the page the shop shows is read after it. What is said after a row's
-capture is read before the next move, shown as "[late]", and judged with that
-row: it can make the row worse and never supplies what the row missed. A
-capture that ended wrong stays wrong whatever is said after it. A row that
-heard only a hint or a notification is incomplete, and is recorded again; the
-hint can be the one of the row before, read late. One that heard nothing is
-wrong. No shorter form of a row that leaves
-out the name "Breadcrumb" is accepted.
+`voiceOver.next({ capture: false })` from stop to stop, one move a row, to the
+page's line of text. VoiceOver is read from the first move to the end of the
+walk, whatever else the walk is doing (`web_tests/vo/listener.js`). A row
+closes three seconds after its move, and then the page the shop shows is read.
+What is said later, up to the next move, is still that row's, shown as
+"[late]": it can make the row worse and never supplies what the row missed.
+Every phrase is compared whole with `EXPECTED` (`web_tests/vo/i16_vo_walks.js`)
+as it comes, after VoiceOver's hints are taken out. A row that heard only a
+hint or a notification is incomplete and is recorded again; one that heard
+nothing is wrong. No shorter form of a row that leaves out the name
+"Breadcrumb" is accepted.
 
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
@@ -316,8 +343,8 @@ The probe is in
   is the app bar's button, not part of the trail; the tests move the mouse
   away.
 
-**Not done yet.** Web VoiceOver. A long trail that is shortened in the middle. How well keyboard focus shows on
-a crumb (V14 has the measure).
+**Not done yet.** Web VoiceOver. A long trail that is shortened in the middle.
+How well keyboard focus shows on a crumb (V14 has the measure).
 
 ## 8. Decisions
 
@@ -326,8 +353,10 @@ The principal's, 2026-12-24, unless marked:
 - The crumbs are the framework's own buttons. No role is given to a control
   by hand.
 - What only a web document asks for is not counted on Android and iOS
-  (section 4), so both are "applies". The owner confirms the two statuses at
-  the hand-off.
+  (section 4). So Android is "applies".
+- After the review: iOS is a limitation, for the name on entry (R7, FL-320),
+  as S09 is. Android stays "applies" and the list stays not counted on both.
+  The owner confirms all three before the merge.
 - `isSemanticButton` is a measurement for the log, and in no example.
 - `aria-current="true"` where the APG has `"page"` is no unmet requirement,
   since the current page is not a link. FL-201 records it.
@@ -335,7 +364,7 @@ The principal's, 2026-12-24, unless marked:
   (The brief called it `bad-no-structure`; the builder renamed it, since the
   list is structure.)
 - The name stays on Android and iOS although it is an extra stop there
-  (FL-320): it is the only thing that says what the crumbs are.
+  (FL-320): it is the only thing there that says what the crumbs are.
 - The builder's: the examples have their own three pages; the top page has no
   trail; the document's title is not set (S06).
 

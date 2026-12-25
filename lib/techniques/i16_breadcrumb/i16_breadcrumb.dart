@@ -20,13 +20,14 @@ final i16Breadcrumb = Technique(
           'landmark (FL-019), its name is a stop of its own (FL-320), and '
           'the list has no size (FL-311).',
     ),
-    AppPlatform.ios: PlatformStatus.applies(
-      note:
-          'VoiceOver reads the name "Breadcrumb", each crumb as a button and '
-          'the current page as text, in order. The good examples also meet '
-          'smaller limitations: nothing says that the trail is a landmark '
-          '(FL-019) or that the crumbs are a list (FL-310), and the name is '
-          'a stop of its own (FL-320).',
+    AppPlatform.ios: PlatformStatus.limitation(
+      'VoiceOver reads each crumb as a button and the current page as text, '
+      'in order. But Flutter has no group that VoiceOver names: the name '
+      '"Breadcrumb" is a stop of its own before the crumbs, and the first '
+      'crumb is read without it (limitation FL-320). There is no '
+      'workaround. The good examples also meet smaller limitations: nothing '
+      'says that the trail is a landmark (FL-019) or that the crumbs are a '
+      'list (FL-310).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
       'No Flutter widget makes a link (limitation FL-221), and there is no '

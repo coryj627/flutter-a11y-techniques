@@ -537,8 +537,8 @@ Nothing flagged.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-material` | Nothing: `TextButton`, `Text` and `Icon` in a `Wrap`; the landmark and its name given with `Semantics(role: SemanticsRole.navigation, label:)` and the list with `SemanticsRole.list` and `listItem`, as their documentation says. The buttons keep their own role | none ([FL-840](flutter-limitations.md#fl-840)) | none: that the crumbs are no links ([FL-221](flutter-limitations.md#fl-221)) is left as it is | R1, R2, R3, R4, R6: APG Breadcrumb, G65, MDN nav, MDN breadcrumb recipe | not custom |
-| `good-cupertino` | Nothing: the same with `CupertinoButton` | none ([FL-840](flutter-limitations.md#fl-840)) | none: Enter on the web ([FL-002](flutter-limitations.md#fl-002)) is left as it is too | R1, R2, R3, R4, R6: APG Breadcrumb, G65, MDN nav, MDN breadcrumb recipe | not custom |
+| `good-material` | Nothing: `TextButton`, `Text` and `Icon` in a `Wrap`; the landmark and its name given with `Semantics(role: SemanticsRole.navigation, label:)` and the list with `SemanticsRole.list` and `listItem`, as their documentation says. The buttons keep their own role | none ([FL-840](flutter-limitations.md#fl-840)) | A focus tint too faint to see, filled with the button's own `style` ([FL-430](flutter-limitations.md#fl-430)). That the crumbs are no links ([FL-221](flutter-limitations.md#fl-221)) is left as it is | R1, R2, R4, R5, R6: APG Breadcrumb, G65, MDN nav, MDN ol, 2.1.1 | not custom |
+| `good-cupertino` | Nothing: the same with `CupertinoButton` | none ([FL-840](flutter-limitations.md#fl-840)) | A default focus ring too faint on a light page, filled with `focusColor` ([FL-431](flutter-limitations.md#fl-431)). Enter on the web ([FL-002](flutter-limitations.md#fl-002)) is left as it is too | R1, R2, R4, R5 (on the web with Space only), R6: APG Breadcrumb, G65, MDN nav, MDN ol, 2.1.1 | not custom |
 
 ## S01 Accessible names
 

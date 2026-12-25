@@ -3387,9 +3387,10 @@ yet), **Fixed in x.y** (verified on that version).
   text is `aria-current="true"` on the text (p03), on its list item when it
   is merged into that (p04), and on a button (p06). ARIA has the value
   `"page"` for this place, and no property of `Semantics` gives it: the
-  engine writes only true and false. The APG makes `aria-current` optional where the
-  current page is not a link, so I16's examples leave it out, and no
-  requirement is unmet. TalkBack says "selected. / Watering cans" for the
+  engine writes only true and false. WCAG technique G65's first example and
+  MDN's breadcrumb recipe set `aria-current="page"` on a current page that is
+  plain text. The APG makes it optional there and G65's test does not ask for
+  it, so I16's examples leave it out, and no requirement is unmet. TalkBack says "selected. / Watering cans" for the
   text (p03, p04), a word for a choice, not for a place
   (`docs/evidence/probes/i16/android-talkback.md`). VoiceOver on iOS says
   "selected Watering cans" (`ios.txt` there). What it says
@@ -5910,7 +5911,8 @@ yet), **Fixed in x.y** (verified on that version).
     the name (p08). The same with no role (p09). VoiceOver on
     iOS does the same: "Breadcrumb" as a stop of its own (p01, p09), and no
     stop without the name (p08). I16 keeps the name: it is the only thing
-    there that says what the crumbs are.
+    there that says what the crumbs are. This is the reason for I16's
+    limitation on iOS.
 - Effect: on Android and iOS a group's controls are read only by their own
   names, where a native group's first control is read with the group's
   name (TalkBack: "In Kitchen light"; VoiceOver: "Kitchen light On
