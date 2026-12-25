@@ -255,6 +255,7 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
                             want.append("incomplete" if ok else "wrong")
                             continue
                         for phrases, late in [([*heard, help_], []), ([*heard[:-1], f"{heard[-1]} {help_}"], []),
+                                              ([*heard[:-1], f"{HINT} {heard[-1]} {help_}"], []),
                                               ([HINT, *heard, HINTS[-3], help_], []), (heard, [help_]),
                                               ([*heard, NOTIFICATION, help_], [])]:
                             cases.append([slug, row, phrases, late, HINT])
