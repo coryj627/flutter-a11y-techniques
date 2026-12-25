@@ -24,7 +24,8 @@
 //     VO-Right                      for a move is judged first,
 //                                   or held as stale)
 //     readFocus (change)            the rows so far            -
-//     refocus                       where focus was            the change, held with it
+//     refocus, with no pause        where focus was            the change, held with it
+//     before the key
 //     readFocus again               where focus was            the change, held with it
 //     pressKey                      where focus was at the key the change, held with it
 //   capture: readPhrase()           the phrases so far         -

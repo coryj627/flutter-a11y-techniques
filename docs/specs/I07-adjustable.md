@@ -40,7 +40,9 @@ keyboard's way (R7), by Space only, since Enter does not press a
 `CupertinoButton` disabled at a limit is not reported as disabled
 ([FL-001](../flutter-limitations.md#fl-001)) and loses focus
 ([FL-633](../flutter-limitations.md#fl-633)). All but FL-125 and FL-002 are
-so on Android and iOS too.
+so on Android and iOS too. On Android `good-material`'s keyboard focus is
+also reported on Back, while the arrow keys move the slider
+([FL-692](../flutter-limitations.md#fl-692)).
 
 F10 has the same status for the same reason. F18 applies on the web through a radio group,
 which is not an adjustable control.
@@ -159,8 +161,8 @@ as custom solutions.
 | --- | --- |
 | L1 widget tests | As Android and as iOS. The example list and that none is a custom solution; the guidelines in light and dark, and at 200% text on a 320 by 640 screen, for the good examples. Each slider: one slider named "Text size", its value in words, both actions, no node for the visible value. The three that move: every size by the actions, a step at a time, and nothing past the ends; at every size, the next values are the sizes a step gives (`bad-next-value`: they are percentages, its defect). `good-material`: Tab and the arrow keys. The Cupertino examples: Tab goes past the slider to the buttons, Space moves the size. FL-633 and FL-001 at Extra large; Smaller disabled at Small. `bad-stuck-step`: neither the actions nor the arrow keys change it, a tap does. `bad-no-adjust`: no slider role and no action, the buttons work. FL-121 and FL-800, each with its positive control. |
 | L3 web | Each slider is one `<input type="range">` with no accessible name (FL-028), `aria-valuetext` in words, stand-in numbers ([FL-125](../flutter-limitations.md#fl-125)). A step is made as an adjust command makes it, through the input's change event: one size each, and nothing past either end. The keyboard as in L1, but Enter does nothing on a step button (FL-002) and Space presses it; FL-001 at Extra large. The two page readings of the VoiceOver walk, whether the key arrived at the slider and the state after it. `bad-stuck-step`: no step and no arrow key changes it, a click on the track does. `bad-no-adjust`: plain text, no slider. `bad-next-value`: no percentage anywhere in the page before or after a step. |
-| L3 Android | Each slider a `SeekBar` described "Medium, Text size" with the scroll forward and backward actions, which TalkBack's swipes send, and no RangeInfo. The three that move: each action one size, and nothing past each end. Keys sent with `input keyevent`: two Tabs and the arrow keys on `good-material` (its focus still reported on Back, [FL-692](../flutter-limitations.md#fl-692)); on the Cupertino examples the second Tab is on Smaller, Space moves the size; FL-633 and FL-001. `bad-stuck-step`: the actions are taken and nothing changes, no arrow key changes it, and the Tab and Space after them close the example by Back, so the keys arrive; a tap on the track does change it. `bad-no-adjust`: a plain view that refuses both actions; Larger works. The count of changes is waited for before the description, which the bridge changes ahead of the app (FL-038). `bad-next-value`'s wrong value after a step is not asserted here, as it is in the tree for some 30 ms; past each end, where the app sends no update, its "100%" and "0%" stay, which is asserted. |
-| L3 iOS | Each slider an element of type Other, label "Text size", value "Medium"; `bad-no-adjust` static text. The buttons named, and a tap on each moves the size. Keys sent with `app.typeKey`: what a key does after n Tabs shows Tab's reach: on `good-material` Right first moves the size after two, then every arrow key is one size; on the Cupertino examples Space after one closes the example (Back), after two makes it Small and after three Large; and FL-633 and FL-001. `bad-stuck-step`: no arrow key changes it, and the Tab and Space after them close the example by Back, so the keys arrive; a tap on the track does change it. |
+| L3 Android | Each slider a `SeekBar` described "Medium, Text size" with the scroll forward and backward actions, which TalkBack's swipes send, and no RangeInfo. The three that move: each action one size, and nothing past each end. Keys sent with `input keyevent`: two Tabs and the arrow keys on `good-material` (its focus still reported on Back, [FL-692](../flutter-limitations.md#fl-692)); on the Cupertino examples the second Tab is on Smaller, Space moves the size; FL-633 and FL-001. `bad-stuck-step`: the actions are taken and nothing changes, no arrow key changes it, and then Tab (to Back), Down (back to the slider), Tab and Space close the example by Back, which without the Down would stay open, so an arrow key arrives by the same path; a tap on the track does change it. `bad-no-adjust`: a plain view that refuses both actions; Larger works. The count of changes is waited for before the description, which the bridge changes ahead of the app (FL-038). `bad-next-value`'s wrong value after a step is not asserted here, as it is in the tree for some 30 ms; past each end, where the app sends no update, its "100%" and "0%" stay, which is asserted. |
+| L3 iOS | Each slider an element of type Other, label "Text size", value "Medium"; `bad-no-adjust` static text. The buttons named, and a tap on each moves the size. Keys sent with `app.typeKey`: what a key does after n Tabs shows Tab's reach: on `good-material` Right first moves the size after two, then every arrow key is one size; on the Cupertino examples Space after one closes the example (Back), after two makes it Small and after three Large; and FL-633 and FL-001. `bad-stuck-step`: no arrow key changes it, and then Tab (to Back), Down (back to the slider), Tab and Space close the example by Back, which without the Down would stay open, so an arrow key arrives by the same path; a tap on the track does change it. |
 | L4 TalkBack | Whole utterances ("=="): each setting on arriving; then, with TalkBack's focus kept on it, after the adjust action its swipe sends, up and then down; `bad-no-adjust`'s two refused actions, silent; Larger, and nothing said when it is pressed; the setting read again after that; the count. |
 | L4 VoiceOver iOS | The cursor moved forward to the setting; `app.swipeUp()` and then `app.swipeDown()`, VoiceOver's adjust gestures with its cursor on an adjustable element, with what it says after each (`bad-next-value`: the real sizes, its defect being Android's only); then the setting read again, and the count. The good examples go on to both ends and one step past each, every size heard. Before a swipe that is to be answered with the word said last (past each end, and `bad-stuck-step`'s down) the setting is read again, so that a lost swipe cannot pass. `bad-no-adjust` read without "adjustable"; unchanged by both swipes, and after the swipe down VoiceOver says "T Tango", a move by character: the swipe arrived and was not an adjust. |
 | L4 VoiceOver web | Chromium. The slider given DOM focus (in `bad-no-adjust`, which has nothing to focus, the button after it); where focus is read before the key (lost focus is [FL-127](../flutter-limitations.md#fl-127), recorded, and focus given again); the Right arrow; the "Changes:" line, `aria-valuetext` and whether the key arrived at the slider, by a listener in the page, read in one call; one move back; VO-Right moves to the count. Every phrase judged whole against its row's forms, every observation held before the next await. Fault-injection tests in `tool/test_voiceover_web_i07.py`, an every-await sweep of the real walk among them. |
@@ -169,22 +171,41 @@ as custom solutions.
 
 The rows of `FORMS` in `web_tests/vo/i07_vo_walks.js`. In every row the
 required phrase must be heard; the hint of the same row is allowed and never
-stands in for it; anything else is wrong. Two kinds of phrase are kept apart
+stands in for it; anything else is wrong. Three kinds of phrase are kept apart
 in a record:
 
 - "[as before]": the phrase Guidepup logged for a move, where it is the one
   VoiceOver said last before the move, or a hint of the row before. Guidepup
   reads VoiceOver's last phrase once, 50 ms after the move, and compares it
   with its own log only, so this can be old speech or the same words said
-  again. The row is then incomplete, or wrong if what follows shows it wrong
+  again. A hint of the row before is the same where the poll reads it
+  before anything else, Guidepup having logged nothing. The row is then incomplete, or wrong if what follows shows it wrong
   or if nothing follows and the phrase is not one of the row's own.
+- "[focus given again]": where DOM focus had left the slider (FL-127), it is
+  given again and the key pressed with no pause, in which it could leave
+  again. VoiceOver may read the slider for that, with its value from before
+  the key: "Medium slider", or "Medium slider Text size group". Allowed
+  before the change's own phrase, wrong after it, and never the change's
+  speech: alone it is wrong once the key is known to have arrived. With
+  focus kept it is not allowed. While the key is not known to have arrived,
+  the same words are no fault, marked or not, since the slider has not
+  changed; the row is then incomplete.
 - "[late]": a phrase that came after a row's capture had ended. It is judged
   with that row, which it can make worse; it never supplies what the row
   requires.
 
 The change is judged in this order: wrong speech; a count, or a value for
-that count, that the slider cannot have; focus off the slider at the key, or
-a key that did not arrive (incomplete); too few changes (wrong).
+that count, that the slider cannot have; too few changes after a key that
+arrived (wrong); focus off the slider at the key, or a key that did not
+arrive (incomplete).
+
+`bad-stuck-step`'s change where focus was given again is judged by its state
+alone, since its own phrase and the reading for the focus are the same
+words: the key arrived, "Changes: 0", "Medium", and a move back that read the
+page. The old reading and the hint are allowed, silence is no fault, any
+other phrase is wrong, and the record says that speech after the key was not
+shown. That VoiceOver reads the unchanged value after the key is then shown
+by the first move.
 
 **Not yet recorded.** The forms below are those F10's, F12's and F18's web
 recordings heard for the same widgets, with I07's words; I07's first
@@ -196,17 +217,25 @@ The hints of a button, a text and a group have two forms each, the short one
 and one with ", inside of web content": committed recordings hold both, and
 the form changes between attempts of one row. Both stay allowed, as a hint
 only, whichever of them I07's recording hears. The slider's has one form: no
-recording has the other.
+recording has the other. A group has three more hints, recorded at other
+stops: with "To interact with items in this group, press
+Control-Option-Shift-Down Arrow.", in both forms (I03, I08, C09), and "You are
+currently in a group." (the F13 probe). "You are currently on a button,
+group" is not allowed: "X button, group" was recorded in S13
+`bad-role-on-standard`, a button inside a button, and F09
+`bad-tile-not-merged`, as well as S06 `good-cupertino`, so it can mark a real
+fault.
 
 | Row | Required | Allowed |
 | --- | --- | --- |
 | start, a slider | "Medium slider Text size group" | the slider hint |
 | start, `bad-no-adjust` | "Smaller button" or, here only, "Smaller button group" | the button hint, either form |
-| change, `good-material`, `good-cupertino`, `bad-next-value` | "Large slider"; the count 1 and "Large", the key having arrived at the slider | the slider hint |
-| change, `bad-stuck-step` | "Medium slider"; the count 0 and "Medium", the key having arrived at the slider | the slider hint |
-| back, a slider | "Text size group" | the group hint, either form |
+| change, `good-material`, `good-cupertino`, `bad-next-value` | "Large slider"; the count 1 and "Large", the key having arrived at the slider | the slider hint; with focus given again, first "Medium slider" or "Medium slider Text size group" |
+| change, `bad-stuck-step`, focus kept | "Medium slider"; the count 0 and "Medium", the key having arrived at the slider | the slider hint |
+| change, `bad-stuck-step`, focus given again | no speech; the count 0 and "Medium", the key having arrived at the slider | the slider hint, "Medium slider", "Medium slider Text size group" |
+| back, a slider | "Text size group" | a group hint, any of the five |
 | back, `bad-no-adjust` | "Text size Medium" | the text hint, either form |
-| moves, a slider | the slider with its value, "end of Text size group", on the Cupertino ones "Smaller button" and "Larger button", then the count | each stop's own hint; of a button and of text, either form |
+| moves, a slider | the slider with its value (in `bad-stuck-step`, "Medium slider": where the unchanged value is heard after the key), "end of Text size group", on the Cupertino ones "Smaller button" and "Larger button", then the count | each stop's own hint; of a button and of text, either form; of a group, any of the five |
 | moves, `bad-no-adjust` | "Smaller button", "Larger button", "Changes: 0" | each stop's own hint, either form |
 
 ## 7. What the build found (Flutter 3.47.5)

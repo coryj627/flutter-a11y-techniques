@@ -14,7 +14,10 @@
 //             DOM focus may have left the input (VoiceOver's moves send
 //             pointer events, after which the input is disabled for half a
 //             second and loses focus, FL-127): the record says so, and
-//             focus is given again and read again before the key;
+//             focus is given again and read again before the key, with no
+//             pause, in which it could leave again. VoiceOver may read the
+//             slider for that, with its value from before the key: such a
+//             reading is marked, and is not the change's (judgeChange);
 //   state     sliders only: the "Changes:" line, the input's
 //             aria-valuetext, and whether the key arrived with the enabled
 //             input as its target, read in one browser call;
@@ -35,8 +38,10 @@
 // have said it again, at the wrong place) and never lets a row be right
 // (nothing may have been said): the row is wrong if what follows shows it,
 // else incomplete. So is a hint of the row before, which can come between
-// the read before the move and the move. A poll that reads the unchanged
-// phrase is left out as before: it is a read, not something said.
+// the read before the move and the move, whether Guidepup logged it or,
+// where Guidepup logged nothing (its one read was its own last phrase, or
+// failed), the poll reads it before anything else. A poll that reads the
+// unchanged phrase is left out: it is a read, not something said.
 //
 // What VoiceOver says after a capture has ended belongs to that row: while
 // the walk waits for quiet after the start, at the read before the next
@@ -99,14 +104,26 @@ export const STATE = {
  * and with ", inside of web content": committed recordings hold both, and
  * the form changes between attempts of one row (F12's round 1, C11, C16).
  * Both stay whichever a recording hears. No recording has the second for a
- * slider, so it is not allowed there.
+ * slider, so it is not allowed there. A group has three more, also hints
+ * only: with "To interact with items in this group", in both forms (I03,
+ * I08; C09 without "inside of web content"), and "You are currently in a
+ * group." (docs/evidence/probes/f13/web-voiceover-first-recording-popup.md).
+ * Not allowed: "You are currently on a button, group". "X button, group"
+ * was recorded in S13 bad-role-on-standard, a button inside a button, and
+ * F09 bad-tile-not-merged, as well as S06 good-cupertino, so it can mark a
+ * real fault.
  */
 const INSIDE = ', inside of web content.';
 const LEAVE = ' To exit this web area, press Control-Option-Shift-Up Arrow.';
+const INTERACT = ' To interact with items in this group, press Control-Option-Shift-Down Arrow.';
 const CLICK = ' To click this button, press Control-Option-Space.';
 const HINT = {
   slider: ['You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.'],
-  group: ['You are currently on a group.', `You are currently on a group${INSIDE}${LEAVE}`],
+  group: [
+    'You are currently on a group.', `You are currently on a group${INSIDE}${LEAVE}`,
+    `You are currently on a group.${INTERACT}`, `You are currently on a group${INSIDE}${INTERACT}${LEAVE}`,
+    'You are currently in a group.',
+  ],
   text: ['You are currently on a selectable text.', `You are currently on a selectable text${INSIDE}${LEAVE}`],
   button: [`You are currently on a button.${CLICK}`, `You are currently on a button${INSIDE}${CLICK}${LEAVE}`],
 };
@@ -131,7 +148,9 @@ const slider = (after, rest) => ({
 export const FORMS = {
   'good-material': slider('Large', [count(1)]),
   'good-cupertino': slider('Large', [button('Smaller'), button('Larger'), count(1)]),
-  // The defect: read as Medium again after the key.
+  // The defect: still Medium after the key. Where focus had to be given
+  // again, the change's own speech is not required, and the unchanged value
+  // is heard at the first move (judgeChange).
   'bad-stuck-step': slider('Medium', [count(0)]),
   // The defect: text, with no "slider".
   'bad-no-adjust': {
@@ -254,6 +273,33 @@ const countOf = (line) => {
   return m ? Number(m[1]) : null;
 };
 
+/** The slider of `slug` read with its value from before the key: alone, or with its group as at the start. */
+const oldReadings = (slug) => [`${START_VALUE} slider`, ...FORMS[slug].start.forms];
+
+/**
+ * Which phrases of the change, captured and then late, are such an old
+ * reading in a place where it can be one: before any phrase of the
+ * change's own. In bad-stuck-step the old reading is also the change's own
+ * phrase, and nothing tells the two apart.
+ */
+function oldAt(slug, heard) {
+  const all = [...heard.phrases, ...heard.late];
+  const old = oldReadings(slug);
+  const own = FORMS[slug].change.forms.filter((form) => !isOneOf(form, old));
+  const first = all.findIndex((p) => isOneOf(p, own));
+  return all.map((p, i) => isOneOf(p, old) && (first < 0 || i < first));
+}
+
+/** `heard` with the phrases `drop` marks (as oldAt) left out. */
+function without(heard, drop) {
+  const n = heard.phrases.length;
+  return {
+    ...heard,
+    phrases: heard.phrases.filter((_, i) => !drop[i]),
+    late: heard.late.filter((_, i) => !drop[n + i]),
+  };
+}
+
 /**
  * Judges the change (the Right arrow on a slider): its speech (`heard`),
  * and what was observed with it:
@@ -268,16 +314,36 @@ const countOf = (line) => {
  * Final wrong, in any order of arrival and wherever the key went: a phrase
  * that is none of the forms; more changes than STATE's; a value that
  * contradicts the count read with it. Fewer changes is final wrong only if
- * the key arrived. A key pressed with DOM focus elsewhere, or one that did
- * not arrive, is a delivery failure, and incomplete: also for
- * bad-stuck-step, whose right state, nothing changed, is then no evidence.
+ * the key arrived, and then whatever the reading of focus before it said:
+ * the key's own target is the better witness. A key pressed with DOM focus
+ * elsewhere, or one that did not arrive, is a delivery failure, and
+ * incomplete: also for bad-stuck-step, whose right state, nothing changed,
+ * is then no evidence.
  * Then a notification spoils it; then anything not yet observed is
  * incomplete; then the row's speech.
+ *
+ * The slider read with its value from before the key (oldAt), before the
+ * change's own phrase, is no fault in two cases, and is never the change's
+ * speech. One: focus had left and was given again (`focus.lost`), which
+ * VoiceOver may read out. Two: the key is not known to have arrived, since
+ * it is then correct speech for a slider that has not changed. Once the
+ * key arrived, the old value alone is wrong.
+ *
+ * bad-stuck-step with focus given again: its own phrase and that reading
+ * are the same words, so no speech there shows anything of the key. It is
+ * judged by its state alone (the key arrived, no change, the value as it
+ * was) and a live move back; silence is no fault, and any phrase but the
+ * old reading and the hint is wrong. The unchanged value is heard after
+ * the key at the first move.
  */
 export function judgeChange(slug, heard, { focus = { lost: null, atKey: null }, state = null, live = null } = {}) {
   const row = FORMS[slug].change;
   const what = WHAT.change;
-  const f = faultsOf(heard, row, what);
+  const old = oldAt(slug, heard);
+  const stateOnly = focus.lost === true && isOneOf(row.forms[0], oldReadings(slug));
+  // Its own phrases: without the old readings that are no fault here.
+  const own = focus.lost === true || state?.arrived !== true ? without(heard, old) : heard;
+  const f = faultsOf(own, row, what);
   if (f && isWrong(f)) return f;
   if (state !== null) {
     const want = STATE[slug];
@@ -287,18 +353,24 @@ export function judgeChange(slug, heard, { focus = { lost: null, atKey: null }, 
     if (n > expected) return wrong(`${what}: the line reads "${tidy(state.count)}", more changes than ${expected}`);
     const value = n === expected ? want.value : START_VALUE;
     if (tidy(state.value ?? '') !== value) return wrong(`${what}: the value reads "${tidy(state.value ?? '')}" with "${tidy(state.count)}", not "${value}"`);
+    if (state.arrived === true && n < expected) return wrong(`${what}: the line reads "${tidy(state.count)}": nothing changed`);
     if (focus.atKey === false) {
       return incomplete(`${what}: the line reads "${tidy(state.count)}", and the key was pressed with DOM focus off the slider: record again`);
     }
     if (state.arrived !== true) return incomplete(`${what}: the line reads "${tidy(state.count)}", and the key did not arrive at the slider: record again`);
-    if (n < expected) return wrong(`${what}: the line reads "${tidy(state.count)}": nothing changed`);
   }
   if (f) return f;
   if (focus.atKey === null) return incomplete(`${what}: the key was not pressed`);
   if (state === null) return incomplete(`${what}: the state was not read`);
   if (live === null) return incomplete(`${what}: ${tidy(state.count)}; the capture after it did not end`);
   if (live.verdict !== 'right') return incomplete(`${what}: the capture after it did not read the page as measured (${live.verdict}), so this capture is not shown to be live`);
-  return judgeRow(heard, row, what);
+  if (stateOnly) {
+    return right(`${what}, by its state alone: the key arrived, ${tidy(state.count)}, value "${tidy(state.value)}"; focus had been given again, so speech after the key was not shown`);
+  }
+  if (own.phrases.length === 0 && heard.phrases.length > 0) {
+    return wrong(`${what}: only the value from before the key was read, "${heard.phrases[0]}"`);
+  }
+  return judgeRow(own, row, what);
 }
 
 /**
@@ -341,7 +413,8 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
  * return `{ heard }`, the phrases Guidepup logged for a VO move: one that
  * is the phrase from before the action, or one of `earlier` (the hints of
  * the row before), is stale (see the top of this file); any other is the
- * first said. Returns { stale, phrases, late, last }: `phrases`, each that
+ * first said. One of `earlier` that the poll reads before anything else
+ * was said is stale too. Returns { stale, phrases, late, last }: `phrases`, each that
  * differs from the one before it, so that of the poll's reads only the
  * unchanged phrase from before the action is left out, and speech that
  * moves on and comes back to it is kept; `late`, none yet; `last`, the last
@@ -369,7 +442,9 @@ export async function capture({
   const end = now() + ms;
   while (now() < end) {
     const phrase = tidy((await readPhrase()) ?? '');
-    if (phrase !== '' && phrase !== last) add(got.phrases, phrase);
+    if (phrase !== '' && phrase !== last) {
+      add(got.phrases.length === 0 && isOneOf(phrase, earlier) ? got.stale : got.phrases, phrase);
+    }
     await wait();
   }
   return { ...got, last };
@@ -464,7 +539,7 @@ export async function walk({
     }
     return parts.length ? `; ${parts.join('; ')}` : '';
   };
-  const changeRecord = (judged) => record(browser, `${slug}-change`, change, judged, changeNote());
+  const changeRecord = (judged) => record(browser, `${slug}-change`, change, judged, changeNote(), focus.lost === true ? oldAt(slug, change) : []);
   const holdChange = () => log.hold('change', changeRecord(heldOf(judgeChange(slug, change, { focus, state }), 'the walk did not end')));
   if (changes(slug)) {
     change = await cap(async () => {
@@ -562,20 +637,28 @@ export function status(judged) {
   return s;
 }
 
-/** How a stale phrase, and one heard after its row's capture ended, are shown in a record. */
+/**
+ * How a stale phrase, one heard after its row's capture ended, and the
+ * slider's old value where focus was given again, are shown in a record.
+ */
 export const STALE = '[as before] ';
 export const LATE = '[late] ';
+export const AGAIN = '[focus given again] ';
 
-const shownOf = ({ stale, phrases, late }) =>
-  [...stale.map((p) => STALE + tidy(p)), ...phrases.map(tidy), ...late.map((p) => LATE + tidy(p))].join(' / ') || '(nothing new)';
+/** `again` marks the phrases, captured and then late, shown with AGAIN. */
+const shownOf = ({ stale, phrases, late }, again = []) => [
+  ...stale.map((p) => STALE + tidy(p)),
+  ...phrases.map((p, i) => (again[i] ? AGAIN : '') + tidy(p)),
+  ...late.map((p, i) => LATE + (again[phrases.length + i] ? AGAIN : '') + tidy(p)),
+].join(' / ') || '(nothing new)';
 
 /**
  * One row's log record, `I07VO <browser> <key> [verdict <status>] | <what
  * was heard> (<verdict>: <reason>)`, the status a field before the
  * separator, as F18's.
  */
-export const record = (browser, key, heard, judged, extra = '') =>
-  `I07VO ${browser} ${key} [verdict ${status(judged)}] | ${shownOf(heard)}${extra} (${judged.verdict}: ${judged.reason})`;
+export const record = (browser, key, heard, judged, extra = '', again = []) =>
+  `I07VO ${browser} ${key} [verdict ${status(judged)}] | ${shownOf(heard, again)}${extra} (${judged.verdict}: ${judged.reason})`;
 
 export const movesRecord = (browser, slug, moves, judged) =>
   `I07VO ${browser} ${slug}-moves [verdict ${status(judged)}] | ${moves.map((m, i) => `move ${i + 1}: ${shownOf(m)}`).join('; ') || '(no moves)'} (${judged.verdict}: ${judged.reason})`;
