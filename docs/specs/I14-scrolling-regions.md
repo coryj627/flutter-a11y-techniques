@@ -47,14 +47,14 @@ with a single tap as well as a swipe.
   text, or the first arrow key goes to the end. A widget test and the probe
   check it (section 7); it is not an example.
 - **Web, a box of text alone.** Each widget that takes focus with text in
-  it lacks one of R1's two conditions (section 4). A `SelectionArea` in
+  it lacks at least one of R1's two conditions (section 4). A `SelectionArea` in
   the scroll view has its text in the page and the page keys scroll it;
   it shows no focus and does not tell the page that it has it (FL-820). A
   read-only `TextField` shows its focus and scrolls; its text is not in
   the page until it is first focused
   ([FL-632](../flutter-limitations.md#fl-632)), so what serves on the
-  phones does not serve here. A `SelectableText` with a
-  `focusNode` scrolls; it is an empty, disabled field that shows no focus
+  phones does not serve here. A `SelectableText` with a `focusNode`
+  scrolls; it is an empty, disabled field that shows no focus
   ([FL-245](../flutter-limitations.md#fl-245)).
 - **All three.** A scroll key goes to the nearest scroll view round the
   focused control and no further
@@ -71,7 +71,12 @@ with a single tap as well as a swipe.
   In `good-cupertino` the navigation bar's own Back is two buttons, and
   the one that takes the tap has no name
   ([FL-303](../flutter-limitations.md#fl-303)).
-- **Web.** In `good-cupertino` Enter does not press Done, a
+- **Android.** In `good-cupertino` the bar's unnamed outer Back is the one
+  that takes keyboard focus (FL-303): a defect met, not called a failure of
+  4.1.2 there.
+- **Web.** The browser tab keeps the title of the screen that `good-material`
+  and `good-cupertino` open after it closes
+  ([FL-300](../flutter-limitations.md#fl-300)). In `good-cupertino` Enter does not press Done, a
   `CupertinoButton`; Space does
   ([FL-002](../flutter-limitations.md#fl-002)). C01's workaround is not
   added here, as in C14: it is a fill outside the widget's own parameters.

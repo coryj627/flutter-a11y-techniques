@@ -12152,9 +12152,8 @@ yet), **Fixed in x.y** (verified on that version).
   `CustomScrollView`, a `PageView`, a `ListView` in a `Scrollbar`, a
   `NestedScrollView`, a `DraggableScrollableSheet`, a `ListWheelScrollView`
   and an `InteractiveViewer`, each written to fail when Tab stops on one;
-  and with real
-  keys on I14 `bad-text-box` by its web, Android and iOS tests. Framework
-  source read: `widgets/scroll_view.dart`, `widgets/scrollable.dart`,
+  and with real keys on I14 `bad-text-box` by its web, Android and iOS
+  tests. Framework source read: `widgets/scroll_view.dart`, `widgets/scrollable.dart`,
   `widgets/page_view.dart`. Found in the I14 probe
   (`docs/evidence/probes/i14/`, fixture `b1`).
 - WCAG: 2.1.1 Keyboard, for a part that scrolls and holds no control
@@ -12221,9 +12220,9 @@ yet), **Fixed in x.y** (verified on that version).
     pixels at a time, so every line was shown; the arrow keys, Home and End
     did not move it. All of its text is in the page. Focus shows nothing on
     the screen, and the page is not told of it: the browser's focus stayed
-    on the control before (Chromium, `web1.txt`), as `SelectableRegion` gives its
-    focus with `includeSemantics: false`
-    (`widgets/selectable_region.dart`), and the region has no role or name.
+    on the control before (Chromium, `web1.txt`), as `SelectableRegion`
+    gives its focus with `includeSemantics: false`
+    (`widgets/selectable_region.dart`, lines 1983 to 1985), and the region has no role or name.
     Taking focus threw the box to its end, 674 of 674 pixels, so a reader
     starts at the last line. It is two stops of Tab. They came after the
     button that follows the box, and between the two buttons when the box
