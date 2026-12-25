@@ -33,6 +33,8 @@ WALK = ["Example heading level 2", Q1, "Q2, this year 35, last year 15 orders", 
 # after, words, speaks }: more words that long after the help) }. `drops`:
 # the words of a command sent while the stop before is being said stand 15 ms.
 # `waits`: whether finished() comes before each command. `old`: no listener.
+# `slow`: { at: [n, ...], ms }: the reads that take `ms`, by their number
+# since the command, or since the limit ("last") for the one that ends it.
 RUNNER = r"""
 import { withListener } from __LISTENER__;
 import * as s from __SPEECH_END__;
@@ -45,7 +47,7 @@ async function run(sc) {
   const said = () => pending.filter((p) => p.at <= vo.now()).at(-1)?.phrase ?? 'before';
   const go = (i) => {
     const { words, help = __HELP__, speaks = 50 * words.length, helpAfter = 1600, empty, more } = sc.stops[i];
-    const t = vo.now(); sent.push(t);
+    const t = vo.now(); sent.push(t); since = 0;
     const dropped = sc.drops && speaking.some(([from, to]) => from <= t && t < to);
     pending = pending.filter((p) => p.at <= t);
     pending.push({ at: t + 20, phrase: words });
@@ -59,7 +61,14 @@ async function run(sc) {
       speaking.push([from, from + more.speaks]);
     }
   };
-  const raw = vo.call('read', said, sc.readMs ?? 95);
+  const read = vo.call('read', said, sc.readMs ?? 95);
+  let since = 0;
+  const raw = async () => {
+    const n = since++;
+    const due = sent.length > 0 && vo.now() >= sent.at(-1) + (sc.slow?.last ?? Infinity);
+    if (sc.slow?.at?.includes(n) || due) await vo.sleep(sc.slow.ms - (sc.readMs ?? 95));
+    return read();
+  };
   const end = s.speechEnd({ readPhrase: raw, now: vo.now, note: (n) => { notes.push(n); } });
   const wait = async (step) => { if (sc.waits) waited.push(await end.finished(step)); };
   const listen = sc.listen ?? 3000;
@@ -390,17 +399,126 @@ out = [first, second, n];"""))
         self.assertGreaterEqual(got["sent"][2] - got["sent"][1], 3000 + 75 * len(LONG))
         self.assertEqual(got["notes"][1].split(", ")[1:], ["no new words", f"the last {len(LONG)} characters"])
 
+    def longest(self, texts):
+        return node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(s.longestWait({json.dumps(texts)}));")
+
     def test_the_longest_wait_is_the_most_a_walk_waits(self):
         # Without any help, and with a silent press after each text.
         texts = [t for text in WALK for t in (text, text)]
         got = self.one(stops=[{"words": t, "help": None} for t in texts] + [{"words": "x", "help": None}])
         took = got["sent"][-1] - got["sent"][0]
-        most = node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(s.longestWait({json.dumps(texts)}));")
-        self.assertLessEqual(took, most)
-        self.assertGreater(took, most - 500 * len(texts))
-        self.assertEqual(node(f"import * as s from {json.dumps(SPEECH_END)};\n"
-                              f"console.log(JSON.stringify([s.longestWait({json.dumps(WALK)}), s.limitFor(253)]));"),
-                         [sum(3500 + 75 * len(t) for t in WALK), 21975])
+        self.assertGreater(took, sum(3000 + 75 * len(t) for t in texts))
+        self.assertLessEqual(took, self.longest(texts))
+        self.assertEqual(self.longest(WALK), sum(3000 + 75 * len(t) + 4050 for t in WALK))
+
+    def test_the_longest_wait_covers_the_probes_slowest_reads(self):
+        # Codex, round 2: one read of 1.3 s after the focus on Back, and no
+        # help; then two such reads, and a third that ends the wait.
+        for slow in ({"at": [0]}, {"at": [1]}, {"at": [0, 1]}, {"at": [0, 1], "last": 3000 + 75 * 4 + 1000}):
+            for looks in ("start", "end"):
+                got = self.one(stops=[{"words": "Back", "help": None}, {"words": "x", "help": None}],
+                               slow={"ms": 1300, **slow}, looks=looks)
+                took = got["sent"][1] - got["sent"][0]
+                self.assertGreater(took, 3300 + 95, slow)
+                self.assertLessEqual(took, self.longest(["Back"]), slow)
+
+    def test_words_after_the_help_in_one_phrase_are_waited_out(self):
+        # Codex, round 2: the words that follow the help were cut with it.
+        for joined in ("`${HELP} Q2, four more words`", "`Q1. ${HELP} Q2, four more words`", "`${HELP} To do: four more words.`"):
+            got = node(self.by_hand(f"""
+said = 'Q1'; await step(); said = HELP; await step(); said = {joined}; await step(); let n = 0;
+const done = await end.finished(async () => {{ n += 1; if (n === 9) said = HELP; await step(); }}); out = [done, n];"""))
+            self.assertEqual(got, [True, 10], joined)
+        # Without help of their own they are timed to the limit.
+        got = node(self.by_hand("""
+said = 'Q1'; await step(); said = HELP; await step(); said = `${HELP} Q2, four more words`; await step(); const at = clock;
+out = [await end.finished(step), clock - at];"""))
+        self.assertEqual(got, [False, 3000 + 75 * 19 + 75])  # in steps of 100
+
+    # Every form of help in the web transcripts and probes of this repository
+    # on 2026-12-25, and two that I16's and I13's recordings of that day had.
+    HELPS = [f"You are currently {h}" for h in (
+        "in a empty group.", "in a group.", "in a group. To exit this group, press Control-Option-Shift-Up Arrow.",
+        "on a alert dialog, inside of web content. {area}", "on a button, group, inside of web content. {click} {area}",
+        "on a button, group. {click}", "on a button, inside of a dialog. {click} To exit this group, press Control-Option-Shift-Up Arrow.",
+        "on a button, inside of web content. {click} {area}", "on a button. This item is dimmed.", "on a button. {click}",
+        "on a checkbox, inside of web content. To select or deselect this checkbox, press Control-Option-Space. {area}",
+        "on a checkbox. To select or deselect this checkbox, press Control-Option-Space.",
+        "on a group, inside of web content. {area}",
+        "on a group, inside of web content. To interact with items in this group, press Control-Option-Shift-Down Arrow. {area}",
+        "on a group.", "on a group. To interact with items in this group, press Control-Option-Shift-Down Arrow.",
+        "on a heading level 1, inside of web content. {area}", "on a heading level 1.",
+        "on a heading level 2, inside of a dialog. To exit this group, press Control-Option-Shift-Up Arrow.",
+        "on a list, inside of web content. To move between items in this list, press Control-Option-Right Arrow or "
+        "Control-Option-Left Arrow. {area}",
+        "on a menu item. To choose this menu item, press Control-Option-Space. To close this menu, press Escape.",
+        "on a radio button, 3 of 5. To select this option, press Control-Option-Space. {more}",
+        "on a selectable text, inside of web content. {area}", "on a selectable text.",
+        "on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+        "on a switch, inside of web content. To toggle this switch, press Control-Option-Space. {area}",
+        "on a switch. To toggle this switch, press Control-Option-Space.",
+        "on a text field, inside of web content. To enter text in this field, type. {more} {area}",
+        "on a text field, inside of web content. To enter text in this field, type. This is a secure text field. Text typed "
+        "into this field will not be displayed and will not be spoken by VoiceOver. {area}",
+        "on a text field, inside of web content. To enter text in this field, type. {area}",
+        "on a text field. To enter text in this field, type.",
+        "on a selectable list item.", "on a selected radio button, 1 of 4.",
+    )]
+
+    def test_every_recorded_form_of_help_ends_a_wait(self):
+        parts = {"area": "To exit this web area, press Control-Option-Shift-Up Arrow.",
+                 "click": "To click this button, press Control-Option-Space.",
+                 "more": "Press Control-Option-Command-Slash to bring up the more content menu."}
+        helps = [h.format(**parts) for h in self.HELPS]
+        got = node(self.by_hand(f"""
+out = [];
+for (const help of {json.dumps(helps)}) {{
+  for (const phrases of [['Q1', help], [`Q1. ${{help}}`], [`Q1 ${{help}}`]]) {{
+    said = 'before'; await step(); await end.command(() => {{}})();
+    for (const p of phrases) {{ said = p; await step(); }}
+    let n = 0; out.push([await end.finished(async () => {{ n += 1; await step(); }}), n]);
+    await end.command(() => {{}})();
+  }}
+}}"""))
+        self.assertEqual(got, [[True, 1]] * 3 * len(helps))
+
+    def test_help_in_an_unknown_form_is_waited_for_to_the_limit(self):
+        for unknown in ("You are currently on a link", "You are currently on a link, Q2 and more.", "You are currently on Q2.", "You are currently on a link. Use the arrow keys.",
+                        "You are currently on a link. To go on, wait."):
+            got = node(self.by_hand(f"""
+said = 'Q1'; await step(); said = {json.dumps(unknown)}; await step(); out = await end.finished(step);"""))
+            self.assertIs(got, False, unknown)
+
+    def test_old_words_with_help_after_the_new_words_do_not_end_the_wait(self):
+        # Codex, round 2: the old stop's words and help, read again after the
+        # new stop's words. `n`: the read at which the new stop's help comes.
+        for late in ("`Old stop. ${HELP}`", "'Old stop'"):
+            for old in ("'Old stop'", "'Old stop', 'and its value'", "'Old stop.', 'and its value'"):
+                got = node(self.by_hand(f"""
+for (const p of [{old}]) {{ said = p; await step(); }}
+const first = await end.finished(step); await end.command(() => {{ said = 'Q2, words of the new stop'; }})(); await step();
+said = {late}; await step(); let n = 0;
+const second = await end.finished(async () => {{ n += 1; if (n === 9) said = HELP; await step(); }}); out = [first, second, n];"""))
+                self.assertEqual(got, [False, True, 10], (late, old))
+            # The old stop's, though a command that said nothing came between.
+            got = node(self.by_hand(f"""
+said = 'Old stop'; await step(); await end.finished(step); await end.command(() => {{}})(); await end.finished(step);
+await end.command(() => {{ said = {late}; }})(); let n = 0;
+const done = await end.finished(async () => {{ n += 1; if (n === 5) said = 'Q2'; if (n === 9) said = HELP; await step(); }}); out = [done, n];"""))
+            self.assertEqual(got, [True, 10], late)
+        # And with no help of its own, to the limit of its own words, from when they came.
+        got = node(self.by_hand("""
+said = 'Old stop'; await step(); await end.finished(step); await end.command(() => { said = 'Q2, words of the new stop'; })();
+await step(); const at = clock; said = `Old stop. ${HELP}`; await step(); out = [await end.finished(step), clock - at, notes.at(-1)];"""))
+        self.assertEqual(got[:2], [False, 3000 + 75 * 25 + 25])  # in steps of 100
+        self.assertIn("the last words 25 characters", got[2])
+
+    def test_a_new_stop_that_says_old_words_again_after_its_help_is_waited_for(self):
+        got = node(self.by_hand("""
+said = 'Old stop'; await step(); await end.finished(step); await end.command(() => { said = 'Q2'; })(); await step();
+said = HELP; await step(); said = 'Old stop'; await step(); let n = 0;
+const done = await end.finished(async () => { n += 1; if (n === 9) said = HELP; await step(); }); out = [done, n];"""))
+        self.assertEqual(got, [True, 10])
 
     def test_the_note_is_written_beside_the_runs_log(self):
         with tempfile.TemporaryDirectory() as root:

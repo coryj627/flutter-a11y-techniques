@@ -141,24 +141,27 @@ the walk's reader did not hear:
 
 What the reads show:
 
-- **I07, present.** The focus was sent 2.4 to 2.9 seconds after the click,
-  with a phrase of 162 characters (the click's) still the last. In four tries
-  the last phrase was empty within 0.2 s of the focus. The fast reader ran in
-  three of them: it saw "Medium slider Text size group" for less than 20 ms
-  in one and never in two. In the fifth (try 7) the words came, stood for
-  about 0.6 s and were then emptied, about 3.1 seconds after the click; that
-  try was heard right only because a read came first. The slider's help came
-  2.7 seconds after the focus in all five.
+- **I07, present.** The focus was sent 2.4 to 2.9 seconds after the click.
+  The last phrase was still one that the click had brought: 162 characters in
+  tries 1, 3, 5 and 7, "Back" in try 9. In tries 1, 3, 5 and 9 the last phrase
+  was empty within 0.2 s of the focus. The fast reader ran in 1, 5 and 9: it
+  saw "Medium slider Text size group" for less than 20 ms in try 1 and never
+  in the others. In try 7 the words came, stood for about 0.6 s and were then
+  emptied, about 3.1 seconds after the click; that try was heard right only
+  because a read came first. The slider's help came 2.7 seconds after the
+  focus in all five.
 - **I07, held.** The words stood until their help, in all five.
 - **Why is not known.** VoiceOver may drop words that come while it is still
   saying others, or something may clear the last phrase about 3 seconds after
   a click, whatever stands there. Waiting for the help keeps clear of both.
 - **An empty phrase does not mean that VoiceOver has finished.** After Q2 it
   came at 2.0 seconds in two tries, and the help at 3.6 seconds, as in the
-  tries without one. After I07's click it came at 3.1 seconds, and the help
-  at 8.0 in the two tries that waited long enough to hear it.
+  tries without one. After I07's click it came at 3.0 to 3.2 seconds in tries
+  2, 4, 6 and 8, and the help at 8.0 and 8.1 in tries 4 and 8. Tries 2 and 6,
+  where the click's words came a second later, went on at 8.3 without it. In
+  try 10 the click's help came at 1.8 seconds, after "Back Back".
 - **When the help comes**, from the first read of the words: 1.7 seconds after
-  "Back", 7.6 after the 162 characters: about 37 ms a character and 1.6
+  "Back", 7.6 and 7.7 after the 162 characters: about 37 ms a character and 1.6
   seconds. After "Q1, this year 20, last year 45 orders" about 3.5 seconds,
   51 ms a character.
 - **The reads are not the cause.** One took 95 ms in the middle and 138 ms at
@@ -167,6 +170,16 @@ What the reads show:
   on Back, before any row.
 - **C27.** Nothing was lost, so what lost four rows of its second recording is
   still a guess.
+
+That recording is kept whole in
+[web-voiceover-second-recording.md](web-voiceover-second-recording.md). It
+failed on `good-series-shapes` in Chromium: Q2 had only its help in attempts 1
+and 2, and in attempt 3 VoiceOver could not be started, so it has no rows.
+`bad-colour-in-alternative` in Chromium lost Q3 and `good-series-shapes` in
+WebKit lost Q4, once each, and their second attempts were right. Three of the
+four lost rows came after a row whose help had not been heard before the next
+move; the fourth, `bad-colour-in-alternative`'s Q3, came after one whose help
+had. That points to a move made too early, and does not show it.
 
 `web_tests/vo/speech_end.js` is what the walks wait with since then.
 
