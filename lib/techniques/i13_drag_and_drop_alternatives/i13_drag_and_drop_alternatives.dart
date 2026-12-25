@@ -19,10 +19,10 @@ final i13DragAndDropAlternatives = Technique(
     AppPlatform.android: PlatformStatus.applies(
       note:
           'Limitations the good examples meet: a move button that is '
-          'disabled at an end of the list hands keyboard focus to the '
-          'control focused before it: with plain Tab, for any trail that was '
-          'not first, the button that moves it back, so one press too many '
-          'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
+          'disabled hands keyboard focus to the control focused before it '
+          '(FL-633): at the end of the list, with plain Tab, for any trail '
+          'that was not first, that is Move up, so one press too many moves '
+          'the trail back; a disabled CupertinoButton is reported enabled '
           '(FL-001); TalkBack says no state for a radio button that is not '
           'chosen (FL-045), and does not say the radio group\'s name with a '
           'trail (FL-320); and after one of a list\'s own Move actions '
@@ -32,24 +32,24 @@ final i13DragAndDropAlternatives = Technique(
     AppPlatform.ios: PlatformStatus.applies(
       note:
           'Limitations the good examples meet: a move button that is '
-          'disabled at an end of the list hands keyboard focus to the '
-          'control focused before it: with plain Tab, for any trail that was '
-          'not first, the button that moves it back, so one press too many '
-          'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
+          'disabled hands keyboard focus to the control focused before it '
+          '(FL-633): at the end of the list, with plain Tab, for any trail '
+          'that was not first, that is Move up, so one press too many moves '
+          'the trail back; a disabled CupertinoButton is reported enabled '
           '(FL-001); and a radio button is a button to VoiceOver (FL-047), '
           'which does not say the radio group\'s name with a trail (FL-320). '
-          'VoiceOver says that the chosen trail of the two lists has '
-          'actions. Not verified there: the actions\' names, that VoiceOver '
+          'VoiceOver says that the chosen trail of the two '
+          'reorderable lists has actions. Not verified there: the actions\' names, that VoiceOver '
           'performs them, and where its cursor goes afterwards; the row\'s '
           'node is a new one on iOS too (FL-814).',
     ),
     AppPlatform.web: PlatformStatus.applies(
       note:
           'Limitations the good examples meet: a move button that is '
-          'disabled at an end of the list hands keyboard focus to the '
-          'control focused before it: with plain Tab, for any trail that was '
-          'not first, the button that moves it back, so one press too many '
-          'undoes the move (FL-633); a disabled CupertinoButton is reported enabled '
+          'disabled hands keyboard focus to the control focused before it '
+          '(FL-633): at the end of the list, with plain Tab, for any trail '
+          'that was not first, that is Move up, so one press too many moves '
+          'the trail back; a disabled CupertinoButton is reported enabled '
           '(FL-001), and Enter does not press a CupertinoButton, Space does '
           '(FL-002); and the status line\'s first text is announced as the '
           'screen opens (FL-010). The lists\' own Move up and Move down '

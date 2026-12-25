@@ -346,6 +346,21 @@ void main() {
       await _key(tester, LogicalKeyboardKey.arrowDown);
       await discs('focus on Mill path, now chosen');
       expect(await _contrast(tester, radios.at(1), _ring), all3);
+      final press = await tester.startGesture(tester.getCenter(radios.at(1)));
+      await tester.pump(const Duration(milliseconds: 200));
+      final pressed = await _contrast(tester, radios.at(1), _disc);
+      expect(pressed, all3, reason: 'Mill path, chosen and pressed');
+      if (brightness == Brightness.dark) {
+        expect(pressed, everyElement(inInclusiveRange(3.4, 3.6)));
+      }
+      await press.up();
+      await tester.pumpAndSettle();
+      if (brightness == Brightness.dark) {
+        expect(
+          await _contrast(tester, radios.at(1), _disc),
+          everyElement(inInclusiveRange(4.5, 4.7)),
+        );
+      }
       // A move button's ring is drawn just outside it.
       final up = find.byType(CupertinoButton).first;
       final edge = tester.getRect(up).centerLeft + const Offset(-1.75, 0);
@@ -724,6 +739,41 @@ void main() {
       }
     }
 
+    // At the start plain Tab has not reached Move down, and focus goes to the
+    // radio button. Written to fail when the next press moves the trail.
+    for (final slug in _oneList) {
+      for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+        final name = key == LogicalKeyboardKey.enter ? 'Enter' : 'Space';
+        testWidgets('$slug: Mill path, moved up to the start with plain Tab '
+            '($name): focus is on its radio button, and the next press moves '
+            'nothing', (tester) async {
+          final handle = tester.ensureSemantics();
+          _tall(tester);
+          await _open(tester, slug);
+          await _tabTo(tester, 'Lake loop');
+          await _key(tester, LogicalKeyboardKey.arrowDown);
+          await _key(tester, LogicalKeyboardKey.tab);
+          expect(_stop(tester), 'Move Mill path up');
+          await _key(tester, key);
+          for (final when in ['after the move', 'after one press more']) {
+            expect(
+              _status(tester, slug),
+              'Mill path is now 1 of 4',
+              reason: when,
+            );
+            expect(
+              _order(tester),
+              'Mill path, Lake loop, Fern walk, Ridge way',
+              reason: when,
+            );
+            expect(_stop(tester), 'Mill path', reason: when);
+            await _key(tester, key);
+          }
+          handle.dispose();
+        }, variant: _platforms);
+      }
+    }
+
     testWidgets('good-widgets: Mill path, chosen and moved with keys alone', (
       tester,
     ) async {
@@ -1013,7 +1063,7 @@ void main() {
           everyElement(
             brightness == Brightness.light
                 ? inInclusiveRange(1.8, 2)
-                : greaterThanOrEqualTo(3),
+                : inInclusiveRange(4.4, 4.7),
           ),
         );
       });

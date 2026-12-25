@@ -24,7 +24,7 @@ where the next move can be made.
 
 | Android | iOS | Web |
 | --- | --- | --- |
-| Applies. Limitations the good examples meet: a move button that is disabled at an end of the list hands keyboard focus to the control focused before it ([FL-633](../flutter-limitations.md#fl-633)): with plain Tab, for any trail that was not first, that is the button that moves it back, so one press too many undoes the move; a disabled `CupertinoButton` is reported enabled ([FL-001](../flutter-limitations.md#fl-001)); TalkBack says no state for a radio button that is not chosen ([FL-045](../flutter-limitations.md#fl-045)), and does not say the radio group's name with a trail ([FL-320](../flutter-limitations.md#fl-320)); and after one of a list's own Move actions TalkBack's focus goes to the top of the screen ([FL-814](../flutter-limitations.md#fl-814)). After a move button it stays on the button | Applies. Limitations: FL-633 and FL-001, as on Android; and a radio button is a button to VoiceOver ([FL-047](../flutter-limitations.md#fl-047)), which does not say the radio group's name with a trail (FL-320). Not verified: the names of the lists' own actions as VoiceOver gives them, that it performs them, and where its cursor goes afterwards; the row's node is a new one on iOS too (FL-814) | Applies. Limitations: FL-633 and FL-001, as on Android; Enter does not press a `CupertinoButton`, Space does ([FL-002](../flutter-limitations.md#fl-002)); the status line's first text is announced as the screen opens ([FL-010](../flutter-limitations.md#fl-010)); and the lists' own Move up and Move down actions do not reach the page ([FL-022](../flutter-limitations.md#fl-022)), where the buttons do their work |
+| Applies. Limitations the good examples meet: a move button that is disabled hands keyboard focus to the control focused before it ([FL-633](../flutter-limitations.md#fl-633)): at the end of the list, with plain Tab, for any trail that was not first, that is Move up, so one press too many moves the trail back; a disabled `CupertinoButton` is reported enabled ([FL-001](../flutter-limitations.md#fl-001)); TalkBack says no state for a radio button that is not chosen ([FL-045](../flutter-limitations.md#fl-045)), and does not say the radio group's name with a trail ([FL-320](../flutter-limitations.md#fl-320)); and after one of a list's own Move actions TalkBack's focus goes to the top of the screen ([FL-814](../flutter-limitations.md#fl-814)). After a move button it stays on the button | Applies. Limitations: FL-633 and FL-001, as on Android; and a radio button is a button to VoiceOver ([FL-047](../flutter-limitations.md#fl-047)), which does not say the radio group's name with a trail (FL-320). Not verified: the names of the lists' own actions as VoiceOver gives them, that it performs them, and where its cursor goes afterwards; the row's node is a new one on iOS too (FL-814) | Applies. Limitations: FL-633 and FL-001, as on Android; Enter does not press a `CupertinoButton`, Space does ([FL-002](../flutter-limitations.md#fl-002)); the status line's first text is announced as the screen opens ([FL-010](../flutter-limitations.md#fl-010)); and the lists' own Move up and Move down actions do not reach the page ([FL-022](../flutter-limitations.md#fl-022)), where the buttons do their work |
 
 R6 is met in full where the button is never disabled (`good-widgets`).
 Disabling a button at the end of its list is this project's choice, so what
@@ -134,8 +134,10 @@ and keyboard focus goes to the control focused before. For any trail that was
 not first when the user tabbed, plain Tab goes Move up, then Move down: at the
 end focus goes to Move up, and one more press moves the trail back. Coming back
 with Shift+Tab from Move down to Move up it is the same at the start. Only for
-the trail that was first, whose Move up was disabled and skipped, is it the
-radio button, where the next press moves nothing. It is always the same trail
+the trail that was first, whose Move up was disabled and skipped, is it at the
+end the radio button, where the next press moves nothing. A trail moved up to
+the start with plain Tab, which has not reached Move down, hands focus to its
+radio button too, and the next press moves nothing. It is always the same trail
 that moves, never another.
 
 ### Bad
@@ -158,8 +160,8 @@ Space moves there, and which way (iOS).
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | As Android and as iOS. Guidelines in light and dark; 200% text at 320 by 640, choosing and moving. `good-cupertino`'s radio buttons and focus rings, by the painted pixels, in light and dark (FL-817, FL-431). Each trail is one node with its name, radio button, state and only the actions that apply to it; `good-widgets` has no such action, and its two lists a heading each; the group is named "Trail to move". A tap on a name chooses it. Buttons and the list's own actions take a trail to both ends and back; the buttons are disabled there (`CupertinoButton`: no state, FL-001). The drag from the handle moves, from the name does not. Tab order; Enter and Space keep focus on the button until the end, then FL-633: Mill path, chosen and moved with keys alone, comes back with one press more; Lake loop, both ways. `bad-actions-only` and `bad-drag-only`: no button and no stop but Back. `bad-focus-lost`: focus on "Move Lake loop down", which the next Enter presses. FL-811, FL-814 and FL-816, each with a control |
-| L3 web | The radio group, its named radio buttons, with nothing that has a role between, and the headings; the groups in the page; none of the list's actions in the page (FL-022); moves by click, each written to the live region, whose first text is "Nothing moved yet" (FL-010); `aria-disabled` at the ends (FL-001); the drag by mouse, with its control; Tab order, arrow keys, and where the browser's focus is after each move; FL-633, Mill path with keys alone and Lake loop both ways; Enter and Space on `good-cupertino` (FL-002). Every key is shown to have arrived. The web VoiceOver judge, on made-up phrases |
+| L1 widget tests | As Android and as iOS. Guidelines in light and dark; 200% text at 320 by 640, choosing and moving. `good-cupertino`'s radio buttons and focus rings, by the painted pixels, in light and dark (FL-817, FL-431). Each trail is one node with its name, radio button, state and only the actions that apply to it; `good-widgets` has no such action, and its two lists a heading each; the group is named "Trail to move". A tap on a name chooses it. Buttons and the list's own actions take a trail to both ends and back; the buttons are disabled there (`CupertinoButton`: no state, FL-001). The drag from the handle moves, from the name does not. Tab order; Enter and Space keep focus on the button until the end, then FL-633: Mill path, chosen and moved with keys alone, comes back with one press more; Lake loop, both ways; and Mill path moved up to the start with plain Tab, where one press more moves nothing. `bad-actions-only` and `bad-drag-only`: no button and no stop but Back. `bad-focus-lost`: focus on "Move Lake loop down", which the next Enter presses. FL-811, FL-814 and FL-816, each with a control |
+| L3 web | The radio group, its named radio buttons, with nothing that has a role between, and the headings; the groups in the page; none of the list's actions in the page (FL-022); moves by click, each written to the live region, whose first text is "Nothing moved yet" (FL-010); `aria-disabled` at the ends (FL-001); the drag by mouse, with its control; Tab order, arrow keys, and where the browser's focus is after each move; FL-633, Mill path with keys alone and Lake loop both ways; Enter and Space on `good-cupertino` (FL-002). In `bad-focus-lost`, what is announced with the pointer on the button and at the page's corner. Every key is shown to have arrived. The web VoiceOver judge, on made-up phrases |
 | L3 Android | One node a trail: `RadioButton`, checked, clickable, and the list's actions; the actions performed, to both ends; the buttons tapped, to both ends; a tap on a name; the drag, with its control; Tab order and the whole round in the examples with no control; Enter, FL-633, Mill path with keys alone and Lake loop both ways, FL-813 |
 | L3 iOS | One element a trail, a selected button when chosen (FL-047); the buttons, to both ends; a tap on a name; the drag, with its control; Space, FL-633, Mill path with keys alone and Lake loop both ways, FL-813; no key, the arrow keys, Tab and Space, moves a trail in the examples with no control, where Space on Back leaves the example, the proof that keys arrive |
 | L4 TalkBack | `talkBackWalk`: TalkBack's focus is put on the chosen trail (name, role, state, "Actions available" where the list gives them) and on a move button; its click action is performed, and the new place is said with TalkBack's focus still there, but in `bad-focus-lost` it is on Back; then the list's own Move down on another trail, after which it is on Back (FL-814). The status line and the trails' order after each move. Each row whole, in order |
@@ -177,9 +179,22 @@ cuts the table to what was heard.
 VoiceOver's hints ("You are currently on a button") are no speech of a row, and
 a row with only a hint is incomplete. After the row's own words, or late, a hint
 must name a role the row has: on a radio button "radio button", "radio group" or
-"group"; on a button and after a step "button" or "group"; in a walk the
-heading's own level, or "selectable text" or "text element" on a text. Any other
-is wrong. Before the row's own words it may be the hint of the row before.
+"group"; on a button and after a step "button" or "group"; in a walk "selectable
+text", "text element" or a heading level the walk has. Any other is wrong, and
+so is another word in a sentence on how to act ("To click this link"), but for
+the web area and the group round the element. Before the row's own words it may
+be the hint of the row before.
+
+A required phrase that a later one has passed over is wrong at once, whether the
+row has ended or not. One that is missing at the end is wrong when the row has
+ended. A notification excuses either only if it was heard since the last phrase
+met, and before the one that passed over.
+
+Before VO-Space the pointer is moved to the corner of the page. A tooltip is
+announced when the pointer shows it, and the recordings of F12 and C16 suggest
+that the pointer follows VoiceOver's cursor: in `bad-focus-lost` the move would
+bring another trail's button under it, whose name goes into the same live
+element as the status line. The web tests show both, without VoiceOver.
 
 | Example | Row | Required | Allowed too, and where it was recorded |
 | --- | --- | --- | --- |

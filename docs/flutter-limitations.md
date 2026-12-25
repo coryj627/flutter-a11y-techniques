@@ -322,7 +322,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-814](#fl-814) | After one of a reorderable list's own Move actions the moved item's semantics node is a new one on Android and iOS; TalkBack's focus goes to the top of the screen, and where VoiceOver's cursor goes was not measured | Android, iOS | Confirmed |
 | [FL-815](#fl-815) | On the web, asking again for keyboard focus on a control whose element lost the browser's focus changes nothing: Flutter's keys work, the browser's focus stays on the page | Web | Observed |
 | [FL-816](#fl-816) | On a desktop, a browser included, `ReorderableListView`'s default drag handle is drawn over the end of each item, on top of a `ListTile`'s trailing button | Desktop and web | Confirmed (widget test) |
-| [FL-817](#fl-817) | A `CupertinoRadio` that is not chosen is under 3:1 on a light page and on a dark one, and in dark mode its `inactiveColor` is painted at 14% to 29% | All | Confirmed (source read) |
+| [FL-817](#fl-817) | A `CupertinoRadio` that is not chosen is under 3:1 on a light page and on a dark one, and in dark mode its `inactiveColor` is painted at 14% to 29% | All | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -7068,9 +7068,9 @@ yet), **Fixed in x.y** (verified on that version).
   on iOS, and on Android. Not tried on a `CupertinoCheckbox`.
 - How to read this entry: Flutter has not made the Cupertino focus ring
   meet 3:1 yet. Re-check when the pinned version changes.
-- Also in I13 (2026-12-25): a `CupertinoRadio`'s ring is the same rule and the
-  same blue, `#8ABCF5`, 1.89:1 on the app's light page, and 4.55:1 on the dark
-  one. A `focusColor` of `CupertinoColors.label` repairs it, on the radio
+- Also in I13 (2026-12-25): a `CupertinoRadio`'s ring follows the same rule:
+  `#8ABCF5`, 1.89:1 on the app's light page, and `#5C7CC6`, 4.55:1, on the dark
+  one, since its default blue in dark mode is another one. A `focusColor` of `CupertinoColors.label` repairs it, on the radio
   buttons and the move buttons of `good-cupertino`; asserted by I13's widget
   tests on painted pixels.
 - Upstream issue: not searched yet (D25).
@@ -12345,8 +12345,8 @@ yet), **Fixed in x.y** (verified on that version).
   and a `CupertinoTheme` with `Brightness.light` round the radio button alone:
   the painter then draws the colour opaque in both modes. The chosen radio
   button changes with it: its blue is the light mode's, 4.62:1 on the dark
-  page. I13's `good-cupertino`, with widget tests of the painted pixels in
-  light and dark, at rest, with focus and chosen; the radio button's node is
+  page, and a little weaker while it is pressed, 3.52:1. I13's `good-cupertino`, with widget tests of the painted pixels in
+  light and dark, at rest, with focus, chosen and pressed; the radio button's node is
   as without it. `/t/F08/good-cupertino` uses the default and is not changed
   here.
 - Upstream issue: not searched yet (D25).
