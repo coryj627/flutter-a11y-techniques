@@ -28,7 +28,8 @@ _BUTTON_HINT = "You are currently on a button, inside of web content. To click t
 _RADIO_HINT = ("You are currently on a radio button, 1 of 4. To select this option, press Control-Option-Space. "
                "Press Control-Option-Command-Slash to bring up the more content menu.")
 _LIST_KEYS = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
-HINTS = [_BUTTON_HINT, _RADIO_HINT, _LIST_KEYS, f"{_LIST_KEYS}.",
+_CHOSEN_HINT = "You are currently on a selected radio button, 1 of 4."
+HINTS = [_BUTTON_HINT, _RADIO_HINT, _CHOSEN_HINT, _LIST_KEYS, f"{_LIST_KEYS}.",
          f"You are currently on a list, inside of web content. {_LIST_KEYS}."]
 
 _TRAILS = ["Lake loop", "Mill path", "Fern walk", "Ridge way"]
@@ -267,6 +268,31 @@ class I13Walk(unittest.TestCase):
                     got = walk(slug, **how)
                     self.assertEqual(verdicts(got["whole"])[key], "wrong", got["whole"])
                     self.fails(slug, got["whole"], got["good"])
+
+    def test_the_first_recording_is_right(self):
+        # docs/evidence/probes/i13/web-voiceover-first-recording.md, as heard.
+        title = "Back Move buttons in the rows that move"
+        down = ["Move Lake loop down button Lake loop group", "Move Lake loop down"]
+        for slug in ("good-material", "good-cupertino", "good-widgets"):
+            with self.subTest(slug=slug):
+                radio = {"radio": ["Lake loop selected radio button, 1 of 4 Trail to move radio group"]}
+                got = walk(slug, says=radio, late={"radio": _CHOSEN_HINT})
+                self.assertIsNone(got["error"], got["whole"])
+                self.assertIn(f"later: {_CHOSEN_HINT}", got["whole"][0])
+        for step in (["Back", _BUTTON_HINT], [title, down[0], "Back", down[1], _BUTTON_HINT],
+                     [down[0], "Fern walk is now 2 of 4", down[1], _BUTTON_HINT]):
+            with self.subTest(step=step):
+                got = walk("bad-focus-lost", says={"step": step})
+                self.assertIsNone(got["error"], got["whole"])
+                said = "said" if "Fern walk is now 2 of 4" in step else "not said"
+                self.assertIn(f"the new place was {said}", got["whole"][2])
+
+    def test_focus_that_stayed_fails_the_run_at_the_top_of_the_page_too(self):
+        for more in ({"state": {"focus": "Move Fern walk up"}}, {"says": {"step": ["Back", "Move Fern walk up button Fern walk group"]}}):
+            with self.subTest(more=more):
+                got = walk("bad-focus-lost", **{"says": {"step": ["Back", _BUTTON_HINT]}, **more})
+                self.assertEqual(verdicts(got["whole"])["step"], "wrong")
+                self.fails("bad-focus-lost", got["whole"], got["good"])
 
     def test_the_record_shows_the_order_and_where_a_walk_began(self):
         self.assertIn("[Lake loop is now 2 of 4; order Mill path, Lake loop, Fern walk, Ridge way; focus on Move Lake loop down]",

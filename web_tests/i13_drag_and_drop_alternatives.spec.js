@@ -7,7 +7,7 @@
 // release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, HEADS, ROWS, commands, judge, pageReaders } from './vo/i13_vo_walks.js';
+import { ALL as WALKED, HEADS, LOST_TITLE, ROWS, commands, judge, pageReaders } from './vo/i13_vo_walks.js';
 
 const TRAILS = ['Lake loop', 'Mill path', 'Fern walk', 'Ridge way'];
 const START = TRAILS.join(', ');
@@ -396,6 +396,43 @@ test.describe('keyboard (2.1.1, 2.4.3)', () => {
   }
 
   // FL-813. Written to fail when focus stays on the button pressed.
+  // Every element the browser gives focus to, from the press on.
+  const recordFocus = (page) => page.evaluate(() => {
+    window.focused = [];
+    document.addEventListener('focusin', (e) => {
+      const name = e.target.tagName === 'FLUTTER-VIEW' ? 'flutter-view' : (e.target.getAttribute('aria-label') ?? e.target.textContent).trim();
+      window.focused.push(name);
+    }, true);
+  });
+
+  // Why VoiceOver can fall to the top of the page there: the engine gives
+  // focus to the element round the page before it removes the pressed button.
+  test('bad-focus-lost: the browser\'s focus goes to flutter-view first, then to the other trail\'s button', async ({ page }) => {
+    await open(page, 'bad-focus-lost');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(LOST_TITLE);
+    await button(page, 'Move Lake loop down').focus();
+    await button(page, 'Move Fern walk up').focus();
+    await page.waitForTimeout(300);
+    await recordFocus(page);
+    await button(page, 'Move Fern walk up').evaluate((e) => e.click());
+    await expect(status(page, 'bad-focus-lost')).toHaveText('Fern walk is now 2 of 4');
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.focused)).toEqual(['flutter-view', 'Move Lake loop down']);
+  });
+
+  for (const [slug, name] of [['good-material', 'Move Lake loop down'], ['good-cupertino', 'Move Lake loop down'], ['good-widgets', 'Move Lake loop to Saturday']]) {
+    test(`${slug}: the browser's focus never leaves the button in a move`, async ({ page }) => {
+      await open(page, slug);
+      await button(page, name).focus();
+      await page.waitForTimeout(300);
+      await recordFocus(page);
+      await button(page, name).evaluate((e) => { window.pressed = e; e.click(); });
+      await expect(status(page, slug)).toHaveText(slug === 'good-widgets' ? 'Lake loop is now in Saturday' : 'Lake loop is now 2 of 4');
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => [window.focused, document.activeElement === window.pressed])).toEqual([[], true]);
+    });
+  }
+
   // A tooltip is announced when it is shown. The walk's `activate` moves the
   // pointer to 0,0 for this: VoiceOver's cursor seems to take it along.
   for (const [where, rest] of [['on the button pressed', null], ['at 0,0', [0, 0]]]) {
@@ -545,22 +582,95 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('bad-focus-lost', 'before', ['end of Fern walk group', `${down} button`])).toBe('wrong');
   });
 
-  test('bad-focus-lost: a step is right only with focus on the other trail\'s button, and that button read', () => {
-    const [said, read, tip] = ['Fern walk is now 2 of 4', 'Move Lake loop down button Lake loop group', 'Move Lake loop down'];
-    for (const phrases of [[said, read], [said, tip], [said, tip, read], [said, read, tip], [tip, read, said], [read, tip, said], [read, said, tip],
-      [said, 'end of Fern walk group', read], [said, 'end of Fern walk group', 'Lake loop group', read], ['Lake loop group', read, said]]) {
+  // The first recording (docs/evidence/probes/i13/web-voiceover-first-recording.md),
+  // in its own words.
+  test('the first recording: the hint on the chosen radio button is a hint, there and nowhere else', () => {
+    const chosen = 'You are currently on a selected radio button, 1 of 4.';
+    const read = 'Lake loop selected radio button, 1 of 4 Trail to move radio group';
+    for (const slug of GOOD) {
+      expect(verdict(slug, 'radio', [read], { late: [chosen] })).toBe('right');
+      expect(verdict(slug, 'radio', [read, chosen])).toBe('right');
+      // Never the announcement.
+      expect(verdict(slug, 'radio', [chosen])).toBe('incomplete');
+      expect(verdict(slug, 'radio', [], { late: [chosen] })).toBe('wrong');
+      // On the button it is a hint of the row before, and nothing else.
+      const button = `${ROWS[slug].button.name} button`;
+      expect(verdict(slug, 'button', [chosen, button])).toBe('right');
+      expect(verdict(slug, 'button', [button, chosen])).toBe('wrong');
+      expect(verdict(slug, 'button', [button], { late: [chosen] })).toBe('wrong');
+      const { state } = ROWS[slug].step;
+      expect(verdict(slug, 'step', [state.status, chosen], { state: { arrived: true, ...state } })).toBe('wrong');
+    }
+    expect(verdict('bad-actions-only', 'walk', [...TRAILS, chosen, 'Nothing moved yet'])).toBe('wrong');
+    expect(verdict('bad-focus-lost', 'button', ['Move Fern walk up button', chosen])).toBe('wrong');
+    expect(verdict('bad-focus-lost', 'step', ['Back', chosen], { state: other })).toBe('wrong');
+    // No other word goes with it, before the row's own words or after.
+    const dimmed = 'You are currently on a dimmed radio button, 1 of 4.';
+    for (const phrases of [[read, dimmed], [dimmed, read]]) expect(verdict('good-material', 'radio', phrases)).toBe('wrong');
+  });
+
+  const [said, read, tip, top] = ['Fern walk is now 2 of 4', 'Move Lake loop down button Lake loop group', 'Move Lake loop down', `Back ${LOST_TITLE}`];
+
+  test('the first recording: bad-focus-lost\'s step is right in all three attempts', () => {
+    for (const phrases of [['Back', HINT], [top, read, 'Back', tip, HINT], [read, said, tip, HINT]]) {
       expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('right');
     }
-    expect(verdict('bad-focus-lost', 'step', [said, 'Move Lake loop down button Fern walk group'], { state: other })).toBe('wrong');
-    for (const p of ['end of Lake loop group', 'Fern walk group']) {
-      expect(verdict('bad-focus-lost', 'step', [said, p, read], { state: other }), p).toBe('wrong');
+    expect(judge('bad-focus-lost', 'step', ['Back', HINT], { state: other }).reason).toBe('focus is on another trail\'s button; VoiceOver ended on "Back", and the new place was not said');
+    expect(judge('bad-focus-lost', 'step', [read, said, tip], { state: other }).reason).toBe('focus is on another trail\'s button; VoiceOver ended on "Move Lake loop down", and the new place was said');
+  });
+
+  test('bad-focus-lost: a step is wrong if focus stayed, or if anything is read that is not on the way', () => {
+    const pressed = 'Move Fern walk up';
+    const kept = { ...other, focus: pressed };
+    for (const phrases of [['Back'], [top, read, 'Back', tip], [read, said, tip], [said, `${pressed} button`], [said]]) {
+      expect(verdict('bad-focus-lost', 'step', phrases, { state: kept }), `focus kept: ${phrases.join(' / ')}`).toBe('wrong');
     }
-    expect(verdict('bad-focus-lost', 'step', [said, 'Lake loop group'], { state: other })).toBe('incomplete');
-    expect(verdict('bad-focus-lost', 'step', [said, read], { state: { ...other, focus: 'Move Fern walk up' } })).toBe('wrong');
-    // The status line alone does not show that VoiceOver went there.
-    expect(verdict('bad-focus-lost', 'step', [said], { state: other })).toBe('incomplete');
+    for (const focus of ['outside', 'Back', 'Move Mill path up']) {
+      expect(verdict('bad-focus-lost', 'step', [read, said, tip], { state: { ...other, focus } }), `focus on ${focus}`).toBe('wrong');
+    }
+    expect(verdict('bad-focus-lost', 'step', ['Back'], { state: { ...other, order: from } })).toBe('wrong');
+    expect(verdict('bad-focus-lost', 'step', ['Back'], { state: { ...other, status: 'Lake loop is now 2 of 4' } })).toBe('wrong');
+    for (const p of [pressed, `${pressed} button`, `${pressed} button Fern walk group`, 'Move Mill path up', 'Move Lake loop down button Fern walk group',
+      'Fern walk group', 'end of Lake loop group', LOST_TITLE, `heading level 1 ${LOST_TITLE}`, 'Back group', 'Fern walk is now 3 of 4', 'button']) {
+      for (const phrases of [[p], [read, said, p], [p, read, said], ['Back', p]]) {
+        expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('wrong');
+        expect(verdict('bad-focus-lost', 'step', phrases, { complete: false }), phrases.join(' / ')).toBe('wrong');
+      }
+      expect(verdict('bad-focus-lost', 'step', [read, said], { state: other, late: [p] }), `late: ${p}`).toBe('wrong');
+    }
+    // Each phrase once.
+    for (const p of ['Back', top, said, read, tip]) {
+      expect(verdict('bad-focus-lost', 'step', [p, read === p ? tip : read, p], { state: other }), `twice: ${p}`).toBe('wrong');
+    }
+  });
+
+  test('bad-focus-lost: a step is complete only when it was heard where VoiceOver ended', () => {
+    for (const phrases of [[said], [HINT], [said, HINT], [said, 'Lake loop group'], ['Back', 'end of Fern walk group'], [NOTIFICATION]]) {
+      expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('incomplete');
+    }
+    // What is said later does not supply it.
     expect(verdict('bad-focus-lost', 'step', [said], { state: other, late: [read] })).toBe('incomplete');
     expect(verdict('bad-focus-lost', 'step', [], { state: other })).toBe('wrong');
+    expect(verdict('bad-focus-lost', 'step', ['Back'], { state: other, complete: false })).toBe('incomplete');
+    for (const phrases of [[said, 'end of Fern walk group', 'Lake loop group', read], ['Back button', said], [`Back ${top}`, 'Back']]) {
+      expect(verdict('bad-focus-lost', 'step', phrases, { state: other }), phrases.join(' / ')).toBe('right');
+    }
+  });
+
+  test('the good examples: the top of the page is wrong in every row', () => {
+    for (const slug of GOOD) {
+      for (const [key, row] of Object.entries(ROWS[slug])) {
+        const more = key === 'step' ? { state: { arrived: true, ...row.state } } : {};
+        const right = { radio: 'Lake loop selected radio button', button: `${row.name} button`, step: row.state?.status }[key];
+        expect(verdict(slug, key, [right], more), `${slug}-${key}`).toBe('right');
+        for (const p of ['Back', 'Back button', top, 'Back Reorderable list with move buttons']) {
+          for (const phrases of [[p], [p, right], [right, p]]) {
+            expect(verdict(slug, key, phrases, more), `${slug}-${key}: ${phrases.join(' / ')}`).toBe('wrong');
+          }
+          expect(verdict(slug, key, [right], { ...more, late: [p] }), `${slug}-${key}, late: ${p}`).toBe('wrong');
+        }
+      }
+    }
   });
 
   test('good-widgets: the button\'s new name may be said by itself after the move, and only there', () => {
@@ -578,7 +688,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   const on = (role) => `You are currently on a ${role}, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow.`;
   const SLIDER = 'You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow.';
   const RIGHT = {
-    radio: [['good-material', 'radio', ['Lake loop selected radio button, 1 of 4']], ['radio button', 'radio button, group', 'radio group', 'group'], 'button'],
+    radio: [['good-material', 'radio', ['Lake loop selected radio button, 1 of 4']], ['selected radio button', 'radio button', 'radio button, group', 'radio group', 'group'], 'button'],
     button: [['good-material', 'button', ['Move Lake loop down button']], ['button', 'button, group', 'group'], 'radio button'],
     step: [['good-material', 'step', ['Lake loop is now 2 of 4'], { state: stepped }], ['button', 'button, group', 'group'], 'selectable text'],
     inRow: [['bad-focus-lost', 'button', ['Move Fern walk up button Fern walk group']], ['button', 'button, group', 'group'], 'text field'],
@@ -672,7 +782,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
   test('no beginning of an allowed reading is wrong before the row is complete', () => {
     for (const [slug, rows] of Object.entries(ROWS)) {
       for (const [key, row] of Object.entries(rows)) {
-        for (const list of row.lists) {
+        for (const list of row.lists ?? [row.free.map((form) => ({ form }))]) {
           // A phrase of each item, from its form: optional parts left out.
           const said = list.map(({ form }) => form.source.replace(/\(\?:[^()]*(?:\([^()]*\)[^()]*)*\)\?/g, '').replace(/[\^$\\]/g, ''));
           for (let n = 0; n <= said.length; n++) {
@@ -772,9 +882,17 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
 
   test('every list of every row requires something, and the same as the row\'s other lists', () => {
     const required = (list) => list.filter((i) => i.required).map((i) => i.form.source).sort();
-    for (const rows of Object.values(ROWS)) for (const { lists } of Object.values(rows)) {
+    const free = [];
+    for (const [slug, rows] of Object.entries(ROWS)) for (const [key, { lists, ends }] of Object.entries(rows)) {
+      if (!lists) {
+        // Judged by its state and by where VoiceOver ends.
+        free.push(`${slug}-${key}`);
+        expect(ends.length).toBeGreaterThan(0);
+        continue;
+      }
       expect(required(lists[0]).length).toBeGreaterThan(0);
       for (const list of lists) expect(required(list)).toEqual(required(lists[0]));
     }
+    expect(free).toEqual(['bad-focus-lost-step']);
   });
 });

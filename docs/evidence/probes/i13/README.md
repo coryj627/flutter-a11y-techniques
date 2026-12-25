@@ -27,6 +27,7 @@ focus, every press, and the status line.
 | File | What |
 | --- | --- |
 | `web_focus_round1.txt`, `web_focus_round2.txt` | `i13_probe.spec.js.txt`: after each key, `document.activeElement` and Flutter's focus, in one read. The lines "html" are the control: a plain HTML list whose rows are moved with `insertBefore` |
+| `web-voiceover-first-recording.md` | Not the probe app: the first recording of I13's own web VoiceOver walk (2026-12-25), which failed. Two things were not yet allowed: the hint "You are currently on a selected radio button", and "Back" after the move in `bad-focus-lost` |
 | `web_rows.txt` | The rows' ARIA tree and Tab stops, d10, d19 to d22. The unnamed group between the radio group and its radio buttons in d19 and d21 comes from these lists' default scroll physics; the examples' lists have `NeverScrollableScrollPhysics` and no such group (2026-12-25) |
 | `flutter_test.txt` | `i13_probe_test.dart.txt`: the same presses, as Android and as iOS. Its four failures are d08 and d09, whose rows are too wide for the test font (a layout overflow, nothing about focus). `i13_shape_test.dart.txt` dumps the rows' semantics |
 | `android-tree.txt` | `ProbeI13Test.kt.txt`, run by `probe_android.py.txt` on the Android 17 emulator: the trees, the list's own actions performed, the keys, the Tab stops |

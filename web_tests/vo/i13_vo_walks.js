@@ -18,7 +18,9 @@
 // row's speech, and before that speech it is not judged: it may belong to
 // the row before. After it, or late, a hint that names a role the row does
 // not have is wrong (hintFault). The spec's table says where each allowed
-// form was recorded; "not heard yet" means that no recording holds it.
+// form was recorded. "Not in I13's recording" means that I13's first
+// recording, which failed (2026-12-25, Chromium;
+// docs/evidence/probes/i13/web-voiceover-first-recording.md), did not have it.
 //
 // A required phrase that a later one has passed over is wrong at once, and
 // does not wait for the row's end; only a notification heard between the
@@ -36,11 +38,12 @@ export const ALL = [...GOOD, ...WALKED, 'bad-focus-lost'];
 
 /**
  * VoiceOver's own hints, whole sentences: where the cursor is, with its role
- * (the group in the pattern; "button, group" is S06's), with a place ("3 of
+ * (the group in the pattern; "button, group" is S06's, "selected radio
+ * button" the first recording's, on the chosen one), with a place ("3 of
  * 5") and "inside of web content" or without them; how to act, with one key
  * command or two; and the "more content" sentence.
  */
-const PLACE = /You are currently (?:on|in) (?:a|an) ((?:heading level \d|selectable text|radio button|radio group|text element|text field|menu item|alert dialog|web (?:area|content)|[a-z]+)(?:, group)?)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|radio group|alert dialog|group|[a-z]+))?\.?/g;
+const PLACE = /You are currently (?:on|in) (?:a|an) ((?:heading level \d|selectable text|selected radio button|radio button|radio group|text element|text field|menu item|alert dialog|web (?:area|content)|[a-z]+)(?:, group)?)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|radio group|alert dialog|group|[a-z]+))?\.?/g;
 const HINTS = [
   PLACE,
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
@@ -86,7 +89,7 @@ const RADIO = new RegExp(`^(?:${GROUP} )?Lake loop selected radio button(?: 1 of
  * as F12's are ("Decrease quantity button group"): " group".
  */
 const button = (name, group = 'group') => new RegExp(`^${name} button(?: ${group})?$`);
-/** Leaving a named group: a phrase of its own on a move with VO-Right (F18). On a change of focus not heard yet. */
+/** Leaving a named group: a phrase of its own on a move with VO-Right (F18). On a change of focus not in I13's recording. */
 const leaving = (group) => new RegExp(`^end of ${group}$`);
 /** `text`, whole and alone. */
 const line = (text) => new RegExp(`^${plain(text).replace(/[$()*+?[\\\]^{|}]/g, '\\$&')}$`);
@@ -97,11 +100,13 @@ const may = (form) => ({ form, required: false });
 
 const NOTHING = 'Nothing moved yet';
 const ONE_LIST = 'Lake loop, Mill path, Fern walk, Ridge way';
+/** The title of bad-focus-lost's page; the web spec holds it to the page. */
+export const LOST_TITLE = 'Move buttons in the rows that move';
 const TWO_LISTS = 'Lake loop, Mill path, Fern walk | Ridge way';
 
 // The roles a hint may name after the row's own words (hintFault): a walk's
 // are a text's and the heading levels it has.
-const RADIO_ROLES = ['radio button', 'radio button, group', 'radio group', 'group'];
+const RADIO_ROLES = ['selected radio button', 'radio button', 'radio button, group', 'radio group', 'group'];
 const BUTTON_ROLES = ['button', 'button, group', 'group'];
 const TEXT_ROLES = ['selectable text', 'text element'];
 
@@ -111,7 +116,7 @@ const moveButton = (name) => ({ name, roles: BUTTON_ROLES, lists: [[may(leaving(
 // bad-focus-lost: each row is a group with the trail's name, which VoiceOver
 // may say in the button's own phrase (F17's "Day button Calendar view
 // group") or before it, by itself: so with VO-Right (F18's "Rating group"),
-// on a change of focus not heard yet. An IconButton's tooltip is the
+// on a change of focus not in I13's recording. An IconButton's tooltip is the
 // button's name again. Flutter announces it when it is SHOWN, by the
 // pointer, and not as the button gets focus (FL-248): that F12 and C16 heard
 // it after a change of focus suggests that the pointer follows VoiceOver's
@@ -138,7 +143,9 @@ const rowButton = (trail, way, left) => {
  * A step: the status line said, and the button VoiceOver may read again
  * before or after it; `state`, what the page then shows. `renamed`: the
  * move changes the button's own name. That may be said by itself, as F18's
- * radio button said only "selected" when activated; not heard yet.
+ * radio button said only "selected" when activated. Heard in each attempt
+ * of good-widgets, before the status line. The button read again, with its
+ * role, is not in I13's recording.
  */
 const step = (from, state, { renamed = false } = {}) => {
   const [said, again] = [must(line(state.status)), may(button(state.focus))];
@@ -154,17 +161,31 @@ const oneList = {
   }),
 };
 
-/** bad-focus-lost's step: the button that focus went to must be read, or its tooltip, for the row to be right. */
+/**
+ * bad-focus-lost's step. The move takes the pressed button's element out of
+ * the page. Just before that Flutter's engine gives DOM focus to
+ * `flutter-view`, the element round the page (safeRemoveSync), and some
+ * milliseconds later it goes to the other trail's button: the web spec holds
+ * both. In between VoiceOver's cursor can fall to the top of the page, and
+ * the status line is then not heard: so in two of the first recording's
+ * three attempts. That is the defect too. So the row is judged by the
+ * page's state, and by where VoiceOver ends: at that button or at the top.
+ * `free`: all that may be heard, each once and in any order. "Back" and
+ * "Move Lake loop down" with no role look like tooltips, opened by the
+ * pointer as it follows VoiceOver's cursor. The pressed button is not among
+ * them, nor another trail's.
+ */
 const lostStep = () => {
   const { name, tooltip, read, into } = inRow('Lake loop', 'down');
   const state = { status: 'Fern walk is now 2 of 4', order: 'Lake loop, Fern walk, Mill path, Ridge way', focus: name };
-  const said = must(line(state.status));
-  const [out, g, t, b] = [may(leaving('Fern walk group')), may(into), may(tooltip), may(read)];
-  return {
-    from: ONE_LIST, state, roles: BUTTON_ROLES, landed: [tooltip, read],
-    // The status line between the button and its tooltip: not heard yet.
-    lists: [[out, g, t, b, said], [out, g, b, t, said], [said, out, g, t, b], [said, out, g, b, t], [out, g, b, said, t]],
-  };
+  const top = [
+    line('Back'), line(`Back ${LOST_TITLE}`),
+    // Not heard in that recording: C16 heard the first, before its rows
+    // ("Back Back An AppBar whose ..."); the second is how Back is read.
+    line(`Back Back ${LOST_TITLE}`), line('Back button'),
+  ];
+  const ends = [tooltip, read, ...top];
+  return { from: ONE_LIST, state, roles: BUTTON_ROLES, ends, free: [line(state.status), leaving('Fern walk group'), into, ...ends] };
 };
 
 /**
@@ -259,8 +280,20 @@ function against(phrases, list) {
   return { fault: null, missing: list.slice(at).find(({ required }) => required) ?? null, excused, lost };
 }
 
+/** Holds `phrases` against `free`, forms that may each be heard once, in any order: a `fault` as in `against`. */
+function freely(phrases, free) {
+  const left = [...free];
+  for (const p of cleanOf(phrases)) {
+    const i = left.findIndex((form) => form.test(p));
+    if (i < 0) return { fault: `"${p}" may not be heard here` };
+    left.splice(i, 1);
+  }
+  return { fault: null, missing: null, excused: false, lost: false };
+}
+
 /** The best of the row's lists for `phrases`: whole; or lacking only what a notification excuses; or with no fault yet; else the first. */
 const best = (row, phrases) => {
+  if (row.free) return freely(phrases, row.free);
   const all = row.lists.map((list) => against(phrases, list));
   const open = all.filter(({ fault }) => fault === null);
   return open.find(({ missing, lost }) => missing === null && !lost)
@@ -303,6 +336,17 @@ function stateFault(slug, row, state, said) {
   return state.focus === row.state.focus ? null : wrong(`DOM focus is on "${state.focus}"`);
 }
 
+/** A finished step with nothing wrong in it, by where VoiceOver ended: the last thing said but the status line. */
+function judgeEnd(row, phrases, said) {
+  if (phrases.length === 0) return wrong('nothing was said');
+  const heard = said.includes(row.state.status);
+  const end = said.filter((p) => p !== row.state.status).at(-1);
+  if (end !== undefined && row.ends.some((form) => form.test(end))) {
+    return { verdict: 'right', reason: `focus is on another trail's button; VoiceOver ended on "${end}", and the new place was ${heard ? '' : 'not '}said` };
+  }
+  return phrases.some(isSpoiled) ? spoiled : incomplete('where VoiceOver ended was not heard');
+}
+
 /** The capture by itself. With `complete: false` it is still running, or its state is not read yet: only what is already final is wrong. */
 function judgeCapture(slug, key, phrases, state, complete) {
   const row = ROWS[slug][key];
@@ -317,8 +361,7 @@ function judgeCapture(slug, key, phrases, state, complete) {
   if (state !== null && !hasMoved(row, state)) return incomplete('the button did not get the activation');
   if (missing === null) {
     if (lost || phrases.some(isMixed)) return spoiled;
-    return row.landed && !said.some((p) => row.landed.some((form) => form.test(p)))
-      ? incomplete('the button that focus went to was not read') : { verdict: 'right', reason: 'as expected' };
+    return row.free ? judgeEnd(row, phrases, said) : { verdict: 'right', reason: 'as expected' };
   }
   // A notification since the last item met may have taken the place of the next.
   if (excused) return spoiled;
