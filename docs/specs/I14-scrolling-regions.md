@@ -166,7 +166,7 @@ Not built:
 | L3 web | The same with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
 | L3 Android | The same with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. |
 | L3 iOS | The same with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control. |
-| L4 TalkBack | The opened screens' first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
+| L4 TalkBack | The button that opens a screen, then the screen's name and Back as it opens; its first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
 | L4 VoiceOver iOS | Each walk forward from the title or the heading to the line after the text: a stop with no speech, then every part in view when it opened, in order and whole, then what follows. That the walk leaves out parts out of view is asserted too, as FL-823's measurement, so that a change is noticed. |
 | L4 VoiceOver web | Section 6.1. |
 

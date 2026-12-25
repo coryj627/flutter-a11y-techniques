@@ -20,9 +20,13 @@ _TAP = "Double-tap to activate"
 
 # tool/talkback.py: identifier -> (phrases that must be spoken, phrases that
 # must not be). Every row is a whole-utterance form ("== A / B / C" in
-# tool/talkback.py's said()).
+# tool/talkback.py's said()). The button that opens a screen is pressed in its
+# own row, so the row ends with what TalkBack says as the screen opens: the
+# screen's name and its Back button. Cupertino's Back has no action of its own,
+# so TalkBack gives no hint for it (FL-303, as S06 recorded).
+_OPENS = f"== Open ferry terms / Button / {_TAP} / Ferry terms / Back / Button"
 _SCREEN = {
-    "open": ([f"== Open ferry terms / Button / {_TAP}"], []),
+    "open": ([f"{_OPENS} / {_TAP}"], []),
     "booking": ([f"== {_BOOKING}"], []),
     "boarding": ([f"== {_BOARDING}"], []),
     "done": ([f"== Done / Button / {_TAP}"], []),
@@ -33,6 +37,7 @@ TALKBACK_EXPECT = {
         for slug in ("good-material", "good-cupertino", "bad-own-controller")
         for name, row in _SCREEN.items()
     },
+    "i14-good-cupertino-open": ([_OPENS], []),
     "i14-good-controls-inside-booking": ([f"== {_BOOKING}"], []),
     "i14-good-controls-inside-save-booking": ([f"== Save Booking / Button / {_TAP}"], []),
     "i14-good-controls-inside-continue": ([f"== Continue / Button / {_TAP}"], []),
@@ -44,8 +49,8 @@ TALKBACK_EXPECT = {
 
 TALKBACK_METHOD = (
     "On each example that opens a screen, TalkBack's focus on its button, the button pressed with "
-    "ACTION_CLICK, eight seconds for TalkBack to finish with the new screen, then "
-    "ACTION_ACCESSIBILITY_FOCUS on the first two parts of the text and on Done; on each other "
+    "ACTION_CLICK, eight seconds for TalkBack to finish with the new screen, whose name and Back "
+    "button it says in the opening button's row, then ACTION_ACCESSIBILITY_FOCUS on the first two parts of the text and on Done; on each other "
     "example the same action on the parts named. A marker is logged before each, and what TalkBack "
     "says until the next marker is credited to it. Speech is read from TalkBack's verbose log. "
     "Each walk is judged whole: a wrong reading fails for good, and only a walk shown to be "
