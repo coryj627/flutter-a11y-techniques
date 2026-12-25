@@ -295,6 +295,8 @@ async function run(fail, more = {}) {
   let now = null;
   const command = (row) => vo.call('command', async () => {
     now = row;
+    const done = rows[rows.indexOf(row) - 1];
+    if (done && !lines.some((l) => l.includes(`-${done} [verdict `))) throw new Error('the row before was not printed first');
     const during = sc.during?.[row] ?? [];
     sayAll(during);
     if (during.length) await vo.sleep(during.length * poll);

@@ -328,9 +328,10 @@ The probe is in
   the bar by VoiceOver's moves, going back from the bar stops at the page's
   last text, "Activations: 0", and goes no further. Forward from there
   starts after the title. In `bad-no-bypass` the title met first is still
-  "Home". So it was in sixteen openings of sixteen on the speech test's
+  "Home". So it was in twenty openings of twenty on the speech test's
   own path (`voiceover-ios_first_run.md`, `ios_back_swipe.txt`, and the
-  committed transcript, `docs/evidence/I15/voiceover-ios.md`). The next way
+  committed transcript, `docs/evidence/I15/voiceover-ios.md`, which two
+  runs gave alike). The next way
   back, after a walk forward, reaches the title and Back. The speech test
   accepts the whole page or this form on the first walk, and nothing else;
   on the second only the whole page.
