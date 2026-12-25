@@ -47,10 +47,11 @@ function start(page, slug) {
 const begin = keepAttempts(test, abortedRecord);
 
 // The time limit of a test is the config's 3 minutes. The longest walk,
-// good-cupertino's, takes 66 s if no hint comes at all: 17 s for the wait
-// after the click (longestWait of a page's name of 180 characters), 31 s
-// for those after its seven stops before the last (longestWait of their
-// longest forms), and 18 s for its rows. VoiceOver's start and the page's
+// good-cupertino's, takes some 60 s if no hint comes at all. longestWait,
+// which holds each row but the last too, gives 58 s: 17 s for the click,
+// with a page's name of 180 characters, and 41 s for its eight other
+// commands before the last, by their longest forms (giving focus again as
+// the start's). The last row is 2 s. VoiceOver's start and the page's
 // lookups, each with a limit of its own, come before it.
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {

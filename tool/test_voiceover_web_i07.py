@@ -32,7 +32,7 @@ from test_vo_listener import STAND_IN  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
 SLIDERS = ["good-material", "good-cupertino", "bad-stuck-step", "bad-next-value"]
-LONGEST_MS = 66_000  # the longest walk with no hint at all, as the spec says beside its time limit
+LONGEST_MS = 60_000  # the longest walk with no hint at all, as the spec says beside its time limit
 MOVED = ("good-material", "good-cupertino", "bad-next-value")  # those the key changes
 SLUGS = [*SLIDERS, "bad-no-adjust"]
 WALKS = os.environ.get("I07_WALKS", os.path.join(VO, "i07_vo_walks.js"))
@@ -179,7 +179,7 @@ async function run(fail, more = {}) {
     if (n === 'START') sayAll(sc.quiet ?? [], msOf(n));
   });
   const notes = [];
-  const readPhrase = sc.takesBack ? vo.call('read', () => queue.filter((q) => q.at <= vo.now()).at(-1)?.phrase ?? 'before') : vo.readPhrase;
+  const readPhrase = sc.takesBack ? vo.call('read', () => queue.filter((q) => q.at <= vo.now()).at(-1)?.phrase ?? 'before', sc.readMs ?? 0) : vo.readPhrase;
   let error = 'an expectation failed';
   try {
     await vo.run(w.walk({
@@ -729,9 +729,10 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
         # or at its limit, which is noted.
         for slug in SLUGS:
             for focus in ([True], [False, True]):
-                for pause in (1600, self.LONG_PAUSE):
-                    with self.subTest(slug=slug, focus=focus, pause=pause):
-                        got = run(slug, takesBack=self.WEB_AREA, focus=focus, pause=pause)
+                # With slow reads, the first ends after the click was made.
+                for pause, read in ((1600, 0), (self.LONG_PAUSE, 0), (1600, 400)):
+                    with self.subTest(slug=slug, focus=focus, pause=pause, read=read):
+                        got = run(slug, takesBack=self.WEB_AREA, focus=focus, pause=pause, readMs=read)
                         self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
                         self.assertEqual((got["taken"], got["notes"]), ([], []))
 
@@ -763,13 +764,14 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
 
     def test_no_hint_at_all_costs_time_and_nothing_else(self):
         for slug in SLUGS:
-            with self.subTest(slug):
-                got = run(slug, takesBack=self.WEB_AREA, noHints=True)
-                self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
-                self.assertEqual(len(got["notes"]), len(names(slug)))
-                self.assertFalse(any("slider" in n or "Example" in n for n in got["notes"]))
-                # The sum in the spec's comment on its time limit.
-                self.assertLess(got["times"][-1]["ended"], LONGEST_MS)
+            for focus in ([True], [False, True]):
+                with self.subTest(slug=slug, focus=focus):
+                    got = run(slug, takesBack=self.WEB_AREA, focus=focus, noHints=True)
+                    self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+                    self.assertEqual(len(got["notes"]), len(names(slug)))
+                    self.assertFalse(any("slider" in n or "example" in n for n in got["notes"]))
+                    # The sum in the spec's comment on its time limit.
+                    self.assertLess(got["times"][-1]["ended"], LONGEST_MS)
 
     def test_a_hint_of_a_role_that_is_not_there_is_wrong(self):
         for hint in ("You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4.",
