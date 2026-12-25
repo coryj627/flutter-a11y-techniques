@@ -12,13 +12,17 @@
 // recorded, "You are currently on a selectable list item.", and Back's
 // tooltip (focusBack). The forms that were only guessed are gone.
 //
-// listener.js reads VoiceOver from the first move until after the last
+// listener.js reads VoiceOver from before the shop opens until after the last
 // reading of the page, beside whatever the walk awaits. A row is one move,
 // three seconds listened for from its end, a closing read, and then the
-// reading of the page. What is said after the closing read, until the next
-// move or the walk's end, is the row's too, marked late: it can make the row
-// worse, never better, and a row that closed wrong, silence included, stays
-// wrong. Every phrase and every reading is judged and held as it comes.
+// reading of the page. Before each command after the first (the click that
+// opens the shop), and before the walk ends, the walk waits for VoiceOver's
+// hint on the stop before, or for a limit (speech_end.js). What is said after
+// a row's closing read, until the next move or the walk's end, is the row's
+// too, marked late: it can make the row worse, never better, and a row that
+// closed wrong stays wrong, but for the one below. What is said before the
+// first move is no row's. Every phrase and every reading is judged and held
+// as it comes.
 //
 // The same words said again with nothing read between are heard once. No row
 // can hide behind that: a row's required phrase is never the one of the row
@@ -27,12 +31,14 @@
 //
 // A row in which only a hint or a notification was heard is incomplete: the
 // reader missed the stop's own speech. That hint can be the one of the row
-// before, read late: it is shown, and never stands for this row's speech. A
+// before, read late: it is shown, and never stands for this row's speech. So
+// is a row that had heard nothing when it closed, and then only a hint. A
 // hint after the row's own words, late or not, is the row's: one that is not
-// true of it is wrong (fits). A row that heard nothing is wrong, unless its
-// move failed.
+// true of it is wrong (fits). A row that heard nothing at all is wrong, unless
+// its move failed.
 
 import { withListener } from './listener.js';
+import { speechEnd } from './speech_end.js';
 
 export const ALL = ['good-material', 'good-cupertino', 'bad-current-looks-only', 'bad-no-landmark'];
 
@@ -318,6 +324,8 @@ const incomplete = (reason) => ({ verdict: 'incomplete', reason });
 
 /** Whether `phrase` holds something said and none of the page's speech. */
 const onlyHint = (phrase) => phrase !== '' && speech(phrase) === '';
+/** Whether `phrase` holds VoiceOver's hint on a stop: a notification can hold one of its own. */
+const holdsHint = (phrase) => !isNotification(phrase) && HINT_SENTENCES.some((re) => phrase.search(re) >= 0);
 
 /** The verdict on what was heard at `row` of `slug`, once the row has closed. */
 export function judge(slug, row, heard) {
@@ -362,9 +370,12 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
  * The verdict on a row that closed with `heard` and `judged`, after which
  * `late` was said. Late speech can only make it worse: wrong where the
  * two together are, and otherwise, for a right row, incomplete where a
- * notification was read together with page speech.
+ * notification was read together with page speech. A row that closed in
+ * silence and then heard VoiceOver's hint without the stop's words is what it
+ * would have been had the hint come in time: incomplete.
  */
 export function lateVerdict(slug, row, heard, judged, late) {
+  if (heard.length === 0 && late.every(onlyHint) && late.some(holdsHint)) return judge(slug, row, late);
   if (late.length === 0 || judged.verdict === 'wrong') return judged;
   const final = finalWrong(slug, row, [...heard, ...late]);
   if (final) return { ...final, reason: `said after the row closed: ${final.reason}` };
@@ -383,20 +394,29 @@ const heldOf = (judged) => (judged.verdict === 'wrong' || judged.verdict === 'in
   : incomplete(`the walk did not end: ${judged.reason}`));
 
 /**
- * The walk of one example, one row a stop: `move()`, listened to by
- * listener.js for three seconds from its end, then each reading of the page
- * (stateOf's names, in order). The row's verdict so far is held before its
+ * The walk of one example. First each of `start`, called with `command`,
+ * which wraps what it sends (openShop, focusBack); then one row a stop:
+ * `move()`, listened to by listener.js for three seconds from its end, then
+ * each reading of the page (stateOf's names, in order). After each command
+ * comes speech_end.js's wait. The row's verdict so far is held before its
  * move, on every phrase, late ones too, when the row closes and after each
  * reading. A row is printed inside the next row's action, before its move, or
  * once the listener has stopped: only then can nothing more be heard of it.
  * So whatever throws after something wrong, the attempt's afterEach prints it
  * (vo_attempts.js), and a passing retry cannot hide it. Returns [row, verdict]
- * pairs. `readPhrase`, `wait` and `now` are listener.js's.
+ * pairs. `readPhrase`, `wait` and `now` are listener.js's, `note` is
+ * speech_end.js's.
  */
-export async function walk({ browser, slug, log, readPhrase, wait, now = Date.now, move, observe }) {
+export async function walk({ browser, slug, log, start, readPhrase, wait, now = Date.now, note, move, observe }) {
   const verdicts = [];
   let settle = () => {};
-  await withListener({ readPhrase, wait, now }, async (ear) => {
+  const end = speechEnd({ readPhrase, now, note });
+  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+    const finished = () => end.finished(() => ear.quiet(1, 1));
+    for (const step of start) {
+      await step(end.command);
+      await finished();
+    }
     for (const row of rowsOf(slug)) {
       const heard = [];
       const late = [];
@@ -413,12 +433,12 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
       await ear.row((phrase, isLate) => {
         (isLate ? late : heard).push(phrase);
         hold();
-      }, () => {
+      }, end.command(() => {
         settle();
         settle = () => {};
         hold();
         return move();
-      }, LISTEN_MS);
+      }), LISTEN_MS);
       closed = judge(slug, row, heard);
       hold();
       for (const name of names) {
@@ -430,6 +450,7 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
         log.print(recordOf(judged), row);
         verdicts.push([row, judged]);
       };
+      await finished();
     }
   });
   settle();
@@ -439,6 +460,16 @@ export async function walk({ browser, slug, log, readPhrase, wait, now = Date.no
 /** How long a row is listened for from the end of its move. */
 const LISTEN_MS = 3000;
 
+/** How long a lookup of the start may take: a control that is not found ends the attempt then. */
+const LOOKUP = { timeout: 10000 };
+
+/** Opens the shop of `slug`: a real click, which also puts keyboard focus in the page. */
+export async function openShop(page, slug, command) {
+  const button = page.locator(`[flt-semantics-identifier="i16-${slug}-open"]`);
+  await command(() => button.click(LOOKUP))();
+  await page.getByText(TEXTS['Watering cans'], { exact: true }).waitFor(LOOKUP);
+}
+
 /**
  * Puts DOM focus on Back, where the walk starts. While Back's tooltip is
  * open, Chromium names the button "Back" twice. The first recording looked
@@ -447,11 +478,14 @@ const LISTEN_MS = 3000;
  * pointer to Back was not seen; the page opens with focus there, and the
  * pointer seems to follow VoiceOver's cursor.) So the pointer is moved away
  * first, Back is found with its tooltip open too, and a Back that is not
- * found fails the attempt after ten seconds and not after three minutes.
+ * found fails the attempt after ten seconds and not after three minutes. It
+ * is found before the command, so that the command is sent when it is noted.
  */
-export async function focusBack(page) {
+export async function focusBack(page, command) {
   await page.mouse.move(500, 600);
-  await page.getByRole('button', { name: 'Back' }).focus({ timeout: 10000 });
+  const button = page.getByRole('button', { name: 'Back' });
+  await button.waitFor(LOOKUP);
+  await command(() => button.focus(LOOKUP))();
 }
 
 /** One move of VoiceOver's cursor, which returns as soon as the key is sent (see the top of this file). */

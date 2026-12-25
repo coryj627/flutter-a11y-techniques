@@ -302,11 +302,15 @@ No status in this technique rests on this table.
 
 Chromium only. The walk starts with DOM focus on Back and moves with
 `voiceOver.next({ capture: false })` from stop to stop, one move a row, to the
-page's line of text. VoiceOver is read from the first move to the end of the
-walk, whatever else the walk is doing (`web_tests/vo/listener.js`). A row
-closes three seconds after its move, and then the page the shop shows is read.
-What is said later, up to the next move, is still that row's, shown as
-"[late]": it can make the row worse and never supplies what the row missed.
+page's line of text. VoiceOver is read from before the shop opens to the end
+of the walk, whatever else the walk is doing (`web_tests/vo/listener.js`).
+After the click that opens the shop, each command waits for VoiceOver's hint
+on the stop before, or for a limit made from the length of what was said
+(`web_tests/vo/speech_end.js`). A row closes three seconds after its move, and
+then the page the shop shows is read. What is said later, up to the next move
+or the walk's end, for which the walk waits in the same way, is still that
+row's, shown as "[late]": it can make the row worse and never supplies what
+the row missed. What is said before the first move is no row's.
 Every phrase is compared whole with `EXPECTED` (`web_tests/vo/i16_vo_walks.js`)
 as it comes, after VoiceOver's hints are taken out.
 
@@ -325,7 +329,8 @@ notification was read together with page speech, after which the row is
 recorded again.
 
 A row that heard only a hint or a notification is incomplete and is recorded
-again; one that heard nothing is wrong. The landmark's name is required on the
+again, also where the hint came after the row had closed in silence; one that
+heard nothing at all is wrong. The landmark's name is required on the
 way in and on the way out.
 
 Every role a hint may name is one that a recording has: those of the first

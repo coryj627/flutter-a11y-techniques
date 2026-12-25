@@ -4,7 +4,7 @@
 // docs/specs/I16-breadcrumb.md. Runs against the release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, exampleHeading, technique } from './support/techniques.js';
-import { TEXTS, focusBack, observeOf, rowsOf, stateOf, treeOf } from './vo/i16_vo_walks.js';
+import { TEXTS, focusBack, observeOf, openShop as openForWalk, rowsOf, stateOf, treeOf } from './vo/i16_vo_walks.js';
 
 const { open } = technique('I16', { ready: exampleHeading, settle: 600 });
 
@@ -535,7 +535,9 @@ for (const [platform, expected] of Object.entries(PLATFORMS)) {
 test('the VoiceOver walk starts on Back, also while the tooltip of Back is open', async ({ page }) => {
   // The first recording lost three attempts to the tooltip (focusBack).
   for (const slug of SLUGS) {
-    await openShop(page, slug);
+    await open(page, slug);
+    await openForWalk(page, slug, (send) => send);
+    await onPage(page, 'Watering cans');
     await crumb(page, slug, 'Garden').focus();
     expect(await focused(page), slug).toBe('button Garden');
     // The pointer comes to Back and opens its tooltip, as it was open then.
@@ -543,7 +545,7 @@ test('the VoiceOver walk starts on Back, also while the tooltip of Back is open'
     await page.mouse.move(x + width / 2, y + height / 2);
     // What the first recording waited for is no longer there.
     await expect(page.getByRole('button', { name: 'Back', exact: true }), slug).toHaveCount(0);
-    await focusBack(page);
+    await focusBack(page, (send) => send);
     await expect(page.getByRole('button', { name: 'Back', exact: true }), slug).toBeFocused();
   }
 });

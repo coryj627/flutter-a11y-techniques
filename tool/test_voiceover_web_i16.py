@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -366,7 +367,8 @@ class WrongIsFinal(unittest.TestCase):
 # The real walk under the stand-in clock. `rows` says what each row's stop
 # says, [[phrase, ms after the move began], ...], its own words 100 ms after
 # it if not given; `during` what is said while its page is read; `page` what
-# that reading gives. The rest is standIn's. A passing retry of every example
+# that reading gives. The start's two commands say 'the shop' and 'on Back',
+# which are no row's. The rest is standIn's. A passing retry of every example
 # follows. `saw` is whether the walk was given what the scenario calls wrong.
 WALK = r"""
 import { keepAttempts } from __ATTEMPTS__;
@@ -391,9 +393,12 @@ async function walkOf({ slug = 'good-material', rows = {}, during = {}, page = {
     return moved();
   };
   const read = vo.call('page', async () => page[names[n]] ?? w.stateOf(slug, names[n]).page, pageMs);
+  const start = [['click', 'the shop'], ['focus', 'on Back']].map(([name, phrase]) => (command) =>
+    command(vo.call(name, () => { vo.say(phrase, 100); }, 50))());
+  const notes = [];
   const observe = { page: () => { for (const [phrase, at] of during[names[n]] ?? []) vo.say(phrase, at); return read(); } };
   try {
-    verdicts = await vo.run(w.walk({ browser: 'chromium', slug, log, readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now, move, observe }));
+    verdicts = await vo.run(w.walk({ browser: 'chromium', slug, log, start, readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now, note: (n) => { notes.push(n); }, move, observe }));
     log.done();
   } catch (e) { error = e.message; }
   await hook({}, { status: error ? 'failed' : 'passed', error: { message: error } });
@@ -407,7 +412,7 @@ async function walkOf({ slug = 'good-material', rows = {}, during = {}, page = {
     }
   }
   console.log = log0;
-  return { lines, own: lines.slice(0, first), events, held, error, calls: vo.calls, end: vo.now(), rows: n + 1,
+  return { lines, own: lines.slice(0, first), events, held, notes, error, calls: vo.calls, end: vo.now(), rows: n + 1,
     verdicts: verdicts && Object.fromEntries(verdicts.map(([r, v]) => [r, v.verdict])) };
 }
 const wrongRows = (got, slug) => [...new Set(got.own.filter((l) => l.includes('[verdict wrong]')).map((l) => l.match(/chromium (\S+)/)[1].slice(slug.length + 1)))];
@@ -559,20 +564,81 @@ class TheWalkItself(WalkCase):
         got = json.loads(node("""
 const asked = [];
 await w.focusBack({ mouse: { move: async (...at) => { asked.push(['pointer', ...at]); } },
-  getByRole: (role, o) => ({ focus: async (f) => { asked.push([role, o, f]); } }) });
+  getByRole: (role, o) => ({ waitFor: async (f) => { asked.push(['found', role, o, f]); }, focus: async (f) => { asked.push(['focus', f]); } }) },
+  (send) => () => { asked.push('command'); return send(); });
 console.log(JSON.stringify(asked));"""))
         # Not `exact`: with its tooltip open the button is named "Back" twice.
-        self.assertEqual(got, [["pointer", 500, 600], ["button", {"name": "Back"}, {"timeout": 10000}]])
-        with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
-            spec = f.read()
-        self.assertEqual(spec.count("await focusBack(page);"), 1)
-        self.assertNotIn(".focus(", spec)
+        # Found before the command, which is then sent when it is noted.
+        limit = {"timeout": 10000}
+        self.assertEqual(got, [["pointer", 500, 600], ["found", "button", {"name": "Back"}, limit], "command", ["focus", limit]])
 
-    def test_the_spec_sends_no_command_but_moveNext(self):
+    def test_the_shop_opens_with_a_click_that_is_a_command(self):
+        got = json.loads(node("""
+const asked = [];
+await w.openShop({ locator: (l) => ({ click: async (f) => { asked.push(['click', l, f]); } }),
+  getByText: (text) => ({ waitFor: async (f) => { asked.push(['shown', text, f]); } }) }, 'good-material',
+  (send) => () => { asked.push('command'); return send(); });
+console.log(JSON.stringify(asked));"""))
+        limit = {"timeout": 10000}
+        self.assertEqual(got, ["command", ["click", '[flt-semantics-identifier="i16-good-material-open"]', limit],
+                               ["shown", "Three cans are in stock.", limit]])
+
+    def test_the_spec_sends_and_reads_nothing_past_the_walk(self):
         with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
             spec = f.read()
-        self.assertIn("moveNext(voiceOver)", spec)
-        self.assertNotRegex(spec, r"voiceOver\.\w+\(")
+        self.assertIn("start: [(command) => openShop(page, slug, command), (command) => focusBack(page, command)],", spec)
+        self.assertIn("move: () => moveNext(voiceOver),", spec)
+        self.assertIn("readPhrase: lastPhrase,", spec)
+        self.assertEqual(spec.count("lastPhrase"), 2, "imported, and given to the walk")
+        self.assertNotRegex(spec, r"voiceOver\.\w+\(|\.focus\(|\.click\(|\.press\(|waitUntilQuiet")
+
+    def test_the_time_limit_holds_every_wait_at_its_longest(self):
+        waits = json.loads(node(f"""const s = await import({json.dumps(os.path.join(VO, "speech_end.js"))});
+console.log(JSON.stringify(w.ALL.map((x) => [w.rowsOf(x).length,
+  s.longestWait([...w.rowsOf(x).map((r) => w.EXPECTED[x][r][0][0]), 'Back button', 'Back button'])])));"""))
+        # The sum in the spec's comment, and 180 s in playwright.config.js.
+        self.assertEqual(max(wait for _, wait in waits), 54400)
+        self.assertEqual(max(wait + 3000 * rows + 4 * 10000 for rows, wait in waits), 121400)
+        with open(os.path.join(VO, "playwright.config.js")) as f:
+            self.assertRegex(f.read(), r"\btimeout: 3 \* 60 \* 1000,")
+
+    def test_what_is_said_before_the_first_move_is_no_rows(self):
+        got = walk()
+        self.assertTrue(any(c.get("gave") == "on Back" for c in got["calls"]))
+        self.assertFalse([l for l in got["lines"] if "on Back" in l or "the shop" in l])
+
+    def test_a_wait_that_ends_at_its_limit_is_noted_without_speech_and_fails_nothing(self):
+        got = walk()  # No hint in it at all: a wait after each of its commands.
+        self.assertEqual(set(got["verdicts"].values()), {"right"})
+        self.assertEqual(len(got["notes"]), 2 + len(EXPECTED["good-material"]))
+        for note in got["notes"]:
+            self.assertRegex(note, r"^no help \d+ ms after the command, the last words \d+ characters$")
+
+    def test_the_move_after_a_silent_one_waits_for_the_limit(self):
+        # The hint of the row before does not stand for the silent one's.
+        for row, before in (("garden", "home"), ("list-end", "current")):
+            with self.subTest(row=row):
+                rows = {r: [[lists[0][0], 100], [own_hint("good-material", r), 1500]] for r, lists in EXPECTED["good-material"].items()}
+                got = walk(rows={**rows, row: []})
+                moves = [c["began"] for c in got["calls"] if c["name"] == "move"]
+                at = list(EXPECTED["good-material"]).index(row)
+                limit = 3000 + 75 * len(rows[before][0][0])
+                self.assertGreaterEqual(moves[at + 1] - moves[at], limit)
+                self.assertLess(moves[at + 1] - moves[at], limit + 500)
+
+    def test_a_lone_hint_said_after_a_silent_row_closed_is_incomplete(self):
+        for row in ("title", "garden", "current", "text"):
+            for hint in (HINT, own_hint("good-material", row)):
+                with self.subTest(row=row, hint=hint):
+                    got = walk(rows={row: []}, during={row: [[hint, 50]]}, pageMs=400)
+                    line = first_line(got, "good-material", row)
+                    self.assertIn("[verdict incomplete]", line)
+                    self.assertIn("[late] You are currently on", line)
+                    self.assert_rescued(got, "good-material")
+
+    def test_the_last_rows_hint_is_waited_for(self):
+        got = walk(rows={"text": [["Three cans are in stock.", 100], [HINT, 4200]]})
+        self.assert_fails(got, "good-material", "text")
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -593,10 +659,17 @@ class LateSpeech(unittest.TestCase):
         # What the row missed, said after it.
         self.assertEqual(self.late([], right), "wrong")
         self.assertEqual(self.late([HINT], right), "incomplete")
+        # The hint without the words is incomplete, late or not; what else
+        # comes after silence does not better it.
+        self.assertEqual(self.late([], [HINT]), "incomplete")
+        self.assertEqual(self.late([], [NOTIFICATION, HINT]), "incomplete")
+        for late in ([NOTIFICATION], [MIXED], [HINT] + right, [HINT, "Back button"], [HINT, MIXED]):
+            self.assertEqual(self.late([], late), "wrong", late)
 
 
 # Every row of every example closing wrong in each way, then each kind of
-# late phrase, said while the page is read.
+# late phrase, said while the page is read. A hint after silence is left out:
+# the row is then one of a lone hint (TheWalkItself, LateSpeech).
 CLOSED_WRONG = r"""
 const [HINT, NOTIFICATION, MIXED] = __PHRASES__;
 const weak = []; const lines = {}; let n = 0;
@@ -605,6 +678,7 @@ for (const slug of w.ALL) for (const row of w.rowsOf(slug)) {
   const kinds = { silence: [], stray: [['Back button', 100]], twice: [[own, 100], ['', 300], [own, 500]],
     'after a notification': [[MIXED, 100], [own, 300], ['', 500], [own, 700]] };
   for (const [kind, says] of Object.entries(kinds)) for (const late of [HINT, NOTIFICATION, MIXED, own, '']) {
+    if (kind === 'silence' && late === HINT) continue;
     const got = await walkOf({ slug, rows: { [row]: says }, during: { [row]: [[late, 50]] }, pageMs: 400, retry: late === MIXED && kind === 'silence' });
     n += 1;
     if (got.verdicts?.[row] !== 'wrong' || !wrongRows(got, slug).includes(row)) weak.push([slug, row, kind, late]);
@@ -620,7 +694,7 @@ class ARowThatClosedWrongStaysWrong(unittest.TestCase):
     def test_no_late_phrase_weakens_it_and_a_passing_retry_does_not_hide_it(self):
         got = walk_node(CLOSED_WRONG.replace("__PHRASES__", json.dumps([HINT, NOTIFICATION, MIXED])))
         rows = sum(len(EXPECTED[s]) for s in SLUGS)
-        self.assertEqual(got["n"], rows * 4 * 5)
+        self.assertEqual(got["n"], rows * (4 * 5 - 1))
         self.assertEqual(got["weak"], [])
         self.assertEqual(len(got["lines"]), rows)
         for key, lines in got["lines"].items():
@@ -644,6 +718,82 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
     def test_a_timeout_is_named(self):
         self.assertIn("locator.focus: Timeout 30000ms exceeded",
                       node("console.log(w.abortedRecord('chromium', 'x', 'locator.focus: Timeout 30000ms exceeded.'));"))
+
+
+# A made-up VoiceOver that says nothing of a stop whose command came before the
+# hint of the stop before, only its hint: a stand-in for what the recordings of
+# 2026-12-25 lost, not a claim about how VoiceOver works. The hint comes 3.6 s
+# after the words: later than the walk's own three seconds, sooner than any
+# limit of speech_end.js.
+DROPPING = r"""
+__STAND_IN__
+const HINTS = __HINTS__; const log0 = console.log; const out = [];
+for (const [path, slug] of __RUNS__) {
+  const w = await import(path);
+  const vo = standIn();
+  const names = ['click', 'focus', ...w.rowsOf(slug)]; const sent = []; const lost = [];
+  let told = []; let hintAt = 0;
+  const send = async () => {
+    const name = names[sent.length]; const t = vo.now();
+    sent.push(t);
+    told = told.filter((p) => p.at <= t);
+    if (t < hintAt) lost.push(name);
+    told.push({ at: t + 20, phrase: t < hintAt ? '' : w.EXPECTED[slug][name]?.[0][0] ?? `${name}, before the rows` });
+    hintAt = t + 3620;
+    told.push({ at: hintAt, phrase: HINTS[slug][name] ?? HINTS[slug].home });
+    await vo.sleep(300);
+  };
+  const lines = []; const log = { hold() {}, print: (l) => { lines.push(l); } };
+  const verdicts = await vo.run(w.walk({ browser: 'chromium', slug, log, start: [(c) => c(send)(), (c) => c(send)()],
+    readPhrase: vo.call('read', () => told.findLast((p) => p.at <= vo.now())?.phrase ?? 'before'), wait: vo.wait, now: vo.now,
+    move: send, observe: { page: async () => w.stateOf(slug, names[sent.length - 1]).page } }));
+  out.push({ names, lost, sent, end: vo.now(), verdicts: Object.fromEntries(verdicts.map(([r, v]) => [r, v.verdict])) });
+}
+log0(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class EachCommandWaitsForTheHint(unittest.TestCase):
+    WAIT = "const finished = () => end.finished(() => ear.quiet(1, 1));"
+
+    def runs(self, runs):
+        """One walk for each (waits left out, slug): the walks file, with those waits taken out of it."""
+        with open(WALKS) as f:
+            source = f.read()
+        self.assertEqual(source.count(self.WAIT), 1)
+        source = source.replace("from './", f"from '{os.path.realpath(VO)}/")
+        with tempfile.TemporaryDirectory() as folder:
+            paths = []
+            for i, (skip, slug) in enumerate(runs):
+                paths.append([os.path.join(folder, f"walks{i}.mjs"), slug])
+                with open(paths[-1][0], "w") as f:
+                    f.write(source.replace(self.WAIT, f"let nth = 0; const finished = () => ({json.dumps(skip)}.includes(nth++) "
+                                                      "? undefined : end.finished(() => ear.quiet(1, 1)));"))
+            hints = {s: {r: own_hint(s, r) for r in EXPECTED[s]} for s in SLUGS}
+            return json.loads(node(DROPPING.replace("__STAND_IN__", STAND_IN).replace("__HINTS__", json.dumps(hints))
+                                   .replace("__RUNS__", json.dumps(paths))))
+
+    def test_with_the_waits_no_stop_loses_its_words_and_without_them_each_does(self):
+        for slug, (new, old) in zip(SLUGS, zip(*[iter(self.runs([(skip, s) for s in SLUGS for skip in ([], list(range(20)))]))] * 2)):
+            with self.subTest(slug=slug):
+                self.assertEqual(new["lost"], [])
+                self.assertEqual(set(new["verdicts"].values()), {"right"})
+                for a, b in zip(new["sent"], new["sent"][1:]):
+                    self.assertGreaterEqual(b - a, 3620)
+                    self.assertLess(b - a, 3620 + 200)
+                self.assertGreaterEqual(new["end"] - new["sent"][-1], 3620)
+                self.assertEqual(old["lost"], old["names"][1:])
+                self.assertNotIn("right", old["verdicts"].values())
+
+    def test_one_wait_left_out_is_caught_for_each_command(self):
+        for slug in SLUGS:
+            names = ["click", "focus", *EXPECTED[slug]]
+            for n, got in enumerate(self.runs([([n], slug) for n in range(len(names) - 1)])):
+                with self.subTest(slug=slug, before=names[n + 1]):
+                    self.assertEqual(got["lost"][:1], [names[n + 1]])
+                    if n > 0:
+                        self.assertNotEqual(got["verdicts"][names[n + 1]], "right")
 
 
 # A stand-in for Playwright's page, which counts its calls.

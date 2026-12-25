@@ -77,7 +77,9 @@ VOICEOVER_IOS_METHOD = (
 VOICEOVER_WEB_METHOD = (
     "On the deepest page of each example's shop, DOM focus on Back, then `voiceOver.next({ capture: false })` "
     "from stop to stop, one move a row, to the page's line of text. VoiceOver's last phrase is read over "
-    "AppleScript every 50 ms from the first move to the end of the walk, whatever else the walk is doing. "
+    "AppleScript every 50 ms from before the shop opens to the end of the walk, whatever else the walk is "
+    "doing. After the click that opens the shop, each command waits for VoiceOver's hint on the stop before, "
+    "or for a limit. "
     "A row closes three seconds after its move; what is said after that is still the row's (\"[late]\"). "
     "Every phrase is judged whole, and with it the page the shop shows once the row has closed. A wrong "
     "phrase or reading fails for good; only an attempt cut short, or one that heard only a hint, with "
