@@ -14,6 +14,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,6 +46,7 @@ OTHER = [LIST, f"{LIST}.", f"You are currently on a list, inside of web content.
          # I16's and I13's: neither may be cut in two and read as speech.
          "You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4."]
 WRONG = "Back button"
+COMMANDS = ("click", "startOnBack", "focusNext", "activate", "moveNext", "movePrevious")
 
 NEXT = ["Next slide button Recipes of the week group"]
 TWO = "Slide 2 of 5"
@@ -91,6 +93,13 @@ import * as w from __WALKS__;
 import { keepAttempts } from __ATTEMPTS__;
 __STAND_IN__
 const RIGHT = __RIGHT__;
+const ON = __ON__;
+// VoiceOver's hint for the stop that `p` is read on; null for a hint.
+const hintOf = (p) => {
+  if (/^(To|You are currently) |^$/.test(p)) return null;
+  const level = /^heading level (.)/.exec(p);
+  return ON[level ? `heading ${level[1]}` : /button( Recipes of the week group)?$/.test(p) ? 'button' : p.endsWith('group') ? 'group' : 'text'][0];
+};
 const MS = { next: 3000, step: 5000, walk: 1200, turn: 5000 };
 async function run(sc, more = {}) {
   const { slug } = sc;
@@ -107,9 +116,41 @@ async function run(sc, more = {}) {
   if (more.beside) vo.say(more.beside.phrase, more.beside.at);
   const said = (key) => sc.say?.[key] ?? RIGHT[slug][key];
   let slide = 1; let moves = 0; let states = 0;
-  const speak = (phrases, from = 0) => phrases.forEach((p, i) => sayAt(p, from + (i + 0.5) * poll));
+  // With `drops`, a VoiceOver that says each stop's words, 75 ms a character
+  // and 1.3 s, and its hint 1.5 s later, as late as speech_end.js waits for
+  // it; and that takes back the words of a command sent while it was still
+  // saying the stop before. A stand-in for what a probe saw
+  // (docs/evidence/probes/c27), no claim about how VoiceOver works.
+  // `early`: the commands sent before that hint, by number and name.
+  const early = []; let sent = 0; let pending = []; let busy = { words: 0, all: 0 };
+  const stop = (name, words, { from = 300, hint = hintOf(words) } = {}) => {
+    const t = vo.now();
+    if (t < busy.all) early.push([sent, name]);
+    sent += 1;
+    pending = pending.filter((p) => p.at <= t);
+    pending.push({ at: t + from, phrase: t < busy.words ? '' : words });
+    const ends = t + from + 75 * words.length + 1300;
+    if (hint) pending.push({ at: ends + 1500, phrase: hint });
+    busy = { words: ends, all: hint ? ends + 1500 : ends };
+  };
+  const dropping = () => pending.filter((p) => p.at <= vo.now()).at(-1)?.phrase ?? 'before';
+  // In a sweep each stop's hint comes too, once its row has closed: else
+  // every wait would last to its limit.
+  const speak = (phrases, from = 0) => {
+    phrases.forEach((p, i) => sayAt(p, from + (i + 0.5) * poll));
+    if (more.hints && phrases.length === 1 && hintOf(phrases[0])) sayAt(hintOf(phrases[0]), from + 1500);
+  };
+  // What the commands before the first row say: of no row.
+  const notes = [];
+  const begun = (p, name) => {
+    if (sc.drops) { stop(name, p); return; }
+    vo.say(p, 0.5 * poll);
+    if (!sc.noHints) vo.say(hintOf(p), 0.5 * poll + 1000);
+  };
   // One command of `key`: what it says, and then the row's late speech.
   const command = async (key, phrases, last, after = 0) => {
+    // The step is announced four seconds after it, with the button's hint.
+    if (sc.drops) { stop(key, phrases[0], key === 'step' ? { from: 4000, hint: ON.button[0] } : {}); return; }
     const beside = sc.during?.[key] ?? [];
     speak(beside);
     if (beside.length) await vo.sleep(beside.length * poll);
@@ -127,15 +168,19 @@ async function run(sc, more = {}) {
     const now = all[moves++] ?? [];
     return command('walk', [].concat(now), moves === all.length, sc.after);
   };
+  const hears = vo.call('read', dropping, more.readMs ?? 0);
   const attempt = async () => {
     try {
       await vo.run(w.walk({
         browser: 'chromium', slug, log: begin('chromium', slug), now: vo.now, wait: vo.wait,
         readPhrase: async () => {
-          const phrase = await vo.readPhrase();
+          const phrase = await (sc.drops ? hears() : vo.readPhrase());
           if (sc.deaf && states > 1) throw new Error('AppleScript failed');
           return phrase;
         },
+        note: (n) => { notes.push([n, vo.now() - vo.calls.findLast((c) => __COMMANDS__.includes(c.name)).began]); },
+        click: vo.call('click', () => begun('heading level 2 Example', 'click'), 20),
+        startOnBack: vo.call('startOnBack', () => begun('Back button', 'startOnBack'), 20),
         focusNext: vo.call('focusNext', () => command('next', said('next'), true)),
         arm: vo.call('arm', () => {}, 20),
         activate: vo.call('activate', () => { slide = 2; return command('step', said('step'), true); }, 20),
@@ -161,7 +206,7 @@ async function run(sc, more = {}) {
   const good = !error && verdicts.every((l) => l.includes('[verdict right]'));
   await hook({}, good ? { status: 'passed' } : { status: 'failed', error: error ?? { message: 'an expectation failed' } });
   console.log = log0;
-  return { lines, told, calls: vo.calls, error: error?.message ?? null, end: vo.now() };
+  return { lines, told, notes, early, sent, calls: vo.calls, error: error?.message ?? null, end: vo.now() };
 }
 const rowsOf = (l) => l.split(' [verdict ')[0].split('-').at(-1);
 const verdictOf = (l) => l.split(' [verdict ')[1].split(']')[0];
@@ -186,12 +231,12 @@ for (const sc of __SCENARIOS__) {
       if (fail < 0) throw new Error(`no call ${sc.fail}`);
     }
     const at = sc.failAt ?? fail;
-    const got = await run(sc, { fail: at, slow: sc.slow ? { call: at, ms: sc.slow } : null });
-    console.log(JSON.stringify({ lines: got.lines, error: got.error, calls: got.calls }));
+    const got = await run(sc, { fail: at, slow: sc.slow ? { call: sc.slowAt ?? at, ms: sc.slow } : null });
+    console.log(JSON.stringify({ lines: got.lines, error: got.error, calls: got.calls, notes: got.notes, end: got.end, early: got.early, sent: got.sent }));
     continue;
   }
   // One wait and two reads, as in the listener's own sweep.
-  const time = { pollMs: 500, readMs: 100, looks: 'turns' };
+  const time = { pollMs: 500, readMs: 100, looks: 'turns', hints: true };
   const plain = (await run(sc, time)).calls;
   const ways = [{}];
   plain.forEach((c, n) => {
@@ -229,7 +274,8 @@ for (const sc of __SCENARIOS__) {
       }
       const read = got.calls.findIndex((c) => c.name === 'read' && !c.failed && c.looked >= at && c.looked < at + insert.stands);
       const last = got.calls.filter((c) => c.name !== 'read' && c.name !== 'wait').at(-1);
-      if (read < 0 && last && at <= last.ended + (last.name === 'readState' ? 0 : 1200)) say('no read heard it');
+      // A failure before the first row ends the attempt at once.
+      if (read < 0 && last && rowsBegun(got.calls).length > 0 && at <= last.ended + (last.name === 'readState' ? 0 : 1200)) say('no read heard it');
       const want = read < 0 ? null : rowsBegun(got.calls.slice(0, read)).at(-1) ?? null;
       const shown = (l) => l.slice(l.indexOf(' | ') + 3).split(/ \((?:right|wrong|incomplete): /)[0];
       const found = rows.flatMap((l) => Array(shown(l).split(sc.x).length - 1).fill(rowsOf(l)));
@@ -253,10 +299,10 @@ def stop_of(phrase):
     return "group" if phrase.endswith("group") else "text"
 
 
-def run_all(scenarios, limit=600):
+def run_all(scenarios, limit=600, walks=None):
     """What each of `scenarios` gave, all run by one node process."""
-    code = (RUNNER.replace("__WALKS__", json.dumps(WALKS)).replace("__ATTEMPTS__", json.dumps(ATTEMPTS))
-            .replace("__STAND_IN__", STAND_IN).replace("__RIGHT__", json.dumps(RIGHT))
+    code = (RUNNER.replace("__WALKS__", json.dumps(walks or WALKS)).replace("__ATTEMPTS__", json.dumps(ATTEMPTS))
+            .replace("__STAND_IN__", STAND_IN).replace("__RIGHT__", json.dumps(RIGHT)).replace("__ON__", json.dumps(ON)).replace("__COMMANDS__", json.dumps(COMMANDS))
             .replace("__SCENARIOS__", json.dumps(scenarios)))
     # On stdin: Linux allows one argument 128 KiB.
     out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True,
@@ -329,7 +375,7 @@ class TheWalk(WalkCase):
             want = [name for key, said in RIGHT[slug].items() for name in {
                 "next": ["focusNext"], "step": ["arm", "activate", "readState"], "turn": ["readState", "readState"],
                 "walk": ["movePrevious" if said[:1] == BACK[:1] else "moveNext"] + ["moveNext"] * (len(said) - 1)}[key]]
-            self.assertEqual(made, want)
+            self.assertEqual(made, ["click", *([] if "next" in RIGHT[slug] else ["startOnBack"]), *want])
 
     def test_an_end_heard_late_stops_the_walk(self):
         # In the read before what would be the next move: that is not made.
@@ -790,6 +836,93 @@ class AWalkThatLostItsPlace(WalkCase):
         said = [own[0]] + [[ON[stop_of(a)][0], b] for a, b in zip(own, own[1:])]
         got = run(slug, say={"walk": said})
         self.assertEqual(verdicts(got)["walk"], "right", got["lines"])
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheWaitBeforeEachCommand(WalkCase):
+    """speech_end.js's, on a VoiceOver that takes a stop's words back if the
+    command came too early."""
+
+    def without_the_wait(self, folder, n):
+        """A copy of the walk in which the wait number `n` is left out, all with None."""
+        with open(WALKS, encoding="utf-8") as f:
+            source = f.read()
+        wait = "const ready = () => end.finished(() => ear.quiet(1, 1));"
+        self.assertEqual(source.count(wait), 1)
+        self.assertEqual(source.count("await ready();"), 2)
+        left_out = "true" if n is None else f"waits++ === {n}"
+        source = source.replace(wait, f"let waits = 0; const ready = async () => {{ if (!({left_out})) await end.finished(() => ear.quiet(1, 1)); }};")
+        path = os.path.join(folder, f"without_{n}.mjs")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(source.replace("from './", f"from '{os.path.dirname(WALKS)}/"))
+        return path
+
+    def test_every_command_comes_after_the_hint_of_the_stop_before(self):
+        for slug, got in zip(RIGHT, run_all([{"slug": s, "drops": True} for s in RIGHT])):
+            with self.subTest(slug):
+                self.assertEqual(got["early"], [])
+                self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
+                # Every command waited: a click, focus on Back, and the rows'.
+                self.assertEqual(got["sent"], sum(c["name"] in COMMANDS for c in got["calls"]))
+                self.assertEqual(got["notes"], [])
+
+    def test_a_walk_with_no_wait_loses_the_words(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for slug, got in zip(RIGHT, run_all([{"slug": s, "drops": True} for s in RIGHT],
+                                                walks=self.without_the_wait(folder, None))):
+                with self.subTest(slug):
+                    self.assertGreater(len(got["early"]), 0)
+                    self.assertNotEqual(set(verdicts(got).values()), {"right"}, got["lines"])
+
+    def test_each_wait_left_out_is_seen(self):
+        with tempfile.TemporaryDirectory() as folder:
+            seen = {slug: set() for slug in RIGHT}
+            for n in range(20):
+                for slug, got in zip(RIGHT, run_all([{"slug": s, "drops": True} for s in RIGHT],
+                                                    walks=self.without_the_wait(folder, n))):
+                    seen[slug] |= {tuple(e) for e in got["early"]}
+            for slug, got in zip(RIGHT, run_all([{"slug": s, "drops": True} for s in RIGHT])):
+                with self.subTest(slug):
+                    # All but the first command, by number.
+                    self.assertEqual(sorted(n for n, _ in seen[slug]), list(range(1, got["sent"])))
+
+    def test_a_wait_with_no_hint_ends_at_its_limit_and_is_noted(self):
+        for slug, got in zip(RIGHT, run_all([{"slug": s, "noHints": True, "say": {"step": [TWO]}} for s in RIGHT])):
+            with self.subTest(slug):
+                self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
+                # One for each command but the last (in bad-no-stop the page
+                # is read after it), counted from when that command was sent:
+                # so every command is noted.
+                sent = sum(c["name"] in COMMANDS for c in got["calls"])
+                self.assertEqual(len(got["notes"]), sent if slug == "bad-no-stop" else sent - 1, got["notes"])
+                for note, since in got["notes"]:
+                    self.assertIn(f"no help {since} ms after the command", note)
+
+    def test_a_slow_start_does_not_use_the_wait_up(self):
+        for slug, call in (("good-material", "click"), ("bad-swipe-only", "click"), ("bad-swipe-only", "startOnBack")):
+            with self.subTest(slug=slug, call=call):
+                names = [c["name"] for c in run(slug, drops=True)["calls"]]
+                got = run(slug, drops=True, slowAt=names.index(call), slow=4000)
+                self.assertEqual(got["early"], [])
+                self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
+
+    def test_the_time_limit_holds_the_longest_walk(self):
+        """Every stop that is allowed, more up to the limit of the moves, and
+        no hint anywhere, so that every wait lasts to its limit."""
+        code = f"import {{ TIME_LIMIT, MOVES }} from {json.dumps(WALKS)}; console.log(JSON.stringify([TIME_LIMIT, MOVES]));"
+        limit, moves = json.loads(subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
+                                                 check=True, timeout=60).stdout)
+        groups = ["end of group", "group"] * 2
+        for slug, first, (name, text, save, saved) in (
+                ("bad-swipe-only", [*HEAD, "Recipes of the week group", "Slide 1 of 5"], SOUP), ("good-material", [*BACK, TWO], OMELETTE)):
+            with self.subTest(slug):
+                said = [*first, *groups, name, text, save, f"end of {name}", *groups, "end of Recipes of the week group"]
+                said += [f"Item {i} of more" for i in range(moves - len(said) - 1)] + [saved]
+                got = run(slug, say={"walk": said, "step": [TWO]})
+                self.assertEqual(sum(c["name"] in ("moveNext", "movePrevious") for c in got["calls"]), moves)
+                # The rest is for the page, VoiceOver's start and the lookup of Back.
+                self.assertLess(got["end"], limit - 60000)
+                self.assertLess(limit, 4 * 60 * 1000)
 
 
 @unittest.skipUnless(NODE, "needs node")

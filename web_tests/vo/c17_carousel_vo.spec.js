@@ -9,9 +9,10 @@
 // transcript.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { READ_EVERY_MS, activateBrowser, lastPhrase } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, ROWS, SLIDES, abortedRecord, commands, focusBack, walk } from './c17_vo_walks.js';
+import { waitLog } from './speech_end.js';
+import { ALL, SLIDES, TIME_LIMIT, abortedRecord, commands, focusBack, walk } from './c17_vo_walks.js';
 
 const carousel = (page, slug) => page.locator(`[flt-semantics-identifier="c17-${slug}-carousel"]`);
 
@@ -30,11 +31,7 @@ const readState = (page, slug) => page.evaluate(([id, slides]) => {
   };
 }, [`c17-${slug}`, SLIDES]);
 
-// The longest walk may make 23 moves (MOVES). At five seconds each, what a
-// row of I16's walks took, that is 115; the two rows before it, VoiceOver's
-// start and the waits for quiet, ten seconds each at most, bring it near the
-// config's 180. A right walk makes 7 to 20 moves, and four minutes hold it.
-test.describe.configure({ timeout: 4 * 60 * 1000 });
+test.describe.configure({ timeout: TIME_LIMIT });
 
 const begin = keepAttempts(test, abortedRecord);
 
@@ -46,14 +43,6 @@ for (const slug of ALL) {
     await expect(carousel(page, slug)).toHaveAttribute('aria-label', 'Recipes of the week');
     await activateBrowser(browserName);
     await page.bringToFront();
-    // A real click, on inert text, puts keyboard focus in the page. Where
-    // VoiceOver's cursor is after it is not known: the walk with no button
-    // to give focus to starts from Back.
-    await page.getByRole('heading', { name: 'Example', level: 2 }).click();
-    if (!ROWS[slug].next) {
-      await expect(await focusBack(page)).toBeFocused();
-    }
-    await waitUntilQuiet(page, 2000, 10000);
     const { activate, next, previous } = commands(voiceOver);
     const results = await walk({
       browser: browserName,
@@ -61,7 +50,13 @@ for (const slug of ALL) {
       log,
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
-      focusNext: () => page.getByRole('button', { name: 'Next slide', exact: true }).focus(),
+      note: waitLog('C17', `${browserName} ${slug}`),
+      // A real click, on inert text, puts keyboard focus in the page. Where
+      // VoiceOver's cursor is after it is not known: the walk with no button
+      // to give focus to starts from Back.
+      click: () => page.getByRole('heading', { name: 'Example', level: 2 }).click({ timeout: 10000 }),
+      startOnBack: async () => expect(await focusBack(page)).toBeFocused(),
+      focusNext: () => page.getByRole('button', { name: 'Next slide', exact: true }).focus({ timeout: 10000 }),
       arm: () => page.evaluate(() => {
         window.c17Clicked = false;
         window.addEventListener('click', () => { window.c17Clicked = true; }, { capture: true, once: true });

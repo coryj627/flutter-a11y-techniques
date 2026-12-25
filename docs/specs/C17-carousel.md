@@ -197,6 +197,11 @@ later one of the row has passed over is wrong from then on, unless a
 notification was heard between the last phrase met and the one that passed
 it over.
 
+Each command, the click that starts the page included, waits until VoiceOver
+has given its hint for the stop before, or for a limit made from the length of
+what it said (`web_tests/vo/speech_end.js`). What is said in that wait belongs
+to the row before.
+
 A walk makes no further move once one has brought a notification, or nothing
 but a hint: that may have taken the place of a stop's words, the last stop's
 too. Such a walk is incomplete, unless its last stop was heard as well or
@@ -219,7 +224,9 @@ which has no button to begin on, starts from Back with focus given to it. A
 step whose activation never reached the page ends the attempt.
 
 `tool/test_voiceover_web_c17.py` runs the walk with stand-ins: a wrong phrase
-at every moment, with every call in turn slow and failing.
+at every moment, with every call in turn slow and failing; and a VoiceOver
+that loses the words of a command sent too early, with each wait left out in
+turn.
 
 | Row | Required | Allowed besides |
 | --- | --- | --- |

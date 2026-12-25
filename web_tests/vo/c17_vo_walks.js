@@ -25,6 +25,11 @@
 // and where the cursor is is no longer known. The row is then incomplete,
 // unless its last stop was heard as well or something in it is wrong.
 //
+// Each command, the click that starts the page included, waits until VoiceOver
+// has given its hint for the stop before, or for a limit made from the length
+// of what it said (speech_end.js). What is said in that wait is the row
+// before's.
+//
 // listener.js listens throughout, beside whatever the walk awaits. What is
 // said from a row's action on is the row's; what is said once it has been
 // listened to, until the next row's action, is late: it can make its row
@@ -53,6 +58,7 @@
 // and fails the recording.
 import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.js';
 import { withListener } from './listener.js';
+import { longestWait, speechEnd } from './speech_end.js';
 
 /**
  * VoiceOver's own hints, whole sentences: where the cursor is, with a place ("3 of 5") and "inside of web
@@ -410,6 +416,8 @@ export const abortedRecord = (browser, slug, error) => `C17VO ${browser} ${slug}
 
 /** How long each row is listened to after its action. */
 const MS = { next: 3000, step: 5000, walk: 1200, turn: 5000 };
+/** How long the two commands before the first row are listened to. */
+const START_MS = 2000;
 /**
  * How often a walk moves at most: the longest list, with every stop that is
  * allowed, and three to spare. That is bad-swipe-only's 20: 4 of the page's
@@ -418,6 +426,22 @@ const MS = { next: 3000, step: 5000, walk: 1200, turn: 5000 };
  * carousel's end and "Saved: none".
  */
 export const MOVES = 23;
+/**
+ * How long a test may take, in ms, 217 s: 127 s, the most that the commands
+ * of the longest walk and the waits after them can take, with no hint
+ * anywhere; 30 s for listening on after up to three rows; and 60 s for the
+ * page, VoiceOver's start and the lookup of Back, 10 s at most. The longest
+ * walk is bad-swipe-only's, with its two commands before the first row and 23
+ * moves. The good examples' has shorter texts, and one command more: the
+ * press, for which the words before it count again.
+ */
+const LONGEST = [
+  'heading level 2 Example', 'Back button', 'heading level 1 Slides that only a swipe changes', 'Bad example for Carousel. Widgets layer',
+  'Defect: No key and no single tap changes the slide: only a swipe does.', 'heading level 2 Example', CAROUSEL, 'Slide 1 of 5',
+  ...Array(8).fill('end of group'), 'Lentil soup group', 'Red lentils and cumin. Ready in 30 minutes.', 'Save Lentil soup button',
+  'end of Lentil soup group', `end of ${CAROUSEL}`, 'Saved: none', ...Array(3).fill('end of group'),
+];
+export const TIME_LIMIT = longestWait(LONGEST) + 3 * 10000 + 60000;
 /** How long after a reading in which slide and position do not go together the page is read again, and how often at most. */
 const AGAIN_MS = 500;
 const AGAINS = 3;
@@ -425,10 +449,12 @@ const AGAINS = 3;
 /**
  * The walk of one example, as the spec runs it with VoiceOver and the page
  * (passed in, so that tool/test_voiceover_web_c17.py can run the same walk
- * with stand-ins that are slow or fail at any step): `focusNext` (next);
+ * with stand-ins that are slow or fail at any step): `click`, on inert text,
+ * which starts the page; `startOnBack`, for a walk with no button to begin on;
+ * `focusNext` (next);
  * `arm`, which has the page note the click, and `activate` (step); `moveNext`
  * and `movePrevious`, one for each phrase of the walk; `readState`, one browser call.
- * `readPhrase`, `wait` and `now` are listener.js's.
+ * `readPhrase`, `wait` and `now` are listener.js's, `note` speech_end.js's.
  *
  * Every phrase is judged and held as it comes, and the row again when it has
  * closed and when the page has been read. A row is printed in the next row's
@@ -437,14 +463,15 @@ const AGAINS = 3;
  * the one held. Returns the judgements, by row.
  */
 export async function walk({
-  browser, slug, log, readPhrase, wait, now = Date.now, focusNext, arm, activate, moveNext, movePrevious, readState,
+  browser, slug, log, readPhrase, wait, now = Date.now, note, click, startOnBack, focusNext, arm, activate, moveNext, movePrevious, readState,
 }) {
+  const end = speechEnd({ readPhrase, now, note });
   const results = {};
   let settle = () => {}; // prints the row before
   let heard = ''; // the last phrase of any row
 
   /** One row. Gives whether the next can follow: not after a lost activation. */
-  const row = async (ear, key) => {
+  const row = async (ear, ready, key) => {
     const { until } = ROWS[slug][key];
     const phrases = [];
     const late = [];
@@ -463,17 +490,17 @@ export async function walk({
     const ended = () => key !== 'walk' || moves === MOVES || lost()
       || phrases.some((p) => until.test(speech(p)) || isNotification(p) || isMixed(p));
     const commands = {
-      next: focusNext,
+      next: end.command(focusNext),
       step: async () => {
         await arm();
-        await activate();
+        await end.command(activate)();
       },
       // The end may be heard in the read just before a move.
       walk: async () => {
         if (ended()) return;
         moves += 1;
         mark = phrases.length;
-        await (moves === 1 && ROWS[slug][key].back ? movePrevious : moveNext)();
+        await end.command(moves === 1 && ROWS[slug][key].back ? movePrevious : moveNext)();
       },
       turn: async () => { from = await readState(); },
     };
@@ -486,6 +513,7 @@ export async function walk({
       hold();
     };
     do {
+      await ready();
       await ear.row((phrase, isLate) => {
         if (phrases.length === 0) before = heard;
         heard = phrase;
@@ -523,9 +551,22 @@ export async function walk({
     return state?.arrived !== false;
   };
 
-  await withListener({ readPhrase, wait, now }, async (ear) => {
+  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+    // Before every command: until VoiceOver has finished with the one before.
+    const ready = () => end.finished(() => ear.quiet(1, 1));
+    // `finished` counts from when the command was called. The page's own calls
+    // may take longer than its limit, so they are listened to first.
+    const start = async (send) => {
+      await end.command(send)();
+      await ear.quiet(START_MS, START_MS);
+    };
+    await start(click);
+    if (!ROWS[slug].next) {
+      await ready();
+      await start(startOnBack);
+    }
     for (const key of Object.keys(ROWS[slug])) {
-      if (!(await row(ear, key))) break;
+      if (!(await row(ear, ready, key))) break;
     }
   });
   settle();
