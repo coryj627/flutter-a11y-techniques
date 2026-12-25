@@ -8,14 +8,17 @@
 // transcript.
 //
 // The walk is walkAll in i14_vo_walks.js, given every call it awaits: the
-// start and VoiceOver's commands (commandsOf there), VoiceOver's reads, the
-// pause between them and the page's readings, so that
+// commands that start it and VoiceOver's (commandsOf there), VoiceOver's
+// reads, the pause between them and the page's readings, so that
 // tool/test_voiceover_web_i14.py runs the same walk and slows and fails each
-// await in turn. listener.js reads VoiceOver beside all of them, from the
-// first row's command to the end of the walk.
+// await in turn. listener.js reads VoiceOver beside all of them. Each
+// command after the first waits for VoiceOver's hint, or for a limit
+// (speech_end.js); the waits that ended at their limit are listed in
+// build/evidence/I14/voiceover-web-waits.log.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
+import { READ_EVERY_MS, activateBrowser, lastPhrase } from './vo_helpers.js';
+import { waitLog } from './speech_end.js';
 import { keepAttempts } from './vo_attempts.js';
 import { ALL, ATTEMPT_MS, SCREENS, abortedRecord, commandsOf, observeOf, rowsOf, walkAll } from './i14_vo_walks.js';
 
@@ -34,17 +37,15 @@ for (const slug of ALL) {
     await page.waitForTimeout(600);
     await activateBrowser(browserName);
     await page.bringToFront();
-    // A real click, on inert text, puts keyboard focus in the page.
-    await page.getByRole('heading', { name: 'Example', level: 2 }).click();
-    await waitUntilQuiet(page, 2000, 10000);
     const verdicts = await walkAll({
       browser: browserName,
       slug,
       log,
-      ...commandsOf(page, voiceOver, slug, () => waitUntilQuiet(page, 2000, 10000)),
+      ...commandsOf(page, voiceOver, slug),
       readPhrase: lastPhrase,
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page, slug),
+      note: waitLog('I14', `${browserName} ${slug}`),
     });
     // Each row's verdict holds its speech and its readings. Done only after
     // every check.

@@ -6,8 +6,10 @@
 // slows and fails each await in turn. No VoiceOver here, so it can be read
 // on its own.
 //
-// listener.js reads VoiceOver from the first row's command to the end of the
-// walk, beside whatever the walk awaits. A row is one command, a time
+// listener.js reads VoiceOver from the click that starts the walk to its
+// end, beside whatever the walk awaits. Before each command after the click
+// the walk waits for VoiceOver's hint on what the command before made it
+// say, or for a limit (speech_end.js). A row is one command, a time
 // listened for from its end, a closing read, and then two readings of the
 // page: what has DOM focus, and whether the row's part is in view in the
 // part of the screen that scrolls. What is said after the closing read, up
@@ -24,6 +26,7 @@
 // be said in it.
 
 import { withListener } from './listener.js';
+import { longestWait, speechEnd } from './speech_end.js';
 
 const TERMS = {
   booking: 'Booking Book at least one hour before the boat leaves, and a place is held for you and for one bicycle.',
@@ -407,26 +410,39 @@ export function rowVerdict(slug, browser, { row, heard, late, seen, closed, ende
 /** How long each row is listened to: a screen's opening takes longer. */
 export const listenMs = (row) => (row === 'opened' ? 6000 : 3000);
 
+/** What the two commands that start a walk make VoiceOver say, at the most, for the length of the waits. */
+const STARTS = ['heading level 2 Example', 'Open ferry terms button'];
+
 /**
- * The time limit of one attempt. The longest walks have six rows, at up to
- * 8 seconds each with the reads and the page's readings; before them come
- * VoiceOver's start, the browser's (up to 20) and two waits for quiet (up
- * to 10 each). The folder's 3 minutes ran out in three of I16's nine
- * attempts, so this leaves more.
+ * The most that the rows of `slug` and the waits round them take: each wait
+ * at its limit, and 8 seconds a row for its listening, the reads and the
+ * page's readings.
+ */
+export const longestWalk = (slug) => Math.max(...['chromium', 'webkit'].map((browser) =>
+  longestWait([...STARTS, ...rowsOf(slug).flatMap((row) => listsOf(slug, row, browser)[0])]))) + rowsOf(slug).length * 8000;
+
+/**
+ * The time limit of one attempt: the longest walk (bad-text-box, 112
+ * seconds with every wait at its limit), 20 for the browser to come to the
+ * front, 20 for the two lookups that start the walk, and two minutes and
+ * more for VoiceOver's own start and the page's.
  */
 export const ATTEMPT_MS = 5 * 60 * 1000;
 
 /**
- * The walk of one example: `start()` puts the page and VoiceOver where the
- * first row begins, before anything is listened to; then, with listener.js
- * listening throughout, each row's command, `move(row)`, its listening time,
- * and its readings, `observe[name](row)` in the order of OBSERVED. The row
+ * The walk of one example, with listener.js listening throughout: the
+ * commands of `start`, in order, which put the page and VoiceOver where the
+ * first row begins, and whose speech is no row's; then each row's command,
+ * `move(row)`, its listening time, and its readings, `observe[name](row)` in
+ * the order of OBSERVED. After each command, and before the next, `end`
+ * (speech_end.js) waits for VoiceOver's hint, or for its limit, which `note`
+ * is told of; what is said meanwhile is the row's before, and late. The row
  * is judged and held (rowVerdict) before its command, on every phrase, as it
  * closes and after each reading, and printed when no more can be said in it:
  * in the next row's action, before the command, or after the walk's last
  * read. Once wrong, its verdict stays. Returns [row, verdict] pairs.
  */
-export async function walkAll({ browser, slug, log, start, move, readPhrase, wait, observe, now = Date.now }) {
+export async function walkAll({ browser, slug, log, start, move, readPhrase, wait, observe, now = Date.now, note, end = speechEnd({ readPhrase, now, note }) }) {
   const rows = rowsOf(slug).map((row) => ({ row, heard: [], late: [], seen: {}, closed: false, ended: false, verdict: null }));
   const judged = (r) => {
     if (r.verdict?.verdict !== 'wrong') r.verdict = rowVerdict(slug, browser, r);
@@ -437,17 +453,22 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
     r.ended = true;
     log.print(judged(r), r.row);
   };
-  await start();
-  await withListener({ readPhrase, wait, now }, async (ear) => {
+  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+    const finished = () => end.finished(() => ear.quiet(1, 1));
+    for (const command of start) {
+      await end.command(command)();
+      await finished();
+    }
     for (const [i, r] of rows.entries()) {
+      if (i > 0) await finished();
       await ear.row((phrase, late) => {
         (late ? r.late : r.heard).push(phrase);
         hold(r);
-      }, () => {
+      }, end.command(() => {
         if (i > 0) settle(rows[i - 1]);
         hold(r);
         return move(r.row);
-      }, listenMs(r.row));
+      }), listenMs(r.row));
       r.closed = true;
       hold(r);
       for (const name of OBSERVED) {
@@ -466,21 +487,35 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
  */
 const SENT = { capture: false };
 
+/** How long a lookup may take. */
+const FOUND = { timeout: 10000 };
+
+/**
+ * Puts DOM focus on Back. As in I16's walk: while Back's tooltip is open,
+ * Chromium names the button "Back" twice, so the pointer is moved away
+ * first, and Back is found with its tooltip open too.
+ */
+async function focusBack(page) {
+  await page.mouse.move(500, 600);
+  await page.getByRole('button', { name: 'Back' }).focus(FOUND);
+}
+
 /**
  * walkAll's `start` and `move` with Playwright's `page` and Guidepup's
- * `voiceOver`. `start` gives DOM focus to the button the walk of `slug`
- * starts from, which VoiceOver's cursor follows, and awaits `quiet()`, until
- * VoiceOver has gone quiet. `move` is VoiceOver's activation for `opened`,
+ * `voiceOver`. `start` is a real click, on inert text, which puts keyboard
+ * focus in the page, and then DOM focus on the button the walk of `slug`
+ * starts from, which VoiceOver's cursor follows. What is not found fails the
+ * attempt after ten seconds. `move` is VoiceOver's activation for `opened`,
  * and one VO-Right for any other row.
  */
-export const commandsOf = (page, voiceOver, slug, quiet) => ({
-  start: async () => {
-    const from = SCREENS.includes(slug) ? 'open' : START[slug];
-    await (from === 'Back'
-      ? page.getByRole('button', { name: 'Back', exact: true })
-      : page.locator(`[flt-semantics-identifier="i14-${slug}-${from}"]`)).focus();
-    await quiet();
-  },
+export const commandsOf = (page, voiceOver, slug) => ({
+  start: [
+    () => page.getByRole('heading', { name: 'Example', level: 2 }).click(FOUND),
+    () => {
+      const from = SCREENS.includes(slug) ? 'open' : START[slug];
+      return from === 'Back' ? focusBack(page) : page.locator(`[flt-semantics-identifier="i14-${slug}-${from}"]`).focus(FOUND);
+    },
+  ],
   move: (row) => (row === 'opened' ? voiceOver.act(SENT) : voiceOver.next(SENT)),
 });
 
