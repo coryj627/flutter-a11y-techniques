@@ -1,0 +1,16 @@
+== Physical size: 1080x2424 Override size: 320x640  Physical density: 420 Override density: 160 
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :url_launcher_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preDebugAndroidTestBuild SKIPPED
+Starting 5 tests on Pixel_10a(AVD) - 17
+> Task :app:connectedDebugAndroidTest
+dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest > talkBackWalk[Pixel_10a(AVD) - 17] SKIPPED 
+BUILD SUCCESSFUL in 1m 28s
+  <testsuite name="dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest" tests="5" failures="0" errors="0" skipped="1" time="73.117" timestamp="2026-12-25T09:16:42" hostname="localhost">
+    <testcase name="backAfterACrumbGoesUpTheTrail" classname="dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest" time="24.196" />
+    <testcase name="eachPageInTheTreesOrder" classname="dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest" time="19.161" />
+    <testcase name="tabStopsOnEachCrumbAndEnterAndSpaceOpenIt" classname="dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest" time="24.52" />
+    <testcase name="talkBackWalk" classname="dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest" time="0.001">
+      <skipped />
+    <testcase name="theCurrentPagesCrumbOpensNothing" classname="dev.fluttera11y.flutter_a11y_techniques.I16BreadcrumbTest" time="5.239" />

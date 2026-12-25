@@ -59,8 +59,9 @@ How each platform was looked at, and the raw output:
   `ios_probe.sh.txt`. The tree of p01 to p21 and, in the "VO" lines, what
   VoiceOver says from the title to the end (`ios.txt`). p16 and p19 were not
   walked.
-- `android_320x640.sh.txt` runs I16's committed
-  Android tests at 320 by 640.
+- `android_320x640.sh.txt` runs I16's committed Android tests at 320 by 640:
+  5 tests, none failed, `talkBackWalk` skipped there
+  (`android_320x640.txt`).
 
 What was not measured: VoiceOver on the web.
 
