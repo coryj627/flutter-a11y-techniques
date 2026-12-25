@@ -1,0 +1,496 @@
+// L3 for C17 Carousel on web: what is in the page for the carousel and its
+// slide; what a click and each key does, with the browser's focus read from
+// document.activeElement; and every text written to Flutter's polite live
+// region. Then the web VoiceOver judge (vo/c17_vo_walks.js), on made-up
+// phrases. Spec: docs/specs/C17-carousel.md. Runs against the release build
+// in build/web.
+import { test, expect } from '@playwright/test';
+import { byId, technique } from './support/techniques.js';
+import { ALL as WALKED, ROWS, commands, judge, recordRow } from './vo/c17_vo_walks.js';
+
+const SLIDES = [
+  ['Lentil soup', 'Red lentils and cumin. Ready in 30 minutes.'],
+  ['Herb omelette', 'Three eggs and chives. Ready in 10 minutes.'],
+  ['Bean chilli', 'Black beans and smoked paprika. Ready in 45 minutes.'],
+  ['Tomato pasta', 'Cherry tomatoes and basil. Ready in 20 minutes.'],
+  ['Apple crumble', 'Baked apples and oats. Ready in 50 minutes.'],
+];
+const GOOD = ['good-widgets', 'good-material'];
+const ALL = [...GOOD, 'bad-no-stop', 'bad-swipe-only', 'bad-dots-only', 'bad-tappable-slides'];
+
+// Every write to Flutter's polite live region element from the moment the
+// page loads (FL-010).
+const RECORD_ANNOUNCEMENTS = () => {
+  window.announced = [];
+  let last = '';
+  new MutationObserver(() => {
+    const text = (document.querySelector('flt-announcement-polite')?.textContent ?? '').replace(/\u00a0/g, ' ').trim();
+    if (text !== last && text) window.announced.push(text);
+    last = text;
+  }).observe(document, { childList: true, characterData: true, subtree: true });
+};
+
+const carousel = (page, slug) => byId(page, `c17-${slug}-carousel`);
+const position = (page, slug) => byId(page, `c17-${slug}-position`);
+const { open: openPage } = technique('C17', { ready: carousel });
+
+async function open(page, slug) {
+  await page.addInitScript(RECORD_ANNOUNCEMENTS);
+  await openPage(page, slug);
+  // Flutter attaches its keyboard handling, and announces what is on the
+  // screen (FL-010), on the next frames.
+  await page.waitForTimeout(800);
+}
+
+const button = (page, name) => page.getByRole('button', { name, exact: true });
+
+/** The announcements since the last call. */
+const heard = (page) => page.evaluate(() => window.announced.splice(0));
+
+/** The names of the slides in the page: the groups with a name inside the carousel. */
+const slidesIn = (page, slug) => carousel(page, slug).evaluate(
+  (e) => [...e.querySelectorAll('[role="group"][aria-label]')].map((g) => g.getAttribute('aria-label')),
+);
+
+/** The slide in the page is slide `n`, the only one, and the text says so. */
+async function expectSlide(page, slug, n) {
+  await expect.poll(() => slidesIn(page, slug)).toEqual([SLIDES[n - 1][0]]);
+  await expect(position(page, slug)).toHaveText(`Slide ${n} of 5`);
+}
+
+/** The name of the element with the browser's focus; 'outside' if it is on no element of the page's content. */
+const stop = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+  return (e.getAttribute('aria-label') ?? e.textContent).trim();
+});
+
+/**
+ * Presses `key` and says whether the page got it: a key that was lost
+ * leaves the same state as one that does nothing.
+ */
+async function press(page, key) {
+  await page.evaluate(() => {
+    window.arrived = null;
+    window.addEventListener('keydown', (e) => { window.arrived = e.key; }, { capture: true, once: true });
+  });
+  await page.keyboard.press(key);
+  // Flutter moves the browser's focus on the next frame.
+  await page.waitForTimeout(350);
+  expect(await page.evaluate(() => window.arrived), `${key} arrived`).toBeTruthy();
+}
+
+async function tabTo(page, name) {
+  for (let i = 0; i < 14 && (await stop(page)) !== name; i++) await press(page, 'Tab');
+  expect(await stop(page)).toBe(name);
+}
+
+/** The stops from Back on, until focus leaves the page's content. */
+async function round(page) {
+  // As the screen opens the browser's focus is on Back and Flutter's is
+  // nowhere: the first Tab leaves it there.
+  do await press(page, 'Tab'); while (await stop(page) !== 'Back');
+  const stops = [];
+  for (let at = 'Back'; at !== 'outside' && stops.length < 12; at = await stop(page)) {
+    stops.push(at);
+    await press(page, 'Tab');
+  }
+  return stops;
+}
+
+/** A swipe to the left with one finger, over 0.6 of the slide's width. */
+async function swipe(page, slug) {
+  const box = await carousel(page, slug).boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const at = (x) => [{ x, y: box.y + box.height - 24 }];
+  const start = box.x + box.width * 0.8;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(start) });
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(start - (box.width * 0.06 * i)) });
+    await page.waitForTimeout(16);
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(800);
+}
+
+test.describe('what is in the page', () => {
+  for (const slug of GOOD) {
+    test(`${slug}: a group named Recipes of the week, with the buttons, the position and one slide, a group named by its title`, async ({ page }) => {
+      await open(page, slug);
+      const root = page.getByRole('group', { name: 'Recipes of the week', exact: true });
+      await expect(root).toHaveCount(1);
+      for (const name of ['Previous slide', 'Next slide']) {
+        await expect(root.getByRole('button', { name, exact: true })).toHaveCount(1);
+      }
+      for (const [i, [name, text]] of SLIDES.entries()) {
+        await expectSlide(page, slug, i + 1);
+        const slide = root.getByRole('group', { name, exact: true });
+        await expect(slide.getByText(text)).toHaveCount(1);
+        await expect(slide.getByRole('button', { name: `Save ${name}`, exact: true })).toHaveCount(1);
+        await button(page, 'Next slide').click();
+      }
+      await expectSlide(page, slug, 1);
+    });
+
+    // FL-860: written to fail when Flutter can say "carousel" and "slide".
+    // The control is the same structure in plain HTML, which can.
+    test(`${slug}: neither group has a role description; plain HTML's have (FL-860)`, async ({ page }) => {
+      await open(page, slug);
+      const cdp = await page.context().newCDPSession(page);
+      const described = async () => {
+        const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+        return Object.fromEntries(nodes.filter((n) => !n.ignored && n.name?.value && n.role?.value === 'group')
+          .map((n) => [n.name.value, n.properties?.find((p) => p.name === 'roledescription')?.value?.value ?? null]));
+      };
+      expect(await described()).toEqual({ 'Recipes of the week': null, 'Lentil soup': null });
+      expect(await page.evaluate(() => document.querySelector('flt-semantics-host').outerHTML)).not.toContain('aria-roledescription');
+      await page.goto('about:blank');
+      await page.setContent(`<div role="group" aria-roledescription="carousel" aria-label="Recipes of the week">
+        <div role="group" aria-roledescription="slide" aria-label="Lentil soup"><p>Red lentils.</p></div></div>`);
+      expect(await described()).toEqual({ 'Recipes of the week': 'carousel', 'Lentil soup': 'slide' });
+    });
+  }
+
+  // FL-861: a count of the slides is nowhere but in the text.
+  test('good-widgets: no element has a set size (FL-861)', async ({ page }) => {
+    await open(page, 'good-widgets');
+    const html = await carousel(page, 'good-widgets').evaluate((e) => e.outerHTML);
+    expect(html).toContain('Slide 1 of 5');
+    expect(html).not.toMatch(/aria-(?:setsize|posinset)/);
+  });
+});
+
+test.describe('the buttons', () => {
+  for (const slug of [...GOOD, 'bad-tappable-slides']) {
+    test(`${slug}: Enter and Space go through the slides and round, and back; each says its position once, and focus stays`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await open(page, slug);
+      const shown = async (n) => {
+        if (slug !== 'bad-tappable-slides') await expectSlide(page, slug, n);
+        else await expect(page.getByRole('button', { name: new RegExp(`^${SLIDES[n - 1][0]}`) })).toHaveCount(1);
+      };
+      for (const [name, slides] of [['Next slide', [2, 3, 4, 5, 1, 2]], ['Previous slide', [1, 5, 4, 3, 2, 1]]]) {
+        await tabTo(page, name);
+        await heard(page);
+        for (const [i, n] of slides.entries()) {
+          await press(page, i % 2 ? 'Space' : 'Enter');
+          await shown(n);
+          await page.waitForTimeout(500);
+          expect(await heard(page)).toEqual([`Slide ${n} of 5`]);
+          expect(await stop(page)).toBe(name);
+        }
+      }
+    });
+  }
+});
+
+for (const slug of GOOD) {
+  test(`${slug}: a swipe shows the next slide, and its position is said once`, async ({ page }) => {
+    await open(page, slug);
+    await heard(page);
+    await swipe(page, slug);
+    await expectSlide(page, slug, 2);
+    await page.waitForTimeout(500);
+    expect(await heard(page)).toEqual(['Slide 2 of 5']);
+  });
+}
+
+test.describe('the keyboard', () => {
+  for (const slug of GOOD) {
+    test(`${slug}: Tab goes to Back, the two buttons and the shown slide's Save, on the first three slides, and Enter saves it`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await open(page, slug);
+      for (const [name] of SLIDES.slice(0, 3)) {
+        expect(await round(page)).toEqual(['Back', 'Previous slide', 'Next slide', `Save ${name}`]);
+        await tabTo(page, `Save ${name}`);
+        await press(page, 'Enter');
+        await expect(byId(page, `c17-${slug}-saved`)).toHaveText(`Saved: ${name}`);
+        await tabTo(page, 'Next slide');
+        await press(page, 'Enter');
+      }
+    });
+
+    // As FL-821 says of any scroll view inside another: from a slide's
+    // button Page Down is used up by the slide's own scroll view. End is
+    // the browser's own key.
+    test(`${slug}: at 200% text, 320 by 640, Page Down scrolls the page from Next and not from Save; End does from both`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '32px'; });
+      });
+      const top = () => button(page, 'Next slide').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+      for (const [name, key, moves] of [
+        ['Next slide', 'PageDown', true], ['Next slide', 'End', true],
+        ['Save Lentil soup', 'PageDown', false], ['Save Lentil soup', 'End', true],
+      ]) {
+        await open(page, slug);
+        await tabTo(page, name);
+        await page.waitForTimeout(400);
+        const before = await top();
+        await press(page, key);
+        await page.waitForTimeout(400);
+        const moved = (await top()) < before;
+        expect(moved, `${key} on ${name}`).toBe(moves);
+        await expectSlide(page, slug, 1);
+      }
+    });
+  }
+});
+
+test.describe('bad examples', () => {
+  test('bad-no-stop: the slide changes with focus on a button and the pointer on the slide, and nothing is said; less motion stops it', async ({ page }) => {
+    test.setTimeout(60_000);
+    const slug = 'bad-no-stop';
+    await open(page, slug);
+    await tabTo(page, 'Next slide');
+    const box = await carousel(page, slug).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 40);
+    const from = await position(page, slug).textContent();
+    await heard(page);
+    await expect(position(page, slug)).not.toHaveText(from, { timeout: 6000 });
+    const then = await position(page, slug).textContent();
+    await expect(position(page, slug)).not.toHaveText(then, { timeout: 6000 });
+    expect(await stop(page)).toBe('Next slide');
+    expect(await heard(page)).toEqual([]);
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, slug);
+    await page.waitForTimeout(9000);
+    await expectSlide(page, slug, 1);
+  });
+
+  test('good-widgets: no slide changes by itself (the control)', async ({ page }) => {
+    await open(page, 'good-widgets');
+    await page.waitForTimeout(9000);
+    await expectSlide(page, 'good-widgets', 1);
+  });
+
+  test('bad-swipe-only: no button and no key changes the slide; a swipe does', async ({ page }) => {
+    test.setTimeout(60_000);
+    const slug = 'bad-swipe-only';
+    await open(page, slug);
+    expect(await round(page)).toEqual(['Back', 'Save Lentil soup']);
+    await tabTo(page, 'Save Lentil soup');
+    // An arrow key moves the view a little, and it springs back.
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'PageDown', 'End', 'Home', 'Enter', 'Space']) {
+      await press(page, key);
+      await page.waitForTimeout(600);
+      await expectSlide(page, slug, 1);
+    }
+    await expect(byId(page, `c17-${slug}-saved`)).toHaveText('Saved: Lentil soup');
+    await swipe(page, slug);
+    await expectSlide(page, slug, 2);
+  });
+
+  test('bad-dots-only: nothing in the page says which slide it is, before or after Next, and nothing is said', async ({ page }) => {
+    const slug = 'bad-dots-only';
+    await open(page, slug);
+    await tabTo(page, 'Next slide');
+    await heard(page);
+    for (const [name] of SLIDES.slice(0, 3)) {
+      await expect.poll(() => slidesIn(page, slug)).toEqual([name]);
+      expect(await carousel(page, slug).evaluate((e) => e.outerHTML)).not.toMatch(/\d of \d|Slide \d|Tab \d|aria-current/);
+      await press(page, 'Enter');
+    }
+    expect(await heard(page)).toEqual([]);
+  });
+
+  test('bad-tappable-slides: the slide is a button that does nothing; good-material\'s is not', async ({ page }) => {
+    const slug = 'bad-tappable-slides';
+    await open(page, slug);
+    const slide = page.getByRole('button', { name: /^Lentil soup/ });
+    await expect(slide).toHaveCount(1);
+    await tabTo(page, 'Next slide');
+    await press(page, 'Tab');
+    expect(await slide.evaluate((e) => e === document.activeElement)).toBe(true);
+    const before = await page.evaluate(() => document.querySelector('flt-semantics-host').textContent);
+    for (const key of ['Enter', 'Space']) await press(page, key);
+    await slide.click();
+    await page.waitForTimeout(400);
+    expect(await page.evaluate(() => document.querySelector('flt-semantics-host').textContent)).toBe(before);
+
+    await open(page, 'good-material');
+    await expect(page.getByRole('button', { name: /^Lentil soup/ })).toHaveCount(0);
+  });
+});
+
+test.describe('the web VoiceOver judge, on made-up phrases', () => {
+  const HINT = 'You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow.';
+  const GROUP_HINT = 'You are currently on a group.';
+  const NOTIFICATION = 'Claude, Done, Lentil soup group To open the notifications menu, press Control-Option-N.';
+  const stepped = { arrived: true, position: 'Slide 2 of 5', slide: 'Herb omelette', focus: 'Next slide' };
+  const lost = { arrived: false, position: 'Slide 1 of 5', slide: 'Lentil soup', focus: 'Next slide' };
+  const turned = { arrived: true, from: 'Slide 1 of 5', position: 'Slide 2 of 5', slide: 'Herb omelette', focus: 'Next slide' };
+  const NEXT = 'Next slide button Recipes of the week group';
+  const verdict = (...args) => judge(...args).verdict;
+  const WALK = ['Slide 2 of 5', 'group', 'Herb omelette group', 'Three eggs and chives. Ready in 10 minutes.', 'Save Herb omelette button', 'end of Herb omelette group', 'end of group', 'end of Recipes of the week group', 'Saved: none'];
+  const SOUP = ['Lentil soup group', 'Red lentils and cumin. Ready in 30 minutes.', 'Save Lentil soup button', 'Saved: none'];
+
+  test('its examples are the technique\'s', () => expect([...WALKED].sort()).toEqual([...ALL].sort()));
+
+  test('Next slide is read with its role and the carousel\'s name, together or apart', () => {
+    for (const said of [[NEXT], ['Recipes of the week group', 'Next slide button'], ['Next slide button', GROUP_HINT, 'Recipes of the week group'], [NEXT, HINT]]) {
+      expect(verdict('good-widgets', 'next', said)).toBe('right');
+    }
+    for (const said of [['Next slide button'], ['Next slide button group'], ['Next slide'], ['button Recipes of the week group'], ['Recipes of the week group'], ['Previous slide button Recipes of the week group'], [NEXT, NEXT]]) {
+      expect(verdict('good-widgets', 'next', said), said.join(' / ')).toBe('wrong');
+    }
+    expect(verdict('good-widgets', 'next', [HINT])).toBe('incomplete');
+  });
+
+  test('a step needs the new position said, and the slide, the position and focus in the page', () => {
+    expect(verdict('good-material', 'step', ['Slide 2 of 5', HINT], { state: stepped })).toBe('right');
+    expect(verdict('good-material', 'step', ['Next slide button'], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'step', ['Slide 3 of 5'], { state: stepped })).toBe('wrong');
+    for (const fault of [{ focus: 'outside' }, { position: 'Slide 3 of 5' }, { slide: 'Lentil soup' }, { slide: 'Lentil soup and Herb omelette' }]) {
+      expect(verdict('good-material', 'step', ['Slide 2 of 5'], { state: { ...stepped, ...fault } }), JSON.stringify(fault)).toBe('wrong');
+    }
+  });
+
+  test('a lost activation is incomplete, but not when focus is elsewhere or the position is said all the same', () => {
+    expect(verdict('good-material', 'step', [], { state: lost })).toBe('incomplete');
+    expect(verdict('good-material', 'step', [], { state: { ...lost, focus: 'outside' } })).toBe('wrong');
+    expect(verdict('good-material', 'step', ['Slide 2 of 5'], { state: lost })).toBe('wrong');
+  });
+
+  test('a walk reads the position and one slide, named, whole and in order', () => {
+    expect(verdict('good-widgets', 'walk', WALK)).toBe('right');
+    // Every phrase the row requires.
+    for (const i of [0, 2, 3, 4, 8]) expect(verdict('good-widgets', 'walk', WALK.filter((_, k) => k !== i)), WALK[i]).toBe('wrong');
+    for (const extra of ['Lentil soup group', 'Save Bean chilli button', 'Slide 2 of 5']) {
+      expect(verdict('good-widgets', 'walk', [...WALK.slice(0, 5), extra, ...WALK.slice(5)]), extra).toBe('wrong');
+    }
+    expect(verdict('good-widgets', 'walk', WALK.map((p) => (p === 'Herb omelette group' ? 'group' : p)))).toBe('wrong');
+  });
+
+  test('each bad example is right only with its defect', () => {
+    const only = ['Recipes of the week group', 'Slide 1 of 5', ...SOUP];
+    expect(verdict('bad-swipe-only', 'walk', only)).toBe('right');
+    expect(verdict('bad-swipe-only', 'walk', [only[0], 'Next slide button', ...only.slice(1)])).toBe('wrong');
+    expect(verdict('bad-dots-only', 'walk', SOUP)).toBe('right');
+    expect(verdict('bad-dots-only', 'walk', ['Slide 1 of 5', ...SOUP])).toBe('wrong');
+    const slide = 'Lentil soup Red lentils and cumin. Ready in 30 minutes.';
+    expect(verdict('bad-tappable-slides', 'walk', ['Slide 1 of 5', `${slide} button`])).toBe('right');
+    expect(verdict('bad-tappable-slides', 'walk', ['Slide 1 of 5', slide])).toBe('wrong');
+    expect(verdict('bad-no-stop', 'turn', [], { state: turned })).toBe('right');
+    expect(verdict('bad-no-stop', 'turn', [HINT], { state: turned })).toBe('right');
+    expect(verdict('bad-no-stop', 'turn', [], { state: { ...turned, position: 'Slide 1 of 5' } })).toBe('wrong');
+    expect(verdict('bad-no-stop', 'turn', ['Slide 2 of 5'], { state: turned })).toBe('wrong');
+  });
+
+  test('what is wrong is wrong beside a notification; a notification alone proves nothing', () => {
+    const mixed = `${NEXT} ${NOTIFICATION}`;
+    expect(verdict('good-material', 'next', [mixed])).toBe('incomplete');
+    expect(verdict('good-material', 'next', [mixed, 'Back button'])).toBe('wrong');
+    expect(verdict('good-material', 'step', [mixed], { state: { ...stepped, focus: 'outside' } })).toBe('wrong');
+    expect(verdict('good-material', 'next', [NOTIFICATION])).toBe('incomplete');
+  });
+
+  test('a finished capture that is silent is wrong, but not after a hint alone, which may be the row before\'s', () => {
+    expect(verdict('good-material', 'next', [])).toBe('wrong');
+    expect(verdict('good-material', 'next', [HINT])).toBe('incomplete');
+    // After a step that arrived, a hint shows that VoiceOver spoke, and not
+    // of the new position.
+    expect(verdict('good-material', 'step', [], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'step', [HINT], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'next', [HINT, NEXT])).toBe('right');
+  });
+
+  test('the order counts, and a phrase said twice is wrong, also after a notification', () => {
+    const two = ['Slide 2 of 5', 'Next slide button'];
+    expect(verdict('good-material', 'step', two, { state: stepped })).toBe('right');
+    expect(verdict('good-material', 'step', [two[1], two[0]], { state: stepped })).toBe('right');
+    for (const first of [[], [NOTIFICATION], [`Slide 2 of 5 ${NOTIFICATION}`]]) {
+      expect(verdict('good-material', 'step', [...first, two[0], two[1], two[0]], { state: stepped })).toBe('wrong');
+      expect(verdict('good-widgets', 'walk', [...first, WALK[2], WALK[4], WALK[3], WALK[8]])).toBe('wrong');
+    }
+  });
+
+  test('late speech makes a row worse and never supplies what is missing', () => {
+    expect(verdict('good-material', 'next', [NEXT], { late: ['Back button'] })).toBe('wrong');
+    expect(verdict('good-material', 'step', ['Next slide button'], { late: ['Slide 2 of 5'], state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'next', [NEXT], { late: [NEXT] })).toBe('wrong');
+    expect(verdict('good-material', 'next', [NEXT], { late: [HINT] })).toBe('right');
+    expect(verdict('good-material', 'next', [NEXT], { late: [NOTIFICATION] })).toBe('right');
+  });
+
+  /**
+   * Runs the step row with a command that takes `takes` ms and fails if
+   * `fails`. `says` lists what VoiceOver says, [ms since the command was
+   * given, phrase]; the command, the reads and the waits move the clock.
+   * Returns the verdict, null if the row threw, the error, and the last
+   * record held or printed.
+   */
+  const slowStep = async (says, { fails = false, takes = 2000 } = {}) => {
+    let t = 0;
+    let sent = null;
+    let over = false;
+    const records = [];
+    // Lets whatever else is due run first, as a real wait or read does.
+    const tick = () => new Promise((done) => { setImmediate(done); });
+    const act = async () => {
+      sent = t;
+      for (; t < sent + takes && !over; t += 1) await tick();
+      if (fails) throw new Error('AppleScript failed');
+    };
+    let row = null;
+    let error = null;
+    try {
+      row = await recordRow({
+        browser: 'chromium', slug: 'good-material', key: 'step', before: 'a phrase', act,
+        read: async () => { await tick(); t += 20; return says.filter(([at]) => sent !== null && t >= sent + at).at(-1)?.[1] ?? 'a phrase'; },
+        // The command can end, or fail, within a wait.
+        wait: async (ms) => { t += ms; await tick(); await tick(); }, readState: async () => stepped,
+        log: { hold: (_, line) => records.push(line), print: (line) => records.push(line) }, ms: 3000, now: () => t,
+      });
+    } catch (e) { error = e; }
+    over = true;
+    return { verdict: row?.verdict ?? null, error, record: records.at(-1) };
+  };
+  const PLACE = 'Slide 2 of 5';
+
+  test('what VoiceOver says and replaces while a command runs is seen', async () => {
+    expect((await slowStep([[100, 'Back button'], [1000, PLACE]])).verdict).toBe('wrong');
+    expect((await slowStep([[100, PLACE], [1000, HINT]])).verdict).toBe('right');
+    expect((await slowStep([[100, HINT], [1000, PLACE]])).verdict).toBe('right');
+  });
+
+  test('the listening time is counted from the end of the command', async () => {
+    const row = await slowStep([[4800, PLACE]]);
+    expect(row.verdict).toBe('right');
+    expect(row.record).not.toContain('later: ');
+  });
+
+  test('a command that fails leaves what was heard held, and its error is thrown', async () => {
+    const bad = await slowStep([[100, 'Back button'], [1000, PLACE]], { fails: true });
+    expect(bad.error.message).toBe('AppleScript failed');
+    expect(bad.record).toContain('[verdict wrong]');
+    // Said as it fails, whether a read or a wait is under way: the read
+    // after that hears it.
+    for (let takes = 2000; takes < 2080; takes += 10) {
+      expect((await slowStep([[takes, 'Back button']], { fails: true, takes })).record, `${takes} ms`).toContain('[verdict wrong]');
+    }
+    const good = await slowStep([[100, PLACE]], { fails: true });
+    expect(good.error.message).toBe('AppleScript failed');
+    expect(good.record).toContain('[verdict incomplete]');
+  });
+
+  test('both commands of the walks are given without Guidepup\'s own reads', async () => {
+    const sent = [];
+    const command = commands({ act: async (o) => sent.push(['act', o]), next: async (o) => sent.push(['next', o]) });
+    await command.activate();
+    await command.next();
+    expect(sent).toEqual([['act', { capture: false }], ['next', { capture: false }]]);
+  });
+
+  test('every list of every row but the turn requires something, and the same as the row\'s other lists', () => {
+    const required = (list) => list.filter((i) => i.required).map((i) => i.form.source).sort();
+    for (const rows of Object.values(ROWS)) for (const [key, { lists }] of Object.entries(rows)) {
+      // The three ways to hear Next slide and its group hold the same words.
+      const words = lists.map((list) => required(list).join(' ').replace(/[\^$]/g, '').split(' ').sort().join(' '));
+      if (key !== 'turn') expect(words[0]).not.toBe('');
+      for (const w of words) expect(w).toBe(words[0]);
+    }
+  });
+});
