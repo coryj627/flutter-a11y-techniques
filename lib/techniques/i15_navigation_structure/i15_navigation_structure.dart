@@ -14,12 +14,12 @@ final i15NavigationStructure = Technique(
       'skipped.',
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
-      'No navigation widget\'s destinations have a tab\'s role: a '
-      'NavigationBar\'s are buttons with "Tab 1 of 3" in the name, in no '
-      'list (limitation FL-850). Name, state, order and keyboard work. The good example also '
-      'meets three smaller limitations: the pane title stays the first '
-      'screen\'s (FL-305), the landmark does nothing (FL-019), and the '
-      'labels stop growing at 130% of the text size (FL-550).',
+      'A NavigationBar\'s destinations are buttons with "Tab 1 of 3" in the '
+      'name: they have no tab role and are in no list (limitation FL-850). '
+      'Name, state, order and keyboard work. The good example also meets '
+      'three smaller limitations: the pane title stays the first screen\'s '
+      '(FL-305), the landmark does nothing (FL-019), and the labels stop '
+      'growing at 130% of the text size (FL-550).',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
@@ -29,8 +29,8 @@ final i15NavigationStructure = Technique(
           'stop growing at 130% of the text size (FL-550).',
     ),
     AppPlatform.web: PlatformStatus.limitation(
-      'No navigation widget gives links: a NavigationBar\'s destinations are '
-      'tabs, a BottomNavigationBar\'s are buttons (limitation FL-831). '
+      'A NavigationBar\'s destinations are tabs and a BottomNavigationBar\'s '
+      'are buttons: neither gives links (limitation FL-831). '
       'Landmark, name, current one, order and Tab key work. The good example '
       'also meets the limitations of NavigationBar\'s tabs: no tab panels '
       '(FL-830), a tab list with no name (FL-851), no arrow keys (FL-852), '

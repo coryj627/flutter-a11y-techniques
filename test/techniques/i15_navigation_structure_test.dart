@@ -385,9 +385,9 @@ void main() {
     });
   });
 
-  group('no navigation widget gives links (FL-831)', () {
+  group('none of four navigation widgets gives links (FL-831)', () {
     // The SDK's own widgets, not the examples: the web status rests on
-    // every one of them, so this fails when one of them gives links.
+    // all four, so this fails when one of them gives links.
     const icon = Icon(Icons.home);
     final widgets = <String, Widget>{
       'NavigationBar': Scaffold(

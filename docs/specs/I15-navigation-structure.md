@@ -39,8 +39,8 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   Button / Double-tap to activate"
   ([talkback-android.md](../evidence/V06/talkback-android.md)).
   TalkBack says the same of a `BottomNavigationBar`, and of a
-  `NavigationRail` without "Button". No navigation widget's destinations
-  have a tab's role there (section 4.1).
+  `NavigationRail` without "Button". A `NavigationDrawer`'s destinations
+  are in a list and have no role (section 4.1 has each widget tried).
   The good example also meets three smaller limitations: the pane title
   stays the first screen's ([FL-305](../flutter-limitations.md#fl-305)), the
   landmark does nothing ([FL-019](../flutter-limitations.md#fl-019)), and
@@ -53,10 +53,10 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   ([FL-019](../flutter-limitations.md#fl-019)), which no source asks for on
   iOS, and the labels stop growing at 130% of the text size
   ([FL-550](../flutter-limitations.md#fl-550)).
-- **Web.** The main destinations have to be links in a `nav` (R4). No
-  navigation widget gives links
-  ([FL-831](../flutter-limitations.md#fl-831)): a `NavigationBar` gives
-  tabs, a `BottomNavigationBar` buttons. This is the one requirement that
+- **Web.** The main destinations have to be links in a `nav` (R4). A
+  `NavigationBar` gives tabs, and a `BottomNavigationBar`, a
+  `NavigationRail` and a `NavigationDrawer` give buttons
+  ([FL-831](../flutter-limitations.md#fl-831)). This is the one requirement that
   both bars fail, and the status rests on it. The good example also meets
   the limitations of `NavigationBar`'s tabs: no tab panels
   ([FL-830](../flutter-limitations.md#fl-830)), a tab list with no name
@@ -349,8 +349,9 @@ The probe is in
   more than one thing (how the app was opened, how often Home was walked,
   how the double tap was sent), and which one matters was not found. Swipes
   were not tried on the path where Flutter's page sticks, and nothing was
-  measured on a real device. Earlier the cursor also reached the title
-  where Orders had been touched before it was opened (`ios_back_tap.txt`).
+  measured on a real device. In another probe Orders was touched
+  before it was opened, and the title was reached in seven openings of
+  seven (`ios_back_tap.txt`); that the touch is the reason is not shown.
 - **Tab and a page that scrolls.** Without a `FocusTraversalGroup` round
   the page, Tab goes to the bar before the page's last controls once the
   page has scrolled ([FL-422](../flutter-limitations.md#fl-422)). The

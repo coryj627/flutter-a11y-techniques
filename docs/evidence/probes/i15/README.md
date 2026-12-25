@@ -70,8 +70,9 @@ How each platform was looked at, and the raw output:
   - `ProbeI15BackUITests2.swift.txt`, run by `ios_back_probe.sh.txt`, output
     `ios_back_swipe.txt` (its moves are `XCUIVoiceOverService`'s; no swipe
     was made): the speech test's own path, one thing changed at a time. The
-    title is missed unless Orders was touched first. After a walk forward
-    and a read of the tree the next way back reaches it.
+    title was missed in the eight openings to which the cursor had come by
+    the service's moves alone, and reached in the three in which Orders was
+    touched first. After a walk forward the next way back reached it.
   - `ProbeI15BackUITests3.swift.txt`, run by `ios_change_probe.sh.txt`,
     output `ios_change.txt`: moves by the service and by swipes sent through
     SpringBoard, on Flutter (`probe_change.dart.txt`, fixtures a to e) and

@@ -316,7 +316,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
 | [FL-830](#fl-830) | On the web a `NavigationBar` is a list of tabs with no tab panels | Web | Confirmed |
-| [FL-831](#fl-831) | On the web no navigation widget's destinations are links: a `NavigationBar`'s are tabs; a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list | Web | Confirmed |
+| [FL-831](#fl-831) | On the web a `NavigationBar`'s destinations are tabs, and a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list: none of the four gives links | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -12180,14 +12180,14 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-831
 
-**On the web no navigation widget's destinations are links: a `NavigationBar`'s are tabs; a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list.**
+**On the web a `NavigationBar`'s destinations are tabs, and a `BottomNavigationBar`'s, a `NavigationRail`'s and a `NavigationDrawer`'s are buttons, named "Home Tab 1 of 3" in no tab list: none of the four gives links.**
 
 - Status: Confirmed, Flutter 3.47.5, Chromium. Found in the I15 probe
   (`docs/evidence/probes/i15/`, p01, p04, p11, p13, p14). For
   `NavigationBar` asserted by `web_tests/i15_navigation_structure.spec.js`
   ("a NavigationBar's roles"). For all four asserted on the SDK alone by
-  I15's widget tests ("no navigation widget gives links (FL-831)"), written
-  to fail when one does. Framework source read:
+  I15's widget tests ("none of four navigation widgets gives links
+  (FL-831)"), written to fail when one does. Framework source read:
   `material/navigation_bar.dart`, `bottom_navigation_bar.dart`
   (`Semantics(button: true)`), `navigation_rail.dart` and
   `navigation_drawer.dart`; none sets `link` or takes an address.
