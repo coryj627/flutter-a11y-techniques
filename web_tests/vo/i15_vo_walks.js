@@ -6,12 +6,12 @@
 // awaits is passed in, so that tool/test_voiceover_web_i15.py can run it on
 // made-up phrases and make each call fail in turn.
 //
-// EXPECTED is written before the first recording, from phrases VoiceOver
+// EXPECTED was written before the first recording, from phrases VoiceOver
 // said of the same roles in committed recordings (V06's tabs, S06's heading
-// and button). What has no such recording is marked "not heard yet", and has
-// every form that recordings of the nearest kind of stop support, but none
-// that would mean a known defect. The first recording decides them, and the
-// lists are then cut to it; until then nothing here is evidence.
+// and button). What had no such recording has every form that recordings of
+// the nearest kind of stop support, but none that would mean a known defect.
+// What the first recording heard of them is said beside each
+// (docs/evidence/probes/i15/web-voiceover-first-recording.md).
 //
 // listener.js listens throughout, beside whatever the walk awaits. A row is a
 // command, a time listened for from its end, and a closing read; then the
@@ -74,12 +74,20 @@ const PAGE = {
 /** A NavigationBar's destination: a tab, and whether it is the selected one. */
 const tab = (name, place, selected = false) => `${name}${selected ? ' selected' : ''} tab, ${place} of 3`;
 
+/**
+ * Home as the cursor goes on to it from the navigation landmark, the second
+ * form as heard in the first recording, 6 times of 6. No other row of a tab
+ * was heard with "group" in the tab's own words.
+ */
+const HOME_ENTERED = [[tab('Home', 1, true)], ['Home selected tab, group, 1 of 3']];
+
 const TABS = { home: tab('Home', 1, true), orders: tab('Orders', 2), account: tab('Account', 3) };
 
 /**
  * What is heard at the first destination after the page, in a navigation
- * landmark with no name. None but the last is heard yet: the landmark alone,
- * as a stop of its own (S08's "list 3 items", S09's "Kitchen light group");
+ * landmark with no name. Heard, 7 times of 7: the landmark alone, as a stop
+ * of its own (as S08's "list 3 items", S09's "Kitchen light group"). Not
+ * heard:
  * then the destination too (F05's "group", "Back button"); or both in one
  * phrase, the landmark first (a table's "row 2 of 3 Item Apples column 1 of
  * 4") or last ("Day button group", F17).
@@ -88,7 +96,8 @@ const entering = (home) => [['navigation'], ['navigation', home], [`navigation $
 
 /**
  * What may be said as VoiceOver's own activation selects a destination.
- * None heard yet. Recordings of the same on other controls heard nothing
+ * Heard: "selected", 6 times of 6. Recordings of the same on other controls
+ * heard nothing
  * (F17), the new state alone ("selected", F18), the state, the name and the
  * role ("checked Olives checkbox", F14), or the name alone ("Olives", F14).
  */
@@ -106,46 +115,48 @@ const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, phrase]
  */
 export const EXPECTED = {
   'good-navigation-bar': {
-    ...one({ ...PAGE, home: '', entered: TABS.home, orders: TABS.orders, account: TABS.account }),
+    ...one({ ...PAGE, home: '', entered: '', orders: TABS.orders, account: TABS.account }),
     home: entering(TABS.home),
-    focused: [[tab('Orders', 2)]], // not heard yet
+    entered: HOME_ENTERED,
+    focused: [[tab('Orders', 2)]],
     opened: SELECTING,
     after: [[tab('Account', 3)]],
-    back: [[tab('Orders', 2, true)]], // not heard yet
+    back: [[tab('Orders', 2, true)]],
   },
   'bad-order-changes': {
-    ...one({ ...PAGE, home: '', entered: TABS.home, orders: TABS.orders, account: TABS.account }),
+    ...one({ ...PAGE, home: '', entered: '', orders: TABS.orders, account: TABS.account }),
     home: entering(TABS.home),
-    focused: [[tab('Orders', 2)]], // not heard yet
-    opened: [[], ['Home'], [tab('Home', 2)]], // none heard yet; Orders is not here any more
+    entered: HOME_ENTERED,
+    focused: [[tab('Orders', 2)]],
+    opened: [[], ['Home'], [tab('Home', 2)]], // heard: "Home"; Orders is not here any more
     after: [[tab('Account', 3)]],
     // The defect: the place that held Orders now holds Home.
-    back: [[tab('Home', 2)]], // not heard yet
+    back: [[tab('Home', 2)]],
   },
   // The defect: no destination says it is the current one, before it is
   // opened or, in `back`, after.
   'bad-no-current': {
     ...one({ ...PAGE, home: '', entered: 'Home button', orders: 'Orders button', account: 'Account button' }),
     home: entering('Home button'),
-    focused: [['Orders button']], // not heard yet
-    opened: [[], ['Orders button']], // neither heard yet
+    focused: [['Orders button']],
+    opened: [[], ['Orders button']], // heard: nothing
     after: [['Account button']],
-    back: [['Orders button']], // not heard yet
+    back: [['Orders button']],
   },
   // The defect: the destinations before the page, whose title is plain text.
   'bad-no-bypass': {
     ...one({ ...TABS, ...PAGE, title: 'Home' }),
-    // None heard yet. Only here does focus come from outside the tab list,
-    // and recordings of focus that jumps into a group name the group after
-    // the control ("Day button group", F17), or before it, in a phrase of
-    // its own ("group", "Back button", F05).
+    // Heard: the last, 3 times of 3. Only here does focus come from outside
+    // the tab list, and recordings of focus that jumps into a group name the
+    // group after the control ("Day button group", F17), or before it, in a
+    // phrase of its own ("group", "Back button", F05).
     focused: [
       [`${tab('Orders', 2)} tab group`], [`${tab('Orders', 2)} group`],
       ['tab group', tab('Orders', 2)], ['group', tab('Orders', 2)], [tab('Orders', 2)],
     ],
     opened: SELECTING,
     after: [[tab('Account', 3)]],
-    back: [[tab('Orders', 2, true)]], // not heard yet
+    back: [[tab('Orders', 2, true)]],
   },
 };
 
@@ -162,7 +173,7 @@ export const rowsOf = (slug) => Object.keys(EXPECTED[slug]).filter((row) => row 
  */
 export function placeAfter(slug, row, phrases) {
   if (row !== 'home' || !('entered' in EXPECTED[slug])) return 'stop';
-  if (phrases.some((p) => p.includes(EXPECTED[slug].entered[0][0]))) return 'stop';
+  if (phrases.some((p) => EXPECTED[slug].entered.some(([home]) => p.includes(home)))) return 'stop';
   const notified = phrases.some(isNotification) || mixedNotification(phrases) !== null;
   return !notified && heardOf(phrases).includes('navigation') ? 'landmark' : null;
 }
@@ -221,8 +232,8 @@ export function stateOf(slug, row) {
 // hold: "a selectable text", ", group" after the role (S06), a place after
 // it (", 3 of 5"), "selected" before it (F18: "a selected radio button, 4 of
 // 5"), and "Press ... to bring up the more content menu.". And, as in C07's,
-// "a tab group" and "a tab panel" whole, also after "inside of". No hint on
-// a tab has been recorded yet.
+// "a tab group" and "a tab panel" whole, also after "inside of"; and a tab's
+// hint as the first recording of this walk heard it (TAB).
 
 /**
  * A role as a hint names it, whole: the word that may stand before it
@@ -235,6 +246,9 @@ const ROLE = '(?:(?:selected|selectable|clickable|empty) )?(?:heading level \\d'
   '|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text (?:field|area|element)' +
   '|search (?:field|text field)|check ?box|list item|combo box|list box|menu (?:item|bar)' +
   '|(?:tab|radio) group|tab panel|[a-z]+ landmark|web (?:area|content)|alert dialog|[a-z]+)';
+
+/** A tab as a hint names it, whole: "group" stands before its place, not after (I15). */
+const TAB = '(?:selected )?tab, group, \\d+ of \\d+';
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
@@ -250,7 +264,7 @@ const HINT_SENTENCES = [
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  new RegExp(`You are currently (?:on|in) (?:a|an) ${ROLE}(?:, \\d+ of \\d+)?(?:, group)?(?:, inside of (?:a |an )?${ROLE})?\\.?`, 'g'),
+  new RegExp(`You are currently (?:on|in) (?:a|an) (?:${TAB}|${ROLE}(?:, \\d+ of \\d+)?(?:, group)?)(?:, inside of (?:a |an )?${ROLE})?\\.?`, 'g'),
   // How to act, up to the exact key command, or two (a list's: S08), so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
@@ -303,11 +317,10 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 /**
  * The roles VoiceOver's hint may name at `row` of `slug`: a button's and a
- * heading's as recorded (S06); a tab's as a radio button's was ("a radio
- * button, 3 of 5", "a selected radio button, 4 of 5", and "To select this
- * option", F18; VoiceOver's own strings hold no other for a control of that
- * kind), "selected" only where the row's destination is; and the landmark's
- * where `home` may be it. No stop of these examples is a text in a list
+ * heading's as recorded (S06); a tab's as the first recording heard it on
+ * every tab, with the tab's own place: "a tab, group, 2 of 3" and "To select
+ * this option" where it is not the selected one, and "a selected tab, group,
+ * 1 of 3" alone where it is; and the landmark's where `home` may be it. No stop of these examples is a text in a list
  * item, so "selectable list item" (I16) is wrong at each.
  */
 function rolesOf(slug, row) {
@@ -315,12 +328,15 @@ function rolesOf(slug, row) {
   const heading = /^heading level \d/.exec(own);
   if (heading) return [heading[0]];
   const roles = [];
-  if (/ tab, \d/.test(own)) roles.push('tab', 'option', 'tab group', 'group');
-  if (/ selected tab, \d/.test(own)) roles.push('selected tab');
+  const isTab = /( selected)? tab(?:, group)?, (\d of \d)$/.exec(own);
+  if (isTab?.[1]) roles.push(`selected tab, group, ${isTab[2]}`);
+  else if (isTab) roles.push(`tab, group, ${isTab[2]}`, 'option');
   if (/ button$/.test(own)) roles.push('button', 'button, group', 'group');
   if (roles.length > 0 && row === 'home' && 'entered' in EXPECTED[slug]) roles.push('navigation');
   return roles.length > 0 ? roles : ['selectable text'];
 }
+
+const IS_TAB = new RegExp(`^${TAB}$`);
 
 /** Hints on how to act that name what is round a stop, not the stop. */
 const NEUTRAL = /^To (?:exit this (?:web area|group)|interact with items in this group),/;
@@ -328,12 +344,16 @@ const NEUTRAL = /^To (?:exit this (?:web area|group)|interact with items in this
 /**
  * The role that `hint`, a match of either of the first two HINT_SENTENCES,
  * names: "button" in "You are currently on a button, 2 of 3, inside of web
- * content." and in "To click this button, press Control-Option-Space.";
+ * content." and in "To click this button, press Control-Option-Space."; a
+ * tab's with its place ("tab, group, 2 of 3");
  * null for a neutral one, and the hint itself if it names none that is known.
  */
 function roleIn(hint) {
   const on = /^You are currently (?:on|in) (?:a|an) (.*?)\.?$/.exec(hint);
-  if (on) return on[1].replace(/, inside of .*$/, '').replace(/, \d+ of \d+/, '');
+  if (on) {
+    const role = on[1].replace(/, inside of .*$/, '');
+    return IS_TAB.test(role) ? role : role.replace(/, \d+ of \d+/, '');
+  }
   if (NEUTRAL.test(hint)) return null;
   return /.*\b(?:this|the) ([^,]+), press /.exec(hint)?.[1] ?? hint;
 }
@@ -675,6 +695,9 @@ export function abortReason(error) {
   // Playwright colours its messages, and puts the error's name before them
   // ("TimeoutError: locator.focus: ..."): both are taken out before matching.
   const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '').replace(/^\w*Error: /, '');
+  // The spec's own check of a row, which begins "<slug> <row>: ".
+  const judged = ALL.flatMap((slug) => Object.keys(EXPECTED[slug]).map((row) => [slug, row])).find(([slug, row]) => message.startsWith(`${slug} ${row}: `));
+  if (judged) return `the row ${judged.join('-')} was not right: it says why`;
   for (const [pattern, words] of ABORTS) {
     const m = message.match(pattern);
     if (m) return words(m);

@@ -25,9 +25,9 @@ const begin = keepAttempts(test, abortedRecord);
 // The longest walk is 12 rows. At most, in seconds: 30 for the start of
 // VoiceOver and the page; 35 for the click and the two lookups before a
 // focus, which give up after ten each, and for the page to open; 40 listened
-// for; 121 waited for VoiceOver's hints, if none comes and the reads are slow
+// for; 122 waited for VoiceOver's hints, if none comes and the reads are slow
 // (longestWait), and 5 more after `focused`; and 2 a row, 24, for the moves
-// and the readings of the page. That is 255; the rest is room for a
+// and the readings of the page. That is 256; the rest is room for a
 // notification, and for a slow Mac.
 const LIMIT_MS = 6 * 60 * 1000;
 

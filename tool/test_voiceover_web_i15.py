@@ -82,22 +82,24 @@ EXPECTED = {slug: {row: lists for row, lists in rows.items() if row != "entered"
 HERE = "You are currently on a %s, inside of web content." + LEAVE
 SELECTABLE = ["selectable text"]
 BUTTON = ["button", "button, group", "group"]
-TAB = ["tab", "tab, 2 of 3", "tab group", "group", "option"]
-SELECTED = [*TAB, "selected tab", "selected tab, 2 of 3"]
-ROLES = {*SELECTABLE, *BUTTON, *SELECTED, "heading level 1", "heading level 2", "navigation", "slider", "radio button, 3 of 5"}
+# A tab's, as the first recording heard them, are in roles(). These are not,
+# or are so of another tab.
+TABS = [f"{state}tab, group, {place} of 3" for state in ("", "selected ") for place in (1, 2, 3)]
+NO_TAB = ["tab", "tab, 2 of 3", "tab, group", "tab, 2 of 3, group", "tab group", "option", "selected tab", "selected tab, 1 of 3", "selected tab, group"]
+ROLES = {*SELECTABLE, *BUTTON, *TABS, *NO_TAB, "heading level 1", "heading level 2", "navigation", "slider", "radio button, 3 of 5"}
 # Roles of two words or more, which no stop here has but for "tab group": a
 # pattern that takes the first word alone leaves the rest as speech.
 # "selectable list item" (I16), "selected radio button, 1 of 4" (I13) and
 # "empty group" are recorded.
 WHOLE = ["selectable list item", "list item", "selected radio button, 1 of 4", "empty group", "clickable text", "clickable group",
          "selectable button", "text element", "text area", "tab group", "selected tab group", "tab panel", "tab button",
-         "radio group", "navigation landmark"]
+         "radio group", "navigation landmark", *TABS]
 ROLES |= {*WHOLE}
 
 
 # What VoiceOver's sentences on how to act name, by the role: recorded, but
-# for a tab's and a link's, which are in VoiceOver's own strings only ("this
-# option" is the one for a radio button, which a tab is to VoiceOver).
+# for "this tab" and a link's, which are in VoiceOver's own strings only ("this
+# option" is the one for a radio button, F18, and for a tab that is not selected).
 DO = "press Control-Option-Space."
 ACTIONS = {f"To click this button, {DO}": "button", f"To click this link, {DO}": "link", f"To select this option, {DO}": "option",
            f"To select this tab, {DO}": "tab", f"To select or deselect this checkbox, {DO}": "checkbox",
@@ -122,9 +124,9 @@ def roles(slug, row):
         return SELECTABLE
     if row == "action":
         return BUTTON
-    own = BUTTON if slug == "bad-no-current" else SELECTED if row in ("home", "entered") else TAB
-    if row in ("opened", "back") and slug in ("good-navigation-bar", "bad-no-bypass"):
-        own = SELECTED
+    selected = row in ("home", "entered") or row in ("opened", "back") and slug in ("good-navigation-bar", "bad-no-bypass")
+    place = 1 if row in ("home", "entered") else 3 if row in ("account", "after") else 2
+    own = BUTTON if slug == "bad-no-current" else [f"selected tab, group, {place} of 3"] if selected else [f"tab, group, {place} of 3", "option"]
     return [*own, "navigation"] if row == "home" and slug != "bad-no-bypass" else own
 
 
@@ -219,9 +221,18 @@ class EachAllowedFormIsWrongElsewhere(unittest.TestCase):
             self.only_in([home, "navigation"], [])
             self.only_in([f"navigation {home} navigation"], [])
             self.only_in([home], [(s, r) for s, r in [*where, *((s, "entered") for s, _ in where),
-                                                      ("bad-no-bypass", "home")] if home in FORMS[s][r][-1]])
+                                                      ("bad-no-bypass", "home")] if [home] in FORMS[s][r]])
         for other in ("end of navigation", "navigation landmark", "Main navigation"):
             self.only_in([other], [])
+
+    def test_the_group_in_homes_own_words(self):
+        # As the first recording heard it, going on from the landmark.
+        self.only_in(["Home selected tab, group, 1 of 3"], [("good-navigation-bar", "entered"), ("bad-order-changes", "entered")])
+        for other in ("Orders tab, group, 2 of 3", "Home tab, group, 1 of 3", "Home selected tab, group, 2 of 3", "Home selected tab, group"):
+            self.only_in([other], [])
+        # Heard at `home` it is wrong there, and the cursor is on Home.
+        for heard in (["Home selected tab, group, 1 of 3"], ["navigation", "Home selected tab, group, 1 of 3"]):
+            self.assertEqual(node(f"console.log(w.placeAfter('good-navigation-bar', 'home', {json.dumps(heard)}));"), "stop")
 
     def test_the_whole_of_the_opened_destination(self):
         self.only_in(["Orders selected tab, 2 of 3"],
@@ -328,6 +339,8 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
                 ("good-navigation-bar", "action", ["Track parcels button", click], "right"),
                 ("good-navigation-bar", "orders", ["Orders tab, 2 of 3", click], "wrong"),
                 ("good-navigation-bar", "orders", ["Orders tab, 2 of 3", option], "right"),
+                ("good-navigation-bar", "back", ["Orders selected tab, 2 of 3", option], "wrong"),
+                ("good-navigation-bar", "entered", ["Home selected tab, group, 1 of 3", option], "wrong"),
                 ("bad-no-current", "orders", ["Orders button", option], "wrong"),
                 ("bad-no-current", "orders", ["Orders button", click], "right")]:
             with self.subTest(slug=slug, row=row, heard=heard):
@@ -335,7 +348,8 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
 
     def test_a_hint_for_another_role_is_wrong_before_the_row_closes(self):
         for heard, verdict in [(["Orders tab, 2 of 3", HERE % "slider"], "wrong"), ([HERE % "slider"], "incomplete"),
-                               (["Orders tab, 2 of 3", HERE % "tab"], "incomplete")]:
+                               (["Orders tab, 2 of 3", HERE % "tab, group, 2 of 3"], "incomplete"),
+                               (["Orders tab, 2 of 3", HERE % "selected tab, group, 2 of 3"], "wrong")]:
             self.assertEqual(judge_so_far("good-navigation-bar", "orders", heard), verdict)
 
     def test_silence_is_right_only_where_a_phrase_said_again_would_be_new(self):
@@ -345,7 +359,7 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
         for slug in SLUGS:
             # An empty read: the same words after it are new.
             self.assertEqual(judge(slug, "opened", [], ""), "right")
-            for before in [None, "Back button", "Orders tab, 2 of 3", "Orders tab, 2 of 3 " + HERE % "tab"]:
+            for before in [None, "Back button", "Orders tab, 2 of 3", "Orders tab, 2 of 3 " + HERE % "tab, group, 2 of 3"]:
                 self.assertEqual(judge(slug, "opened", [], before), "incomplete")
             # Said again unheard, they would have been right in bad-no-current only.
             self.assertEqual(judge(slug, "opened", [], "Orders button"), "right" if slug == "bad-no-current" else "incomplete")
@@ -495,7 +509,7 @@ class CommandsAndLateSpeech(unittest.TestCase):
             # for a notification of 200 characters.
             most = 30000 + 35000 + listened + waits + 5000 + 2000 * len(rows)
             with self.subTest(slug=slug, most=most):
-                self.assertLessEqual(most, 255000)
+                self.assertLessEqual(most, 256000)
                 self.assertLessEqual(most + 3000 + 75 * 200, limit)
 
     def late(self, heard, late):
@@ -505,7 +519,9 @@ class CommandsAndLateSpeech(unittest.TestCase):
     def test_late_speech_makes_a_row_worse_and_never_better(self):
         right = ["Orders tab, 2 of 3"]
         self.assertEqual(self.late(right, []), "right")
-        self.assertEqual(self.late(right, [HERE % "tab"]), "right")
+        self.assertEqual(self.late(right, [HERE % "tab, group, 2 of 3"]), "right")
+        for other in ("tab, group, 3 of 3", "selected tab, group, 2 of 3"):
+            self.assertEqual(self.late(right, [HERE % other]), "wrong")
         self.assertEqual(self.late(right, [HINT]), "wrong")
         self.assertEqual(self.late(right, [NOTIFICATION]), "right")
         self.assertEqual(self.late(right, [MIXED]), "incomplete-notification")
@@ -514,7 +530,7 @@ class CommandsAndLateSpeech(unittest.TestCase):
         self.assertEqual(self.late(right + [MIXED], ["Orders button"]), "wrong")
         # A row that was right for its silence, and then a hint or a
         # notification, or one of its own forms.
-        for late, verdict in [(HERE % "selected tab", "incomplete"), (HINT, "incomplete"), (NOTIFICATION, "incomplete"), (MIXED, "incomplete-notification"),
+        for late, verdict in [(HERE % "selected tab, group, 2 of 3", "incomplete"), (HINT, "incomplete"), (NOTIFICATION, "incomplete"), (MIXED, "incomplete-notification"),
                               ("Orders selected tab, 2 of 3", "right"), ("Back button", "wrong")]:
             with self.subTest(late=late):
                 self.assertEqual(node("console.log(w.lateVerdict('good-navigation-bar', 'opened', [], w.judge("
@@ -522,7 +538,7 @@ class CommandsAndLateSpeech(unittest.TestCase):
         # What the row missed, said after it.
         self.assertEqual(self.late([], right), "wrong")
         # Silence, and then only a hint, of whatever role, or a notification.
-        for hints in ([HERE % "tab"], [HINT], [HERE % "tab", HINT], [NOTIFICATION], [NOTIFICATION, HINT]):
+        for hints in ([HERE % "tab, group, 2 of 3"], [HINT], [HERE % "tab, group, 2 of 3", HINT], [NOTIFICATION], [NOTIFICATION, HINT]):
             self.assertEqual(self.late([], hints), "incomplete")
         for heard in (["Orders button"], [HINT, "Orders button"], ["Orders button", HINT]):
             self.assertEqual(self.late([], heard), "wrong")
@@ -565,6 +581,19 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
         self.assertIn("locator.focus: Timeout 30000ms exceeded",
                       node("console.log(w.abortedRecord('chromium', 'x', 'locator.focus: Timeout 30000ms exceeded.'));"))
 
+    def test_a_row_that_was_not_right_is_named_and_not_quoted(self):
+        for slug in SLUGS:
+            for row in FORMS[slug]:
+                with self.subTest(slug=slug, row=row):
+                    message = f'Error: {slug} {row}: "ZEBRA" is in none of\n\nexpect(received)'
+                    self.assertEqual(node(f"console.log(w.abortedRecord('chromium', 'x', new Error({json.dumps(message)})));"),
+                                     f"I15VO chromium x [aborted] | the row {slug}-{row} was not right: it says why")
+        # The spec gives its check that message.
+        with open(os.path.join(VO, "i15_navigation_structure_vo.spec.js"), encoding="utf-8") as f:
+            self.assertIn("`${slug} ${row}: ${judged.reason}`", f.read())
+        for other in ("good-navigation-bar zebra: x", "good-navigation-bar: x", "good-navigation-bar home"):
+            self.assertIn("not recorded here", node(f"console.log(w.abortedRecord('chromium', 'x', new Error({json.dumps(other)})));"))
+
     def test_the_name_of_an_error_is_looked_past(self):
         for message, words in [("TimeoutError: locator.focus: Timeout 10000ms exceeded.\nZEBRA", "| locator.focus: Timeout 10000ms exceeded"),
                                ("\x1b[31mTimeoutError: locator.focus: Timeout 10000ms exceeded.\x1b[39m", "| locator.focus: Timeout 10000ms exceeded"),
@@ -574,6 +603,42 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
                 line = node(f"console.log(w.abortedRecord('chromium', 'x', new Error({json.dumps(message)})));")
                 self.assertIn(words, line)
                 self.assertNotIn("ZEBRA", line)
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheFirstRecording(unittest.TestCase):
+    """docs/evidence/probes/i15/web-voiceover-first-recording.md, judged by the walk as it is now."""
+
+    def test_every_row_is_right(self):
+        with open(os.path.join(os.path.dirname(VO), "..", "docs", "evidence", "probes", "i15", "web-voiceover-first-recording.md"), encoding="utf-8") as f:
+            shown, retried = f.read().split("## Retried")
+        # By example and attempt, the rows as printed: [row, the old verdict, spoken].
+        walks = {}
+        for slug, row, spoken in re.findall(r"^\| `(%s)-(\w+)` \| (.*) \|$" % "|".join(SLUGS), shown, re.M):
+            walks.setdefault((slug, "last"), []).append([row, re.search(r"\((\w+): [^\n]*\)$", spoken)[1], spoken])
+        for slug, row, table in re.findall(r"^### `(%s)-(\w+)` \(chromium\)\n(.*?)(?=^### |\Z)" % "|".join(SLUGS), retried, re.M | re.S):
+            for attempt, was, spoken in re.findall(r"^\| (\d) \| (\w+) \| (.*) \|$", table, re.M):
+                walks.setdefault((slug, attempt), []).append([row, was, spoken])
+        self.assertEqual(sorted(walks), sorted([(s, "last") for s in SLUGS] + [(s, a) for s in SLUGS if s != "bad-no-current" for a in "123"]))
+        cases, old = [], []
+        for (slug, attempt), rows in walks.items():
+            self.assertEqual(sorted(r for r, _, _ in rows), sorted(FORMS[slug]), (slug, attempt))
+            before = None
+            for row, was, spoken in rows:
+                said, state = re.match(r"(.*?) \[(page: .*?)\] \((?:right|wrong): ", spoken).groups()
+                phrases = [] if said == "(nothing new)" else said.split(" / ")
+                heard = [p for p in phrases if not p.startswith("[late] ")]
+                late = [p.removeprefix("[late] ") for p in phrases[len(heard):]]
+                cases.append([slug, row, heard, late, before, dict(part.split(": ") for part in state.split("; "))])
+                old.append(was)
+                before = phrases[-1] if phrases else before
+        got = json.loads(node("console.log(JSON.stringify(%s.map(([s, r, h, l, b, seen]) => "
+                              "w.rowVerdict(s, r, w.lateVerdict(s, r, h, w.judge(s, r, h, b), l), seen, true))));" % json.dumps(cases)))
+        self.assertEqual([], [(c, g["reason"]) for c, g in zip(cases, got, strict=True) if g["verdict"] != "right"][:5])
+        # Every wrong row was one of a tab.
+        tabs = {"home", "entered", "orders", "account", "focused", "after", "back"}
+        self.assertEqual({c[1] for c, was in zip(cases, old) if was != "right"}, tabs)
+        self.assertEqual((len(cases), old.count("wrong"), old.count("right")), (152, 72, 80))
 
 
 # A stand-in for Playwright's page, which counts its calls.
