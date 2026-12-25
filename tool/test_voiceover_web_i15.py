@@ -75,17 +75,15 @@ def judge_so_far(slug, row, phrases):
     return node(f"console.log(w.judgeSoFar({json.dumps(slug)}, {json.dumps(row)}, {json.dumps(phrases)}).verdict);")
 
 
-FORMS = json.loads(node("console.log(JSON.stringify(w.EXPECTED));")) if NODE else {}
-# The rows of a usual walk: `entered` is walked only where `home` hears the landmark alone.
-EXPECTED = {slug: {row: lists for row, lists in rows.items() if row != "entered"} for slug, rows in FORMS.items()}
+EXPECTED = json.loads(node("console.log(JSON.stringify(w.EXPECTED));")) if NODE else {}
 
 HERE = "You are currently on a %s, inside of web content." + LEAVE
 SELECTABLE = ["selectable text"]
-BUTTON = ["button", "button, group", "group"]
-# A tab's, as the first recording heard them, are in roles(). These are not,
-# or are so of another tab.
+BUTTON = ["button"]
+# A tab's, as both recordings heard them, are in roles(). These are not, or
+# are so of another tab.
 TABS = [f"{state}tab, group, {place} of 3" for state in ("", "selected ") for place in (1, 2, 3)]
-NO_TAB = ["tab", "tab, 2 of 3", "tab, group", "tab, 2 of 3, group", "tab group", "option", "selected tab", "selected tab, 1 of 3", "selected tab, group"]
+NO_TAB = ["tab", "tab, 2 of 3", "tab, group", "tab, 2 of 3, group", "tab group", "button, group", "group", "option", "selected tab", "selected tab, 1 of 3", "selected tab, group"]
 ROLES = {*SELECTABLE, *BUTTON, *TABS, *NO_TAB, "heading level 1", "heading level 2", "navigation", "slider", "radio button, 3 of 5"}
 # Roles of two words or more, which no stop here has but for "tab group": a
 # pattern that takes the first word alone leaves the rest as speech.
@@ -124,10 +122,11 @@ def roles(slug, row):
         return SELECTABLE
     if row == "action":
         return BUTTON
+    if row == "home" and slug != "bad-no-bypass":
+        return ["navigation"]
     selected = row in ("home", "entered") or row in ("opened", "back") and slug in ("good-navigation-bar", "bad-no-bypass")
     place = 1 if row in ("home", "entered") else 3 if row in ("account", "after") else 2
-    own = BUTTON if slug == "bad-no-current" else [f"selected tab, group, {place} of 3"] if selected else [f"tab, group, {place} of 3", "option"]
-    return [*own, "navigation"] if row == "home" and slug != "bad-no-bypass" else own
+    return BUTTON if slug == "bad-no-current" else [f"selected tab, group, {place} of 3"] if selected else [f"tab, group, {place} of 3", "option"]
 
 
 def hint(slug, row):
@@ -139,7 +138,7 @@ def hint(slug, row):
 class WholePhrasesOnly(unittest.TestCase):
     def test_every_row_is_right_as_listed_and_wrong_with_anything_else(self):
         for slug in SLUGS:
-            for row, lists in FORMS[slug].items():
+            for row, lists in EXPECTED[slug].items():
                 for phrases in lists:
                     with self.subTest(slug=slug, row=row):
                         self.assertEqual(judge(slug, row, phrases, HINT), "right")
@@ -154,7 +153,7 @@ class WholePhrasesOnly(unittest.TestCase):
 
     def test_each_defect_heard_as_right_is_wrong(self):
         # What the good example says, in the bad one's row, and the reverse.
-        for slug, row in [("bad-order-changes", "opened"), ("bad-order-changes", "back"), ("bad-no-current", "home"),
+        for slug, row in [("bad-order-changes", "opened"), ("bad-order-changes", "back"), ("bad-no-current", "entered"),
                           ("bad-no-current", "opened"), ("bad-no-current", "back"), ("bad-no-bypass", "title")]:
             with self.subTest(slug=slug, row=row):
                 good, bad = EXPECTED["good-navigation-bar"][row][-1], EXPECTED[slug][row][-1]
@@ -175,8 +174,6 @@ class WholePhrasesOnly(unittest.TestCase):
         home, orders = {"page": "Home", "title": "Home"}, {"page": "Orders", "title": "Orders"}
         for slug in SLUGS:
             expected = {row: home for row in EXPECTED[slug]}
-            if slug != "bad-no-bypass":
-                expected["entered"] = home
             expected.update({"focused": {**home, "focus": "Orders"}, "after": orders, "back": orders,
                              "opened": {**orders, "focus": "Home" if slug == "bad-order-changes" else "Orders"}})
             self.assertEqual(states[slug], expected, slug)
@@ -193,67 +190,67 @@ class WholePhrasesOnly(unittest.TestCase):
                 self.assertEqual(judge(slug, "back", [phrase]), "wrong")
 
 
-# Each form that a row allows beside its full one, and where.
+# Home's words, both as heard at `entered` and as heard where no landmark is.
+HOMES = {"good-navigation-bar": ["Home selected tab, group, 1 of 3", "Home selected tab, 1 of 3"], "bad-no-current": ["Home button"]}
+HOMES["bad-order-changes"] = HOMES["good-navigation-bar"]
+# The forms that were allowed as guesses until the first two recordings, and
+# that neither heard: by row, in each example given.
+PLAIN = "Home selected tab, 1 of 3"
+ORDERS = "Orders tab, 2 of 3"
+CUT = [(slug, "home", phrases) for slug, home in [("good-navigation-bar", PLAIN), ("bad-order-changes", PLAIN), ("bad-no-current", "Home button")]
+       for phrases in (["navigation", home], [f"navigation {home}"], [f"{home} navigation"], [home])]
+CUT += [(slug, "entered", [PLAIN]) for slug in ("good-navigation-bar", "bad-order-changes")]
+CUT += [(slug, "opened", phrases) for slug in ("good-navigation-bar", "bad-no-bypass")
+        for phrases in ([], ["selected Orders tab"], [f"selected {ORDERS}"], ["Orders"], ["Orders selected tab, 2 of 3"])]
+CUT += [("bad-order-changes", "opened", []), ("bad-order-changes", "opened", ["Home tab, 2 of 3"]), ("bad-no-current", "opened", ["Orders button"])]
+CUT += [("bad-no-bypass", "focused", phrases) for phrases in ([f"{ORDERS} tab group"], [f"{ORDERS} group"], ["tab group", ORDERS], ["group", ORDERS])]
+
+
 @unittest.skipUnless(NODE, "needs node")
-class EachAllowedFormIsWrongElsewhere(unittest.TestCase):
+class EachFormIsRightInItsOwnRowsOnly(unittest.TestCase):
     def only_in(self, phrases, where, before=HINT):
-        rows = [(slug, row) for slug in SLUGS for row in FORMS[slug]]
+        rows = [(slug, row) for slug in SLUGS for row in EXPECTED[slug]]
         for at, verdict in zip(rows, judge_each([[*at, phrases, before] for at in rows])):
             with self.subTest(at=at, phrases=phrases):
                 self.assertEqual(verdict, "right" if at in where else "wrong")
 
+    def test_every_row_has_one_form(self):
+        self.assertEqual({len(lists) for rows in EXPECTED.values() for lists in rows.values()}, {1})
+
+    def test_each_form_that_was_not_heard_is_wrong(self):
+        self.assertEqual(len(CUT), 31)
+        # After a hint that none of these stops gives.
+        for (slug, row, phrases), verdict in zip(CUT, judge_each([[*at, HERE % "slider"] for at in CUT])):
+            with self.subTest(slug=slug, row=row, phrases=phrases):
+                self.assertEqual(verdict, "wrong")
+
     def test_silence(self):
         # After a hint that no stop here gives.
-        self.only_in([], [(s, "opened") for s in SLUGS], before=HERE % "slider")
+        self.only_in([], [("bad-no-current", "opened")], before=HERE % "slider")
 
-    def test_what_may_be_said_as_a_destination_is_selected(self):
-        for phrase in ("selected", "selected Orders tab", "selected Orders tab, 2 of 3", "Orders"):
-            self.only_in([phrase], [("good-navigation-bar", "opened"), ("bad-no-bypass", "opened")])
+    def test_what_is_said_as_a_destination_is_selected(self):
+        self.only_in(["selected"], [("good-navigation-bar", "opened"), ("bad-no-bypass", "opened")])
         self.only_in(["Home"], [("bad-order-changes", "opened"), ("bad-no-bypass", "title")])
 
     def test_the_navigation_landmark(self):
-        entering = [(s, "home") for s in SLUGS if s != "bad-no-bypass"]
-        self.only_in(["navigation"], entering)
-        for home, where in [("Home selected tab, 1 of 3", [("good-navigation-bar", "home"), ("bad-order-changes", "home")]),
-                            ("Home button", [("bad-no-current", "home")])]:
-            for heard in (["navigation", home], [f"navigation {home}"], [f"{home} navigation"]):
-                self.only_in(heard, where)
-            self.only_in([home, "navigation"], [])
-            self.only_in([f"navigation {home} navigation"], [])
-            self.only_in([home], [(s, r) for s, r in [*where, *((s, "entered") for s, _ in where),
-                                                      ("bad-no-bypass", "home")] if [home] in FORMS[s][r]])
+        self.only_in(["navigation"], [(s, "home") for s in SLUGS if s != "bad-no-bypass"])
+        self.only_in([PLAIN], [("bad-no-bypass", "home")])
+        self.only_in(["Home button"], [("bad-no-current", "entered")])
         for other in ("end of navigation", "navigation landmark", "Main navigation"):
             self.only_in([other], [])
 
     def test_the_group_in_homes_own_words(self):
-        # As the first recording heard it, going on from the landmark.
         self.only_in(["Home selected tab, group, 1 of 3"], [("good-navigation-bar", "entered"), ("bad-order-changes", "entered")])
         for other in ("Orders tab, group, 2 of 3", "Home tab, group, 1 of 3", "Home selected tab, group, 2 of 3", "Home selected tab, group"):
             self.only_in([other], [])
-        # Heard at `home` it is wrong there, and the cursor is on Home.
-        for heard in (["Home selected tab, group, 1 of 3"], ["navigation", "Home selected tab, group, 1 of 3"]):
-            self.assertEqual(node(f"console.log(w.placeAfter('good-navigation-bar', 'home', {json.dumps(heard)}));"), "stop")
 
     def test_the_whole_of_the_opened_destination(self):
-        self.only_in(["Orders selected tab, 2 of 3"],
-                     [(s, r) for s in ("good-navigation-bar", "bad-no-bypass") for r in ("opened", "back")])
-
-    def test_what_is_in_the_place_of_orders(self):
-        self.only_in(["Home tab, 2 of 3"], [("bad-order-changes", "opened"), ("bad-order-changes", "back")])
-
-    def test_the_button_said_again(self):
-        self.only_in(["Orders button"], [("bad-no-current", r) for r in ("orders", "focused", "opened", "back")])
-
-    def test_the_group_after_the_tab(self):
-        self.only_in(["Orders tab, 2 of 3 tab group"], [("bad-no-bypass", "focused")])
-        self.only_in(["Orders tab, 2 of 3 group"], [("bad-no-bypass", "focused")])
-        self.only_in(["tab group", "Orders tab, 2 of 3"], [("bad-no-bypass", "focused")])
-        self.only_in(["group", "Orders tab, 2 of 3"], [("bad-no-bypass", "focused")])
-        self.only_in(["group"], [])
+        self.only_in(["Orders selected tab, 2 of 3"], [(s, "back") for s in ("good-navigation-bar", "bad-no-bypass")])
+        self.only_in(["Home tab, 2 of 3"], [("bad-order-changes", "back")])
+        self.only_in(["Orders button"], [("bad-no-current", r) for r in ("orders", "focused", "back")])
 
     def test_the_tab_as_it_was(self):
-        self.only_in(["Orders tab, 2 of 3"],
-                     [(s, r) for s in SLUGS if s != "bad-no-current" for r in ("orders", "focused")])
+        self.only_in([ORDERS], [(s, r) for s in SLUGS if s != "bad-no-current" for r in ("orders", "focused")])
 
     def test_two_forms_together(self):
         for heard in (["selected", "Orders selected tab, 2 of 3"], ["selected", "selected"]):
@@ -285,7 +282,7 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
     def test_a_hint_after_the_rows_speech_names_the_rows_own_role(self):
         cases, want = [], []
         for slug in SLUGS:
-            for row, lists in FORMS[slug].items():
+            for row, lists in EXPECTED[slug].items():
                 hints = [(HERE % role, role in roles(slug, row)) for role in sorted(ROLES)]
                 hints += [(text, role is None or role in roles(slug, row)) for text, role in ACTIONS.items()]
                 for help_, ok in hints:
@@ -322,10 +319,13 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
         # As I16 heard it: on a text in a list item, which no stop here is.
         said = "You are currently on a selectable list item."
         for slug in SLUGS:
-            for row, lists in FORMS[slug].items():
+            for row, lists in EXPECTED[slug].items():
                 with self.subTest(slug=slug, row=row):
                     got = json.loads(node(f"console.log(JSON.stringify(w.judge({json.dumps(slug)}, {json.dumps(row)}, "
                                           f"{json.dumps([*lists[-1], said])}, {json.dumps(HINT)})));"))
+                    if not lists[-1]:
+                        self.assertEqual(got["verdict"], "incomplete")  # a hint alone
+                        continue
                     self.assertEqual(got["verdict"], "wrong")
                     self.assertIn('a hint for "selectable list item" where the stop is', got["reason"])
 
@@ -356,16 +356,16 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
         for before in HINTS:
             with self.subTest(before=before):
                 self.assertEqual(judge("bad-no-current", "opened", [], before), "right")
-        for slug in SLUGS:
-            # An empty read: the same words after it are new.
-            self.assertEqual(judge(slug, "opened", [], ""), "right")
-            for before in [None, "Back button", "Orders tab, 2 of 3", "Orders tab, 2 of 3 " + HERE % "tab, group, 2 of 3"]:
-                self.assertEqual(judge(slug, "opened", [], before), "incomplete")
-            # Said again unheard, they would have been right in bad-no-current only.
-            self.assertEqual(judge(slug, "opened", [], "Orders button"), "right" if slug == "bad-no-current" else "incomplete")
-        self.assertEqual(judge("bad-no-current", "opened", ["Orders button"], HINT), "right")
+        # An empty read: the same words after it are new.
+        self.assertEqual(judge("bad-no-current", "opened", [], ""), "right")
+        for before in [None, "Back button", "Orders button", "Orders tab, 2 of 3", "Orders button " + HERE % "button"]:
+            self.assertEqual(judge("bad-no-current", "opened", [], before), "incomplete")
         # A wrong phrase is wrong whatever was read before.
         self.assertEqual(judge("bad-no-current", "opened", ["Back button"], "Orders button"), "wrong")
+        # Where something must be said, silence is wrong after all of these.
+        for slug in ("good-navigation-bar", "bad-order-changes", "bad-no-bypass"):
+            for before in [None, "", "Orders tab, 2 of 3", HERE % "button"]:
+                self.assertEqual(judge(slug, "opened", [], before), "wrong")
 
     def test_the_hint_of_the_row_before_is_not_this_rows_speech(self):
         # It can be the first thing heard on a row: shown, not judged, and
@@ -373,26 +373,26 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
         for slug in SLUGS:
             for row, lists in EXPECTED[slug].items():
                 with self.subTest(slug=slug, row=row):
-                    self.assertEqual(judge(slug, row, [HINT] + lists[-1], HINT), "right")
+                    self.assertEqual(judge(slug, row, [HINT] + lists[-1], HINT), "right" if lists[-1] else "incomplete")
 
     def test_silence_after_a_hint_that_the_stop_gives_too_is_incomplete(self):
         cases, want = [], []
         for slug in SLUGS:
-            for row, lists in FORMS[slug].items():
+            for row, lists in EXPECTED[slug].items():
                 if [] in lists:
                     continue
                 for role in sorted(ROLES):
                     cases.append([slug, row, [], HERE % role])
                     want.append("incomplete" if role in roles(slug, row) else "wrong")
                 # No hint, no hint of a place, or one with words; and a phrase that is wrong whatever came before.
-                for heard, before in ([], None), ([], ""), ([], own(slug, row) if row in EXPECTED[slug] else "Home"), ([], NOTIFICATION), \
+                for heard, before in ([], None), ([], ""), ([], own(slug, row)), ([], NOTIFICATION), \
                         ([], NEUTRAL), ([], f"{own(slug, 'title')} {hint(slug, row)}"), ([WRONG], hint(slug, row)):
                     cases.append([slug, row, heard, before])
                     want.append("wrong")
         self.assertEqual([], [(c, g) for c, g, w in zip(cases, judge_each(cases), want) if g != w][:3])
 
     def test_only_a_hint_or_a_notification_is_incomplete(self):
-        # Also in `opened`, where nothing at all is right.
+        # Also where nothing at all is right.
         cases = [[slug, row, heard, HINT] for slug in SLUGS for row in EXPECTED[slug]
                  for heard in ([HINTS[1]], [NOTIFICATION], [HINT, NOTIFICATION])]
         for case, verdict in zip(cases, judge_each(cases)):
@@ -400,12 +400,12 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
                 self.assertEqual(verdict, "incomplete")
 
     def test_where_the_cursor_is_after_home(self):
-        home = "Home selected tab, 1 of 3"
         good, landmark, stop, lost = "good-navigation-bar", "landmark", "stop", "null"
-        for slug, row, heard, where in [
+        # At `home` all but the landmark alone is wrong, but the walk must know where it is.
+        said = [(slug, "home", heard, stop) for slug, homes in HOMES.items() for home in homes for heard in (
+            ["navigation", home], [home], [f"navigation {home}"], [f"{home} navigation"], ["navigation", f"Claude, Done, {home}"], [NOTIFICATION, home])]
+        for slug, row, heard, where in said + [
                 (good, "home", ["navigation"], landmark), (good, "home", [HINT, "navigation", HERE % "navigation"], landmark),
-                (good, "home", ["navigation", home], stop), (good, "home", [home], stop), (good, "home", [f"navigation {home}"], stop),
-                (good, "home", ["navigation", f"Claude, Done, {home}"], stop), (good, "home", [NOTIFICATION, home], stop),
                 (good, "home", ["navigation", MIXED], lost), (good, "home", ["navigation", NOTIFICATION], lost),
                 (good, "home", [NOTIFICATION, "navigation"], lost), (good, "home", [NOTIFICATION], lost),
                 (good, "home", ["Claude, Done, all finished navigation"], lost), (good, "home", [HERE % "navigation"], lost),
@@ -416,9 +416,7 @@ class WhatIsNotThePagesSpeech(unittest.TestCase):
 
     def test_the_silent_row_is_followed_by_one_that_must_speak(self):
         silent = [(s, r) for s in SLUGS for r, lists in EXPECTED[s].items() if [] in lists]
-        self.assertEqual(silent, [(s, "opened") for s in SLUGS])
-        for slug in SLUGS:
-            self.assertNotIn([], EXPECTED[slug]["after"])
+        self.assertEqual(silent, [("bad-no-current", "opened")])
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -497,8 +495,8 @@ class CommandsAndLateSpeech(unittest.TestCase):
         limit = math.prod(int(n) for n in re.search(r"^const LIMIT_MS = ([\d *]+);$", spec, re.M).group(1).split("*"))
         self.assertEqual(spec.count("test.setTimeout(LIMIT_MS);"), 1)
         # `entered` is a row of its own: 12 in the examples with a landmark.
-        self.assertEqual(max(len(rows) for rows in FORMS.values()), 12)
-        for slug, rows in FORMS.items():
+        self.assertEqual(max(len(rows) for rows in EXPECTED.values()), 12)
+        for slug, rows in EXPECTED.items():
             said = ["Back button", "Back button", *(max((" ".join(one) for one in lists), key=len) for lists in rows.values())]
             waits, listened = json.loads(node(
                 f"const {{ longestWait }} = await import({json.dumps(SPEECH_END)});\n"
@@ -509,7 +507,7 @@ class CommandsAndLateSpeech(unittest.TestCase):
             # for a notification of 200 characters.
             most = 30000 + 35000 + listened + waits + 5000 + 2000 * len(rows)
             with self.subTest(slug=slug, most=most):
-                self.assertLessEqual(most, 256000)
+                self.assertLessEqual(most, 252000)
                 self.assertLessEqual(most + 3000 + 75 * 200, limit)
 
     def late(self, heard, late):
@@ -529,12 +527,12 @@ class CommandsAndLateSpeech(unittest.TestCase):
         self.assertEqual(self.late(right, right), "wrong")
         self.assertEqual(self.late(right + [MIXED], ["Orders button"]), "wrong")
         # A row that was right for its silence, and then a hint or a
-        # notification, or one of its own forms.
-        for late, verdict in [(HERE % "selected tab, group, 2 of 3", "incomplete"), (HINT, "incomplete"), (NOTIFICATION, "incomplete"), (MIXED, "incomplete-notification"),
-                              ("Orders selected tab, 2 of 3", "right"), ("Back button", "wrong")]:
+        # notification, or words.
+        for late, verdict in [(HERE % "button", "incomplete"), (HERE % "slider", "incomplete"), (NOTIFICATION, "incomplete"), (MIXED, "incomplete-notification"),
+                              ("Orders button", "wrong"), ("Back button", "wrong")]:
             with self.subTest(late=late):
-                self.assertEqual(node("console.log(w.lateVerdict('good-navigation-bar', 'opened', [], w.judge("
-                                      f"'good-navigation-bar', 'opened', [], {json.dumps(HINT)}), [{json.dumps(late)}]).verdict);"), verdict)
+                self.assertEqual(node("console.log(w.lateVerdict('bad-no-current', 'opened', [], w.judge("
+                                      f"'bad-no-current', 'opened', [], {json.dumps(HINT)}), [{json.dumps(late)}]).verdict);"), verdict)
         # What the row missed, said after it.
         self.assertEqual(self.late([], right), "wrong")
         # Silence, and then only a hint, of whatever role, or a notification.
@@ -552,10 +550,11 @@ class CommandsAndLateSpeech(unittest.TestCase):
         cases = []
         for slug in SLUGS:
             for row in EXPECTED[slug]:
-                words = own(slug, row)
+                words = own(slug, row) or "Orders button"
+                spoken = [] not in EXPECTED[slug][row]
                 for heard, late in (([short], [HINT]), ([NOTIFICATION], [HINT]), ([NOTIFICATION], [other]), ([HINT], [NOTIFICATION, other]),
                                     ([short, NOTIFICATION], [HINT])):
-                    cases += [[slug, row, heard, late, "incomplete"], [slug, row, heard, [*late, words], "incomplete"],
+                    cases += [[slug, row, heard, late, "incomplete"], [slug, row, heard, [*late, words], "incomplete" if spoken else "wrong"],
                               [slug, row, heard, [*late, WRONG + "!"], "wrong"], [slug, row, heard, [WRONG + "!", *late], "wrong"],
                               [slug, row, [*heard, WRONG + "!"], late, "wrong"], [slug, row, heard, [words, other], "wrong"],
                               [slug, row, [*heard, words], [other], "wrong"]]
@@ -583,7 +582,7 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
 
     def test_a_row_that_was_not_right_is_named_and_not_quoted(self):
         for slug in SLUGS:
-            for row in FORMS[slug]:
+            for row in EXPECTED[slug]:
                 with self.subTest(slug=slug, row=row):
                     message = f'Error: {slug} {row}: "ZEBRA" is in none of\n\nexpect(received)'
                     self.assertEqual(node(f"console.log(w.abortedRecord('chromium', 'x', new Error({json.dumps(message)})));"),
@@ -605,24 +604,34 @@ class AnAbortedRecordCarriesNoSpeech(unittest.TestCase):
                 self.assertNotIn("ZEBRA", line)
 
 
-@unittest.skipUnless(NODE, "needs node")
-class TheFirstRecording(unittest.TestCase):
-    """docs/evidence/probes/i15/web-voiceover-first-recording.md, judged by the walk as it is now."""
+DOCS = os.path.join(os.path.dirname(VO), "..", "docs", "evidence")
 
-    def test_every_row_is_right(self):
-        with open(os.path.join(os.path.dirname(VO), "..", "docs", "evidence", "probes", "i15", "web-voiceover-first-recording.md"), encoding="utf-8") as f:
-            shown, retried = f.read().split("## Retried")
-        # By example and attempt, the rows as printed: [row, the old verdict, spoken].
-        walks = {}
-        for slug, row, spoken in re.findall(r"^\| `(%s)-(\w+)` \| (.*) \|$" % "|".join(SLUGS), shown, re.M):
-            walks.setdefault((slug, "last"), []).append([row, re.search(r"\((\w+): [^\n]*\)$", spoken)[1], spoken])
-        for slug, row, table in re.findall(r"^### `(%s)-(\w+)` \(chromium\)\n(.*?)(?=^### |\Z)" % "|".join(SLUGS), retried, re.M | re.S):
-            for attempt, was, spoken in re.findall(r"^\| (\d) \| (\w+) \| (.*) \|$", table, re.M):
-                walks.setdefault((slug, attempt), []).append([row, was, spoken])
-        self.assertEqual(sorted(walks), sorted([(s, "last") for s in SLUGS] + [(s, a) for s in SLUGS if s != "bad-no-current" for a in "123"]))
+
+def recorded(name):
+    """By example and attempt, the rows of a transcript in order: [row, its verdict there, spoken]."""
+    with open(os.path.join(DOCS, *name), encoding="utf-8") as f:
+        shown, _, retried_ = f.read().partition("## Retried")
+    walks = {}
+    for slug, row, spoken in re.findall(r"^\| `(%s)-(\w+)` \| (.*) \|$" % "|".join(SLUGS), shown, re.M):
+        walks.setdefault((slug, "last"), []).append([row, re.search(r"\] \((\w+): ", spoken)[1], spoken])
+    for slug, row, table in re.findall(r"^### `(%s)-(\w+)` \(chromium\)\n(.*?)(?=^### |\Z)" % "|".join(SLUGS), retried_, re.M | re.S):
+        for attempt, was, spoken in re.findall(r"^\| (\d) \| (\w+) \| (.*) \|$", table, re.M):
+            walks.setdefault((slug, attempt), []).append([row, was, spoken])
+    return walks
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheRecordings(unittest.TestCase):
+    """The first recording, which failed, and the committed transcript, judged by the walk as it is now."""
+
+    FIRST = ("probes", "i15", "web-voiceover-first-recording.md")
+    PASSED = ("I15", "voiceover-web.md")
+
+    def cases(self, name):
+        """[slug, row, heard, late, before, readings] and the verdict given then, for each row."""
         cases, old = [], []
-        for (slug, attempt), rows in walks.items():
-            self.assertEqual(sorted(r for r, _, _ in rows), sorted(FORMS[slug]), (slug, attempt))
+        for (slug, attempt), rows in recorded(name).items():
+            self.assertEqual([r for r, _, _ in rows], list(EXPECTED[slug]), (slug, attempt))
             before = None
             for row, was, spoken in rows:
                 said, state = re.match(r"(.*?) \[(page: .*?)\] \((?:right|wrong): ", spoken).groups()
@@ -632,13 +641,31 @@ class TheFirstRecording(unittest.TestCase):
                 cases.append([slug, row, heard, late, before, dict(part.split(": ") for part in state.split("; "))])
                 old.append(was)
                 before = phrases[-1] if phrases else before
-        got = json.loads(node("console.log(JSON.stringify(%s.map(([s, r, h, l, b, seen]) => "
-                              "w.rowVerdict(s, r, w.lateVerdict(s, r, h, w.judge(s, r, h, b), l), seen, true))));" % json.dumps(cases)))
-        self.assertEqual([], [(c, g["reason"]) for c, g in zip(cases, got, strict=True) if g["verdict"] != "right"][:5])
-        # Every wrong row was one of a tab.
-        tabs = {"home", "entered", "orders", "account", "focused", "after", "back"}
-        self.assertEqual({c[1] for c, was in zip(cases, old) if was != "right"}, tabs)
+        return cases, old
+
+    def test_every_row_is_right(self):
+        for name in (self.FIRST, self.PASSED):
+            cases, _ = self.cases(name)
+            self.assertEqual({c[0] for c in cases}, set(SLUGS))
+            got = json.loads(node("console.log(JSON.stringify(%s.map(([s, r, h, l, b, seen]) => "
+                                  "w.rowVerdict(s, r, w.lateVerdict(s, r, h, w.judge(s, r, h, b), l), seen, true))));" % json.dumps(cases)))
+            with self.subTest(name=name):
+                self.assertEqual([], [(c, g["reason"]) for c, g in zip(cases, got, strict=True) if g["verdict"] != "right"][:5])
+
+    def test_what_was_wrong_in_the_first(self):
+        cases, old = self.cases(self.FIRST)
         self.assertEqual((len(cases), old.count("wrong"), old.count("right")), (152, 72, 80))
+        # Every wrong row was one of a tab.
+        self.assertEqual({c[1] for c, was in zip(cases, old) if was != "right"}, {"home", "entered", "orders", "account", "focused", "after", "back"})
+
+    def test_every_form_was_heard_in_both(self):
+        for name in (self.FIRST, self.PASSED):
+            cases, _ = self.cases(name)
+            said = json.loads(node(f"console.log(JSON.stringify({json.dumps(cases)}.map((c) => w.heardOf([...c[2], ...c[3]]))));"))
+            for slug in SLUGS:
+                for row, lists in EXPECTED[slug].items():
+                    with self.subTest(name=name, slug=slug, row=row):
+                        self.assertEqual({json.dumps(p) for c, p in zip(cases, said, strict=True) if c[:2] == [slug, row]}, {json.dumps(one) for one in lists})
 
 
 # A stand-in for Playwright's page, which counts its calls.
@@ -661,15 +688,14 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
 # For each scenario of a list, prints one line: runs the walk of one example
 # on the clock of tool/test_vo_listener.py, then a retry in which everything
 # is right. The scenario, by row: `phrases`, what the row says, one a poll
-# from the end of its command (default: its last form, but silence at
-# `opened` in bad-no-current; and VoiceOver's hint on `focused`);
+# from the end of its command (default: its form, and VoiceOver's hint on
+# `focused`);
 # `during`, what is said while its command still runs, which then
 # takes one poll for each; `late`, what is said after its closing read;
 # `failsAfter`, the row whose command fails once it has run so long, and
 # `then`, what is said from then on; `delay`, for how long nothing is said;
 # `state`, readings that are not as expected; `fail`, the number of the call
-# that throws; `insert` and `slow` as the stand-in's; `rows`, those walked, if
-# `entered` is one of them; `at`, by row, [phrase, ms from the end of its
+# that throws; `insert` and `slow` as the stand-in's; `at`, by row, [phrase, ms from the end of its
 # command] pairs in place of `phrases`; `ticks`, whether the walk's clock moves
 # on by 1 ms each time it is read; `deafAfter`, the row after whose
 # page readings every read of VoiceOver fails. And `landmark`: VoiceOver's
@@ -698,14 +724,15 @@ const HINT = __HINT__;
 const OWN = __OWN__;
 for (const sc of __SCENARIOS__) {
 const slug = sc.slug;
-const rows = sc.rows ?? w.rowsOf(slug);
-const usual = (r) => w.EXPECTED[slug][r].at(slug === 'bad-no-current' && r === 'opened' ? 0 : -1);
+const rows = Object.keys(w.EXPECTED[slug]);
+const usual = (r) => w.EXPECTED[slug][r][0];
+const HOME = __HOMES__[slug];
 const AFTER = ['focused', 'opened', 'after', 'back'];
 const stopsOf = () => {
   const own = (r) => [[w.EXPECTED[slug][r].at(-1)[0], 300]];
   const stops = { title: own('title'), text: own('text'), action: own('action'), count: own('count'),
-    landmark: [['navigation', 300]], home: own('home'), orders: own('orders'), account: own('account') };
-  if (sc.landmark === 'with Home') { stops.home = [['navigation', 300], ...own('home').map(([p]) => [p, 900])]; delete stops.landmark; }
+    landmark: [['navigation', 300]], home: [[HOME?.[0], 300]], orders: own('orders'), account: own('account') };
+  if (sc.landmark === 'with Home') { stops.home = [['navigation', 300], [HOME[0], 900]]; delete stops.landmark; }
   if (sc.there) stops[sc.landmark === 'with Home' ? 'home' : 'landmark'] = sc.there;
   return Object.values(stops);
 };
@@ -786,7 +813,7 @@ async function run(fail, more = {}) {
   retry = 1;
   for (const s of w.ALL) {
     const l = begin('chromium', s);
-    for (const r of w.rowsOf(s)) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
+    for (const r of Object.keys(w.EXPECTED[s])) l.print(w.rowRecord('chromium', s, r, ['x'], 'state', { verdict: 'right', reason: 'r' }), r);
     l.done();
     await hook({}, { status: 'passed' });
   }
@@ -925,8 +952,8 @@ def run_all(slug, scenarios):
     """What each of `scenarios` gave, all run by one node process."""
     code = RUNNER
     for name, value in (("WALKS", json.dumps(WALKS)), ("ATTEMPTS", json.dumps(os.path.join(VO, "vo_attempts.js"))),
-                        ("SPEECH_END", json.dumps(SPEECH_END)), ("STAND_IN", STAND_IN), ("HINT", json.dumps(HINT)),
-                        ("OWN", json.dumps({s: {r: hint(s, r) for r in FORMS[s]} for s in SLUGS})),
+                        ("SPEECH_END", json.dumps(SPEECH_END)), ("STAND_IN", STAND_IN), ("HINT", json.dumps(HINT)), ("HOMES", json.dumps(HOMES)),
+                        ("OWN", json.dumps({s: {r: hint(s, r) for r in EXPECTED[s]} for s in SLUGS})),
                         ("SCENARIOS", json.dumps([{"slug": slug, **s} for s in scenarios]))):
         code = code.replace(f"__{name}__", value)
     # On stdin: Linux allows one argument 128 KiB.
@@ -977,8 +1004,19 @@ class WalkCase(unittest.TestCase):
 
 
 def own(slug, row):
-    """What the row says, in full: its last list, which is never the empty one."""
-    return EXPECTED[slug][row][-1][0]
+    """What the row says, or "" where that is nothing."""
+    return (EXPECTED[slug][row][0] or [""])[0]
+
+
+# The rows that follow a hint which their own stop would give too: silent, they
+# are incomplete. Opening Orders says nothing in the first example, and puts a
+# tab of the same place and state there in the second.
+AFTER_ITS_OWN_HINT = [("bad-no-current", "after"), ("bad-order-changes", "opened")]
+
+
+def with_home(slug):
+    """The verdicts of a walk that heard Home itself at `home`: it is there already."""
+    return {**{row: "right" for row in EXPECTED[slug] if row != "entered"}, "home": "wrong"}
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -990,34 +1028,16 @@ class TheWalkItself(WalkCase):
                 self.assertEqual({r: v["verdict"] for r, v in got["verdicts"]}, all_right(slug))
                 self.assertEqual([r for r, _ in got["verdicts"]], list(EXPECTED[slug]))
 
-    def test_each_form_a_row_allows_is_right_in_the_walk(self):
-        for slug in SLUGS:
-            forms = [(row, phrases) for row, lists in EXPECTED[slug].items() if len(lists) > 1 for phrases in lists]
-            said = [{"phrases": {row: phrases + ([hint(slug, row)] if row == "focused" else [])}} for row, phrases in forms]
-            for form, got in zip(forms, run_all(slug, said)):
-                with self.subTest(slug=slug, form=form):
-                    entered = {"entered": "right"} if form == ("home", ["navigation"]) else {}
-                    self.assertEqual(verdicts(got), {**all_right(slug), **entered}, got["lines"])
-
-    def test_home_is_one_move_on_where_the_landmark_is_a_stop(self):
-        for slug in ("good-navigation-bar", "bad-order-changes", "bad-no-current"):
-            rows = [*EXPECTED[slug]]
-            rows.insert(rows.index("home") + 1, "entered")
-            alone = {"phrases": {"home": ["navigation"]}, "rows": rows}
-            home = FORMS[slug]["entered"][0][0]
-            ways = [alone, {**alone, "late": {"home": HERE % "navigation"}}, {**alone, "during": {"entered": [HERE % "navigation"]}}]
-            for got in run_all(slug, ways):
-                self.assertEqual(verdicts(got), {row: "right" for row in rows}, got["lines"])
-                self.assertEqual([r for r, _ in got["verdicts"]], rows)
+    def test_home_is_one_move_on_from_the_landmark(self):
+        for slug in SLUGS[:3]:
+            for got in run_all(slug, [{"late": {"home": HERE % "navigation"}}, {"during": {"entered": [HERE % "navigation"]}}]):
+                self.assertEqual(verdicts(got), all_right(slug), got["lines"])
             # Home must then be heard, itself.
+            home = own(slug, "entered")
             for heard in ([], ["navigation"], [home.replace("Home", "Account")], [f"{home} navigation"]):
-                got = run(slug, rows=rows, phrases={"home": ["navigation"], "entered": heard})
-                self.assertEqual(verdicts(got), {**{row: "right" for row in rows}, "entered": "wrong"}, got["lines"])
-                # The retry has no such row, so it is not among those said twice.
-                text, status = generate("I15", got["lines"], returncode=0, failed=[slug])
-                self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
-                self.assertEqual(status, 1)
-                self.assertRegex(text, rf"\| `{slug}-entered` \| .*\(wrong: ")
+                got = run(slug, phrases={"entered": heard})
+                self.assertEqual(verdicts(got), {**all_right(slug), "entered": "wrong"}, got["lines"])
+                self.assert_fails(got, slug, "entered")
         got = run("bad-no-bypass", phrases={"home": ["navigation"]})
         self.assertEqual(verdicts(got), {**all_right("bad-no-bypass"), "home": "wrong"}, got["lines"])
 
@@ -1025,38 +1045,42 @@ class TheWalkItself(WalkCase):
     # decides which move is next, and VoiceOver's cursor is where it is.
     def test_the_landmark_as_a_stop_and_with_home(self):
         for slug in SLUGS[:3]:
-            for where, more in [("a stop", {"entered": "right"}), ("with Home", {})]:
-                with self.subTest(slug=slug, where=where):
-                    got = run(slug, landmark=where)
-                    self.assertEqual(verdicts(got), {**all_right(slug), **more}, got["lines"])
+            self.assertEqual(verdicts(run(slug, landmark="a stop")), all_right(slug))
+            # Not heard so, and wrong; but the rows after it are not one move off.
+            for home in HOMES[slug]:
+                for there in ([["navigation", 300], [home, 900]], [[f"navigation {home}", 300]], [[f"{home} navigation", 300]], [[home, 300]]):
+                    with self.subTest(slug=slug, there=there):
+                        got = run(slug, landmark="with Home", there=there)
+                        self.assertEqual(verdicts(got), with_home(slug), got["lines"])
+                        self.assert_fails(got, slug, "home")
 
     def test_home_said_late_is_not_asked_for_again(self):
         for slug in SLUGS[:3]:
             times = [(ms, *poll) for ms in range(2900, 3551, 50) for poll in ((50, 10), (50, 60), (50, 150))]
-            said = [{"landmark": "with Home", "there": [["navigation", 300], [own(slug, "home"), ms]], "pollMs": wait, "readMs": read}
+            said = [{"landmark": "with Home", "there": [["navigation", 300], [HOMES[slug][0], ms]], "pollMs": wait, "readMs": read}
                     for ms, wait, read in times]
             for at, got in zip(times, run_all(slug, said)):
                 with self.subTest(slug=slug, at=at):
-                    self.assertEqual(verdicts(got), all_right(slug), got["lines"])
+                    self.assertEqual(verdicts(got), with_home(slug), got["lines"])
 
     def test_home_heard_in_the_last_read_before_the_next_command_counts(self):
         # The listener reads once more after the wait: what comes next is
         # decided after that read, inside the next command.
         for slug in SLUGS[:3]:
-            home, last_reads = own(slug, "home"), 0
+            home, last_reads = HOMES[slug][0], 0
             said = [{"landmark": "with Home", "there": [["navigation", 300], [home, ms]], "gave": True} for ms in range(3900, 4700, 10)]
             for got in run_all(slug, said):
                 following = [i for i, name in enumerate(got["calls"]) if name == "command"][5]
                 reads = [phrase for name, phrase in zip(got["calls"][:following], got["gave"]) if name == "read"]
                 if home in reads:
                     last_reads += home not in reads[:-1]
-                    self.assertEqual(verdicts(got), all_right(slug), got["lines"])
+                    self.assertEqual(verdicts(got), with_home(slug), got["lines"])
             self.assertGreater(last_reads, 0)
 
     def test_the_walk_stops_where_the_cursors_place_is_not_known(self):
         whole = "Messages, Sam, On my way group To open the notifications menu, press Control-Option-N."
         for slug in SLUGS[:3]:
-            home = own(slug, "home")
+            home = HOMES[slug][0]
             cases = [("a stop", [[NOTIFICATION, 300]]), ("a stop", [["Claude, Claude Code, Waiting for your input navigation", 300]]),
                      ("a stop", [[whole, 300]]), ("a stop", [[HERE % "navigation", 300]]),
                      ("a stop", [["navigation", 300], [NOTIFICATION, 900]]), ("with Home", [["navigation", 300], [NOTIFICATION, 900]]),
@@ -1076,14 +1100,15 @@ class TheWalkItself(WalkCase):
         for there in ([], [[WRONG, 300]], [[HERE % "navigation", 300], [WRONG, 900]]):
             with self.subTest(there=there):
                 got = run("good-navigation-bar", landmark="with Home", there=there)
-                self.assertEqual(verdicts(got), {**all_right("good-navigation-bar"), "home": "wrong"}, got["lines"])
+                self.assertEqual(verdicts(got), with_home("good-navigation-bar"), got["lines"])
                 self.assert_fails(got, "good-navigation-bar", "home")
 
-    def test_a_silent_activation_does_not_hide_that_the_state_is_wrong(self):
+    def test_what_opening_says_does_not_hide_that_the_state_is_wrong(self):
         for slug, says in [("good-navigation-bar", "Orders tab, 2 of 3"), ("bad-no-bypass", "Orders tab, 2 of 3"),
                            ("bad-order-changes", "Home selected tab, 2 of 3"), ("bad-no-current", "Orders current item button")]:
             with self.subTest(slug=slug):
-                got = run(slug, phrases={"opened": [], "back": [says]})
+                # In bad-no-current opening Orders says nothing.
+                got = run(slug, phrases={"back": [says]})
                 self.assertEqual(verdicts(got), {**all_right(slug), "back": "wrong"}, got["lines"])
                 self.assert_fails(got, slug, "back")
 
@@ -1098,11 +1123,11 @@ class TheWalkItself(WalkCase):
         self.each(lambda s, r: said(s, r, -1), lambda s, r, got: self.assertEqual(verdicts(got)[r], "right", got["lines"]))
 
         def late(slug, row, got):
+            if own(slug, row) == "":
+                self.assertEqual(verdicts(got)[row], "right", got["lines"])
+                return
             self.assertIn(f"[late] {own(slug, row)}", line_of(got, slug, row))
-            # `opened` may be silent. Where it is, the row after it follows the
-            # hint of a button, which it would give too.
-            silent = "incomplete" if (slug, row) == ("bad-no-current", "after") else "wrong"
-            self.assertEqual(verdicts(got)[row], "right" if [] in EXPECTED[slug][row] else silent)
+            self.assertEqual(verdicts(got)[row], "incomplete" if (slug, row) in AFTER_ITS_OWN_HINT else "wrong", got["lines"])
         self.each(lambda s, r: said(s, r, 0), late)
 
     def test_the_hint_of_the_row_before_is_shown_and_not_judged(self):
@@ -1113,17 +1138,22 @@ class TheWalkItself(WalkCase):
             self.assertEqual(verdicts(got)[row], "incomplete" if silent else "right", got["lines"])
         self.each(lambda s, r: {"during": {r: [HINTS[1]]}}, check)
 
-    def test_a_silent_row_is_right_only_where_the_words_again_would_be_new_or_right(self):
+    def test_a_silent_row_is_right_only_where_the_words_again_would_be_new(self):
         for slug in SLUGS:
-            words, help_, again = own(slug, "focused"), hint(slug, "focused"), slug == "bad-no-current"
-            cases = [([[words, 300]], again), ([[words, 300], ["", 900]], True), ([[words, 300], [help_, 900]], True),
-                     # A hint or an empty read that the walk waits for, and one that comes too late.
+            words, help_ = own(slug, "focused"), hint(slug, "focused")
+            # A hint or an empty read that the walk waits for, and one that comes too late.
+            cases = [([[words, 300]], False), ([[words, 300], ["", 900]], True), ([[words, 300], [help_, 900]], True),
                      ([[words, 300], [help_, 6000]], True), ([[words, 300], [help_, 8000]], True), ([[words, 300], ["", 8000]], True),
-                     ([[words, 300], ["", 12000]], again), ([[HINT, 300], [words, 900]], again)]
+                     ([[words, 300], ["", 12000]], False), ([[HINT, 300], [words, 900]], False)]
             said = [{"at": {"focused": focused, "opened": []}} for focused, _ in cases]
-            for (focused, right), got in zip(cases, run_all(slug, said)):
+            for (focused, new), got in zip(cases, run_all(slug, said)):
                 with self.subTest(slug=slug, focused=focused):
-                    self.assertEqual(verdicts(got), {**all_right(slug), "opened": "right" if right else "incomplete"}, got["lines"])
+                    if slug == "bad-no-current":
+                        verdict = "right" if new else "incomplete"
+                    else:
+                        # Something must be said there: silence is wrong, but after the hint that the stop would give too.
+                        verdict = "incomplete" if (slug, "opened") in AFTER_ITS_OWN_HINT and focused[-1][0] == help_ else "wrong"
+                    self.assertEqual(verdicts(got), {**all_right(slug), "opened": verdict}, got["lines"])
         # The control: with its state said there, the row needs no hint before it.
         got = run("good-navigation-bar", at={"focused": [["Orders tab, 2 of 3", 300]], "opened": [["selected", 300]]})
         self.assertEqual(verdicts(got), all_right("good-navigation-bar"), got["lines"])
@@ -1140,7 +1170,7 @@ class TheWalkItself(WalkCase):
         # wait for the hint after `focused`.
         for slug in SLUGS:
             with self.subTest(slug=slug):
-                got = run(slug, ticks=True, at={"focused": [[own(slug, "focused"), 300], ["", 7000]], "opened": []})
+                got = run(slug, ticks=True, at={"focused": [[own(slug, "focused"), 300], ["", 7000]]})
                 self.assertEqual(verdicts(got), all_right(slug), got["lines"])
 
     def test_the_wait_for_the_hint_ends_when_voiceover_cannot_be_read(self):
@@ -1235,9 +1265,12 @@ class SpeechWhileACommandRuns(WalkCase):
                 self.assertEqual(verdicts(got)[r], "wrong"), self.assert_fails(got, s, r)))
 
     def test_right_then_cleared_or_replaced_by_the_hint_is_right(self):
+        def check(slug, row, got):
+            # A hint alone, where nothing is said: that is no silence.
+            silent = {} if own(slug, row) else {row: "incomplete"}
+            self.assertEqual(verdicts(got), {**all_right(slug), **silent}, got["lines"])
         for after in (lambda s, r: [], lambda s, r: [""], lambda s, r: [hint(s, r)]):
-            self.each(lambda s, r, after=after: {"during": {r: [own(s, r), *after(s, r)]}, "phrases": {r: [hint(s, r)]}},
-                      lambda s, r, got: self.assertEqual(verdicts(got), all_right(s), got["lines"]))
+            self.each(lambda s, r, after=after: {"during": {r: [own(s, r), *after(s, r)]}, "phrases": {r: [hint(s, r)]}}, check)
 
     def test_wrong_before_a_command_fails_or_after_it_is_wrong(self):
         for scenario in (lambda s, r: {"during": {r: [WRONG, own(s, r)]}}, lambda s, r: {"then": [own(s, r), WRONG]},
@@ -1315,7 +1348,7 @@ class EveryAwaitOfTheWalkFails(WalkCase):
     def test_a_row_whose_reading_failed_is_not_right(self):
         calls = run("good-navigation-bar")["calls"]
         fails = [i for i, name in enumerate(calls) if name.startswith("read ")]
-        self.assertEqual(len(fails), 24)  # two on each of eleven rows, a third on two of them
+        self.assertEqual(len(fails), 26)  # two on each of twelve rows, a third on two of them
         for got in run_all("good-navigation-bar", [{"fail": i} for i in fails]):
             stopped = list(verdicts(got).items())
             self.assertEqual([v for _, v in stopped], ["right"] * (len(stopped) - 1) + ["incomplete"], got["lines"])
@@ -1339,10 +1372,11 @@ class EveryAwaitOfTheWalkFails(WalkCase):
                     return {"phrases": {row: heard}, "late": {row: own(slug, row) if late is None else late}, "start": [["Example", 300]]}
 
                 def check(slug, row, got):
-                    # Silence is right in `opened`; and the row after it in
-                    # bad-no-current follows a hint that it would give too.
-                    if heard == [] and ([] in EXPECTED[slug][row] or (slug, row) == ("bad-no-current", "after")):
-                        self.assertTrue(row == "opened" or verdicts(got)[row] == "incomplete", got["lines"])
+                    if heard == [] and own(slug, row) == "":
+                        self.assertNotIn("wrong", [v for r, v in verdicts(got).items() if r != row], got["lines"])
+                        return
+                    if heard == [] and (slug, row) in AFTER_ITS_OWN_HINT:
+                        self.assertEqual(verdicts(got)[row], "incomplete", got["lines"])
                         return
                     if heard == [] and late in (HINT, NOTIFICATION):
                         # As if it had come in time: silence was not final.

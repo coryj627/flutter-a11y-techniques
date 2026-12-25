@@ -14,7 +14,7 @@ were not yet allowed by the walk's judge, and this is the evidence for both:
 
 Every walk that "stopped on an error not recorded here" stopped at its end, on the first of its wrong
 rows shown above it. Judged again by the walk as it is now, every row of every attempt is right
-(`tool/test_voiceover_web_i15.py`, `TheFirstRecording`). Read for anything not from the app before commit.
+(`tool/test_voiceover_web_i15.py`, `TheRecordings`). Read for anything not from the app before commit.
 
 - Date: 2026-12-25
 - macOS: 27.2.1

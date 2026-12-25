@@ -8,10 +8,11 @@
 //
 // EXPECTED was written before the first recording, from phrases VoiceOver
 // said of the same roles in committed recordings (V06's tabs, S06's heading
-// and button). What had no such recording has every form that recordings of
-// the nearest kind of stop support, but none that would mean a known defect.
-// What the first recording heard of them is said beside each
-// (docs/evidence/probes/i15/web-voiceover-first-recording.md).
+// and button), with several forms where there was none, and then cut to what
+// the first two recordings heard, one form for each row
+// (docs/evidence/probes/i15/web-voiceover-first-recording.md, which failed on
+// two forms not listed, and docs/evidence/I15/voiceover-web.md). A form that
+// was not heard is wrong until a recording shows it.
 //
 // listener.js listens throughout, beside whatever the walk awaits. A row is a
 // command, a time listened for from its end, and a closing read; then the
@@ -27,33 +28,33 @@
 // Words said again with nothing read between look like no speech. No row can
 // hide behind that: a row's required phrase is never the one of the row
 // before it (a test holds this), so a cursor that did not move is a row with
-// its phrase missing. `opened` requires nothing, in any example: recordings
-// of the same activation on other controls heard the new state alone (F18,
-// F05, F17) or nothing (F17's aria-current). There silence is right only if
-// the control said again would have been heard as new, or would have been
-// right: if the last read before the command gave VoiceOver's hint, or
-// nothing (listener.js counts the same words after an empty read as new), or
-// words that are a form the row allows. Otherwise the row is incomplete.
-// Recordings heard a hint late, or none, on some controls (F18, F14, F05), so
+// its phrase missing. Only `opened` in bad-no-current requires nothing:
+// VoiceOver said nothing there. That silence is right only if a word said
+// again would have been heard as new, so that nothing can have been said
+// unheard: if the last read before the command gave VoiceOver's hint, or
+// nothing (listener.js counts the same words after an empty read as new).
+// Otherwise the row is incomplete. Recordings heard a hint late, or none, on
+// some controls (F18, F14, F05, and one row of the second recording here), so
 // after `focused` the walk waits up to five seconds more for a hint or an
 // empty read. What the opened destination says of itself is required whole
 // in `back`.
 //
 // A row in which only hints or notifications were heard, in time, late or
-// both, is incomplete, also `opened`: the reader may have missed the stop's
-// own speech. So is a row in
-// which nothing was heard after a hint that its own stop would give too: that
-// hint can have come again, unseen. In every other row but `opened` hearing
-// nothing is wrong, once the wait after the row is over: a hint that comes in
-// that wait makes the row incomplete. And a hint after the row's own speech,
-// or late, is about the row's own stop: if it names a role which that has
-// not, the row is wrong (hintFault).
+// both, is incomplete, also where nothing is required: the reader may have
+// missed the stop's own speech. So is a row in which nothing was heard after
+// a hint that its own stop would give too: that hint can have come again,
+// unseen. In every other row that must speak, hearing nothing is wrong, once
+// the wait after the row is over: a hint that comes in that wait makes the
+// row incomplete. And a hint after the row's own speech, or late, is about the
+// row's own stop: if it names a role which that has not, the row is wrong
+// (hintFault).
 //
-// Whether the navigation landmark is a stop of its own is not known. If
-// `home` hears it alone, one more move is made, as the row `entered`, which
-// must hear Home itself. That is decided inside the next row's action, from
-// all that `home` heard, its late speech too, after the wait that comes
-// before every command. Where a notification or a hint took the place of the
+// The navigation landmark is a stop of its own: `home` hears it alone, and
+// one more move is made, as the row `entered`, which must hear Home itself. If
+// Home was heard at `home` already, that row is wrong, and the cursor is on
+// Home, so the move is not made. That is decided inside the next row's
+// action, from all that `home` heard, its late speech too, after the wait that
+// comes before every command. Where a notification or a hint took the place of the
 // words, the walk does not know where the cursor is: the attempt stops there,
 // incomplete.
 
@@ -75,60 +76,35 @@ const PAGE = {
 const tab = (name, place, selected = false) => `${name}${selected ? ' selected' : ''} tab, ${place} of 3`;
 
 /**
- * Home as the cursor goes on to it from the navigation landmark, the second
- * form as heard in the first recording, 6 times of 6. No other row of a tab
- * was heard with "group" in the tab's own words.
+ * Home as the cursor goes on to it from the navigation landmark: no other row
+ * of a tab was heard with "group" in the tab's own words.
  */
-const HOME_ENTERED = [[tab('Home', 1, true)], ['Home selected tab, group, 1 of 3']];
+const HOME_ENTERED = 'Home selected tab, group, 1 of 3';
 
 const TABS = { home: tab('Home', 1, true), orders: tab('Orders', 2), account: tab('Account', 3) };
-
-/**
- * What is heard at the first destination after the page, in a navigation
- * landmark with no name. Heard, 7 times of 7: the landmark alone, as a stop
- * of its own (as S08's "list 3 items", S09's "Kitchen light group"). Not
- * heard:
- * then the destination too (F05's "group", "Back button"); or both in one
- * phrase, the landmark first (a table's "row 2 of 3 Item Apples column 1 of
- * 4") or last ("Day button group", F17).
- */
-const entering = (home) => [['navigation'], ['navigation', home], [`navigation ${home}`], [`${home} navigation`], [home]];
-
-/**
- * What may be said as VoiceOver's own activation selects a destination.
- * Heard: "selected", 6 times of 6. Recordings of the same on other controls
- * heard nothing
- * (F17), the new state alone ("selected", F18), the state, the name and the
- * role ("checked Olives checkbox", F14), or the name alone ("Olives", F14).
- */
-const SELECTING = [[], ['selected'], ['selected Orders tab'], [`selected ${tab('Orders', 2)}`], ['Orders'], [tab('Orders', 2, true)]];
 
 const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, phrase]) => [row, [[phrase]]]));
 
 /**
  * slug -> row -> the lists of phrases the row may have, each the row's whole
- * speech. The rows are walked in this order; `entered` only where `home`
- * heard the landmark alone (walkAll). `focused` is Orders given DOM
- * focus; `opened` is Orders pressed; `after` is one move on from it, and
+ * speech: here one each, empty where nothing is said. The rows are walked in
+ * this order; `entered` only where `home` heard the landmark alone (walkAll).
+ * `focused` is Orders given DOM focus; `opened` is Orders pressed; `after` is one move on from it, and
  * shows that the capture was live; `back` is one move back, to the
  * destination that was opened, or to what is in its place.
  */
 export const EXPECTED = {
   'good-navigation-bar': {
-    ...one({ ...PAGE, home: '', entered: '', orders: TABS.orders, account: TABS.account }),
-    home: entering(TABS.home),
-    entered: HOME_ENTERED,
+    ...one({ ...PAGE, home: 'navigation', entered: HOME_ENTERED, orders: TABS.orders, account: TABS.account }),
     focused: [[tab('Orders', 2)]],
-    opened: SELECTING,
+    opened: [['selected']],
     after: [[tab('Account', 3)]],
     back: [[tab('Orders', 2, true)]],
   },
   'bad-order-changes': {
-    ...one({ ...PAGE, home: '', entered: '', orders: TABS.orders, account: TABS.account }),
-    home: entering(TABS.home),
-    entered: HOME_ENTERED,
+    ...one({ ...PAGE, home: 'navigation', entered: HOME_ENTERED, orders: TABS.orders, account: TABS.account }),
     focused: [[tab('Orders', 2)]],
-    opened: [[], ['Home'], [tab('Home', 2)]], // heard: "Home"; Orders is not here any more
+    opened: [['Home']], // Orders is not here any more
     after: [[tab('Account', 3)]],
     // The defect: the place that held Orders now holds Home.
     back: [[tab('Home', 2)]],
@@ -136,25 +112,17 @@ export const EXPECTED = {
   // The defect: no destination says it is the current one, before it is
   // opened or, in `back`, after.
   'bad-no-current': {
-    ...one({ ...PAGE, home: '', entered: 'Home button', orders: 'Orders button', account: 'Account button' }),
-    home: entering('Home button'),
+    ...one({ ...PAGE, home: 'navigation', entered: 'Home button', orders: 'Orders button', account: 'Account button' }),
     focused: [['Orders button']],
-    opened: [[], ['Orders button']], // heard: nothing
+    opened: [[]],
     after: [['Account button']],
     back: [['Orders button']],
   },
   // The defect: the destinations before the page, whose title is plain text.
   'bad-no-bypass': {
     ...one({ ...TABS, ...PAGE, title: 'Home' }),
-    // Heard: the last, 3 times of 3. Only here does focus come from outside
-    // the tab list, and recordings of focus that jumps into a group name the
-    // group after the control ("Day button group", F17), or before it, in a
-    // phrase of its own ("group", "Back button", F05).
-    focused: [
-      [`${tab('Orders', 2)} tab group`], [`${tab('Orders', 2)} group`],
-      ['tab group', tab('Orders', 2)], ['group', tab('Orders', 2)], [tab('Orders', 2)],
-    ],
-    opened: SELECTING,
+    focused: [[tab('Orders', 2)]],
+    opened: [['selected']],
     after: [[tab('Account', 3)]],
     back: [[tab('Orders', 2, true)]],
   },
@@ -169,11 +137,12 @@ export const rowsOf = (slug) => Object.keys(EXPECTED[slug]).filter((row) => row 
  * its own and nothing else said Home, nor any notification that could have
  * taken Home's place; 'stop', if Home's own phrase is in one of them, also
  * in one that a notification was read into; and otherwise null, not known.
- * After any other row, and where there is no landmark, 'stop'.
+ * After any other row, and where there is no landmark, 'stop'. Home is known
+ * by either form of its words here, though `entered` requires the one heard.
  */
 export function placeAfter(slug, row, phrases) {
   if (row !== 'home' || !('entered' in EXPECTED[slug])) return 'stop';
-  if (phrases.some((p) => EXPECTED[slug].entered.some(([home]) => p.includes(home)))) return 'stop';
+  if (phrases.some((p) => [EXPECTED[slug].entered[0][0], TABS.home].some((home) => p.includes(home)))) return 'stop';
   const notified = phrases.some(isNotification) || mixedNotification(phrases) !== null;
   return !notified && heardOf(phrases).includes('navigation') ? 'landmark' : null;
 }
@@ -320,20 +289,19 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
  * heading's as recorded (S06); a tab's as the first recording heard it on
  * every tab, with the tab's own place: "a tab, group, 2 of 3" and "To select
  * this option" where it is not the selected one, and "a selected tab, group,
- * 1 of 3" alone where it is; and the landmark's where `home` may be it. No stop of these examples is a text in a list
- * item, so "selectable list item" (I16) is wrong at each.
+ * 1 of 3" alone where it is; and the landmark's, "a navigation". `opened` is
+ * the stop that `back` returns to. No stop of these examples is a text in a
+ * list item, so "selectable list item" (I16) is wrong at each.
  */
 function rolesOf(slug, row) {
-  const own = EXPECTED[slug][row].at(-1)[0];
+  const [[own]] = EXPECTED[slug][row === 'opened' ? 'back' : row];
   const heading = /^heading level \d/.exec(own);
   if (heading) return [heading[0]];
-  const roles = [];
+  if (own === 'navigation') return [own];
   const isTab = /( selected)? tab(?:, group)?, (\d of \d)$/.exec(own);
-  if (isTab?.[1]) roles.push(`selected tab, group, ${isTab[2]}`);
-  else if (isTab) roles.push(`tab, group, ${isTab[2]}`, 'option');
-  if (/ button$/.test(own)) roles.push('button', 'button, group', 'group');
-  if (roles.length > 0 && row === 'home' && 'entered' in EXPECTED[slug]) roles.push('navigation');
-  return roles.length > 0 ? roles : ['selectable text'];
+  if (isTab?.[1]) return [`selected tab, group, ${isTab[2]}`];
+  if (isTab) return [`tab, group, ${isTab[2]}`, 'option'];
+  return / button$/.test(own) ? ['button'] : ['selectable text'];
 }
 
 const IS_TAB = new RegExp(`^${TAB}$`);
@@ -470,8 +438,7 @@ export function judge(slug, row, heard, before = null) {
   if (onlyHints(heard)) return HINT_ALONE;
   const lists = EXPECTED[slug][row];
   if (lists.some((l) => same(l, heardOf(heard)))) {
-    const saidAgain = lists.some((l) => l.length > 0 && same(l, heardOf([before ?? ''])));
-    if (heardOf(heard).length > 0 || againIsNew(before) || saidAgain) return { verdict: 'right', reason: 'as expected' };
+    if (heardOf(heard).length > 0 || againIsNew(before)) return { verdict: 'right', reason: 'as expected' };
     return incomplete('nothing new was heard, but the last words from before the command may have been said again, record again');
   }
   if (heard.length === 0 && givesToo(slug, row, before)) {

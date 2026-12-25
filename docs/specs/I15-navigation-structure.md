@@ -304,33 +304,44 @@ its own under 1.3.1 (S05); it cannot be separated from "no heading".
 | L3 iOS | Each screen's elements in the order of the tree, whole: every one with a type, label, value, title or state to tell; the only one with none but its type is the page's scroll view. The check itself, on made-up elements. Its destinations from left to right, with name and selected; the bar's place. Tab to each destination and to the page's button, Enter and Space, Left and Right, each shown by what opens. |
 | L4 TalkBack | On Home the title and each destination; Orders opened, and all that is said; the new title. Whole utterances (STRICT). TalkBack's focus after Orders is opened. |
 | L4 VoiceOver iOS | The whole Home screen; Orders opened, every read judged; one move on from Orders' place and one back, which show where the cursor is, since the last utterance is given however old it is; the Orders screen walked twice, the first walk in one of two forms, and the row says which: the whole screen, or the other form recorded (section 7), "the new title passed over" or in `bad-no-bypass` "the old title, then the whole page"; the second always the whole screen. |
-| L4 VoiceOver web | Section 6.1. The first recording failed on what the judge did not yet know; to be made again. |
+| L4 VoiceOver web | Chromium only. Every stop of the Home screen, Orders opened, and one move on and back, each row whole, with what the page shows after it (section 6.1). |
 
 ### 6.1 Web VoiceOver rows: required and allowed
 
-**No passing recording yet.** The first one
+[The transcript](../evidence/I15/voiceover-web.md) (2026-12-25, Chromium only)
+passed, each example at its first attempt. It is the second recording. The first
 ([kept with the probe](../evidence/probes/i15/web-voiceover-first-recording.md),
-2026-12-25) lost no words and found every page as it should be. It failed on
+the same day) lost no words and found every page as it should be, but failed on
 two things that the judge did not know: a tab's hint, and "group" in Home's own
-words on `entered` (below). Judged again with both, every row of every attempt
-is right. No claim in this technique rests on this table until a recording
-passes.
+words on `entered` (below).
 
-The required speech was written before it, from phrases VoiceOver said of the
+The required speech was written before both, from phrases VoiceOver said of the
 same roles in V06's and S06's recordings; where those had none, with every form
-that recordings of the nearest kind of stop support, and none that would mean a
-known defect. The table says what the first recording heard of these. The forms
-it did not hear are cut once a recording has passed.
+that recordings of the nearest kind of stop support. It is now cut to what was
+heard: one form for each row, the same in both recordings. Any other is wrong
+until a recording shows it. Both recordings, judged again so, are right in every
+row.
 
-What VoiceOver says of a tab in Chromium, in all three attempts of the three
-examples with tabs: the name, "selected" where it is, "tab" and the
-place ("Orders tab, 2 of 3", "Home selected tab, 1 of 3"). Its hint calls it
-"tab, group": "You are currently on a tab, group, 2 of 3. To select this
-option, press Control-Option-Space.", and on the selected one "You are
-currently on a selected tab, group, 1 of 3.", with nothing on how to act. In
-`bad-no-bypass`, which has no landmark, ", inside of web content" follows the
-place. Only where the cursor goes on from the navigation landmark to Home is
-"group" in the tab's own words too: "Home selected tab, group, 1 of 3".
+What VoiceOver says in Chromium. Counted are the walks through an example: four
+of each example with tabs, and two of `bad-no-current`.
+
+- **A tab**: the name, "selected" where it is, "tab" and the place ("Orders
+  tab, 2 of 3", "Home selected tab, 1 of 3"). Its hint calls it "tab, group":
+  "You are currently on a tab, group, 2 of 3. To select this option, press
+  Control-Option-Space.", and on the selected one "You are currently on a
+  selected tab, group, 1 of 3.", with nothing on how to act. In
+  `bad-no-bypass`, which has no landmark, ", inside of web content" follows the
+  place. So on every tab moved to or given focus, in all twelve walks.
+- **The navigation landmark** is a stop of its own, "navigation", in 10 walks
+  of 10.
+- **Home after it** has "group" in the tab's own words too: "Home selected tab,
+  group, 1 of 3", 8 of 8. No other row has. In `bad-no-current` it is "Home
+  button".
+- **Orders opened** says only "selected", 8 of 8. In `bad-order-changes`, where
+  Home is then in its place, it says "Home", 4 of 4, and in `bad-no-current`
+  nothing, 2 of 2. The new screen's title is not said.
+- **A hint** came on every other stop but one: `bad-no-current-account`, in the
+  second recording.
 
 Chromium only. Each row's speech is compared whole with `EXPECTED`
 (`web_tests/vo/i15_vo_walks.js`), after VoiceOver's hints are taken out, and
@@ -349,37 +360,35 @@ command on; it closes three seconds after the command has ended, or five on
 until the next row's command, is shown as "[late]" and judged with the row: it
 can make the row worse and never supplies what the row missed. A row that heard
 only hints or notifications, before it closed, after it or both, is incomplete,
-and is recorded again. So is one that heard nothing after a hint that its own stop would give too, since that
-hint can have come again, with the words lost between two reads. Any other that heard
-nothing is wrong, but in `opened`: recordings of the same activation on other
-controls heard the new state alone ("selected", F18; "checked", F05 and F17),
-the state with the name and role ("checked Olives checkbox", F14), the name
-alone ("Olives", F14) or nothing (F17's `aria-current`). There nothing at all
-is allowed, and what the opened destination says of itself is required whole in
-`back`. Words said again with nothing read between look like no speech. So
-nothing new after Orders is opened is right only where the last read before the
-command gave VoiceOver's hint, or nothing, since the same words after either
-are new, or gave words that are a form the row allows. A hint can come late, or
-not at all (F18, F14, F05), so after `focused` the walk waits up to five
-seconds more for one, or for an empty read. With neither, the row is
-incomplete.
+and is recorded again. So is one that heard nothing after a hint that its own
+stop would give too, since that hint can have come again, with the words lost
+between two reads. Any other that heard nothing is wrong, but `opened` in
+`bad-no-current`, where nothing is said. What the opened destination says of
+itself is required whole in `back`. Words said again with nothing read between
+look like no speech. So nothing new there is right only where the last read
+before the command gave VoiceOver's hint, or nothing, since the same words after
+either are new. A hint can come late, or not at all (F18, F14, F05, and one row
+here), so after `focused` the walk waits up to five seconds more for one, or for
+an empty read. With neither, the row is incomplete.
 
 What follows `home` is decided inside the next command, after that wait, when
-its late speech has been judged too. If Home's own phrase was heard, the walk
-goes on. If "navigation" was heard on its own and no notification, the
-landmark is a stop, and `entered` is walked. Where only a notification or a
+its late speech has been judged too. If "navigation" was heard on its own and no
+notification, `entered` is walked. If Home's own phrase was heard, with "group"
+or without, `home` is wrong, but the cursor is on Home already, so the walk goes
+on without `entered`, and no later row is one move off. Where only a notification or a
 hint was heard, or a notification may have taken Home's place, the place of
 VoiceOver's cursor is not known: the attempt stops, and is made again.
 
 VoiceOver's hints come in two forms, with and without ", inside of web
-content" (both are in S06's recording); both are known, as hints only. A hint before a row's own
-speech may be the one of the row before, read late. One after it, or late,
+content" (both are in S06's recording); both are known, as hints only. A hint
+before a row's own speech may be the one of the row before, read late. One after it, or late,
 is about the row's own stop, and makes the row wrong if it names a role the
 stop does not have: "Orders tab, 2 of 3", then "You are currently on a
 slider". A sentence on how to act names a role too: "To click this button,
 press Control-Option-Space" after a text or a tab is wrong. "To exit this web
 area", "To exit this group" and "To interact with items in this group" name
-what is round the stop, and are right anywhere. A tab's hint must be one of the
+what is round the stop, and are right anywhere. A button's hint names "button"
+alone, and the landmark's "navigation". A tab's hint must be one of the
 two that were heard, whole, with the place of the row's own tab: "a selected
 tab, group" only where the destination is the selected one, and "a tab, group"
 and "To select this option" only where it is not. Any other form, state or
@@ -395,9 +404,9 @@ group", "selectable button", "text element", "text area", "radio group"
 and "navigation landmark" (none recorded).
 
 Each example's walk has a limit of 360 s an attempt. The longest is 12 rows
-(the three examples with a landmark, when it is a stop of its own). With no
-hint at all, so that every wait goes to its limit, that is 256 s at most: 30 for
-the start, 35 for the click and the lookups, 40 of listening, 127 of waits and
+(the three examples with a landmark, a stop of its own). With no
+hint at all, so that every wait goes to its limit, that is 252 s at most: 30 for
+the start, 35 for the click and the lookups, 40 of listening, 123 of waits and
 24 for the moves and readings.
 
 While Back's tooltip is open, Chromium names the button "Back Back". Three of
@@ -413,27 +422,24 @@ buttons of `bad-no-current` have no tooltip (both measured without VoiceOver).
 | all but `bad-no-bypass` | `title` | "heading level 1 Home" | Hints with a Control-Option command |
 | `bad-no-bypass` | `title` | "Home" | the same |
 | all | `text`, `action`, `count` | "Two parcels are on their way.", "Track parcels button", "Activations: 0" | the same |
-| all but `bad-no-current` | `home`, `orders`, `account` | "Home selected tab, 1 of 3", "Orders tab, 2 of 3", "Account tab, 3 of 3" | the same |
-| `bad-no-current` | `home`, `orders`, `account` | "Home button", "Orders button", "Account button" | the same |
-| all but `bad-no-bypass` | `home`, as the landmark is entered | as above, or "navigation" alone; or "navigation" before or after it, before it also as a phrase of its own. Heard: "navigation" alone | the same |
-| all but `bad-no-bypass` | `entered`, walked only where `home` heard "navigation" alone | what `home` requires above; in `good-navigation-bar` and `bad-order-changes` also "Home selected tab, group, 1 of 3", the form heard | the same |
-| `good-navigation-bar`, `bad-order-changes` | `focused` (Orders given DOM focus) | "Orders tab, 2 of 3" | the same |
-| `bad-no-bypass` | `focused` | the same, or with "tab group" or "group" after it, or before it as a phrase of its own (heard: with neither): only here does focus come from outside the tab list, and other recordings name a group that focus jumps into (F17's "Day button group", F05's "group", "Back button") | the same |
+| all but `bad-no-bypass` | `home`, the move after `count` | "navigation" | the same |
+| `good-navigation-bar`, `bad-order-changes` | `entered`, one move on | "Home selected tab, group, 1 of 3" | the same |
+| `bad-no-current` | `entered` | "Home button" | the same |
+| `bad-no-bypass` | `home`, the first stop after Back | "Home selected tab, 1 of 3" | the same |
+| all but `bad-no-current` | `orders`, `account` | "Orders tab, 2 of 3", "Account tab, 3 of 3" | the same |
+| `bad-no-current` | `orders`, `account` | "Orders button", "Account button" | the same |
+| all but `bad-no-current` | `focused` (Orders given DOM focus) | "Orders tab, 2 of 3" | the same |
 | `bad-no-current` | `focused` | "Orders button" | the same |
-| `good-navigation-bar`, `bad-no-bypass` | `opened` | nothing, "selected", "selected Orders tab" with or without ", 2 of 3", "Orders", or "Orders selected tab, 2 of 3"; a guess until the first recording, which heard "selected" in both, 3 times of 3 | the same, but a hint alone is incomplete |
-| `bad-order-changes` | `opened` | nothing, "Home", or "Home tab, 2 of 3" (heard: "Home") | the same |
-| `bad-no-current` | `opened` | nothing, or "Orders button" said again, which does not say that Orders is the current one either (heard: nothing) | the same |
+| `good-navigation-bar`, `bad-no-bypass` | `opened` | "selected" | the same |
+| `bad-order-changes` | `opened` | "Home" | the same |
+| `bad-no-current` | `opened` | nothing | nothing: a hint alone is incomplete |
 | all but `bad-no-current` | `after` | "Account tab, 3 of 3"; it shows that the capture was live | Hints |
 | `bad-no-current` | `after` | "Account button" | the same |
 | `good-navigation-bar`, `bad-no-bypass` | `back` (one move back) | "Orders selected tab, 2 of 3" | the same |
 | `bad-order-changes` | `back` | "Home tab, 2 of 3" | the same |
 | `bad-no-current` | `back` | "Orders button" | the same |
 
-The first recording heard the landmark as a stop of its own, "navigation", in
-the three examples that have one, each time. Before it that was not known: a
-named group and a list are stops of their own (S09's "Kitchen light group",
-S08's "list 3 items"), and an unnamed tab list was none (V06). So both are
-allowed. The walk never
+The walk never
 leaves the landmark, so it has no row for its end. In `bad-no-bypass`, which
 has no landmark, "navigation" is wrong everywhere.
 A notification read together with page speech makes a row incomplete.
@@ -452,6 +458,7 @@ The probe is in
   inside one route: TalkBack's, VoiceOver's on iOS, and the browser's DOM
   focus. TalkBack says "selected" after the name; VoiceOver on iOS says
   nothing new, and "selected" when the user comes back to the destination.
+  VoiceOver on the web says "selected" alone (Chromium, section 6.1).
   The new screen's title is not said
   ([FL-302](../flutter-limitations.md#fl-302) on iOS), and Android's pane
   title stays the first screen's
@@ -500,8 +507,8 @@ The probe is in
 - **The arrow keys** move between the destinations on Android and iOS and
   do nothing on the web (FL-852).
 
-**Not done yet.** A passing web VoiceOver recording (section 6.1). A `NavigationBar` with a
-badge or a disabled destination. Right-to-left. How well keyboard focus
+**Not done yet.** Web VoiceOver in Safari: section 6.1 is Chromium only. A
+`NavigationBar` with a badge or a disabled destination. Right-to-left. How well keyboard focus
 shows on a destination (V14 has the measure). A page with two navigation
 landmarks (I16). TalkBack's and VoiceOver's own heading navigation: three
 key combinations tried for TalkBack in the probe did not move by heading, so

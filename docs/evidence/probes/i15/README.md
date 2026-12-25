@@ -121,17 +121,23 @@ Two more throwaway apps, after the review of the branch.
   `i15listprobe.config.js.txt`, output `web_list.txt`): the elements with a
   role or a name, and Chromium's own tree.
 
-## The first web VoiceOver recording (2026-12-25)
+## The first two web VoiceOver recordings (2026-12-25)
 
 `web-voiceover-first-recording.md` is not the probe app: it is the first
 recording of I15's own web VoiceOver walk, in Chromium, which failed on what its
 judge did not know. A tab's hint calls it "a tab, group, 2 of 3" or "a selected
 tab, group, 1 of 3", and Home, as the cursor goes on to it from the navigation
 landmark, is "Home selected tab, group, 1 of 3". The landmark was a stop of its
-own, "navigation". Judged again with both allowed, all 152 rows in it are
-right: the 72 that were wrong, each of them a tab's, and the 80 that were right
-before. (The last attempt of each example is in it twice, but for
-`bad-no-current`, which passed at once.)
+own, "navigation". The second recording, with both allowed, passed and is the
+technique's transcript, `docs/evidence/I15/voiceover-web.md`. It heard the same
+words in every row. Only two hints differ: Home's after the landmark in
+`bad-order-changes` came in time and not late, and `bad-no-current-account` had
+none.
+
+The walk's lists were then cut to what the two heard. Judged again so, every row
+of both is right: 152 rows in the first (the 72 that were wrong, each of them a
+tab's, and the 80 that were right; the last attempt of each example that failed
+is in it twice) and 47 in the second.
 
 What was not measured with the probe app: VoiceOver on the web. TalkBack's command for the next
 heading: Meta+H, Alt+H and Meta+Alt+H did not move by heading (Meta+H opened
