@@ -13,8 +13,9 @@ failure is incomplete, and the retry rescues it. No process is started for
 the tool, as in tool/test_voiceover_web_attempt_records.py, whose helpers are
 used.
 
-The speech here is made up from the walk's own forms, which no recording
-has measured yet (c07_vo_walks.js says so)."""
+The speech is made up from the walk's own forms, which are what the
+recording heard (docs/evidence/C07/voiceover-web.md); the recording itself is
+walked again too."""
 import json
 import os
 import re
@@ -31,14 +32,17 @@ WALKS = os.environ.get("C07_WALKS", os.path.join(VO, "c07_vo_walks.js"))
 ALL = ["good-material", "good-scrollable-icons", "bad-no-selected-state", "bad-panel-merged",
        "bad-cupertino-tab-bar"]
 
-# VoiceOver's hint on a tab, by which the walk knows that the tab's words are
-# no longer the last phrase.
-HINT = "You are currently on a tab, inside of web content."
-# A list's hint names two key commands (docs/evidence/probes/s08).
+# A hint that may come in any example, and on the last tab by which the walk
+# knows that the tab's words are no longer the last phrase.
+HINT = "You are currently on a group, inside of web content."
+TAB_HINT = "You are currently on a tab, 3 of 3. To select this option, press Control-Option-Space."
+# Hints of stops that C07 does not have. A list's names two key commands
+# (docs/evidence/probes/s08).
 LIST = "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow"
-LIST_HINTS = [LIST, f"{LIST}.", f"You are currently on a list, inside of web content. {LIST}",
-              f"You are currently on a list, inside of web content. {LIST}. To exit this web area, "
-              "press Control-Option-Shift-Up Arrow."]
+NOT_HERE = [LIST, f"{LIST}.", f"You are currently on a list, inside of web content. {LIST}",
+            f"You are currently on a list, inside of web content. {LIST}. To exit this web area, "
+            "press Control-Option-Shift-Up Arrow.",
+            "You are currently on a selectable list item.", "You are currently on a selected radio button, 1 of 4."]
 
 # Runs the walk of one example for each scenario of a list, and prints one
 # line for each. Each command says its step's phrases, one a poll from its
@@ -80,9 +84,7 @@ const steps = [['start', [w.startForms(slug)[0]]]];
 if (has('back')) steps.push(['back', [w.backForms(slug)[0]]]);
 for (let i = 0; i < n; i++) steps.push([`tab${i}`, w.moveForms(slug, i)]);
 if (sc.hints === undefined) steps.at(-1)[1] = [...steps.at(-1)[1], HINT];
-// What bad-cupertino-tab-bar's move after the change reads is not known.
-const live = w.liveForms(slug).length > 0 ? w.liveForms(slug) : ['Activity Tab 2 of 3 button'];
-steps.push(['change', w.changeForms(slug).slice(0, 1)], ['live', live]);
+steps.push(['change', w.changeForms(slug)], ['live', w.liveForms(slug)]);
 if (has('panel')) w.panelParts(slug).forEach((p, i) => steps.push([`panel${i}`, [p]]));
 for (const [k, said] of Object.entries(sc.replace ?? {})) steps.find(([name]) => name === k)[1] = said;
 steps.push(...(sc.extra ?? []));
@@ -141,10 +143,12 @@ const isWrong = (r) => r.lines.some((l) => l.includes('[attempt 1]') && l.includ
 const seenIn = (calls) => {
   const { phrase, silence, showing, after } = sc.observe ?? {};
   if (showing) return calls.findIndex((c) => c.name === 'readShowing' && !c.failed);
-  const from = calls.filter(isAction)[steps.findIndex(([k]) => k === (silence ?? sc.observe?.in))];
+  // The change is judged silent once the move after it has closed.
+  const step = silence === 'change' ? 'live' : silence ?? sc.observe?.in;
+  const from = calls.filter(isAction)[steps.findIndex(([k]) => k === step)];
   if (!from) return -1;
   if (silence !== undefined) {
-    const at = calls.findIndex((c, i) => i > calls.indexOf(from) && c.name === 'read' && c.began >= from.ended + msOf(silence));
+    const at = calls.findIndex((c, i) => i > calls.indexOf(from) && c.name === 'read' && c.began >= from.ended + msOf(step));
     return calls.slice(0, at + 1).some((c) => c.failed) ? -1 : at;
   }
   const heard = (p, since) => calls.findIndex((c, i) => i > since && c.name === 'read' && !c.failed && c.gave === p);
@@ -204,10 +208,9 @@ if (sc.mode === 'sweep') {
       if (row === null && last && at <= last.ended + (last.name === 'readShowing' ? 0 : 2000)) say('no read heard it');
       const want = row === null || row < 0 ? [] : [steps[row][0]];
       if (found.join() !== want.join()) say(`at ${found}, not ${want}`);
-      // What bad-cupertino-tab-bar says of the change, and on the move after it, is not judged.
-      const judged = want.length > 0 && !(rowNamed(want[0]) === 'change' && !has('panel'));
+      const judged = want.length > 0;
       if (judged && verdict[rowNamed(want[0])] !== 'wrong') say('not wrong');
-      if (!judged && isWrong(got)) say('wrong, and not for it');
+      if (!judged && isWrong(got)) say('wrong, and not heard');
       if (judged) kept[`${want[0]} ${name}`] ??= { row: rowNamed(want[0]), lines: got.lines };
     }
   }
@@ -315,7 +318,7 @@ class ARightWalk(WalkCase):
 
     def test_what_is_said_until_the_start_is_quiet_is_the_starts(self):
         # 2 s with nothing new, for 10 s at most, after the row's own 3 s.
-        talk = [HINT, LIST] * 200
+        talk = [HINT, TAB_HINT] * 200
         for before, row in (([""] * 36, "start"), ([""] * 44, "back"), (talk[:196], "start"), (talk[:204], "back")):
             with self.subTest(row=row, polls=len(before)):
                 got = walk("good-material", late={"start": [*before, "Back button"]})
@@ -335,6 +338,43 @@ class ARightWalk(WalkCase):
         got = walk("good-material", fail="readShowing")
         self.assert_rescued(got, "good-material", "change")
         self.assertIn("then (not read)", "".join(first_attempt(got)))
+
+
+@unittest.skipUnless(NODE, "needs node")
+class TheRecordingWalkedAgain(WalkCase):
+    """docs/evidence/C07/voiceover-web.md, said again to the present walk."""
+
+    def test_every_row_comes_out_as_recorded(self):
+        with open(os.path.join(VO, "..", "..", "docs", "evidence", "C07", "voiceover-web.md"), encoding="utf-8") as f:
+            cells = dict(re.findall(r"^\| `([a-z-]+)` \| (.*) \|$", f.read(), flags=re.M))
+        self.assertEqual(len(cells), 23)
+        for slug in ALL:
+            mine = {k[len(slug) + 1:]: v for k, v in cells.items() if k.startswith(f"{slug}-")}
+            said = {"tabs": [], "panel": []}
+            for row, cell in mine.items():
+                spoken = re.split(r" \((?:right|wrong|incomplete): ", cell)[0]
+                if row in said:
+                    for i, move in enumerate(spoken.split("; ")):
+                        said[f"{row[:-1] if row == 'tabs' else row}{i}"] = move.split(": ", 1)[1]
+                elif row == "change":
+                    said["change"], showing, said["live"] = re.fullmatch(
+                        r"(.*); then (.*); a move after: (.*)", spoken).groups()
+                else:
+                    said[row] = spoken
+            del said["tabs"], said["panel"]
+            phrases = {k: [] if v == "(nothing new)" else v.split(" / ") for k, v in said.items()}
+            late = "later: "
+            got = walk(slug, showing=showing, delay=100,
+                       replace={k: [p for p in v if not p.startswith(late)] for k, v in phrases.items()},
+                       late={k: [p[len(late):] for p in v if p.startswith(late)] for k, v in phrases.items()})
+            again = {l.split(" [verdict ")[0].split(f"{slug}-")[1]: l.split(" | ", 1)[1] for l in first_attempt(got)}
+            with self.subTest(slug):
+                self.assertEqual(set(verdicts(got).values()), {"right"}, first_attempt(got))
+                if slug == "bad-cupertino-tab-bar":
+                    # Recorded before that change was judged: what was heard is the same.
+                    for rows in (again, mine):
+                        rows["change"] = rows["change"].split(" (right: ")[0]
+                self.assertEqual(again, mine)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -392,11 +432,12 @@ class EveryAwaitOfTheWalkFails(WalkCase):
         self.check("good-material", "tab1", ["Activity tab 2 of 3", "Back button"])
 
     def test_each_capture_that_says_nothing(self):
-        # The change is judged for silence only once it is known to have
-        # been live (TheChange); the move after it is never wrong for it.
-        for action in ("start", "back", "tab1", "panel1"):
+        # The change is judged for silence only once the move after it has
+        # shown that it was heard live; that move is never wrong for it.
+        for action in ("start", "back", "tab1", "change", "panel1"):
             with self.subTest(action):
                 self.check("good-material", action, [])
+        self.check("bad-cupertino-tab-bar", "change", [])
 
     def test_an_announced_state_where_there_is_none(self):
         self.check("bad-no-selected-state", "tab0", ["Overview selected button"])
@@ -411,7 +452,7 @@ class EveryAwaitOfTheWalkFails(WalkCase):
         # after the last tab or reads the line, by the read before the next
         # action, and by the last read of all.
         for slug, actions in (("good-material", ("start", "back", "tab0", "tab2", "change", "live", "panel0", "panel4")),
-                              ("bad-cupertino-tab-bar", ("start", "tab0", "tab3"))):
+                              ("bad-cupertino-tab-bar", ("start", "tab0", "tab3", "change", "live"))):
             for action in actions:
                 with self.subTest(f"{slug} {action}"):
                     self.check(slug, action, None, late={action: ["Back button"]},
@@ -456,16 +497,17 @@ class ACaptureThatMissedSomething(WalkCase):
             with self.subTest(action):
                 self.assertIn("only VoiceOver's hint", self.incomplete(row, "good-material", replace={action: [HINT]}))
 
-    def test_a_hint_that_names_two_key_commands_is_a_hint_whole(self):
-        words = "Activity tab 2 of 3"
-        for hint in LIST_HINTS:
-            with self.subTest(hint):
-                self.assertIn("only VoiceOver's hint", self.incomplete("tabs", "good-material", replace={"tab1": [hint]}))
-                for said in ([words, hint], [f"{words} {hint}"], [f"{hint} {words}"]):
-                    self.assert_right(walk("good-material", replace={"tab1": said}))
-                # What stands beside it is judged as ever.
-                got = walk("good-material", replace={"tab1": [f"{hint} Garden button 2 of 3"]})
-                self.assertIn('"Garden button 2 of 3" is none of', got["judged"]["tabs"]["reason"])
+    def test_a_hint_that_names_another_role_is_wrong_and_never_cut_in_two(self):
+        words = "Activity tab, 2 of 3"
+        for hint in NOT_HERE:
+            for said in ([hint], [words, hint], [f"{words} {hint}"], [f"{hint} {words}"]):
+                with self.subTest(said):
+                    judged = walk("good-material", replace={"tab1": said})["judged"]["tabs"]
+                    self.assertEqual(judged["verdict"], "wrong")
+                    self.assertRegex(judged["reason"], r'^move 2: "(You are currently|To move) .* names what is not here$')
+        # What stands beside a hint is judged as ever.
+        got = walk("good-material", replace={"tab1": [f"{TAB_HINT} Garden button 2 of 3"]})
+        self.assertIn('"Garden button 2 of 3" is none of', got["judged"]["tabs"]["reason"])
 
     def test_the_words_said_after_its_capture_do_not_supply_it(self):
         self.incomplete("tabs", "good-material", replace={"tab1": [HINT]}, late={"tab1": ["Activity tab 2 of 3"]})
@@ -476,12 +518,11 @@ class ACaptureThatMissedSomething(WalkCase):
     def test_silence_that_cannot_be_told_from_a_repeat(self):
         # No hint came on the last tab, so its own words are the last phrase:
         # said again for the change, they read as nothing new.
-        for slug, tab, words in (("bad-no-selected-state", "tab2", "Files button"),
-                                 ("good-material", "tab2", "Files tab 3 of 3")):
-            for said in ([], [words]):
-                with self.subTest(f"{slug} {said}"):
-                    reason = self.incomplete("change", slug, replace={tab: [words], "change": said})
-                    self.assertIn("a repeat could not be told from silence", reason)
+        words = "Files button"
+        for said in ([], [words]):
+            with self.subTest(said):
+                reason = self.incomplete("change", "bad-no-selected-state", replace={"tab2": [words], "change": said})
+                self.assertIn("a repeat could not be told from silence", reason)
 
     def test_the_hint_is_waited_for(self):
         # 10 s after the last tab's row has closed, and no longer.
@@ -498,14 +539,20 @@ class ACaptureThatMissedSomething(WalkCase):
 
 @unittest.skipUnless(NODE, "needs node")
 class TheChange(WalkCase):
-    def verdict(self, **scenario):
-        return walk("good-material", **scenario)["judged"]["change"]["verdict"]
+    def verdict(self, slug, **scenario):
+        return walk(slug, **scenario)["judged"]["change"]["verdict"]
 
-    def test_a_silent_change_is_accepted_only_when_the_capture_was_live(self):
-        # Whether VoiceOver says anything is not known (c07_vo_walks.js).
-        self.assertEqual(self.verdict(replace={"change": []}), "right")
-        self.assertEqual(self.verdict(replace={"change": [HINT]}), "right")
-        self.assertEqual(self.verdict(replace={"change": [], "live": []}), "incomplete")
+    def test_a_silent_change(self):
+        # Wrong where VoiceOver has something to say, once the move after it
+        # was heard; and what bad-no-selected-state must be.
+        for slug in ALL:
+            with self.subTest(slug):
+                mute = slug == "bad-no-selected-state"
+                self.assertEqual(self.verdict(slug, replace={"change": []}), "right" if mute else "wrong")
+                # Another hint than the one before it, which would read as nothing new.
+                hint = "You are currently on a group."
+                self.assertEqual(self.verdict(slug, replace={"change": [hint]}), "right" if mute else "incomplete")
+                self.assertEqual(self.verdict(slug, replace={"change": [], "live": []}), "incomplete")
 
     def test_an_empty_read_before_it_tells_silence_from_a_repeat(self):
         slug, words = "bad-no-selected-state", "Files button"
@@ -514,21 +561,12 @@ class TheChange(WalkCase):
         self.assertEqual(silent["verdict"], "right", silent)
         self.assertEqual((again["verdict"], again["reason"]), ("wrong", f'the change was announced: "{words}"'))
 
-    def test_what_a_cupertino_tab_bar_says_is_recorded_and_not_judged(self):
+    def test_the_change_in_a_cupertino_tab_bar(self):
         slug = "bad-cupertino-tab-bar"
-        for change in ([], ["Files Tab 3 of 3 current item button"], ["Back button"], ["selected"]):
-            for live in ("Activity Tab 2 of 3 button", "Follow Fern button", "Back button"):
-                with self.subTest(f"{change} {live}"):
-                    got = walks([{"slug": slug, "replace": {"change": change, "live": ["", live]}}])[0]
-                    self.assertEqual(got["judged"]["change"]["verdict"], "right", got["judged"]["change"])
-                    self.assertIn("recorded, not judged", got["judged"]["change"]["reason"])
-                    line = next(l for l in got["lines"] if f"{slug}-change" in l and "[attempt 1]" in l)
-                    for phrase in [*change, live]:
-                        self.assertIn(phrase, line)
-        unheard, unopened, other = (g["judged"]["change"]["verdict"] for g in walks([
-            {"slug": slug, "replace": {"live": []}}, {"slug": slug, "showing": "Showing: Overview"},
-            {"slug": slug, "showing": "Showing: Activity"}]))
-        self.assertEqual((unheard, unopened, other), ("incomplete", "incomplete", "wrong"))
+        self.assertEqual(self.verdict(slug, replace={"change": ["selected"]}), "wrong")
+        self.assertEqual(self.verdict(slug, replace={"live": ["Activity Tab 2 of 3 button"]}), "wrong")
+        self.assertEqual(self.verdict(slug, showing="Showing: Overview"), "incomplete")
+        self.assertEqual(self.verdict(slug, showing="Showing: Activity"), "wrong")
 
     def test_the_line_is_held_as_soon_as_it_is_read(self):
         # The walk stops at the next command.
@@ -596,12 +634,11 @@ class AFinishedWrongIsNeverWeakened(WalkCase):
             for action, row in steps_of(slug):
                 words = self.words(slug, action)
                 after = ["change", "live"] if action == "change" else [action]
-                # The change may say nothing; the move after it, silent, is
-                # incomplete; and in bad-cupertino-tab-bar neither is judged.
-                if row != "change":
+                # The move after the change, silent, is incomplete, and so is
+                # the change then; bad-no-selected-state's says nothing.
+                if action != "live" and (slug, action) != ("bad-no-selected-state", "change"):
                     out += self.cases(slug, row, f"{action} silent", {"replace": {action: []}}, after, words)
-                if row != "change" or slug != "bad-cupertino-tab-bar":
-                    out += self.cases(slug, row, f"{action} wrong", {"replace": {action: ["Back button"]}}, after, words)
+                out += self.cases(slug, row, f"{action} wrong", {"replace": {action: ["Back button"]}}, after, words)
         self.assertGreater(len(out), 200)
         self.fail(out)
 
@@ -612,10 +649,8 @@ class AFinishedWrongIsNeverWeakened(WalkCase):
 
     def test_a_panel_part_that_never_came(self):
         for slug in ("good-material", "good-scrollable-icons", "bad-no-selected-state"):
-            group = {f"panel{i}": ["", "group"] for i in (3, 4)}
-            extra = [[f"panel{i}", ["", "group"]] for i in (5, 6)]
-            self.fail(list(self.cases(slug, "panel", "not read in 7 moves", {"replace": group, "extra": extra}, ["panel6"],
-                                      self.words(slug, "panel3"))))
+            self.fail(list(self.cases(slug, "panel", "an unnamed group in its place", {"replace": {"panel3": ["group"]}},
+                                      ["panel3"], self.words(slug, "panel3"))))
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -623,10 +658,9 @@ class SpeechWhileTheCommandRuns(WalkCase):
     """A command takes time, and may fail, with the key sent or not; and
     VoiceOver may speak and speak again meanwhile."""
 
-    def each(self, scenario, check, judged_only=True):
+    def each(self, scenario, check):
         """check(slug, action, row, what it gave) for scenario(slug, action) at every step of every example."""
-        cases = [(slug, action, row) for slug in ALL for action, row in steps_of(slug)
-                 if not (judged_only and slug == "bad-cupertino-tab-bar" and row == "change")]
+        cases = [(slug, action, row) for slug in ALL for action, row in steps_of(slug)]
         cases = [(c, sc) for c in cases if (sc := scenario(*c[:2])) is not None]
         self.assertGreater(len(cases), 40)
         for (slug, action, row), got in zip([c for c, _ in cases], walks([{"slug": c[0], **sc} for c, sc in cases])):
@@ -650,7 +684,7 @@ class SpeechWhileTheCommandRuns(WalkCase):
             if slug == "bad-no-selected-state" and action == "change":
                 return None
             return {"during": {action: [self.words(slug, action), HINT]}, "replace": {action: [HINT]}}
-        self.each(said, lambda slug, action, row, got: self.assert_right(got), judged_only=False)
+        self.each(said, lambda slug, action, row, got: self.assert_right(got))
 
     def test_wrong_and_then_a_failing_command_is_wrong(self):
         for said in (["Back button"], ["", "", "Back button"]):
@@ -667,8 +701,8 @@ class SpeechWhileTheCommandRuns(WalkCase):
 
     def test_right_or_nothing_and_a_failing_command_is_rescued(self):
         # Nothing heard of a move that failed is no silent move.
-        self.each(lambda slug, action: {"fails": [action]}, self.rescued, judged_only=False)
-        self.each(lambda slug, action: {"fails": [action], "replace": {action: []}}, self.rescued, judged_only=False)
+        self.each(lambda slug, action: {"fails": [action]}, self.rescued)
+        self.each(lambda slug, action: {"fails": [action], "replace": {action: []}}, self.rescued)
 
     def test_the_listening_time_counts_from_the_end_of_the_command(self):
         # Words that come in the last wait after a command that took 5 s, and one poll later.

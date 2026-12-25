@@ -112,6 +112,5 @@ VOICEOVER_WEB_METHOD = (
     "to the panel and its parts (panel). VoiceOver is listened to all through the walk "
     "(web_tests/vo/listener.js), and each phrase is judged whole, with the row whose command came "
     "before it; one heard after that row's closing read (later:) can make the row worse, and never "
-    "supplies what it missed. In bad-cupertino-tab-bar what is said at the change and on the "
-    "move after it is recorded, not judged (web_tests/vo/c07_vo_walks.js)"
+    "supplies what it missed (web_tests/vo/c07_vo_walks.js)"
 )

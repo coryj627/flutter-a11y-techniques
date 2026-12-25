@@ -17,36 +17,19 @@
 // late: it is judged and held with that row, can make it worse, and never
 // supplies what it missed.
 //
-// A change that says nothing (which bad-no-selected-state's must, and a
-// TabBar's may) cannot be told from the tab's words said again while those
-// words are the last phrase. So the walk waits for VoiceOver's hint on the
-// tab before VO-Space: after the hint, or after an empty read, the tab's
-// words are a new phrase. After any other phrase such a row is incomplete.
+// A change that says nothing (which bad-no-selected-state's must) cannot be
+// told from the tab's words said again while those words are the last
+// phrase. So the walk waits for VoiceOver's hint on the tab before VO-Space:
+// after the hint, or after an empty read, the tab's words are a new phrase.
+// After any other phrase such a row is incomplete.
 //
-// NOT MEASURED YET: no web recording of C07 has been made. The forms below
-// are written from Chromium's accessibility tree, which
-// web_tests/c07_tabs.spec.js asserts, and from the committed recordings of
-// like parts:
-//   a tab, and a selected one: V06, "Home selected tab, 1 of 3";
-//   no stop on the tab list itself, which has no name, on the way by: V06;
-//   a tab bar's item that is a button with a description: V06's rail,
-//     "Home Tab 1 of 3 current item button";
-//   a named group: read after a control that is given focus in it ("Day
-//     button Calendar view group", F17), a stop of its own on the way back
-//     ("Rating group", F18), and "end of Rating group" on the way out
-//     (F18, C16, S09).
-// Not heard anywhere yet: what focus reads of the two groups with no name
-// between a tab and "Project Fern", and of the one between the panel's
-// button and "Overview" in bad-cupertino-tab-bar (startForms accepts each
-// read or left out, and always asks for the name); what a change of tab says, if anything (changeForms); and where the
-// move back after the change starts in bad-cupertino-tab-bar, whose opened
-// tab is a new element, so that VoiceOver's cursor may not be on it. What is
-// said at that example's change, and on the move after it, is therefore
-// recorded and not judged, as S06's opening is. The first recording says
-// what they really are, and the forms are then cut to it.
+// The forms are what docs/evidence/C07/voiceover-web.md heard (2026-12-25,
+// Chromium), and nothing else. In bad-cupertino-tab-bar the opened tab is a
+// new element: VoiceOver said "no action available button" at the press, and
+// one move back read the page's title, not the tab before (FL-854).
 //
-// The helpers that take VoiceOver's hints and macOS notifications out are
-// copied from F17's f17_vo_walks.js; the walk is built as I07's.
+// The helpers for macOS notifications are copied from F17's
+// f17_vo_walks.js; the walk is built as I07's.
 
 import { withListener } from './listener.js';
 
@@ -77,26 +60,16 @@ export function tabForm(slug, i, on) {
   const name = tabs(slug)[i];
   if (slug === 'bad-no-selected-state') return `${name} button`;
   if (slug === CUPERTINO) return `${name} Tab ${i + 1} of ${tabs(slug).length}${on ? ' current item' : ''} button`;
-  return `${name}${on ? ' selected' : ''} tab ${i + 1} of ${tabs(slug).length}`;
+  return `${name}${on ? ' selected' : ''} tab, ${i + 1} of ${tabs(slug).length}`;
 }
 
 /**
- * What is given focus first: the open tab, with the groups VoiceOver
- * enters, "Project Fern" always among them; in bad-cupertino-tab-bar, whose
- * tabs take no focus, the panel's button, the last thing in the panel
- * before them. Between a TabBar's tab and "Project Fern" are the tab list
- * and its scroll view's group, neither with a name, and between that button
- * and "Overview" the panel's scroll view's group. Whether focus reads such
- * a group is not known, so each may be read or not: F17's good-cupertino has
- * the same nesting, and its recording leaves the unnamed radio group out
- * ("Day button Calendar view group").
+ * What is given focus first: the open tab, with the named group round the
+ * tabs; in bad-cupertino-tab-bar, whose tabs take no focus, the panel's
+ * button, the last thing in the panel before them, with the panel's group.
+ * Nothing is said of the tab list or of a scroll view, which have no name.
  */
-export function startForms(slug) {
-  if (slug === CUPERTINO) return ['Follow Fern button Overview group', 'Follow Fern button group Overview group'];
-  const tab = tabForm(slug, 0, true);
-  if (!TAB_BARS.includes(slug)) return [`${tab} Project Fern group`];
-  return ['tab group ', 'tab group group ', '', 'group '].map((unnamed) => `${tab} ${unnamed}Project Fern group`);
-}
+export const startForms = (slug) => [slug === CUPERTINO ? 'Follow Fern button Overview group' : `${tabForm(slug, 0, true)} Project Fern group`];
 
 /** The move back from the first tab: the named group round the tabs. The tab list has no name (FL-851) and is no stop. */
 export const backForms = () => ['Project Fern group'];
@@ -111,18 +84,24 @@ export function moveForms(slug, k) {
 }
 
 /**
- * What may be said when the last tab is opened with VoiceOver's cursor on
- * it: "selected" for aria-selected, or nothing, since whether VoiceOver
- * says a change of tab is not known; in bad-no-selected-state nothing.
- * bad-cupertino-tab-bar's change is not judged.
+ * What is said when the last tab is opened with VoiceOver's cursor on it:
+ * in a TabBar "selected", without the tab's name or the panel's; in
+ * bad-no-selected-state nothing.
  */
-export const changeForms = (slug) => (TAB_BARS.includes(slug) ? ['selected', tabForm(slug, tabs(slug).length - 1, true)] : []);
-
-/** The move back after the change, which shows its capture was live: the tab before the last, not open; none in bad-cupertino-tab-bar, where it is not judged. */
-export const liveForms = (slug) => (slug === CUPERTINO ? [] : [tabForm(slug, tabs(slug).length - 2, false)]);
+export function changeForms(slug) {
+  if (slug === CUPERTINO) return ['no action available button'];
+  return TAB_BARS.includes(slug) ? ['selected'] : [];
+}
 
 /**
- * The parts the moves forward after the change must read, in order: the
+ * The move back after the change, which shows its capture was live: the tab
+ * before the last, not open; in bad-cupertino-tab-bar, where VoiceOver's
+ * cursor is no longer on the bar, the page's title.
+ */
+export const liveForms = (slug) => [slug === CUPERTINO ? 'heading level 1 CupertinoTabBar and the keyboard' : tabForm(slug, tabs(slug).length - 2, false)];
+
+/**
+ * What the moves forward after the change must read, one each, in order: the
  * last tab, now open; the end of the group round the tabs; the panel, by
  * its tab's name; its heading; its first text. In bad-panel-merged (its
  * defect) the heading and the texts are the panel's own name, and there is
@@ -136,31 +115,46 @@ export function panelParts(slug) {
   return [tab, out, `${name} tab panel`, `heading level 3 ${heading}`, first];
 }
 
-/** How many of the parts have been read once the panel itself has. */
-const PANEL_READ = 3;
-
-/** A stop the panel's moves may also make, which never stands in for a part: the unnamed group of its scroll view. */
-export const PANEL_EXTRA = 'group';
-
-/** The most moves the panel row makes. */
-export const PANEL_MOVES = 7;
-
 /**
- * VoiceOver's own hints, which it reads after a pause on an element. Each
- * is matched as a whole sentence, so that only the hint is removed from a
- * phrase. Copied from C16, but for three things F18's recording heard in
- * the help for a radio button and a tab may have too: "selected" before the
- * role, the place after it (", 3 of 5"), and the sentence on the more
- * content menu; for "tab panel" and "tab group", which no recording
- * holds: the help names the role in every like case; and for a second key
- * command ("... Right Arrow or Control-Option-Left Arrow"), heard on a list
- * (docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt).
+ * VoiceOver's own hints, which it reads after a pause on an element, each a
+ * whole sentence whatever role it names, so that none is cut in two: where
+ * the cursor is, with a place (", 3 of 5") and what it is inside of; how to
+ * act, with a second key command on a list
+ * (docs/evidence/probes/s08/voiceover-web-round4-fail.log.txt); and the more
+ * content menu.
  */
 const HINT_SENTENCES = [
-  /You are currently (?:on|in) (?:a|an) (?:selected )?(?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab (?:group|panel)|web (?:area|content)|alert dialog|selectable text|[a-z]+)(?:, \d+ of \d+)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|tab (?:group|panel)|group|[a-z]+))?\.?/g,
-  /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
+  /You are currently (?:on|in) an? ([^.,]+(?:, group)?)(?:, \d+ of \d+)?(?:, inside of (?:an? )?([^.,]+))?\.?/g,
+  /\bTo [^.,]*?(?:(?:this|the) ([^.,]+))?, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
   /\bPress Control-Option-Command-Slash to bring up the more content menu\.?/g,
 ];
+
+/**
+ * The roles a hint may name in `slug`: those of the walk's stops, as the
+ * recording has them. The last two of bad-cupertino-tab-bar are the page's
+ * title, where the walk's last move goes, and its texts, near which
+ * VoiceOver's cursor then is (F05's recording has the first hint, F18's
+ * the second).
+ */
+export function hintRoles(slug) {
+  if (slug === CUPERTINO) return ['button', 'group', 'heading level 1', 'selectable text'];
+  const tab = TAB_BARS.includes(slug) ? ['tab', 'selected tab'] : ['button'];
+  return [...tab, 'group', 'tab panel', ...(slug === 'bad-panel-merged' ? [] : ['heading level 3', 'selectable text'])];
+}
+
+/** The first hint in `phrase` that names something no stop of `slug` is, or null. */
+export function hintFault(slug, phrase) {
+  const roles = hintRoles(slug);
+  const [where, how] = HINT_SENTENCES;
+  for (const [sentence, role, inside] of phrase.matchAll(where)) {
+    if (!roles.includes(role) || !['web content', undefined].includes(inside)) return sentence;
+  }
+  for (const [sentence, what] of phrase.matchAll(how)) {
+    // "To select this option" is said of a tab.
+    if (!['web area', undefined, ...roles, ...(roles.includes('tab') ? ['option'] : [])].includes(what)) return sentence;
+  }
+  return null;
+}
 
 /** A macOS notification as VoiceOver reads it, whole. Copied from C16. */
 export const isNotification = (phrase) => /^Claude, (?:(?!To open the notifications menu|Claude, )[^])*\bgroup,? To open the notifications menu, press Control-Option-N\.?\s*$/.test(phrase);
@@ -236,15 +230,23 @@ const cleanOf = (phrases) => phrases.filter((p) => mixedNotification([p]) === nu
 /**
  * What is already final in `heard`, however the capture goes on: wrong for
  * a phrase read clean (no notification in it), late speech included, that
- * is none of `forms`, so for a state or a role the page does not have; else
- * the notification's verdict if one spoiled the capture; else null. More
- * phrases never turn a wrong verdict into another.
+ * is none of `forms`, so for a state or a role the page does not have, or
+ * that holds a hint naming such a role; else the notification's verdict if
+ * one spoiled the capture; else null. More phrases never turn a wrong
+ * verdict into another. With `first`, the walk's first row, a hint heard
+ * before any page speech may be of where VoiceOver was before the walk, and
+ * is not judged.
  */
-function faults(heard, forms, what) {
+function faults(slug, heard, forms, what, { first = false } = {}) {
   const { phrases, late } = of(heard);
+  let ours = !first;
   for (const p of cleanOf([...phrases, ...late])) {
-    if (speech(p) === '' || isOneOf(p, forms)) continue;
-    return forms.length === 0 ? wrong(`${what} was announced: "${speech(p)}"`) : wrong(`${what}: "${speech(p)}" is none of ${formsOf(forms)}`);
+    ours ||= speech(p) !== '';
+    if (speech(p) !== '' && !isOneOf(p, forms)) {
+      return forms.length === 0 ? wrong(`${what} was announced: "${speech(p)}"`) : wrong(`${what}: "${speech(p)}" is none of ${formsOf(forms)}`);
+    }
+    const hint = ours && !isNotification(p) ? hintFault(slug, p) : null;
+    if (hint) return wrong(`${what}: "${hint}" names what is not here`);
   }
   return spoiled(heard);
 }
@@ -255,94 +257,56 @@ function faults(heard, forms, what) {
  * incomplete, since the reader missed the words before it (F11, F18); one
  * that heard nothing at all is wrong, whatever is said later.
  */
-export const judgeAgainst = (heard, forms, what, o) => endedFirst([heard], ([h]) => judgeOne(h, forms, what, o));
+const judgeAgainst = (slug, heard, forms, what, o) => endedFirst([heard], ([h]) => judgeOne(slug, h, forms, what, o));
 
-function judgeOne(heard, forms, what, { open = false } = {}) {
-  const { phrases } = of(heard);
-  const f = faults(heard, forms, what);
+function judgeOne(slug, heard, forms, what, { open = false, first = false } = {}) {
+  const f = faults(slug, heard, forms, what, { first });
   if (f) return f;
   if (open) return incomplete(`${what}: the capture did not end: ${shownOf(heard)}`);
-  if (phrases.length === 0) return wrong(`${what}: nothing was said`);
-  if (heardOf(phrases).length === 0) return incomplete(`${what}: only VoiceOver's hint was heard, record again`);
-  return { verdict: 'right', reason: `${what}: ${heardOf(phrases).map((p) => `"${p}"`).join(', ')}` };
+  return missing(heard, what) ?? { verdict: 'right', reason: `${what}: ${heardOf(of(heard).phrases).map((p) => `"${p}"`).join(', ')}` };
 }
 
-export const judgeStart = (slug, heard, o) => judgeAgainst(heard, startForms(slug), 'the first stop', o);
-export const judgeBack = (slug, heard, o) => judgeAgainst(heard, backForms(slug), 'the move back', o);
+/** The verdict on a capture that has ended without page speech, or null. */
+function missing(heard, what) {
+  const { phrases } = of(heard);
+  if (phrases.length === 0) return wrong(`${what}: nothing was said`);
+  return heardOf(phrases).length === 0 ? incomplete(`${what}: only VoiceOver's hint was heard, record again`) : null;
+}
 
-/** Judges the moves to the tabs, one capture each, in order. With `open`, the last is still running. */
-export function judgeTabs(slug, moves, { open = false } = {}) {
-  const n = tabMoves(slug);
-  const judged = moves.map((move, k) => (k >= n ? wrong(`move ${k + 1}: more moves than measured`)
-    : judgeAgainst(move, moveForms(slug, k), `move ${k + 1}`, { open: open && k === moves.length - 1 })));
+export const judgeStart = (slug, heard, o) => judgeAgainst(slug, heard, startForms(slug), 'the first stop', { ...o, first: true });
+export const judgeBack = (slug, heard, o) => judgeAgainst(slug, heard, backForms(slug), 'the move back', o);
+
+/** Judges moves, one capture each, in order, against `forms`, one list each. With `open`, the last is still running. */
+function judgeMoves(slug, moves, forms, reason, { open = false } = {}) {
+  const judged = moves.map((move, k) => (k >= forms.length ? wrong(`move ${k + 1}: more moves than measured`)
+    : judgeAgainst(slug, move, forms[k], `move ${k + 1}`, { open: open && k === moves.length - 1 })));
   const bad = judged.find(isWrong) ?? judged.find((j) => j.notification) ?? judged.find((j) => j.verdict !== 'right');
   if (bad) return bad;
-  if (moves.length < n) return incomplete(`${moves.length} moves`);
-  return { verdict: 'right', reason: 'each move read the next tab' };
+  if (moves.length < forms.length) return incomplete(`${moves.length} moves`);
+  return { verdict: 'right', reason };
 }
 
-/** Whether the panel's moves have read every part. */
-export const panelDone = (slug, moves) => partsRead(slug, moves).read === panelParts(slug).length;
+/** Judges the moves to the tabs. */
+export const judgeTabs = (slug, moves, o) => judgeMoves(slug, moves, Array.from({ length: tabMoves(slug) }, (_, k) => moveForms(slug, k)),
+  'each move read the next tab', o);
 
-/** Whether a move heard a hint and none of the page's words. */
-const hintOnly = (move) => of(move).phrases.length > 0 && heardOf(of(move).phrases).length === 0;
-
-/** Whether a move may have missed what it read: a notification spoiled it, or it heard only a hint. */
-const missed = (move) => spoiled(move) !== null || hintOnly(move);
+/** Judges the moves from the last tab, now open, into its panel. */
+export const judgePanel = (slug, moves, o) => judgeMoves(slug, moves, panelParts(slug).map((part) => [part]),
+  'the moves read the open tab, then the panel and its parts in order', o);
 
 /**
- * How many of the panel's parts `moves` read, in order, and the first phrase
- * that is neither the next part nor PANEL_EXTRA inside the panel. A part may
- * be passed over only after a move that may have missed it, because a
- * notification spoiled it or it heard only a hint; the row is then never
- * right (judgePanel). The words of a part said again in the same move, or
- * after it, are still that part; late speech never counts as a part read.
+ * Whether the panel's row has ended: every part is read, or a move was not
+ * right. The row can then no longer be right, and where the moves after a
+ * missed one would go is not known.
  */
-function partsRead(slug, moves) {
-  const parts = panelParts(slug);
-  let read = 0;
-  let lost = false;
-  for (const move of moves) {
-    const { phrases, late } = of(move);
-    let here = null;
-    const extra = (p) => (read >= PANEL_READ || lost) && isOneOf(p, [PANEL_EXTRA]);
-    for (const p of cleanOf(phrases)) {
-      if (speech(p) === '') continue;
-      const at = parts.findIndex((part, i) => (lost ? i >= read : i === read) && isOneOf(p, [part]));
-      if (at >= 0) { read = at + 1; here = parts[at]; lost = false; }
-      else if (!extra(p) && !(here && isOneOf(p, [here]))) return { read, fault: speech(p), next: parts[read] };
-    }
-    if (missed(move)) lost = true;
-    for (const p of cleanOf(late)) {
-      if (speech(p) === '' || extra(p) || (here && isOneOf(p, [here]))) continue;
-      if (!(lost && isOneOf(p, parts.slice(read)))) return { read, fault: speech(p), next: parts[read] };
-    }
-  }
-  return { read, fault: null, next: parts[read] };
-}
+export const panelEnded = (slug, moves) => moves.length === panelParts(slug).length
+  || moves.some((move, k) => judgeAgainst(slug, move, [panelParts(slug)[k]], '').verdict !== 'right');
 
-/** Judges the moves from the last tab, now open, into its panel. With `open`, the last is still running. */
-export const judgePanel = (slug, moves, o) => endedFirst(moves, (all) => judgeParts(slug, all, o));
-
-function judgeParts(slug, moves, { open = false } = {}) {
-  const { read, fault, next } = partsRead(slug, moves);
-  if (fault !== null) return wrong(`the panel: "${fault}" is not ${next === undefined ? 'part of it' : `"${next}"`}`);
-  const silent = moves.findIndex((m, k) => !(open && k === moves.length - 1) && of(m).phrases.length === 0);
-  if (silent >= 0) return wrong(`the panel: move ${silent + 1} read nothing`);
-  const s = moves.map((m) => spoiled(m)).find((j) => j !== null);
-  if (s) return s;
-  const hinted = moves.findIndex(hintOnly);
-  if (hinted >= 0) return incomplete(`the panel: move ${hinted + 1} heard only VoiceOver's hint, record again`);
-  if (read === panelParts(slug).length) return { verdict: 'right', reason: 'the moves read the open tab, then the panel and its parts in order' };
-  if (open || moves.length < PANEL_MOVES) return incomplete(`the panel: ${read} of ${panelParts(slug).length} parts so far`);
-  return wrong(`the panel: "${next}" was not read in ${PANEL_MOVES} moves`);
-}
-
-/** Judges the move back after the change. In bad-cupertino-tab-bar any page speech will do: which is recorded, not judged. */
+/** Judges the move back after the change. */
 export const judgeLive = (slug, heard, { open = false } = {}) => {
   const what = 'the move after the change';
   const said = heardOf(of(heard).phrases);
-  const f = slug === CUPERTINO ? spoiled(heard) : faults(heard, liveForms(slug), what);
+  const f = faults(slug, heard, liveForms(slug), what);
   if (f) return f;
   if (open || said.length === 0) return incomplete(`${what} read no page speech: the capture may not have been live, record again`);
   return { verdict: 'right', reason: `${what}: ${shownOf(said)}` };
@@ -351,10 +315,11 @@ export const judgeLive = (slug, heard, { open = false } = {}) => {
 /** Whether a phrase said again after `baseline`, the last read before the action, would be heard: it is VoiceOver's own hint, or an empty read ('', not null: no read). */
 const tellsRepeats = (baseline) => baseline === '' || isHint(baseline);
 
-/** What is wrong with the line "Showing:" read after the change, or null: a tab that VoiceOver was not on was opened, or a change was announced that did not happen. */
+/** What is wrong with the line "Showing:" read after the change, or null: a tab that VoiceOver was not on was opened, or "selected" was said and nothing opened. */
 function lineFault(slug, heard, showing) {
   if (!showing || showing === `Showing: ${last(slug).name}`) return null;
   if (showing !== 'Showing: Overview') return wrong(`the change: "${showing}", not ${last(slug).name}`);
+  if (!TAB_BARS.includes(slug)) return null;
   const { phrases, late } = of(heard);
   const said = cleanOf([...phrases, ...late]).find((p) => isOneOf(p, changeForms(slug)));
   return said === undefined ? null : wrong(`the change: "${speech(said)}" was said, and nothing opened: "${showing}"`);
@@ -370,16 +335,16 @@ function lineFault(slug, heard, showing) {
  * none of the forms, a line that names another section, "selected" with
  * nothing opened. Nothing said and nothing opened is incomplete:
  * VoiceOver's press may not have reached the page, and the tree tests prove
- * the tab opens. Silence counts only after VoiceOver's own hint or an empty
- * read: after any other phrase the same words said again would read as
- * nothing new. In bad-cupertino-tab-bar what is said is recorded, not
- * judged. What is said after the two captures ended is the walk's to add
- * (endedFirst there).
+ * the tab opens. Where something is said, silence is wrong once the tab has
+ * opened and the move after it was heard, and a hint alone is incomplete, as
+ * in any row. Where nothing is, silence counts only after VoiceOver's own
+ * hint or an empty read: after any other phrase the same words said again
+ * would read as nothing new. What is said after the two captures ended is
+ * the walk's to add (endedFirst there).
  */
 export function judgeChange(slug, heard, showing, live, { baseline = null } = {}) {
   const forms = changeForms(slug);
-  const recorded = slug === CUPERTINO;
-  const f = recorded ? spoiled(heard) : faults(heard, forms, 'the change');
+  const f = faults(slug, heard, forms, 'the change');
   if (f && isWrong(f)) return f;
   const line = lineFault(slug, heard, showing);
   if (line) return line;
@@ -390,10 +355,9 @@ export function judgeChange(slug, heard, showing, live, { baseline = null } = {}
   if (showing !== `Showing: ${last(slug).name}`) return incomplete(`the tab was not opened: "${showing}", record again`);
   if (live === null) return incomplete(`${showing}; the capture after the change did not end`);
   if (live.verdict !== 'right') return incomplete(live.reason);
-  const { phrases, late } = of(heard);
-  const said = heardOf([...phrases, ...late]);
-  if (recorded) return { verdict: 'right', reason: `the change, recorded, not judged: ${said.length > 0 ? said.map((p) => `"${p}"`).join(', ') : 'nothing new was read'}; ${live.reason}` };
-  if (said.length > 0) return { verdict: 'right', reason: `the change: ${said.map((p) => `"${p}"`).join(', ')}` };
+  if (forms.length > 0) {
+    return missing(heard, 'the change') ?? { verdict: 'right', reason: `the change: ${heardOf(of(heard).phrases).map((p) => `"${p}"`).join(', ')}` };
+  }
   if (!tellsRepeats(baseline)) return incomplete('the change: neither VoiceOver\'s hint nor an empty read came before it, so a repeat could not be told from silence, record again');
   return { verdict: 'right', reason: 'nothing was said for the change, and the move after it was heard' };
 }
@@ -527,10 +491,7 @@ export async function walk({
     for (const until = now() + HINT_MS; !isHint(said) && now() < until;) await wait();
     await change(ear);
     if (rows(slug).includes('panel')) {
-      // A move that missed something ends the row: it can no longer be right,
-      // and the moves after it may go on past the parts.
-      await many(ear, 'panel', judgePanel, (moves) => moves.length === PANEL_MOVES || panelDone(slug, moves) || moves.some((m) => missed(m))
-        || isWrong(judgePanel(slug, moves)));
+      await many(ear, 'panel', judgePanel, (moves) => panelEnded(slug, moves));
     }
   });
   settle();
