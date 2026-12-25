@@ -11,7 +11,11 @@ const { open } = technique('I16', { ready: exampleHeading, settle: 600 });
 const GOOD = ['good-material', 'good-cupertino'];
 const SLUGS = [...GOOD, 'bad-current-looks-only', 'bad-no-landmark'];
 
-/** Waits until the shop shows the page `name`, and no other. */
+/**
+ * Waits until the shop shows the page `name`, and none of the other two. It
+ * looks at the three lines of text and the page's title only: whatever else
+ * the page holds is screen()'s to find.
+ */
 async function onPage(page, name) {
   await expect(page.getByText(TEXTS[name], { exact: true })).toBeVisible();
   for (const other of Object.keys(TEXTS)) {
@@ -36,51 +40,120 @@ async function back(page) {
   await page.mouse.move(500, 600);
 }
 
+const inOneLine = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
+
 /**
- * What Chromium's accessibility tree holds on the screen, in reading order:
- * every landmark, group, list, list item, heading, link, button, image and
- * text, two spaces deeper than the one it is in, as "<role> <name>"; and after it
- * "current=<value>" where the element, or the one round a text, has
- * aria-current, which Chromium's tree does not show.
+ * What the node `n` of Chromium's tree says besides its role and name:
+ * description, value, and every property but those known to add nothing here.
+ * Those are where the focus is (`focused`, which the keyboard tests read), a
+ * link's address, that a button or a link can take focus, and level 1, which
+ * the page's title and the items of a list that is in no other list have.
+ */
+function detailsOf(n) {
+  const silent = ({ name, value }) => name === 'focused' || name === 'url'
+    || (name === 'level' && value.value === 1)
+    || (name === 'focusable' && ['button', 'link'].includes(n.role?.value));
+  const shown = ({ name, value }) => `${name}=${value.value ?? JSON.stringify(value.relatedNodes ?? null)}`;
+  return [
+    n.description?.value ? `description=${inOneLine(n.description.value)}` : '',
+    n.value === undefined ? '' : `value=${n.value.value}`,
+    ...(n.properties ?? []).filter((p) => !silent(p)).map(shown),
+  ].filter(Boolean);
+}
+
+/**
+ * The lines of Chromium's accessibility tree `nodes`, as CDP gives them, in
+ * reading order: "<role> <name>" and detailsOf, two spaces deeper than the
+ * node it is in. Every role is kept but these, which say nothing:
+ *
+ * - a node Chromium marks as ignored: no screen reader is given it. What the
+ *   page hides (aria-hidden) is among them;
+ * - "RootWebArea" at the top: the document round everything. Its name is the
+ *   document's title, the example's and not the shop page's;
+ * - "generic" and "none" with no name, description or value: a plain element
+ *   round others. On these pages: Flutter's own hosts, the elements that
+ *   place the parts, and the two empty live regions of the engine. The view's
+ *   host can take focus from a script, so `focusable` on one is dropped as
+ *   well: one that is a Tab stop is for the keyboard tests to find;
+ * - "InlineTextBox" under a text: a line of that text, once more;
+ * - "StaticText" under a button, a link or a heading, if all the texts under
+ *   it together are its name: the name once more.
+ *
+ * What is left out is only the line: what is in such a node is still shown.
+ * A node that cannot be reached from the top is a line of its own.
+ * Gives [{ node, line }].
+ */
+function linesOf(nodes) {
+  const byNodeId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const roleOf = (n) => n?.role?.value ?? 'no role';
+  const childrenOf = (n) => (n.childIds ?? []).map((id) => byNodeId.get(id)).filter(Boolean);
+  const letters = (text) => text.replace(/\s+/g, '');
+  const textsIn = (n) => (roleOf(n) === 'StaticText' ? (n.ignored ? '' : n.name?.value ?? '') : childrenOf(n).map(textsIn).join(''));
+  const isPlain = (n) => ['generic', 'none'].includes(roleOf(n)) && !inOneLine(n.name?.value)
+    && detailsOf(n).every((d) => d === 'focusable=true' || (!childrenOf(n).length && /^(live|atomic|relevant)=/.test(d)));
+  const lines = [];
+  const reached = new Set();
+  const add = (n, depth) => {
+    const role = roleOf(n) === 'StaticText' ? 'text' : roleOf(n);
+    lines.push({ node: n, line: '  '.repeat(depth) + [role, inOneLine(n.name?.value), ...detailsOf(n)].filter(Boolean).join(' ') });
+  };
+  const visit = (n, parent, depth, named) => {
+    reached.add(n);
+    const role = roleOf(n);
+    const drop = n.ignored || isPlain(n)
+      || (role === 'RootWebArea' && !parent)
+      || (role === 'InlineTextBox' && roleOf(parent) === 'StaticText')
+      || (role === 'StaticText' && named);
+    if (!drop) add(n, depth);
+    const names = !n.ignored && ['button', 'link', 'heading'].includes(role) && letters(textsIn(n)) === letters(n.name?.value ?? '');
+    for (const child of childrenOf(n)) visit(child, n, drop ? depth : depth + 1, named || names);
+  };
+  for (const n of nodes) if (!n.parentId) visit(n, null, 0, false);
+  for (const n of nodes) if (!reached.has(n) && !n.ignored) add(n, 0);
+  return lines;
+}
+
+/**
+ * What Chromium's accessibility tree holds on the screen: linesOf, and after
+ * a line "current=<value>" where the element, or one round it, has
+ * aria-current, which Chromium's tree does not show. The tree is that of the
+ * page's own frame; a frame in it would be one line. What is only drawn (the
+ * separators) is in no tree and not here.
  */
 async function screen(page) {
   const client = await page.context().newCDPSession(page);
   const { nodes } = await client.send('Accessibility.getFullAXTree');
-  const byNodeId = new Map(nodes.map((n) => [n.nodeId, n]));
-  const kept = /^(navigation|main|banner|region|complementary|contentinfo|group|list|listitem|heading|link|button|image|img|StaticText)$/;
-  const found = [];
-  const visit = (n, depth, inside) => {
-    if (!n) return;
-    const role = n.role?.value;
-    const take = !n.ignored && kept.test(role ?? '') && !(role === 'StaticText' && inside);
-    if (take) found.push([n, depth]);
-    for (const id of n.childIds ?? []) visit(byNodeId.get(id), take ? depth + 1 : depth, inside || (take && /^(heading|link|button)$/.test(role)));
-  };
-  visit(nodes.find((n) => !n.parentId), 0, false);
   const out = [];
-  for (const [n, depth] of found) {
-    const { object } = await client.send('DOM.resolveNode', { backendNodeId: n.backendDOMNodeId });
+  for (const { node, line } of linesOf(nodes)) {
+    const { object } = await client.send('DOM.resolveNode', { backendNodeId: node.backendDOMNodeId });
     const { result } = await client.send('Runtime.callFunctionOn', {
       objectId: object.objectId,
       functionDeclaration: 'function () { const e = this.nodeType === 1 ? this : this.parentElement; return e.closest("[aria-current]")?.getAttribute("aria-current") ?? null; }',
       returnByValue: true,
     });
-    const role = n.role.value === 'StaticText' ? 'text' : n.role.value;
-    const name = (n.name?.value ?? '').replace(/\s+/g, ' ').trim();
-    out.push('  '.repeat(depth) + [role, name, result.value ? `current=${result.value}` : ''].filter(Boolean).join(' '));
+    out.push(line + (result.value ? ` current=${result.value}` : ''));
   }
   await client.detach();
   return out;
 }
 
-/** What has DOM focus: "<role> <name>", or the element's tag. */
+/**
+ * What has DOM focus: "<role> <name>", with the element's tag where it has no
+ * role attribute, or "body" when nothing in the page has it. States are not
+ * read: screen() shows them.
+ */
 const focused = (page) => page.evaluate(() => {
-  const e = document.activeElement;
-  const role = e?.getAttribute('role');
-  return role ? `${role} ${(e.getAttribute('aria-label') ?? e.textContent).replace(/\s+/g, ' ').trim()}` : (e?.tagName.toLowerCase() ?? 'none');
+  let e = document.activeElement;
+  while (e?.shadowRoot?.activeElement) e = e.shadowRoot.activeElement;
+  if (!e || e === document.body) return 'body';
+  const name = (e.getAttribute('aria-label') ?? e.textContent).replace(/\s+/g, ' ').trim();
+  return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} ${name}`.trim();
 });
 
-/** Presses `key` `n` times and gives what has focus after each. */
+/**
+ * Presses `key` `n` times and gives what has focus 300 ms after each. Focus
+ * that comes and goes again within that time is not seen.
+ */
 async function press(page, key, n = 1) {
   const stops = [];
   for (let i = 0; i < n; i++) {
@@ -90,6 +163,99 @@ async function press(page, key, n = 1) {
   }
   return stops;
 }
+
+/** Every attribute of `e` but its id, its style and the test identifier, sorted. Runs in the page. */
+const attributesOf = (e) => e.getAttributeNames().filter((a) => !['id', 'style', 'flt-semantics-identifier'].includes(a)).sort().map((a) => `${a}=${e.getAttribute(a)}`);
+
+/** `lines` ("<role> <name>", two spaces a level) as CDP would give them, under a root, plain elements and with inline text boxes. */
+function madeUp(lines) {
+  const nodes = [];
+  const add = (parent, role, name = '', more = {}) => {
+    const n = { nodeId: String(nodes.length + 1), ignored: false, role: { value: role }, name: { value: name }, childIds: [], ...more };
+    if (parent) { n.parentId = parent.nodeId; parent.childIds.push(n.nodeId); }
+    nodes.push(n);
+    return n;
+  };
+  const top = add(add(add(null, 'RootWebArea', 'A title'), 'none', '', { ignored: true }), 'generic');
+  const open = [];
+  for (const line of lines) {
+    const [, spaces, role, name = ''] = /^( *)(\S+) ?(.*)$/.exec(line);
+    const depth = spaces.length / 2;
+    const parent = depth ? open[depth - 1] : top;
+    let n;
+    if (role === 'text') {
+      n = add(add(parent, 'generic'), 'StaticText', name);
+      add(n, 'InlineTextBox', name);
+    } else {
+      n = add(parent, role, name);
+      if (['button', 'heading'].includes(role)) add(add(n, 'StaticText', name), 'InlineTextBox', name);
+    }
+    open[depth] = n;
+  }
+  /** Puts a node round `inner`. */
+  const wrap = (inner, role, name = '', more = {}) => {
+    const outer = add(null, role, name, { ...more, parentId: inner.parentId, childIds: [inner.nodeId] });
+    const parent = nodes.find((n) => n.nodeId === inner.parentId);
+    parent.childIds[parent.childIds.indexOf(inner.nodeId)] = outer.nodeId;
+    inner.parentId = outer.nodeId;
+    return outer;
+  };
+  return { nodes, add, wrap, find: (role, name = '') => nodes.find((n) => n.role.value === role && n.name.value === name) };
+}
+
+test.describe('what screen() leaves out of a tree, on made-up ones (no browser)', () => {
+  const tree = treeOf('good-material', 'Watering cans');
+  const linesFrom = (nodes) => linesOf(nodes).map(({ line }) => line);
+  const property = (name, value) => ({ properties: [{ name, value: { value } }] });
+
+  test('control: the root, ignored nodes, plain elements and inline boxes add no line', () => {
+    const made = madeUp(tree);
+    const nav = made.find('navigation', 'Breadcrumb');
+    made.wrap(nav, 'generic');
+    made.wrap(nav, 'none');
+    made.wrap(nav, 'dialog', 'Hidden', { ignored: true });
+    made.wrap(nav, 'generic', '', property('focusable', true));
+    made.add(made.nodes[2], 'generic', '', property('live', 'polite'));
+    expect(linesFrom(made.nodes)).toEqual(tree);
+  });
+
+  // Each round the trail, and round the whole page.
+  for (const [role, name, more, line] of [
+    ['dialog', 'Where you are', {}, 'dialog Where you are'],
+    ['dialog', '', {}, 'dialog'],
+    ['alertdialog', 'Where you are', {}, 'alertdialog Where you are'],
+    ['generic', 'Where you are', {}, 'generic Where you are'],
+    ['none', 'Where you are', {}, 'none Where you are'],
+    ['generic', '', { description: { value: 'Where you are' } }, 'generic description=Where you are'],
+    ['generic', '', property('live', 'polite'), 'generic live=polite'],
+    ['generic', '', property('roledescription', 'trail'), 'generic roledescription=trail'],
+    ['zebra', '', {}, 'zebra'],
+    ['group', '', {}, 'group'],
+    ['RootWebArea', 'Where you are', {}, 'RootWebArea Where you are'],
+  ]) {
+    test(`shown: ${line}`, () => {
+      const deeper = (lines) => lines.map((l) => `  ${l}`);
+      const at = tree.findIndex((l) => l.trim() === 'navigation Breadcrumb');
+      const trail = madeUp(tree);
+      trail.wrap(trail.find('navigation', 'Breadcrumb'), role, name, more);
+      expect(linesFrom(trail.nodes)).toEqual([...tree.slice(0, at), `  ${line}`, ...deeper(tree.slice(at, -1)), tree.at(-1)]);
+      const whole = madeUp(tree);
+      whole.wrap(whole.nodes[2], role, name, more);
+      expect(linesFrom(whole.nodes)).toEqual([line, ...deeper(tree)]);
+    });
+  }
+
+  test('shown: a node that has no role, a state, a text the name does not hold, and a node out of reach', () => {
+    const made = madeUp(['navigation Breadcrumb', '  button Home', '  button Garden', 'text Three']);
+    made.wrap(made.find('navigation', 'Breadcrumb'), 'x', '', { role: undefined });
+    Object.assign(made.find('navigation', 'Breadcrumb'), property('focusable', true));
+    Object.assign(made.find('button', 'Home'), property('disabled', true));
+    made.add(made.find('button', 'Garden'), 'StaticText', 'new');
+    made.add(null, 'dialog', 'Lost', { parentId: 'gone' });
+    expect(linesFrom(made.nodes)).toEqual(['no role', '  navigation Breadcrumb focusable=true', '    button Home disabled=true',
+      '    button Garden', '      text Garden', '      text new', 'text Three', 'dialog Lost']);
+  });
+});
 
 test.describe('each page of the shop, in reading order', () => {
   for (const slug of SLUGS) {
@@ -115,6 +281,9 @@ test.describe('each page of the shop, in reading order', () => {
     expect(await screen(page)).toEqual(lines('text Watering cans'));
     await page.setContent(trail('<a href="#w" aria-current="page">Watering cans</a>'));
     expect(await screen(page)).toEqual(lines('link Watering cans current=page'));
+    // Chromium's own node for a dialog round it all.
+    await page.setContent(trail('Watering cans').replace('<h1>', '<div role="dialog" aria-label="Where you are"><h1>'));
+    expect(await screen(page)).toEqual(['dialog Where you are modal=false', ...lines('text Watering cans').map((l) => `  ${l}`)]);
   });
 });
 
@@ -133,7 +302,9 @@ test.describe('the landmark', () => {
   test('bad-no-landmark: no landmark, and the name is nowhere on the page; good-material, read the same way, has both', async ({ page }) => {
     const seen = async () => ({
       landmarks: await page.getByRole('navigation').count(),
-      named: await page.evaluate(() => [...document.querySelectorAll('flt-semantics')].filter((e) => /Breadcrumb/.test(e.getAttribute('aria-label') ?? '') || e.textContent.includes('Breadcrumb')).length),
+      // Every element of the document with the word in an attribute or in its own text.
+      named: await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => [...e.attributes].some((a) => /Breadcrumb/.test(a.value))
+        || [...e.childNodes].some((c) => c.nodeType === Node.TEXT_NODE && /Breadcrumb/.test(c.data))).length),
     });
     await openShop(page, 'bad-no-landmark');
     expect(await seen()).toEqual({ landmarks: 0, named: 0 });
@@ -148,17 +319,20 @@ test.describe('the current page', () => {
       await openShop(page, slug);
       const item = page.getByRole('listitem').last();
       await expect(item).toHaveText('Watering cans');
-      expect(await item.getAttribute('aria-label')).toBeNull();
-      await expect(item.locator('[role], [tabindex], a')).toHaveCount(0);
+      expect(await item.evaluate(attributesOf)).toEqual(['role=listitem']);
+      // All that is in it: the element of the text, and its span.
+      const inIt = item.locator('*');
+      expect(await inIt.evaluateAll((all) => all.map((e) => e.tagName.toLowerCase()))).toEqual(['flt-semantics', 'span']);
+      for (const e of await inIt.all()) expect(await e.evaluate(attributesOf)).toEqual([]);
     });
   }
 
   test('bad-current-looks-only: a button like the others, and pressing it opens nothing and leaves no second copy of its page', async ({ page }) => {
     const slug = 'bad-current-looks-only';
     await openShop(page, slug);
-    const attributes = (name) => crumb(page, slug, name).evaluate((e) => e.getAttributeNames().filter((a) => /^(role|tabindex|aria-)/.test(a)).sort().map((a) => `${a}=${e.getAttribute(a)}`));
+    const attributes = (name) => crumb(page, slug, name).evaluate(attributesOf);
     expect(await attributes('Watering cans')).toEqual(await attributes('Garden'));
-    expect(await attributes('Garden')).toEqual(['role=button', 'tabindex=0']);
+    expect(await attributes('Garden')).toEqual(['flt-tappable=', 'role=button', 'tabindex=0']);
     // The control: a click on a crumb does act, and how long that takes.
     const clicked = Date.now();
     await crumb(page, slug, 'Garden').click();
@@ -207,10 +381,11 @@ test.describe('keyboard', () => {
   for (const slug of SLUGS) {
     const stops = ['button Back', 'button Home', 'button Garden', ...(slug === 'bad-current-looks-only' ? ['button Watering cans'] : [])];
 
-    test(`${slug}: Tab and Shift+Tab stop on each crumb that is a control, in order`, async ({ page }) => {
+    test(`${slug}: Tab and Shift+Tab stop on each crumb that is a control, in order, and on nothing else`, async ({ page }) => {
       await openShop(page, slug);
-      expect(await press(page, 'Tab', stops.length)).toEqual(stops);
-      expect(await press(page, 'Shift+Tab', stops.length - 1)).toEqual(stops.slice(0, -1).reverse());
+      // After the last stop focus leaves the page, for the browser's own controls.
+      expect(await press(page, 'Tab', stops.length + 1)).toEqual([...stops, 'body']);
+      expect(await press(page, 'Shift+Tab', stops.length + 1)).toEqual([...[...stops].reverse(), 'body']);
     });
 
     test(`${slug}: Space opens the page${slug === 'good-cupertino' ? ', and Enter does nothing (FL-002)' : ', and so does Enter'}`, async ({ page }) => {

@@ -442,7 +442,12 @@ const LISTEN_MS = 3000;
 /** One move of VoiceOver's cursor, which returns as soon as the key is sent (see the top of this file). */
 export const moveNext = (voiceOver) => voiceOver.next({ capture: false });
 
-/** Each reading of the page, for Playwright's `page`: one browser call each. */
+/**
+ * Each reading of the page, for Playwright's `page`: one browser call each.
+ * `page` says which of the shop's pages have their line of text in Flutter's
+ * semantics elements, and nothing of what else is there: the web spec's tree
+ * check (i16_breadcrumb.spec.js) is for that.
+ */
 export const observeOf = (page) => ({
   page: () => page.evaluate((texts) => {
     const shown = Object.keys(texts).filter((name) =>
