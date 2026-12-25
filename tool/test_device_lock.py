@@ -1173,70 +1173,104 @@ class WithDevicesTest(LockTestCase):
             self.assertEqual(stopped.exception.code, 128 + 15)
             self.assertLess(time.monotonic() - begun, self.STOPPED)
 
-    def stop_with_failing_looks(self, run, fails):
-        """Stops `run` at its first look at the process table, and has the
-        looks for which `fails(number, said)` holds fail. The command needs a
-        second to put things back once it is told to stop, and writes down
-        all that it is told. Returns that and the exit status."""
+    def run_with_failing_looks(self, run, failing, signal_at=None):
+        """Has `run` run a command while its looks at the process table with
+        the numbers in `failing` fail, and sends it SIGTERM at the look
+        `signal_at`. Once it is told to stop, the command waits with putting
+        things back until all that has happened. Returns all that the command
+        was told, and the exit status or the error."""
         directory = tempfile.mkdtemp(dir=self.dir.name)
-        said, ready = (os.path.join(directory, name) for name in ("said", "ready"))
-        command = ("import signal, sys, time\n"
+        said, ready, go = (os.path.join(directory, name) for name in ("said", "ready", "go"))
+        told = "SIGINT" if run is device_lock.run_to_the_end else "SIGTERM"
+        command = ("import os, signal, sys, time\n"
                    "def say(what):\n"
                    f"    with open({said!r}, 'a') as f: f.write(what + ' ')\n"
                    "def stop(signum, _frame):\n"
                    "    say(signal.Signals(signum).name)\n"
-                   "    if signum == told: time.sleep(1); say('restored'); sys.exit()\n"
-                   f"told = signal.{'SIGINT' if run is device_lock.run_to_the_end else 'SIGTERM'}\n"
+                   f"    if signum != signal.{told}: return\n"
+                   f"    while not os.path.exists({go!r}): time.sleep(0.02)\n"
+                   "    say('restored')\n"
+                   "    sys.exit()\n"
                    "for s in (signal.SIGINT, signal.SIGTERM): signal.signal(s, stop)\n"
                    f"open({ready!r}, 'w').close()\n"
                    "time.sleep(60)\n")
         record, looks = device_lock.record, []
 
-        def read():
-            return open(said).read() if os.path.exists(said) else ""
-
         def look(*args):
-            looks.append(1)
+            looks.append(args[1])
             if len(looks) == 1:
                 until = time.monotonic() + self.STOPPED
                 while not os.path.exists(ready) and time.monotonic() < until:
-                    time.sleep(0.05)
+                    time.sleep(0.02)
+            if len(looks) == signal_at:
                 os.kill(os.getpid(), signal.SIGTERM)
-            if fails(len(looks), read()):
+            if len(looks) in failing:
                 raise device_lock.LookFailed()
+            if len(looks) > max(failing) and len(looks) >= (signal_at or 0):
+                open(go, "w").close()
             record(*args)
 
         with mock.patch.object(device_lock, "record", look), \
-                self.assertRaises(SystemExit) as stopped:
-            run([sys.executable, "-c", command])
-        return read(), stopped.exception.code
+                mock.patch.object(with_devices, "WATCH", 0.2):
+            try:
+                run([sys.executable, "-c", command])
+                outcome = None
+            except SystemExit as stopped:
+                outcome = stopped.code
+            except device_lock.LookFailed:
+                outcome = "LookFailed"
+        self.assert_gone(looks[0])
+        with open(said) as f:
+            return f.read(), outcome
 
     def test_a_stopped_command_gets_its_time_when_the_process_table_cannot_be_read(self):
         for run, told in ((device_lock.run_to_the_end, "SIGINT"), (with_devices.run_group, "SIGTERM")):
-            for name, fails in (("the look as the signal comes", lambda n, said: n == 1),
-                                ("the look before it is passed on", lambda n, said: n == 2),
-                                ("the look after that", lambda n, said: n == 3),
-                                ("all until it has ended", lambda n, said: "restored" not in said)):
-                with self.subTest(run=run.__name__, fails=name):
-                    self.assertEqual(self.stop_with_failing_looks(run, fails),
+            for failing, signal_at in (({1}, 1), ({2}, 1), ({1, 2, 3, 4}, 1),
+                                       # Told to stop only while it is stopping already.
+                                       ({1}, 2), ({1, 2}, 3)):
+                with self.subTest(run=run.__name__, failing=failing, signal_at=signal_at):
+                    self.assertEqual(self.run_with_failing_looks(run, failing, signal_at),
                                      (f"{told} restored ", 128 + 15))
 
-    def test_a_failed_look_reaches_the_caller_when_no_signal_came(self):
-        for run in (device_lock.run_to_the_end, with_devices.run_group):
-            pids, record, looks = [], device_lock.record, []
+    def test_a_failed_look_stops_the_command_and_reaches_the_caller(self):
+        for run, told in ((device_lock.run_to_the_end, "SIGINT"), (with_devices.run_group, "SIGTERM")):
+            for failing in ({1}, {1, 2, 3}):
+                with self.subTest(run=run.__name__, failing=failing):
+                    self.assertEqual(self.run_with_failing_looks(run, failing),
+                                     (f"{told} restored ", "LookFailed"))
 
-            def look(started, leader, mark=None):
-                pids.append(leader)
+    def test_failed_looks_do_not_keep_a_tool_waiting_for_what_its_command_left(self):
+        # The command ends when it is interrupted; a process it started, of
+        # which no look could tell, still holds its output open.
+        for signalled in (False, True):
+            helper_file = os.path.join(self.dir.name, f"helper-{signalled}")
+            command = ("import os, subprocess, sys, time\n"
+                       "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(40)'], "
+                       "start_new_session=True)\n"
+                       f"open({helper_file!r} + '.new', 'w').write(str(p.pid))\n"
+                       f"os.replace({helper_file!r} + '.new', {helper_file!r})\n"
+                       "time.sleep(60)\n")
+            looks = []
+
+            def look(*_args):
                 looks.append(1)
                 if len(looks) == 1:
-                    raise device_lock.LookFailed()
-                record(started, leader, mark)
+                    until = time.monotonic() + self.STOPPED
+                    while not os.path.exists(helper_file) and time.monotonic() < until:
+                        time.sleep(0.02)
+                    if signalled:
+                        os.kill(os.getpid(), signal.SIGTERM)
+                raise device_lock.LookFailed()
 
-            with self.subTest(run=run.__name__), \
+            with self.subTest(signalled=signalled), \
                     mock.patch.object(device_lock, "record", look), \
                     self.assertRaises(device_lock.LookFailed):
-                run([sys.executable, "-c", "import time; time.sleep(60)"])
-            self.assert_gone(pids[0])
+                device_lock.run_to_the_end([sys.executable, "-c", command],
+                                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            with open(helper_file) as f:
+                helper = int(f.read())
+            self.addCleanup(self.kill, helper)
+            os.kill(helper, 0)  # still there: the tool did not wait for it
 
     # Sends this process SIGTERM as soon as it has launched its command, whose
     # pid it prints first.

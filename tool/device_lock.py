@@ -614,6 +614,10 @@ def run_to_the_end(command, timeout=None, **kwargs):
     the command has ended, whatever is left of its session, and whatever it
     had started outside it, is ended too before this process exits.
 
+    If the process table cannot be read while the command runs, the command
+    is interrupted in the same way, and LookFailed is raised once all of it
+    has gone.
+
     With a timeout (seconds), a command still running then is stopped the
     same way, with its session and what it started, and
     subprocess.TimeoutExpired is raised once all of it has gone.
@@ -633,15 +637,19 @@ def run_to_the_end(command, timeout=None, **kwargs):
         # with_devices.run_group().
         received.append(signum)
 
+    failed = []  # what went wrong with looks at the process table
+
     def look():
-        """record(). Once this process has been told to stop, a look that
-        fails does not end the wait: the command still gets its interrupt and
-        its time to clean up. The looks after it has ended must succeed."""
+        """record(). A look that fails while the command runs is a reason to
+        stop, like a signal: the command gets the same interrupt and the same
+        time to clean up. The looks after it has ended must succeed, since
+        they are what shows that nothing is left."""
         try:
             record(started, child.pid, mark)
-        except LookFailed:
-            if not received:
+        except LookFailed as problem:
+            if child.poll() is not None:
                 raise
+            failed.append(problem)
 
     def interrupt():
         interrupted_at.append(time.monotonic())
@@ -669,7 +677,7 @@ def run_to_the_end(command, timeout=None, **kwargs):
         stage = 0  # 0 waiting, 1 told to stop, 2 killed
         ended_at = None  # when the interrupted command was seen to have ended
         while True:
-            if received and not interrupted_at:
+            if (received or failed) and not interrupted_at:
                 interrupt()
             try:
                 # Waits for the command and for its output to close, which
@@ -720,6 +728,8 @@ def run_to_the_end(command, timeout=None, **kwargs):
                 signal.signal(signum, handler)
         if received:
             sys.exit(128 + received[0])
+    if failed:
+        raise failed[0]
     if timed_out:
         raise subprocess.TimeoutExpired(command, timeout, output=out, stderr=err)
     return subprocess.CompletedProcess(command, child.returncode, out, err)
