@@ -82,21 +82,23 @@ VOICEOVER_IOS_METHOD = (
     "moved back to Orders, Orders pressed with `doubleTap()` at its place, and `currentSpeech()` read "
     "every 0.15 s for six seconds, every read judged; `-after`: one move forward and one back, which "
     "show where the cursor is; `-pass1`: the cursor moved back as far as it goes, and forward to the "
-    "end of the Orders screen: the whole page, or the page with its new title passed over, as plain "
-    "UIKit does too (the spec, section 7), and the row says which; `-orders`: the same walk again, "
-    "always the whole page. Every utterance is judged whole",
+    "end of the Orders screen: the whole page, or the one other form recorded, and the row says which. "
+    "In that form the new title is passed over, as plain UIKit can too with its bar below the page, or "
+    "in `bad-no-bypass` the old title is met first and then the whole page (the spec, section 7); "
+    "`-orders`: the same walk again, always the whole page. Every utterance is judged whole",
     "Spoken",
 )
 
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
     "In each example's app, DOM focus on Back, then `voiceOver.next()` from stop to stop to the last "
-    "one; then Orders given DOM focus (`-focused`), `voiceOver.act()` there (`-opened`), and one "
-    "`voiceOver.next()` (`-after`). VoiceOver's last phrase is read over AppleScript every 50 ms from the "
-    "first move to the end of the walk, also while the page is read. Each row is a stop, listened to "
-    "for three seconds after its command, or five on `-focused` and `-opened`; every phrase in it is "
-    "judged whole, those said after that too (\"[late]\"), with what the page then shows (its text, the "
-    "document's title, the element with DOM focus). A wrong phrase or reading fails for good; only an "
-    "attempt cut short, or one that heard only a hint, with nothing wrong so far is made again. No runner "
-    "retries"
+    "one; then Orders given DOM focus (`-focused`), `voiceOver.act()` there (`-opened`), one "
+    "`voiceOver.next()` (`-after`) and one `voiceOver.previous()` (`-back`). VoiceOver's last phrase is "
+    "read over AppleScript every 50 ms from the first move to the end of the walk, also while the page is "
+    "read. Each row is a stop, listened to for three seconds after its command, or five on `-focused` and "
+    "`-opened`; every phrase in it is judged whole, those said after that too (\"[late]\"), with what the "
+    "page then shows (its text, the document's title, the element with DOM focus). On `-opened` nothing "
+    "new is right too; `-back` then requires the whole phrase of the destination that is there, its state "
+    "included. A wrong phrase or reading fails for good; only an attempt cut short, or one that heard only "
+    "a hint, with nothing wrong so far is made again. No runner retries"
 )

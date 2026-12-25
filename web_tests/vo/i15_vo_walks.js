@@ -1,8 +1,8 @@
 // The walk of web_tests/vo/i15_navigation_structure_vo.spec.js and how it
 // judges what VoiceOver says in each example's app: every stop of the Home
 // screen; Orders given DOM focus, which VoiceOver's cursor follows; Orders
-// opened with VoiceOver's own activation; and the stop after it. Kept
-// apart from the spec, with no VoiceOver and no browser: every call the walk
+// opened with VoiceOver's own activation; the stop after it; and back to it.
+// Kept apart from the spec, with no VoiceOver and no browser: every call the walk
 // awaits is passed in, so that tool/test_voiceover_web_i15.py can run it on
 // made-up phrases and make each call fail in turn.
 //
@@ -21,15 +21,17 @@
 // Words said again with nothing read between look like no speech. No row can
 // hide behind that: a row's required phrase is never the one of the row
 // before it (a test holds this), so a cursor that did not move is a row with
-// its phrase missing. `opened` in bad-no-current requires nothing, and
-// permits "Orders button" said again, since neither says that Orders is the
-// current one. There silence is right only if the last phrase heard before
-// the command was VoiceOver's hint, so that the button said again would have
-// been new; otherwise the row is incomplete. `focused`, the row before it,
-// listens long enough for the hint.
+// its phrase missing. `opened` requires nothing, in any example: recordings
+// of the same activation on other controls heard the new state alone (F18,
+// F05, F17) or nothing (F17's aria-current). There silence is right only if
+// the last phrase heard before the command was VoiceOver's hint, so that the
+// control said again would have been new; otherwise the row is incomplete.
+// `focused`, the row before it, listens long enough for the hint. What the
+// opened destination says of itself is required whole in `back`.
 //
-// A row in which only a hint or a notification was heard is incomplete: the
-// reader missed the stop's own speech. A row that heard nothing is wrong.
+// A row in which only a hint or a notification was heard is incomplete, also
+// `opened`: the reader may have missed the stop's own speech. In every other
+// row hearing nothing is wrong.
 
 import { withListener } from './listener.js';
 
@@ -55,37 +57,44 @@ const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, phrase]
  * slug -> row -> the lists of phrases the row may have, each the row's whole
  * speech. The rows are walked in this order. `focused` is Orders given DOM
  * focus; `opened` is Orders pressed; `after` is one move on from it, and
- * shows that the capture was live.
+ * shows that the capture was live; `back` is one move back, to the
+ * destination that was opened, or to what is in its place.
  */
 export const EXPECTED = {
   'good-navigation-bar': {
     ...one({ ...PAGE, ...TABS }),
     focused: [[tab('Orders', 2)]], // not heard yet
-    opened: [[tab('Orders', 2, true)]], // not heard yet
+    opened: [[], ['selected'], [tab('Orders', 2, true)]], // none heard yet
     after: [[tab('Account', 3)]],
+    back: [[tab('Orders', 2, true)]], // not heard yet
   },
   'bad-order-changes': {
     ...one({ ...PAGE, ...TABS }),
     focused: [[tab('Orders', 2)]], // not heard yet
-    // The defect: the place that held Orders now holds Home.
-    opened: [[tab('Home', 2)]], // not heard yet
+    opened: [[], [tab('Home', 2)]], // neither heard yet
     after: [[tab('Account', 3)]],
+    // The defect: the place that held Orders now holds Home.
+    back: [[tab('Home', 2)]], // not heard yet
   },
-  // The defect: no destination says it is the current one, before or after
-  // it is opened.
+  // The defect: no destination says it is the current one, before it is
+  // opened or, in `back`, after.
   'bad-no-current': {
     ...one({ ...PAGE, home: 'Home button', orders: 'Orders button', account: 'Account button' }),
     focused: [['Orders button']], // not heard yet
-    // Not heard yet. Silent, or the button said again; `after` must be right.
-    opened: [[], ['Orders button']],
+    opened: [[], ['Orders button']], // neither heard yet
     after: [['Account button']],
+    back: [['Orders button']], // not heard yet
   },
   // The defect: the destinations before the page, whose title is plain text.
   'bad-no-bypass': {
     ...one({ ...TABS, ...PAGE, title: 'Home' }),
-    focused: [[tab('Orders', 2)]], // not heard yet
-    opened: [[tab('Orders', 2, true)]], // not heard yet
+    // None heard yet. Only here does focus come from outside the tab list,
+    // and recordings of focus that jumps into a group name the group after
+    // the control ("Day button group", F17).
+    focused: [[`${tab('Orders', 2)} tab group`], [`${tab('Orders', 2)} group`], [tab('Orders', 2)]],
+    opened: [[], ['selected'], [tab('Orders', 2, true)]], // none heard yet
     after: [[tab('Account', 3)]],
+    back: [[tab('Orders', 2, true)]], // not heard yet
   },
 };
 
@@ -100,6 +109,7 @@ export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
 export function commandOf(row, voiceOver, focusOrders) {
   if (row === 'focused') return focusOrders;
   if (row === 'opened') return () => voiceOver.act({ capture: false });
+  if (row === 'back') return () => voiceOver.previous({ capture: false });
   return () => voiceOver.next({ capture: false });
 }
 
@@ -111,7 +121,7 @@ export function commandOf(row, voiceOver, focusOrders) {
  * arrived.
  */
 export function stateOf(slug, row) {
-  const opened = row === 'opened' || row === 'after';
+  const opened = ['opened', 'after', 'back'].includes(row);
   const state = { page: opened ? 'Orders' : 'Home', title: opened ? 'Orders' : 'Home' };
   if (row === 'focused') state.focus = 'Orders';
   if (row === 'opened') state.focus = slug === 'bad-order-changes' ? 'Home' : 'Orders';
@@ -121,7 +131,10 @@ export function stateOf(slug, row) {
 // From here to heardOf: copied from web_tests/vo/f13_vo_walks.js, itself a
 // copy of C14's, with more forms of the hints that committed recordings
 // hold: "a selectable text", ", group" after the role (S06), a place after
-// it (", 3 of 5"), and "Press ... to bring up the more content menu.".
+// it (", 3 of 5"), "selected" before it (F18: "a selected radio button, 4 of
+// 5"), and "Press ... to bring up the more content menu.". And, as in C07's,
+// "a tab group" and "a tab panel" whole, also after "inside of". No hint on
+// a tab has been recorded yet.
 
 /**
  * VoiceOver's own hints, which it reads after a pause on an element: where
@@ -137,7 +150,7 @@ const HINT_SENTENCES = [
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, group)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:selected )?(?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|list box|menu (?:item|bar)|tab (?:group|panel)|web (?:area|content)|alert dialog|[a-z]+)(?:, \d+ of \d+)?(?:, group)?(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|tab (?:group|panel)|group|[a-z]+))?\.?/g,
   // How to act, up to the exact key command, or two (a list's: S08), so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   /\bTo [^.,]+, press Control-Option(?:-[A-Za-z]+)+(?: Arrow)?(?: or Control-Option(?:-[A-Za-z]+)+(?: Arrow)?)?\.?/g,
@@ -240,6 +253,10 @@ const incomplete = (reason) => ({ verdict: 'incomplete', reason });
 /** Whether `phrase` holds something said and none of the page's speech. */
 const onlyHint = (phrase) => phrase !== '' && speech(phrase) === '';
 
+/** Whether something was said in `phrases`, and none of it was the page's. */
+const onlyHints = (phrases) => phrases.some(onlyHint) && heardOf(phrases).length === 0;
+const HINT_ALONE = incomplete('only a hint or a notification was heard, record again');
+
 /**
  * The verdict on what was heard at `row` of `slug`, once the capture has
  * ended; `before` is the last phrase heard before the row's command.
@@ -250,13 +267,11 @@ export function judge(slug, row, heard, before = '') {
   if (mixedNotification(heard)) {
     return { verdict: 'incomplete-notification', reason: 'a notification was read together with page speech, record again' };
   }
+  if (onlyHints(heard)) return HINT_ALONE;
   const lists = EXPECTED[slug][row];
   if (lists.some((l) => same(l, heardOf(heard)))) {
     if (heardOf(heard).length > 0 || onlyHint(before)) return { verdict: 'right', reason: 'as expected' };
     return incomplete('nothing new was heard, but the last words from before the command may have been said again, record again');
-  }
-  if (heard.length > 0 && heard.every(onlyHint)) {
-    return incomplete('only a hint or a notification was heard, record again');
   }
   return wrong(`${heardOf(heard).length === 0 ? 'nothing was heard; ' : ''}expected ${shownLists(lists)}`);
 }
@@ -290,7 +305,8 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
  * which `late` was said. A capture that ended wrong, silence included, stays
  * wrong whatever comes later. Late speech can only make a row worse: wrong where the
  * two together are, and otherwise, for a right row, incomplete where a
- * notification was read together with page speech.
+ * notification was read together with page speech, or where a row that was
+ * right for its silence had a hint or a notification after all.
  */
 export function lateVerdict(slug, row, heard, judged, late) {
   if (late.length === 0 || judged.verdict === 'wrong') return judged;
@@ -299,6 +315,7 @@ export function lateVerdict(slug, row, heard, judged, late) {
   if (judged.verdict === 'right' && mixedNotification(late)) {
     return { verdict: 'incomplete-notification', reason: 'a notification was read together with page speech, record again' };
   }
+  if (judged.verdict === 'right' && onlyHints([...heard, ...late])) return HINT_ALONE;
   return judged;
 }
 
