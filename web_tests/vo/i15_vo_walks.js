@@ -8,8 +8,10 @@
 //
 // EXPECTED is written before the first recording, from phrases VoiceOver
 // said of the same roles in committed recordings (V06's tabs, S06's heading
-// and button). The rows with no such recording are marked "not heard yet".
-// The first recording decides them; until then nothing here is evidence.
+// and button). What has no such recording is marked "not heard yet", and has
+// every form that recordings of the nearest kind of stop support, but none
+// that would mean a known defect. The first recording decides them, and the
+// lists are then cut to it; until then nothing here is evidence.
 //
 // listener.js listens throughout, beside whatever the walk awaits. A row is
 // a command, a time listened for from its end, and a closing read; then the
@@ -31,7 +33,13 @@
 //
 // A row in which only a hint or a notification was heard is incomplete, also
 // `opened`: the reader may have missed the stop's own speech. In every other
-// row hearing nothing is wrong.
+// row hearing nothing is wrong. And a hint after the row's own speech, or
+// late, is about the row's own stop: if it names a role which that has not,
+// the row is wrong (hintFault).
+//
+// Whether the navigation landmark is a stop of its own is not known. If
+// `home` hears it alone, one more move is made, as the row `entered`, which
+// must hear Home itself.
 
 import { withListener } from './listener.js';
 
@@ -51,27 +59,48 @@ const tab = (name, place, selected = false) => `${name}${selected ? ' selected' 
 
 const TABS = { home: tab('Home', 1, true), orders: tab('Orders', 2), account: tab('Account', 3) };
 
+/**
+ * What is heard at the first destination after the page, in a navigation
+ * landmark with no name. None but the last is heard yet: the landmark alone,
+ * as a stop of its own (S08's "list 3 items", S09's "Kitchen light group");
+ * then the destination too (F05's "group", "Back button"); or both in one
+ * phrase, the landmark first (a table's "row 2 of 3 Item Apples column 1 of
+ * 4") or last ("Day button group", F17).
+ */
+const entering = (home) => [['navigation'], ['navigation', home], [`navigation ${home}`], [`${home} navigation`], [home]];
+
+/**
+ * What may be said as VoiceOver's own activation selects a destination.
+ * None heard yet. Recordings of the same on other controls heard nothing
+ * (F17), the new state alone ("selected", F18), the state, the name and the
+ * role ("checked Olives checkbox", F14), or the name alone ("Olives", F14).
+ */
+const SELECTING = [[], ['selected'], ['selected Orders tab'], [`selected ${tab('Orders', 2)}`], ['Orders'], [tab('Orders', 2, true)]];
+
 const one = (rows) => Object.fromEntries(Object.entries(rows).map(([row, phrase]) => [row, [[phrase]]]));
 
 /**
  * slug -> row -> the lists of phrases the row may have, each the row's whole
- * speech. The rows are walked in this order. `focused` is Orders given DOM
+ * speech. The rows are walked in this order; `entered` only where `home`
+ * heard the landmark alone (walkAll). `focused` is Orders given DOM
  * focus; `opened` is Orders pressed; `after` is one move on from it, and
  * shows that the capture was live; `back` is one move back, to the
  * destination that was opened, or to what is in its place.
  */
 export const EXPECTED = {
   'good-navigation-bar': {
-    ...one({ ...PAGE, ...TABS }),
+    ...one({ ...PAGE, home: '', entered: TABS.home, orders: TABS.orders, account: TABS.account }),
+    home: entering(TABS.home),
     focused: [[tab('Orders', 2)]], // not heard yet
-    opened: [[], ['selected'], [tab('Orders', 2, true)]], // none heard yet
+    opened: SELECTING,
     after: [[tab('Account', 3)]],
     back: [[tab('Orders', 2, true)]], // not heard yet
   },
   'bad-order-changes': {
-    ...one({ ...PAGE, ...TABS }),
+    ...one({ ...PAGE, home: '', entered: TABS.home, orders: TABS.orders, account: TABS.account }),
+    home: entering(TABS.home),
     focused: [[tab('Orders', 2)]], // not heard yet
-    opened: [[], [tab('Home', 2)]], // neither heard yet
+    opened: [[], ['Home'], [tab('Home', 2)]], // none heard yet; Orders is not here any more
     after: [[tab('Account', 3)]],
     // The defect: the place that held Orders now holds Home.
     back: [[tab('Home', 2)]], // not heard yet
@@ -79,7 +108,8 @@ export const EXPECTED = {
   // The defect: no destination says it is the current one, before it is
   // opened or, in `back`, after.
   'bad-no-current': {
-    ...one({ ...PAGE, home: 'Home button', orders: 'Orders button', account: 'Account button' }),
+    ...one({ ...PAGE, home: '', entered: 'Home button', orders: 'Orders button', account: 'Account button' }),
+    home: entering('Home button'),
     focused: [['Orders button']], // not heard yet
     opened: [[], ['Orders button']], // neither heard yet
     after: [['Account button']],
@@ -90,16 +120,28 @@ export const EXPECTED = {
     ...one({ ...TABS, ...PAGE, title: 'Home' }),
     // None heard yet. Only here does focus come from outside the tab list,
     // and recordings of focus that jumps into a group name the group after
-    // the control ("Day button group", F17).
-    focused: [[`${tab('Orders', 2)} tab group`], [`${tab('Orders', 2)} group`], [tab('Orders', 2)]],
-    opened: [[], ['selected'], [tab('Orders', 2, true)]], // none heard yet
+    // the control ("Day button group", F17), or before it, in a phrase of
+    // its own ("group", "Back button", F05).
+    focused: [
+      [`${tab('Orders', 2)} tab group`], [`${tab('Orders', 2)} group`],
+      ['tab group', tab('Orders', 2)], ['group', tab('Orders', 2)], [tab('Orders', 2)],
+    ],
+    opened: SELECTING,
     after: [[tab('Account', 3)]],
     back: [[tab('Orders', 2, true)]], // not heard yet
   },
 };
 
-/** The rows walked for `slug`, in order. */
-export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
+/** The rows walked for `slug`, in order, but for `entered`. */
+export const rowsOf = (slug) => Object.keys(EXPECTED[slug]).filter((row) => row !== 'entered');
+
+/**
+ * Whether `phrases`, heard at `home`, are the landmark alone, so that Home
+ * itself is one move on: the landmark in a phrase of its own, and Home in
+ * none, also not in one that a notification was read into.
+ */
+export const onLandmark = (slug, row, phrases) => row === 'home' && 'entered' in EXPECTED[slug]
+  && heardOf(phrases).includes('navigation') && !phrases.some((p) => p.includes(EXPECTED[slug].entered[0][0]));
 
 /**
  * What starts `row`: a move, Orders given DOM focus by `focusOrders()`, or
@@ -201,6 +243,49 @@ export function speech(phrase) {
 export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 
+/**
+ * The roles VoiceOver's hint may name at `row` of `slug`: a button's and a
+ * heading's as recorded (S06); a tab's as a radio button's was ("a radio
+ * button, 3 of 5", "a selected radio button, 4 of 5", F18), "selected" only
+ * where the row's destination is; and the landmark's where `home` may be it.
+ */
+function rolesOf(slug, row) {
+  const own = EXPECTED[slug][row].at(-1)[0];
+  const heading = /^heading level \d/.exec(own);
+  if (heading) return [heading[0]];
+  const roles = [];
+  if (/ tab, \d/.test(own)) roles.push('tab', 'tab group', 'group');
+  if (/ selected tab, \d/.test(own)) roles.push('selected tab');
+  if (/ button$/.test(own)) roles.push('button', 'button, group', 'group');
+  if (roles.length > 0 && row === 'home' && 'entered' in EXPECTED[slug]) roles.push('navigation');
+  return roles.length > 0 ? roles : ['selectable text'];
+}
+
+/**
+ * Wrong at the first hint in `heard` after the row's own speech began, or
+ * anywhere in `late`, that names a role the row does not have, or null. A
+ * hint before the row's speech may be the one of the row before, read late.
+ * A phrase in which a notification was read together with page speech is set
+ * aside, as in finalWrong.
+ */
+function hintFault(slug, row, heard, late) {
+  const own = rolesOf(slug, row);
+  let spoken = false;
+  const clean = (phrases) => phrases.filter((p) => !isNotification(p) && mixedNotification([p]) === null);
+  for (const [i, phrase] of [...clean(heard), ...clean(late)].entries()) {
+    if (i >= clean(heard).length) spoken = true;
+    let at = 0;
+    for (const m of phrase.matchAll(HINT_SENTENCES[0])) {
+      if (speech(phrase.slice(at, m.index)) !== '') spoken = true;
+      at = m.index + m[0].length;
+      const role = m[0].replace(/^You are currently (?:on|in) (?:a|an) /, '').replace(/, inside of .*$/, '').replace(/, \d+ of \d+/, '').replace(/\.$/, '');
+      if (spoken && !own.includes(role)) return wrong(`a hint for "${role}" where the stop is ${own.map((r) => `"${r}"`).join(' or ')}`);
+    }
+    if (speech(phrase.slice(at)) !== '') spoken = true;
+  }
+  return null;
+}
+
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const isPrefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
 /** Whether every phrase of `a` is in `b`, in the order of `a`. */
@@ -214,17 +299,18 @@ const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
 
 /**
- * What is already final in the phrases of a capture at `row` of `slug`,
- * however it goes on: wrong, with its reason, or null. A phrase in which a
+ * What is already final in the phrases of a capture at `row` of `slug`, and
+ * in those said `late`, after it, however it goes on: wrong, with its reason, or null. A phrase in which a
  * notification was read together with page speech cannot be judged, so it is
  * set aside, and it may have held some of the row's speech. The clean page
  * speech is wrong if a phrase of it is in none of the row's lists; if all of
  * it is not, in its order, a part of one of them, so that a phrase too many
  * or out of order is wrong after a notification too; or if the clean speech
- * before the first such phrase is the start of none of them. Phrases added
- * later change none of the three.
+ * before the first such phrase is the start of none of them. So is a hint
+ * for another role (hintFault). Phrases added later change none of the four.
  */
-function finalWrong(slug, row, phrases) {
+function finalWrong(slug, row, heard, late = []) {
+  const phrases = [...heard, ...late];
   const lists = EXPECTED[slug]?.[row];
   if (!lists) return wrong(`no expected speech for ${slug} ${row}`);
   const mixed = (p) => mixedNotification([p]) !== null;
@@ -235,7 +321,7 @@ function finalWrong(slug, row, phrases) {
   const first = phrases.findIndex(mixed);
   const before = heardOf(first === -1 ? phrases : phrases.slice(0, first));
   if (!lists.some((l) => isPrefix(before, l))) return wrong(`expected ${shownLists(lists)}`);
-  return null;
+  return hintFault(slug, row, heard, late);
 }
 
 /**
@@ -310,7 +396,7 @@ const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).j
  */
 export function lateVerdict(slug, row, heard, judged, late) {
   if (late.length === 0 || judged.verdict === 'wrong') return judged;
-  const final = finalWrong(slug, row, [...heard, ...late]);
+  const final = finalWrong(slug, row, heard, late);
   if (final) return { ...final, reason: `said after the capture: ${final.reason}` };
   if (judged.verdict === 'right' && mixedNotification(late)) {
     return { verdict: 'incomplete-notification', reason: 'a notification was read together with page speech, record again' };
@@ -333,13 +419,15 @@ const LATE = '[late] ';
  * once nothing more can be heard of it: in the next row's action, before the
  * command, or when the listener has stopped. So whatever throws after
  * something wrong, the attempt's afterEach prints it (vo_attempts.js), and a
- * passing retry cannot hide it. Returns [row, verdict] pairs.
+ * passing retry cannot hide it. After `home`, if it heard the landmark alone
+ * (onLandmark), the row `entered` is walked. Returns [row, verdict] pairs.
  */
 export async function walkAll({ browser, slug, log, command, readPhrase, wait, observe, now = Date.now }) {
   const verdicts = [];
   let settle = () => ''; // prints the row before; gives the last phrase heard of it
   await withListener({ readPhrase, wait, now }, async (ear) => {
-    for (const row of rowsOf(slug)) {
+    const rows = rowsOf(slug);
+    for (let row = rows.shift(); row !== undefined; row = rows.shift()) {
       const names = Object.keys(stateOf(slug, row));
       const heard = [];
       const late = [];
@@ -371,6 +459,7 @@ export async function walkAll({ browser, slug, log, command, readPhrase, wait, o
         seen[name] = await observe[name]();
         hold();
       }
+      if (onLandmark(slug, row, [...heard, ...late])) rows.unshift('entered');
     }
   });
   settle();
