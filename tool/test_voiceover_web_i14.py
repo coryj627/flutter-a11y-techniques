@@ -69,7 +69,8 @@ def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
 # awaited call: prepare, the action, VoiceOver's reads, the polling waits,
 # and each reading of the page. VoiceOver's last phrase is `current`: what is
 # said while an action is awaited (`during`, by row) is there when it
-# returns; then an
+# returns. An action may also take time (`slow`, by row: phrases said one at
+# each wait before it ends) and then fail (`slowFails`, a row). Then an
 # action queues the row's phrases (by default its first expected list), one
 # of which arrives at each wait; after a row's last reading a late phrase
 # may arrive (`late`). Run once to find the call whose answer makes the walk
@@ -105,15 +106,21 @@ function run(failAt) {
   };
   const phrases = (r) => sc.phrases?.[r] ?? w.listsOf(slug, r, browser)[0];
   const values = (r) => ({ ...w.STATE[slug][r], ...(sc.seen?.[r] ?? {}) });
+  let speaking = null;
+  const slowly = (r) => (sc.slow?.[r] === undefined ? undefined : new Promise((resolve, reject) => {
+    const then = queue;
+    queue = [...sc.slow[r]];
+    speaking = () => { queue = then; if (sc.slowFails === r) reject(new Error('the command failed')); else resolve(); };
+  }));
   const isBad = (r, kind, what) => sc.observe.row === r && sc.observe.kind === kind && (what === undefined || sc.observe.what === what);
   const api = {
-    prepare: (r) => count('prepare', () => { row = r; acted = false; return count('action', () => { acted = true; queue = [...phrases(r)]; if (sc.during?.[r] !== undefined) current = sc.during[r]; }); })(),
+    prepare: (r) => count('prepare', () => { row = r; acted = false; return count('action', () => { acted = true; queue = [...phrases(r)]; if (sc.during?.[r] !== undefined) current = sc.during[r]; return slowly(r); }); })(),
     readPhrase: () => count('read', () => {
       if (seen === null && acted && sc.observe.kind === 'phrase' && current === sc.observe.what && isBad(row, 'phrase')) seen = calls.length - 1;
       if (seen === null && sc.observe.kind === 'late' && current === sc.observe.what) seen = calls.length - 1;
       return current;
     })(),
-    wait: () => count('wait', () => { clock += 50; if (queue.length) current = queue.shift(); })(),
+    wait: () => count('wait', () => { clock += 50; if (queue.length) current = queue.shift(); else if (speaking) { const end = speaking; speaking = null; end(); } })(),
     observe: Object.fromEntries(w.OBSERVED.map((k, i) => [k, () => count(`observe:${k}`, () => {
       if (seen === null && isBad(row, 'reading', k)) seen = calls.length - 1;
       if (i === w.OBSERVED.length - 1 && sc.late?.[row] !== undefined) current = sc.late[row];
@@ -146,9 +153,10 @@ if (sc.once) {
 }
 let seen = full.seen;
 if (sc.observe.kind === 'silence') {
-  // A silent row is wrong once its capture ends: its last wait.
+  // A silent row is wrong once its capture ends: the read before the row's
+  // first reading of the page.
   let r = -1; let last = null;
-  full.calls.forEach((c, i) => { if (c === 'prepare') r += 1; if (rows[r] === sc.observe.row && c === 'wait') last = i; });
+  full.calls.forEach((c, i) => { if (c === 'prepare') r += 1; if (rows[r] === sc.observe.row && c === 'observe:focus') last = i - 1; });
   seen = last;
 }
 const missing = []; const early = []; let failRight = null;
@@ -237,6 +245,34 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
             with self.subTest(slug=slug, row=r):
                 self.check({"slug": slug, "during": {r: "Changes: 0"},
                             "observe": {"row": r, "kind": "phrase", "what": "Changes: 0"}}, "wait")
+
+    def slow_row(self, slug, r, **scenario):
+        got = sweep({"slug": slug, "once": True, **scenario, "observe": {"row": None, "kind": "none"}})
+        line = next((l for l in got["full"] if f"{slug}-{r} [verdict" in l and "[attempt 1]" in l), "")
+        return line, got["full"]
+
+    def test_what_is_said_and_replaced_while_a_command_runs_is_heard(self):
+        for slug, r in self.rows():
+            right = want(slug, r)
+            with self.subTest(slug=slug, row=r):
+                # Wrong, then right.
+                line, lines = self.slow_row(slug, r, slow={r: ["Changes: 0", *right]}, phrases={r: []})
+                self.assertIn("[verdict wrong]", line)
+                self.assertIn(f"| Changes: 0 / {right[0]} [", line)
+                self.assertTrue(result(tool(lines, slug)[0]).startswith("Result: FAIL"))
+                # Right, then the hint of the row before or of this one.
+                line, _ = self.slow_row(slug, r, slow={r: [*right, BUTTON_HELP]}, phrases={r: []})
+                self.assertIn("[verdict right]", line)
+                line, _ = self.slow_row(slug, r, slow={r: [BUTTON_HELP, *right]}, phrases={r: []})
+                self.assertIn("[verdict right]", line)
+                # Wrong, and then the command fails; a passing retry follows.
+                line, lines = self.slow_row(slug, r, slow={r: ["Changes: 0"]}, slowFails=r)
+                self.assertIn("[verdict wrong]", line)
+                self.assertTrue(result(tool(lines, slug)[0]).startswith("Result: FAIL"))
+                # Right, and then the command fails: rescued.
+                line, lines = self.slow_row(slug, r, slow={r: right}, slowFails=r)
+                self.assertIn("[verdict incomplete]", line)
+                self.assertTrue(result(tool(lines, slug)[0]).startswith("Result: PASS"))
 
     def test_a_return_to_the_phrase_before_is_new_speech(self):
         # "Cedar button" is what was last said before the row's action.
@@ -440,53 +476,31 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
                     self.assertEqual(value, f"i14-{slug}-" + ("" if name == "focus" else row))
 
 
-# The real prepareOf with a stand-in VoiceOver. As Guidepup's, its commands
-# return at once when given { capture: false }, and otherwise only after half a
-# second, in which two phrases are said, the second in place of the first.
+# The real prepareOf with a stand-in VoiceOver that records its commands.
 COMMANDS = """
 import * as w from __WALKS__;
 const out = {};
 for (const slug of w.ALL) {
-  let clock = 0; let sent = 0; let current = 'before';
-  const at = (t) => (t < 100 ? 'before' : t < 300 ? 'first' : 'second');
-  const command = async (options) => { sent = clock; if (options?.capture !== false) clock += 500; };
   const steps = [];
-  const locator = { focus: async () => { steps.push('focus'); } };
+  const command = (name) => async (options) => { steps.push([name, options ?? null]); };
+  const locator = { focus: async () => { steps.push(['focus', null]); } };
   const page = { getByRole: () => locator, locator: () => locator };
-  const prepare = w.prepareOf(page, { next: command, act: command }, slug, async () => { steps.push('quiet'); });
-  const heard = {};
-  for (const row of w.rowsOf(slug)) {
-    const action = await prepare(row);
-    const got = await w.capture({ action, before: 'before', ms: 1000, now: () => clock,
-      readPhrase: async () => at(clock - sent), wait: async () => { clock += 50; } });
-    heard[row] = got.phrases;
-  }
-  out[slug] = { heard, steps };
+  const prepare = w.prepareOf(page, { next: command('next'), act: command('act') }, slug, async () => { steps.push(['quiet', null]); });
+  for (const row of w.rowsOf(slug)) await (await prepare(row))();
+  out[slug] = { steps, rows: w.rowsOf(slug) };
 }
 console.log(JSON.stringify(out));
 """
 
 
 @unittest.skipUnless(NODE, "needs node")
-class SpeechWhileACommandRuns(unittest.TestCase):
-    def commands(self, walks=WALKS):
-        return json.loads(node(COMMANDS.replace("__WALKS__", json.dumps(walks))).splitlines()[-1])
-
-    def test_every_row_hears_what_is_said_and_replaced(self):
-        for slug, got in self.commands().items():
-            self.assertEqual(got["steps"], ["focus", "quiet"], slug)
-            for row, heard in got["heard"].items():
-                with self.subTest(slug=slug, row=row):
-                    self.assertEqual(heard, ["first", "second"])
-
-    def test_with_guidepups_own_capture_the_first_phrase_is_lost(self):
-        folder, path = mutated("const SENT = { capture: false };", "const SENT = undefined;")
-        try:
-            for got in self.commands(path).values():
-                for heard in got["heard"].values():
-                    self.assertEqual(heard, ["second"])
-        finally:
-            shutil.rmtree(folder)
+class EveryCommandIsSentWithGuidepupsCaptureOff(unittest.TestCase):
+    def test_the_commands_of_each_walk(self):
+        off = {"capture": False}
+        for slug, got in json.loads(node(COMMANDS.replace("__WALKS__", json.dumps(WALKS))).splitlines()[-1]).items():
+            with self.subTest(slug=slug):
+                self.assertEqual(got["steps"], [["focus", None], ["quiet", None],
+                                                *[["act" if r == "opened" else "next", off] for r in got["rows"]]])
 
     def test_the_spec_sends_no_command_of_its_own(self):
         with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
@@ -539,6 +553,27 @@ class TheTestsCatchABrokenWalk(unittest.TestCase):
         got = self.run_mutant("const late = read && read !== last ? [read] : [];", "const late = [];",
                               {"late": {"elm": "Changes: 0"}, "observe": {"kind": "late", "what": "Changes: 0"}})
         self.assertIsNone(got["firstWrong"])
+
+    def test_reading_only_after_the_command_loses_what_it_said(self):
+        got = self.run_mutant("  const out = [];\n  let last = before;\n  try {", "  await acting;\n  const out = [];\n  let last = before;\n  try {",
+                              {"during": {"elm": "Elm button"}, "phrases": {"elm": []}, "once": True,
+                               "observe": {"row": None, "kind": "none"}})
+        self.assertIsNone(got["firstWrong"])
+        # A command that speaks twice while it runs, in real time.
+        code = """
+import * as w from __WALKS__;
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+let current = 'before';
+const action = async () => { await pause(60); current = 'first'; await pause(120); current = 'second'; await pause(60); };
+const got = await w.capture({ action, before: 'before', ms: 100, readPhrase: async () => current, wait: () => pause(10) });
+console.log(JSON.stringify(got.phrases));
+"""
+        folder, path = mutated("  const out = [];\n  let last = before;\n  try {", "  await acting;\n  const out = [];\n  let last = before;\n  try {")
+        try:
+            self.assertEqual(json.loads(node(code.replace("__WALKS__", json.dumps(path)))), ["second"])
+        finally:
+            shutil.rmtree(folder)
+        self.assertEqual(json.loads(node(code.replace("__WALKS__", json.dumps(WALKS)))), ["first", "second"])
 
     def test_a_record_held_wrong_survives_a_finish_that_would_weaken_it(self):
         got = self.run_mutant("const final = verdict.verdict === 'wrong' ? verdict : (lateFault(slug, row, late) ?? verdict);",

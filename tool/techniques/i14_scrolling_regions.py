@@ -62,9 +62,9 @@ VOICEOVER_WEB_METHOD = (
     "On each example that opens a screen, DOM focus on its button and VoiceOver's activation "
     "(VO-Space), then VO-Right from the Back button it lands on; on each other example DOM focus "
     "on the button the walk starts from, then VO-Right. VoiceOver's last phrase is read every 50 ms "
-    "for 3 s after each (6 s as a screen opens), and the page read after each: what has focus, and "
+    "from the start of each command until 3 s after it ended (6 s as a screen opens), and the page read after each: what has focus, and "
     "whether the part VoiceOver came to is in the view that scrolls. Every command is given to "
-    "Guidepup with its own capture off, so that these reads hear all that is said after it"
+    "Guidepup with its own capture off, so that these reads are the only ones"
 )
 
 VOICEOVER_IOS_METHOD = (

@@ -297,36 +297,50 @@ export const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: $
 const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
 
 /**
- * Runs `action`, then reads VoiceOver's last phrase with `readPhrase()` and
- * awaits `wait()` in turn until `ms` have passed. The action is a Guidepup
- * command given `{ capture: false }`, so it returns once the command is sent
- * and these reads are the only ones: with its own capture on it returns
- * after reading a phrase itself, and what was said and replaced meanwhile
- * would be lost. `before` is the phrase read just before the action.
- * Returns `{ phrases, last }`: each phrase that differs from the one read
- * before it, the first compared with `before`, empty reads left out; and
- * the last phrase read. Only unchanged reads are left out: a later return to
- * `before` is new speech and kept. `onPhrase(phrases)` is called on every
- * new phrase, synchronously, before the next wait or read, so that a wrong
- * phrase is held even if the polling or a later read throws.
+ * Starts `action` and, beside it, reads VoiceOver's last phrase with
+ * `readPhrase()` and awaits `wait()` in turn, until `ms` have passed since
+ * the action ended. The reads start with the action and not after it: a
+ * Guidepup command takes time, and what VoiceOver says and replaces before
+ * it returns would be lost. If the action fails, one more read is taken and
+ * the error is thrown again, with what was heard held already.
+ *
+ * `before` is the phrase read just before the action. Returns `{ phrases,
+ * last }`: each phrase that differs from the one read before it, the first
+ * compared with `before`, empty reads left out; and the last phrase read.
+ * Only unchanged reads are left out: a later return to `before` is new
+ * speech and kept. `onPhrase(phrases)` is called on every new phrase,
+ * synchronously, before the next wait or read, so that a wrong phrase is
+ * held even if the polling or a later read throws.
  */
 export async function capture({
   readPhrase, wait, action, ms, before, onPhrase = () => {}, now = Date.now,
 }) {
-  await action();
+  let endedAt = null;
+  let failure = null;
+  const acting = (async () => action())().then(
+    () => { endedAt = now(); },
+    (error) => { failure = { error }; },
+  );
   const out = [];
   let last = before;
-  const end = now() + ms;
-  while (now() < end) {
-    const phrase = tidy(await readPhrase());
-    if (phrase && phrase !== last) {
-      out.push(phrase);
-      onPhrase([...out]);
+  try {
+    for (;;) {
+      const failed = failure;
+      const over = endedAt !== null && now() >= endedAt + ms;
+      const phrase = tidy(await readPhrase());
+      if (phrase && phrase !== last) {
+        out.push(phrase);
+        onPhrase([...out]);
+      }
+      if (phrase) last = phrase;
+      if (failed) throw failed.error;
+      if (over) return { phrases: out, last };
+      await wait();
     }
-    if (phrase) last = phrase;
-    await wait();
+  } finally {
+    // Nothing the row started outlives it.
+    await acting;
   }
-  return { phrases: out, last };
 }
 
 const shownOf = (phrases) => phrases.join(' / ') || '(nothing new)';
@@ -447,8 +461,8 @@ export async function walkAll({ browser, slug, log, prepare, readPhrase, wait, o
 }
 
 /**
- * Given to every VoiceOver command: it returns once it is sent, and the
- * walk's own reads (capture) hear all of what follows.
+ * Given to every VoiceOver command: it returns once it is sent, without
+ * Guidepup's own reading. The walk's reads (capture) are the only ones.
  */
 const SENT = { capture: false };
 

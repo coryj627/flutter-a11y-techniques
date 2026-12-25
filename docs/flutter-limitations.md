@@ -12154,9 +12154,10 @@ yet), **Fixed in x.y** (verified on that version).
   passed the box, and no scroll key moved it from any stop. On the same
   emulator a native `ScrollView` holding only text was a Tab stop, and
   Page Down, Down and End scrolled it.
-- V06 `good-scrolling-table` at 320 by 640 on Android: 58 of its pixels
-  are out of view, and no key moved it, with focus nowhere or on Back, the
-  only stop on that screen.
+- V06 `good-scrolling-table`, before it got its "Scroll left" and "Scroll
+  right" buttons, at 320 by 640 on Android: 58 of its pixels were out of
+  view, and no key moved it, with focus nowhere or on Back, the only stop
+  on that screen.
 - On Android the box's node says `isFocusable` all the same, as every
   scroll view's did in the probe, though Tab never stops on it.
 - In Chromium the engine's element for the box is such a scroller (an
@@ -12168,10 +12169,10 @@ yet), **Fixed in x.y** (verified on that version).
   control, with nothing drawn to show it, and then scrolled with the
   browser's own keys. With a button after it (`b1`, `bad-text-box`) it
   was never reached. WebKit did not stop on `b9`'s box. V06's
-  `good-scrolling-table`, which ends its page, is reached this way in
-  Chromium at 360 pixels wide and scrolls with the Right arrow. Not a
-  workaround: it depends on what follows, on the browser, and shows
-  nothing.
+  `good-scrolling-table`, which ends its page, was reached this way in
+  Chromium at 360 pixels wide, before it got its buttons, and scrolled
+  with the Right arrow. Not a workaround: it depends on what follows, on
+  the browser, and shows nothing.
 - Effect: someone who uses a keyboard reads the first lines of the box and
   no more.
 - Workaround: none as a parameter. What works within the framework:

@@ -205,8 +205,9 @@ Cupertino's Back alone (FL-303). No other form of "group", and no "end of
 group", is allowed on any row. A macOS notification alone is left out; read
 together with page speech it makes the row incomplete, to record again.
 A row where only a hint was heard is incomplete too, and never right. Every
-command is sent with Guidepup's own capture off, so that nothing said while
-it would have listened is missed, and a row that was wrong when its capture
+command is sent with Guidepup's own capture off, and the walk's reads start
+with the command and not after it, so that nothing said while it runs is
+missed; and a row that was wrong when its capture
 ended stays wrong whatever is said after it.
 
 The phrases in the table are predictions from the web tree and from what
@@ -245,11 +246,13 @@ The probe, its fixtures and its raw output are in
   the box's first button to the button after the box and back into the box,
   over and over, on all three platforms (FL-422). `good-controls-inside`
   has the group.
-- **V06 `good-scrolling-table`**, as merged, at 320 by 640: no key moves it
-  on Android, nor in WebKit; Chromium stops on it by itself because it ends
-  the page (FL-820). On an iPhone 17 it fits.
-- **The app's own pages** set no `primary: true`, so in a desktop browser
-  Page Down does nothing until focus is inside the page.
+- **V06 `good-scrolling-table`**, before it got its "Scroll left" and
+  "Scroll right" buttons, at 320 by 640: no key moved it on Android, nor in
+  WebKit; Chromium stopped on it by itself because it ended the page
+  (FL-820). On an iPhone 17 it fitted.
+- **The app's own pages** set no `primary: true` when they were probed, so
+  in a desktop browser Page Down did nothing until focus was inside the
+  page.
 - **The scrollbar.** One tap on a `RawScrollbar`'s track pages the row on
   all three platforms. On iOS a `Scrollbar` and a `CupertinoScrollbar` do
   not (FL-822).
