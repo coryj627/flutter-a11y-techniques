@@ -366,5 +366,61 @@ class SimulatorTest(Base):
                 self.assertIn(message, err)
 
 
+# What Namespace's macOS Tahoe image has (nsc github base-image list).
+TAHOE = ["/Applications/Xcode_16.4.app", "/Applications/Xcode_26.0.app",
+         "/Applications/Xcode_26.0.1.app", "/Applications/Xcode_26.1.app",
+         "/Applications/Xcode_26.1.1.app", "/Applications/Xcode_26.2.app",
+         "/Applications/Xcode_26.3.app"]
+
+
+class XcodeTest(Base):
+    def pick(self, paths, major="26", want="26.6"):
+        result = subprocess.run([sys.executable, str(SCRIPT), "xcode", major, "--want", want],
+                                input="\n".join(paths) + "\n", capture_output=True, text=True,
+                                timeout=30)
+        return result.returncode, result.stdout.strip(), result.stderr
+
+    def test_takes_the_newest_released_xcode_of_the_major(self):
+        paths = TAHOE + ["/Applications/Xcode_26.6.app", "/Applications/Xcode_27.2.app",
+                         "/Applications/Xcode_26.10.app/", "/Applications/Xcode.app"]
+        code, path, err = self.pick(paths)
+        self.assertEqual((code, path), (0, "/Applications/Xcode_26.10.app"), err)
+        self.assertIn("using Xcode 26.10, /Applications/Xcode_26.10.app", err)
+        self.assertNotIn("::warning::", err)
+
+    def test_the_hosted_xcode_is_picked_with_no_warning(self):
+        code, path, err = self.pick(TAHOE + ["/Applications/Xcode_26.6.app"])
+        self.assertEqual((code, path), (0, "/Applications/Xcode_26.6.app"), err)
+        self.assertNotIn("::warning::", err)
+
+    def test_warns_when_the_newest_is_older_than_the_hosted_one(self):
+        code, path, err = self.pick(TAHOE)
+        self.assertEqual((code, path), (0, "/Applications/Xcode_26.3.app"), err)
+        self.assertIn("::warning::ci_ios_tests: this image's newest Xcode 26 is 26.3, older than "
+                      "the 26.6 the hosted runner has", err)
+
+    def test_a_patch_release_is_newer_than_its_minor(self):
+        code, path, err = self.pick(["/Applications/Xcode_26.1.app", "/Applications/Xcode_26.1.1.app"])
+        self.assertEqual(path, "/Applications/Xcode_26.1.1.app", err)
+        self.assertIn("using Xcode 26.1.1", err)
+
+    def test_passes_over_betas_and_release_candidates(self):
+        paths = ["/Applications/Xcode_26.3.app", "/Applications/Xcode_26.4-Beta.app",
+                 "/Applications/Xcode_26.4_beta.app", "/Applications/Xcode_26.3-RC2.app"]
+        self.assertEqual(self.pick(paths)[1], "/Applications/Xcode_26.3.app")
+
+    def test_fails_with_no_released_xcode_of_the_major(self):
+        for paths in (["/Applications/Xcode_27.2.app", "/Applications/Xcode_26.4-Beta.app"], []):
+            with self.subTest(paths=paths):
+                code, path, err = self.pick(paths)
+                self.assertEqual((code, path), (1, ""))
+                self.assertIn("::error::ci_ios_tests: no released Xcode 26", err)
+
+    def test_fails_on_a_wanted_version_it_cannot_read(self):
+        code, path, err = self.pick(TAHOE, want="latest")
+        self.assertEqual((code, path), (1, ""))
+        self.assertIn("'latest' is not a version", err)
+
+
 if __name__ == "__main__":
     unittest.main()
