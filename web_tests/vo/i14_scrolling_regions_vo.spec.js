@@ -1,7 +1,8 @@
 // L4 on web for I14 Scrolling regions: what VoiceOver on macOS says as its
-// cursor moves through a part of the screen that scrolls, and whether each
-// part it comes to is brought into view: the screens of text, the box with
-// buttons and the box without, and the sideways row of cards. Needs
+// cursor moves through a part of the screen that scrolls, and whether the
+// part it comes to is then in view (at least 16 pixels of its height and 40
+// of its width): the screens of text, the box with buttons and the box
+// without, and the sideways row of cards. Needs
 // Guidepup's setup and macOS automation permissions on the machine. Run
 // through `python3 tool/voiceover_web.py I14`, which also writes the
 // transcript.

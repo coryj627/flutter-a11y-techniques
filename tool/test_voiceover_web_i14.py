@@ -55,6 +55,25 @@ def want(slug, row, browser="chromium"):
     return expected()[slug][row][browser][0]
 
 
+def committed_openings():
+    """What VoiceOver said in Chromium as a screen or a step opened, in every
+    committed recording of S06 and F05: (file, line number, phrases)."""
+    found = []
+    for name in ("S06/voiceover-web.md", "F05/voiceover-web.md", "probes/f05/voiceover-web-opening.md",
+                 "probes/s06/voiceover-web-round1-fail.md.txt", "probes/s06/voiceover-web-2026-12-14-fail.md.txt",
+                 "probes/s06/voiceover-web-2026-12-15-fail.md.txt"):
+        browser = None
+        with open(os.path.join(ROOT, "docs", "evidence", name)) as f:
+            for number, line in enumerate(f, 1):
+                if line.startswith("## "):
+                    browser = "chromium" if "chromium" in line else None
+                row = re.match(r"\| (?:`[^`]*-open(?:ing|ed)`|\d+ \| \w+) \| (.*) \|$", line.rstrip())
+                if browser and row:
+                    said = re.sub(r" (?:\(recorded, not judged|\[checked: ).*$", "", row[1]).removeprefix("[logged] ")
+                    found.append((name, number, said.split(" / ")))
+    return found
+
+
 def judge(slug, row, phrases, browser="chromium", walks=WALKS):
     return call(walks, f"w.judge({json.dumps(slug)}, {json.dumps(row)}, {json.dumps(phrases)}, "
                        f"{json.dumps(browser)})")["verdict"]
@@ -329,27 +348,49 @@ class EveryAwaitOfTheWalkFails(unittest.TestCase):
                     self.assertTrue(all("[verdict right]" in l for l in printed), printed)
 
     def test_a_finished_wrong_row_stays_wrong_whatever_is_said_late(self):
-        """Every row, wrong when its capture ended in each way there is,
-        and then each kind of late phrase; a passing retry follows, and the
-        run must still fail."""
+        """Every row, right or wrong in each way there is when its capture
+        ended, and then each kind of late phrase, with a passing retry after
+        it. Wrong stays wrong and the run fails. A right row is still right
+        after a notification or a hint, incomplete, and so rescued, after a
+        notification read with page speech, and wrong after page speech."""
+        clean = {"nothing", "a notification", "a hint"}
         for slug, rows in expected().items():
             names = list(rows)
             for i, r in enumerate(names):
                 right = want(slug, r)
                 late = {"nothing": None, "a notification": NOTE, "one with page speech": MIXED, "a hint": BUTTON_HELP,
                         "the row's own words": right[-1], "the next row's": want(slug, names[(i + 1) % len(names)])[0]}
-                for how, phrases in (("silent", []), ("a wrong phrase", ["Back button, dimmed"]),
-                                     ("said twice", [*right, BUTTON_HELP, *right])):
+                for how, phrases in (("right", right), ("silent", []), ("a wrong phrase", ["Back button, dimmed"]),
+                                     # Back said twice is one opening's form in Chromium.
+                                     ("said twice", [*right, BUTTON_HELP, *(["Fern button"] if r == "opened" else right)])):
                     for kind, phrase in late.items():
                         with self.subTest(slug=slug, row=r, wrong=how, late=kind):
                             got = sweep({"slug": slug, "phrases": {r: phrases}, "once": True,
                                          **({} if phrase is None else {"late": {r: phrase}}),
                                          "observe": {"row": None, "kind": "none"}})
                             line = next(l for l in got["full"] if f"{slug}-{r} [verdict" in l and "[attempt 1]" in l)
-                            self.assertIn("[verdict wrong]", line)
+                            # The row's own words, again, are no new phrase.
+                            verdict = ("wrong" if how != "right"
+                                       else "right" if kind in clean or phrase == right[-1]
+                                       else "incomplete-notification" if kind == "one with page speech" else "wrong")
+                            self.assertIn(f"[verdict {verdict}]", line)
                             text, status = tool(got["full"], slug)
-                            self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
-                            self.assertEqual(status, 1)
+                            outcome = "FAIL" if verdict == "wrong" else "PASS"
+                            self.assertTrue(result(text).startswith(f"Result: {outcome}"), result(text))
+                            self.assertEqual(status, int(verdict == "wrong"))
+
+    def test_late_page_speech_beside_a_notification_is_wrong(self):
+        late = call(WALKS, f"w.lateFault('good-sideways-cards', 'elm', {json.dumps([MIXED, 'Fern button'])})")
+        self.assertEqual(late["verdict"], "wrong")
+
+    def test_words_said_again_after_an_empty_read_are_kept(self):
+        # Before the row the last phrase is "Cedar button".
+        for phrases, shown in ((["", "Cedar button", "Elm button"], "Cedar button / Elm button"),
+                               (["Elm button", "", "Elm button"], "Elm button / Elm button")):
+            with self.subTest(phrases=phrases):
+                line, _ = self.slow_row("good-sideways-cards", "elm", phrases={"elm": phrases})
+                self.assertIn("[verdict wrong]", line)
+                self.assertIn(f"| {shown} [", line)
 
     def test_a_notification_alone_is_left_out_and_mixed_is_incomplete(self):
         got = sweep({"slug": "good-sideways-cards", "during": {"elm": NOTE}, "observe": {"row": None, "kind": "none"}})
@@ -368,19 +409,38 @@ class TheJudge(unittest.TestCase):
                 right = want(slug, r)
                 self.assertEqual(judge(slug, r, right), "right")
                 self.assertEqual(judge(slug, r, right, "webkit"), "right")
-                # "group" before Back is one of the forms heard before.
+                # An opening may have "group" before Back.
                 group = [] if r == "opened" else [["group", *right]]
                 for bad in ([right[0] + " again"], [right[0][:-1]], *group, [*right, "end of group"], []):
                     self.assertEqual(judge(slug, r, bad), "wrong", (slug, r, bad))
 
-    def test_the_first_stop_of_a_screen_in_each_form_heard_before(self):
-        forms = (["Back button"], ["Back button group"], ["group", "Back button"], ["Back button, group"])
+    def test_every_committed_opening_is_right_in_chromium(self):
+        found = committed_openings()
+        self.assertEqual(len(found), 30)
+        self.assertEqual(sum(phrases[0] != "Back button" for _, _, phrases in found), 15)
         for slug in ("good-material", "good-cupertino", "bad-own-controller"):
-            for form in forms:
-                for browser in ("chromium", "webkit"):
-                    ok = form == forms[0] or (browser == "chromium" and (form != forms[3] or slug == "good-cupertino"))
-                    with self.subTest(slug=slug, form=form, browser=browser):
-                        self.assertEqual(judge(slug, "opened", form, browser), "right" if ok else "wrong")
+            for name, number, phrases in found:
+                with self.subTest(slug=slug, file=name, line=number, phrases=phrases):
+                    self.assertEqual(judge(slug, "opened", phrases), "right")
+
+    def test_an_opening_holds_back_its_role_and_unnamed_groups_only(self):
+        slug = "good-material"
+        for bad in (["Open ferry terms button"], ["Open ferry terms button", "Back button"], ["Back button", "Open ferry terms button"],
+                    ["Booking Book at least one hour", "Back button"], ["Back Booking button"], ["Back button Ferry terms"],
+                    ["heading level 1 Ferry terms"], ["group"], ["button"], ["and 2 more items group"], ["Back button", "group"],
+                    ["Feedback button"], ["Backbutton"], ["Back edit text"], ["Back button dimmed"], ["Ferry terms group", "Back button"],
+                    ["Back and more items group"], ["end of group", "Back button"], []):
+            with self.subTest(bad=bad):
+                self.assertEqual(judge(slug, "opened", bad), "wrong")
+        # While the capture goes on, only a word that may not be there is wrong.
+        self.assertEqual(judge_so_far(slug, "opened", ["group"]), "incomplete")
+        self.assertEqual(judge_so_far(slug, "opened", ["Back button", "group"]), "incomplete")
+        self.assertEqual(judge_so_far(slug, "opened", ["group", "Fern button"]), "wrong")
+        # On no other row, and not in WebKit, which has one exact list.
+        self.assertEqual(judge(slug, "title", ["group", "heading level 1 Ferry terms"]), "wrong")
+        for form in (["group", "Back button"], ["Back button, group"], ["empty group", "Back Back", "Back"], ["Back"]):
+            self.assertEqual(judge(slug, "opened", form, "webkit"), "wrong")
+        self.assertEqual(judge(slug, "opened", ["Back button"], "webkit"), "right")
         # Its help as S06 recorded it, and as a hint only.
         help_ = BUTTON_HELP.replace("a button,", "a button, group,")
         self.assertEqual(judge("good-cupertino", "opened", ["Back button, group", help_]), "right")
@@ -401,13 +461,14 @@ class TheJudge(unittest.TestCase):
             for a, b in zip(names, names[1:]):
                 self.assertEqual(judge(slug, a, want(slug, b)), "wrong", (slug, a, b))
 
-    def test_after_a_notification_the_order_still_counts(self):
-        one, two = "group", "Back button"
-        for heard, verdict in (([MIXED, one, two], "incomplete-notification"), ([MIXED, two], "incomplete-notification"),
-                               ([MIXED, two, one], "wrong"), ([MIXED, two, two], "wrong"), ([one, MIXED, one], "wrong"),
-                               ([MIXED, "Fern button"], "wrong"), ([MIXED], "incomplete-notification")):
+    def test_after_a_notification_the_words_still_count(self):
+        elm = "Elm button"
+        for heard, verdict in (([MIXED, elm], "incomplete-notification"), ([MIXED], "incomplete-notification"),
+                               ([MIXED, elm, elm], "wrong"), ([elm, MIXED, elm], "wrong"), ([MIXED, "Fern button"], "wrong")):
             with self.subTest(heard=heard):
-                self.assertEqual(judge("good-material", "opened", heard), verdict)
+                self.assertEqual(judge("good-sideways-cards", "elm", heard), verdict)
+        self.assertEqual(judge("good-material", "opened", [MIXED, "group", "Back button"]), "incomplete-notification")
+        self.assertEqual(judge("good-material", "opened", [MIXED, "Fern button"]), "wrong")
 
     def test_so_far_a_stray_phrase_is_wrong_and_silence_incomplete(self):
         self.assertEqual(judge_so_far("good-sideways-cards", "elm", ["Fern button"]), "wrong")
@@ -588,7 +649,7 @@ console.log(JSON.stringify(got.phrases));
     def test_not_judging_the_order_after_a_notification_lets_a_repeat_pass(self):
         folder, path = mutated("if (!lists.some((l) => isWithin(clean, l)))", "if (false)")
         try:
-            self.assertEqual(judge("good-material", "opened", [MIXED, "Back button", "Back button"], walks=path),
+            self.assertEqual(judge("good-sideways-cards", "elm", [MIXED, "Elm button", "Elm button"], walks=path),
                              "incomplete-notification")
         finally:
             shutil.rmtree(folder)

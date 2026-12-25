@@ -36,33 +36,30 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1);
  *
  * - `opened`: VoiceOver's activation (VO-Space) on "Open ferry terms",
  *   which has DOM focus: the screen opens and VoiceOver goes to its Back
- *   button. Chromium has read the first stop of a screen that opened in
- *   more than one form (docs/evidence/S06/voiceover-web.md, the `-opening`
- *   rows, and docs/evidence/F05/voiceover-web.md, `good-steps-opened`):
- *   each is allowed, and "Back button, group" only for Cupertino's Back,
- *   which is a button in a button (FL-303).
+ *   button. WebKit says "Back button". Chromium reads the first stop of a
+ *   screen that opened in many forms, so there the row is judged by its
+ *   words (OPENING): what it must show is that the cursor is on the new
+ *   screen's Back.
  * - every other row: one VO-Right from the row before it, or, for the first
  *   row of a box or of the cards, from the button that has DOM focus: Back
  *   for bad-text-box, the box's first button for good-controls-inside, the
  *   first card for good-sideways-cards. Named for the part it moves onto.
  *
- * No row goes to a part that starts out of view and takes no focus: how far
- * VoiceOver's moves scroll a view on the web varied from recording to
- * recording in S08 (docs/flutter-limitations.md, FL-011), and nothing here
- * claims it. The one such row, `luggage` of good-controls-inside, comes
- * after a button that took focus and scrolled the box, and its place is not
- * judged (inScroller).
+ * `luggage` of good-controls-inside is the one row that goes to text that
+ * starts out of view and takes no focus. Its speech is expected because S08
+ * `bad-lazy-list` read such text (Orders 7 to 13) in Chromium and WebKit
+ * (docs/evidence/S08/voiceover-web.md). How far the box scrolls varied
+ * between S08's recordings (docs/flutter-limitations.md, FL-011): it is not
+ * claimed, and the part's place is not judged (inScroller).
  */
 const both = (...lists) => ({ chromium: lists, webkit: lists });
 const texts = (parts) => Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, both([v])]));
-const BACKS = [['Back button'], ['Back button group'], ['group', 'Back button']];
-const openingOf = (backs) => ({ opened: { chromium: backs, webkit: [['Back button']] }, title: both(['heading level 1 Ferry terms']) });
-const opening = openingOf(BACKS);
+const opening = { opened: both(['Back button']), title: both(['heading level 1 Ferry terms']) };
 const first = ({ booking, boarding }) => ({ booking, boarding });
 const save = (part) => both([`Save ${capital(part)} button`]);
 export const EXPECTED = {
   'good-material': { ...opening, ...first(texts(TERMS)) },
-  'good-cupertino': { ...openingOf([...BACKS, ['Back button, group']]), ...first(texts(TERMS)) },
+  'good-cupertino': { ...opening, ...first(texts(TERMS)) },
   'good-controls-inside': {
     boarding: both([TERMS.boarding]),
     'save-boarding': save('boarding'),
@@ -93,6 +90,21 @@ export const START = { 'good-controls-inside': 'save-booking', 'good-sideways-ca
 /** The lists of phrases that are right at `row` of `slug` in `browser`, or undefined. */
 export const listsOf = (slug, row, browser) => EXPECTED[slug]?.[row]?.[browser];
 
+/**
+ * A phrase that `opened` may hold in Chromium: nothing but Back, its role,
+ * and the words for unnamed groups round it. Every opening committed for
+ * S06 and F05 is made of these (tool/test_voiceover_web_i14.py reads them
+ * from docs/evidence/S06/voiceover-web.md, docs/evidence/F05/voiceover-web.md,
+ * docs/evidence/probes/s06/voiceover-web-*.md.txt and
+ * docs/evidence/probes/f05/voiceover-web-opening.md): "Back button group";
+ * "group", "Back button"; "empty group", "Back Back", "Back"; "Back and 2
+ * more items group", "Back button, group"; "Back button, group group". The
+ * last phrase must name Back.
+ */
+const OPENING = /^(?:(?:Back|button|(?:empty )?group|and \d+ more items?)(?:,? (?=\S)|$))+$/;
+const byWords = (row, browser) => row === 'opened' && browser === 'chromium';
+const OPENING_SHOWN = 'only Back, its role and unnamed groups, with Back last';
+
 /** The rows walked for `slug`, in order. */
 export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
 
@@ -103,8 +115,12 @@ const isButton = (slug, row) => EXPECTED[slug][row].chromium[0][0].endsWith(' bu
  * slug -> row -> what the page must show once the row's speech is captured,
  * as the spec reads it (OBSERVED, in order): `focus`, what has DOM focus (a
  * part of the example, or 'Back'): the last button VoiceOver's cursor came
- * to, as text takes no focus; `inView`, whether the row's part is in the
- * view that scrolls ("yes"), or "(none)" for a row that does not judge it.
+ * to, as text takes no focus; `inView`, "yes" where at least 16 pixels of
+ * the height and 40 of the width of the row's part are in the view that
+ * scrolls, or "(none)" for a row that does not judge it. It does not say
+ * that a move brought the part there: only `fern`, `hazel` and
+ * `save-luggage` start with less than that in view, and `elm` starts with
+ * 64 of its 200 pixels.
  */
 export const OBSERVED = ['focus', 'inView'];
 export const STATE = Object.fromEntries(ALL.map((slug) => {
@@ -213,13 +229,19 @@ const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
  * be judged, so it is set aside; the clean page speech is wrong if a phrase
  * of it is in none of the row's lists, or if the clean page speech before
  * the first such phrase is the start of none of them. Either stays true as
- * phrases are added, so a wrong verdict never turns into anything else.
+ * phrases are added, so a wrong verdict never turns into anything else. An
+ * opening in Chromium is wrong at a phrase with any other word than OPENING
+ * has.
  */
 function finalWrong(slug, row, phrases, browser) {
   const lists = listsOf(slug, row, browser);
   if (!lists) return wrong(`no expected speech for ${slug} ${row} in ${browser}`);
   const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
   const clean = heardOf(phrases.filter((p) => mixedNotification([p]) === null));
+  if (byWords(row, browser)) {
+    const other = clean.find((p) => !OPENING.test(p));
+    return other === undefined ? null : wrong(`"${other}" is more than ${OPENING_SHOWN}`);
+  }
   const stray = clean.find((p) => !lists.some((l) => l.includes(p)));
   if (stray !== undefined) return wrong(`"${stray}" is in none of ${shownLists(lists)}`);
   // After a mixed phrase too: it may hold some of the row's phrases, so the
@@ -245,7 +267,8 @@ export function judgeSoFar(slug, row, phrases, browser) {
  * The judgement of what was heard at `row` of `slug`, once the capture has
  * ended: wrong where finalWrong says so; incomplete-notification where a
  * notification was read together with page speech, to be recorded again;
- * right when the page's speech is exactly one of the expected lists;
+ * right when the page's speech is exactly one of the expected lists, or, for
+ * an opening in Chromium, when its last phrase names Back;
  * incomplete when hints alone were heard, which show that VoiceOver spoke
  * and not what it said first; wrong otherwise (speech missing, or nothing
  * heard).
@@ -256,9 +279,12 @@ export function judge(slug, row, heard, browser) {
   const mixed = mixedNotification(heard);
   if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
   const lists = listsOf(slug, row, browser);
-  if (lists.some((l) => same(l, heardOf(heard)))) return { verdict: 'right', reason: 'as expected' };
-  if (heard.length > 0 && heardOf(heard).length === 0) return { verdict: 'incomplete', reason: `only a hint was heard; expected ${shownLists(lists)}` };
-  return wrong(heard.length === 0 ? `nothing was heard; expected ${shownLists(lists)}` : `expected ${shownLists(lists)}`);
+  const words = byWords(row, browser);
+  const shown = words ? OPENING_SHOWN : shownLists(lists);
+  const said = heardOf(heard);
+  if (words ? /\bBack\b/.test(said.at(-1) ?? '') : lists.some((l) => same(l, said))) return { verdict: 'right', reason: 'as expected' };
+  if (heard.length > 0 && said.length === 0) return { verdict: 'incomplete', reason: `only a hint was heard; expected ${shown}` };
+  return wrong(heard.length === 0 ? `nothing was heard; expected ${shown}` : `expected ${shown}`);
 }
 
 /**
@@ -306,9 +332,10 @@ const tidy = (phrase) => phrase.replace(/\s+/g, ' ').trim();
  *
  * `before` is the phrase read just before the action. Returns `{ phrases,
  * last }`: each phrase that differs from the one read before it, the first
- * compared with `before`, empty reads left out; and the last phrase read.
+ * compared with `before`; and the last phrase read, which may be empty.
  * Only unchanged reads are left out: a later return to `before` is new
- * speech and kept. `onPhrase(phrases)` is called on every new phrase,
+ * speech and kept. An empty read is no phrase but is a change, so the same
+ * words read after it are new speech too. `onPhrase(phrases)` is called on every new phrase,
  * synchronously, before the next wait or read, so that a wrong phrase is
  * held even if the polling or a later read throws.
  */
@@ -332,7 +359,7 @@ export async function capture({
         out.push(phrase);
         onPhrase([...out]);
       }
-      if (phrase) last = phrase;
+      last = phrase;
       if (failed) throw failed.error;
       if (over) return { phrases: out, last };
       await wait();
@@ -352,14 +379,17 @@ export const LATE = '[late] ';
  * The fault in `late`, phrases heard after the capture of a row ended and
  * before the next row's action (or the walk's end), or null: anything but
  * VoiceOver's hints is page speech that came after the row's window, and
- * wrong; a notification read together with page speech is wrong too, as it
- * cannot be told apart (mixedNotification).
+ * wrong; a notification read together with page speech cannot be told apart
+ * (mixedNotification), so it makes the row incomplete, to be recorded
+ * again, as the same phrase does during the capture. It never takes back a
+ * wrong verdict (finishRow).
  */
 export function lateFault(slug, row, late) {
+  const stray = heardOf(late.filter((p) => mixedNotification([p]) === null))[0];
+  if (stray !== undefined) return wrong(`then, late, "${stray}"`);
   const mixed = mixedNotification(late);
-  if (mixed) return wrong(`then, late, a notification with page speech: "${mixed}"`);
-  const stray = heardOf(late)[0];
-  return stray === undefined ? null : wrong(`then, late, "${stray}"`);
+  return mixed === null ? null
+    : { verdict: 'incomplete-notification', reason: `then, late, a notification was read together with page speech, record again: "${mixed}"` };
 }
 
 /**
@@ -510,7 +540,7 @@ export const observeOf = (page, slug) => ({
     const b = view.getBoundingClientRect();
     const high = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-    // At least a line of it, or for a card a fifth of it.
+    // About a line of its text, and a fifth of a card's width.
     return high >= 16 && wide >= 40 ? 'yes' : 'no';
   }, `i14-${slug}-${row}`) : Promise.resolve('(none)')),
 });
