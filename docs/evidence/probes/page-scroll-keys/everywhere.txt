@@ -1,0 +1,164 @@
+chromium F10/good-material (range)
+    ArrowRight: 40% -> 50%, page moved 0, the key was taken by Flutter
+    ArrowUp: 40% -> 50%, page moved 0, the key was taken by Flutter
+    ArrowLeft: 40% -> 30%, page moved 0, the key was taken by Flutter
+    ArrowDown: 40% -> 30%, page moved 0, the key was taken by Flutter
+    Home: 40% -> 0%, page moved 0, the key was taken by Flutter
+    End: 40% -> 100%, page moved 0, the key was taken by Flutter
+    adjust: 40% -> 50%, page moved 0
+chromium F10/bad-no-keyboard (range)
+    ArrowRight: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    Home: 40% -> 30%, page moved 0, the key reached the element
+    End: 40% -> 50%, page moved 0, the key reached the element
+    adjust: 40% -> 50%, page moved 0
+chromium F11/good-material (range)
+    ArrowRight: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    Home: $200 -> $150, page moved 0, the key reached the element
+    End: $200 -> $250, page moved 0, the key reached the element
+    adjust: $200 -> $250, page moved 0
+chromium F13/good-picker (range)
+    ArrowRight: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    Home: Card -> Card (no change), page moved 0, the key reached the element
+    End: Card -> Transfer, page moved 0, the key reached the element
+    adjust: Card -> Transfer, page moved 0
+chromium F16/bad-cupertino-wheel (range)
+    ArrowRight: January -> January (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: January -> January (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: January -> January (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: January -> January (no change), page moved 50, the key was taken by Flutter
+    Home: January -> December, page moved 0, the key reached the element
+    End: January -> February, page moved 0, the key reached the element
+    adjust: January -> February, page moved 0
+chromium I07/good-material (range)
+    ArrowRight: Medium -> Large, page moved 0, the key was taken by Flutter
+    ArrowUp: Medium -> Large, page moved 0, the key was taken by Flutter
+    ArrowLeft: Medium -> Small, page moved 0, the key was taken by Flutter
+    ArrowDown: Medium -> Small, page moved 0, the key was taken by Flutter
+    Home: Medium -> Small, page moved 0, the key reached the element
+    End: Medium -> Large, page moved 0, the key reached the element
+    adjust: Medium -> Large, page moved 0
+chromium I07/good-cupertino (range)
+    ArrowRight: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    Home: Medium -> Small, page moved 0, the key reached the element
+    End: Medium -> Large, page moved 0, the key reached the element
+    adjust: Medium -> Large, page moved 0
+chromium I07/bad-next-value (range)
+    ArrowRight: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: Medium -> Medium (no change), page moved 50, the key was taken by Flutter
+    Home: Medium -> Small, page moved 0, the key reached the element
+    End: Medium -> Large, page moved 0, the key reached the element
+    adjust: Medium -> Large, page moved 0
+chromium V06/good-scrolling-table (scroller)
+    ArrowRight: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    PageDown: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    Space: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    End: 0,0 -> 0,0 (no change), page moved 0, the key reached the element
+chromium V06/bad-scroll-row (scroller)
+    ArrowRight: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    PageDown: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    Space: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    End: 0,0 -> 0,0 (no change), page moved 0, the key reached the element
+chromium S08/bad-lazy-list (scroller)
+    ArrowRight: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    PageDown: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    Space: 0,0 -> 0,0 (no change), page moved 0, the key was taken by Flutter
+    End: 0,0 -> 0,880, page moved 0, the key reached the element
+webkit F10/good-material (range)
+    ArrowRight: 40% -> 50%, page moved 0, the key was taken by Flutter
+    ArrowUp: 40% -> 50%, page moved 0, the key was taken by Flutter
+    ArrowLeft: 40% -> 30%, page moved 0, the key was taken by Flutter
+    ArrowDown: 40% -> 30%, page moved 0, the key was taken by Flutter
+    Home: 40% -> 0%, page moved 0, the key was taken by Flutter
+    End: 40% -> 100%, page moved 0, the key was taken by Flutter
+    adjust: 40% -> 50%, page moved 0
+webkit F10/bad-no-keyboard (range)
+    ArrowRight: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: 40% -> 40% (no change), page moved 0, the key was taken by Flutter
+    Home: 40% -> 30%, page moved 0, the key reached the element
+    End: 40% -> 50%, page moved 0, the key reached the element
+    adjust: 40% -> 50%, page moved 0
+webkit F11/good-material (range)
+    ArrowRight: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: $200 -> $200 (no change), page moved 0, the key was taken by Flutter
+    Home: $200 -> $150, page moved 0, the key reached the element
+    End: $200 -> $250, page moved 0, the key reached the element
+    adjust: $200 -> $250, page moved 0
+webkit F13/good-picker (range)
+    ArrowRight: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: Card -> Card (no change), page moved 0, the key was taken by Flutter
+    Home: Card -> Card (no change), page moved 0, the key reached the element
+    End: Card -> Transfer, page moved 0, the key reached the element
+    adjust: Card -> Transfer, page moved 0
+webkit F16/bad-cupertino-wheel (range)
+    ArrowRight: January -> January (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: January -> January (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: January -> January (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: January -> January (no change), page moved 50, the key was taken by Flutter
+    Home: January -> December, page moved 0, the key reached the element
+    End: January -> February, page moved 0, the key reached the element
+    adjust: January -> February, page moved 0
+webkit I07/good-material (range)
+    ArrowRight: Medium -> Large, page moved 0, the key was taken by Flutter
+    ArrowUp: Medium -> Large, page moved 0, the key was taken by Flutter
+    ArrowLeft: Medium -> Small, page moved 0, the key was taken by Flutter
+    ArrowDown: Medium -> Small, page moved 0, the key was taken by Flutter
+    Home: Medium -> Small, page moved 0, the key reached the element
+    End: Medium -> Large, page moved 0, the key reached the element
+    adjust: Medium -> Large, page moved 0
+webkit I07/good-cupertino (range)
+    ArrowRight: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    Home: Medium -> Small, page moved 0, the key reached the element
+    End: Medium -> Large, page moved 0, the key reached the element
+    adjust: Medium -> Large, page moved 0
+webkit I07/bad-next-value (range)
+    ArrowRight: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowUp: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowLeft: Medium -> Medium (no change), page moved 0, the key was taken by Flutter
+    ArrowDown: Medium -> Medium (no change), page moved 50, the key was taken by Flutter
+    Home: Medium -> Small, page moved 0, the key reached the element
+    End: Medium -> Large, page moved 0, the key reached the element
+    adjust: Medium -> Large, page moved 0
+webkit V06/good-scrolling-table (scroller)
+    ArrowRight: Tab never gives it focus
+    ArrowDown: Tab never gives it focus
+    PageDown: Tab never gives it focus
+    Space: Tab never gives it focus
+    End: Tab never gives it focus
+webkit V06/bad-scroll-row (scroller)
+    ArrowRight: Tab never gives it focus
+    ArrowDown: Tab never gives it focus
+    PageDown: Tab never gives it focus
+    Space: Tab never gives it focus
+    End: Tab never gives it focus
+webkit S08/bad-lazy-list (scroller)
+    ArrowRight: Tab never gives it focus
+    ArrowDown: Tab never gives it focus
+    PageDown: Tab never gives it focus
+    Space: Tab never gives it focus
+    End: Tab never gives it focus
