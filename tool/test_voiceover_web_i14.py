@@ -148,7 +148,7 @@ def judge_so_far(slug, row, phrases, browser="chromium", walks=WALKS):
 # from the end of its command, or `delay` ms after it (default: its first
 # expected list); `during`, what is said while the command still runs, which
 # then takes one poll for each; `late`, what is said after the row's closing
-# read; `seen`, readings of the page in place of STATE's; `failsAfter`, a row
+# read; `seen`, readings of the page in place of stateOf's; `failsAfter`, a row
 # whose command fails once it has run so long, and `then`, what is said
 # after that; `start`, what is said once the walk's first button has focus;
 # '' anywhere is a phrase cleared. `lastFails` is true for the
@@ -207,7 +207,7 @@ async function run(fail, more = {}) {
         }
         sayAll(sc.phrases?.[r] ?? w.listsOf(slug, r, browser)[0], sc.delay ?? 0);
       }),
-      observe: Object.fromEntries(w.OBSERVED.map((k) => [k, vo.call(k, (r) => ({ ...w.STATE[slug][r], ...sc.seen?.[r] })[k])])),
+      observe: Object.fromEntries(w.OBSERVED.map((k) => [k, vo.call(k, (r) => ({ ...w.stateOf(slug, r, browser), ...sc.seen?.[r] })[k])])),
     }));
     // As the spec: done only after every check.
     if (verdicts.every(([, v]) => v.verdict === 'right')) log.done();
@@ -677,7 +677,7 @@ class TheJudge(unittest.TestCase):
                 for bad in ([right[0] + " again"], [right[0][:-1]], *group, [*right, "end of group"], []):
                     self.assertEqual(judge(slug, r, bad), "wrong", (slug, r, bad))
 
-    def test_every_committed_opening_is_right_in_chromium(self):
+    def test_every_committed_opening_is_right(self):
         found = committed_openings()
         self.assertEqual(len(found), 30)
         self.assertEqual(sum(phrases[0] != "Back button" for _, _, phrases in found), 15)
@@ -685,6 +685,7 @@ class TheJudge(unittest.TestCase):
             for name, number, phrases in found:
                 with self.subTest(slug=slug, file=name, line=number, phrases=phrases):
                     self.assertEqual(judge(slug, "opened", phrases), "right")
+                    self.assertEqual(judge(slug, "opened", phrases, "webkit"), "right")
 
     def test_an_opening_holds_back_its_role_and_unnamed_groups_only(self):
         slug = "good-material"
@@ -695,19 +696,36 @@ class TheJudge(unittest.TestCase):
                     ["Back and more items group"], ["end of group", "Back button"], []):
             with self.subTest(bad=bad):
                 self.assertEqual(judge(slug, "opened", bad), "wrong")
+                self.assertEqual(judge(slug, "opened", bad, "webkit"), "wrong")
         # While the capture goes on, only a word that may not be there is wrong.
         self.assertEqual(judge_so_far(slug, "opened", ["group"]), "incomplete")
         self.assertEqual(judge_so_far(slug, "opened", ["Back button", "group"]), "incomplete")
         self.assertEqual(judge_so_far(slug, "opened", ["group", "Fern button"]), "wrong")
-        # On no other row, and not in WebKit, which has one exact list.
-        self.assertEqual(judge(slug, "title", ["group", "heading level 1 Ferry terms"]), "wrong")
-        for form in (["group", "Back button"], ["Back button, group"], ["empty group", "Back Back", "Back"], ["Back"]):
-            self.assertEqual(judge(slug, "opened", form, "webkit"), "wrong")
-        self.assertEqual(judge(slug, "opened", ["Back button"], "webkit"), "right")
+        # On no other row.
+        for browser in ("chromium", "webkit"):
+            self.assertEqual(judge(slug, "title", ["group", "heading level 1 Ferry terms"], browser), "wrong")
+        # As WebKit gave it once, in the first recording.
+        self.assertEqual(judge(slug, "opened", ["group", "Back button", BUTTON_HELP], "webkit"), "right")
         # Its help as S06 recorded it, and as a hint only.
         help_ = BUTTON_HELP.replace("a button,", "a button, group,")
         self.assertEqual(judge("good-cupertino", "opened", ["Back button, group", help_]), "right")
         self.assertEqual(judge("good-cupertino", "opened", [help_]), "incomplete")
+
+    def test_focus_is_on_the_pages_body_only_in_chromium_and_only_at_text_that_scrolls_alone(self):
+        states = call(WALKS, "Object.fromEntries(['chromium', 'webkit'].map((b) => [b, w.ALL.flatMap((s) => "
+                             "w.rowsOf(s).map((r) => [s, r, w.stateOf(s, r, b), ['body', 'flutter-view', 'a scroller', 'Back']"
+                             ".filter((focus) => w.judgeState(s, r, { focus }, b) === null)]))]))")
+        lost = {(s, r) for s in ("good-material", "good-cupertino", "bad-text-box", "bad-own-controller") for r in ("booking", "boarding")}
+        self.assertEqual({(s, r) for s, r, state, _ in states["chromium"] if state["focus"] == "body"}, lost)
+        self.assertEqual({(s, r) for s, r, state, _ in states["webkit"] if state["focus"] == "body"}, set())
+        for browser, rows in states.items():
+            self.assertEqual([(s, r) for s, r, _, _ in rows], every_row())
+            for s, r, state, fine in rows:
+                with self.subTest(browser=browser, slug=s, row=r):
+                    # One place each, and never the element round the page or a scroller.
+                    self.assertEqual(fine, [state["focus"]] if state["focus"] in ("body", "Back") else [])
+                    if browser == "chromium" and (s, r) in lost:
+                        self.assertEqual(state["inView"], "yes")
 
     def test_both_forms_of_the_hints_are_hints_only(self):
         more = "Press Control-Option-Command-Slash to bring up the more content menu."
@@ -850,6 +868,23 @@ class AbortedRecordsCarryNoSpeech(unittest.TestCase):
         self.assertEqual(self.reason("Test timeout of 180000ms exceeded."),
                          "I14VO chromium good-material [aborted] | Test timeout of 180000ms exceeded")
 
+    def test_the_errors_own_name_and_colours_are_left_out(self):
+        for name in ("Error: ", "TimeoutError: ", "\x1b[31mTimeoutError: "):
+            with self.subTest(name):
+                self.assertEqual(self.reason(name + "locator.focus: Timeout 30000ms exceeded."),
+                                 "I14VO chromium good-material [aborted] | locator.focus: Timeout 30000ms exceeded")
+
+    def test_a_row_that_was_not_right_is_named_and_not_quoted(self):
+        for slug, row in every_row():
+            with self.subTest(slug=slug, row=row):
+                self.assertEqual(self.reason(f'Error: {slug} {row}: "Dogs travel free" is in none of\n\nexpect(received)'),
+                                 f"I14VO chromium good-material [aborted] | the row {slug}-{row} was not right: it says why")
+        # The spec gives its check that message.
+        with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
+            self.assertIn("`${slug} ${row}: ${judged.reason}`", f.read())
+        for other in ("good-material fern: x", "good-material: x", "good-material booking"):
+            self.assertIn("not recorded here", self.reason(f"Error: {other}"))
+
     def test_anything_else_is_not_quoted(self):
         got = self.reason("expect(received).toBe(expected) Dogs travel free")
         self.assertNotIn("Dogs", got)
@@ -887,6 +922,44 @@ class EachReadingIsOneBrowserCall(unittest.TestCase):
                 else:
                     self.assertEqual(calls, 1)
                     self.assertEqual(value, f"i14-{slug}-" + ("" if name == "focus" else row))
+
+
+# The real `focus` on a stand-in page: each element is [tag, its test
+# identifier and those round it, its overflow, its aria-label].
+FOCUS = """
+import * as w from __WALKS__;
+const out = {};
+const body = {};
+globalThis.getComputedStyle = (e) => ({ overflow: e.overflow });
+for (const [why, made] of Object.entries(__CASES__)) {
+  let e = made === 'body' ? body : null;
+  if (Array.isArray(made)) {
+    const [tagName, id, overflow, label] = made;
+    e = { tagName, overflow, textContent: '', getAttribute: () => label, closest: () => (id ? { getAttribute: () => id } : null) };
+  }
+  globalThis.document = { body, activeElement: e };
+  out[why] = await w.observeOf({ evaluate: async (fn, arg) => fn(arg) }, 'good-material').focus();
+}
+console.log(JSON.stringify(out));
+"""
+
+
+@unittest.skipUnless(NODE, "needs node")
+class FocusTellsApartThePlacesOnNoControl(unittest.TestCase):
+    def test_each_has_its_name(self):
+        cases = {
+            "body": "body",
+            "nothing": None,
+            "flutter-view": ["FLUTTER-VIEW", None, "hidden", None],
+            "the scroller": ["FLT-SEMANTICS", None, "auto scroll", None],
+            "the scroller just after the pointer moved": ["FLT-SEMANTICS", None, "hidden", None],
+            "Back": ["FLT-SEMANTICS", None, "visible", "Back"],
+            "a control": ["FLT-SEMANTICS", "i14-good-material-done", "visible", "Done"],
+        }
+        code = FOCUS.replace("__WALKS__", json.dumps(WALKS)).replace("__CASES__", json.dumps(cases))
+        self.assertEqual(json.loads(node(code)), {
+            "body": "body", "nothing": "body", "flutter-view": "flutter-view", "the scroller": "a scroller",
+            "the scroller just after the pointer moved": "a scroller", "Back": "Back", "a control": "done"})
 
 
 # The real observeOf on a stand-in page: `card` in elements round it, the
@@ -991,16 +1064,19 @@ console.log(JSON.stringify(out));
 # said. With `slow` the help takes 2.9 s, and a screen that opens 4 s to be
 # read, so that no row's listening time is enough by itself. `skip` leaves out the wait before that command, counted from
 # 0, the click, or, after the last command, the walk's last wait. `lastHelp`
-# is the help the last row gets in place of its own. Prints, for each scenario, the commands sent early and the
+# is the help the last row gets in place of its own. With `ticks` the clock
+# goes on 1 ms each time it is looked at. Prints, for each scenario, the commands sent early and the
 # rows' verdicts, or what stopped the walk, and the notes.
 EARLY = """
 import * as w from __WALKS__;
 import { speechEnd } from __SPEECH_END__;
 __STAND_IN__
-for (const { slug, browser, help, skip, noHelp, slow, lastHelp } of __SCENARIOS__) {
+for (const { slug, browser, help, skip, noHelp, slow, lastHelp, ticks } of __SCENARIOS__) {
   const vo = standIn({ pollMs: 100 });
   const early = []; const notes = [];
   let n = -1; let doneAt = -Infinity;
+  let looked = 0;
+  const now = () => vo.now() + (ticks ? looked++ : 0);
   const says = (name, words) => vo.call(name, async (row) => {
     n += 1;
     const lost = vo.now() < doneAt;
@@ -1011,14 +1087,14 @@ for (const { slug, browser, help, skip, noHelp, slow, lastHelp } of __SCENARIOS_
     if (!noHelp) vo.say((row === w.rowsOf(slug).at(-1) && lastHelp) || (help[row] ?? help[name]), helpAt);
     doneAt = vo.now() + helpAt;
   });
-  const end = speechEnd({ readPhrase: vo.readPhrase, now: vo.now, note: (line) => { notes.push(line); } });
+  const end = speechEnd({ readPhrase: vo.readPhrase, now, note: (line) => { notes.push(line); } });
   const { finished } = end;
   end.finished = async (step) => (n + 1 === skip ? null : finished(step));
   const verdicts = await vo.run(w.walkAll({
-    browser, slug, end, log: { hold: () => {}, print: () => {} }, now: vo.now, wait: vo.wait,
+    browser, slug, end, log: { hold: () => {}, print: () => {} }, now, wait: vo.wait,
     start: [says('click', () => ['heading level 2 Example']), says('focus', () => ['Open ferry terms button'])],
     move: says('move', (row) => w.listsOf(slug, row, browser)[0]),
-    observe: Object.fromEntries(w.OBSERVED.map((k) => [k, vo.call(k, (r) => w.STATE[slug][r][k])])),
+    observe: Object.fromEntries(w.OBSERVED.map((k) => [k, vo.call(k, (r) => w.stateOf(slug, r, browser)[k])])),
   }));
   console.log(JSON.stringify({ early, notes, verdicts: verdicts.map(([, v]) => v.verdict) }));
 }
@@ -1046,6 +1122,19 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
                     self.assertEqual(set(got["verdicts"]), {"right"})
                     # One wait after each command: two start the walk.
                     self.assertEqual(len(got["notes"]), notes * (len(expected()[sc["slug"]]) + 2))
+
+    def test_a_clock_that_ticks_between_two_looks_stops_no_walk(self):
+        scenarios = self.every_walk(ticks=True)
+        for sc, got in zip(scenarios, self.walked(scenarios), strict=True):
+            with self.subTest(**sc):
+                self.assertEqual(set(got["verdicts"]), {"right"})
+        # quiet(1, 1) then makes no read at all, as in the first recording.
+        folder, path = mutated("ear.quiet(20, 20)", "ear.quiet(1, 1)")
+        try:
+            with self.assertRaisesRegex(AssertionError, "the wait for the end of speech reads nothing"):
+                self.walked(scenarios[:1], walks=path)
+        finally:
+            shutil.rmtree(folder)
 
     def test_the_last_rows_help_is_judged_though_it_comes_after_its_time(self):
         """It comes 3.2 s and more after the command, and the row is listened

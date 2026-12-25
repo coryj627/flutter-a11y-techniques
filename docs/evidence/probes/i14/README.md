@@ -55,6 +55,8 @@ route of the real app under the same line, which is how V06's
 | `android_probe5.sh.txt`, `android5.txt`, `android-talkback5.md`, `android-talkback-markers5.txt` | Android, round 5: the text widgets, `b4g` and `b1` with hardware keys, then with TalkBack |
 | `ios_probe5.sh.txt`, `ios5.txt` | iOS, round 5: the same with hardware keys and with VoiceOver's moves |
 | `focus_pixels5.txt` | Round 5 on both phones: how many pixels of each box focus changes |
+| `web-voiceover-first-recording.md` | The first recording of I14's web VoiceOver walk, which failed; below |
+| `focus_off_back.spec.js.txt`, `focus_off_back.txt` | Web, Chromium, without VoiceOver, on the app's own examples: focus put by script on Back, the scroll view's element, `flutter-view` and the page's body; the keys and Tab from each; what a move of the pointer does; and what Playwright's snapshots mark as having focus (FL-827) |
 | `ios.txt` | iOS: the keys, the order of Tab, taps on the track, and VoiceOver's moves through Flutter's and UIKit's boxes |
 | `ios2.txt`, `ios_probe2.sh.txt` | iOS, second run: taps down the whole height of the track (`testTrackScan`), and the parts a VoiceOver move leaves out, with their frames, before and after a drag, in a `SingleChildScrollView`, a `ListView` (`l1`) and a UIKit scroll view (`testSkippedParts`) |
 | `hidden_test.dart.txt`, `hidden.txt` | Every example laid out at 402 by 874 with Roboto as the font: the named elements hidden when it opens. Used to look for a committed iOS VoiceOver transcript that reads one (FL-823) |
@@ -64,5 +66,30 @@ route of the real app under the same line, which is how V06's
 bars. They missed: the bar is only the last few points above the next
 button, and `ios2.txt` has the taps that hit it.
 
+`web-voiceover-first-recording.md` was made on 2026-12-25 and gave Result
+FAIL. No words were lost in it. Two rows failed in each of four examples in
+Chromium, in all three attempts: on `booking` and `boarding` focus was no
+longer on Back (FL-827). The walk of that time wrote "outside" for the
+page's body and for `flutter-view` alike; it now names each. Playwright's
+error files, which are not kept here, hold a snapshot of the page at the end
+of each attempt, on `boarding`. None of those 12 marks an active element,
+which is so when focus is on the body and in no other of the states tried
+(`focus_off_back.txt`). In WebKit one opening of `good-material`, "group",
+"Back button", was judged wrong, since only Chromium was allowed to name the
+groups round Back, and one attempt at `good-sideways-cards` stopped before
+its first row on a fault in how the walk waited.
+
+Judged again by the walk as it is now, with "outside" read as the body, all
+of its rows are right, and these verdicts change from wrong to right:
+Chromium, `booking` and `boarding` of `good-material`, `good-cupertino`,
+`bad-text-box` and `bad-own-controller`, all three attempts of each; WebKit,
+`good-material-opened`, attempt 1. That "outside" was the body is known for
+`boarding` only. Read as `flutter-view`, those 24 would stay wrong.
+
+`focus_off_back.txt` is put together from several runs of the parts of
+`focus_off_back.spec.js.txt`. One combination of part 2 is missing from it:
+`bad-text-box`, the pointer over the text and then the scroll view's
+element, where that run failed.
+
 What was seen is in the spec, section 7, and in the limitations log
-(FL-820 to FL-826).
+(FL-820 to FL-827).

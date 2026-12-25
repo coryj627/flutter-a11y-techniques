@@ -1,0 +1,122 @@
+// The helpers (open, openScreen, termsView, scrolled, press, whole, id) are those
+// at the top of web_tests/i14_scrolling_regions.spec.js. Part 1.
+// Throwaway. What becomes of focus, and of the keys, once something other
+// than the keyboard has moved DOM focus from Back to the text's scroller, as
+// VoiceOver does in Chromium (docs/evidence/probes/i14/web-voiceover-first-recording.md).
+const WAYS = {
+  'Back (the control)': () => {},
+  'the scroller focused': (v) => v.focus(),
+  'the scroller focused, preventScroll': (v) => v.focus({ preventScroll: true }),
+  'flutter-view focused': () => document.querySelector('flutter-view').focus(),
+  'Back blurred': () => document.activeElement.blur(),
+};
+const SCREENED = ['good-material', 'good-cupertino', 'bad-own-controller'];
+const kind = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  const n = (x) => !x ? 'null' : x.tagName.toLowerCase() + (x.getAttribute('role') ? `[${x.getAttribute('role')}]` : '') + (x.getAttribute('tabindex') !== null ? `[tabindex=${x.getAttribute('tabindex')}]` : '') + (/scroll/.test(getComputedStyle(x).overflow) ? ' SCROLLER' : '') + (x.tagName === 'FLT-SEMANTICS' && !/scroll/.test(getComputedStyle(x).overflow) ? ` "${(x.getAttribute('aria-label') ?? x.textContent).trim().slice(0, 20)}"` : '');
+  return n(e);
+});
+async function start(page, slug) {
+  await page.goto('about:blank');
+  await open(page, slug);
+  if (SCREENED.includes(slug)) await openScreen(page, slug);
+  await page.getByRole('button', { name: 'Back' }).last().focus();
+  await page.waitForTimeout(400);
+  await page.evaluate(() => {
+    window.log = [];
+    const n = (x) => !x ? 'null' : x.tagName.toLowerCase() + (x.getAttribute?.('role') ? `[${x.getAttribute('role')}]` : '');
+    for (const t of ['focusin', 'focusout']) document.addEventListener(t, (e) => window.log.push(`${t} ${n(e.target)} (related ${n(e.relatedTarget)}, active ${n(document.activeElement)})`), true);
+  });
+}
+const put = async (page, slug, way) => {
+  const v = await termsView(page, slug);
+  await v.evaluate(WAYS[way]);
+  await page.waitForTimeout(500);
+};
+const say = (...a) => console.log('I14FOCUS', ...a);
+const there = async (page, slug) => (await byId(page, id(slug, SCREENED.includes(slug) ? 'done' : 'continue')).count()) > 0;
+
+for (const slug of ['good-material', 'good-cupertino', 'bad-own-controller', 'bad-text-box', 'good-controls-inside']) {
+  for (const way of Object.keys(WAYS)) {
+    test(`${slug}, ${way}`, async ({ page }) => {
+      test.setTimeout(240000);
+      await start(page, slug);
+      const before = await page.screenshot();
+      await put(page, slug, way);
+      say(slug, '|', way, '| ends on', await kind(page), '| scrolled', await scrolled(page, slug), '|', (await page.evaluate(() => window.log)).join(' ; ') || 'no events');
+      say(slug, '|', way, '| the picture is that with focus on Back:', Buffer.compare(before, await page.screenshot()) === 0);
+      for (const key of ['ArrowDown', 'PageDown', 'Space', 'End', 'Enter']) {
+        await start(page, slug);
+        await put(page, slug, way);
+        const seen = [];
+        for (let i = 0; i < 8; i++) {
+          await press(page, key);
+          await page.waitForTimeout(300);
+          if (!(await there(page, slug))) { seen.push('THE SCREEN CLOSED'); break; }
+          seen.push(await scrolled(page, slug));
+          if (key === 'Enter' || (seen.length > 1 && seen.at(-1) === seen.at(-2))) break;
+        }
+        const last = SCREENED.includes(slug) && seen.at(-1) !== 'THE SCREEN CLOSED' ? await whole(page, slug, LAST_PART) : '-';
+        say(slug, '|', way, '|', key, '|', seen.join(' '), '| last part whole:', last, '| then on', await kind(page));
+      }
+      for (const key of ['Tab', 'Shift+Tab']) {
+        await start(page, slug);
+        await put(page, slug, way);
+        const seen = [];
+        for (let i = 0; i < 4; i++) { await press(page, key); seen.push(await kind(page)); }
+        say(slug, '|', way, '|', key, '|', seen.join(' > '));
+      }
+    });
+  }
+}
+
+const over = async (page, slug, dx = 0) => { const b = await byId(page, id(slug, 'booking')).boundingBox(); await page.mouse.move(b.x + 40 + dx, b.y + b.height / 2 + dx); };
+const COMBOS = {
+  'Back': async () => {},
+  'scroller': (p, s) => put(p, s, 'the scroller focused'),
+  'flutter-view': (p, s) => put(p, s, 'flutter-view focused'),
+  'body': (p, s) => put(p, s, 'Back blurred'),
+  'scroller, then the pointer over the text': async (p, s) => { await put(p, s, 'the scroller focused'); await over(p, s); },
+  'the pointer over the text, then scroller': async (p, s) => { await over(p, s); await (await termsView(p, s)).evaluate((v) => v.focus()); },
+  'the pointer over the text only': async (p, s) => { await over(p, s); },
+};
+
+
+// Part 2. What each state looks like for 1.25 s, and what Playwright's own
+// snapshot, the one in its error files, marks as active.
+for (const slug of ['good-material', 'bad-text-box', 'good-controls-inside']) for (const [name, go] of Object.entries(COMBOS)) test(`${slug} ${name}`, async ({ page }) => {
+  await start(page, slug);
+  await go(page, slug);
+  const t = [];
+  for (let i = 0; i < 6; i++) { t.push(`${i * 250}ms ${await kind(page)} ${await (await termsView(page, slug)).evaluate((v) => getComputedStyle(v).overflow)}`); await page.waitForTimeout(250); }
+  say(slug, '|', name, '|', t.join(' > '), '|', (await page.evaluate(() => window.log)).join(' ; '));
+  const snap = await page.ariaSnapshot({ mode: 'ai' });
+  say(slug, '|', name, '| snapshot begins:', JSON.stringify(snap.split('\n').slice(0, 2)), 'active:', JSON.stringify(snap.split('\n').filter((l) => l.includes('[active]')).map((l) => l.trim().slice(0, 60))));
+});
+
+// The same mark in the error file of a test that fails (error-context.md).
+for (const name of ['flutter-view', 'body', 'scroller']) test(`FAILS ${name}`, async ({ page }) => {
+  await start(page, 'good-material');
+  await COMBOS[name](page, 'good-material');
+  expect('wrong').toBe('right');
+});
+
+// Part 3. The keys from the page's body, and after one Tab or Shift+Tab.
+for (const slug of ['good-material', 'good-cupertino', 'bad-text-box']) {
+  for (const [name, go] of Object.entries(COMBOS).filter(([n]) => /^(scroller, then|flutter-view|body|scroller$)/.test(n))) {
+    if (slug !== 'good-cupertino' && !name.startsWith('scroller, then')) continue;
+    test(`K ${slug} ${name}`, async ({ page }) => {
+      test.setTimeout(170000);
+      const out = [];
+      for (const keys of [['ArrowDown'], ['PageDown', 'PageDown', 'PageDown'], ['Space', 'Space', 'Space'], ['End', 'End'], ['Tab', 'PageDown', 'PageDown', 'PageDown'], ['Shift+Tab', 'PageDown', 'PageDown', 'PageDown']]) {
+        await start(page, slug);
+        await go(page, slug);
+        await page.waitForTimeout(1000);
+        const from = await kind(page);
+        for (const k of keys) { await press(page, k); await page.waitForTimeout(200); }
+        out.push(`${from} + ${keys.join(',')}: ${await scrolled(page, slug)}${SCREENED.includes(slug) ? ` last whole ${await whole(page, slug, LAST_PART)}` : ''}, now on ${await kind(page)}`);
+      }
+      say(slug, '|', name, '|', out.join(' || '));
+    });
+  }
+}

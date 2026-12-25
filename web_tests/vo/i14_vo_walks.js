@@ -44,10 +44,10 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1);
  *
  * - `opened`: VoiceOver's activation (VO-Space) on "Open ferry terms",
  *   which has DOM focus: the screen opens and VoiceOver goes to its Back
- *   button. WebKit says "Back button". Chromium reads the first stop of a
- *   screen that opened in many forms, so there the row is judged by its
- *   words (OPENING): what it must show is that the cursor is on the new
- *   screen's Back.
+ *   button. Chromium reads the first stop of a screen that opened in many
+ *   forms, and WebKit in two so far, so the row is judged by its words
+ *   (OPENING): what it must show is that the cursor is on the new screen's
+ *   Back.
  * - every other row: one VO-Right from the row before it, or, for the first
  *   row of a box or of the cards, from the button that has DOM focus: Back
  *   for bad-text-box, the box's first button for good-controls-inside, the
@@ -99,18 +99,21 @@ export const START = { 'good-controls-inside': 'save-booking', 'good-sideways-ca
 export const listsOf = (slug, row, browser) => EXPECTED[slug]?.[row]?.[browser];
 
 /**
- * A phrase that `opened` may hold in Chromium: nothing but Back, its role,
- * and the words for unnamed groups round it. Every opening committed for
+ * A phrase that `opened` may hold: nothing but Back, its role, and the words
+ * for unnamed groups round it. Every opening in Chromium committed for
  * S06 and F05 is made of these (tool/test_voiceover_web_i14.py reads them
  * from docs/evidence/S06/voiceover-web.md, docs/evidence/F05/voiceover-web.md,
  * docs/evidence/probes/s06/voiceover-web-*.md.txt and
  * docs/evidence/probes/f05/voiceover-web-opening.md): "Back button group";
  * "group", "Back button"; "empty group", "Back Back", "Back"; "Back and 2
- * more items group", "Back button, group"; "Back button, group group". The
- * last phrase must name Back.
+ * more items group", "Back button, group"; "Back button, group group". In
+ * WebKit "group", "Back button" was heard in one of the four openings of the
+ * first recording of I14
+ * (docs/evidence/probes/i14/web-voiceover-first-recording.md), and "Back
+ * button" alone in the others. The last phrase must name Back.
  */
 const OPENING = /^(?:(?:Back|button|(?:empty )?group|and \d+ more items?)(?:,? (?=\S)|$))+$/;
-const byWords = (row, browser) => row === 'opened' && browser === 'chromium';
+const byWords = (row) => row === 'opened';
 const OPENING_SHOWN = 'only Back, its role and unnamed groups, with Back last';
 
 /** The rows walked for `slug`, in order. */
@@ -129,7 +132,7 @@ const isButton = (slug, row) => EXPECTED[slug][row].chromium[0][0].endsWith(' bu
  * viewport; or "(none)" for a row that does not judge it. It does not say
  * that a move brought the part there: only `fern`, `hazel` and
  * `save-luggage` start with less than that in view, and `elm` starts with
- * 64 of its 200 pixels.
+ * 64 of its 200 pixels. stateOf gives it for a browser.
  */
 export const OBSERVED = ['focus', 'inView'];
 export const STATE = Object.fromEntries(ALL.map((slug) => {
@@ -139,6 +142,24 @@ export const STATE = Object.fromEntries(ALL.map((slug) => {
     return [row, { focus, inView: inScroller(slug, row) ? 'yes' : '(none)' }];
   }))];
 }));
+
+/**
+ * Where focus leaves Back in Chromium as VoiceOver's cursor comes to the
+ * text: the examples whose scroll view holds no control (FL-827). So in all
+ * 12 attempts of the first recording
+ * (docs/evidence/probes/i14/web-voiceover-first-recording.md): at the end of
+ * the walk, on `boarding`, it was on the page's body; on `booking` the
+ * reading of that time could say only that it was on no control. WebKit kept
+ * it on Back, and nowhere else may focus be on the body.
+ */
+const LOSES_FOCUS = ['good-material', 'good-cupertino', 'bad-text-box', 'bad-own-controller'];
+
+/** STATE's readings for `row` of `slug` as `browser` must show them, or undefined. */
+export function stateOf(slug, row, browser) {
+  const expected = STATE[slug]?.[row];
+  const lost = browser === 'chromium' && LOSES_FOCUS.includes(slug) && (row === 'booking' || row === 'boarding');
+  return lost ? { ...expected, focus: 'body' } : expected;
+}
 
 /** Whether the row judges that its part is in view in the scroll view. */
 function inScroller(slug, row) {
@@ -293,8 +314,8 @@ const shownLists = (lists) => lists.map((l) => JSON.stringify(l)).join(' or ');
  * of it is in none of the row's lists, or if the clean page speech before
  * the first such phrase is the start of none of them. Either stays true as
  * phrases are added, so a wrong verdict never turns into anything else. An
- * opening in Chromium is wrong at a phrase with any other word than OPENING
- * has. Help that contradicts the row's own speech is wrong too (hintFault).
+ * opening is wrong at a phrase with any other word than OPENING has. Help
+ * that contradicts the row's own speech is wrong too (hintFault).
  */
 function finalWrong(slug, row, phrases, browser) {
   const lists = listsOf(slug, row, browser);
@@ -302,7 +323,7 @@ function finalWrong(slug, row, phrases, browser) {
   const firstMixed = phrases.findIndex((p) => mixedNotification([p]) !== null);
   const unmixed = phrases.filter((p) => mixedNotification([p]) === null);
   const clean = heardOf(unmixed);
-  if (byWords(row, browser)) {
+  if (byWords(row)) {
     const other = clean.find((p) => !OPENING.test(p));
     return other === undefined ? hintFault(slug, row, unmixed) : wrong(`"${other}" is more than ${OPENING_SHOWN}`);
   }
@@ -343,7 +364,7 @@ function sameHint(slug, row, before) {
  * closed, `before` being the last phrase read before its command: wrong where finalWrong says so; incomplete-notification where a
  * notification was read together with page speech, to be recorded again;
  * right when the page's speech is exactly one of the expected lists, or, for
- * an opening in Chromium, when its last phrase names Back;
+ * an opening, when its last phrase names Back;
  * incomplete when hints alone were heard, which show that VoiceOver spoke
  * and not what it said first, or when nothing new was heard after a hint
  * that this stop gives too (sameHint); wrong otherwise (speech missing, or
@@ -355,7 +376,7 @@ export function judge(slug, row, heard, browser, before = null) {
   const mixed = mixedNotification(heard);
   if (mixed) return { verdict: 'incomplete-notification', reason: `a notification was read together with page speech, record again: "${mixed}"` };
   const lists = listsOf(slug, row, browser);
-  const words = byWords(row, browser);
+  const words = byWords(row);
   const shown = words ? OPENING_SHOWN : shownLists(lists);
   const said = heardOf(heard);
   if (words ? /\bBack\b/.test(said.at(-1) ?? '') : lists.some((l) => same(l, said))) return { verdict: 'right', reason: 'as expected' };
@@ -365,13 +386,14 @@ export function judge(slug, row, heard, browser, before = null) {
 }
 
 /**
- * The page's readings so far at `row` of `slug` (`seen`, name -> value, in
- * the order of OBSERVED), judged: wrong at the first reading that is not
- * the one STATE gives, or that STATE does not give at all; otherwise null.
+ * The page's readings so far at `row` of `slug` in `browser` (`seen`,
+ * name -> value, in the order of OBSERVED), judged: wrong at the first
+ * reading that is not the one stateOf gives, or that it does not give at
+ * all; otherwise null.
  * A wrong reading stays wrong whatever is read after it.
  */
-export function judgeState(slug, row, seen) {
-  const expected = STATE[slug]?.[row];
+export function judgeState(slug, row, seen, browser) {
+  const expected = stateOf(slug, row, browser);
   for (const [name, value] of Object.entries(seen)) {
     if (!expected || !(name in expected)) return wrong(`no expected ${name} for ${slug} ${row}, read ${JSON.stringify(value)}`);
     if (value !== expected[name]) return wrong(`${name}: ${JSON.stringify(value)}, expected ${JSON.stringify(expected[name])}`);
@@ -425,7 +447,7 @@ export function rowVerdict(slug, browser, { row, before, heard, late, seen, clos
   const spoken = closed && (ended || heard.length > 0)
     ? judge(slug, row, silent ? [...heard, ...late] : heard, browser, before)
     : judgeSoFar(slug, row, [...heard, ...late], browser);
-  const found = [spoken, judgeState(slug, row, seen), closed ? lateFault(slug, row, late, silent) : null].filter((v) => v !== null);
+  const found = [spoken, judgeState(slug, row, seen, browser), closed ? lateFault(slug, row, late, silent) : null].filter((v) => v !== null);
   return found.find((v) => v.verdict === 'wrong')
     ?? found.find((v) => v.verdict === 'incomplete-notification')
     ?? (ended ? spoken : { verdict: 'incomplete', reason: `the walk did not go on: speech ${spoken.verdict}, ${Object.keys(seen).length} of ${OBSERVED.length} readings done` });
@@ -484,7 +506,9 @@ export async function walkAll({ browser, slug, log, start, move, readPhrase, wai
     return phrase;
   };
   await withListener({ readPhrase: read, wait, now }, async (ear) => {
-    const finished = () => end.finished(() => ear.quiet(1, 1));
+    // Not quiet(1, 1): when the clock ticks between its first two
+    // statements that makes no read at all, and the wait then throws.
+    const finished = () => end.finished(() => ear.quiet(20, 20));
     for (const command of start) {
       await end.command(command)();
       await finished();
@@ -554,12 +578,17 @@ export const commandsOf = (page, voiceOver, slug) => ({
 /**
  * Each reading of the page after a row (OBSERVED), for Playwright's `page`:
  * `observe[name](row)`. Each is one `evaluate`, one browser call, so that no
- * reading has an answer that a second call could lose.
+ * reading has an answer that a second call could lose. `focus` tells apart
+ * the places where focus is on no control: "body", "flutter-view" (the
+ * element round the page) and "a scroller" (an element that scrolls; the
+ * engine makes it clip for half a second after the pointer moves).
  */
 export const observeOf = (page, slug) => ({
   focus: () => page.evaluate((prefix) => {
     const e = document.activeElement;
-    if (!e || e === document.body || e.tagName === 'FLUTTER-VIEW') return 'outside';
+    if (!e || e === document.body) return 'body';
+    if (e.tagName === 'FLUTTER-VIEW') return 'flutter-view';
+    if (e.tagName === 'FLT-SEMANTICS' && /scroll|hidden/.test(getComputedStyle(e).overflow)) return 'a scroller';
     const id = e.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier');
     if (id?.startsWith(prefix)) return id.slice(prefix.length);
     return (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) || e.tagName;
@@ -611,8 +640,12 @@ const ABORTS = [
 
 /** Why an attempt stopped, from its error message, as ABORTS words it. */
 export function abortReason(error) {
-  // Playwright colours its messages: the codes are taken out before matching.
-  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '');
+  // Playwright colours its messages, and puts the error's own name first:
+  // both are taken out before matching.
+  const message = String(error?.message ?? error).replace(/\u001b\[[0-9;]*m/g, '').replace(/^\w*Error: /, '');
+  // The spec's own check of a row, which begins "<slug> <row>: ".
+  const judged = ALL.flatMap((slug) => rowsOf(slug).map((row) => [slug, row])).find(([slug, row]) => message.startsWith(`${slug} ${row}: `));
+  if (judged) return `the row ${judged.join('-')} was not right: it says why`;
   for (const [pattern, words] of ABORTS) {
     const m = message.match(pattern);
     if (m) return words(m);

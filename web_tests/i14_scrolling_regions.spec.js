@@ -12,6 +12,7 @@
 // in view (scrollLeft stays 0, FL-564).
 import { test, expect } from '@playwright/test';
 import { byId, exampleHeading, tabTo, technique } from './support/techniques.js';
+import { observeOf } from './vo/i14_vo_walks.js';
 
 const { open } = technique('I14', { ready: exampleHeading, settle: 600 });
 
@@ -174,6 +175,45 @@ test.describe('a screen of text (R1)', () => {
         expect(await whole(page, slug, 'booking'), where).toBe(true);
       }
     });
+  }
+
+  // Good news if it fails after an upgrade of Flutter or Chromium: the keys
+  // then work from here too, and FL-827 has to be looked at again. VoiceOver
+  // leaves focus on the page's body once it has read the text; here a script
+  // does, in the two ways found.
+  for (const slug of ['good-material', 'good-cupertino']) {
+    for (const way of ['Back lost it', 'the scroller lost it to a move of the pointer']) {
+      test(`FL-827: ${slug}: with focus on the page's body, ${way}, no key moves the text until the next Tab`, async ({ page }) => {
+        // What has focus, as the web VoiceOver walk reads it.
+        const reading = () => observeOf(page, slug).focus();
+        await open(page, slug);
+        for (const back of ['Tab', 'Shift+Tab']) {
+          await openScreen(page, slug);
+          expect(await stops(page, 1)).toEqual([BACK]);
+          if (way === 'Back lost it') {
+            await page.evaluate(() => document.activeElement.blur());
+          } else {
+            expect(await reading(), 'as the VoiceOver walk reads it').toBe('Back');
+            await (await termsView(page, slug)).evaluate((v) => v.focus());
+            expect(await reading(), 'the browser lets the scroller have focus').toBe('a scroller');
+            await page.mouse.move(100, 300);
+          }
+          // Longer than the half second for which the engine makes the scroller clip.
+          await page.waitForTimeout(1000);
+          expect(await reading()).toBe('body');
+          for (const key of ['PageDown', 'ArrowDown', 'Space', 'End']) {
+            await press(page, key);
+            expect(await scrolled(page, slug), key).toBe(0);
+          }
+          expect(await reading()).toBe('body');
+          await press(page, back);
+          for (let i = 0; i < 12 && !(await whole(page, slug, LAST_PART)); i++) await press(page, 'PageDown');
+          expect(await whole(page, slug, LAST_PART), `${back}, then PageDown to the end`).toBe(true);
+          await page.reload();
+          await open(page, slug);
+        }
+      });
+    }
   }
 
   for (const [slug, enterCloses] of [['good-material', true], ['good-cupertino', false]]) {

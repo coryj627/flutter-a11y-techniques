@@ -322,6 +322,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-824](#fl-824) | Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text | iOS | Not verified |
 | [FL-825](#fl-825) | On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it | Web | Observed |
 | [FL-826](#fl-826) | Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight | Android, iOS, Web | Confirmed |
+| [FL-827](#fl-827) | In Chromium, after VoiceOver has read the text of a scroll view that holds no control, keyboard focus can be on the page's body, and no key scrolls until the next Tab | Web | Observed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -12544,6 +12545,66 @@ yet), **Fixed in x.y** (verified on that version).
 - Not run: other browsers; a wheel on the phones, where the box was
   scrolled with the keys and the row with taps on its track; the arrow
   keys, which move focus by direction and use the same callback.
+- Upstream issue: not searched yet (D25).
+
+## FL-827
+
+**In Chromium, after VoiceOver has read the text of a scroll view that holds no control, keyboard focus can be on the page's body, and no key scrolls until the next Tab.**
+
+- Status: Observed, Flutter 3.47.5, in the Chromium of Playwright 1.65.0 on
+  macOS 27.2.1. That focus leaves was recorded with VoiceOver; what the keys then
+  do was measured without it. The second half is asserted by I14's web
+  tests "FL-827" on `good-material` and `good-cupertino`, each written to
+  fail when a key scrolls from there: that would be good news. Found by
+  the first web VoiceOver recording of I14
+  (`docs/evidence/probes/i14/web-voiceover-first-recording.md`).
+- WCAG: 2.1.1 Keyboard, for someone who uses VoiceOver and the scroll keys
+  together. The text is not lost to them: VoiceOver read it, and one press
+  of Tab brings the keys back.
+- What happens, with VoiceOver: focus is on Back, and VoiceOver's cursor
+  goes on from the heading to the text. When it has read the first part,
+  focus is no longer on Back or on any control: in all 12 attempts, three
+  on each of I14's `good-material`, `good-cupertino`, `bad-text-box` and
+  `bad-own-controller`. At the end of the walk, on the second part, it was
+  on the page's body: the page snapshots in Playwright's error files mark
+  what has focus, and mark nothing there. On the first part the recording
+  says only that it was on no control.
+- Not in WebKit, where focus stayed on Back in the same examples, and not
+  in I14 `good-controls-inside`, whose box has buttons: there focus stayed
+  on the button VoiceOver came from, in both browsers.
+- What the keys do from that state, put there by script and without
+  VoiceOver (`docs/evidence/probes/i14/focus_off_back.txt`), on
+  `good-material` and `good-cupertino`:
+
+  | Focus on | Down, Page Down, Space | End |
+  | --- | --- | --- |
+  | Back | scroll the text | nothing |
+  | the scroll view's own element | scroll the text | goes to the end |
+  | `flutter-view`, the element round the page | scroll the text | nothing |
+  | the page's body | nothing | nothing |
+
+  One press of Tab or Shift+Tab brings the keys back. Where it lands
+  depends on how focus was lost: from Back, on the scroll view's element
+  or on `flutter-view`; from the scroll view's element, on Done or on
+  Back.
+- Cause: not known. One way that gives the same end was reproduced without
+  VoiceOver, and is not shown to be the cause: with focus on the scroll
+  view's element, one move of the pointer makes the engine set the
+  element's overflow to hidden for half a second
+  (`_temporarilyDisableBrowserGestureMode` in `semantics/semantics.dart`,
+  `_updateCssOverflow` in `semantics/scrollable.dart`). It can then have no
+  focus, Chromium moves focus to the body, and it does not come back.
+- Effect: someone who listens with VoiceOver and then presses Page Down
+  finds that nothing happens. Someone who uses only a keyboard is not
+  touched while they read: they come to the body only by pressing Tab past
+  the last control on the page.
+- Workaround: none for a scroll view that holds only text. Focus stayed
+  where the view had a control in it (I14 `good-controls-inside`). The
+  person presses Tab.
+- Not covered: the keys with VoiceOver on; other screen readers; Chrome
+  itself.
+- Related: [FL-820](#fl-820), no scroll view takes focus;
+  [FL-821](#fl-821), where a scroll key goes.
 - Upstream issue: not searched yet (D25).
 
 ## FL-890
