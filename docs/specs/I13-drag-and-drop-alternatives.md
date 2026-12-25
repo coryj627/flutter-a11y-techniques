@@ -189,8 +189,11 @@ in a row ends there, incomplete.
 VoiceOver's hints ("You are currently on a button") are no speech of a row, and
 a row on which only a hint was heard, late or not, is incomplete: VoiceOver's
 words can be lost before it, as in the second recording. A row on which nothing
-was heard at all is wrong. After the row's own words a hint, late or not, must name a role the row has: on the chosen radio button "selected radio button"
-(heard, "You are currently on a selected radio button, 1 of 4."), "radio button",
+was heard at all is wrong, but incomplete if VoiceOver's last phrase before was
+a hint that this stop gives too: the listener cannot tell the same hint from no
+speech. A step in a good example gives none. After the row's own words a hint,
+late or not, must name a role the row has: on the chosen radio button "selected
+radio button" (heard, "You are currently on a selected radio button, 1 of 4."), "radio button",
 "radio group" or "group"; on a button and after a step "button" or "group"; in a
 walk "selectable text", "text element" or a heading level the walk has. Any
 other is wrong, and so is another word in a sentence on how to act ("To click this link"), but for
@@ -201,7 +204,9 @@ that a hint gives, nor what it says the element is inside of.
 A required phrase that a later one has passed over is wrong at once, whether the
 row has ended or not. One that is missing at the end is wrong when the row has
 ended. A notification excuses either only if it was heard since the last phrase
-met, and before the one that passed over.
+met, and before the one that passed over. In a walk a move on which no words
+were heard excuses one likewise, if its stop's hint was heard, or would be the
+same as the hint before.
 
 Before VO-Space the pointer is moved to the corner of the page. A tooltip is
 announced when the pointer shows it, and the recordings of F12 and C16 suggest

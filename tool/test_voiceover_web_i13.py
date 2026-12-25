@@ -120,10 +120,11 @@ async function run(more = {}, retry = 0, says = { ...sc.right, ...sc.says }, lat
   const back = start('back', 'Back button');
   const command = (name, keyOf) => vo.call(name, async (arg) => {
     const key = keyOf(arg);
-    const phrases = key === 'walk' ? says.walk.slice(++moved, moved + 1) : says[key];
+    // In a walk null is a move that says nothing new, and '' an empty phrase and no hint.
+    const phrases = (key === 'walk' ? says.walk.slice(++moved, moved + 1) : says[key]).filter((p) => p !== null);
     phrases.forEach((p, i) => vo.say(p, (sc.after ?? 150) + i * (sc.gap ?? 900)));
     const last = key !== 'walk' || moved === says.walk.length - 1;
-    if (key === 'walk' && phrases.length > 0) vo.say(__TEXT_HINT__, (sc.after ?? 150) + (sc.gap ?? 900));
+    if (key === 'walk' && phrases[0]) vo.say(__TEXT_HINT__, (sc.after ?? 150) + (sc.gap ?? 900));
     if (late[key] !== undefined && last) vo.say(late[key], sc.lateAt ?? (MS[key] ?? 3000) + 300);
     if (sc.failsAfter === key && retry === 0) throw new Error('AppleScript failed');
   }, 100);
@@ -372,13 +373,13 @@ class I13Waits(unittest.TestCase):
 
     def test_the_time_limit_covers_the_longest_walk(self):
         # Every text with no hint, three silent moves after the longest, the
-        # rows' own listening, the last wait, the three times it listens on,
-        # and a minute for VoiceOver's start.
+        # rows' own listening, the two seconds it listens on, 10 at most, what
+        # the click and Back may take, and a minute for VoiceOver's start.
         for slug, rows in LONGEST.items():
             texts = ["heading level 2 Example", "Back button", *rows["walk"]]
             texts += 3 * [max(texts, key=len)]
             [waits] = node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(JSON.stringify([s.longestWait({json.dumps(texts)})]));")
-            self.assertLess(waits + 1200 * (len(texts) - 1) + 3 * 10_000 + 60_000, TIME_LIMIT, slug)
+            self.assertLess(waits + 1200 * (len(texts) - 1) + 10_000 + 25_000 + 60_000, TIME_LIMIT, slug)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -586,10 +587,52 @@ class I13Walk(unittest.TestCase):
                     said = [p for p in RIGHT[slug][key] if p != "Mill path"] if key == "walk" else []
                     got = walk(slug, says={key: said}, late={} if late is None else {key: late})
                     lines = got["whole"]
-                    self.assertEqual(verdicts(lines)[key], "wrong", lines)
+                    # The button's hint was the last phrase before, and the
+                    # same would be this row's: it cannot be told from silence.
+                    equal = slug == "bad-focus-lost" and key != "before" and late in (None, NOTIFICATION)
+                    self.assertEqual(verdicts(lines)[key], "incomplete" if equal else "wrong", lines)
                     self.assertEqual("later: " in "".join(lines), late is not None, lines)
                     self.assertNotIn("ZEBRA", "\n".join(lines))
-                    self.fails(slug, lines, got["good"])
+                    (self.is_rescued if equal else self.fails)(slug, lines, got["good"])
+
+    def test_a_silent_row_after_an_equal_hint_is_incomplete(self):
+        for slug, key in (("bad-focus-lost", "button"), ("bad-focus-lost", "step")):
+            before = list(RIGHT[slug])[list(RIGHT[slug]).index(key) - 1]
+            words = [p for p in RIGHT[slug][before] if not p.startswith("You are currently")]
+            for hint, verdict in ((_BUTTON_HINT, "incomplete"), ("You are currently on a group.", "incomplete"), (None, "wrong")):
+                for silent in ([], [hint]) if hint else ([],):
+                    with self.subTest(row=f"{slug}-{key}", hint=hint, silent=silent):
+                        got = walk(slug, says={before: [*words, *([hint] if hint else [])], key: silent})
+                        self.assertEqual(verdicts(got["whole"])[before], "right", got["whole"])
+                        self.assertEqual(verdicts(got["whole"])[key], verdict, got["whole"])
+        # An empty phrase was read, so the hint would have been heard again.
+        got = walk("bad-focus-lost", says={"button": [""]})
+        self.assertEqual(verdicts(got["whole"])["button"], "wrong", got["whole"])
+        # A good step has no hint of its own, and the chosen radio button's is no button's.
+        for slug in ("good-material", "good-cupertino", "good-widgets"):
+            for key in ("button", "step"):
+                with self.subTest(row=f"{slug}-{key}"):
+                    got = walk(slug, says={"radio": [_RADIO[0], _CHOSEN_HINT], key: []})
+                    self.assertEqual(verdicts(got["whole"])[key], "wrong", got["whole"])
+
+    def test_a_trail_whose_move_gave_no_words_is_not_passed_over(self):
+        # Its words lost, and its hint equal to the one before, or heard.
+        for slug, hints in (("bad-actions-only", [None, "You are currently on a selectable text."]), ("bad-drag-only", [None])):
+            for hint in hints:
+                with self.subTest(slug=slug, hint=hint):
+                    says = [hint if p == "Mill path" else p for p in RIGHT[slug]["walk"]]
+                    got = walk(slug, says={"walk": says})
+                    self.assertEqual(verdicts(got["whole"])["walk"], "incomplete", got["whole"])
+                    self.assertIn("(a stop with no words heard)", got["whole"][0])
+                    self.assertIn("words may be lost", got["whole"][0])
+                    self.is_rescued(slug, got["whole"], got["good"])
+        # Only there: a second trail that is not read is passed over, and so
+        # is one after a stop whose own hint did not come.
+        for say in ([None if p == "Mill path" else p for p in RIGHT["bad-actions-only"]["walk"] if p != "Ridge way"],):
+            got = walk("bad-actions-only", says={"walk": say})
+            self.assertEqual(verdicts(got["whole"])["walk"], "wrong", got["whole"])
+        got = walk("bad-actions-only", says={"walk": ["" if p == "Mill path" else p for p in RIGHT["bad-actions-only"]["walk"]]})
+        self.assertEqual(verdicts(got["whole"])["walk"], "wrong", got["whole"])
 
     def test_and_wherever_the_walk_is_stopped_after_it(self):
         for late in (NOTIFICATION, _DOWN[0]):

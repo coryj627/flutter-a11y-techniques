@@ -155,7 +155,8 @@ const step = (from, state, { renamed = false } = {}) => {
   const [said, again] = [must(line(state.status)), may(button(state.focus))];
   const lists = [[again, said], [said, again]];
   if (renamed) lists.push([may(line(state.focus)), said], [said, may(line(state.focus))]);
-  return { from, state, roles: BUTTON_ROLES, lists };
+  // `hint: false`: an announcement has none, and VoiceOver's cursor stays.
+  return { from, state, roles: BUTTON_ROLES, lists, hint: false };
 };
 const oneList = {
   radio,
@@ -261,8 +262,10 @@ const incomplete = (reason) => ({ verdict: 'incomplete', reason });
 
 const isMixed = (raw) => mixedNotification([raw]) !== null;
 const isSpoiled = (raw) => isNotification(raw) || isMixed(raw);
+/** Stands in a walk's phrases for a move that gave no words, though a stop's hint was heard or would be the same as the last. */
+const GAP = '(a stop with no words heard)';
 /** The page speech in `phrases` that no notification was read together with. */
-const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw)).map(speech).filter((p) => p !== '');
+const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw) && raw !== GAP).map(speech).filter((p) => p !== '');
 
 /**
  * Holds `phrases`, as heard and in order, against `list`. An item is said
@@ -279,7 +282,7 @@ const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw)).map(speech).
 function against(phrases, list) {
   let [at, excused, lost] = [0, false, false];
   for (const raw of phrases) {
-    if (isSpoiled(raw)) excused = true;
+    if (isSpoiled(raw) || raw === GAP) excused = true;
     for (const p of cleanOf([raw])) {
       const i = list.findIndex(({ form }, k) => k >= at && form.test(p));
       if (i < 0) return { fault: `"${p}" may not be heard here` };
@@ -321,7 +324,7 @@ const best = (row, phrases) => {
  */
 function hintFault(row, phrases) {
   let own = null; // the page speech last heard
-  for (const raw of phrases.filter((p) => !isSpoiled(p))) {
+  for (const raw of phrases.filter((p) => !isSpoiled(p) && p !== GAP)) {
     for (const { at, role } of rolesNamed(raw)) {
       const after = speech(raw.slice(0, at)) || own;
       if (after === null) continue;
@@ -333,6 +336,8 @@ function hintFault(row, phrases) {
 }
 
 const spoiled = { ...incomplete('a notification was heard, record again'), notification: true };
+/** The verdict on `phrases` that lack what a notification, or a stop with no words heard, excuses. */
+const excusedBy = (phrases) => (phrases.some(isSpoiled) ? spoiled : incomplete('a stop gave no words, and what is missing may be its: words may be lost'));
 
 /** Whether anything shows that the activation arrived: the click, or what it changes. */
 const hasMoved = (row, state) => state.arrived || state.status !== NOTHING || state.order !== row.from;
@@ -364,7 +369,17 @@ function judgeEnd(row, phrases, said) {
 }
 
 /** Whether `phrases` hold a hint, and no page speech. */
-const onlyHint = (phrases) => cleanOf(phrases).length === 0 && phrases.some((p) => !isSpoiled(p));
+const onlyHint = (phrases) => cleanOf(phrases).length === 0 && phrases.some((p) => !isSpoiled(p) && p !== GAP);
+/**
+ * Whether `before`, VoiceOver's last phrase as a command was sent, is a hint
+ * and no more, that the row's own stop would give too. If that stop's words
+ * fell between two reads its hint looks like no speech (listener.js).
+ */
+const equalHint = (row, before) => {
+  if (before === null || row.hint === false || !onlyHint([before])) return false;
+  const roles = rolesNamed(before);
+  return roles.length > 0 && roles.every(({ role }) => row.roles.includes(role));
+};
 const HINT_ALONE = 'nothing was said but a hint: no proof the capture was live';
 
 /** The capture by itself. With `complete: false` it is still running, or its state is not read yet: only what is already final is wrong. */
@@ -381,11 +396,11 @@ function judgeCapture(slug, key, phrases, state, complete, unfinished) {
   if (state !== null && !hasMoved(row, state)) return incomplete('the button did not get the activation');
   if (phrases.length === 0) return { ...wrong('nothing was said'), silent: true };
   if (missing === null) {
-    if (lost || phrases.some(isMixed)) return spoiled;
+    if (lost || phrases.some(isMixed)) return excusedBy(phrases);
     return row.free ? judgeEnd(row, phrases, said) : { verdict: 'right', reason: 'as expected' };
   }
   // A notification since the last item met may have taken the place of the next.
-  if (excused) return spoiled;
+  if (excused) return excusedBy(phrases);
   // A hint alone is no proof that this row was captured: it may be the row
   // before's, or the words before it may be lost.
   if (onlyHint(phrases)) return incomplete(HINT_ALONE);
@@ -401,12 +416,16 @@ function judgeCapture(slug, key, phrases, state, complete, unfinished) {
  * state, is not finished, and only what is already final is judged. With
  * `settled: false` more may still come in `late`, and silence is not final.
  * `stalled`: the walk gave up after MOVES.silent moves with nothing heard, so
- * the capture is not finished either, and never will be.
+ * the capture is not finished either, and never will be. `before` is
+ * VoiceOver's last phrase as the row's command was sent.
  */
-export function judge(slug, key, phrases, { late = [], state = null, complete = true, settled = true, stalled = false } = {}) {
+export function judge(slug, key, phrases, { late = [], state = null, complete = true, settled = true, stalled = false, before = null } = {}) {
   const unfinished = stalled ? `nothing was heard on ${MOVES.silent} moves in a row` : 'the capture did not finish';
   const { silent, ...alone } = judgeCapture(slug, key, phrases, state, complete && !stalled, unfinished);
   if (silent && onlyHint(late)) return incomplete(HINT_ALONE);
+  if (silent && late.every(isNotification) && equalHint(ROWS[slug][key], before)) {
+    return incomplete('nothing new was said after a hint that this stop gives too: its words may be lost');
+  }
   if (silent && !settled && cleanOf(late).length === 0) return incomplete('nothing was said yet');
   if (alone.verdict === 'wrong') return alone;
   const [row, all] = [ROWS[slug][key], [...phrases, ...late]];
@@ -447,10 +466,12 @@ const MS = { step: 5000, walk: 1200 };
 /** How often VO-Right is given at most, and on how many moves in a row nothing may be heard. */
 const MOVES = { most: 18, silent: 3 };
 /**
- * A test's time limit. The longest walk with no hint at all, each wait
- * lasting to its limit, stops after bad-actions-only's 251 characters: three
- * silent moves then cost the limit of that text again, each.
- * tool/test_voiceover_web_i13.py holds this to the sum.
+ * A test's time limit: more than the longest walk can take with no hint at
+ * all. That is bad-actions-only's if it stops after its 251 characters: the
+ * waits after 12 commands with words and three silent moves, 206 s
+ * (longestWait); the rows 17 s; listening on 10 s; the click and Back 25 s;
+ * VoiceOver's start 60 s: 318 s. tool/test_voiceover_web_i13.py holds the
+ * limit to that sum.
  */
 export const TIME_LIMIT = 6 * 60 * 1000;
 
@@ -480,29 +501,32 @@ export const TIME_LIMIT = 6 * 60 * 1000;
 export async function walk({ browser, slug, log, end, wait, now = Date.now, click, focus, activate, next, readState }) {
   const results = {};
   let settle = () => {};
-  await withListener({ readPhrase: end.readPhrase, wait, now }, async (ear) => {
+  let last = null; // VoiceOver's last phrase, as read
+  let emptied = false; // whether it was empty since the last command: the same hint would then be new
+  const readPhrase = async () => {
+    const gave = await end.readPhrase();
+    last = String(gave ?? '').replace(/\s+/g, ' ').trim();
+    if (last === '') emptied = true;
+    return gave;
+  };
+  await withListener({ readPhrase, wait, now }, async (ear) => {
     const finished = () => end.finished(() => ear.quiet(1, 1));
-    // Two seconds without a new phrase are no proof that VoiceOver has
-    // finished. They are for speech that comes after the hint, or after a
-    // command that was slow to return, whose limit runs from its start.
-    const listenOn = () => ear.quiet(2000, 10000);
     // One read first: what was said before the click is not the click's.
     await ear.quiet(1, 1);
     await end.command(click)();
-    await listenOn();
     if (ROWS[slug].walk) {
       // Where VoiceOver's cursor is after that click is not known. It
       // follows DOM focus, so the walk begins at Back.
       await finished();
       await end.command(focus)('back');
-      await listenOn();
     }
     for (const key of Object.keys(ROWS[slug])) {
       const [phrases, late] = [[], []];
       let [state, complete, settled, stalled] = [null, false, false, false];
       let [heard, silent] = [true, 0]; // on the last move; the silent moves in a row before now
+      let [before, since] = [null, 0]; // the last phrase as the command was sent; how many of `phrases` there were
       const from = key === 'walk' ? 'Back, which has DOM focus' : null;
-      const judged = () => judge(slug, key, phrases, { late, state, complete, settled, stalled });
+      const judged = () => judge(slug, key, phrases, { late, state, complete, settled, stalled, before: emptied ? null : before });
       const recordOf = (verdict) => record(browser, slug, key, phrases, verdict, { late, state, from });
       const hold = () => log.hold(key, recordOf(heldOf(judged())));
       const atEnd = () => phrases.some((p) => speech(p) === NOTHING);
@@ -520,7 +544,11 @@ export async function walk({ browser, slug, log, end, wait, now = Date.now, clic
           settle = () => {};
           hold();
           silent = heard ? 0 : silent + 1;
-          heard = false;
+          // The move before gave no words, and its stop's hint was heard, or
+          // would be the same as the last.
+          const equal = !heard && !emptied && equalHint(ROWS[slug][key], before);
+          if (move > 1 && (equal || onlyHint(phrases.slice(since)))) phrases.push(GAP);
+          [heard, emptied, before, since] = [false, false, last, phrases.length];
           stalled = silent === MOVES.silent && !atEnd();
           // Heard since the last move closed: no move past the end.
           return atEnd() || stalled ? undefined : command();
@@ -534,7 +562,9 @@ export async function walk({ browser, slug, log, end, wait, now = Date.now, clic
         results[key] = judged();
         log.print(recordOf(results[key]), key);
       };
-      await listenOn();
+      // No proof that VoiceOver has finished: for a hint that comes late in
+      // a row that was silent, or speech that comes after the hint.
+      await ear.quiet(2000, 10000);
     }
     // The last row's hint, or what is said in its place, is waited for too.
     await finished();

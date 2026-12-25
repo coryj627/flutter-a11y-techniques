@@ -797,6 +797,25 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     }
   });
 
+  test('a silent row after a hint that it would give too is incomplete, and any other silent row wrong', () => {
+    const chosen = 'You are currently on a selected radio button, 1 of 4.';
+    const equal = { radio: [chosen, on('radio group')], button: [HINT, on('button, group')], before: [HINT], walk: [on('selectable text'), on('heading level 2')], step: [HINT] };
+    for (const [slug, all] of Object.entries(ROWS)) for (const [key, row] of Object.entries(all)) {
+      const more = row.state ? { state: { arrived: true, ...row.state } } : {};
+      // After a step of a good example nothing gives a hint.
+      const want = key === 'step' && slug !== 'bad-focus-lost' ? 'wrong' : 'incomplete';
+      for (const before of equal[key]) {
+        expect(verdict(slug, key, [], { ...more, before }), `${slug}-${key} after ${before}`).toBe(want);
+        expect(verdict(slug, key, [], { ...more, before, late: [NOTIFICATION] }), `${slug}-${key} after ${before}`).toBe(want);
+        expect(verdict(slug, key, [], { ...more, before, late: ['Mill path button'] })).toBe('wrong');
+      }
+      for (const before of [null, '', 'before', SLIDER, `Lake loop ${equal[key][0]}`, `${equal[key][0]} ${SLIDER}`, NOTIFICATION]) {
+        expect(verdict(slug, key, [], { ...more, before }), `${slug}-${key} after ${before}`).toBe('wrong');
+      }
+      if (row.state) expect(verdict(slug, key, [], { before: HINT, state: { ...more.state, focus: 'outside' } })).toBe('wrong');
+    }
+  });
+
   test('in a walk a hint may name a text or a heading level the walk has, and no other role', () => {
     const read = ['heading level 3 Ideas', 'Lake loop', 'Mill path', 'Fern walk', 'heading level 3 Saturday', 'Ridge way', 'Nothing moved yet'];
     const after = (i, role) => verdict('bad-drag-only', 'walk', [...read.slice(0, i + 1), on(role), ...read.slice(i + 1)]);
