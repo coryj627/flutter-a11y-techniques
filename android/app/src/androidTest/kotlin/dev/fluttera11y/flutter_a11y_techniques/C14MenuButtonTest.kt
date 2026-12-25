@@ -138,18 +138,28 @@ class C14MenuButtonTest : TechniqueTest("C14") {
     /**
      * The control with keyboard focus, from one read of the screen: "back",
      * a part of the example by the last part of its identifier, or "none".
-     * Fails if two nodes have it. A read takes the nodes one by one, so one
-     * made while focus moves can find it on the old control and on the new
-     * one (CI, API 35). Such a read is made again, for up to two seconds: two
-     * nodes that really have focus still have it then.
+     * Fails if two nodes have it.
      */
-    private fun stop(slug: String): String {
+    private fun stop(slug: String): String = stopIn(slug, focusedNodes(slug))
+
+    /**
+     * [stop] while focus is on its way. A read takes the nodes one by one, so
+     * one made during a move can find focus on the old control and on the new
+     * one (CI, API 35). Such a read is made again, for up to two seconds; two
+     * nodes that really have focus still have it then, and fail. Only for a
+     * move that must happen: a check that a key does nothing uses [stop].
+     */
+    private fun stopOnTheWay(slug: String): String {
         val end = System.currentTimeMillis() + 2_000
         var focused = focusedNodes(slug)
         while (focused.size > 1 && System.currentTimeMillis() < end) {
             Thread.sleep(200)
             focused = focusedNodes(slug)
         }
+        return stopIn(slug, focused)
+    }
+
+    private fun stopIn(slug: String, focused: List<AccessibilityNodeInfo>): String {
         if (focused.isEmpty()) return "none"
         assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
         val node = focused.single()
@@ -161,10 +171,10 @@ class C14MenuButtonTest : TechniqueTest("C14") {
     /** The stop once it is [expected], or the last one read after three seconds. */
     private fun stopWhen(slug: String, expected: String): String {
         val end = System.currentTimeMillis() + 3_000
-        var last = stop(slug)
+        var last = stopOnTheWay(slug)
         while (last != expected && System.currentTimeMillis() < end) {
             Thread.sleep(200)
-            last = stop(slug)
+            last = stopOnTheWay(slug)
         }
         return last
     }
@@ -176,10 +186,10 @@ class C14MenuButtonTest : TechniqueTest("C14") {
      */
     private fun tabTo(slug: String, part: String, max: Int = 5): Boolean {
         for (i in 0 until max) {
-            if (stop(slug) == part) return true
+            if (stopOnTheWay(slug) == part) return true
             key("TAB")
         }
-        return stop(slug) == part
+        return stopOnTheWay(slug) == part
     }
 
     private fun walk(slug: String, n: Int, press: () -> Unit): List<String> =
