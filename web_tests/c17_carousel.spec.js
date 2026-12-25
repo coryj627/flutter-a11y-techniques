@@ -662,7 +662,7 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('good-widgets', 'walk', WALK.slice(0, 2))).toBe('wrong');
     expect(verdict('good-widgets', 'walk', [WALK[0], WALK[2]], { silent: true })).toBe('wrong');
     // Silence is final once the wait after the row is over, with no hint in it.
-    for (const [late, over, want] of [[[], false, 'incomplete'], [[], true, 'wrong'], [[HINT], true, 'incomplete'], [['Next slide button'], false, 'wrong'], [[HINT, 'Next slide button'], true, 'wrong'], [[HINT, 'Slide 2 of 5'], true, 'wrong'], [[NOTIFICATION], true, 'wrong']]) {
+    for (const [late, over, want] of [[[], false, 'incomplete'], [[], true, 'wrong'], [[HINT], true, 'incomplete'], [['Next slide button'], false, 'wrong'], [[HINT, 'Next slide button'], true, 'wrong'], [[HINT, 'Slide 2 of 5'], true, 'wrong'], [[NOTIFICATION], true, 'incomplete'], [[NOTIFICATION, 'Slide 2 of 5'], true, 'wrong']]) {
       expect(verdict('good-widgets', 'step', [], { state: stepped, late, over }), late.join()).toBe(want);
     }
     // Later stops are not excused by it, nor one after the last phrase.
@@ -671,6 +671,35 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     // The carousel's name and the new position are no stops.
     expect(verdict('good-widgets', 'next', [HINT, 'Next slide button'], { before: HINT })).toBe('wrong');
     expect(verdict('good-widgets', 'step', [HINT, 'Next slide button'], { before: HINT, state: stepped })).toBe('wrong');
+  });
+
+  test('hints and notifications alone are incomplete, wherever the closing read falls among them', () => {
+    const mixed = `Next slide button ${NOTIFICATION}`;
+    const lost = { ...stepped, position: 'Slide 3 of 5' };
+    for (const [slug, key] of ALL.flatMap((s) => Object.keys(ROWS[s]).map((k) => [s, k])).filter(([, k]) => k !== 'turn')) {
+      for (const said of [[NOTIFICATION], [HINT, NOTIFICATION], [NOTIFICATION, HINT], [mixed], [HINT, mixed], [HINT], [GROUP_HINT, HINT, NOTIFICATION]]) {
+        for (let k = 0; k <= said.length; k += 1) for (const over of [true, false]) {
+          const [phrases, late] = [said.slice(0, k), said.slice(k)];
+          const why = `${slug}-${key}, ${phrases.join()} | ${late.join()}`;
+          const state = key === 'step' ? stepped : null;
+          expect(verdict(slug, key, phrases, { state, late, over }), why).toBe('incomplete');
+          // The same as with all of it in time, the transcript's field too.
+          expect(judge(slug, key, phrases, { state, late, over }), why).toEqual(judge(slug, key, said, { state, over }));
+          if (key === 'step') expect(verdict(slug, key, phrases, { state: lost, late, over }), why).toBe('wrong');
+          // With words of the row, wrong or too late, it is as it was.
+          expect(verdict(slug, key, phrases, { state, late: [...late, 'Back button'], over }), why).toBe('wrong');
+        }
+      }
+      // Its own words after silence, a notification between them or not, and nothing at all.
+      const own = { next: ['Next slide button Recipes of the week group'], step: ['Slide 2 of 5'], walk: ['Saved: none'] }[key];
+      const state = key === 'step' ? stepped : null;
+      if (key !== 'walk') for (const late of [own, [NOTIFICATION, ...own], [...own, NOTIFICATION]]) expect(verdict(slug, key, [], { state, late }), `${slug}-${key}`).toBe('wrong');
+      expect(verdict(slug, key, [], { state }), `${slug}-${key}`).toBe('wrong');
+    }
+    // A turn requires no speech: right with a notification after it, as before.
+    const turned = { ...stepped, from: { ...stepped, position: 'Slide 1 of 5', slide: 'Lentil soup' } };
+    expect(verdict('bad-no-stop', 'turn', [], { state: turned, late: [NOTIFICATION] })).toBe('right');
+    expect(verdict('bad-no-stop', 'turn', [], { state: { ...turned, position: 'Slide 1 of 5' }, late: [NOTIFICATION] })).toBe('wrong');
   });
 
   test('a walk can make three more moves than its longest list has stops', () => {

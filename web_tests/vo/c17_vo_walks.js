@@ -35,8 +35,8 @@
 // said from a row's action on is the row's; what is said once it has been
 // listened to, until the next row's action, is late: it can make its row
 // worse, and never supplies what is missing. But silence is final only once
-// the wait after the row is over: a row that had heard nothing when it closed,
-// and of which only a hint comes late, is incomplete, as with the hint in time.
+// the wait after the row is over. And a row of which only hints or notifications
+// were heard is incomplete, whether they came in time or late.
 //
 // Each phrase is judged whole, VoiceOver's hints left out: the row's page
 // speech must be, in order and each once, part of one of the row's lists,
@@ -49,8 +49,8 @@
 // names a role that the stop just read does not have. A row in which only a
 // hint was heard is incomplete, whatever the hint names.
 //
-// What is wrong is final. A row that was wrong when it closed, silent or
-// not, stays wrong whatever is said later, a notification too. So is a
+// What is wrong is final. A row that was wrong when it closed stays wrong
+// whatever is said later, a notification too. So is a
 // required phrase that a later one of the list has passed over, from then on:
 // it can no longer come in order. Two things excuse one. A notification may
 // have taken its place. And a stop whose words are lost and whose hint is the
@@ -58,8 +58,8 @@
 // only what differs: so a stop in a walk is only missing, and the row
 // incomplete, where the last phrase before the gap is a hint alone that names
 // its role. For the same reason a step of which nothing at all was heard, after
-// the button's hint, is incomplete. A control that is really silent there is so in all three attempts,
-// and fails the recording.
+// the button's hint, is incomplete. A control that is really silent there is so
+// in all three attempts, and fails the recording.
 import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.js';
 import { withListener } from './listener.js';
 import { longestWait, speechEnd } from './speech_end.js';
@@ -367,15 +367,17 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
  * already final is judged.
  */
 export function judge(slug, key, phrases, { late = [], state = null, lostAt = null, before = '', silent = false, over = true, complete = true } = {}) {
-  // Silence, and then hints alone: as if they had come in time.
-  if (phrases.length === 0 && late.length > 0 && late.every((p) => speech(p) === '' && !isNotification(p))) {
-    return judge(slug, key, late, { state, lostAt, before, silent, over, complete });
+  // Nothing but hints and notifications, in a row that requires speech: where
+  // the closing read fell among them says nothing.
+  const all = [...phrases, ...late];
+  if (late.length > 0 && cleanOf(all).length === 0 && ROWS[slug][key].lists.every((list) => list.some(({ required }) => required))) {
+    return judge(slug, key, all, { state, lostAt, before, silent, over, complete });
   }
   const alone = judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over: over || late.length > 0, complete });
   if (alone.verdict === 'wrong') return alone;
-  const order = orderFault(best(ROWS[slug][key], [...phrases, ...late], before), ', after the row');
+  const order = orderFault(best(ROWS[slug][key], all, before), ', after the row');
   if (order) return order;
-  const role = roleFault(ROWS[slug][key], [...phrases, ...late], lostAt);
+  const role = roleFault(ROWS[slug][key], all, lostAt);
   if (role) return role;
   if (alone.verdict !== 'right') return alone;
   // Of a turn nothing need be said, so nothing gave the hint its stop.

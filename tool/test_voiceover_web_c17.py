@@ -155,7 +155,7 @@ async function run(sc, more = {}) {
     speak(beside);
     if (beside.length) await vo.sleep(beside.length * poll);
     speak(phrases, after);
-    if (last && sc.late?.[key] !== undefined) sayAt(sc.late[key], MS[key] + (sc.lateBy ?? 2.5 * poll));
+    if (last && sc.late?.[key] !== undefined) [].concat(sc.late[key]).forEach((p, i) => sayAt(p, MS[key] + (sc.lateBy ?? 2.5 * poll) + 2 * i * poll));
     if (sc.failsAfter === key) {
       await vo.sleep(phrases.length * poll);
       throw new Error('AppleScript failed');
@@ -517,9 +517,10 @@ class WhatIsWrongStaysWrong(WalkCase):
                     line = next(l for l in got["lines"] if f"{slug}-{key} [" in l)
                     self.assertEqual("later: " in line, late is not None, line)
                     self.assertNotIn("ZEBRA", "".join(got["lines"]))
-                    if late == HINT and key in ("next", "step"):
-                        # Silence is final only once the wait is over.
-                        self.assertEqual(verdicts(got)[key], "incomplete", got["lines"])
+                    if late not in (None, own) and key in ("next", "step"):
+                        # Only hints or notifications: no proof of silence.
+                        self.assertEqual(verdicts(got)[key].split("-")[0], "incomplete", got["lines"])
+                        self.assert_rescued(got, slug)
                     else:
                         self.assert_fails(got, slug, key)
 
@@ -851,6 +852,29 @@ class AWalkThatLostItsPlace(WalkCase):
             for late in ({}, {"late": {key: RIGHT[slug][key][0]}}, {"late": {key: WRONG}}, {"late": {key: f"{WRONG} {HINT}"}}):
                 with self.subTest(row=f"{slug}-{key}", late=late):
                     self.assert_fails(run(slug, say={key: []}, **late), slug, key)
+
+    def test_hints_and_notifications_alone_on_both_sides_of_the_closing_read(self):
+        """A silent close, then a notification, with a hint before it or
+        after it, or a part of that in time: incomplete, and a right retry
+        passes. A page that is wrong beside it fails the run."""
+        mixed = f"Next slide button {NOTIFICATION}"
+        for slug, key in every_row():
+            if key == "turn":
+                continue
+            for said in ([NOTIFICATION], [HINT, NOTIFICATION], [NOTIFICATION, HINT], [mixed], [HINT, mixed]):
+                for k in range(len(said) + 1):
+                    # A walk closes silent after three silent moves; late is
+                    # then what comes in the wait after the last, or after it.
+                    in_time = ["", "", said[:k]] if key == "walk" else said[:k]
+                    for by in (125, 2400, 6000) if key == "walk" else (125,):
+                        way = {"say": {key: in_time}, "lateBy": by, **({"late": {key: said[k:]}} if said[k:] else {})}
+                        with self.subTest(row=f"{slug}-{key}", way=way):
+                            got = run(slug, **way)
+                            self.assertEqual(verdicts(got)[key].split("-")[0], "incomplete", got["lines"])
+                            self.assertNotIn("ZEBRA", "".join(got["lines"]))
+                            self.assert_rescued(got, slug)
+                            if key == "step":
+                                self.assert_fails(run(slug, state={"position": "Slide 3 of 5"}, **way), slug, key)
 
     def test_silence_is_not_final_before_the_wait_after_it_is_over(self):
         for slug, key, then in (("good-material", "step", "movePrevious"), ("good-material", "next", "arm"), ("bad-no-stop", "next", "readState")):
