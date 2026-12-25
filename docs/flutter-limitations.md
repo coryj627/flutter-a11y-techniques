@@ -182,7 +182,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-360](#fl-360) | `Localizations.override` sets the whole app's language to its own, and nothing sets it back when its screen closes | All (after the screen closes: Android, Web; iOS not measured) | Confirmed |
 | [FL-361](#fl-361) | A language set with `localeForSubtree` inside a node that merges its children, such as a `ListTile`'s title, is lost | All | Confirmed |
 | [FL-370](#fl-370) | A `Directionality` that is not the locale's mirrors the layout and turns Tab right to left, but a screen reader is still given the parts left to right: the order is sorted in the locale's direction | All | Confirmed |
-| [FL-371](#fl-371) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read) | Confirmed on the web; Observed (source read) on Android and iOS |
+| [FL-371](#fl-371) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read, but for Android's scroll actions, measured) | Confirmed on the web; Observed on Android and iOS (source read, but for Android's scroll actions) |
 | **FL-400 to FL-499** | Wave 4, focus and keyboard | | |
 | [FL-400](#fl-400) | A `CupertinoListTile` with `onTap` takes no keyboard focus, and is not a button on Android and iOS | All (no focus); Android, iOS (no role) | Confirmed |
 | [FL-401](#fl-401) | An `InkWell` with `onTap` is not a button on Android and iOS | Android, iOS | Confirmed |
@@ -12518,12 +12518,22 @@ yet), **Fixed in x.y** (verified on that version).
   end first and the start second, so that a control taller than the view
   shows its start (`focusInView` in I14's examples; asserted by I14's
   widget, web, Android and iOS tests, both directions).
+- **It calls the pair twice.** Each call goes once through every scroll
+  view round the control, from the inside out, under one policy. With the
+  pair called once, the start policy moved the box and so pushed the
+  control down past the end of the page's view, which nothing checked
+  again: Tab from Save Booking at 320 by 568 with 200% text, with the box
+  at its end and the page at its start, showed 0 of Save Boarding's 80
+  pixels. I14's widget test of that state, both directions, compares focus
+  with the box's view and the page's. Twice is enough for a box on a page;
+  a third scroll view round them was not measured.
 - **It must be on the group round the page and on every group inside it.**
   A press of Tab uses the policy of the group that focus is in: the
   callback on the box's group alone does not help focus come into a
   scrolled box from outside, and on the page's group alone it does not
   help between two controls in the box (I14's widget tests "FL-826").
-- In this app: I14's two examples have it on their own groups.
+- In this app: I14's two examples have it on their own groups, where it
+  also scrolls the page round the box.
   `PageScaffold`, the page round every example, does not, so focus that
   comes into a scrolled box from outside is not covered here.
 - Not run: the default on Android and iOS outside widget tests and the one

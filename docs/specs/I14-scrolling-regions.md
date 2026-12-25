@@ -202,9 +202,9 @@ Not built:
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. After the wheel, and in the box after the scroll keys, Tab and Shift+Tab bring each control into view; which groups need the callback, and that a control taller than the view shows its start (FL-826). The other three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control, and a read-only `TextField` scrolled to its last line and back with its text in the semantics (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
+| L1 widget tests | Guidelines in light and dark for each example and the screen it opens; no overflow at 200% text at 320 by 640. R1: Page Down and Page Up (Android and iOS key maps) and Command with Down and Up (iOS) bring every part into view and go back, with focus nowhere, on Back and on Done; none does on `bad-own-controller`, where a drag does. Tab through `good-controls-inside`, each button in view; past `bad-text-box`, where a drag moves the box. Each card wholly in view at 320, and one tap on the track moves the row and back; the scrollbar's colours. After the wheel, and in the box after the scroll keys, Tab and Shift+Tab bring each control into view; which groups need the callback, that a control taller than the view shows its start, and, at 320 by 568 with 200% text, that focus is in the page's view as well as the box's (FL-826). The other three limitations, each written to fail when the framework changes: ten scroll widgets passed by Tab, with the text widgets that are not as the control, and a read-only `TextField` scrolled to its last line and back with its text in the semantics (FL-820), a sideways view and a box at its end keeping Page Down (FL-821), track taps on the three scrollbars on iOS and Android (FL-822). |
 | L3, a screen of text | On the web and iOS: the first key moves the text, all of the last part comes into view, and the way back. That every part between them is shown is checked by L1, and on Android here too. |
-| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Tab and Shift+Tab after the scroll keys and after the wheel (FL-826). Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
+| L3 web | The keys, Tab and taps of L1 with real keys in Chromium, reading the browser's own scroll offset, with the wheel as the control where no key moves anything; the box's element is an unnamed group with no `tabindex`; one click on the track at 390 and 768 pixels; at 320 pixels only the row of cards is wider than its view. Tab and Shift+Tab after the scroll keys and after the wheel (FL-826). "All of it is in view" is a size as well as a place: the element is cut to its view, so a piece of it also ends inside; a test shows that pieces, and what is outside the viewport, are rejected. Space presses Done on both good screens; Enter does on `good-material` and not on `good-cupertino` (FL-002). |
 | L3 Android | The keys, Tab and taps of L1 with a hardware keyboard made with `uinput`, reading where the parts are on the screen, with a swipe as the control; each part is a scroll view with a scroll action. Tab and Shift+Tab after Page Down and Page Up in the box, and after taps on the track in the row (FL-826). |
 | L3 iOS | The keys, Tab and taps of L1 with Command and the arrow keys, which is what XCUITest can deliver (section 7), reading the elements' frames, with a swipe as the control; Tab and Shift+Tab after the box was scrolled with them and the row with taps on its track (FL-826). On the screens of text the rounds are after no Tab, one and two: which button has focus after each is checked by L1 and not here, as XCUITest does not see focus and both buttons close the screen. |
 | L4 TalkBack | The button that opens a screen, then the screen's name and Back as it opens; its first two parts and Done; the first part, its button and Continue in the boxes; a card and the line after the row. Whole utterances (STRICT). |
@@ -238,12 +238,21 @@ not silent.
 
 | Example | Row | Required (whole), both browsers | Allowed besides |
 | --- | --- | --- | --- |
-| `good-material`, `good-cupertino`, `bad-own-controller` | `opened` | WebKit: "Back button". Chromium: phrases with nothing in them but Back, its role and the words for unnamed groups round it, the last naming Back | Hints: where the cursor is, with or without "inside of web content", and how to act |
-| the same | `title` | "heading level 1 Ferry terms" | the same |
-| the same | `booking`, `boarding` | the part's name and text in one phrase ("Booking Book at least one hour before the boat leaves, …") | the same |
-| `good-controls-inside` | from Save Booking: `boarding`, `save-boarding`, `luggage`, `save-luggage` | each part, then "Save Boarding button" and "Save Luggage button" | the same |
-| `good-sideways-cards` | from Alder: `birch` … `hazel`, `chosen` | "Birch button" and so on, "Chosen boat: none" | the same |
-| `bad-text-box` | from Back: `title`, `kind`, `defect`, `example`, `booking`, `boarding` | "heading level 1 Scrolling box of text alone", the page's own lines, "heading level 2 Example", then each part | the same |
+| `good-material`, `good-cupertino`, `bad-own-controller` | `opened` | WebKit: "Back button". Chromium: phrases with nothing in them but Back, its role and the words for unnamed groups round it, the last naming Back | Help for a button, a "button, group" or a group; before it, that of the button that opens the screen |
+| the same | `title` | "heading level 1 Ferry terms" | Help for a heading level 1; before it, a button's or a group's |
+| the same | `booking`, `boarding` | the part's name and text in one phrase ("Booking Book at least one hour before the boat leaves, …") | Help for selectable text; before it, that of the row before |
+| `good-controls-inside` | from Save Booking: `boarding`, `save-boarding`, `luggage`, `save-luggage` | each part, then "Save Boarding button" and "Save Luggage button" | On a button, help for a button, a "button, group" or a group; on a part, for selectable text; before either, that of the row before |
+| `good-sideways-cards` | from Alder: `birch` … `hazel`, `chosen` | "Birch button" and so on, "Chosen boat: none" | The same: a card is a button, the last row is text |
+| `bad-text-box` | from Back: `title`, `kind`, `defect`, `example`, `booking`, `boarding` | "heading level 1 Scrolling box of text alone", the page's own lines, "heading level 2 Example", then each part | Help for the heading's own level, or for selectable text; before it, that of the row before |
+
+VoiceOver's help is where the cursor is ("You are currently on a button"),
+with or without "inside of web content", and how to act. It is left out of
+the row's speech, and help for a role that the table does not allow there,
+after the row's own speech or late, is wrong: "Fern button" and then "You
+are currently on a slider". The help of the row before counts only in
+phrases of its own before the row's own speech. A row where only help was
+heard, whatever role it names, is incomplete and never right; one where
+nothing was heard is wrong.
 
 `luggage` is the one row that goes to text that starts out of view and
 takes no focus. Its speech is expected because S08 `bad-lazy-list` read
@@ -265,9 +274,8 @@ as the name of the button that opened the screen, is wrong. No "group" is
 allowed on any other row. A macOS notification alone is left out; read
 together with page speech, during the row or late, it makes a row that is
 not wrong incomplete, to record again. Words said again after VoiceOver's
-last phrase was empty are new speech. A row where only a hint was heard is
-incomplete too, and never right. Every command is sent with Guidepup's own
-capture off. `tool/test_voiceover_web_i14.py` runs this walk with a wrong
+last phrase was empty are new speech. Every command is sent with Guidepup's
+own capture off. `tool/test_voiceover_web_i14.py` runs this walk with a wrong
 phrase at every moment of it, and with every await slow and failing.
 
 The phrases in the table are predictions from the web tree and from what
@@ -310,8 +318,8 @@ The probe, its fixtures and its raw output are in
   text in one stop. `SelectableText` and a read-only `CupertinoTextField`
   did the same with nothing to show their focus.
 - **The same on the web** (Chromium and WebKit). `SelectionArea`, a
-  read-only `TextField` and `SelectableText` with a `focusNode` take focus, and Page Down and Page Up brought every
-  line into view and back; Tab passed the same text in a scroll view. In
+  read-only `TextField` and `SelectableText` with a `focusNode` take focus,
+  and Page Down and Page Up brought every line into view and back; Tab passed the same text in a scroll view. In
   the page at rest, with nothing focused, only the `SelectionArea`'s text
   was there. Only the `TextField` showed that it had focus.
   `SelectionArea` and a hand-built `Focus` came after the button that
