@@ -90,9 +90,12 @@ VOICEOVER_IOS_METHOD = (
     "element, not VoiceOver's own gesture). The last phrase is read there however old it is, so "
     "one `moveForward()` and one `moveBackward()` then show that the cursor was still on the "
     "second tab; not in bad-cupertino-tab-bar, where \"Back Button\", new speech, shows where it "
-    "went",
+    "went. From the second tab `moveForward()` goes on past the last tab through the panel it "
+    "opened; then the last tab is opened in the same way, and `moveForward()` goes straight into "
+    "its panel. Nothing is read from XCUITest's tree between a double tap and the moves after it",
     "Spoken: first / back / forward / second / after the double tap / then one move forward and "
-    "one back, then the Showing line",
+    "one back / on into the opened panel / last tab opened, and into its panel, then the Showing "
+    "line",
 )
 VOICEOVER_WEB_METHOD = (
     "the open tab is given DOM focus, which VoiceOver's cursor follows (start; in "

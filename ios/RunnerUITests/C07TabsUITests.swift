@@ -186,8 +186,10 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
   // Each tab is a Tab stop; the arrow keys move focus and open nothing;
   // Right on the last tab and Left on the first stay there, since on a
   // phone no control lies further that way (the widget tests drive a window
-  // where one does); Home and End do nothing (FL-852). Space opens the tab
-  // with focus, and Tab goes on into the panel.
+  // where one does); Home and End do nothing (FL-852). After the extra
+  // arrow at an end the opposite one is pressed, and moves: the keys do
+  // arrive there. Space opens the tab with focus, and Tab goes on into the
+  // panel.
   func testTabStopsAndArrowKeys() {
     for slug in Self.tabBars + [Self.noState] {
       open(slug)
@@ -197,6 +199,10 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
       press(Self.tab, times: 2)
       press(Self.right, times: n)
       XCTAssertEqual(showing(slug), "Showing: Overview", "\(slug): the arrow keys opened a panel")
+      press(Self.left)
+      press(Self.space)
+      waitForShowing(slug, sections[n - 2])
+      press(Self.right)
       press(Self.space)
       waitForShowing(slug, sections[n - 1])
       press(Self.home)
@@ -274,10 +280,13 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
   /// heading. The CupertinoTabBar is below its panel.
   private static func forward(_ slug: String) -> [String] {
     let tabs = before(slug).dropLast().reversed() + sections(slug).indices.map { spoken(slug, $0, open: $0 == 0) }
-    let o = overview
-    if slug == cupertino { return tabs + ["Showing: Overview"] }
-    if slug == merged { return tabs + ["\(o.heading) \(o.first) \(o.second) Heading", "\(o.action) Button"] }
-    return tabs + [o.name, "\(o.heading) Heading", o.first, o.second, "\(o.action) Button"]
+    return tabs + (slug == cupertino ? ["Showing: Overview"] : panel(slug, overview))
+  }
+
+  /// The panel of `s`, move by move.
+  private static func panel(_ slug: String, _ s: Section) -> [String] {
+    if slug == merged { return ["\(s.heading) \(s.first) \(s.second) Heading", "\(s.action) Button"] }
+    return [s.name, "\(s.heading) Heading", s.first, s.second, "\(s.action) Button"]
   }
 
   // L4. With VoiceOver on, tap() puts its cursor on the open tab, which it
@@ -292,7 +301,14 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
   // cursor is: one move forward, to the third tab, and one back, to the
   // second, now open, do. In bad-cupertino-tab-bar the tab's node is
   // replaced, and VoiceOver reads the screen's Back (FL-854), new speech
-  // that shows where the cursor went. A move that captures no speech is
+  // that shows where the cursor went. From the second tab the moves go on
+  // forward, past the last tab, into the panel that was just opened: its
+  // own words, and none of the old panel's, which VoiceOver had read before
+  // (I15 heard an element that was gone after a page was changed in place).
+  // Then the last tab is opened too, and the first move from it is into its
+  // panel. Nothing is read from XCUITest's tree between a double tap and
+  // the moves after it: in I15's runs that alone made the fault go away.
+  // A move that captures no speech is
   // taken back and made again, by the shared walk's rule
   // (VoiceOverWalk.afterNoSpeech).
   func testVoiceOverSpeech() throws {
@@ -343,18 +359,32 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
         if heard.last != s { heard.append(s) }
       }
       var after: [String] = []
+      var opened: [String] = []
+      var direct: [String] = []
+      let n = sections.count
+      let intoOpened = (2..<n).map { Self.spoken(slug, $0, open: false) } + Self.panel(slug, sections[1])
+      let intoLast = Self.panel(slug, sections[n - 1])
       if slug != Self.cupertino {
         after.append(try move(goForward, back: goBack, from: heard.last))
         after.append(try move(goBack, back: goForward, from: after.last))
+        for _ in intoOpened { opened.append(try move(goForward, back: goBack, from: opened.last ?? after.last)) }
+        tab(slug, sections[n - 1]).tap()
+        sleep(2)
+        let onLast = current()
+        tab(slug, sections[n - 1]).doubleTap()
+        sleep(3)
+        direct.append(current())
+        for _ in intoLast { direct.append(try move(goForward, back: goBack, from: direct.last)) }
+        XCTAssertEqual(onLast, Self.spoken(slug, n - 1, open: false), slug)
       }
       try voiceOver.disable()
       let line = showing(slug)
-      print("C07VO \(slug) | first: \(first) / back: \(back.joined(separator: " / ")) / forward: \(forward.joined(separator: " / ")) / second: \(refocus) / opened, heard: \(heard.joined(separator: " | "))\(after.isEmpty ? "" : " / then forward: \(after[0]) / back: \(after[1])") / \(line)")
+      print("C07VO \(slug) | first: \(first) / back: \(back.joined(separator: " / ")) / forward: \(forward.joined(separator: " / ")) / second: \(refocus) / opened, heard: \(heard.joined(separator: " | "))\(after.isEmpty ? "" : " / then forward: \(after[0]) / back: \(after[1]) / on into the opened panel: \(opened.joined(separator: " / ")) / last tab opened, heard: \(direct[0]) / into its panel: \(direct.dropFirst().joined(separator: " / "))") / \(line)")
       XCTAssertEqual(first, Self.spoken(slug, 0, open: true), slug)
       XCTAssertEqual(back, before, slug)
       XCTAssertEqual(forward, expected, slug)
       XCTAssertEqual(refocus, Self.spoken(slug, 1, open: false), slug)
-      XCTAssertEqual(line, "Showing: \(sections[1].name)", slug)
+      XCTAssertEqual(line, "Showing: \(sections[slug == Self.cupertino ? 1 : n - 1].name)", slug)
       // The cursor stays on the tab; a CupertinoTabBar's goes to Back, and
       // nothing else is said on the way.
       if slug == Self.cupertino {
@@ -362,6 +392,10 @@ final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {
       } else {
         XCTAssertEqual(heard, [refocus], slug)
         XCTAssertEqual(after, [Self.spoken(slug, 2, open: false), Self.spoken(slug, 1, open: true)], slug)
+        // Written to fail when a move reads the panel that is gone, or stops
+        // on something that says nothing.
+        XCTAssertEqual(opened, intoOpened, slug)
+        XCTAssertEqual(direct, [Self.spoken(slug, n - 1, open: false)] + intoLast, slug)
       }
     }
     #else

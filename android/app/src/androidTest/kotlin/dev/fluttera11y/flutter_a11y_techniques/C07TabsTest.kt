@@ -322,8 +322,10 @@ class C07TabsTest : TechniqueTest("C07") {
     // Each tab is a Tab stop; the arrow keys move focus and open nothing;
     // Right on the last tab and Left on the first stay there, since on a
     // phone no control lies further that way (the widget tests drive a
-    // window where one does); Home and End do nothing (FL-852). Then Space
-    // and Enter open the tab with focus, and Tab goes on into the panel.
+    // window where one does); Home and End do nothing (FL-852). After the
+    // extra arrow at an end the opposite one is pressed, and moves: the keys
+    // do arrive there. Then Space and Enter open the tab with focus, and Tab
+    // goes on into the panel.
     @Test
     fun tabStopsAndArrowKeys() {
         for (slug in TAB_BARS + NO_STATE) {
@@ -336,7 +338,9 @@ class C07TabsTest : TechniqueTest("C07") {
             assertEquals("$slug Home", ids.last(), stop(slug))
             assertEquals("$slug: Right on the last tab", listOf(ids.last()), moves(slug, "DPAD_RIGHT", listOf(ids.last())))
             val back = ids.reversed().drop(1) + ids.first()
-            assertEquals("$slug Left", back, moves(slug, "DPAD_LEFT", back))
+            assertEquals("$slug: Left from the last tab, and on the first", back, moves(slug, "DPAD_LEFT", back))
+            assertEquals("$slug: Right after Left on the first tab", listOf(ids[1]), moves(slug, "DPAD_RIGHT", listOf(ids[1])))
+            assertEquals("$slug Left", listOf(ids[0]), moves(slug, "DPAD_LEFT", listOf(ids[0])))
             key("MOVE_END")
             assertEquals("$slug End", ids.first(), stop(slug))
             assertEquals("$slug: the arrow keys opened a panel", "Showing: Overview", showing(slug))
