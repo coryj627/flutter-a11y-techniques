@@ -8,7 +8,11 @@
 package dev.fluttera11y.flutter_a11y_techniques
 
 import android.graphics.Rect
+import android.os.SystemClock
 import android.util.Log
+import android.view.InputDevice
+import android.view.KeyCharacterMap
+import android.view.KeyEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -97,8 +101,18 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
     }
 
     private fun shiftTab() {
-        device.executeShellCommand("input keycombination KEYCODE_SHIFT_LEFT KEYCODE_TAB")
-        Thread.sleep(900)
+        // As I03 sends it: `input keycombination` reached Flutter as a plain
+        // Tab (first run, 2026-12-24).
+        val t = SystemClock.uptimeMillis()
+        val shift = KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        fun event(time: Long, action: Int, code: Int, meta: Int) = KeyEvent(
+            time, time, action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0,
+            InputDevice.SOURCE_KEYBOARD)
+        inst.sendKeySync(event(t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, shift))
+        inst.sendKeySync(event(t + 10, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB, shift))
+        inst.sendKeySync(event(t + 20, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_TAB, shift))
+        inst.sendKeySync(event(t + 30, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0))
+        Thread.sleep(700)
     }
 
     /** The label of the one node with keyboard focus, or "none". */
@@ -213,16 +227,20 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
         val inset = (24 * density).toInt()
         for (slug in ONE_LIST + "bad-focus-lost") {
             open(slug)
-            val row = one("Lake loop").bounds()
-            val by = one("Mill path").bounds().centerY() - row.centerY()
-            fun drag(x: Int, hold: Boolean) {
+            fun drag(hold: Boolean, x: (Rect) -> Int) {
+                // Where the row is now: on a small screen the page scrolls
+                // under a drag that moves no trail.
+                scrollToEnd()
+                val row = one("Lake loop").bounds()
+                val by = one("Mill path").bounds().centerY() - row.centerY()
+                val x = x(row)
                 val to = row.centerY() + by * 4 / 3
                 if (hold) device.drag(x, row.centerY(), x, to, 60) else device.swipe(x, row.centerY(), x, to, 60)
                 Thread.sleep(1_500)
             }
-            drag(row.centerX(), hold = true)
+            drag(hold = true) { it.centerX() }
             assertEquals("$slug: a long press and drag on the name", START, order())
-            drag(if (slug == "bad-focus-lost") row.left + inset else row.right - inset, hold = false)
+            drag(hold = false) { if (slug == "bad-focus-lost") it.left + inset else it.right - inset }
             waitOrder("$slug: a drag from the handle", "Mill path, Lake loop, Fern walk, Ridge way")
             waitStatus(slug, "Lake loop is now 2 of 4")
         }
@@ -238,6 +256,7 @@ class I13DragAndDropAlternativesTest : TechniqueTest("I13") {
             device.swipe(from.centerX(), from.centerY(), from.centerX(), to.centerY(), 60)
             Thread.sleep(1_500)
             assertEquals("$slug: a drag from the name", LISTS, order())
+            scrollToEnd()
             device.swipe(from.right - inset, one("Lake loop").bounds().centerY(), from.centerX(), one("Ridge way").bounds().centerY(), 60)
             waitOrder("$slug: a drag from the handle", "Mill path, Fern walk | Ridge way, Lake loop")
         }

@@ -213,22 +213,30 @@ final class I13DragAndDropAlternativesUITests: XCTestCase, TechniqueUITest {
     }
   }
 
-  /// No key moves a trail in the two examples with no control: Tab and then
-  /// Space, over more stops than the screen has. The control, in the same
-  /// launch and by the same path: with focus on Back, the first stop, Space
-  /// leaves the example.
+  /// No key moves a trail in the two examples with no control: the arrow
+  /// keys, then Space. The control, in the same launch: the only thing the
+  /// keyboard reaches is Back, where Space leaves the example. An arrow key
+  /// put focus there in the first run; where it does not, Tab does.
   func testNoKeyMovesATrailWithoutAControl() {
     for (slug, at) in [("bad-actions-only", Self.start), ("bad-drag-only", Self.lists)] {
       open(slug)
       XCTAssertEqual(order(), at, slug)
-      for key in [XCUIKeyboardKey.downArrow, .upArrow, .space] { press(key.rawValue) }
-      XCTAssertEqual(order(), at, "\(slug): before any Tab")
+      for key in [XCUIKeyboardKey.downArrow, .upArrow] { press(key.rawValue) }
+      XCTAssertEqual(order(), at, "\(slug): the arrow keys")
       XCTAssertEqual(status(slug).label, "Nothing moved yet", slug)
+      func left() -> Bool {
+        let end = Date().addingTimeInterval(4)
+        while status(slug).exists && Date() < end { usleep(100_000) }
+        return !status(slug).exists
+      }
+      press(Self.space)
+      let atOnce = left()
+      print("I13KEYS \(slug) | Space after the arrow keys left the example: \(atOnce)")
+      if atOnce { continue }
+      XCTAssertEqual(order(), at, "\(slug): Space")
       press(Self.tab)
       press(Self.space)
-      let end = Date().addingTimeInterval(5)
-      while status(slug).exists && Date() < end { usleep(100_000) }
-      XCTAssertFalse(status(slug).exists, "\(slug): Space on Back, the first stop, left the example")
+      XCTAssertTrue(left(), "\(slug): Space on Back, the first stop, left the example")
     }
   }
 
