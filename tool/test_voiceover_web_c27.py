@@ -498,6 +498,32 @@ console.log(JSON.stringify({{ verdicts, printed }}));
         self.assertEqual(out["printed"][0], ["HELD WRONG", "q1"])
         self.assertIn("[verdict right]", out["printed"][1][0])
 
+    def test_a_row_that_ended_wrong_is_wrong_whatever_was_read_after_it(self):
+        # finishRow by itself, with no record held.
+        late = [NOTE, MIXED, TEXT_HELP, "Q1, 20 orders, below target", "Q9", ""]
+        got = json.loads(node(f"""
+import * as w from {json.dumps(WALKS)};
+const row = {{ browser: 'chromium', walk: 'good-data-points', row: 'q1', heard: ['Q9'],
+  judged: w.judge('good-data-points', 'q1', ['Q9']), seen: {{ chart: 'Orders in 2025' }}, last: 'Q9', wrongRecord: () => null }};
+console.log(JSON.stringify({json.dumps(late)}.map((read) => w.finishRow({{ print: () => {{}} }}, row, read))));
+"""))
+        self.assertEqual({g["verdict"] for g in got}, {"wrong"})
+        # Its own reason, and not that of what came late.
+        self.assertEqual(len({g["reason"] for g in got}), 1)
+
+    def test_a_failed_read_waits_for_the_move_it_was_made_during(self):
+        got = json.loads(node(f"""
+import * as w from {json.dumps(WALKS)};
+let ended = false;
+const action = () => new Promise((resolve) => setTimeout(() => {{ ended = true; resolve(); }}, 20));
+let error = null;
+try {{
+  await w.capture({{ action, readPhrase: async () => {{ throw new Error('read failed'); }}, wait: async () => {{}}, ms: 1, before: '' }});
+}} catch (e) {{ error = e.message; }}
+console.log(JSON.stringify([error, ended]));
+"""))
+        self.assertEqual(got, ["read failed", True])
+
     def test_a_late_notification_that_is_not_whole_spoils_the_row(self):
         # The hint alone, its sender lost: taken out as help, it would leave
         # nothing to judge. Page speech beside either is wrong all the same.

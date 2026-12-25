@@ -96,8 +96,8 @@ The full data is on the screen as `Text` (R5), for people who use no screen
 reader, and follows the user's text size: a number over each bar, the
 target's in the text under the chart, and under the line chart a row of
 four numbers for each line. The numbers and quarters are in
-`ExcludeSemantics`, because the points say them and they would be read
-twice.
+`ExcludeSemantics`, because the points say them, and they would otherwise
+be read twice.
 
 Two details keep a bad example's defect:
 
@@ -219,15 +219,18 @@ fixtures.
   else changes; when a text beside the chart is laid out again in the same
   frame, the points can be built again with it, and are then right. A text
   changed inside a box of fixed size did not do it (widget test).
-  `bad-stale-points` changes its title, so its chart is in a `Semantics(container: true)`, a node of its
+  `bad-stale-points` changes its title, so its chart is in a
+  `Semantics(container: true)`, a node of its
   own, which keeps the defect. The container is not the defect: with a new
   painter in the same container the points follow (p24).
 - **A painted node drops the attributed strings and custom actions**
   ([FL-872](../flutter-limitations.md#fl-872), new; p16, p17, p22).
 - **The nodes of one painter cannot be grouped by series**
   ([FL-873](../flutter-limitations.md#fl-873), new; source read), so each
-  point names both series. A painter for each series, each in a labelled
-  container of its own, was not tried.
+  point names both series. Not tried: a painter for each series, each in a
+  labelled container of its own, and `traversalParentIdentifier` with
+  `traversalChildIdentifier` on the points. A labelled container round one
+  painter is a named group on the web (p12).
 - **The order of the points** is by place on the screen (p09 to p11, p21):
   full-height points are one row, read left to right. Points as small as
   their marks are read by height, a rising line backwards; a `sortKey` on
