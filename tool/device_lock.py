@@ -626,35 +626,31 @@ def run_to_the_end(command, timeout=None, **kwargs):
     mark = run_mark()
     kwargs["env"] = {**kwargs.get("env", os.environ), ENV_RUN: mark}
     child = None
-    unsent = [True]  # the one interrupt, until it is taken to be sent
+
+    def note(signum, _frame):
+        # Only noted; the loop below passes it on. What a handler raises can
+        # be dropped, or leave subprocess with a lock taken for ever: see
+        # with_devices.run_group().
+        received.append(signum)
 
     def interrupt():
-        try:
-            unsent.pop()  # one step, which no signal can come in the middle of
-        except IndexError:
-            return
         interrupted_at.append(time.monotonic())
-        # Before the interrupt: once the command has ended, what it started
-        # can no longer be traced to it.
-        record(started, child.pid, mark)
         try:
-            child.send_signal(signal.SIGINT)
-        except ProcessLookupError:
-            pass
-
-    def forward(signum, _frame):
-        received.append(signum)
-        if child is not None:
-            interrupt()
+            # Before the interrupt: once the command has ended, what it
+            # started can no longer be traced to it.
+            record(started, child.pid, mark)
+        finally:
+            try:
+                child.send_signal(signal.SIGINT)
+            except ProcessLookupError:
+                pass
 
     previous = {}
     try:
         # Before the launch, so that a signal during it is not lost.
         for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-            previous[signum] = signal.signal(signum, forward)
+            previous[signum] = signal.signal(signum, note)
         child = subprocess.Popen(command, start_new_session=True, **child_fds(), **kwargs)
-        if received:
-            interrupt()
 
         def signal_all(signum):
             signal_group(child.pid, signum)
@@ -665,6 +661,8 @@ def run_to_the_end(command, timeout=None, **kwargs):
         stage = 0  # 0 waiting, 1 told to stop, 2 killed
         ended_at = None  # when the interrupted command was seen to have ended
         while True:
+            if received and not interrupted_at:
+                interrupt()
             try:
                 # Waits for the command and for its output to close, which
                 # anything it started and left running can hold open.

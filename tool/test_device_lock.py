@@ -1147,22 +1147,59 @@ class WithDevicesTest(LockTestCase):
     def test_the_stop_handler_raises_nothing_into_what_it_interrupts(self):
         # Raised just after subprocess has taken a Popen's own lock, an
         # exception would leave the lock taken and the tool waiting for ever.
-        record, raised = device_lock.record, []
+        # Nor does the handler look at the process table, which can fail.
+        record = device_lock.record
+        for run in (with_devices.run_group, device_lock.run_to_the_end):
+            raised = []
 
-        def interrupted(*args):
-            if not raised:
-                try:
-                    signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
-                    raised.append(None)
-                except BaseException as error:
-                    raised.append(error)
-            record(*args)
+            def interrupted(*args):
+                if not raised:
+                    with mock.patch.object(device_lock, "_process_table",
+                                           side_effect=device_lock.LookFailed):
+                        try:
+                            signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
+                            raised.append(None)
+                        except BaseException as error:
+                            raised.append(error)
+                record(*args)
 
-        with mock.patch.object(device_lock, "record", interrupted), \
+            begun = time.monotonic()
+            with self.subTest(run=run.__name__), \
+                    mock.patch.object(device_lock, "record", interrupted), \
+                    self.assertRaises(SystemExit) as stopped:
+                run([sys.executable, "-c", "import time; time.sleep(60)"],
+                    stderr=subprocess.DEVNULL)
+            self.assertEqual(raised, [None])
+            self.assertEqual(stopped.exception.code, 128 + 15)
+            self.assertLess(time.monotonic() - begun, self.STOPPED)
+
+    def test_the_interrupt_is_passed_on_when_the_process_table_cannot_be_read(self):
+        # The command says that it was interrupted, once.
+        said, ready = (os.path.join(self.dir.name, name) for name in ("said", "ready"))
+        command = ("import signal, sys, time\n"
+                   f"def stop(*_):\n    open({said!r}, 'a').write('interrupted '); sys.exit()\n"
+                   "signal.signal(signal.SIGINT, stop)\n"
+                   f"open({ready!r}, 'w').close()\n"
+                   "time.sleep(60)\n")
+        record, looks = device_lock.record, []
+
+        def fails_once_told(started, leader, mark=None):
+            looks.append(1)
+            if len(looks) == 1:
+                until = time.monotonic() + self.STOPPED
+                while not os.path.exists(ready) and time.monotonic() < until:
+                    time.sleep(0.05)
+                os.kill(os.getpid(), signal.SIGTERM)
+            if len(looks) == 2:
+                raise device_lock.LookFailed()
+            record(started, leader, mark)
+
+        with mock.patch.object(device_lock, "record", fails_once_told), \
                 self.assertRaises(SystemExit) as stopped:
-            with_devices.run_group([sys.executable, "-c", "import time; time.sleep(60)"])
-        self.assertEqual(raised, [None])
+            device_lock.run_to_the_end([sys.executable, "-c", command])
         self.assertEqual(stopped.exception.code, 128 + 15)
+        with open(said) as f:
+            self.assertEqual(f.read(), "interrupted ")
 
     # Sends this process SIGTERM as soon as it has launched its command, whose
     # pid it prints first.
