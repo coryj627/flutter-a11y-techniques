@@ -79,7 +79,8 @@ RIGHT = {
 # move's phrases come; `late`, by row, what is said once the row
 # has closed, `lateBy` ms after its time; `state`, laid over what the page
 # gives; `again`, the same for each reading after that, the last of them for
-# all that follow; `readMs`, how long each reading of the page takes; `fail`, [name, n], the
+# all that follow; `deaf`, whether no read of VoiceOver's phrase works from
+# the turn's first reading on; `readMs`, how long each reading of the page takes; `fail`, [name, n], the
 # nth call of that name; `slow`, how many ms that call takes first;
 # `failsAfter`, a row whose command says its phrases
 # and then fails.
@@ -127,7 +128,12 @@ async function run(sc, more = {}) {
   const attempt = async () => {
     try {
       await vo.run(w.walk({
-        browser: 'chromium', slug, log: begin('chromium', slug), now: vo.now, readPhrase: vo.readPhrase, wait: vo.wait,
+        browser: 'chromium', slug, log: begin('chromium', slug), now: vo.now, wait: vo.wait,
+        readPhrase: async () => {
+          const phrase = await vo.readPhrase();
+          if (sc.deaf && states > 1) throw new Error('AppleScript failed');
+          return phrase;
+        },
         focusNext: vo.call('focusNext', () => command('next', said('next'), true)),
         arm: vo.call('arm', () => {}, 20),
         activate: vo.call('activate', () => { slide = 2; return command('step', said('step'), true); }, 20),
@@ -592,6 +598,26 @@ class WhatIsWrongStaysWrong(WalkCase):
             for ms in (30, 3500):
                 with self.subTest(stuck=again, ms=ms):
                     self.assert_fails(run(slug, state=gap, again=again, readMs=ms), slug, "turn")
+        # The slide stays while the position goes on.
+        got = run(slug, state=gap, again=[{"position": f"Slide {n} of 5"} for n in (4, 5, 1)])
+        self.assertEqual(sum(c["name"] == "readState" for c in got["calls"]), 3)
+        self.assert_fails(got, slug, "turn")
+        # Wrong is final, whatever else fails from the first reading on.
+        calls = run(slug, state=gap, again=gap)["calls"]
+        reads = [i for i, c in enumerate(calls) if c["name"] == "readState"]
+        for i in range(reads[1] + 1, len(calls)):
+            if i == reads[2]:
+                continue
+            got = run(slug, state=gap, again=gap, failAt=i)
+            with self.subTest(fails=calls[i]["name"], at=i):
+                self.assertIsNotNone(got["error"])
+                self.assert_fails(got, slug, "turn")
+        # But a listener that has given up does not wait. A reading made at
+        # once, in the same moment of a right page, would prove nothing.
+        got = run(slug, state=gap, again=gap, deaf=True)
+        self.assertIsNotNone(got["error"])
+        self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
+        self.assert_rescued(got, slug)
         # A move under way is not judged on it, and needs no third reading.
         got = run(slug, state={**gap, "slide": "Herb omelette and Bean chilli"})
         self.assertEqual(verdicts(got)["turn"], "right", got["lines"])

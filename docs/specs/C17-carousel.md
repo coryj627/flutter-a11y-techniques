@@ -60,9 +60,9 @@ moves by itself, or something before the slides stops it.
   before the slide (C07's FL-855). It costs one swipe, the slide is read
   whole after it, and no status rests on it. `PageView` has no such stop.
 
-The web limitation is for the owner to confirm. The
-iOS status rests on its tests and VoiceOver walk, and the Android status on
-its TalkBack walk and tests.
+The owner confirmed these statuses on 2026-12-25. The iOS status rests on
+its tests and VoiceOver walk, and the Android status on its TalkBack walk and
+tests.
 
 ## 3. WCAG 2.2 success criteria
 
@@ -167,7 +167,7 @@ settled there:
 | Layer | Asserts |
 | --- | --- |
 | Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640, and that no slide cuts its text there at Android's sizes; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
-| Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
+| Web | the page's groups; all that Chromium's tree has in the carousel, with the browser reporting a Mac and Linux (FL-304); no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
 
 iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640

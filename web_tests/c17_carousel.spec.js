@@ -75,9 +75,10 @@ async function expectSlide(page, slug, n) {
 }
 
 /**
- * All that Chromium's accessibility tree has in the carousel, in order.
- * Left out is only what says nothing: ignored nodes, a generic with no name,
- * and the boxes of a text's lines.
+ * All that Chromium's accessibility tree has in the carousel, in order: role,
+ * name, description, value and properties. Left out is only what says
+ * nothing: ignored nodes, a generic with nothing of its own, the boxes of a
+ * text's lines, where the focus is, and that a button can take it.
  */
 async function outline(page, slug) {
   const cdp = await page.context().newCDPSession(page);
@@ -87,8 +88,14 @@ async function outline(page, slug) {
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
   const under = (n) => {
     const [role, name] = [n.role?.value, n.name?.value ?? ''];
-    const silent = n.ignored || role === 'InlineTextBox' || (role === 'generic' && name === '');
-    return [...(silent ? [] : [`${role} "${name}"`]), ...n.childIds.flatMap((id) => under(nodes.find((c) => c.nodeId === id)))];
+    const more = [
+      ...(n.description?.value ? [`description=${n.description.value}`] : []),
+      ...(n.value === undefined ? [] : [`value=${n.value.value}`]),
+      ...(n.properties ?? []).filter((p) => p.name !== 'focused' && !(p.name === 'focusable' && role === 'button'))
+        .map((p) => `${p.name}=${p.value.value}`),
+    ];
+    const silent = n.ignored || role === 'InlineTextBox' || (role === 'generic' && name === '' && more.length === 0);
+    return [...(silent ? [] : [[`${role} "${name}"`, ...more].join(' ')]), ...n.childIds.flatMap((id) => under(nodes.find((c) => c.nodeId === id)))];
   };
   return under(nodes.find((n) => n.backendDOMNodeId === node.backendNodeId));
 }
@@ -169,9 +176,18 @@ async function swipe(page, slug) {
   await page.waitForTimeout(800);
 }
 
+// An AppBar's title names its route on Linux, where CI runs, and not on a Mac
+// (FL-304). That is round the whole screen, and the carousel's own tree is
+// the same: each case sets what the browser reports before the page loads.
+const PLATFORMS = ['MacIntel', 'Linux x86_64'];
+const report = (page, platform) => page.addInitScript((value) => {
+  Object.defineProperty(Navigator.prototype, 'platform', { get: () => value });
+}, platform);
+
 test.describe('what is in the page', () => {
-  for (const slug of GOOD) {
-    test(`${slug}: a group named Recipes of the week, with the buttons, the position and one slide, a group named by its title`, async ({ page }) => {
+  for (const [slug, platform] of GOOD.flatMap((s) => PLATFORMS.map((p) => [s, p]))) {
+    test(`${slug}: a group named Recipes of the week, with the buttons, the position and one slide, a group named by its title (${platform})`, async ({ page }) => {
+      await report(page, platform);
       await open(page, slug);
       const root = page.getByRole('group', { name: 'Recipes of the week', exact: true });
       await expect(root).toHaveCount(1);
@@ -195,7 +211,9 @@ test.describe('what is in the page', () => {
       }
       await expectSlide(page, slug, 1);
     });
+  }
 
+  for (const slug of GOOD) {
     // FL-860: written to fail when Flutter can say "carousel" and "slide".
     // The control is the same structure in plain HTML, which can.
     test(`${slug}: neither group has a role description; plain HTML's have (FL-860)`, async ({ page }) => {
