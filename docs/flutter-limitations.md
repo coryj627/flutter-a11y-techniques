@@ -12236,6 +12236,7 @@ yet), **Fixed in x.y** (verified on that version).
   documentation says. On Android and iOS the roles do less
   ([FL-019](#fl-019), [FL-310](#fl-310), [FL-311](#fl-311)). For the links
   see [FL-221](#fl-221).
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 

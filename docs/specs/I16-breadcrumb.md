@@ -126,11 +126,15 @@ crumbs are related controls in a named group.
 construct and is a limitation on iOS for it, and C07 Tabs, not on `main` yet,
 counts it there too. On Android it is not counted here: the page is an iOS
 document. S09 does count it on Android, from its own measurement of a native
-group in TalkBack; C07 does not. On the web nothing asks for it. Three merged
-techniques build a named group of controls in the same way and do not count
-it on iOS: [F07](F07-checkbox.md), [F09](F09-switch.md) and
-[C16](C16-toolbar.md). Whether F07 and F09 should has been open for the
-owner since wave 3; C16 came later.
+group in TalkBack; C07 does not. On the web nothing asks for it. Other merged
+techniques have a named group of controls and do not count this on iOS, among
+them [F07](F07-checkbox.md), [F08](F08-radio-group.md), [F09](F09-switch.md),
+[F14](F14-multi-selection-list.md), [F17](F17-segmented-control.md),
+[F18](F18-rating-control.md) (`good-radio`) and [C16](C16-toolbar.md). F17's
+own R1 asks for it, from an iOS page. Whether F07 and F09 should has been open
+for the owner since wave 3; the others are not in that question. F07, F08,
+F14, F17 and C16 are limitations on iOS already, for other reasons; F09 and
+F18 are "applies" there.
 
 Met by the good examples:
 
@@ -229,7 +233,7 @@ top page and has no trail.
 
 | Slug | Variant | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- | --- |
-| `good-material` | Material | Home and Garden as text buttons, Watering cans as text | `TextButton` and `Text` in a `Wrap`; `Semantics` with the navigation role and a label, the list role, and the list item role with `explicitChildNodes`; `Icons.chevron_right` with no label; a focus outline from the button's own `style` ([FL-430](../flutter-limitations.md#fl-430)) | R1, R2, R4, R5, R6; R3 on no platform (the crumbs are buttons); R7 not on iOS |
+| `good-material` | Material | Home and Garden as text buttons, Watering cans as text | `TextButton` and `Text` in a `Wrap`; `Semantics` with the navigation role and a label, the list role, and the list item role with `explicitChildNodes`; `Icons.chevron_right` with no label; a focus outline from the button's own `style` ([FL-430](../flutter-limitations.md#fl-430)) | R1, R2, R4, R5, R6; R3 on no platform (the crumbs are buttons); R7 not on Android or iOS (counted on iOS only) |
 | `good-cupertino` | Cupertino | The same with Cupertino's button and icon | `CupertinoButton`, `CupertinoIcons.forward`; `focusColor` for a focus ring that shows ([FL-431](../flutter-limitations.md#fl-431)) | the same, Enter on the web left out |
 
 ### Bad
@@ -293,22 +297,25 @@ closes three seconds after its move, and then the page the shop shows is read.
 What is said later, up to the next move, is still that row's, shown as
 "[late]": it can make the row worse and never supplies what the row missed.
 Every phrase is compared whole with `EXPECTED` (`web_tests/vo/i16_vo_walks.js`)
-as it comes, after VoiceOver's hints are taken out. A row that heard only a
-hint or a notification is incomplete and is recorded again; one that heard
-nothing is wrong. No shorter form of a row that leaves out the name
-"Breadcrumb" is accepted.
+as it comes, after VoiceOver's hints are taken out. A hint after the row's own
+words that names a role the row does not have is wrong. A row that heard only
+a hint or a notification is incomplete and is recorded again; one that heard
+nothing is wrong. The rows marked "expected" have two forms each, and keep the
+one the first recording hears. The `landmark` row needs the name "Breadcrumb"
+in both; its end may leave the name out, as "end of list" does for a named
+list, because the way in requires it.
 
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
-| all | `title` | "heading level 1 Watering cans" | Hints with a Control-Option command |
-| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" (expected) | the same |
-| all | `list` | "list 3 items" | the same |
-| all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | the same |
-| all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" (expected) | the same |
-| `bad-current-looks-only` | `current` | "Watering cans button 3 of 3" | the same |
-| all | `list-end` | "end of list" | the same |
-| all but `bad-no-landmark` | `landmark-end` | "end of Breadcrumb navigation" (expected) | the same |
-| all | `text` | "Three cans are in stock." | the same |
+| all | `title` | "heading level 1 Watering cans" | Hints: a Control-Option command; the role "heading level 1" |
+| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | Hints: a command; any role but a control's |
+| all | `list` | "list 3 items" | as `landmark` |
+| all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | Hints: a command; the roles "button", "button, group" and "group" |
+| all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" or "Watering cans" (expected) | as `landmark` |
+| `bad-current-looks-only` | `current` | "Watering cans button 3 of 3" | as `home` |
+| all | `list-end` | "end of list" | as `landmark` |
+| all but `bad-no-landmark` | `landmark-end` | "end of Breadcrumb navigation" or "end of navigation" (expected) | as `landmark` |
+| all | `text` | "Three cans are in stock." | Hints: a command; the role "selectable text" |
 
 ## 7. What the build found (Flutter 3.47.5)
 
