@@ -2298,8 +2298,9 @@ yet), **Fixed in x.y** (verified on that version).
 - Measured: one update sent on purpose, naming a child that does not
   exist, emptied the tree in 4 of 4 launches. Of the 226 launches on CI,
   the tree was lost in the 3 in which the framework had sent such an update
-  by itself, and in no other. A model of the loop on ids alone emptied the
-  root in about 5 in 100 made-up pages; that is not a measured rate.
+  by itself, and in no other. Not every such update does it: of 24 on a
+  screen of Flutter's own widgets on iOS 27.2, 16 of them on pages of
+  different lengths, one did. Which will do it was not worked out.
 - It does not come back: not in 45 seconds, nor after a key, a tap, Home
   and back, a layout-changed or screen-changed notification, or setting the
   view's `accessibilityElements` again. The next launch has it.

@@ -53,6 +53,40 @@ from the tree CI saved at the failure.
 | Taps on Date, `CupertinoMenuAnchor` (`ci_ios_26_5_tap.txt`) | 300 | 1, "Sorted by: Name" unchanged | a second tap closed the menu |
 | Taps on Date, `MenuAnchor` (same file) | 300 | 0 | |
 
+## Why the tree empties
+
+Found on 2026-12-25, on Flutter 3.47.5, with a second probe that records
+what the framework sends and what the app itself holds. Two faults of
+Flutter's follow one another:
+
+1. The field leaves the semantics tree for one update and comes back while
+   its suggestions are open. The framework then names the suggestions'
+   node, which the engine has dropped, and does not send it
+   ([FL-048](../../../flutter-limitations.md#fl-048)).
+2. The iOS engine makes an empty node for the missing one, with the root's
+   id, which can overwrite the root
+   ([FL-049](../../../flutter-limitations.md#fl-049)).
+
+The results are in `cause_results.txt`, in this order:
+
+- The app's own state at a loss (run 51713314033): the root has no size and
+  no children, while Flutter's tree has 21 nodes. So the app has lost the
+  tree, not the test tool.
+- What the framework sent (run 51721999149): the 3 launches of 226 that
+  lost the tree are the 3 with a faulty update.
+- A faulty update sent on purpose: the tree was lost in 4 of 4 launches.
+- VoiceOver on the local iOS 27.2 simulator, on a screen of Flutter's own
+  widgets: first the open menu's items were lost, and in a second run the
+  whole page.
+- A widget test that keeps the engine's list of nodes beside what the
+  framework sends.
+
+The sources, as last run: `probe_cause_app.swift.txt` (the app delegate),
+`probe_cause_main.dart.txt` (the binding that records the updates, and the
+screen for VoiceOver), `probe_cause_uitest.swift.txt` and
+`probe_cause_widget_test.dart.txt`. The first VoiceOver run used an earlier
+form of the screen, without the lines that change in number.
+
 ## What the tests do about it
 
 Each test may recover once in a run, and prints a line when it does. The
@@ -72,11 +106,13 @@ where each test recovered, and every time, where each failed.
 
 ## Not known
 
-- **Why the tree empties,** and whether Flutter, iOS or the test tool does
-  it. The probe reads the tree through XCUITest only, so it does not show
-  whether VoiceOver would lose the app as well. It has been seen only on
-  the simulator, on iOS 26.5. Until that is known it is not in
-  `docs/flutter-limitations.md`.
+- **Why the page leaves the semantics tree for one update** while the
+  keyboard moves. The keyboard's height in that frame was not recorded.
+- **Which faulty update empties the tree,** and which loses only the
+  overlay. The source says that it depends on the order of a hash map. A
+  model of that loop agreed with some runs and not with others, so it is
+  not kept here.
+- **Android and an iPhone.** Neither was tried.
 - **What cancels the tap.** One loss in 300 against none in 300 does not
   show that the Cupertino menu is at fault. In a widget test of
   `CupertinoMenuAnchor`, 192 combinations of when the tap starts and how
