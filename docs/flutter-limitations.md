@@ -320,7 +320,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-862](#fl-862) | `CarouselView` lays an ink well over every slide by default: each slide is a Tab stop with a tap action that does nothing, and off the web it takes the taps meant for a button in the slide | All | Confirmed |
 | [FL-863](#fl-863) | `TabPageSelector` says "Tab 2 of 5" whatever it stands for, in English only, and its dots say nothing | All | Confirmed |
 | [FL-864](#fl-864) | `CarouselView.weighted(flexWeights: [1])` builds the next slide with no width: it is in no tree, and Tab stops on its button all the same | All | Confirmed |
-| [FL-865](#fl-865) | `CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short when a frame comes late | All | Confirmed |
+| [FL-865](#fl-865) | `CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short with frames of 25 ms or more | All | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
 ---
@@ -12259,38 +12259,43 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-865
 
-**`CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short when a frame comes late.**
+**`CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short with frames of 25 ms or more.**
 
 - Status: Confirmed, Flutter 3.47.5, for `CarouselView.weighted(flexWeights:
   [1])`, in widget tests; asserted by C17's "FL-865: ...", with a
   `PageView` as the control in the same test, written to fail when slide 5
-  is reached. Not seen on a device or in Chromium, where no frame was made
-  late. Framework source read: `material/carousel.dart`, whose sliver's
-  `estimateMaxScrollOffset` takes the average extent of the children that
-  are built, and the next slide, built with no width (FL-864), halves it.
-  Found in the C17 probe (`docs/evidence/probes/c17/`,
-  `flutter_frames.txt`).
+  is reached. In Chromium slide 5 was reached at five widths (`web_end.txt`;
+  the frame rate was not read); not tried on a phone. Framework source
+  read: `material/carousel.dart`, whose sliver's `estimateMaxScrollOffset`
+  takes the average extent of the children that are built, and the next
+  slide, built with no width (FL-864), halves it. Found in the C17 probe
+  (`docs/evidence/probes/c17/`, `flutter_frames.txt`).
 - WCAG: none by itself; an app whose text says "Slide 5 of 5" while slide 4
   is shown gives wrong information.
 - What happens: five slides end four widths away, and on slide 1 the view
-  says one and a half. The end grows as the view moves, so
-  `animateToItem(4)` from slide 1 gets to slide 5 with frames of 8, 16 and
-  20 ms, at 12 widths, and in Chromium at five. With frames of 25 to 50 ms
-  it stops at slide 4, with frames of 100 ms at slide 3 or 2. One late frame
-  is enough: of four points in the animation, a frame of 50 ms at one of
+  says one and a half. The end grows as the view moves, so how far it moves
+  in one frame decides whether it runs into the end.
+  `animateToItem(4)` from slide 1, at every one of 12 widths: with steady
+  frames of 8, 16 and 20 ms it reaches slide 5; with 25, 33 and 50 ms it
+  stops at slide 4, so a screen drawn 30 times a second has the fault every
+  time; with 100 ms it stops at slide 3 or 2. A second test at 11 widths,
+  written apart from this one, had the same. Among frames of 16 ms one late
+  one can do it: of four points in the animation, a frame of 50 ms at one of
   them, or of 100 ms at three, made it stop short.
 - What is right: `animateToItem` to the next slide, with frames of up to
   50 ms; `jumpTo` over four widths, with frames of up to 100 ms; swipes, at
-  505 widths in widget tests (`flutter_slow_swipe.txt`) and on Android 17
-  (`android-swipes.txt`). `PageView` is right in all of them.
+  505 widths in widget tests, with a finger that moves and frames of 16 ms
+  (`flutter_slow_swipe.txt`), and on Android 17 (`android-swipes.txt`).
+  `PageView` is right in all of them.
 - The other forms, asked for slide 5 in one go: `[1, 1]`, `[1, 7, 1]` and
   `itemExtent: 200` get there at both frame lengths; `[3, 2, 1]` with frames
   of 16 ms and not of 100 ms; `[7, 1]` with neither (`flutter_forms.txt`,
-  `flutter_forms_16ms.txt`). `itemExtent: double.infinity` gets there, but in
-  views of 379.4 and 411.4 a step to slide 4 rests between two slides at
-  both frame lengths.
-- Effect: on a slow device a button that goes from the first slide to the
-  last can end on another.
+  `flutter_forms_16ms.txt`). `itemExtent: double.infinity` gets there. At 43
+  of 566 widths, 379.43 and 411.43 among them, slide 3 is still in the
+  semantics tree while the view stands exactly on slide 4
+  (`flutter_extent.txt`, frames of 16 ms).
+- Effect: on a device that draws 30 frames a second or fewer, a button that
+  goes from the first slide to the last ends on another.
 - Workaround, in the SDK: `jumpTo`, one width a slide (C17
   `good-material`), or a `PageView` (`good-widgets`).
 - Upstream issue: not searched yet (D25).

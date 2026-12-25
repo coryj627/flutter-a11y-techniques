@@ -38,8 +38,8 @@ moves by itself, or something before the slides stops it.
   view (I14's FL-821). `CarouselView` alone has three more
   ([FL-862](../flutter-limitations.md#fl-862),
   [FL-864](../flutter-limitations.md#fl-864),
-  [FL-865](../flutter-limitations.md#fl-865)), each met with its own
-  parameters or an exclusion.
+  [FL-865](../flutter-limitations.md#fl-865)), each met with a
+  parameter, `jumpTo` or an exclusion.
 - **Android and iOS**: the named group and the role descriptions are asked
   for by a web document (APG) only, so there they are recorded and not
   counted in the status, as in F17. A group's name is read as text of its
@@ -128,12 +128,10 @@ settled there:
 
 - `CarouselView.weighted(flexWeights: [1])` leaves an unseen Tab stop and
   ends too early; its other forms are compared under FL-864 and FL-865.
-- The endless view of `good-material` was gone back in from the first slide
-  for three rounds, by the button and by swipes, with the width changed in
-  between: slide, text and Tab order agreed every time (widget tests).
-- `animateToItem` over several slides stops short when a frame comes late
-  (FL-865). The first runs showed it in every test, because their frames
-  were 100 ms long; at a real frame rate it gets there.
+- `animateToItem` over several slides stops short with frames of 25 ms or
+  more, and gets there with 8 to 20 ms (FL-865). `jumpTo` and swipes were
+  right with every frame length tried. The first runs had frames of 100 ms
+  and a swipe made in one step, and said more than is so.
 - On iOS the silent stop of FL-855 is in a plain sideways scroll view and in
   every `CarouselView` tried, and not in `PageView`. After Next, VoiceOver
   went on from the button into the whole new slide in both passes of six
@@ -145,7 +143,7 @@ settled there:
 
 | Layer | Asserts |
 | --- | --- |
-| Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths and a screen reader's scroll; 200% text at 320 by 640; one round of Tab on every slide; the endless view; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
+| Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
 | Web | the page's groups; no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text; each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device. Not run yet |
 

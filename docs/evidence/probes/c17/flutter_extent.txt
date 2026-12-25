@@ -1,0 +1,19 @@
+itemExtent infinity, swipe: 43 wrong steps of 2264: 347.43: 3+4 for 4, 0.0e+0 off; 355.43: 3+4 for 4, 0.0e+0 off; 363.43: 3+4 for 4, 0.0e+0 off; 371.43: 3+4 for 4, 0.0e+0 off; 379.43: 3+4 for 4, 0.0e+0 off; 387.43: 3+4 for 4, 0.0e+0 off
+itemExtent infinity, animate: 43 wrong steps of 2264: 347.43: 3+4 for 4, 0.0e+0 off; 355.43: 3+4 for 4, 0.0e+0 off; 363.43: 3+4 for 4, 0.0e+0 off; 371.43: 3+4 for 4, 0.0e+0 off; 379.43: 3+4 for 4, 0.0e+0 off; 387.43: 3+4 for 4, 0.0e+0 off
+itemExtent infinity, jump: 44 wrong steps of 2264: 347.43: 3+4 for 4, 0.0e+0 off; 355.43: 3+4 for 4, 0.0e+0 off; 363.43: 3+4 for 4, 0.0e+0 off; 371.43: 3+4 for 4, 0.0e+0 off; 379.43: 3+4 for 4, 0.0e+0 off; 387.43: 3+4 for 4, 0.0e+0 off
+itemExtent infinity, Tab at 368.0: 1, 1, 1; in the tree 1
+itemExtent infinity, Tab at 379.4: 1, 1, 1; in the tree 1
+itemExtent infinity, Tab at 411.4: 1, 1, 1; in the tree 1
+weighted [1], swipe: 0 wrong steps of 2264
+weighted [1], animate: 0 wrong steps of 2264
+weighted [1], jump: 0 wrong steps of 2264
+weighted [1], Tab at 368.0: 1, 2, 1; in the tree 1
+weighted [1], Tab at 379.4: 1, 2, 1; in the tree 1
+weighted [1], Tab at 411.4: 1, 2, 1; in the tree 1
+PageView, swipe: 0 wrong steps of 2264
+PageView, animate: 0 wrong steps of 2264
+PageView, jump: 0 wrong steps of 2264
+PageView, Tab at 368.0: 1, 1, 1; in the tree 1
+PageView, Tab at 379.4: 1, 1, 1; in the tree 1
+PageView, Tab at 411.4: 1, 1, 1; in the tree 1
+02:11 +3: All tests passed!

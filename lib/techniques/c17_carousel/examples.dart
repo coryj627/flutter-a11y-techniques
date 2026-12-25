@@ -306,9 +306,8 @@ class GoodWidgets extends StatelessWidget {
 /// Material's `CarouselView`, one whole slide at a time, as its
 /// documentation gives it: one weight, and snapping. `enableSplash: false`
 /// takes away the ink well that would make every slide a control. It needs
-/// two things that a `PageView` does not: `ExcludeFocus` round the slides
-/// not shown (FL-864), and `infinite`, moved by `jumpTo`, because without
-/// it the view ends too early (FL-865).
+/// one thing that a `PageView` does not: `ExcludeFocus` round the slides
+/// not shown (FL-864).
 class GoodMaterial extends StatefulWidget {
   const GoodMaterial({super.key});
 
@@ -326,13 +325,12 @@ class _GoodMaterialState extends State<GoodMaterial> {
     super.dispose();
   }
 
-  /// Shows the slide [by] slides on, one whole width away, and says so once,
-  /// at once. Not `animateToItem`, which in an infinite carousel only goes
-  /// forward, through every slide between.
+  /// Shows the slide [by] slides on, round both ends, and says so once. By
+  /// `jumpTo`: `animateToItem` can stop short on the way to the last slide
+  /// (FL-865), and a jump has no motion that someone asked to go without.
   void _move(int by) {
     setState(() => _shown = (_shown + by) % recipes.length);
-    final position = _controller.position;
-    _controller.jumpTo(position.pixels + by * position.viewportDimension);
+    _controller.jumpTo(_shown * _controller.position.viewportDimension);
   }
 
   @override
@@ -346,7 +344,6 @@ class _GoodMaterialState extends State<GoodMaterial> {
         controller: _controller,
         flexWeights: const [1],
         itemSnapping: true,
-        infinite: true,
         enableSplash: false,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         children: [
@@ -426,8 +423,7 @@ class _BadTappableSlidesState extends State<BadTappableSlides> {
 
   void _move(int by) {
     setState(() => _shown = (_shown + by) % recipes.length);
-    final position = _controller.position;
-    _controller.jumpTo(position.pixels + by * position.viewportDimension);
+    _controller.jumpTo(_shown * _controller.position.viewportDimension);
   }
 
   @override
@@ -445,7 +441,6 @@ class _BadTappableSlidesState extends State<BadTappableSlides> {
         controller: _controller,
         flexWeights: const [1],
         itemSnapping: true,
-        infinite: true,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         children: [
           for (final (name, text) in recipes)

@@ -93,7 +93,7 @@ Future<List<String>> _round(WidgetTester tester) async {
 
 Future<void> _key(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 Future<void> _tabTo(WidgetTester tester, String name) async {
@@ -106,7 +106,7 @@ Future<void> _tabTo(WidgetTester tester, String name) async {
 
 Future<void> _press(WidgetTester tester, String slug, String button) async {
   await tester.tap(byId(_id(slug, button)));
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 /// The scroll view of the slides, which is sideways.
@@ -116,15 +116,22 @@ Finder _view() => find.byWidgetPredicate(
       axisDirectionToAxis(w.axisDirection) == Axis.horizontal,
 );
 
-/// A swipe over six tenths of the view: to the next slide with -1, to the
-/// one before with 1.
+/// Goes on until nothing moves, by 16 ms a frame, as a phone at 60 frames a
+/// second does. `pumpAndSettle`'s own 100 ms made a view that is laid out
+/// again while it moves stop on the wrong slide (FL-865).
+Future<void> _settle(WidgetTester tester) =>
+    tester.pumpAndSettle(const Duration(milliseconds: 16));
+
+/// A finger's swipe over six tenths of the view, in 12 moves: to the next
+/// slide with -1, to the one before with 1.
 Future<void> _swipe(WidgetTester tester, int direction) async {
   final view = tester.getRect(_view());
-  await tester.dragFrom(
+  await tester.timedDragFrom(
     Offset(view.center.dx, view.bottom - 24),
     Offset(direction * 0.6 * view.width, 0),
+    const Duration(milliseconds: 200),
   );
-  await tester.pumpAndSettle();
+  await _settle(tester);
 }
 
 /// A tall screen, [width] wide, so that no example has to be scrolled.
@@ -212,12 +219,12 @@ void main() {
               matching: find.text('Save'),
             ),
           );
-          await tester.pumpAndSettle();
+          await _settle(tester);
           await tester.tap(save);
-          await tester.pumpAndSettle();
+          await _settle(tester);
           expect(dataById(_id(slug, 'saved')).label, 'Saved: $name');
           await tester.ensureVisible(byId(_id(slug, 'next')));
-          await tester.pumpAndSettle();
+          await _settle(tester);
           await _press(tester, slug, 'next');
         }
         expect(_shown(tester, slug), '1');
@@ -362,7 +369,7 @@ void main() {
           read();
         }
         expect(said, ['Slide 1 of 5', 'Slide 2 of 5', 'Slide 3 of 5']);
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(_shown(tester, slug), '3');
         handle.dispose();
       });
@@ -408,7 +415,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(_seen(), '1+2');
-      await tester.pumpAndSettle();
+      await _settle(tester);
       handle.dispose();
     });
   });
@@ -441,7 +448,7 @@ void main() {
               .evaluate()
               .single;
           node.owner!.performAction(node.id, action);
-          await tester.pumpAndSettle();
+          await _settle(tester);
           expect(_shown(tester, slug), slide);
         }
         handle.dispose();
@@ -472,70 +479,50 @@ void main() {
     }
   });
 
-  group('the endless view of good-material', () {
-    // `CarouselView.infinite` starts at offset 0 and adds a whole round
-    // whenever the offset falls below one round.
-    testWidgets('Previous from the first slide for three rounds, the width '
-        'changed on the way: slide, position and Tab order agree each time', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      const slug = 'good-material';
-      _tall(tester);
-      await _open(tester, slug);
-      var slide = 0;
-      for (var i = 0; i < 15; i++) {
-        if (i % 4 == 2) {
-          _tall(tester, width: const [812.0, 333.3, 1080 / 2.625][i ~/ 4 % 3]);
-          await tester.pumpAndSettle();
-          expect(_shown(tester, slug), '${slide + 1}', reason: 'resized');
-        }
-        await _press(tester, slug, 'previous');
-        slide = (slide - 1) % 5;
-        expect(_shown(tester, slug), '${slide + 1}', reason: 'press ${i + 1}');
-        expect(await _round(tester), [
-          'Back',
-          'Previous slide',
-          'Next slide',
-          'Save ${recipes[slide].$1}',
-        ]);
-      }
-      handle.dispose();
-    });
-
-    testWidgets('swiped back from the first slide for three rounds, the width '
-        'changed on the way, then Next: the same', (tester) async {
-      final handle = tester.ensureSemantics();
-      const slug = 'good-material';
-      _tall(tester);
-      await _open(tester, slug);
-      var slide = 0;
-      for (var i = 0; i < 15; i++) {
-        if (i % 4 == 2) {
-          _tall(tester, width: const [812.0, 333.3, 1080 / 2.625][i ~/ 4 % 3]);
-          await tester.pumpAndSettle();
-          expect(_shown(tester, slug), '${slide + 1}', reason: 'resized');
-        }
+  group('the ends and a change of width', () {
+    for (final slug in _good) {
+      testWidgets('$slug: a swipe past either end stays, and the buttons go '
+          'round: Next on slide 5, Previous on slide 1', (tester) async {
+        final handle = tester.ensureSemantics();
+        _tall(tester);
+        await _open(tester, slug);
         await _swipe(tester, 1);
-        slide = (slide - 1) % 5;
-        expect(_shown(tester, slug), '${slide + 1}', reason: 'swipe ${i + 1}');
-        expect(await _round(tester), [
-          'Back',
-          'Previous slide',
-          'Next slide',
-          'Save ${recipes[slide].$1}',
-        ]);
-        if (i.isOdd) {
+        expect(_shown(tester, slug), '1', reason: 'swiped back from slide 1');
+        await _press(tester, slug, 'previous');
+        expect(_shown(tester, slug), '5', reason: 'Previous on slide 1');
+        await _swipe(tester, -1);
+        expect(_shown(tester, slug), '5', reason: 'swiped on from slide 5');
+        await _press(tester, slug, 'next');
+        expect(_shown(tester, slug), '1', reason: 'Next on slide 5');
+        await _swipe(tester, -1);
+        expect(_shown(tester, slug), '2', reason: 'swiped on from slide 1');
+        handle.dispose();
+      }, variant: _platforms);
+
+      testWidgets('$slug: when the width changes on any slide, slide, '
+          'position and Tab order still agree, and the buttons go on from '
+          'there', (tester) async {
+        final handle = tester.ensureSemantics();
+        _tall(tester);
+        await _open(tester, slug);
+        for (var slide = 0; slide < recipes.length; slide++) {
+          for (final width in [812.0, 333.3, 1080 / 2.625]) {
+            _tall(tester, width: width);
+            await _settle(tester);
+            expect(_shown(tester, slug), '${slide + 1}', reason: '$width wide');
+            expect(await _round(tester), [
+              'Back',
+              'Previous slide',
+              'Next slide',
+              'Save ${recipes[slide].$1}',
+            ]);
+          }
           await _press(tester, slug, 'next');
-          slide = (slide + 1) % 5;
-          expect(_shown(tester, slug), '${slide + 1}', reason: 'Next');
-          await _press(tester, slug, 'previous');
-          slide = (slide - 1) % 5;
-          expect(_shown(tester, slug), '${slide + 1}', reason: 'Previous');
+          expect(_shown(tester, slug), '${(slide + 1) % 5 + 1}');
         }
-      }
-      handle.dispose();
-    });
+        handle.dispose();
+      });
+    }
   });
 
   group('keyboard', () {
@@ -630,7 +617,7 @@ void main() {
 
       await _open(tester, 'good-widgets');
       await tester.pump(const Duration(seconds: 12));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(_shown(tester, 'good-widgets'), '1');
       handle.dispose();
     });
@@ -718,7 +705,7 @@ void main() {
       // The control: a slide of good-material has neither.
       final labels = semanticsNodes(tester).map((d) => d.label).toList();
       slide.owner!.performAction(slide.id, SemanticsAction.tap);
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(await _round(tester), [
         'Back',
         'Previous slide',
@@ -729,7 +716,7 @@ void main() {
       await _tabTo(tester, 'ink well');
       await _key(tester, LogicalKeyboardKey.enter);
       await tester.tap(_view());
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(semanticsNodes(tester).map((d) => d.label), labels);
 
       await tester.pumpWidget(const SizedBox());
@@ -762,7 +749,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settle(tester);
     }
 
     List<Widget> slides([List<String>? log]) => [
@@ -857,13 +844,13 @@ void main() {
       final log = <String>[];
       await pump(tester, weighted(enableSplash: true, children: slides(log)));
       await tester.tapAt(tester.getCenter(find.text('S1')));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(log, isEmpty);
       expect((await tabs(tester)).where((s) => s != 'After').length, 4);
 
       await pump(tester, weighted(children: slides(log)));
       await tester.tapAt(tester.getCenter(find.text('S1')));
-      await tester.pumpAndSettle();
+      await _settle(tester);
       expect(log, ['1']);
       handle.dispose();
     });

@@ -24,6 +24,7 @@ bad-tappable-slides).
 | Is the wrong end (FL-865) there at a real frame rate: `animateToItem`, single steps, `jumpTo` and swipes with frames of 8 to 100 ms, and with one late frame | `probe_frames_test.dart.txt` | `flutter_frames.txt` |
 | The forms and the widths again with frames of 16 ms | the same two tests, `pumpAndSettle(16 ms)` | `flutter_forms_16ms.txt`, `flutter_widths_16ms.txt` |
 | Swipes of a finger that moves, at 505 widths, lifted at once or after a rest | `probe_slow_swipe_test.dart.txt` | `flutter_slow_swipe.txt` |
+| `itemExtent: double.infinity` and the Tab stop of FL-864 with frames of 16 ms, at 566 widths | `probe_extent_test.dart.txt` | `flutter_extent.txt` |
 | `animateToItem(4)` in Chromium at five widths, with `animateToPage(4)` as the control | `c17_probe_end.spec.js.txt` | `web_end.txt` |
 | Android: tree and Tab (its swipe lines found no view: see the next row) | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
 | Android: swipes and a screen reader's scroll action, by hand and by TalkBack | the same, a second run | `android-swipes.txt`, `android-talkback.md`, `android-talkback-markers.txt` |
@@ -33,6 +34,23 @@ The web build of these runs was made before fixture `c23` was added: `c23`
 was read in the widget tests only. `c17probe.config.js.txt` is the
 Playwright configuration.
 
+## Why some of the old runs are wrong
+
+`flutter_test.txt`, `flutter_examples.txt`, `flutter_widths.txt`,
+`flutter_resize.txt` and `flutter_forms.txt` were made with
+`pumpAndSettle()`, which goes on by 100 ms a frame, and with `dragFrom`,
+which moves the finger all the way in one step. Neither is what a phone
+does. What they say of trees, of Tab and of a view at rest holds. What they
+say of where `animateToItem` or a swipe ends does not hold at a real frame
+rate: read `flutter_frames.txt`, `flutter_slow_swipe.txt`,
+`flutter_extent.txt` and the two files ending in `_16ms.txt` for that.
+
+The examples `e01` and `e06` had `infinite: true` in every run here, the
+Android and iOS ones too. It was taken out on 2026-12-25, when these
+measurements showed no need for it. The finite form was run on the devices
+as `c03` and `c19`; the examples as they are now were run in the evidence
+run (`docs/evidence/C17/`).
+
 ## What was found
 
 - `PageView` has no fault here: only the shown page is built, its end is
@@ -41,9 +59,11 @@ Playwright configuration.
   (`c01`), and off the web its ink well takes the taps meant for a button
   in the slide (`c02`): FL-862.
 - `CarouselView.weighted(flexWeights: [1])` has an unseen Tab stop
-  (`c03`; FL-864) and an end too early (`c19`; FL-865). `infinite: true`
-  (`c11`) has no wrong end. `itemExtent: double.infinity` (`c21`, `c22`)
-  has neither fault, and rests between two slides at two widths.
+  (`c03`; FL-864), with frames of 16 ms as well, and works out too small an
+  end (`c19`; FL-865). `itemExtent: double.infinity` (`c21`, `c22`) has
+  neither fault. At 43 of 566 widths it keeps the slide before in the tree
+  while it stands exactly on slide 4: not "between two slides", as first
+  read.
 - An index callback says every slide that is passed: with `c12` and `c13`,
   a move from slide 5 to 1 wrote "Slide 4 of 5", "Slide 3 of 5", "Slide 2
   of 5" and "Slide 1 of 5" to the live region. A text set once from the
@@ -66,11 +86,10 @@ Playwright configuration.
 - iOS swipes at 370 wide: `c03`, `e01` and `e02` went on by one slide each
   time, to the fifth. Those of `c13` and `c19` were made on the row of
   buttons above the view and show nothing.
-- **The wrong end of FL-865 needs a late frame.** The first runs let the
-  tests' clock go on by 100 ms a frame, `pumpAndSettle`'s default. With
-  frames of 16 or 20 ms `animateToItem(4)` reaches slide 5 at all 12
-  widths, and so it did in Chromium at five; with frames of 25 ms or more,
-  or one late frame of 50 ms on the way, it stops at slide 4 or before.
+- **The wrong end of FL-865 needs frames of 25 ms or more.** With frames of
+  8, 16 or 20 ms `animateToItem(4)` reaches slide 5 at all 12 widths, and so
+  it did in Chromium at five; with 25, 33 and 50 ms it stops at slide 4, and
+  one late frame among frames of 16 ms can do it too.
   Single steps and `jumpTo` were right with frames of 8 to 50 ms.
 - A swipe that stops at slide 3 was seen only where the test moved the
   finger all the way in one step, in views exactly 379.4 and 411.4 wide.
