@@ -701,9 +701,12 @@ class WhatIsWrongStaysWrong(WalkCase):
                 got = run(slug, say={"next": []}, fail=[name, 0])
                 # Its own command failed: nothing heard proves nothing.
                 self.assertEqual(verdicts(got).get("next"), "incomplete" if name == "focusNext" else "wrong", got["lines"])
+        # Up to the last read before the next row, a hint could still come.
         for i in range(arm - 6, arm):
             with self.subTest(fails=f"call {i}, {made[i]['name']}"):
-                self.assertEqual(verdicts(run(slug, say={"next": []}, failAt=i)).get("next"), "wrong")
+                got = run(slug, say={"next": []}, failAt=i)
+                self.assertEqual(verdicts(got).get("next"), "incomplete", got["lines"])
+                self.assert_rescued(got, slug)
 
     def test_said_and_replaced_while_the_command_runs(self):
         for slug, key in every_row():
