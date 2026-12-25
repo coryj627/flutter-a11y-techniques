@@ -32,8 +32,10 @@
 // - No failure within a row cuts it short, its action's neither: it is kept
 //   as it happens, the row is listened to and closed as any other, and then
 //   the first failure is thrown. (A command that failed may still have been
-//   sent.) Only a poller that has given up, below, ends a row early. Once
-//   anything has failed no further row begins, and the walk fails.
+//   sent.) First is the first that the listener learned of; that of an action
+//   which fails as it is called comes before the next wait's or read's. Only
+//   a poller that has given up, below, ends a row early. Once anything has
+//   failed no further row begins, and the walk fails.
 //
 // What is promised: a phrase that stands for one wait and two reads is never
 // lost, from the first action until the walk has ended. (Two, since a read
@@ -75,7 +77,11 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
     const released = waiting.filter(some);
     waiting = waiting.filter((w) => !released.includes(w));
     for (const w of released) w.done();
+    return released.length > 0;
   };
+  // One whole turn of the event loop: what has already failed is then kept,
+  // through however many promises. What is still running is not waited for.
+  const turn = () => new Promise((resolve) => { setImmediate(resolve); });
   const throwFailure = () => {
     if (failure) throw failure.error;
   };
@@ -109,8 +115,9 @@ export async function withListener({ readPhrase, wait, now = Date.now, giveUpAft
       const began = now();
       for (const w of waiting) w.open = w.ready(began);
       reads = (await survives(read)) ? 0 : reads + 1;
-      if (reads === 0) release((w) => w.open);
+      const released = reads === 0 && release((w) => w.open);
       if (over) return;
+      if (released) await turn();
       waits = (await survives(wait)) ? 0 : waits + 1;
       if (Math.max(reads, waits) >= giveUpAfter) {
         gaveUp = true;

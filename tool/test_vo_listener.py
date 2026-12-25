@@ -33,6 +33,8 @@ LISTENER = os.environ.get("VO_LISTENER", os.path.join(VO, "listener.js"))
 # the start and the end in turn; that time is its `looked`), the nth of all may fail, or, if it is
 # neither a read nor a wait, be `slow` ms slower.
 STAND_IN = r"""
+const nextTurn = globalThis.setImmediate; let turnsAsked = 0;
+globalThis.setImmediate = (then) => { turnsAsked++; return nextTurn(() => { turnsAsked--; then(); }); };
 function standIn({ pollMs = 50, readMs = 0, looks = 'end', fail = null, failAll = null, slow = null, insert = null, error = null } = {}) {
   let clock = 0; let timers = []; let order = 0; let nRead = 0;
   const calls = []; const told = [];
@@ -68,13 +70,14 @@ function standIn({ pollMs = 50, readMs = 0, looks = 'end', fail = null, failAll 
       c.ended = clock;
     }
   };
-  // Runs `promise` out, moving the clock to the next timer whenever nothing else can go on.
+  // Runs `promise` out, moving the clock to the next timer whenever nothing
+  // else can go on: no microtask, and no turn of the event loop asked for.
   const run = async (promise) => {
     let settled = false;
     const end = () => { settled = true; };
     promise.then(end, end);
     for (let steps = 0; ; steps++) {
-      await new Promise((resolve) => { setImmediate(resolve); });
+      do await new Promise((resolve) => { nextTurn(resolve); }); while (turnsAsked > 0);
       if (settled) return promise;
       if (timers.length === 0 || steps > 100000) throw new Error(`the walk never ends: ${JSON.stringify(calls.slice(-5))}`);
       const next = timers.reduce((a, b) => (b.at < a.at || (b.at === a.at && b.n < a.n) ? b : a));
@@ -304,30 +307,75 @@ console.log(JSON.stringify(said));""")
         got = node("""
 const at = [];
 let n = 0;
+const turn = () => new Promise((resolve) => { setImmediate(resolve); });
 try {
-  await withListener({ readPhrase: async () => { n += 1; if (n === 3) throw new Error('first'); return ''; }, wait: async () => {}, now: () => n },
-    async (ear) => { await ear.row(() => {}, async () => { while (n < 6) await null; throw new Error('second'); }, 5); });
+  await withListener({ readPhrase: async () => { n += 1; if (n === 3) throw new Error('first'); return ''; }, wait: turn, now: () => n },
+    async (ear) => { await ear.row(() => {}, async () => { while (n < 6) await turn(); throw new Error('second'); }, 5); });
 } catch (e) { at.push(e.message); }
 console.log(JSON.stringify(at));""")
         self.assertEqual(got, ["first"])
 
     def test_an_actions_failure_is_the_first_wherever_a_read_fails_after_it(self):
-        # Thrown at once, or by a promise; the next read, or the next wait, fails too.
+        # Thrown at once, by a promise, or by a promise in others, which the
+        # listener learns of some microtasks later (Codex, round 8); the next
+        # read, or the next wait, fails too, by a promise or thrown at once.
         got = node("""
 const got = [];
-for (const action of [() => { throw new Error('action'); }, async () => { throw new Error('action'); }]) {
+const fails = async () => { throw new Error('action'); };
+const within = async () => fails();
+const actions = { 'thrown at once': () => { throw new Error('action'); }, rejected: fails, 'rejected through two': async () => within(),
+  'rejected through thirty': Array.from({ length: 30 }).reduce((inner) => async () => inner(), fails) };
+for (const [kind, action] of Object.entries(actions)) {
   for (const next of ['read', 'wait']) {
-    let acted = false; let error = null;
-    const failing = (name) => async () => { if (acted && name === next) throw new Error(name); return ''; };
-    try {
-      await withListener({ readPhrase: failing('read'), wait: failing('wait') },
-        (ear) => ear.row(() => {}, () => { acted = true; return action(); }, 0));
-    } catch (e) { error = e.message; }
-    got.push(error);
+    for (const atOnce of [false, true]) {
+      let acted = false; let error = null;
+      const now = (name) => { if (acted && name === next) throw new Error(name); return ''; };
+      const failing = (name) => (atOnce ? () => now(name) : async () => now(name));
+      try {
+        await withListener({ readPhrase: failing('read'), wait: failing('wait') },
+          (ear) => ear.row(() => {}, () => { acted = true; return action(); }, 0));
+      } catch (e) { error = e.message; }
+      got.push([kind, next, atOnce, error]);
+    }
   }
 }
 console.log(JSON.stringify(got));""")
-        self.assertEqual(got, ["action"] * 4)
+        self.assertEqual(len(got), 16)
+        for *case, error in got:
+            with self.subTest(case):
+                self.assertEqual(error, "action")
+
+    def test_a_read_already_under_way_does_not_count(self):
+        # A row() called, or an action that ends, while a read is under way:
+        # the read that lets the action run, or closes the row, begins after.
+        got = node("""
+const vo = standIn({ readMs: 100 }); let called = 0; let ended = 0; let closed = 0;
+await vo.run(withListener({ readPhrase: vo.readPhrase, wait: vo.wait, now: vo.now }, async (ear) => {
+  await vo.sleep(30);
+  called = vo.now();
+  await ear.row(() => {}, async () => { await vo.call('act', () => {}, 120)(); ended = vo.now(); }, 0);
+  closed = vo.now();
+}));
+const act = vo.calls.find((c) => c.name === 'act');
+const reads = vo.calls.filter((c) => c.name === 'read');
+const underWay = (at) => reads.some((c) => c.began < at && c.ended > at);
+const whole = (from, to) => reads.some((c) => c.began >= from && c.ended <= to);
+console.log(JSON.stringify([underWay(called), whole(called, act.began), underWay(ended), whole(ended, closed)]));""")
+        self.assertEqual(got, [True] * 4)
+
+    def test_an_action_still_running_is_not_waited_for(self):
+        # The poller goes on reading; a wait's failure is then the first.
+        got = node("""
+const vo = standIn(); let error = null; let first = true; const heard = [];
+const wait = () => { if (vo.calls.some((c) => c.name === 'act') && first) { first = false; throw new Error('wait'); } return vo.wait(); };
+try {
+  await vo.run(withListener({ readPhrase: vo.readPhrase, wait, now: vo.now }, (ear) => ear.row((p) => heard.push(p),
+    vo.call('act', async () => { throw new Error('action'); }, 700), 100).catch(() => {})));
+} catch (e) { error = e.message; }
+const act = vo.calls.find((c) => c.name === 'act');
+console.log(JSON.stringify([error, vo.calls.filter((c) => c.name === 'read' && c.began > act.began && c.ended < act.ended).length]));""")
+        self.assertEqual(got[0], "wait")
+        self.assertGreater(got[1], 10)
 
     def test_a_row_whose_action_fails_listens_and_closes_as_any_other(self):
         # Codex, round 7. The command may have been sent, so what is said in

@@ -41,7 +41,7 @@ WRONG = "Back button"
 
 def node(code):
     out = subprocess.run([NODE, "--input-type=module", "-e", code], capture_output=True, text=True,
-                         check=True)
+                         check=True, timeout=300)
     return out.stdout.splitlines()
 
 
@@ -1037,9 +1037,7 @@ class EveryAwaitOfTheWalkFails(WalkCase):
     def check(self, slug, key, **scenario):
         got = run(slug, mode="sweep", pollMs=250, **scenario)
         self.assertGreater(got["seen"], 0, got)
-        # A row found silent is judged when its closing read has ended, as
-        # the listener goes on to its next wait.
-        self.assertEqual(got["firstWrong"], got["seen"] + ("silence" in scenario["observe"]), "held at once")
+        self.assertEqual(got["firstWrong"], got["seen"], "held at once")
         self.assertEqual(got["missing"], [], "an await whose failure lost the wrong record")
         self.assertEqual(got["early"], [], "a wrong record before its observation")
         self.assert_fails(got, slug, key)
