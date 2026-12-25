@@ -400,19 +400,24 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
     ],
   ]
 
-  // PROBE, NOT FOR MERGE: sends keys until the app's tree empties, and
-  // prints the tree before and after it. The app logs its own side.
+  // PROBE, NOT FOR MERGE: the first probe's keys and reads, unchanged, until
+  // the app's tree empties; then the app is asked for its own state, and to
+  // try to bring the tree back.
   func testProbeTree() throws {
     let budget = Double(ProcessInfo.processInfo.environment["PROBE_SECONDS"] ?? "") ?? 2700
     let end = Date().addingTimeInterval(budget)
-    var launches = 0, keys = 0, lost = 0
     continueAfterFailure = true
+    var launches = 0, keys = 0, lost = 0
     func now() -> String { String(format: "%.3f", Date().timeIntervalSince1970) }
-    while Date() < end {
+    func ask(_ name: String) {
+      CFNotificationCenterPostNotification(
+        CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
+    }
+    func report(_ what: String) { print("F15PROBE \(now()) \(what): fields \(app.textFields.count) texts \(app.staticTexts.count)") }
+    while Date() < end && lost < 2 {
       let slug = launches % 2 == 0 ? "bad-no-label" : "good-autocomplete"
       launches += 1
       open(slug)
-      // As typeL, but a launch whose first letter is lost is left, not failed.
       focusWithRoomForTheList(slug)
       var typed = false
       for _ in 1...2 where !typed {
@@ -420,27 +425,31 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
         let start = Date()
         while !typed && Date().timeIntervalSince(start) < 4 { typed = (field.value as? String) == "l" }
       }
-      if !typed {
-        print("F15PROBE \(now()) NOT TYPED \(slug) launch \(launches): value \(String(describing: field.value)) fields \(app.textFields.count)")
-        continue
-      }
-      if launches <= 2 { print("F15PROBE \(now()) NORMAL \(slug)\n" + app.debugDescription) }
-      for n in 1...8 {
-        print("F15PROBE \(now()) key \(slug) launch \(launches) key \(n)")
+      if !typed { report("NOT TYPED \(slug) launch \(launches)"); continue }
+      if launches == 1 && budget < 200 { ask("probe.dump"); sleep(3) }
+      for n in 1...6 {
         app.typeKey(n % 2 == 1 ? "o" : XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
         keys += 1
         let start = Date()
         var gone = false
-        while Date().timeIntervalSince(start) < 2.5 {
-          if app.textFields.count == 0 { gone = true; break }
+        while Date().timeIntervalSince(start) < 3 {
+          let f = app.textFields.count
+          _ = app.keyboards.count
+          if f == 0 { gone = true; break }
         }
         if !gone { continue }
         lost += 1
         print("F15PROBE \(now()) LOST \(slug) launch \(launches) key \(n)\n" + app.debugDescription)
-        for _ in 1...3 { sleep(3); print("F15PROBE \(now()) fields \(app.textFields.count)") }
-        app.typeKey("x", modifierFlags: [])
-        sleep(3)
-        print("F15PROBE \(now()) after x: fields \(app.textFields.count)")
+        sleep(5)
+        report("after 5 s")
+        ask("probe.dump"); sleep(3)
+        report("after the dump")
+        for name in ["probe.layoutChanged", "probe.screenChanged", "probe.reset"] {
+          ask(name); sleep(3)
+          report("after \(name)")
+        }
+        ask("probe.dump"); sleep(2)
+        print("F15PROBE \(now()) END\n" + app.debugDescription)
         break
       }
       print("F15PROBE \(now()) total launches \(launches) keys \(keys) lost \(lost)")

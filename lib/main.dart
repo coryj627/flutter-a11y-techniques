@@ -39,8 +39,9 @@ void _probe() {
   binding.addSemanticsEnabledListener(
     () => write('ENABLED ${binding.semanticsEnabled}'),
   );
-  String last = '';
-  Timer.periodic(const Duration(milliseconds: 200), (_) {
+  final File ask = File('${Directory.systemTemp.path}/axprobe-ask');
+  Timer.periodic(const Duration(seconds: 1), (_) {
+    if (!ask.existsSync()) return;
     final List<String> views = <String>[];
     for (final RenderView view in RendererBinding.instance.renderViews) {
       final SemanticsNode? root = view.owner?.semanticsOwner?.rootSemanticsNode;
@@ -64,9 +65,7 @@ void _probe() {
         'handles=${binding.debugOutstandingSemanticsHandles} '
         'life=${binding is WidgetsBinding ? (binding as WidgetsBinding).lifecycleState : '-'} '
         '${views.join(', ')}';
-    if (now != last) {
-      last = now;
-      write('STATE $now');
-    }
+    write('STATE $now');
+    ask.deleteSync();
   });
 }

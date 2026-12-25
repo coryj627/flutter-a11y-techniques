@@ -20,7 +20,6 @@ import UIKit
 /// PROBE, NOT FOR MERGE. Logs, from inside the app, what its Flutter view
 /// gives the accessibility system, to tmp/axprobe.log in its container.
 enum AXProbe {
-  static var last = ""
   static var file: FileHandle?
 
   static func log(_ s: String) {
@@ -50,10 +49,62 @@ enum AXProbe {
         log("NOTE \(name.rawValue) \(of)")
       }
     }
-    Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { _ in
-      let now = state()
-      if now != last { last = now; log("STATE " + now) }
+    // Nothing here reads an accessibility element until the test, having
+    // lost the tree, asks for it.
+    listen("probe.dump") {
+      log("DUMP " + state())
+      dumpViews()
+      FileManager.default.createFile(atPath: NSTemporaryDirectory() + "axprobe-ask", contents: nil)
     }
+    listen("probe.layoutChanged") { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
+    listen("probe.screenChanged") { UIAccessibility.post(notification: .screenChanged, argument: nil) }
+    listen("probe.reset") {
+      guard let v = flutterView() else { return }
+      let list = v.accessibilityElements
+      v.accessibilityElements = nil
+      v.accessibilityElements = list
+    }
+  }
+
+  static var actions: [String: () -> Void] = [:]
+  static func listen(_ name: String, _ action: @escaping () -> Void) {
+    actions[name] = action
+    CFNotificationCenterAddObserver(
+      CFNotificationCenterGetDarwinNotifyCenter(), nil,
+      { _, _, name, _, _ in
+        let key = name!.rawValue as String
+        DispatchQueue.main.async { AXProbe.log("ASKED \(key)"); AXProbe.actions[key]?() }
+      }, name as CFString, nil, .deliverImmediately)
+  }
+
+  static func flutterView() -> UIView? {
+    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+      for w in scene.windows {
+        if let v = w.rootViewController?.viewIfLoaded, String(describing: type(of: v)) == "FlutterView" { return v }
+      }
+    }
+    return nil
+  }
+
+  /// The views above the Flutter view, and its elements down to two levels.
+  static func dumpViews() {
+    var v: UIView? = flutterView()
+    while let u = v {
+      log("VIEW \(type(of: u)) \(u.frame) hidden=\(u.isHidden) axHidden=\(u.accessibilityElementsHidden) modal=\(u.accessibilityViewIsModal) elements=\(u.accessibilityElements?.count ?? -1)")
+      v = u.superview
+    }
+    guard let top = flutterView()?.accessibilityElements?.first as? NSObject else { return log("no element") }
+    if top.responds(to: NSSelectorFromString("semanticsObject")) {
+      log("CONTAINER semanticsObject=\(String(describing: top.value(forKey: "semanticsObject")))")
+    }
+    func show(_ e: NSObject, _ depth: Int) {
+      log(String(repeating: "  ", count: depth) + describe(e) + " label=\(e.accessibilityLabel ?? "-")")
+      guard depth < 9, String(describing: type(of: e)) == "SemanticsObjectContainer" else { return }
+      for i in 0..<e.accessibilityElementCount() {
+        if let kid = e.accessibilityElement(at: i) as? NSObject { show(kid, depth + 1) }
+      }
+    }
+    show(top, 0)
   }
 
   /// Logs each time the Flutter view's accessibilityElements are set.

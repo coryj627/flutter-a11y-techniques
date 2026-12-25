@@ -24,6 +24,7 @@ jobs:
           - { copy: a, seconds: 2700 }
           - { copy: b, seconds: 2700 }
           - { copy: c, seconds: 2700 }
+          - { copy: d, seconds: 2700 }
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
