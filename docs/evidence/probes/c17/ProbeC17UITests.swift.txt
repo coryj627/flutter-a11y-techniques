@@ -1,0 +1,151 @@
+// C17 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/c17/ProbeC17UITests.swift.txt). Runs against
+// lib/probe.dart: the elements of the carousel, how far a swipe goes
+// (FL-865), and VoiceOver: what is said on Next slide, by itself after it is
+// pressed, past both ends, and then on moving forward from the button into
+// the new slide, with nothing read from the tree by XCUITest in between.
+import XCTest
+
+final class ProbeC17UITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func log(_ s: String) { print("C17PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func state(_ id: String) -> String {
+    ["pixels", "log", "focus"].map { el("\(id)-\($0)").label }.joined(separator: " | ")
+  }
+
+  func testTree() {
+    for id in ["c01", "c03", "c09", "c13", "c23", "e01", "e02", "e05", "e06"] {
+      open(id)
+      log("==== \(id)")
+      for e in app.descendants(matching: .any).allElementsBoundByIndex {
+        let t = e.elementType
+        if t == .window || t == .application { continue }
+        if t == .other && e.label.isEmpty && e.identifier.isEmpty { continue }
+        log("\(id) type=\(t.rawValue) id=\(e.identifier) label=\(e.label.debugDescription) value=\(String(describing: e.value)) frame=\(e.frame)")
+      }
+    }
+  }
+
+  func testSwipes() {
+    for id in ["c03", "c13", "c19", "e01", "e02"] {
+      open(id)
+      // Below the view's top; the view starts under Before.
+      let y = el("\(id)-before").frame.maxY + (id.hasPrefix("e") ? 220 : 60)
+      let w = app.frame.width
+      let origin = app.coordinate(withNormalizedOffset: .zero)
+      for n in 1...6 {
+        origin.withOffset(CGVector(dx: w * 0.8, dy: y)).press(
+          forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: w * 0.2, dy: y)))
+        sleep(2)
+        log("\(id) swipe \(n), screen \(w): \(state(id))")
+      }
+    }
+  }
+
+  /// Which views have the stop with no speech that testVoiceOver met in
+  /// good-material and not in good-widgets: one CarouselView parameter at a
+  /// time, a PageView, and a sideways scroll view. After a move with no
+  /// speech one move back and one forward show where the cursor is.
+  func testSilentStop() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func say(_ move: () throws -> String) -> String {
+      do { return try move().split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") } catch {
+        return "(error \((error as NSError).code))"
+      }
+    }
+    for id in ["c03", "c11", "c18", "c13", "c10", "e01", "e02"] {
+      open(id)
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      var walk: [String] = []
+      for _ in 0..<20 {
+        let said = say { try vo.moveForward().utterance }
+        walk.append(said)
+        if said.hasPrefix("(error") {
+          let back = say { try vo.moveBackward().utterance }
+          let again = say { try vo.moveForward().utterance }
+          walk.append("[one back: \(back); forward again: \(again)]")
+        }
+        if said.hasPrefix("\(id) focus") { break }
+      }
+      log("VO \(id) silent stop: \(walk.joined(separator: " / "))")
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func fwd() -> String { do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" } }
+    func now() -> String { do { return norm(try vo.currentSpeech().utterance) } catch { return "(none)" } }
+    // Every element of each view, in order.
+    for id in ["e02", "e01", "e06", "c23", "c13", "c09"] {
+      open(id)
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      var walk: [String] = []
+      for _ in 0..<20 {
+        walk.append(fwd())
+        if walk.last!.hasPrefix("\(id) focus") { break }
+      }
+      log("VO \(id) walk: \(walk.joined(separator: " / "))")
+    }
+    // Next, then into the new slide: a first pass from where the cursor is
+    // left, then a second from Next slide touched again. Six launches each,
+    // since I15 found that the first pass varies (probes/i15/ios_change.txt).
+    for id in ["e02", "e01"] {
+      for (name, times, launches) in [("Next slide", 1, 6), ("Next slide", 6, 1), ("Previous slide", 6, 1)] {
+        for launch in 1...launches {
+          open(id)
+          let button = app.buttons[name].firstMatch
+          let at = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: button.frame.midX, dy: button.frame.midY))
+          try vo.enable()
+          defer { try? vo.disable() }
+          sleep(2)
+          at.tap()
+          sleep(2)
+          log("VO \(id) \(launch) on \(name): \(now())")
+          for n in 1...times {
+            let before = now()
+            // By place: nothing is looked up in the tree again.
+            at.doubleTap()
+            var heard: [String] = [], last = before
+            let end = Date().addingTimeInterval(5)
+            while Date() < end { let s = now(); if s != last { heard.append(s); last = s }; usleep(100_000) }
+            log("VO \(id) \(launch) \(name) double tap \(n): \(heard.joined(separator: " / "))")
+          }
+          for pass in 1...2 {
+            if pass == 2 { at.tap(); sleep(2); log("VO \(id) \(launch) on it again: \(now())") }
+            var walk: [String] = []
+            for _ in 0..<8 { walk.append(fwd()) }
+            log("VO \(id) \(launch) \(name) x\(times), pass \(pass) forward: \(walk.joined(separator: " / "))")
+          }
+        }
+      }
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

@@ -1,0 +1,17 @@
+npm notice run npx
+npm notice run 'playwright' test -c c17probe.config.js -g then Enter
+
+Running 2 tests using 2 workers
+
+C17PROBE ==== c03 the Tab after Save, then Enter
+C17PROBE c03 Tab: active=c03-save0 69,108 90x32 | c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Enter: active=c03-save0 69,108 90x32 | c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: save 1
+C17PROBE c03 Enter: active=c03-save0 69,108 90x32 | c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: save 1, save 1
+  ✓  2 c17_probe.spec.js:142:3 › c03 the Tab after Save, then Enter (3.4s)
+C17PROBE ==== e01 the Tab after Save, then Enter
+C17PROBE e01 Tab: active=e01-after 16,408 468x32 | e01 focus: e01-after | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Enter: active=e01-after 16,408 468x32 | e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after | Slide 1 of 5
+C17PROBE e01 Enter: active=e01-after 16,408 468x32 | e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after, after | Slide 1 of 5
+  ✓  1 c17_probe.spec.js:142:3 › e01 the Tab after Save, then Enter (3.7s)
+
+  2 passed (4.1s)

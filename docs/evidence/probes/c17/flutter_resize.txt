@@ -1,0 +1,51 @@
+00:00 +0: c13 resized
+c13 400 wide: Chilli 24 in tree; c13 log: page 1, page 2
+c13 700.0 wide: Chilli 24 in tree; Tab c13-before > c13-previous > c13-next > c13-save2 > c13-after
+c13 333.3 wide: Chilli 24 in tree; Tab c13-before > c13-previous > c13-next > c13-save2 > c13-after
+c13 411.4 wide: Chilli 24 in tree; Tab c13-before > c13-previous > c13-next > c13-save2 > c13-after
+c13 411.4 wide, next 1: Pasta 24 in tree; Slide 4 of 5
+c13 411.4 wide, next 2: Crumble 24 in tree; Slide 5 of 5
+c13 411.4 wide, next 3: Soup 24 in tree; Slide 1 of 5
+c13 411.4 wide, next 4: Omelette 24 in tree; Slide 2 of 5
+c13 411.4 wide, next 5: Chilli 24 in tree; Slide 3 of 5
+00:00 +1: c19 resized
+c19 400 wide: Chilli 28 in tree; c19 log: index 1, index 2
+c19 700.0 wide: Chilli 28 in tree; Tab c19-before > c19-previous > c19-next > c19-save2 > c19-after
+c19 333.3 wide: Chilli 28 in tree; Tab c19-before > c19-previous > c19-next > c19-save2 > c19-after
+c19 411.4 wide: Chilli 28 in tree; Tab c19-before > c19-previous > c19-next > c19-save2 > c19-after
+c19 411.4 wide, next 1: Chilli 28 in tree; Slide 4 of 5
+c19 411.4 wide, next 2: Chilli 28 in tree; Slide 5 of 5
+c19 411.4 wide, next 3: Soup 28 in tree; Slide 1 of 5
+c19 411.4 wide, next 4: Omelette 28 in tree; Slide 2 of 5
+c19 411.4 wide, next 5: Chilli 28 in tree; Slide 3 of 5
+00:01 +2: c20 resized
+c20 400 wide: Chilli 28 in tree; c20 log: index 1, index 2
+c20 700.0 wide: Chilli 28 in tree; Tab c20-before > c20-previous > c20-next > c20-after > c20-save3
+c20 333.3 wide: Chilli 28 in tree; Tab c20-save2 > c20-before > c20-previous > c20-next > c20-after
+c20 411.4 wide: Chilli 28 in tree; Tab c20-save3 > c20-save2 > c20-before > c20-previous > c20-next
+c20 411.4 wide, next 1: Pasta 28 in tree; Slide 4 of 5
+c20 411.4 wide, next 2: Crumble 28 in tree; Slide 5 of 5
+c20 411.4 wide, next 3: Soup 28 in tree; Slide 1 of 5
+c20 411.4 wide, next 4: Omelette 28 in tree; Slide 2 of 5
+c20 411.4 wide, next 5: Chilli 28 in tree; Slide 3 of 5
+00:01 +3: c21 resized
+c21 400 wide: Chilli 28 in tree; c21 log: index 1, index 2
+c21 700.0 wide: Omelette 28 in tree, Chilli 628 in tree; Tab c21-before > c21-previous > c21-next > c21-save1 > c21-after
+c21 333.3 wide: Chilli 28 in tree, Pasta 196 in tree; Tab c21-before > c21-previous > c21-next > c21-save2 > c21-save3
+c21 411.4 wide: Omelette 28 in tree, Chilli 51 in tree; Tab c21-before > c21-previous > c21-next > c21-save2 > c21-after
+c21 411.4 wide, next 1: Chilli 28 in tree, Pasta 62 in tree; Slide 4 of 5
+c21 411.4 wide, next 2: Crumble 28 in tree; Slide 5 of 5
+c21 411.4 wide, next 3: Soup 28 in tree; Slide 1 of 5
+c21 411.4 wide, next 4: Omelette 39 in tree; Slide 2 of 5
+c21 411.4 wide, next 5: Omelette 28 in tree, Chilli 51 in tree; Slide 3 of 5
+00:01 +4: c22 resized
+c22 400 wide: Chilli 28 in tree; c22 log: index 1, index 2
+c22 700.0 wide: Omelette 28 in tree, Chilli 628 in tree; Tab c22-before > c22-previous > c22-next > c22-save1 > c22-after
+c22 333.3 wide: Chilli 28 in tree, Pasta 196 in tree; Tab c22-before > c22-previous > c22-next > c22-save2 > c22-save3
+c22 411.4 wide: Omelette 28 in tree, Chilli 51 in tree; Tab c22-before > c22-previous > c22-next > c22-save2 > c22-after
+c22 411.4 wide, next 1: Chilli 28 in tree, Pasta 62 in tree; Slide 4 of 5
+c22 411.4 wide, next 2: Crumble 28 in tree; Slide 5 of 5
+c22 411.4 wide, next 3: Soup 28 in tree; Slide 1 of 5
+c22 411.4 wide, next 4: Omelette 39 in tree; Slide 2 of 5
+c22 411.4 wide, next 5: Omelette 28 in tree, Chilli 51 in tree; Slide 3 of 5
+00:01 +5: All tests passed!

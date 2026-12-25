@@ -75,6 +75,7 @@ example is added without a decision.
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
 | [C14 Menu and menu button](#c14-menu-and-menu-button) | 3 | 0 | 0 | 3 |
 | [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
+| [C17 Carousel](#c17-carousel) | 2 | 0 | 0 | 2 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
 | [C26 Progress indicator](#c26-progress-indicator) | 1 | 0 | 0 | 1 |
 | [F01 Text fields and labels](#f01-text-fields-and-labels) | 3 | 0 | 0 | 3 |
@@ -265,6 +266,15 @@ Flagged: `good-widgets`.
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: an `AppBar` with `primary: false`, `automaticallyImplyLeading: false` and `excludeHeaderSemantics: true`, its title the toolbar's visible label and its `actions` three `IconButton`s named by their `tooltip` | `AppBar` | none filled: the toolbar role ([FL-790](flutter-limitations.md#fl-790)), one Tab stop and the arrow keys on the web ([FL-791](flutter-limitations.md#fl-791)), and the large content viewer on iOS ([FL-025](flutter-limitations.md#fl-025)) are left as limitations | R1, R2, R3, R5: iOS: Toolbars, APG Toolbar, MDN toolbar role, Flutter's AppBar and IconButton documentation, 4.1.2, 2.1.1 | not custom |
 | `good-widgets` | A group of three `IconButton`s put together by hand: `Semantics(container: true, explicitChildNodes: true, label:)` for the group and its name, a `FocusScope` whose node stops the arrow keys at the ends and lets Tab leave (`directionalTraversalEdgeBehavior: stop`, `traversalEdgeBehavior: parentScope`), a `FocusTraversalGroup`, and `Shortcuts` that map the Left and Right arrow keys to `DirectionalFocusIntent` | None: Flutter has no toolbar widget for the body of a screen; `AppBar` is a screen's bar | The toolbar's name on the web, as a group ([FL-790](flutter-limitations.md#fl-790)); the arrow keys on the web, which scroll by default ([FL-791](flutter-limitations.md#fl-791)), and the arrow keys leaving at the ends ([FL-792](flutter-limitations.md#fl-792)); the role and one Tab stop are not filled | R1, R2, R3, R4: APG Toolbar, MDN toolbar role, Flutter's DirectionalFocusIntent and FocusTraversalGroup documentation, 4.1.2, 2.1.1 | custom |
+
+## C17 Carousel
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-widgets` | Nothing: a `PageView` moved by two `OutlinedButton`s through its `PageController`; `Semantics(container: true)` round the carousel and each slide, named by their visible titles; `Semantics(liveRegion: true)` on the visible "Slide 2 of 5"; a focus outline on the buttons through their own `style` | `PageView` | No keys ([FL-463](flutter-limitations.md#fl-463)), filled with the buttons; no count of the slides ([FL-861](flutter-limitations.md#fl-861)), filled with the text; a faint focus tint on Save ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style`; the role description ([FL-860](flutter-limitations.md#fl-860)) is left as a limitation | R1, R2, R6 to R12: iOS Carousels, APG Carousel, 2.5.1, 2.1.1, 4.1.2 | not custom |
+| `good-material` | Nothing: a `CarouselView.weighted` with `flexWeights`, `itemSnapping` and `enableSplash: false`, moved by its `CarouselController`'s `jumpTo`; `ExcludeFocus`, a documented exclusion, round the slides not shown; the rest, the focus outline too, as in `good-widgets` | `CarouselView` | As `good-widgets`, the focus tint ([FL-430](flutter-limitations.md#fl-430)) too, and a slide that is a control by default ([FL-862](flutter-limitations.md#fl-862)), an unseen Tab stop ([FL-864](flutter-limitations.md#fl-864)) and an `animateToItem` that can stop short ([FL-865](flutter-limitations.md#fl-865)), filled with that parameter, the exclusion and `jumpTo` | R1, R2, R6 to R12: as `good-widgets` | not custom |
 
 ## C18 Card
 

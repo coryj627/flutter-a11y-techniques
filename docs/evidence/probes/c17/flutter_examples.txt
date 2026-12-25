@@ -1,0 +1,69 @@
+00:00 +0: good-material
+good-material 320.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 333.3: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 360.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 384.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 393.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 371.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 379.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 411.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 402.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 412.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 448.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 1280.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-material 320 wide, text 1.0: slide height 168, scrolls 16
+good-material 402 wide, text 1.0: slide height 168, scrolls 0
+good-material 320 wide, text 2.0: slide height 344, scrolls 200
+good-material 402 wide, text 2.0: slide height 344, scrolls 24
+00:02 +1: good-widgets
+good-widgets 320.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 333.3: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 360.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 384.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 393.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 371.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 379.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 411.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 402.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 412.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 448.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 1280.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+good-widgets 320 wide, text 1.0: slide height 176, scrolls 8
+good-widgets 402 wide, text 1.0: slide height 176, scrolls 0
+good-widgets 320 wide, text 2.0: slide height 352, scrolls 192
+good-widgets 402 wide, text 2.0: slide height 352, scrolls 16
+00:03 +2: bad-swipe-only
+bad-swipe-only 320.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 333.3: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 360.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 384.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 393.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 371.4: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 379.4: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 411.4: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 402.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 412.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 448.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 1280.0: 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-swipe-only 320 wide, text 1.0: slide height 176, scrolls 8
+bad-swipe-only 402 wide, text 1.0: slide height 176, scrolls 0
+bad-swipe-only 320 wide, text 2.0: slide height 352, scrolls 192
+bad-swipe-only 402 wide, text 2.0: slide height 352, scrolls 16
+00:04 +3: bad-tappable-slides
+bad-tappable-slides 320.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 333.3: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 360.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 384.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 393.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 371.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 379.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 411.4: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 402.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 412.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 448.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 1280.0: 1 2 3 4 5 1 | swipe 2 3 4 5 4 3 | scroll action 4 5 4 3
+bad-tappable-slides 320 wide, text 1.0: slide height 396, scrolls 0
+bad-tappable-slides 402 wide, text 1.0: slide height 372, scrolls 0
+bad-tappable-slides 320 wide, text 2.0: slide height 640, scrolls 152
+bad-tappable-slides 402 wide, text 2.0: slide height 640, scrolls 32
+00:04 +4: All tests passed!

@@ -207,7 +207,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-442](#fl-442) | When a route closes, the framework sends the screen reader back to where it was, after the app's own move, even when that control has been removed | Android | Confirmed in the source; its effect Observed |
 | [FL-460](#fl-460) | A shortcut above a text field takes its key before the field can type it, on the web and on iOS; on Android not on the local emulator, and not shown on CI's, where the letter was lost | Web, iOS; Android not shown | Confirmed |
 | [FL-461](#fl-461) | A text field's done, go, search, or send action takes keyboard focus away and gives it to no control | All | Confirmed |
-| [FL-463](#fl-463) | A `PageView` takes no keyboard focus and has no keys | Android, iOS, Web | Observed |
+| [FL-463](#fl-463) | A `PageView` takes no keyboard focus and has no keys | Android, iOS, Web | Confirmed |
 | [FL-464](#fl-464) | A `Shortcuts`, `CallbackShortcuts`, or `Focus` around plain text makes that text the name of a node holding every control inside it | Web, iOS (Android not looked at) | Confirmed |
 | [FL-480](#fl-480) | A route closes on Escape only when its barrier can be dismissed, and on Back and VoiceOver's escape gesture whether it can or not | All | Confirmed |
 | [FL-481](#fl-481) | Nothing closes an overlay that is not a route, and Back pops the screen under it | All | Confirmed |
@@ -317,6 +317,13 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-860](#fl-860) | Nothing can say "carousel" or "slide": no role description in the framework, and no such role | All (measured on the web) | Confirmed |
+| [FL-861](#fl-861) | `PageView` and `CarouselView` do not say how many slides there are, nor which one is shown | All | Confirmed |
+| [FL-862](#fl-862) | `CarouselView` lays an ink well over every slide by default: each slide is a Tab stop with a tap action that does nothing, and off the web it takes the taps meant for a button in the slide | All | Confirmed |
+| [FL-863](#fl-863) | `TabPageSelector` says "Tab 2 of 5" whatever it stands for, and its dots say nothing | All | Confirmed |
+| [FL-864](#fl-864) | `CarouselView.weighted(flexWeights: [1])` builds the next slide with no width: it is in no tree, and Tab stops on its button all the same | All | Confirmed |
+| [FL-865](#fl-865) | `CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short with frames of 25 ms or more | Android; web and desktop on Android, Windows and Linux | Confirmed |
+| [FL-866](#fl-866) | On the web the element of a sideways `CarouselView` scrolls up and down as well: End, pressed on a button in a slide, can move that element away from the picture, and not the page | Web | Confirmed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -6545,6 +6552,8 @@ yet), **Fixed in x.y** (verified on that version).
   `PopupMenuButton(icon:)` builds an `IconButton`, a button everywhere.
   Asserted by C14 `bad-popup-child` in the widget, Android, iOS and web
   tests and the TalkBack and VoiceOver walks, against `good-popup`.
+- The same in C17: the ink well that `CarouselView` lays over every slide
+  (FL-862) has a tap action and no button role in the widget tests.
 - Upstream issue: not searched yet (D25). This may be intended: `InkWell`
   is an ink response and not a control of a given kind.
 
@@ -7672,18 +7681,25 @@ yet), **Fixed in x.y** (verified on that version).
 
 **A `PageView` takes no keyboard focus and has no keys.**
 
-- Status: Observed, Flutter 3.47.5, in the I04 probe (fixture `q07`): in
-  the Tab order recorded on the web, Android, and iOS, Tab never stopped
-  on the page view. No example and no test in the repo.
-- What happens: the pages change with a swipe. Nothing in the page view
-  takes focus, so no key can reach it; a screen reader's scroll actions
-  were not tried.
+- Status: Confirmed, Flutter 3.47.5. Observed first in the I04 probe
+  (fixture `q07`): in the Tab order recorded on the web, Android, and iOS,
+  Tab never stopped on the page view. Asserted by C17's widget and web
+  tests of `bad-swipe-only`, each written to fail when a key turns the
+  page, with a swipe as the control.
+- What happens: the pages change with a swipe, and with a screen reader's
+  scroll action (C17's widget tests). Nothing in the page view takes focus.
+  With focus on a button in a page, the arrow keys, Page Down, Home and
+  End do not turn it: in Chromium the Right arrow moved a page
+  whose content does not scroll a little, and it sprang back
+  (`docs/evidence/probes/c17/web.txt`).
 - Effect: a keyboard user cannot turn the pages (2.1.1), unless the app
   adds a control or keys for it.
-- Workaround, not built: a `FocusableActionDetector` around the page view
-  with Left and Right mapped to the controller's `previousPage` and
-  `nextPage`, as the I04 examples do for their strip of photos. Left to
-  I14 Scrolling regions and C17 Carousel.
+- Workaround, in the SDK: buttons beside the page view that call the
+  controller's `animateToPage` or `jumpToPage`, "Previous slide" and "Next
+  slide" (C17 `good-widgets`). They are the single tap that 2.5.1 asks for
+  as well. Not built: a `FocusableActionDetector` round the page view with
+  Left and Right mapped to `previousPage` and `nextPage`, as the I04
+  examples do for their strip of photos.
 - Upstream issue: not searched yet (D25).
 
 ## FL-464
@@ -9406,6 +9422,9 @@ yet), **Fixed in x.y** (verified on that version).
   still (no change in any sample) in the probe on every platform. A
   determinate progress indicator (a `value`) does not loop. For a timed
   carousel, the app's own timer is the thing to stop.
+- The same in C17: `good-widgets` reads the request itself and then calls
+  `jumpToPage` in place of `animateToPage`; `bad-no-stop`'s own timer
+  stops for it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-591
@@ -12199,6 +12218,247 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-860
+
+**Nothing can say "carousel" or "slide": no role description in the framework, and no such role.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted by C17's web test "neither
+  group has a role description; plain HTML's have (FL-860)", written to
+  fail when one is there. Sources read: `SemanticsProperties` in
+  `semantics/semantics.dart`, whose texts are a label, a value, an
+  increased and a decreased value, a hint, a tooltip, the hints of the tap
+  actions and an identifier; and the web engine's sources, in which the
+  word `roledescription` is not found. Found in the C17 probe
+  (`docs/evidence/probes/c17/`, `web.txt`).
+- WCAG: none by itself. A carousel is a group and not a control, so 4.1.2
+  does not ask for its role; APG's carousel pattern does.
+- What happens: APG gives the carousel's container `role="region"` or
+  `role="group"` with `aria-roledescription="carousel"`, and each slide
+  `role="group"` with `aria-roledescription="slide"`. In C17's good
+  examples both are `role="group"` with a name and nothing more. In
+  Chromium's accessibility tree the same structure in plain HTML has the
+  role descriptions "carousel" and "slide", and the app's groups have none.
+- Looked for, one by one: `SemanticsRole` has `none`, `tab`, `tabBar`,
+  `tabPanel`, `dialog`, `alertDialog`, `table`, `cell`, `row`,
+  `columnHeader`, `dragHandle`, `spinButton`, `comboBox`, `menuBar`,
+  `menu`, `menuItem`, `menuItemCheckbox`, `menuItemRadio`, `list`,
+  `listItem`, `form`, `tooltip`, `loadingSpinner`, `progressBar`,
+  `hotKey`, `radioGroup`, `status`, `alert`, `complementary`,
+  `contentInfo`, `main`, `navigation` and `region`. `region` is APG's other
+  container, without the word "carousel", and it makes a landmark of it.
+  Neither `PageView` nor `CarouselView` sets a role.
+- Android and iOS: Android's `AccessibilityNodeInfoCompat` has a role
+  description, which Flutter has no way to set. iOS has no trait for a
+  carousel, and the iOS reference's document asks for none.
+- Effect: a screen reader user on the web hears a named group, and not that
+  it holds slides to go through. VoiceOver in Chromium says "Next slide button
+  Recipes of the week group", and on the slide "Herb omelette group"
+  (`docs/evidence/C17/voiceover-web.md`).
+- Workaround: none as a parameter. The word "carousel" in the name would be
+  heard, but it is a name and not a role, and APG asks that the label leave
+  the word out where the role description says it. Not used in C17: its
+  buttons, "Previous slide" and "Next slide", and "Slide 2 of 5" say the
+  word.
+- Upstream issue: not searched yet (D25).
+
+## FL-861
+
+**`PageView` and `CarouselView` do not say how many slides there are, nor which one is shown.**
+
+- Status: Confirmed, Flutter 3.47.5, in widget tests ("FL-861: neither
+  view says how many slides it has", written to fail when a count is
+  there) and in Chromium's page. Found in the C17 probe
+  (`docs/evidence/probes/c17/`).
+- WCAG: none by itself, if a text says it.
+- What happens: the semantics node of a `PageView`, a `CarouselView` and a
+  `CarouselView.weighted` has scroll actions and no `scrollChildCount`. Its
+  `scrollIndex` follows the slide in Flutter's own semantics, but no
+  platform is told: Android's `AccessibilityBridge.java` passes the index on
+  only when there is a count, and the web and iOS engines do not use it. In
+  the page nothing in a good example has
+  `aria-setsize` or `aria-posinset`.
+- What does have a count, tried: a `ListView` with `itemExtent`, and a
+  `CustomScrollView(semanticChildCount: 5)` round a `SliverFillViewport`,
+  both with `PageScrollPhysics`: after one swipe the count is 5 and the
+  index 1. They are not used in C17: such a list keeps the slides beside
+  the shown one built, and Tab went to the button of all five (probe
+  fixture `c23`).
+- Android (Pixel_10a emulator, Android 17): the list of `c23` has a
+  collection of 1 by 5; `PageView` and `CarouselView` have none
+  (`android-tree.txt`).
+- Effect: which slide this is, and of how many, is told only if the app
+  says so.
+- Workaround, in the SDK: a visible text, "Slide 2 of 5", with
+  `Semantics(liveRegion: true)` (C17 `good-widgets`, `good-material`).
+  VoiceOver in Chromium says it when the slide changes
+  (`docs/evidence/C17/voiceover-web.md`).
+- Upstream issue: not searched yet (D25).
+
+## FL-862
+
+**`CarouselView` lays an ink well over every slide by default: each slide is a Tab stop with a tap action that does nothing, and off the web it takes the taps meant for a button in the slide.**
+
+- Status: Confirmed, Flutter 3.47.5, in widget tests as Android and as iOS
+  and in Chromium; asserted by C17's widget test "FL-862: by default a
+  slide is a stop that does nothing, and its ink well takes the taps meant
+  for a button in it, and the drags meant for its scroll view" and by its
+  tests of `bad-tappable-slides`. Framework source read:
+  `material/carousel.dart`, where `enableSplash` is true by default and
+  stacks a `Material` with an `InkWell` over the slide, whose `onTap` calls
+  `widget.onTap?.call(index)`: a tap action also when `onTap` is null.
+  Found in the C17 probe (fixtures `c01`, `c02`).
+- WCAG: 4.1.2 Name, Role, Value, and 2.4.3 Focus Order as context: a thing
+  that is no control is offered as one.
+- What happens, with slides of text: each has a tap action and takes
+  keyboard focus, and Enter, Space and a tap do nothing. In the page it is
+  `role="button"` (FL-006); off the web it has no button role (FL-401).
+- With a button in the slide: off the web a tap on the button goes to the
+  ink well, and the button does nothing; Tab and Enter reach it. In
+  Chromium a mouse click on it did press it, and the slide was a
+  `role="group"` with a Tab stop.
+- With a scroll view in the slide: a finger's drag meant for it goes to the
+  ink well too, and does not scroll it (widget tests).
+- Effect: a screen reader or keyboard user is offered a control that does
+  nothing, on every slide; on iOS a keyboard user only, since VoiceOver
+  reads the slide as plain text. In Chromium VoiceOver says "button" after
+  the slide's text (C17 `bad-tappable-slides`). And off the web a button in a
+  slide cannot be tapped.
+- Workaround, in the SDK: `enableSplash: false` (C17 `good-material`), or
+  an `onTap` that does something, for a carousel whose slides are controls.
+- Upstream issue: not searched yet (D25).
+
+## FL-863
+
+**`TabPageSelector` says "Tab 2 of 5" whatever it stands for, and its dots say nothing.**
+
+- Status: Confirmed, Flutter 3.47.5, in widget tests ("FL-863:
+  TabPageSelector says ...", written to fail when it says something else)
+  and in Chromium's page. Framework source read: `material/tabs.dart`,
+  where the row of dots has a `Semantics(label:)` with
+  `MaterialLocalizations.tabLabel`, which `flutter_localizations`
+  translates; the widget has no parameter for it. Found in the C17 probe
+  (fixture `c09`).
+- WCAG: 1.1.1 for the dots alone.
+- What happens: the row is one text node, with no role, no action and no
+  live region. A `TabPageSelectorIndicator`, one dot, has no semantics: a
+  row of them says nothing (C17 `bad-dots-only`).
+- Effect: under a carousel, a screen reader user hears of a tab where there
+  is none, and is not told when it changes. On Android 17 and iOS 27.2 the
+  row is a plain text, "Tab 2 of 5", as well (`android-tree.txt`,
+  `ios.txt`).
+- Workaround, in the SDK: a visible text, "Slide 2 of 5" (C17's good
+  examples). `ExcludeSemantics` round the dots, with that text beside
+  them, was not tried.
+- Upstream issue: not searched yet (D25).
+
+## FL-864
+
+**`CarouselView.weighted(flexWeights: [1])` builds the next slide with no width: it is in no tree, and Tab stops on its button all the same.**
+
+- Status: Confirmed, Flutter 3.47.5, for `CarouselView.weighted(flexWeights:
+  [1])`, the form its documentation gives for one whole slide at a time;
+  asserted by C17's widget test "FL-864: ...", with a `PageView` as the
+  control in the same test, written to fail when the stop is gone; and
+  measured in Chromium (`docs/evidence/probes/c17/`, `web_enter.txt`,
+  fixture `c03`). Framework source read: `material/carousel.dart`, whose
+  weighted sliver lays out children until the view is full and goes on to
+  one more, whose extent is then 0.
+- WCAG: 2.4.3 Focus Order, 2.4.7 Focus Visible.
+- What happens: with a button in each slide, Tab goes from slide 1's button
+  to slide 2's, which is drawn 0 pixels wide at the view's far edge and has
+  no semantics node. Enter there presses it: slide 2 is saved while slide 1
+  is shown. In Chromium the browser's focus stays on slide 1's button
+  meanwhile. On Android 17 Flutter's focus is on slide 2's button too, and
+  no node of slide 2 is in the tree (`android-tree.txt`).
+- The other forms (`flutter_forms.txt`; view 368 and 379.4 wide): the same
+  with `infinite: true` and without `itemSnapping`. With more than one
+  weight (`[1, 1]`, `[7, 1]`, `[1, 7, 1]`, `[3, 2, 1]`) and with
+  `itemExtent: 200` the next slide's button is a stop too, and is in view.
+  With `itemExtent: double.infinity`, and in a `PageView`, there is no such
+  stop.
+- Effect: a keyboard user's focus is on nothing they can see, and the next
+  key acts on a slide that is not shown.
+- Workaround, in the SDK: `ExcludeFocus(excluding:)` round each slide that
+  is not shown (C17 `good-material`), or a `PageView` (`good-widgets`).
+- Upstream issue: not searched yet (D25).
+
+## FL-865
+
+**`CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short with frames of 25 ms or more.**
+
+- Status: Confirmed, Flutter 3.47.5, for
+  `CarouselView.weighted(flexWeights: [1])`, in widget tests; asserted by
+  C17's "FL-865: ...", run as every platform, with a `PageView` as the
+  control in the same test, written to fail when slide 5 is reached. Not
+  tried on a phone. Framework source read: `material/carousel.dart`, whose
+  sliver asks for `estimateMaxScrollOffset`, and `widgets/sliver.dart`
+  (`_extrapolateMaxScrollOffset`), which takes the average extent of the
+  children that are built; the next slide, built with no width (FL-864),
+  halves it. Found in the C17 probe (`docs/evidence/probes/c17/`,
+  `flutter_frames.txt`).
+- Platforms: Android, and the web and the desktop on Android, Windows and
+  Linux. On iOS and macOS the end is as small, but their bouncing physics
+  lets the animation pass it, so slide 5 is reached, which the same test
+  asserts. In Chromium slide 5 was reached at five widths (`web_end.txt`),
+  but on a Mac, so that run could not show the fault.
+- WCAG: none by itself; an app whose text says "Slide 5 of 5" while slide 4
+  is shown gives wrong information.
+- What happens: five slides end four widths away, and on slide 1 the view
+  says one and a half. The end grows as the view moves, so how far it moves
+  in one frame decides whether it runs into the end.
+  `animateToItem(4)` from slide 1, at every one of 12 widths: with steady
+  frames of 8, 16 and 20 ms it reaches slide 5; with 25, 33 and 50 ms it
+  stops at slide 4, so a screen drawn 30 times a second has the fault every
+  time; with 100 ms it stops at slide 3 or 2. Among frames of 16 ms one late
+  one can do it: of four points in the animation, a frame of 50 ms at one of
+  them, or of 100 ms at three, made it stop short.
+- What is right: `animateToItem` to the next slide, with frames of up to
+  50 ms; `jumpTo` over four widths, with frames of up to 100 ms; swipes, at
+  505 widths in widget tests, with a finger that moves and frames of 16 ms
+  (`flutter_slow_swipe.txt`), and on Android 17 (`android-swipes.txt`).
+  `PageView` is right in all of them.
+- The other forms, asked for slide 5 in one go: `[1, 1]`, `[1, 7, 1]` and
+  `itemExtent: 200` get there at both frame lengths; `[3, 2, 1]` with frames
+  of 16 ms and not of 100 ms; `[7, 1]` with neither (`flutter_forms.txt`,
+  `flutter_forms_16ms.txt`). `itemExtent: double.infinity` gets there. At 43
+  of 566 widths, 379.43 among them, slide 3 is still in the
+  semantics tree while the view stands exactly on slide 4
+  (`flutter_extent.txt`, frames of 16 ms).
+- Effect: on a device that draws 30 frames a second or fewer, a button that
+  goes from the first slide to the last ends on another.
+- Workaround, in the SDK: `jumpTo`, one width a slide (C17
+  `good-material`), or a `PageView` (`good-widgets`).
+- Upstream issue: not searched yet (D25).
+
+## FL-866
+
+**On the web the element of a sideways `CarouselView` scrolls up and down as well: End, pressed on a button in a slide, can move that element away from the picture, and not the page.**
+
+- Status: Confirmed, Flutter 3.47.5, for `CarouselView.weighted(flexWeights:
+  [1])` in Chromium; asserted by C17's web test "at 200% text End from Save
+  ... (FL-866)", with a `PageView` as the control, written to fail when the
+  element no longer scrolls up and down. Engine source read:
+  `engine/semantics/scrollable.dart`, which gives the element of a sideways
+  scroll view `overflow-x: scroll` and leaves `overflow-y` unset, and a
+  browser makes that `auto`. By the source it is so for any sideways scroll
+  view that has a scroll element; only `CarouselView` was measured. A
+  `PageView` has no such element.
+- WCAG: none by itself; 2.1.1 as context.
+- What happens, in a window of 320 by 640 with text at 200%: the slide is cut
+  off by the window's edge, and what is in the element is higher than the
+  element. With focus on the slide's button, End moves the element's content
+  up (more than 20 pixels in the web test), while the picture and the page
+  stay. A second End scrolls the page. It depends on where the slide is cut
+  off: in the probe's page (`web_keys.txt`, `e01`) the first End moved the
+  page.
+- Effect: End seems to do nothing the first time, and until the page is
+  scrolled the elements a screen reader and a pointer use are not where the
+  picture shows them.
+- Workaround: none as a parameter. A `PageView` (C17 `good-widgets`). C17's
+  `good-material` keeps the fault, which was seen only with large text in a
+  small window.
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 

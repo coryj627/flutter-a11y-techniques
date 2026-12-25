@@ -1,0 +1,7 @@
+weighted quick: 0 of 505 widths not on slide 5 after four swipes: 
+weighted slow: 0 of 505 widths not on slide 5 after four swipes: 
+infinite quick: 0 of 505 widths not on slide 5 after four swipes: 
+infinite slow: 0 of 505 widths not on slide 5 after four swipes: 
+page quick: 0 of 505 widths not on slide 5 after four swipes: 
+page slow: 0 of 505 widths not on slide 5 after four swipes: 
+02:27 +6: All tests passed!

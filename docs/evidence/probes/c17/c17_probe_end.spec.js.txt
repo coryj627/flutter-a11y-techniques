@@ -1,0 +1,21 @@
+// C17 probe on the web (kept as docs/evidence/probes/c17/c17_probe_end.spec.js.txt):
+// does animateToItem(4) reach slide 5 in the browser. Previous is clicked on
+// slide 1: c19 (CarouselView.weighted(flexWeights: [1]), animateToItem) and
+// c13 (PageView, animateToPage, the control). Prints what it reads.
+import { test } from '@playwright/test';
+
+for (const id of ['c19', 'c13']) {
+  for (const width of [375, 412, 443, 500, 1280]) {
+    test(`${id} ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/#/${id}`);
+      await page.locator(`[flt-semantics-identifier="${id}-log"]`).waitFor();
+      await page.waitForTimeout(900);
+      await page.locator(`[flt-semantics-identifier="${id}-previous"]`).click();
+      await page.waitForTimeout(1500);
+      const t = (n) => page.locator(`[flt-semantics-identifier="${id}-${n}"]`).textContent();
+      const save = await page.locator(`[flt-semantics-identifier^="${id}-save"]`).evaluateAll((l) => l.map((e) => e.textContent));
+      console.log(`C17PROBE ${id} ${width} wide, Previous on slide 1: says "${await t('live')}", slide shown has ${JSON.stringify(save)}; ${await t('pixels')}; ${await t('log')}`);
+    });
+  }
+}

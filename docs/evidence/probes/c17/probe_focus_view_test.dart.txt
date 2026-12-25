@@ -1,0 +1,69 @@
+// Copy to test/probe/ to run. Where focus is seen after Tab and Shift+Tab,
+// 320 by 640, frames of 16 ms: the control's size, and the part of it inside
+// every scroll view and the screen; then each up-and-down view's offset.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/techniques/c17_carousel/c17_carousel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import '../support/examples.dart';
+
+final _open = exampleOpener(c17Carousel);
+Future<void> settle(WidgetTester t) => t.pumpAndSettle(const Duration(milliseconds: 16));
+
+String where(WidgetTester t, String slug) {
+  final f = FocusManager.instance.primaryFocus!;
+  final texts = <String>[];
+  void visit(Element e) { final w = e.widget; if (w is Text) texts.add(w.semanticsLabel ?? w.data ?? ''); e.visitChildren(visit); }
+  (f.context! as Element).visitChildren(visit);
+  final box = f.context!.findRenderObject()! as RenderBox;
+  final whole = box.localToGlobal(Offset.zero) & box.size;
+  var seen = whole.intersect(Offset.zero & t.view.physicalSize / t.view.devicePixelRatio);
+  for (RenderObject? r = box.parent; r != null; r = r.parent) {
+    if (r is RenderAbstractViewport && r is RenderBox) { final b = r as RenderBox; seen = seen.intersect(b.localToGlobal(Offset.zero) & b.size); }
+  }
+  final h = seen.height < 0 ? 0 : seen.height, w = seen.width < 0 ? 0 : seen.width;
+  return '${texts.length == 1 ? texts.single : "($texts)".substring(0, "($texts)".length.clamp(0, 40))}: size ${whole.width.round()}x${whole.height.round()}, seen ${w.round()}x${h.round()}';
+}
+
+String offs(WidgetTester t) => t.stateList<ScrollableState>(find.byType(Scrollable)).where((s) => s.axisDirection == AxisDirection.down)
+    .map((s) => '${s.position.pixels.round()}/${s.position.maxScrollExtent.round()} of ${s.position.viewportDimension.round()}').join(', ');
+
+
+Future<void> tab(WidgetTester t, {bool back = false}) async {
+  if (back) await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await t.sendKeyEvent(LogicalKeyboardKey.tab);
+  if (back) await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await settle(t);
+}
+
+void main() {
+  for (final slug in ['good-widgets', 'good-material']) {
+    for (final scale in [1.0, 1.3, 1.5, 2.0, 3.0]) {
+      final cases = <String, Future<void> Function(WidgetTester)>{
+        'fresh, Shift+Tab from Back': (t) async { await tab(t); await tab(t, back: true); },
+        'on Next, page and slide put to the top, Tab': (t) async { await tab(t); await tab(t); await tab(t); put(t, 0); await settle(t); await tab(t); },
+        'on Next, page and slide put to the end, Tab': (t) async { await tab(t); await tab(t); await tab(t); put(t, 1); await settle(t); await tab(t); },
+        'on Save, page and slide put to the top, Shift+Tab': (t) async { for (var i = 0; i < 4; i++) { await tab(t); } put(t, 0); await settle(t); await tab(t, back: true); },
+        'on Previous, page put to the end, Tab': (t) async { await tab(t); await tab(t); put(t, 1); await settle(t); await tab(t); },
+        'on Save, page at the end, Tab, Tab': (t) async { for (var i = 0; i < 4; i++) { await tab(t); } put(t, 1); await settle(t); await tab(t); await tab(t); },
+      };
+      for (final MapEntry(key: what, value: go) in cases.entries) {
+        testWidgets('$slug $scale $what', (t) async {
+          t.view.devicePixelRatio = 1; t.view.physicalSize = const Size(320, 640);
+          addTearDown(t.view.reset);
+          await _open(t, slug, textScale: scale);
+          await go(t);
+          debugPrint('$slug | $scale | $what | ${where(t, slug)} | ${offs(t)}');
+        }, variant: TargetPlatformVariant({TargetPlatform.android}));
+      }
+    }
+  }
+}
+
+/// Every up-and-down view to its start (0) or its end (1), as the wheel does.
+void put(WidgetTester t, double part) {
+  for (final s in t.stateList<ScrollableState>(find.byType(Scrollable))) {
+    if (s.axisDirection == AxisDirection.down) s.position.jumpTo(part * s.position.maxScrollExtent);
+  }
+}
