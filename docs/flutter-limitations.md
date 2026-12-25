@@ -92,8 +92,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-046](#fl-046) | `RadioGroup` has no label parameter: it is named by text inside it, and a label around it misses | All | Confirmed |
 | [FL-047](#fl-047) | A radio button is a button for VoiceOver on iOS, and a hand-built one has no state there | iOS | Confirmed (source read) |
 | **FL-048 to FL-069** | Work outside the waves | | |
-| [FL-048](#fl-048) | An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back | iOS; Android by its source, not run | Confirmed |
-| [FL-049](#fl-049) | On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, until the app is started again | iOS | Confirmed |
+| [FL-048](#fl-048) | An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back | iOS (Android not tested) | Confirmed |
+| [FL-049](#fl-049) | On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, which then does not come back by itself | iOS | Confirmed |
 | **FL-070 to FL-099** | Wave 10, the limitation entries | | |
 | **FL-100 to FL-199** | Wave 1, forms | | |
 | [FL-100](#fl-100) | TalkBack says "checked" as well as "on" for a switch that is on | Android | Confirmed; cause not found |
@@ -2225,7 +2225,7 @@ yet), **Fixed in x.y** (verified on that version).
 **An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back.**
 
 - Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
-  the iOS simulator (26.5 on CI, 27.2 locally). Android: source read only.
+  the iOS simulator (26.5 on CI, 27.2 locally). Android was not tested.
   Found while looking into F15's iOS tests, which failed now and then on CI
   ([probe](evidence/probes/ios-lost-input/README.md)).
 - WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
@@ -2238,12 +2238,13 @@ yet), **Fixed in x.y** (verified on that version).
 - Cause, from the source: an `OverlayPortal`'s child is painted in the
   overlay but sent, off the web, as a child in traversal order of the widget
   it hangs from (`semantics/semantics.dart`). When that widget leaves the
-  tree, the engine drops all that hung from it, the overlay's nodes with it
-  (`accessibility_bridge.mm`, `AccessibilityBridge.java`). When the widget
+  tree, the iOS engine, which keeps only what the root reaches in traversal
+  order, drops all that hung from it, the overlay's nodes with it
+  (`accessibility_bridge.mm`). When the widget
   comes back, the framework sends it again, but not the overlay's nodes:
   they never left the framework's own tree, so they are not marked as
   changed. The widget then names a child that the engine does not have.
-- Seen with, in widget tests that kept the engine's list of nodes beside
+- Seen with, in widget tests that kept the iOS engine's list of nodes beside
   what the framework sent: `MenuAnchor`, a plain `OverlayPortal`,
   `Autocomplete` and an editable `DropdownMenu`.
 - What makes the widget leave: `ExcludeSemantics` or `Visibility` switched
@@ -2257,25 +2258,27 @@ yet), **Fixed in x.y** (verified on that version).
   update.
 - Effect: a screen reader user has a menu or list open that they cannot
   reach, and is told nothing. On iOS the whole app can go too (FL-049).
-- Reproduce: open a `MenuAnchor`'s menu, put its button under
-  `ExcludeSemantics(excluding: true)` for one frame, and read the screen
-  with VoiceOver.
+- Reproduce: open a `MenuAnchor`'s menu, put the whole `MenuAnchor`, not
+  only the button its builder makes, under `ExcludeSemantics(excluding:
+  true)` for one frame, and read the screen with VoiceOver.
 - It comes back when the menu is closed and opened again (widget test
   only).
 - Workaround, in the SDK: none for all cases. `Scaffold(
   resizeToAvoidBottomInset: false)` kept the body in the tree in the widget
   test of the keyboard case; the keyboard can then cover the page. An app
   that hides the widget itself can close its overlay first (not tested).
-- Android: the engine makes an empty node with the missing child's own id
-  (`getOrCreateSemanticsNode`), so by its source the overlay's items are
-  lost there too, and nothing more. Not run on a device. The web keeps the
-  overlay where it is painted and is not affected, by the source.
+- Android: not tested. Its engine keeps what the root reaches in traversal
+  order or in hit-test order (`updateRecursively` in
+  `AccessibilityBridge.java`), and the overlay stays in the second, so it
+  may keep the overlay's nodes. The web, by the source, keeps the overlay
+  where it is painted, not under the widget it hangs from; not tested
+  either.
 - Upstream issue: two web searches found none; the tracker is not searched
   yet (D25).
 
 ## FL-049
 
-**On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, until the app is started again.**
+**On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, which then does not come back by itself.**
 
 - Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
   the iOS simulator (26.5 on CI, 27.2 locally). Not checked on an iPhone.
@@ -2301,10 +2304,14 @@ yet), **Fixed in x.y** (verified on that version).
   by itself, and in no other. Not every such update does it: of 24 on a
   screen of Flutter's own widgets on iOS 27.2, 16 of them on pages of
   different lengths, one did. Which will do it was not worked out.
-- It does not come back: not in 45 seconds, nor after a key, a tap, Home
-  and back, a layout-changed or screen-changed notification, or setting the
-  view's `accessibilityElements` again. The next launch has it.
-- Effect: VoiceOver has no element of the app left to read. On the iOS 27.2
+- It did not come back in what was tried: 45 seconds, a key, a tap, Home
+  and back, a layout-changed or screen-changed notification, and setting the
+  view's `accessibilityElements` again. The next launch has it. On an iPhone
+  turning VoiceOver off and on may bring it back: by the source, Flutter
+  then drops its tree and builds it again. This was not tested, and cannot
+  be on the simulator, where Flutter always keeps the tree on
+  (`onAccessibilityStatusChanged` in `FlutterViewController.mm`).
+- Effect: VoiceOver has no element of the page left to read. On the iOS 27.2
   simulator, on a screen of Flutter's own widgets with a menu open, the tree
   went about three seconds after VoiceOver was switched on. Each of the
   eighteen moves to the next element after that said only "Flutter A11Y
@@ -2313,8 +2320,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: as FL-048, with different numbers of elements on the page until
   the tree goes; or send with `FlutterView.updateSemantics` an update in
   which a node names a child that was never sent.
-- Workaround, in the SDK: none once it has happened. Before it, those of
-  FL-048.
+- Workaround, in the SDK: none found once it has happened. Before it, those
+  of FL-048.
 - Upstream issue: two web searches found none; the tracker is not searched
   yet (D25).
 
