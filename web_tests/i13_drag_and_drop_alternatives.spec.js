@@ -7,7 +7,7 @@
 // release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL as WALKED, ROWS, judge } from './vo/i13_vo_walks.js';
+import { ALL as WALKED, ROWS, commands, judge, recordRow } from './vo/i13_vo_walks.js';
 
 const TRAILS = ['Lake loop', 'Mill path', 'Fern walk', 'Ridge way'];
 const START = TRAILS.join(', ');
@@ -400,9 +400,104 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('good-material', 'button', [NOTIFICATION])).toBe('incomplete');
   });
 
+  test('a finished capture that is silent is wrong, but not after a hint alone, which may be the row before\'s', () => {
+    expect(verdict('good-material', 'button', [])).toBe('wrong');
+    expect(verdict('good-material', 'button', [HINT])).toBe('incomplete');
+    // After a move that arrived, a hint shows that VoiceOver spoke, and not
+    // of the new place.
+    expect(verdict('good-material', 'step', [], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'step', [HINT], { state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'button', [HINT, 'Move Lake loop down button'])).toBe('right');
+  });
+
+  test('the order counts, and a phrase said twice is wrong, also after a notification', () => {
+    const two = ['Lake loop is now 2 of 4', 'Move Lake loop down button'];
+    expect(verdict('good-material', 'step', two, { state: stepped })).toBe('right');
+    expect(verdict('good-material', 'step', [two[1], two[0]], { state: stepped })).toBe('right');
+    const mixed = `Lake loop is now 2 of 4 ${NOTIFICATION}`;
+    for (const first of [[], [NOTIFICATION], [mixed]]) {
+      expect(verdict('good-material', 'step', [...first, two[0], two[1], two[0]], { state: stepped })).toBe('wrong');
+      expect(verdict('bad-actions-only', 'walk', [...first, 'Mill path', 'Lake loop', 'Fern walk', 'Ridge way', 'Nothing moved yet'])).toBe('wrong');
+    }
+  });
+
+  test('a new place that is said although nothing moved is wrong', () => {
+    expect(verdict('good-material', 'step', ['Lake loop is now 2 of 4'], { state: lost })).toBe('wrong');
+  });
+
+  /**
+   * Runs the step row with a command that takes `takes` ms and fails if
+   * `fails`. `says` lists what VoiceOver says, [ms since the command was
+   * given, phrase]; the command, the reads and the waits move the clock. Returns the verdict,
+   * null if the row threw, the error, and the last record held or printed.
+   */
+  const slowStep = async (says, { fails = false, takes = 2000 } = {}) => {
+    let t = 0;
+    let sent = null;
+    let over = false;
+    const records = [];
+    // Lets whatever else is due run first, as a real wait or read does.
+    const tick = () => new Promise((done) => { setImmediate(done); });
+    const act = async () => {
+      sent = t;
+      for (; t < sent + takes && !over; t += 1) await tick();
+      if (fails) throw new Error('AppleScript failed');
+    };
+    let row = null;
+    let error = null;
+    try {
+      row = await recordRow({
+        browser: 'chromium', slug: 'good-material', key: 'step', before: 'a phrase', act,
+        read: async () => { await tick(); t += 20; return says.filter(([at]) => sent !== null && t >= sent + at).at(-1)?.[1] ?? 'a phrase'; },
+        wait: async (ms) => { await tick(); t += ms; }, readState: async () => stepped,
+        log: { hold: (_, line) => records.push(line), print: (line) => records.push(line) }, ms: 3000, now: () => t,
+      });
+    } catch (e) { error = e; }
+    over = true;
+    return { verdict: row?.verdict ?? null, error, record: records.at(-1) };
+  };
+  const PLACE = 'Lake loop is now 2 of 4';
+
+  test('what VoiceOver says and replaces while a command runs is seen', async () => {
+    expect((await slowStep([[100, 'Back button'], [1000, PLACE]])).verdict).toBe('wrong');
+    expect((await slowStep([[100, PLACE], [1000, HINT]])).verdict).toBe('right');
+    expect((await slowStep([[100, HINT], [1000, PLACE]])).verdict).toBe('right');
+  });
+
+  test('the listening time is counted from the end of the command', async () => {
+    const row = await slowStep([[4800, PLACE]]);
+    expect(row.verdict).toBe('right');
+    expect(row.record).not.toContain('later: ');
+  });
+
+  test('a command that fails leaves what was heard held, and its error is thrown', async () => {
+    const bad = await slowStep([[100, 'Back button'], [1000, PLACE]], { fails: true });
+    expect(bad.error.message).toBe('AppleScript failed');
+    expect(bad.record).toContain('[verdict wrong]');
+    // Said as it fails, whether a read or a wait is under way: the read
+    // after that hears it.
+    for (let takes = 2000; takes < 2080; takes += 10) {
+      expect((await slowStep([[takes, 'Back button']], { fails: true, takes })).record, `${takes} ms`).toContain('[verdict wrong]');
+    }
+    const good = await slowStep([[100, PLACE]], { fails: true });
+    expect(good.error.message).toBe('AppleScript failed');
+    expect(good.record).toContain('[verdict incomplete]');
+  });
+
+  test('both commands of the walks are given without Guidepup\'s own reads', async () => {
+    const sent = [];
+    const command = commands({ act: async (o) => sent.push(['act', o]), next: async (o) => sent.push(['next', o]) });
+    await command.activate();
+    await command.next();
+    expect(sent).toEqual([['act', { capture: false }], ['next', { capture: false }]]);
+  });
+
   test('late speech makes a row worse and never supplies what is missing', () => {
     expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: ['Back button'] })).toBe('wrong');
-    expect(verdict('good-material', 'step', ['Move Lake loop down button'], { late: ['Lake loop is now 2 of 4'], state: stepped })).toBe('incomplete');
+    expect(verdict('good-material', 'step', ['Move Lake loop down button'], { late: ['Lake loop is now 2 of 4'], state: stepped })).toBe('wrong');
+    expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: ['Move Lake loop down button'] })).toBe('wrong');
+    expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: [HINT] })).toBe('right');
+    expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: [NOTIFICATION] })).toBe('right');
   });
 
   test('a walk reads every trail and no control', () => {
@@ -414,10 +509,11 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('bad-drag-only', 'walk', lists)).toBe('right');
   });
 
-  test('every row requires only what it allows', () => {
-    for (const rows of Object.values(ROWS)) for (const row of Object.values(rows)) {
-      expect(row.required.length).toBeGreaterThan(0);
-      expect(row.allowed.length).toBeGreaterThan(0);
+  test('every list of every row requires something, and the same as the row\'s other lists', () => {
+    const required = (list) => list.filter((i) => i.required).map((i) => i.form.source).sort();
+    for (const rows of Object.values(ROWS)) for (const { lists } of Object.values(rows)) {
+      expect(required(lists[0]).length).toBeGreaterThan(0);
+      for (const list of lists) expect(required(list)).toEqual(required(lists[0]));
     }
   });
 });

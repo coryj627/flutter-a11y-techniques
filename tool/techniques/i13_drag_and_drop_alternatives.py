@@ -77,6 +77,9 @@ VOICEOVER_WEB_METHOD = (
     "command (VO-Space) and VoiceOver's phrases over the next five seconds are read, with the "
     "status line and the name of the element with DOM focus, read in one browser call (`step`). "
     "In `bad-actions-only` and `bad-drag-only`, which have no control, VO-Right goes from the "
-    "heading Example to the status line (`walk`). VoiceOver's last phrase is read every 50 ms; "
-    "what it says after a capture ended is judged with that row, and marked `later`"
+    "heading Example to the status line (`walk`). VoiceOver's last phrase is read every "
+    "50 ms from the moment a command is given, while it runs and after it. The page speech of a "
+    "row must be what the row expects, in order, each phrase once. A capture that has ended is "
+    "judged by itself first, silence included; what is said after it is marked `later`, and can "
+    "make the row worse but never better. VoiceOver's hints are shown and not judged"
 )

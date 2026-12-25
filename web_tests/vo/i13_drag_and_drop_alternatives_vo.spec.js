@@ -14,7 +14,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, ROWS, abortedRecord, recordRow } from './i13_vo_walks.js';
+import { ALL, ROWS, abortedRecord, commands, recordRow } from './i13_vo_walks.js';
 
 const status = (page, slug) => page.locator(`[flt-semantics-identifier="i13-${slug}-status"]`);
 
@@ -43,6 +43,7 @@ for (const slug of ALL) {
     // VoiceOver's cursor on the heading above the example.
     await page.getByRole('heading', { name: 'Example', level: 2 }).click();
     await waitUntilQuiet(page, 2000, 10000);
+    const command = commands(voiceOver);
     const button = (name) => page.getByRole('button', { name, exact: true });
     const acts = {
       radio: () => page.getByRole('radio', { name: 'Lake loop', exact: true }).focus(),
@@ -53,9 +54,9 @@ for (const slug of ALL) {
           window.i13Clicked = false;
           window.addEventListener('click', () => { window.i13Clicked = true; }, { capture: true, once: true });
         });
-        await voiceOver.act();
+        await command.activate();
       },
-      walk: () => voiceOver.next(),
+      walk: command.next,
     };
     let before = await lastPhrase();
     const results = {};

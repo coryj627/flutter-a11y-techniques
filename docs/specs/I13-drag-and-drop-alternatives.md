@@ -169,4 +169,5 @@ the output of each platform.
 
 **Not done yet.** Android before 17; a real hardware keyboard on Android and
 iOS; Switch Access and Switch Control; VoiceOver's actions on iOS; VoiceOver
-in WebKit; a horizontal list; right-to-left.
+on the web, whose walk is written and tested but not recorded; a horizontal
+list; right-to-left.
