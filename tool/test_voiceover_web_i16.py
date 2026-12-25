@@ -55,9 +55,32 @@ REFUSED = ["radio button", "pop up button", "menu button", "toggle button", "dis
            "button", "link", "slider", "switch", "tab", "zebra"]
 
 
+# Every sentence on how to act that a committed recording holds, sorted by
+# the rows it may be heard on after their own words, and some made up.
+COMMAND = ", press Control-Option-Space."
+AROUND = ["To exit this web area, press Control-Option-Shift-Up Arrow.", "To exit this group, press Control-Option-Shift-Up Arrow.",
+          "To interact with items in this group, press Control-Option-Shift-Down Arrow.",
+          "Press Control-Option-Command-Slash to bring up the more content menu."]
+IN_LIST = ["To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow."]
+CLICK = "To click this button" + COMMAND
+NEVER = ["To select or deselect this checkbox" + COMMAND, "To toggle this switch" + COMMAND,
+         "To choose this menu item" + COMMAND, "To select this option" + COMMAND,
+         "To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
+         # Recorded, and no hint that the pattern takes out: speech.
+         "To enter text in this field, type.", "To close this menu, press Escape.",
+         # Made up.
+         "To stroke this zebra" + COMMAND, "To click this text" + COMMAND, "To click this group" + COMMAND,
+         "To click" + COMMAND, "To exit this button" + COMMAND, "To exit this dialog" + COMMAND,
+         "To click this button in this group" + COMMAND]
+
+
+def is_button(slug, row):
+    return row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current")
+
+
 def own_hint(slug, row):
     """A hint that names the role the row has."""
-    if row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current"):
+    if is_button(slug, row):
         return HINT
     return f"You are currently on a {ROLE_OF[row]}, inside of web content." + LEAVE
 
@@ -149,9 +172,9 @@ class WholePhrasesOnly(unittest.TestCase):
                 m = re.match(r"You are currently on a ([a-z ]+?(?: level 1)?)(?=[.,])", hint)
                 role = m and m[1]
                 self.assertEqual(judge("good-material", "text", ["Three cans are in stock.", hint]),
-                                 "right" if role in (None, "selectable text") else "wrong")
+                                 "right" if role == "selectable text" else "wrong")
                 self.assertEqual(judge("good-material", "garden", ["Garden button 2 of 3 " + hint]),
-                                 "right" if role in (None, "button", "group") else "wrong")
+                                 "right" if role in ("button", "group") else "wrong")
                 self.assertEqual(judge("good-material", "garden", ["Garden button " + hint]), "wrong")
                 self.assertEqual(judge("good-material", "garden", [hint + " Garden button 2 of 3"]), "right")
                 self.assertEqual(judge("good-material", "garden", [hint + " Back button"]), "wrong")
@@ -160,9 +183,8 @@ class WholePhrasesOnly(unittest.TestCase):
         calls = []
         for slug in SLUGS:
             for row, lists in EXPECTED[slug].items():
-                button = row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current")
                 for role in NO_CONTROL + REFUSED:
-                    if button:
+                    if is_button(slug, row):
                         ok = role in ("button", "group")
                     elif row in OPEN_ROWS:
                         ok = role in NO_CONTROL
@@ -170,6 +192,37 @@ class WholePhrasesOnly(unittest.TestCase):
                         ok = role == {"title": "heading level 1", "text": "selectable text"}[row]
                     hint = f"You are currently on a {role}, inside of web content."
                     calls += [[slug, row, own, hint, ok] for own, in lists]
+        self.assert_each(calls)
+
+    def test_every_recorded_sentence_on_how_to_act(self):
+        calls = []
+        for slug in SLUGS:
+            for row, lists in EXPECTED[slug].items():
+                button = is_button(slug, row)
+                sorted_ = [(h, True) for h in AROUND] + [(h, not button and row in OPEN_ROWS) for h in IN_LIST]
+                sorted_ += [(CLICK, button)] + [(h, False) for h in NEVER]
+                calls += [[slug, row, own, hint, ok] for hint, ok in sorted_ for own, in lists]
+        self.assert_each(calls)
+        # A notification's own is no hint of the page: never judged, and never right.
+        menu = "To open the notifications menu, press Control-Option-N."
+        self.assertEqual(judge("good-material", "current", ["Watering cans", menu]), "incomplete-notification")
+
+    def test_the_place_and_what_it_is_inside_of(self):
+        places = {"home": "1 of 3", "garden": "2 of 3", "current": "3 of 3"}
+        calls = []
+        for slug in SLUGS:
+            for row, lists in EXPECTED[slug].items():
+                role = "button" if is_button(slug, row) else ROLE_OF[row]
+                claims = [(f"{role}, {p}", places.get(row) == p) for p in ("1 of 3", "2 of 3", "3 of 3", "3 of 5")]
+                claims += [(f"{role}, inside of {where}", ok) for where, ok in
+                           [("web content", True), ("a web area", True), ("a group", True), ("a list", True),
+                            ("a navigation", True), ("a dialog", False), ("an alert dialog", False),
+                            ("a button", False), ("a zebra", False)]]
+                calls += [[slug, row, own, f"You are currently on a {claim}.", ok] for claim, ok in claims for own, in lists]
+        self.assert_each(calls)
+
+    def assert_each(self, calls):
+        """[slug, row, own words, sentence, whether it may follow them], in every way it can be heard."""
         got = json.loads(node("""
 const out = [];
 for (const [s, r, own, hint, ok] of %s) {
@@ -179,6 +232,7 @@ for (const [s, r, own, hint, ok] of %s) {
     'after a notification': w.judge(s, r, [own, %s, hint]).verdict };
   for (const [how, v] of Object.entries(got)) if (v !== want) out.push([s, r, hint, how, v]);
   if (w.judgeSoFar(s, r, [own, hint]).verdict !== (ok ? 'incomplete' : 'wrong')) out.push([s, r, hint, 'so far']);
+  if (w.speech(hint) !== '') continue; // not a hint: the row's speech wherever it is
   // Before the row's words it is the row before's; alone, or late to a row with none, it says nothing.
   if (w.judge(s, r, [hint, own]).verdict !== 'right') out.push([s, r, hint, 'before']);
   if (w.judge(s, r, [hint]).verdict !== 'incomplete') out.push([s, r, hint, 'alone']);
@@ -193,11 +247,10 @@ console.log(JSON.stringify(out));""" % (json.dumps(calls), json.dumps(NOTIFICATI
                           r"(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|"
                           r"list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)", f.read())
 
-    def test_the_reason_names_the_role(self):
-        for role in ("combo box", "zebra"):
-            reason = node("console.log(w.judge('good-material', 'current', ['Watering cans', "
-                          f"'You are currently on a {role}.']).reason);")
-            self.assertIn(f'"{role}"', reason)
+    def test_the_reason_quotes_the_sentence(self):
+        for hint in ("You are currently on a combo box.", "You are currently on a zebra.", CLICK):
+            reason = node(f"console.log(w.judge('good-material', 'current', ['Watering cans', {json.dumps(hint)}]).reason);")
+            self.assertIn(f'"{hint}"', reason)
 
     def test_an_empty_group_is_wrong_on_the_current_page(self):
         # FL-315's stop. The pattern does not know the role, so its "group." is speech.
@@ -382,12 +435,11 @@ class TheWalkItself(WalkCase):
         for row in OPEN_ROWS:
             following = list(EXPECTED["good-material"])[list(EXPECTED["good-material"]).index(row) + 1]
             for own, in EXPECTED["good-material"][row]:
-                for role in ("combo box", "zebra"):
-                    hint = f"You are currently on a {role}, inside of web content."
+                for hint in ("You are currently on a combo box, inside of web content.", CLICK, NEVER[7]):
                     for says, during, fails in [([[own, 60], [hint, 160]], {}, row), ([[f"{own} {hint}", 60]], {}, row),
                                                 ([[own, 60], [hint, 160]], {}, following),
                                                 ([[own, 60]], {row: [[hint, 50]]}, following)]:
-                        with self.subTest(own=own, role=role, during=bool(during), fails=fails):
+                        with self.subTest(own=own, hint=hint, during=bool(during), fails=fails):
                             got = walk(rows={row: says}, during=during, pageMs=400, failRow=fails)
                             self.assertEqual(got["error"], "the command failed")
                             self.assert_fails(got, "good-material", row)

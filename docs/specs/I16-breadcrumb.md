@@ -298,7 +298,8 @@ What is said later, up to the next move, is still that row's, shown as
 "[late]": it can make the row worse and never supplies what the row missed.
 Every phrase is compared whole with `EXPECTED` (`web_tests/vo/i16_vo_walks.js`)
 as it comes, after VoiceOver's hints are taken out. A hint after the row's own
-words that names a role the row does not have is wrong. A row that heard only
+words that is not true of the row is wrong: its role, its place in the list,
+what it is inside of, or what it says can be done. A row that heard only
 a hint or a notification is incomplete and is recorded again; one that heard
 nothing is wrong. The rows marked "expected" have two forms each, and keep the
 one the first recording hears. The `landmark` row needs the name "Breadcrumb"
@@ -307,15 +308,15 @@ list, because the way in requires it.
 
 | Example | Row | Required (whole) | Allowed besides |
 | --- | --- | --- | --- |
-| all | `title` | "heading level 1 Watering cans" | Hints: a Control-Option command; the role "heading level 1" |
-| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | Hints: a command; a role that is no control (text, a group, a list, navigation, a heading, the web area) |
+| all | `title` | "heading level 1 Watering cans" | Hints: the role "heading level 1"; how to exit the web area or a group, or interact with a group |
+| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | Hints: a role that is no control (text, a group, a list, navigation, a heading, the web area), and how to exit it, interact with it or move in it |
 | all | `list` | "list 3 items" | as `landmark` |
-| all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | Hints: a command; the roles "button", "button, group" and "group" |
+| all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | as `title`, with the roles "button", "button, group" and "group", and "To click this button" |
 | all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" or "Watering cans" (expected) | as `landmark` |
 | `bad-current-looks-only` | `current` | "Watering cans button 3 of 3" | as `home` |
 | all | `list-end` | "end of list" | as `landmark` |
 | all but `bad-no-landmark` | `landmark-end` | "end of Breadcrumb navigation" or "end of navigation" (expected) | as `landmark` |
-| all | `text` | "Three cans are in stock." | Hints: a command; the role "selectable text" |
+| all | `text` | "Three cans are in stock." | as `title`, with the role "selectable text" |
 
 ## 7. What the build found (Flutter 3.47.5)
 
