@@ -1,0 +1,231 @@
+I13PROBE d01 lake-down  before: active=flt-semantics#d01-lake-down | d01 focus: d01-lake-down | d01 order: Lake loop, Mill path, Fern walk, Ridge way | d01 presses:  | Nothing moved yet
+I13PROBE d01 lake-down  Enter 1: active=body | d01 focus: minified:ij | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d01 lake-down  same element still in the page: true; log focusout:d01-lake-down->null
+I13PROBE d01 lake-down  Enter 2: active=body | d01 focus: minified:ij | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d01 lake-down  Enter 3: active=body | d01 focus: minified:ij | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d01 lake-down  Enter then Tab 1: active=flt-semantics#d01-mill-up | d01 focus: d01-mill-up | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d01 lake-down  Enter then Tab 2: active=flt-semantics#d01-mill-down | d01 focus: d01-mill-down | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d01 mill-up  before: active=flt-semantics#d01-mill-up | d01 focus: d01-mill-up | d01 order: Lake loop, Mill path, Fern walk, Ridge way | d01 presses:  | Nothing moved yet
+I13PROBE d01 mill-up  Enter 1: active=body | d01 focus: minified:ij | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d01 mill-up  same element still in the page: true; log focusout:d01-mill-up->null
+I13PROBE d01 mill-up  Enter 2: active=body | d01 focus: minified:ij | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d01 mill-up  Enter 3: active=body | d01 focus: minified:ij | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d01 mill-up  Enter then Tab 1: active=flt-semantics#d01-mill-up | d01 focus: d01-mill-up | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d01 mill-up  Enter then Tab 2: active=flt-semantics#d01-mill-down | d01 focus: d01-mill-down | d01 order: Mill path, Lake loop, Fern walk, Ridge way | d01 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d01 fern-up  before: active=flt-semantics#d01-fern-up | d01 focus: d01-fern-up | d01 order: Lake loop, Mill path, Fern walk, Ridge way | d01 presses:  | Nothing moved yet
+I13PROBE d01 fern-up  Enter 1: active=body | d01 focus: minified:ij | d01 order: Lake loop, Fern walk, Mill path, Ridge way | d01 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d01 fern-up  same element still in the page: true; log focusout:d01-fern-up->null
+I13PROBE d01 fern-up  Enter 2: active=body | d01 focus: minified:ij | d01 order: Lake loop, Fern walk, Mill path, Ridge way | d01 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d01 fern-up  Enter 3: active=body | d01 focus: minified:ij | d01 order: Lake loop, Fern walk, Mill path, Ridge way | d01 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d01 fern-up  Enter then Tab 1: active=flt-semantics#d01-fern-up | d01 focus: d01-fern-up | d01 order: Lake loop, Fern walk, Mill path, Ridge way | d01 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d01 fern-up  Enter then Tab 2: active=flt-semantics#d01-fern-down | d01 focus: d01-fern-down | d01 order: Lake loop, Fern walk, Mill path, Ridge way | d01 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d01 ridge-up  before: active=flt-semantics#d01-ridge-up | d01 focus: d01-ridge-up | d01 order: Lake loop, Mill path, Fern walk, Ridge way | d01 presses:  | Nothing moved yet
+I13PROBE d01 ridge-up  Enter 1: active=body | d01 focus: minified:ij | d01 order: Lake loop, Mill path, Ridge way, Fern walk | d01 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d01 ridge-up  same element still in the page: true; log focusout:d01-ridge-up->null
+I13PROBE d01 ridge-up  Enter 2: active=body | d01 focus: minified:ij | d01 order: Lake loop, Mill path, Ridge way, Fern walk | d01 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d01 ridge-up  Enter 3: active=body | d01 focus: minified:ij | d01 order: Lake loop, Mill path, Ridge way, Fern walk | d01 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d01 ridge-up  Enter then Tab 1: active=flt-semantics#d01-ridge-up | d01 focus: d01-ridge-up | d01 order: Lake loop, Mill path, Ridge way, Fern walk | d01 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d01 ridge-up  Enter then Tab 2: active=flt-semantics#d01-ridge-down | d01 focus: d01-ridge-down | d01 order: Lake loop, Mill path, Ridge way, Fern walk | d01 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d02 lake-down  before: active=flt-semantics#d02-lake-down | d02 focus: d02-lake-down | d02 order: Lake loop, Mill path, Fern walk, Ridge way | d02 presses:  | Nothing moved yet
+I13PROBE d02 lake-down  Enter 1: active=body | d02 focus: minified:ij | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d02 lake-down  same element still in the page: true; log focusout:d02-lake-down->null
+I13PROBE d02 lake-down  Enter 2: active=body | d02 focus: minified:ij | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d02 lake-down  Enter 3: active=body | d02 focus: minified:ij | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d02 lake-down  Enter then Tab 1: active=flt-semantics#d02-lake-down | d02 focus: d02-lake-down | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d02 lake-down  Enter then Tab 2: active=flt-semantics#d02-fern-up | d02 focus: d02-fern-up | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d02 mill-up  before: active=flt-semantics#d02-mill-up | d02 focus: d02-mill-up | d02 order: Lake loop, Mill path, Fern walk, Ridge way | d02 presses:  | Nothing moved yet
+I13PROBE d02 mill-up  Enter 1: active=body | d02 focus: minified:ij | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d02 mill-up  same element still in the page: true; log focusout:d02-mill-up->null
+I13PROBE d02 mill-up  Enter 2: active=body | d02 focus: minified:ij | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d02 mill-up  Enter 3: active=body | d02 focus: minified:ij | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d02 mill-up  Enter then Tab 1: active=flt-semantics#d02-lake-down | d02 focus: d02-lake-down | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d02 mill-up  Enter then Tab 2: active=flt-semantics#d02-fern-up | d02 focus: d02-fern-up | d02 order: Mill path, Lake loop, Fern walk, Ridge way | d02 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d02 fern-up  before: active=flt-semantics#d02-fern-up | d02 focus: d02-fern-up | d02 order: Lake loop, Mill path, Fern walk, Ridge way | d02 presses:  | Nothing moved yet
+I13PROBE d02 fern-up  Enter 1: active=body | d02 focus: minified:ij | d02 order: Lake loop, Fern walk, Mill path, Ridge way | d02 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d02 fern-up  same element still in the page: true; log focusout:d02-fern-up->null
+I13PROBE d02 fern-up  Enter 2: active=body | d02 focus: minified:ij | d02 order: Lake loop, Fern walk, Mill path, Ridge way | d02 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d02 fern-up  Enter 3: active=body | d02 focus: minified:ij | d02 order: Lake loop, Fern walk, Mill path, Ridge way | d02 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d02 fern-up  Enter then Tab 1: active=flt-semantics#d02-fern-up | d02 focus: d02-fern-up | d02 order: Lake loop, Fern walk, Mill path, Ridge way | d02 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d02 fern-up  Enter then Tab 2: active=flt-semantics#d02-fern-down | d02 focus: d02-fern-down | d02 order: Lake loop, Fern walk, Mill path, Ridge way | d02 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d02 ridge-up  before: active=flt-semantics#d02-ridge-up | d02 focus: d02-ridge-up | d02 order: Lake loop, Mill path, Fern walk, Ridge way | d02 presses:  | Nothing moved yet
+I13PROBE d02 ridge-up  Enter 1: active=body | d02 focus: minified:ij | d02 order: Lake loop, Mill path, Ridge way, Fern walk | d02 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d02 ridge-up  same element still in the page: true; log focusout:d02-ridge-up->null
+I13PROBE d02 ridge-up  Enter 2: active=body | d02 focus: minified:ij | d02 order: Lake loop, Mill path, Ridge way, Fern walk | d02 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d02 ridge-up  Enter 3: active=body | d02 focus: minified:ij | d02 order: Lake loop, Mill path, Ridge way, Fern walk | d02 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d02 ridge-up  Enter then Tab 1: active=flt-semantics#d02-ridge-up | d02 focus: d02-ridge-up | d02 order: Lake loop, Mill path, Ridge way, Fern walk | d02 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d02 ridge-up  Enter then Tab 2: active=flt-semantics#d02-ridge-down | d02 focus: d02-ridge-down | d02 order: Lake loop, Mill path, Ridge way, Fern walk | d02 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d14 lake-down  before: active=flt-semantics#d14-lake-down | d14 focus: d14-lake-down | d14 order: Lake loop, Mill path, Fern walk, Ridge way | d14 presses:  | Nothing moved yet
+I13PROBE d14 lake-down  Enter 1: active=body | d14 focus: minified:ij | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d14 lake-down  same element still in the page: true; log focusout:d14-lake-down->null
+I13PROBE d14 lake-down  Enter 2: active=body | d14 focus: minified:ij | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d14 lake-down  Enter 3: active=body | d14 focus: minified:ij | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d14 lake-down  Enter then Tab 1: active=flt-semantics#d14-mill-up | d14 focus: d14-mill-up | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d14 lake-down  Enter then Tab 2: active=flt-semantics#d14-mill-down | d14 focus: d14-mill-down | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d14 mill-up  before: active=flt-semantics#d14-mill-up | d14 focus: d14-mill-up | d14 order: Lake loop, Mill path, Fern walk, Ridge way | d14 presses:  | Nothing moved yet
+I13PROBE d14 mill-up  Enter 1: active=body | d14 focus: minified:ij | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d14 mill-up  same element still in the page: true; log focusout:d14-mill-up->null
+I13PROBE d14 mill-up  Enter 2: active=body | d14 focus: minified:ij | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d14 mill-up  Enter 3: active=body | d14 focus: minified:ij | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d14 mill-up  Enter then Tab 1: active=flt-semantics#d14-mill-up | d14 focus: d14-mill-up | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d14 mill-up  Enter then Tab 2: active=flt-semantics#d14-mill-down | d14 focus: d14-mill-down | d14 order: Mill path, Lake loop, Fern walk, Ridge way | d14 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d14 fern-up  before: active=flt-semantics#d14-fern-up | d14 focus: d14-fern-up | d14 order: Lake loop, Mill path, Fern walk, Ridge way | d14 presses:  | Nothing moved yet
+I13PROBE d14 fern-up  Enter 1: active=body | d14 focus: minified:ij | d14 order: Lake loop, Fern walk, Mill path, Ridge way | d14 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d14 fern-up  same element still in the page: true; log focusout:d14-fern-up->null
+I13PROBE d14 fern-up  Enter 2: active=body | d14 focus: minified:ij | d14 order: Lake loop, Fern walk, Mill path, Ridge way | d14 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d14 fern-up  Enter 3: active=body | d14 focus: minified:ij | d14 order: Lake loop, Fern walk, Mill path, Ridge way | d14 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d14 fern-up  Enter then Tab 1: active=flt-semantics#d14-fern-up | d14 focus: d14-fern-up | d14 order: Lake loop, Fern walk, Mill path, Ridge way | d14 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d14 fern-up  Enter then Tab 2: active=flt-semantics#d14-fern-down | d14 focus: d14-fern-down | d14 order: Lake loop, Fern walk, Mill path, Ridge way | d14 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d14 ridge-up  before: active=flt-semantics#d14-ridge-up | d14 focus: d14-ridge-up | d14 order: Lake loop, Mill path, Fern walk, Ridge way | d14 presses:  | Nothing moved yet
+I13PROBE d14 ridge-up  Enter 1: active=body | d14 focus: minified:ij | d14 order: Lake loop, Mill path, Ridge way, Fern walk | d14 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d14 ridge-up  same element still in the page: true; log focusout:d14-ridge-up->null
+I13PROBE d14 ridge-up  Enter 2: active=body | d14 focus: minified:ij | d14 order: Lake loop, Mill path, Ridge way, Fern walk | d14 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d14 ridge-up  Enter 3: active=body | d14 focus: minified:ij | d14 order: Lake loop, Mill path, Ridge way, Fern walk | d14 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d14 ridge-up  Enter then Tab 1: active=flt-semantics#d14-ridge-up | d14 focus: d14-ridge-up | d14 order: Lake loop, Mill path, Ridge way, Fern walk | d14 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d14 ridge-up  Enter then Tab 2: active=flt-semantics#d14-ridge-down | d14 focus: d14-ridge-down | d14 order: Lake loop, Mill path, Ridge way, Fern walk | d14 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d15 lake-down  before: active=flt-semantics#d15-lake-down | d15 focus: d15-lake-down | d15 order: Lake loop, Mill path, Fern walk, Ridge way | d15 presses:  | Nothing moved yet
+I13PROBE d15 lake-down  Enter 1: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 lake-down  same element still in the page: false; log focusout:d15-lake-down->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->FLT-SEMANTICS focusin:FLT-SEMANTICS
+I13PROBE d15 lake-down  Enter 2: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 lake-down  Enter 3: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 lake-down  Enter then Tab 1: active=flt-semantics#d15-mill-up | d15 focus: d15-mill-up | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 lake-down  Enter then Tab 2: active=flt-semantics#d15-mill-down | d15 focus: d15-mill-down | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 mill-up  before: active=flt-semantics#d15-mill-up | d15 focus: d15-mill-up | d15 order: Lake loop, Mill path, Fern walk, Ridge way | d15 presses:  | Nothing moved yet
+I13PROBE d15 mill-up  Enter 1: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d15 mill-up  same element still in the page: false; log focusout:d15-mill-up->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->FLT-SEMANTICS focusin:FLT-SEMANTICS
+I13PROBE d15 mill-up  Enter 2: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d15 mill-up  Enter 3: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d15 mill-up  Enter then Tab 1: active=flt-semantics#d15-mill-up | d15 focus: d15-mill-up | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d15 mill-up  Enter then Tab 2: active=flt-semantics#d15-mill-down | d15 focus: d15-mill-down | d15 order: Mill path, Lake loop, Fern walk, Ridge way | d15 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d15 fern-up  before: active=flt-semantics#d15-fern-up | d15 focus: d15-fern-up | d15 order: Lake loop, Mill path, Fern walk, Ridge way | d15 presses:  | Nothing moved yet
+I13PROBE d15 fern-up  Enter 1: active=flt-semantics#d15-lake-down | d15 focus: d15-lake-down | d15 order: Lake loop, Fern walk, Mill path, Ridge way | d15 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d15 fern-up  same element still in the page: false; log focusout:d15-fern-up->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->d15-lake-down focusin:d15-lake-down
+I13PROBE d15 fern-up  Enter 2: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Fern walk, Lake loop, Mill path, Ridge way | d15 presses: Fern walk up, Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 fern-up  Enter 3: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Fern walk, Lake loop, Mill path, Ridge way | d15 presses: Fern walk up, Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 fern-up  Enter then Tab 1: active=flt-semantics#d15-fern-up | d15 focus: d15-fern-up | d15 order: Lake loop, Fern walk, Mill path, Ridge way | d15 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d15 fern-up  Enter then Tab 2: active=flt-semantics#d15-fern-down | d15 focus: d15-fern-down | d15 order: Lake loop, Fern walk, Mill path, Ridge way | d15 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d15 ridge-up  before: active=flt-semantics#d15-ridge-up | d15 focus: d15-ridge-up | d15 order: Lake loop, Mill path, Fern walk, Ridge way | d15 presses:  | Nothing moved yet
+I13PROBE d15 ridge-up  Enter 1: active=flt-semantics#d15-mill-down | d15 focus: d15-mill-down | d15 order: Lake loop, Mill path, Ridge way, Fern walk | d15 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d15 ridge-up  same element still in the page: false; log focusout:d15-ridge-up->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->d15-mill-down focusin:d15-mill-down
+I13PROBE d15 ridge-up  Enter 2: active=flt-semantics#d15-lake-down | d15 focus: d15-lake-down | d15 order: Lake loop, Ridge way, Mill path, Fern walk | d15 presses: Ridge way up, Mill path down | Mill path is now 3 of 4
+I13PROBE d15 ridge-up  Enter 3: active=flt-semantics"Before d15" | d15 focus: minified:bI | d15 order: Ridge way, Lake loop, Mill path, Fern walk | d15 presses: Ridge way up, Mill path down, Lake loop down | Lake loop is now 2 of 4
+I13PROBE d15 ridge-up  Enter then Tab 1: active=flt-semantics#d15-ridge-up | d15 focus: d15-ridge-up | d15 order: Lake loop, Mill path, Ridge way, Fern walk | d15 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d15 ridge-up  Enter then Tab 2: active=flt-semantics#d15-ridge-down | d15 focus: d15-ridge-down | d15 order: Lake loop, Mill path, Ridge way, Fern walk | d15 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d06 lake-down  before: active=flt-semantics#d06-lake-down | d06 focus: d06-lake-down | d06 order: Lake loop, Mill path, Fern walk, Ridge way | d06 presses:  | Nothing moved yet
+I13PROBE d06 lake-down  Enter 1: active=flt-semantics#d06-lake-down | d06 focus: d06-lake-down | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d06 lake-down  same element still in the page: true; log 
+I13PROBE d06 lake-down  Enter 2: active=flt-semantics#d06-lake-down | d06 focus: d06-lake-down | d06 order: Mill path, Fern walk, Lake loop, Ridge way | d06 presses: Lake loop down, Lake loop down | Lake loop is now 3 of 4
+I13PROBE d06 lake-down  Enter 3: active=flt-semantics#d06-lake-down | d06 focus: d06-lake-down | d06 order: Mill path, Fern walk, Ridge way, Lake loop | d06 presses: Lake loop down, Lake loop down, Lake loop down | Lake loop is now 4 of 4
+I13PROBE d06 lake-down  Enter then Tab 1: active=flt-semantics#d06-fern-up | d06 focus: d06-fern-up | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d06 lake-down  Enter then Tab 2: active=flt-semantics#d06-fern-down | d06 focus: d06-fern-down | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d06 mill-up  before: active=flt-semantics#d06-mill-up | d06 focus: d06-mill-up | d06 order: Lake loop, Mill path, Fern walk, Ridge way | d06 presses:  | Nothing moved yet
+I13PROBE d06 mill-up  Enter 1: active=body | d06 focus: minified:ij | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d06 mill-up  same element still in the page: true; log focusout:d06-mill-up->null
+I13PROBE d06 mill-up  Enter 2: active=body | d06 focus: minified:ij | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d06 mill-up  Enter 3: active=body | d06 focus: minified:ij | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d06 mill-up  Enter then Tab 1: active=flt-semantics#d06-fern-up | d06 focus: d06-fern-up | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d06 mill-up  Enter then Tab 2: active=flt-semantics#d06-fern-down | d06 focus: d06-fern-down | d06 order: Mill path, Lake loop, Fern walk, Ridge way | d06 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d06 fern-up  before: active=flt-semantics#d06-fern-up | d06 focus: d06-fern-up | d06 order: Lake loop, Mill path, Fern walk, Ridge way | d06 presses:  | Nothing moved yet
+I13PROBE d06 fern-up  Enter 1: active=body | d06 focus: minified:ij | d06 order: Lake loop, Fern walk, Mill path, Ridge way | d06 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d06 fern-up  same element still in the page: true; log focusout:d06-fern-up->null
+I13PROBE d06 fern-up  Enter 2: active=body | d06 focus: minified:ij | d06 order: Lake loop, Fern walk, Mill path, Ridge way | d06 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d06 fern-up  Enter 3: active=body | d06 focus: minified:ij | d06 order: Lake loop, Fern walk, Mill path, Ridge way | d06 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d06 fern-up  Enter then Tab 1: active=flt-semantics#d06-ridge-up | d06 focus: d06-ridge-up | d06 order: Lake loop, Fern walk, Mill path, Ridge way | d06 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d06 fern-up  Enter then Tab 2: active=flt-semantics#d06-ridge-down | d06 focus: d06-ridge-down | d06 order: Lake loop, Fern walk, Mill path, Ridge way | d06 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d06 ridge-up  before: active=flt-semantics#d06-ridge-up | d06 focus: d06-ridge-up | d06 order: Lake loop, Mill path, Fern walk, Ridge way | d06 presses:  | Nothing moved yet
+I13PROBE d06 ridge-up  Enter 1: active=body | d06 focus: minified:ij | d06 order: Lake loop, Mill path, Ridge way, Fern walk | d06 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d06 ridge-up  same element still in the page: true; log focusout:d06-ridge-up->null
+I13PROBE d06 ridge-up  Enter 2: active=body | d06 focus: minified:ij | d06 order: Lake loop, Mill path, Ridge way, Fern walk | d06 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d06 ridge-up  Enter 3: active=body | d06 focus: minified:ij | d06 order: Lake loop, Mill path, Ridge way, Fern walk | d06 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d06 ridge-up  Enter then Tab 1: active=flt-semantics"After d06" | d06 focus: minified:bI | d06 order: Lake loop, Mill path, Ridge way, Fern walk | d06 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d06 ridge-up  Enter then Tab 2: active=body | d06 focus: minified:ij | d06 order: Lake loop, Mill path, Ridge way, Fern walk | d06 presses: Ridge way up | Ridge way is now 3 of 4
+I13PROBE d03 lake-down  before: active=flt-semantics#d03-lake-down | d03 focus: d03-lake-down | d03 order: Lake loop, Mill path, Fern walk, Ridge way | d03 presses:  | Nothing moved yet
+I13PROBE d03 lake-down  Space 1: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 lake-down  same element still in the page: false; log focusout:d03-lake-down->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->FLT-SEMANTICS focusin:FLT-SEMANTICS
+I13PROBE d03 lake-down  Space 2: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 lake-down  Space 3: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 lake-down  Space then Tab 1: active=flt-semantics#d03-mill-up | d03 focus: d03-mill-up | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 lake-down  Space then Tab 2: active=flt-semantics#d03-mill-down | d03 focus: d03-mill-down | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 mill-up  before: active=flt-semantics#d03-mill-up | d03 focus: d03-mill-up | d03 order: Lake loop, Mill path, Fern walk, Ridge way | d03 presses:  | Nothing moved yet
+I13PROBE d03 mill-up  Space 1: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d03 mill-up  same element still in the page: false; log focusout:d03-mill-up->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->FLT-SEMANTICS focusin:FLT-SEMANTICS
+I13PROBE d03 mill-up  Space 2: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d03 mill-up  Space 3: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d03 mill-up  Space then Tab 1: active=flt-semantics#d03-mill-up | d03 focus: d03-mill-up | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d03 mill-up  Space then Tab 2: active=flt-semantics#d03-mill-down | d03 focus: d03-mill-down | d03 order: Mill path, Lake loop, Fern walk, Ridge way | d03 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d03 fern-up  before: active=flt-semantics#d03-fern-up | d03 focus: d03-fern-up | d03 order: Lake loop, Mill path, Fern walk, Ridge way | d03 presses:  | Nothing moved yet
+I13PROBE d03 fern-up  Space 1: active=flt-semantics#d03-lake-down | d03 focus: d03-lake-down | d03 order: Lake loop, Fern walk, Mill path, Ridge way | d03 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d03 fern-up  same element still in the page: false; log focusout:d03-fern-up->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->d03-lake-down focusin:d03-lake-down
+I13PROBE d03 fern-up  Space 2: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Fern walk, Lake loop, Mill path, Ridge way | d03 presses: Fern walk up, Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 fern-up  Space 3: active=flt-semantics"Before d03" | d03 focus: minified:bI | d03 order: Fern walk, Lake loop, Mill path, Ridge way | d03 presses: Fern walk up, Lake loop down | Lake loop is now 2 of 4
+I13PROBE d03 fern-up  Space then Tab 1: active=flt-semantics#d03-fern-up | d03 focus: d03-fern-up | d03 order: Lake loop, Fern walk, Mill path, Ridge way | d03 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d03 fern-up  Space then Tab 2: active=flt-semantics#d03-fern-down | d03 focus: d03-fern-down | d03 order: Lake loop, Fern walk, Mill path, Ridge way | d03 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d04 lake-down  before: active=flt-semantics#d04-lake-down | d04 focus: d04-lake-down | d04 order: Lake loop, Mill path, Fern walk, Ridge way | d04 presses:  | Nothing moved yet
+I13PROBE d04 lake-down  Space 1: active=body | d04 focus: minified:ij | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d04 lake-down  same element still in the page: true; log focusout:d04-lake-down->null
+I13PROBE d04 lake-down  Space 2: active=body | d04 focus: minified:ij | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d04 lake-down  Space 3: active=body | d04 focus: minified:ij | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d04 lake-down  Space then Tab 1: active=flt-semantics#d04-mill-up | d04 focus: d04-mill-up | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d04 lake-down  Space then Tab 2: active=flt-semantics#d04-mill-down | d04 focus: d04-mill-down | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d04 mill-up  before: active=flt-semantics#d04-mill-up | d04 focus: d04-mill-up | d04 order: Lake loop, Mill path, Fern walk, Ridge way | d04 presses:  | Nothing moved yet
+I13PROBE d04 mill-up  Space 1: active=body | d04 focus: minified:ij | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d04 mill-up  same element still in the page: true; log focusout:d04-mill-up->null
+I13PROBE d04 mill-up  Space 2: active=body | d04 focus: minified:ij | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d04 mill-up  Space 3: active=body | d04 focus: minified:ij | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d04 mill-up  Space then Tab 1: active=flt-semantics#d04-mill-up | d04 focus: d04-mill-up | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d04 mill-up  Space then Tab 2: active=flt-semantics#d04-mill-down | d04 focus: d04-mill-down | d04 order: Mill path, Lake loop, Fern walk, Ridge way | d04 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d04 fern-up  before: active=flt-semantics#d04-fern-up | d04 focus: d04-fern-up | d04 order: Lake loop, Mill path, Fern walk, Ridge way | d04 presses:  | Nothing moved yet
+I13PROBE d04 fern-up  Space 1: active=body | d04 focus: minified:ij | d04 order: Lake loop, Fern walk, Mill path, Ridge way | d04 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d04 fern-up  same element still in the page: true; log focusout:d04-fern-up->null
+I13PROBE d04 fern-up  Space 2: active=body | d04 focus: minified:ij | d04 order: Lake loop, Fern walk, Mill path, Ridge way | d04 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d04 fern-up  Space 3: active=body | d04 focus: minified:ij | d04 order: Lake loop, Fern walk, Mill path, Ridge way | d04 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d04 fern-up  Space then Tab 1: active=flt-semantics#d04-fern-up | d04 focus: d04-fern-up | d04 order: Lake loop, Fern walk, Mill path, Ridge way | d04 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d04 fern-up  Space then Tab 2: active=flt-semantics#d04-fern-down | d04 focus: d04-fern-down | d04 order: Lake loop, Fern walk, Mill path, Ridge way | d04 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d05 lake-down  before: active=flt-semantics#d05-lake-down | d05 focus: d05-lake-down | d05 order: Lake loop, Mill path, Fern walk, Ridge way | d05 presses:  | Nothing moved yet
+I13PROBE d05 lake-down  Space 1: active=body | d05 focus: minified:ij | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d05 lake-down  same element still in the page: true; log focusout:d05-lake-down->null
+I13PROBE d05 lake-down  Space 2: active=body | d05 focus: minified:ij | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d05 lake-down  Space 3: active=body | d05 focus: minified:ij | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d05 lake-down  Space then Tab 1: active=flt-semantics#d05-lake-down | d05 focus: d05-lake-down | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d05 lake-down  Space then Tab 2: active=flt-semantics#d05-fern-up | d05 focus: d05-fern-up | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d05 mill-up  before: active=flt-semantics#d05-mill-up | d05 focus: d05-mill-up | d05 order: Lake loop, Mill path, Fern walk, Ridge way | d05 presses:  | Nothing moved yet
+I13PROBE d05 mill-up  Space 1: active=body | d05 focus: minified:ij | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d05 mill-up  same element still in the page: true; log focusout:d05-mill-up->null
+I13PROBE d05 mill-up  Space 2: active=body | d05 focus: minified:ij | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d05 mill-up  Space 3: active=body | d05 focus: minified:ij | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d05 mill-up  Space then Tab 1: active=flt-semantics#d05-lake-down | d05 focus: d05-lake-down | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d05 mill-up  Space then Tab 2: active=flt-semantics#d05-fern-up | d05 focus: d05-fern-up | d05 order: Mill path, Lake loop, Fern walk, Ridge way | d05 presses: Mill path up | Mill path is now 1 of 4
+I13PROBE d05 fern-up  before: active=flt-semantics#d05-fern-up | d05 focus: d05-fern-up | d05 order: Lake loop, Mill path, Fern walk, Ridge way | d05 presses:  | Nothing moved yet
+I13PROBE d05 fern-up  Space 1: active=body | d05 focus: minified:ij | d05 order: Lake loop, Fern walk, Mill path, Ridge way | d05 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d05 fern-up  same element still in the page: true; log focusout:d05-fern-up->null
+I13PROBE d05 fern-up  Space 2: active=body | d05 focus: minified:ij | d05 order: Lake loop, Fern walk, Mill path, Ridge way | d05 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d05 fern-up  Space 3: active=body | d05 focus: minified:ij | d05 order: Lake loop, Fern walk, Mill path, Ridge way | d05 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d05 fern-up  Space then Tab 1: active=flt-semantics#d05-fern-up | d05 focus: d05-fern-up | d05 order: Lake loop, Fern walk, Mill path, Ridge way | d05 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d05 fern-up  Space then Tab 2: active=flt-semantics#d05-fern-down | d05 focus: d05-fern-down | d05 order: Lake loop, Fern walk, Mill path, Ridge way | d05 presses: Fern walk up | Fern walk is now 2 of 4
+I13PROBE d07 down  before: active=flt-semantics#d07-down | d07 focus: d07-down | d07 order: Lake loop, Mill path, Fern walk, Ridge way | d07 presses:  | Nothing moved yet
+I13PROBE d07 down  Enter 1: active=flt-semantics#d07-down | d07 focus: d07-down | d07 order: Mill path, Lake loop, Fern walk, Ridge way | d07 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d07 down  same element still in the page: true; log 
+I13PROBE d07 down  Enter 2: active=flt-semantics#d07-down | d07 focus: d07-down | d07 order: Mill path, Fern walk, Lake loop, Ridge way | d07 presses: Lake loop down, Lake loop down | Lake loop is now 3 of 4
+I13PROBE d07 down  Enter 3: active=flt-semantics#d07-down | d07 focus: d07-down | d07 order: Mill path, Fern walk, Ridge way, Lake loop | d07 presses: Lake loop down, Lake loop down, Lake loop down | Lake loop is now 4 of 4
+I13PROBE d07 down  Enter then Tab 1: active=flt-semantics"After d07" | d07 focus: minified:bI | d07 order: Mill path, Lake loop, Fern walk, Ridge way | d07 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d07 down  Enter then Tab 2: active=body | d07 focus: minified:ij | d07 order: Mill path, Lake loop, Fern walk, Ridge way | d07 presses: Lake loop down | Lake loop is now 2 of 4
+I13PROBE d08 lake  before: active=flt-semantics#d08-lake | d08 focus: d08-lake | d08 order: Lake loop, Mill path, Fern walk | Ridge way | d08 presses:  | Nothing moved yet
+I13PROBE d08 lake  Enter 1: active=body | d08 focus: minified:ij | d08 order: Mill path, Fern walk | Ridge way, Lake loop | d08 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d08 lake  same element still in the page: true; log focusout:d08-lake->null
+I13PROBE d08 lake  Enter 2: active=body | d08 focus: minified:ij | d08 order: Mill path, Fern walk | Ridge way, Lake loop | d08 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d08 lake  Enter 3: active=body | d08 focus: minified:ij | d08 order: Mill path, Fern walk | Ridge way, Lake loop | d08 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d08 lake  Enter then Tab 1: active=flt-semantics#d08-mill | d08 focus: d08-mill | d08 order: Mill path, Fern walk | Ridge way, Lake loop | d08 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d08 lake  Enter then Tab 2: active=flt-semantics#d08-fern | d08 focus: d08-fern | d08 order: Mill path, Fern walk | Ridge way, Lake loop | d08 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d09 lake  before: active=flt-semantics#d09-lake | d09 focus: d09-lake | d09 order: Lake loop, Mill path, Fern walk | Ridge way | d09 presses:  | Nothing moved yet
+I13PROBE d09 lake  Enter 1: active=flt-semantics"Before d09" | d09 focus: minified:bI | d09 order: Mill path, Fern walk | Ridge way, Lake loop | d09 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d09 lake  same element still in the page: false; log focusout:d09-lake->FLUTTER-VIEW focusin:FLUTTER-VIEW focusout:FLUTTER-VIEW->FLT-SEMANTICS focusin:FLT-SEMANTICS
+I13PROBE d09 lake  Enter 2: active=flt-semantics"Before d09" | d09 focus: minified:bI | d09 order: Mill path, Fern walk | Ridge way, Lake loop | d09 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d09 lake  Enter 3: active=flt-semantics"Before d09" | d09 focus: minified:bI | d09 order: Mill path, Fern walk | Ridge way, Lake loop | d09 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d09 lake  Enter then Tab 1: active=flt-semantics#d09-mill | d09 focus: d09-mill | d09 order: Mill path, Fern walk | Ridge way, Lake loop | d09 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE d09 lake  Enter then Tab 2: active=flt-semantics#d09-fern | d09 focus: d09-fern | d09 order: Mill path, Fern walk | Ridge way, Lake loop | d09 presses: Lake loop to Saturday | Lake loop is now in Saturday
+I13PROBE html, the row itself is moved, Enter 1: active=BODY"" order=Lake,Fern,Mill,Ridge presses=1 log=focusin:Move Fern up focusout:Move Fern up
+I13PROBE html, the row itself is moved, Enter 2: active=BODY"" order=Lake,Fern,Mill,Ridge presses=1 log=focusin:Move Fern up focusout:Move Fern up
+I13PROBE html, its neighbour is moved, Enter 1: active=BUTTON"Move Fern up" order=Lake,Fern,Mill,Ridge presses=1 log=focusin:Move Fern up
+I13PROBE html, its neighbour is moved, Enter 2: active=BUTTON"Move Fern up" order=Fern,Lake,Mill,Ridge presses=2 log=focusin:Move Fern up
+I13PROBE html, the row is moved, then focus() is called, Enter 1: active=BUTTON"Move Fern up" order=Lake,Fern,Mill,Ridge presses=1 log=focusin:Move Fern up focusout:Move Fern up focusin:Move Fern up
+I13PROBE html, the row is moved, then focus() is called, Enter 2: active=BUTTON"Move Fern up" order=Fern,Lake,Mill,Ridge presses=2 log=focusin:Move Fern up focusout:Move Fern up focusin:Move Fern up focusout:Move Fern up focusin:Move Fern up
+  33 passed (3.6m)

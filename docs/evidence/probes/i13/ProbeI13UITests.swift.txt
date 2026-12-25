@@ -1,0 +1,138 @@
+// I13 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i13/ProbeI13UITests.swift.txt). Runs against
+// lib/probe.dart: the rows' elements, the drag with its control, the keys,
+// and VoiceOver: a walk over the rows, and where its cursor is after a move
+// button is double tapped (one move away and one back). VoiceOver's actions
+// rotor cannot be driven: XCUIVoiceOverService has no call for it.
+import XCTest
+
+final class ProbeI13UITests: XCTestCase {
+  let app = XCUIApplication()
+  let trails = ["Lake loop", "Mill path", "Fern walk", "Ridge way"]
+
+  func log(_ s: String) { print("I13PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+  func named(_ label: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+  }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func order() -> String {
+    trails.compactMap { t -> (String, CGFloat)? in
+      let e = named(t)
+      return e.exists ? (t, e.frame.minY) : nil
+    }.sorted { $0.1 < $1.1 }.map { $0.0 }.joined(separator: ", ")
+  }
+
+  func state(_ id: String) -> String {
+    let s = app.descendants(matching: .any).matching(NSPredicate(format: "identifier ENDSWITH '-status' AND identifier BEGINSWITH 'i13-'")).firstMatch
+    let status = s.exists ? s.label : (el("\(id)-status").exists ? el("\(id)-status").label : "?")
+    return "order=[\(order())] status=\"\(status)\" (\(el("\(id)-focus").label))"
+  }
+
+  func testTree() {
+    for id in ["d10", "d19", "e01", "e02", "e03", "e04", "e05", "e06"] {
+      open(id)
+      log("==== \(id)")
+      for e in app.descendants(matching: .any).allElementsBoundByIndex {
+        let t = e.elementType
+        if t == .window || t == .application { continue }
+        if t == .other && e.label.isEmpty && e.identifier.isEmpty { continue }
+        log("\(id) type=\(t.rawValue) id=\(e.identifier) label=\(e.label.debugDescription) value=\(String(describing: e.value)) enabled=\(e.isEnabled) selected=\(e.isSelected) frame=\(e.frame)")
+      }
+    }
+  }
+
+  func testDrag() {
+    func drag(_ id: String, _ what: String, _ from: XCUICoordinate, _ dy: CGFloat, hold: Double) {
+      from.press(forDuration: hold, thenDragTo: from.withOffset(CGVector(dx: 0, dy: dy)))
+      sleep(2)
+      log("\(id) \(what): \(state(id))")
+    }
+    for id in ["e01", "e02", "e06"] {
+      for (what, x, hold) in [("handle", id == "e06" ? 0.06 : 0.94, 0.05), ("control: middle", 0.5, 0.05), ("control: middle, long press", 0.5, 1.0)] {
+        open(id)
+        let r = named("Lake loop")
+        drag(id, "drag from the \(what)", r.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.5)), r.frame.height * 1.3, hold: hold)
+      }
+    }
+    for (what, hold) in [("long press and drag", 1.0), ("control: drag at once", 0.05)] {
+      open("e04")
+      let r = named("Lake loop")
+      drag("e04", what, r.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)), r.frame.height * 1.3, hold: hold)
+    }
+    for id in ["e03", "e05"] {
+      for (what, right) in [("handle", 34.0), ("control: title", 200.0)] {
+        open(id)
+        let r = named("Lake loop").frame, t = named("Ridge way").frame
+        let from = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.maxX - right, dy: r.midY))
+        drag(id, "drag from the \(what) to Saturday", from, t.midY - r.midY, hold: 0.05)
+      }
+    }
+  }
+
+  func testKeys() {
+    let space = XCUIKeyboardKey.space.rawValue, tab = XCUIKeyboardKey.tab.rawValue
+    func press(_ k: String) { app.typeKey(k, modifierFlags: []); usleep(900_000) }
+    // The focus line names what Flutter's keyboard focus is on, by its TestId.
+    for (id, target) in [("d01", "d01-fern-up"), ("d02", "d02-fern-up"), ("e06", "i13-bad-focus-lost-fern-up"),
+                         ("e06", "i13-bad-focus-lost-lake-down"), ("e01", "i13-good-material-down"),
+                         ("e02", "i13-good-cupertino-down"), ("e03", "i13-good-widgets-move"), ("d08", "d08-lake")] {
+      open(id)
+      for _ in 0..<16 where !el("\(id)-focus").label.hasSuffix(target) { press(tab) }
+      log("\(id) at \(target): \(state(id))")
+      for n in 1...4 {
+        press(space)
+        log("\(id) \(target) Space \(n): \(state(id))")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func fwd() -> String { do { return norm(try vo.moveForward().utterance) } catch { return "(error \((error as NSError).code))" } }
+    func bwd() -> String { do { return norm(try vo.moveBackward().utterance) } catch { return "(error \((error as NSError).code))" } }
+    func now() -> String { do { return norm(try vo.currentSpeech().utterance) } catch { return "(none)" } }
+    for id in ["d19", "e01", "e02", "e03", "e04", "e05", "e06"] {
+      open(id)
+      try vo.enable()
+      sleep(2)
+      var walk: [String] = []
+      for _ in 0..<24 {
+        walk.append(fwd())
+        if walk.last!.hasPrefix("\(id) order") { break }
+      }
+      log("VO \(id) walk: \(walk.joined(separator: " / "))")
+      try vo.disable()
+    }
+    for (id, target, times) in [("e01", "i13-good-material-down", 3), ("e02", "i13-good-cupertino-down", 3),
+                                ("e03", "i13-good-widgets-move", 2), ("e06", "i13-bad-focus-lost-fern-up", 2),
+                                ("d01", "d01-fern-up", 2)] {
+      for n in 1...times {
+        if n == 1 { open(id); try vo.enable(); sleep(2); el(target).tap(); sleep(2); log("VO \(id) on \(target): \(now())") }
+        let before = now()
+        el(target).doubleTap()
+        var heard: [String] = [], last = before
+        let end = Date().addingTimeInterval(5)
+        while Date() < end { let s = now(); if s != last { heard.append(s); last = s }; usleep(100_000) }
+        let back = bwd(), again = fwd()
+        log("VO \(id) \(target) double tap \(n): \(heard.joined(separator: " / ")) | one back: \(back) | one forward: \(again) | \(state(id))")
+      }
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

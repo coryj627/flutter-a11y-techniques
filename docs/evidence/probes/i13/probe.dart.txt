@@ -1,0 +1,583 @@
+// I13 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i13/probe.dart.txt): what happens to the row's nodes
+// and to keyboard focus when a button in a reorderable row moves that row.
+// One fixture per route, `/d01` to `/d16`; `/` lists them.
+//
+// Each fixture has a button "Before dNN", the control, a button "After dNN",
+// then lines the tests read: "dNN order: …", "dNN focus: …" (what has
+// Flutter's keyboard focus: the TestId round it, or its debugLabel), and
+// "dNN presses: …" (every button press, in order).
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+import 'catalog/test_id.dart';
+import 'techniques/i13_drag_and_drop_alternatives/examples.dart' hide trails;
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const trails = ['Lake loop', 'Mill path', 'Fern walk', 'Ridge way'];
+
+typedef Build = Widget Function(_FixtureState s);
+
+final Map<String, (String, Build)> fixtures = {
+  'd01': (
+    'ReorderableListView, ListTile, IconButtons, left enabled at the ends',
+    (s) => s.material(),
+  ),
+  'd02': (
+    'd01 with the buttons disabled at the ends',
+    (s) => s.material(ends: false),
+  ),
+  'd03': (
+    'ReorderableList, CupertinoListTile, CupertinoButtons, ValueKey, enabled at the ends',
+    (s) => s.cupertino(global: false),
+  ),
+  'd04': ('d03 with GlobalKey items', (s) => s.cupertino()),
+  'd05': (
+    'd04 with the buttons disabled at the ends',
+    (s) => s.cupertino(ends: false),
+  ),
+  'd06': (
+    'Control: plain Column of keyed rows, IconButtons, enabled at the ends',
+    (s) => s.plain(),
+  ),
+  'd07': (
+    'Fallback: ReorderableListView of RadioListTiles, two buttons below the list',
+    (s) => s.below(),
+  ),
+  'd08': (
+    'Two lists, Draggable and DragTarget, TextButton, GlobalKey cards',
+    (s) => s.lists(),
+  ),
+  'd09': ('d08 with ValueKey cards', (s) => s.lists(global: false)),
+  'd10': (
+    'ReorderableListView as it comes (default handles), no buttons',
+    (s) => s.defaults(),
+  ),
+  'd11': (
+    'd10 with a trailing button (overlap with the default handle)',
+    (s) => s.defaults(trailing: true),
+  ),
+  'd12': (
+    'Dismissible rows',
+    (s) => s.dismissible(DismissDirection.horizontal),
+  ),
+  'd13': (
+    'Control: Dismissible rows, DismissDirection.none',
+    (s) => s.dismissible(DismissDirection.none),
+  ),
+  'd14': ('d01 with each ListTile in a Card', (s) => s.material(card: true)),
+  'd15': (
+    'ReorderableList, ListTile, IconButtons, ValueKey (d03 with Material buttons)',
+    (s) => s.cupertino(global: false, iconButtons: true),
+  ),
+  'd16': ('d08 without its buttons', (s) => s.lists(buttons: false)),
+  'd17': (
+    'd01 with FocusNode.requestFocus on the pressed button after the frame (custom, measured only)',
+    (s) => s.material(refocus: 'frame'),
+  ),
+  'd18': (
+    'd17 with requestFocus at once, in onPressed',
+    (s) => s.material(refocus: 'now'),
+  ),
+  'd19': (
+    'd07 with the buttons disabled at the ends',
+    (s) => s.below(ends: false),
+  ),
+  'd20': (
+    'ReorderableListView, ListTile(leading: Radio) with no onTap, buttons below disabled at the ends',
+    (s) => s.below(ends: false, bare: true),
+  ),
+  'd21': (
+    'ReorderableList, CupertinoListTile(leading: CupertinoRadio), CupertinoButtons below disabled at the ends',
+    (s) => s.belowCupertino(),
+  ),
+  'd22': (
+    'Two lists, Draggable handles, RadioListTiles, one TextButton below that never moves',
+    (s) => s.listsBelow(),
+  ),
+  // The examples as they were first written, between the same two buttons.
+  'e01': ('good-material', (s) => const GoodMaterial()),
+  'e02': ('good-cupertino', (s) => const GoodCupertino()),
+  'e03': ('good-widgets', (s) => const GoodWidgets()),
+  'e04': ('bad-actions-only', (s) => const BadActionsOnly()),
+  'e05': ('bad-drag-only', (s) => const BadDragOnly()),
+  'e06': ('bad-focus-lost', (s) => const BadFocusLost()),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.indigo),
+    onGenerateRoute: (settings) {
+      final name = (settings.name ?? '/').replaceFirst('/', '');
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => fixtures.containsKey(name)
+            ? FixtureScreen(id: name)
+            : Scaffold(
+                appBar: AppBar(title: const Text('I13 probe home')),
+                body: ListView(
+                  children: [
+                    for (final e in fixtures.entries)
+                      ListTile(title: Text('${e.key} ${e.value.$1}')),
+                  ],
+                ),
+              ),
+      );
+    },
+  );
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  final List<String> order = [...trails];
+  final List<String> saturday = ['Ridge way'];
+  late final List<String> ideas = ['Lake loop', 'Mill path', 'Fern walk'];
+  final Map<String, GlobalKey> keys = {
+    for (final t in trails) t: GlobalKey(debugLabel: t),
+  };
+  final List<String> presses = [];
+  String status = 'Nothing moved yet';
+  String focus = '-';
+  String? chosen = 'Lake loop';
+  String? refocus;
+  final Map<String, FocusNode> nodes = {};
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    final testId = node?.context?.findAncestorWidgetOfExactType<TestId>();
+    final label = testId?.id ?? node?.debugLabel ?? '${node.runtimeType}';
+    if (label == focus) return;
+    debugPrint('I13PROBE $id focus: $label');
+    if (mounted) setState(() => focus = label);
+  }
+
+  void place(String trail, int to) => setState(() {
+    order
+      ..remove(trail)
+      ..insert(to, trail);
+    status = '$trail is now ${to + 1} of ${order.length}';
+  });
+
+  /// What a move button does. [ends]: enabled at the ends, where it says so.
+  VoidCallback? press(String trail, int by, {bool ends = true}) {
+    final at = order.indexOf(trail);
+    final to = at + by;
+    final outside = to < 0 || to >= order.length;
+    if (outside && !ends) return null;
+    return () {
+      presses.add('$trail ${by < 0 ? 'up' : 'down'}');
+      if (refocus != null) {
+        final node = nodes['$trail $by']!;
+        if (refocus == 'now') node.requestFocus();
+        if (refocus == 'frame') {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => node.requestFocus(),
+          );
+        }
+      }
+      if (outside) {
+        setState(
+          () => status = '$trail is already ${by < 0 ? 'first' : 'last'}',
+        );
+      } else {
+        place(trail, to);
+      }
+    };
+  }
+
+  String slug(String trail) => trail.split(' ').first.toLowerCase();
+
+  Widget icon(String trail, int by, {bool ends = true}) => TestId(
+    '$id-${slug(trail)}-${by < 0 ? 'up' : 'down'}',
+    child: IconButton(
+      tooltip: 'Move $trail ${by < 0 ? 'up' : 'down'}',
+      onPressed: press(trail, by, ends: ends),
+      focusNode: refocus == null
+          ? null
+          : nodes.putIfAbsent('$trail $by', FocusNode.new),
+      icon: Icon(by < 0 ? Icons.arrow_upward : Icons.arrow_downward),
+    ),
+  );
+
+  Widget cupertinoIcon(String trail, int by, {bool ends = true}) => TestId(
+    '$id-${slug(trail)}-${by < 0 ? 'up' : 'down'}',
+    child: CupertinoButton(
+      onPressed: press(trail, by, ends: ends),
+      child: Icon(
+        by < 0 ? CupertinoIcons.arrow_up : CupertinoIcons.arrow_down,
+        semanticLabel: 'Move $trail ${by < 0 ? 'up' : 'down'}',
+      ),
+    ),
+  );
+
+  Widget material({bool ends = true, bool card = false, String? refocus}) {
+    this.refocus = refocus;
+    return ReorderableListView(
+      shrinkWrap: true,
+      buildDefaultDragHandles: false,
+      onReorderItem: (from, to) => place(order[from], to),
+      children: [
+        for (final (i, t) in order.indexed)
+          _maybeCard(
+            card,
+            ValueKey(t),
+            ListTile(
+              leading: ReorderableDragStartListener(
+                index: i,
+                child: const Icon(Icons.drag_handle),
+              ),
+              title: Text(t),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  icon(t, -1, ends: ends),
+                  icon(t, 1, ends: ends),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _maybeCard(bool card, Key key, Widget child) => card
+      ? Card(key: key, child: child)
+      : KeyedSubtree(key: key, child: child);
+
+  Widget cupertino({
+    bool ends = true,
+    bool global = true,
+    bool iconButtons = false,
+  }) => ReorderableList(
+    shrinkWrap: true,
+    itemCount: order.length,
+    onReorderItem: (from, to) => place(order[from], to),
+    itemBuilder: (context, i) {
+      final t = order[i];
+      final button = iconButtons ? icon : cupertinoIcon;
+      final trailing = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          button(t, -1, ends: ends),
+          button(t, 1, ends: ends),
+        ],
+      );
+      final handle = ReorderableDragStartListener(
+        index: i,
+        child: const Icon(CupertinoIcons.line_horizontal_3),
+      );
+      return KeyedSubtree(
+        key: global ? keys[t] : ValueKey(t),
+        child: iconButtons
+            ? Material(
+                child: ListTile(
+                  leading: handle,
+                  title: Text(t),
+                  trailing: trailing,
+                ),
+              )
+            : CupertinoListTile(
+                leading: handle,
+                title: Text(t),
+                trailing: trailing,
+              ),
+      );
+    },
+  );
+
+  Widget plain() => Column(
+    children: [
+      for (final t in order)
+        Row(
+          key: ValueKey(t),
+          children: [
+            Expanded(child: Text(t)),
+            icon(t, -1),
+            icon(t, 1),
+          ],
+        ),
+    ],
+  );
+
+  Widget below({bool ends = true, bool bare = false}) => Column(
+    children: [
+      RadioGroup<String>(
+        groupValue: chosen,
+        onChanged: (t) => setState(() => chosen = t),
+        child: ReorderableListView(
+          shrinkWrap: true,
+          buildDefaultDragHandles: false,
+          onReorderItem: (from, to) => place(order[from], to),
+          children: [
+            for (final (i, t) in order.indexed)
+              if (bare)
+                ListTile(
+                  key: ValueKey(t),
+                  leading: Radio<String>(value: t),
+                  title: Text(t),
+                  trailing: ReorderableDragStartListener(
+                    index: i,
+                    child: const Icon(Icons.drag_handle),
+                  ),
+                )
+              else
+                RadioListTile<String>(
+                  key: ValueKey(t),
+                  value: t,
+                  title: Text(t),
+                  secondary: ReorderableDragStartListener(
+                    index: i,
+                    child: const Icon(Icons.drag_handle),
+                  ),
+                ),
+          ],
+        ),
+      ),
+      Wrap(
+        children: [
+          for (final by in [-1, 1])
+            TestId(
+              '$id-${by < 0 ? 'up' : 'down'}',
+              child: TextButton(
+                onPressed: press(chosen!, by, ends: ends),
+                child: Text(by < 0 ? 'Move up' : 'Move down'),
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
+
+  Widget belowCupertino() => Column(
+    children: [
+      RadioGroup<String>(
+        groupValue: chosen,
+        onChanged: (t) => setState(() => chosen = t),
+        child: ReorderableList(
+          shrinkWrap: true,
+          itemCount: order.length,
+          onReorderItem: (from, to) => place(order[from], to),
+          itemBuilder: (context, i) => CupertinoListTile(
+            key: ValueKey(order[i]),
+            leadingSize: 44,
+            leading: SizedBox.square(
+              dimension: 44,
+              child: CupertinoRadio<String>(value: order[i]),
+            ),
+            title: Text(order[i]),
+            trailing: ReorderableDragStartListener(
+              index: i,
+              child: const Icon(CupertinoIcons.line_horizontal_3),
+            ),
+          ),
+        ),
+      ),
+      Wrap(
+        children: [
+          for (final by in [-1, 1])
+            TestId(
+              '$id-${by < 0 ? 'up' : 'down'}',
+              child: CupertinoButton(
+                onPressed: press(chosen!, by, ends: false),
+                child: Text(by < 0 ? 'Move up' : 'Move down'),
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
+
+  Widget listsBelow() {
+    Widget list(String name, List<String> mine) => DragTarget<String>(
+      onAcceptWithDetails: (d) => send(d.data, mine),
+      builder: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name),
+          for (final t in mine)
+            RadioListTile<String>(
+              key: ValueKey(t),
+              value: t,
+              title: Text(t),
+              secondary: Draggable<String>(
+                data: t,
+                feedback: Material(child: Text(t)),
+                child: const Icon(Icons.drag_handle),
+              ),
+            ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+    final inIdeas = ideas.contains(chosen);
+    return Column(
+      children: [
+        RadioGroup<String>(
+          groupValue: chosen,
+          onChanged: (t) => setState(() => chosen = t),
+          child: Column(
+            children: [list('Ideas', ideas), list('Saturday', saturday)],
+          ),
+        ),
+        TestId(
+          '$id-move',
+          child: TextButton(
+            onPressed: () {
+              presses.add('$chosen to ${inIdeas ? 'Saturday' : 'Ideas'}');
+              send(chosen!, inIdeas ? saturday : ideas);
+            },
+            child: Text('Move $chosen to ${inIdeas ? 'Saturday' : 'Ideas'}'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void send(String t, List<String> to) => setState(() {
+    ideas.remove(t);
+    saturday.remove(t);
+    to.add(t);
+    status = '$t is now in ${to == ideas ? 'Ideas' : 'Saturday'}';
+  });
+
+  Widget lists({bool global = true, bool buttons = true}) {
+    Widget list(
+      String name,
+      List<String> mine,
+      String otherName,
+      List<String> other,
+    ) => DragTarget<String>(
+      onAcceptWithDetails: (d) => send(d.data, mine),
+      builder: (context, _, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(name),
+          for (final t in mine)
+            Row(
+              key: global ? keys[t] : ValueKey(t),
+              children: [
+                Expanded(
+                  child: Draggable<String>(
+                    data: t,
+                    feedback: Material(child: Text(t)),
+                    child: Row(
+                      children: [const Icon(Icons.drag_handle), Text(t)],
+                    ),
+                  ),
+                ),
+                if (buttons)
+                  TestId(
+                    '$id-${slug(t)}',
+                    child: TextButton(
+                      onPressed: () {
+                        presses.add('$t to $otherName');
+                        send(t, other);
+                      },
+                      child: Text('Move $t to $otherName'),
+                    ),
+                  ),
+              ],
+            ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        list('Ideas', ideas, 'Saturday', saturday),
+        list('Saturday', saturday, 'Ideas', ideas),
+      ],
+    );
+  }
+
+  Widget defaults({bool trailing = false}) => ReorderableListView(
+    shrinkWrap: true,
+    onReorderItem: (from, to) => place(order[from], to),
+    children: [
+      for (final t in order)
+        ListTile(
+          key: ValueKey(t),
+          title: Text(t),
+          trailing: trailing ? icon(t, -1) : null,
+        ),
+    ],
+  );
+
+  Widget dismissible(DismissDirection direction) => Column(
+    children: [
+      for (final t in order)
+        Dismissible(
+          key: ValueKey(t),
+          direction: direction,
+          onDismissed: (_) => setState(() {
+            order.remove(t);
+            status = '$t was removed';
+          }),
+          child: ListTile(title: Text(t)),
+        ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(8),
+        children: [
+          TextButton(onPressed: () {}, child: Text('Before $id')),
+          fixtures[id]!.$2(this),
+          TextButton(
+            onPressed: () => setState(() => presses.add('after')),
+            child: Text('After $id'),
+          ),
+          Semantics(
+            identifier: '$id-status',
+            liveRegion: true,
+            child: Text(status),
+          ),
+          Semantics(
+            identifier: '$id-order',
+            child: Text(
+              '$id order: ${{'d08', 'd09', 'd16', 'd22'}.contains(id) ? '${ideas.join(', ')} | ${saturday.join(', ')}' : order.join(', ')}',
+            ),
+          ),
+          Semantics(identifier: '$id-focus', child: Text('$id focus: $focus')),
+          Semantics(
+            identifier: '$id-presses',
+            child: Text('$id presses: ${presses.join(', ')}'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

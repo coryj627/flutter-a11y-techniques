@@ -1,0 +1,152 @@
+// I13 probe on the web (kept as docs/evidence/probes/i13/i13_probe.spec.js.txt):
+// keyboard focus after a button in a row moves that row, and a second press
+// without moving. Prints what it reads; asserts only that the first press
+// acted.
+import { test } from '@playwright/test';
+
+const say = (s) => console.log(`I13PROBE ${s}`);
+
+/** What has DOM focus, and what Flutter says has focus, in one read. */
+const state = (page, id) =>
+  page.evaluate((id) => {
+    const a = document.activeElement;
+    const text = (n) =>
+      document.querySelector(`[flt-semantics-identifier="${id}-${n}"]`)?.textContent ?? '?';
+    const name = (e) =>
+      !e
+        ? 'null'
+        : e.tagName.toLowerCase() +
+          (e.getAttribute('flt-semantics-identifier')
+            ? `#${e.getAttribute('flt-semantics-identifier')}`
+            : e.textContent && e.tagName !== 'BODY' && e.textContent.length < 40
+              ? `"${e.textContent}"`
+              : '') +
+          (e.getAttribute('aria-disabled') ? '[aria-disabled]' : '');
+    return `active=${name(a)} | ${text('focus')} | ${text('order')} | ${text('presses')} | ${text('status')}`;
+  }, id);
+
+async function open(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await page.locator(`[flt-semantics-identifier="${id}-order"]`).waitFor();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => {
+    window.log = [];
+    const n = (e) => e?.getAttribute?.('flt-semantics-identifier') ?? e?.tagName ?? 'null';
+    for (const t of ['focusin', 'focusout', 'keydown']) {
+      document.addEventListener(
+        t,
+        (e) => window.log.push(`${t}:${t === 'keydown' ? e.key + '@' : ''}${n(e.target)}${t === 'focusout' ? '->' + n(e.relatedTarget) : ''}`),
+        true,
+      );
+    }
+  });
+}
+
+async function tabTo(page, testId) {
+  for (let i = 0; i < 16; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(120);
+    const on = await page.evaluate(() => document.activeElement?.getAttribute('flt-semantics-identifier'));
+    if (on === testId) return true;
+  }
+  return false;
+}
+
+async function run(page, id, button, key, note) {
+  await open(page, id);
+  const reached = await tabTo(page, `${id}-${button}`);
+  if (!reached) return say(`${id} ${button}: Tab never reached it; ${await state(page, id)}`);
+  await page.evaluate((s) => {
+    window.log.length = 0;
+    window.el = document.querySelector(`[flt-semantics-identifier="${s}"]`);
+  }, `${id}-${button}`);
+  say(`${id} ${button} ${note} before: ${await state(page, id)}`);
+  for (const n of [1, 2, 3]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(700);
+    say(`${id} ${button} ${note} ${key} ${n}: ${await state(page, id)}`);
+    if (n === 1) {
+      say(`${id} ${button} ${note} same element still in the page: ${await page.evaluate(() => window.el.isConnected)}; log ${await page.evaluate(() => window.log.join(' '))}`);
+    }
+  }
+  await open(page, id);
+  await tabTo(page, `${id}-${button}`);
+  await page.keyboard.press(key);
+  await page.waitForTimeout(700);
+  for (const n of [1, 2]) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(300);
+    say(`${id} ${button} ${note} ${key} then Tab ${n}: ${await state(page, id)}`);
+  }
+}
+
+for (const id of ['d01', 'd02', 'd14', 'd15', 'd06']) {
+  for (const button of ['lake-down', 'mill-up', 'fern-up', 'ridge-up']) {
+    test(`${id} ${button}`, async ({ page }) => run(page, id, button, 'Enter', ''));
+  }
+}
+for (const id of ['d03', 'd04', 'd05']) {
+  for (const button of ['lake-down', 'mill-up', 'fern-up']) {
+    test(`${id} ${button}`, async ({ page }) => run(page, id, button, 'Space', ''));
+  }
+}
+for (const id of ['d17', 'd18']) {
+  for (const button of ['lake-down', 'fern-up', 'ridge-up']) {
+    test(`${id} ${button}`, async ({ page }) => run(page, id, button, 'Enter', ''));
+  }
+}
+for (const id of ['d19', 'd20']) test(`${id} down`, async ({ page }) => run(page, id, 'down', 'Enter', ''));
+test('d21 down', async ({ page }) => run(page, 'd21', 'down', 'Space', ''));
+test('d22 move', async ({ page }) => run(page, 'd22', 'move', 'Enter', ''));
+test('d07 down', async ({ page }) => run(page, 'd07', 'down', 'Enter', ''));
+for (const id of ['d08', 'd09']) test(`${id} lake`, async ({ page }) => run(page, id, 'lake', 'Enter', ''));
+
+// Control: plain HTML, no Flutter.
+test('plain HTML list reordered with insertBefore', async ({ page }) => {
+  for (const how of ['the row itself is moved', 'its neighbour is moved', 'the row is moved, then focus() is called']) {
+    await page.setContent('<ul></ul>');
+    await page.evaluate((how) => {
+      window.log = [];
+      window.presses = 0;
+      const ul = document.querySelector('ul');
+      for (const t of ['Lake', 'Mill', 'Fern', 'Ridge']) {
+        const li = document.createElement('li');
+        li.innerHTML = `${t} <button>Move ${t} up</button>`;
+        li.querySelector('button').onclick = (e) => {
+          window.presses++;
+          const above = li.previousElementSibling;
+          if (!above) return;
+          if (how.startsWith('its')) ul.insertBefore(above, li.nextSibling);
+          else ul.insertBefore(li, above);
+          if (how.includes('focus()')) e.target.focus();
+        };
+        ul.append(li);
+      }
+      for (const t of ['focusin', 'focusout']) document.addEventListener(t, (e) => window.log.push(`${t}:${e.target.textContent}`), true);
+    }, how);
+    await page.getByRole('button', { name: 'Move Fern up' }).focus();
+    const read = () =>
+      page.evaluate(() => `active=${document.activeElement.tagName}"${document.activeElement.tagName === 'BODY' ? '' : document.activeElement.textContent}" order=${[...document.querySelectorAll('li')].map((l) => l.firstChild.textContent.trim())} presses=${window.presses} log=${window.log.join(' ')}`);
+    for (const n of [1, 2]) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(100);
+      say(`html, ${how}, Enter ${n}: ${await read()}`);
+    }
+  }
+});
+
+// What the rows are in the page, and the keyboard stops.
+test('rows in the page', async ({ page }) => {
+  for (const id of ['d10', 'd19', 'd20', 'd21', 'd22']) {
+    await open(page, id);
+    say(`${id} aria\n${await page.locator('flt-semantics-host').ariaSnapshot()}`);
+    const stops = [];
+    for (let i = 0; i < 9; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(150);
+      stops.push(await page.evaluate(() => `${document.activeElement.getAttribute('role') ?? document.activeElement.tagName}:${document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent.slice(0, 40)}`));
+    }
+    say(`${id} Tab stops: ${stops.join(' -> ')}`);
+  }
+});
