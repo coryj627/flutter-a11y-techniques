@@ -258,4 +258,67 @@ class ProbeI14Test : TechniqueTest("I14") {
             Log.i(talkBackTag, "END $id")
         }
     }
+
+    private fun v1(): String = Regex("V1=(\\d+/\\d+)").find(status())?.groupValues?.get(1) ?: "-"
+
+    private fun shot(name: String) {
+        val dir = inst.targetContext.getExternalFilesDir(null)!!
+        device.takeScreenshot(java.io.File(dir, "$name.png"))
+    }
+
+    /** Round 5: text widgets that are not scroll views (f1 to f4), and b1. */
+    @Test
+    fun textWidgets() {
+        keys()
+        for (id in listOf("b1", "b4g", "f1", "f1c", "f2", "f3", "f4")) {
+            launch("/$id")
+            for (n in all().filter { it.className?.toString() == "android.widget.EditText" || it.viewIdResourceName == "i14-$id-box" })
+                say("$id node ${n.className} id=${n.viewIdResourceName} textLength=${n.text?.length} hint=${n.hintText} desc=${n.contentDescription?.length} editable=${n.isEditable} enabled=${n.isEnabled} focusable=${n.isFocusable} multiLine=${n.isMultiLine} actions=${n.actionList.map { it.id }}")
+            shot("$id-rest")
+            for (i in 1..5) { press("KEY_TAB"); say("$id Tab $i || ${status()}") }
+            launch("/$id")
+            // The first key after touch mode may be used up: Tab until the
+            // stop is the box, or for good after five.
+            for (i in 1..5) {
+                press("KEY_TAB")
+                if (status().contains("f=i14-$id-box") || (id == "b4g" && status().contains("SelectableRegion")) || (id in listOf("b1", "f2") && status().contains("f=i14-$id-after"))) break
+            }
+            say("$id at the stop || ${status()}")
+            shot("$id-focused")
+            // Focus may move the box: the same place without focus, too.
+            press("KEY_TAB"); say("$id left || ${status()}"); shot("$id-left")
+            launch("/$id")
+            for (i in 1..5) {
+                press("KEY_TAB")
+                if (status().contains("f=i14-$id-box") || status().contains("SelectableRegion") || (id in listOf("b1", "f2") && status().contains("f=i14-$id-after"))) break
+            }
+            for ((k, n) in listOf(arrayOf("KEY_PAGEDOWN") to 14, arrayOf("KEY_PAGEUP") to 14, arrayOf("KEY_DOWN") to 50, arrayOf("KEY_UP") to 50,
+                arrayOf("KEY_LEFTCTRL", "KEY_DOWN") to 14, arrayOf("KEY_LEFTCTRL", "KEY_UP") to 14)) {
+                val ys = (1..n).map { keys().chord(*k); Thread.sleep(if (n > 20) 250 else 500); v1() }
+                say("$id ${k.joinToString("+") { it.removePrefix("KEY_") }} x$n: ${ys.joinToString(" ") { it.substringBefore("/") }} of ${v1().substringAfter("/")} || ${status()}")
+            }
+        }
+    }
+
+    /** Round 5 with TalkBack: what it says of each, and where "next" goes. */
+    @Test
+    fun talkBackText() {
+        assumeTalkBack()
+        keys()
+        for (id in listOf("f1", "f1c", "f3", "f4", "b4g", "b1")) {
+            launch("/$id")
+            Thread.sleep(6_000)
+            talkBackFocus("$id-before") { all().first { label(it) == "$id-before" } }
+            Thread.sleep(2_500)
+            for (i in 1..(if (id.startsWith("b")) 11 else 5)) {
+                Log.i(talkBackTag, "FOCUS i14-$id-$i")
+                keys().chord("KEY_LEFTMETA", "KEY_RIGHT")
+                Thread.sleep(if (id.startsWith("b")) 7_000 else 9_000)
+                val now = a11yFocused()
+                say("$id next $i on \"$now\" || ${v1()}")
+                if (now.contains("-after")) break
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
 }

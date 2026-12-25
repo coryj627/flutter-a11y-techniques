@@ -1,0 +1,126 @@
+== device: iPhone 17 (Booted) 
+I14PROBE b1 Tab 1 || S /b1 f=Back up=none prim=1 key=Tab/2 | V0=0/464 V1=0/674
+I14PROBE b1 Tab 2 || S /b1 f=i14-b1-before up=V prim=null key=Tab/3 | V0=0/464 V1=0/674
+I14PROBE b1 Tab 3 || S /b1 f=i14-b1-after up=V prim=null key=Tab/4 | V0=0/464 V1=0/674
+I14PROBE b1 Tab 4 || S /b1 f=Back up=none prim=1 key=Tab/5 | V0=0/464 V1=0/674
+I14PROBE b1 Tab 5 || S /b1 f=i14-b1-before up=V prim=null key=Tab/6 | V0=0/464 V1=0/674
+I14PROBE b1 at the stop || S /b1 f=i14-b1-after up=V prim=null key=Tab/4 | V0=0/464 V1=0/674
+I14PROBE b1 left || S /b1 f=Back up=none prim=1 key=Tab/5 | V0=0/464 V1=0/674
+I14PROBE b1 Cmd+Down x3: 0 0 0 of 674 || S /b1 f=i14-b1-after up=V prim=null key=Meta+ArrowDown/10 | V0=150/464 V1=0/674
+I14PROBE b1 Cmd+Up x3: 0 0 0 of 674 || S /b1 f=i14-b1-after up=V prim=null key=Meta+ArrowUp/16 | V0=0/464 V1=0/674
+I14PROBE b1 Down x45: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=i14-b1-after up=V prim=null key=ArrowDown/61 | V0=0/464 V1=0/674
+I14PROBE b1 Up x45: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=Back up=none prim=1 key=ArrowUp/106 | V0=0/464 V1=0/674
+I14PROBE b1 Opt+Down x10: 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=Back up=none prim=1 key=ArrowDown/126 | V0=0/464 V1=0/674
+I14PROBE b1 Opt+Up x10: 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=Back up=none prim=1 key=ArrowUp/146 | V0=0/464 V1=0/674
+I14PROBE b4g Tab 1 || S /b4g f=Back up=none prim=1 key=Tab/2 | V0=0/464 V1=0/674
+I14PROBE b4g Tab 2 || S /b4g f=i14-b4g-before up=V prim=null key=Tab/3 | V0=0/464 V1=0/674
+I14PROBE b4g Tab 3 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Tab/4 | V0=0/464 V1=674/674
+I14PROBE b4g Tab 4 || S /b4g f=i14-b4g-after up=V prim=null key=Tab/5 | V0=0/464 V1=674/674
+I14PROBE b4g Tab 5 || S /b4g f=Back up=none prim=1 key=Tab/6 | V0=0/464 V1=674/674
+I14PROBE b4g at the stop || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Tab/4 | V0=0/464 V1=674/674
+I14PROBE b4g left || S /b4g f=i14-b4g-after up=V prim=null key=Tab/5 | V0=0/464 V1=674/674
+I14PROBE b4g Cmd+Down x3: 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Meta+ArrowDown/10 | V0=0/464 V1=674/674
+I14PROBE b4g Cmd+Up x3: 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Meta+ArrowUp/16 | V0=0/464 V1=674/674
+I14PROBE b4g Down x45: 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowDown/61 | V0=0/464 V1=674/674
+I14PROBE b4g Up x45: 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowUp/106 | V0=0/464 V1=674/674
+I14PROBE b4g Opt+Down x10: 674 674 674 674 674 674 674 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowDown/126 | V0=0/464 V1=674/674
+I14PROBE b4g Opt+Up x10: 674 674 674 674 674 674 674 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowUp/146 | V0=0/464 V1=674/674
+I14PROBE f1 Tab 1 || S /f1 f=Back up=none prim=1 key=Tab/2 | V0=0/442 V1=0/520
+I14PROBE f1 Tab 2 || S /f1 f=i14-f1-before up=V prim=null key=Tab/3 | V0=0/442 V1=0/520
+I14PROBE f1 Tab 3 || S /f1 f=i14-f1-box up=V prim=null key=Tab/4 | V0=0/442 V1=0/520
+I14PROBE f1 Tab 4 || S /f1 f=i14-f1-after up=V prim=null key=Tab/5 | V0=0/442 V1=0/520
+I14PROBE f1 Tab 5 || S /f1 f=Back up=none prim=1 key=Tab/6 | V0=0/442 V1=0/520
+I14PROBE f1 at the stop || S /f1 f=i14-f1-box up=V prim=null key=Tab/4 | V0=0/442 V1=0/520
+I14PROBE f1 left || S /f1 f=i14-f1-after up=V prim=null key=Tab/5 | V0=0/442 V1=0/520
+I14PROBE f1 Cmd+Down x3: 520 520 520 of 520 || S /f1 f=i14-f1-box up=V prim=null key=Meta+ArrowDown/10 | V0=0/442 V1=520/520
+I14PROBE f1 Cmd+Up x3: 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=Meta+ArrowUp/16 | V0=0/442 V1=0/520
+I14PROBE f1 Down x45: 0 0 0 0 1 21 41 61 81 101 121 141 161 181 201 221 241 261 281 301 321 341 361 381 401 421 441 461 481 501 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f1 f=i14-f1-box up=V prim=null key=ArrowDown/61 | V0=0/442 V1=520/520
+I14PROBE f1 Up x45: 520 520 520 520 519 499 479 459 439 419 399 379 359 339 319 299 279 259 239 219 199 179 159 139 119 99 79 59 39 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=ArrowUp/106 | V0=0/442 V1=0/520
+I14PROBE f1 Opt+Down x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=ArrowDown/126 | V0=0/442 V1=0/520
+I14PROBE f1 Opt+Up x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=ArrowUp/146 | V0=0/442 V1=0/520
+I14PROBE f1c Tab 1 || S /f1c f=Back up=none prim=1 key=Tab/2 | V0=0/442 V1=0/520
+I14PROBE f1c Tab 2 || S /f1c f=i14-f1c-before up=V prim=null key=Tab/3 | V0=0/442 V1=0/520
+I14PROBE f1c Tab 3 || S /f1c f=i14-f1c-box up=V prim=null key=Tab/4 | V0=0/442 V1=0/520
+I14PROBE f1c Tab 4 || S /f1c f=i14-f1c-after up=V prim=null key=Tab/5 | V0=0/442 V1=0/520
+I14PROBE f1c Tab 5 || S /f1c f=Back up=none prim=1 key=Tab/6 | V0=0/442 V1=0/520
+I14PROBE f1c at the stop || S /f1c f=i14-f1c-box up=V prim=null key=Tab/4 | V0=0/442 V1=0/520
+I14PROBE f1c left || S /f1c f=i14-f1c-after up=V prim=null key=Tab/5 | V0=0/442 V1=0/520
+I14PROBE f1c Cmd+Down x3: 520 520 520 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=Meta+ArrowDown/10 | V0=0/442 V1=520/520
+I14PROBE f1c Cmd+Up x3: 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=Meta+ArrowUp/16 | V0=0/442 V1=0/520
+I14PROBE f1c Down x45: 0 0 0 0 1 21 41 61 81 101 121 141 161 181 201 221 241 261 281 301 321 341 361 381 401 421 441 461 481 501 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=ArrowDown/61 | V0=0/442 V1=520/520
+I14PROBE f1c Up x45: 520 520 520 520 519 499 479 459 439 419 399 379 359 339 319 299 279 259 239 219 199 179 159 139 119 99 79 59 39 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=ArrowUp/106 | V0=0/442 V1=0/520
+I14PROBE f1c Opt+Down x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=ArrowDown/126 | V0=0/442 V1=0/520
+I14PROBE f1c Opt+Up x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=ArrowUp/146 | V0=0/442 V1=0/520
+I14PROBE f2 Tab 1 || S /f2 f=Back up=none prim=1 key=Tab/2 | V0=0/442 V1=0/520
+I14PROBE f2 Tab 2 || S /f2 f=i14-f2-before up=V prim=null key=Tab/3 | V0=0/442 V1=0/520
+I14PROBE f2 Tab 3 || S /f2 f=i14-f2-after up=V prim=null key=Tab/4 | V0=0/442 V1=0/520
+I14PROBE f2 Tab 4 || S /f2 f=Back up=none prim=1 key=Tab/5 | V0=0/442 V1=0/520
+I14PROBE f2 Tab 5 || S /f2 f=i14-f2-before up=V prim=null key=Tab/6 | V0=0/442 V1=0/520
+I14PROBE f2 at the stop || S /f2 f=i14-f2-after up=V prim=null key=Tab/4 | V0=0/442 V1=0/520
+I14PROBE f2 left || S /f2 f=Back up=none prim=1 key=Tab/5 | V0=0/442 V1=0/520
+I14PROBE f2 Cmd+Down x3: 0 0 0 of 520 || S /f2 f=i14-f2-after up=V prim=null key=Meta+ArrowDown/10 | V0=150/442 V1=0/520
+I14PROBE f2 Cmd+Up x3: 0 0 0 of 520 || S /f2 f=i14-f2-after up=V prim=null key=Meta+ArrowUp/16 | V0=0/442 V1=0/520
+I14PROBE f2 Down x45: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=i14-f2-after up=V prim=null key=ArrowDown/61 | V0=0/442 V1=0/520
+I14PROBE f2 Up x45: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=Back up=none prim=1 key=ArrowUp/106 | V0=0/442 V1=0/520
+I14PROBE f2 Opt+Down x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=Back up=none prim=1 key=ArrowDown/126 | V0=0/442 V1=0/520
+I14PROBE f2 Opt+Up x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=Back up=none prim=1 key=ArrowUp/146 | V0=0/442 V1=0/520
+I14PROBE f3 Tab 1 || S /f3 f=Back up=none prim=1 key=Tab/2 | V0=0/480 V1=0/816
+I14PROBE f3 Tab 2 || S /f3 f=i14-f3-before up=V prim=null key=Tab/3 | V0=0/480 V1=0/816
+I14PROBE f3 Tab 3 || S /f3 f=i14-f3-box up=V prim=null key=Tab/4 | V0=0/480 V1=0/816
+I14PROBE f3 Tab 4 || S /f3 f=i14-f3-after up=V prim=null key=Tab/5 | V0=0/480 V1=0/816
+I14PROBE f3 Tab 5 || S /f3 f=Back up=none prim=1 key=Tab/6 | V0=0/480 V1=0/816
+I14PROBE f3 at the stop || S /f3 f=i14-f3-box up=V prim=null key=Tab/4 | V0=0/480 V1=0/816
+I14PROBE f3 left || S /f3 f=i14-f3-after up=V prim=null key=Tab/5 | V0=0/480 V1=0/816
+I14PROBE f3 Cmd+Down x3: 816 816 816 of 816 || S /f3 f=i14-f3-box up=V prim=null key=Meta+ArrowDown/10 | V0=0/480 V1=816/816
+I14PROBE f3 Cmd+Up x3: 0 0 0 of 816 || S /f3 f=i14-f3-box up=V prim=null key=Meta+ArrowUp/16 | V0=0/480 V1=0/816
+I14PROBE f3 Down x45: 0 0 0 0 1 25 49 73 97 121 145 169 193 217 241 265 289 313 337 361 385 409 433 457 481 505 529 553 577 601 625 649 673 697 721 745 769 793 816 816 816 816 816 816 816 of 816 || S /f3 f=i14-f3-box up=V prim=null key=ArrowDown/61 | V0=0/480 V1=816/816
+I14PROBE f3 Up x45: 816 816 816 816 815 791 767 743 719 695 671 647 623 599 575 551 527 503 479 455 431 407 383 359 335 311 287 263 239 215 191 167 143 119 95 71 47 23 0 0 0 0 0 0 0 of 816 || S /f3 f=i14-f3-box up=V prim=null key=ArrowUp/106 | V0=0/480 V1=0/816
+I14PROBE f3 Opt+Down x10: 0 0 0 0 0 0 0 0 0 0 of 816 || S /f3 f=i14-f3-box up=V prim=null key=ArrowDown/126 | V0=0/480 V1=0/816
+I14PROBE f3 Opt+Up x10: 0 0 0 0 0 0 0 0 0 0 of 816 || S /f3 f=i14-f3-box up=V prim=null key=ArrowUp/146 | V0=0/480 V1=0/816
+I14PROBE f4 Tab 1 || S /f4 f=Back up=none prim=1 key=Tab/2 | V0=0/438 V1=0/520
+I14PROBE f4 Tab 2 || S /f4 f=i14-f4-before up=V prim=null key=Tab/3 | V0=0/438 V1=0/520
+I14PROBE f4 Tab 3 || S /f4 f=i14-f4-box up=V prim=null key=Tab/4 | V0=0/438 V1=0/520
+I14PROBE f4 Tab 4 || S /f4 f=i14-f4-after up=V prim=null key=Tab/5 | V0=0/438 V1=0/520
+I14PROBE f4 Tab 5 || S /f4 f=Back up=none prim=1 key=Tab/6 | V0=0/438 V1=0/520
+I14PROBE f4 at the stop || S /f4 f=i14-f4-box up=V prim=null key=Tab/4 | V0=0/438 V1=0/520
+I14PROBE f4 left || S /f4 f=i14-f4-after up=V prim=null key=Tab/5 | V0=0/438 V1=0/520
+I14PROBE f4 Cmd+Down x3: 520 520 520 of 520 || S /f4 f=i14-f4-box up=V prim=null key=Meta+ArrowDown/10 | V0=0/438 V1=520/520
+I14PROBE f4 Cmd+Up x3: 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=Meta+ArrowUp/16 | V0=0/438 V1=0/520
+I14PROBE f4 Down x45: 0 0 0 0 1 21 41 61 81 101 121 141 161 181 201 221 241 261 281 301 321 341 361 381 401 421 441 461 481 501 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f4 f=i14-f4-box up=V prim=null key=ArrowDown/61 | V0=0/438 V1=520/520
+I14PROBE f4 Up x45: 520 520 520 520 519 499 479 459 439 419 399 379 359 339 319 299 279 259 239 219 199 179 159 139 119 99 79 59 39 19 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=ArrowUp/106 | V0=0/438 V1=0/520
+I14PROBE f4 Opt+Down x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=ArrowDown/126 | V0=0/438 V1=0/520
+I14PROBE f4 Opt+Up x10: 0 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=ArrowUp/146 | V0=0/438 V1=0/520
+I14PROBE VO f1 1 length=16: f1 title Heading || 0/520
+I14PROBE VO f1 2 length=11: (no speech) || 0/520
+I14PROBE VO f1 3 length=16: f1-before Button || 0/520
+I14PROBE VO f1 4 length=1431: f1 part 1. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 2. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 3. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 4. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 5. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 6. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 7. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1 part 8. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 0/520
+I14PROBE VO f1 5 length=15: f1-after Button || 0/520
+I14PROBE VO f1c 1 length=17: f1c title Heading || 0/520
+I14PROBE VO f1c 2 length=11: (no speech) || 0/520
+I14PROBE VO f1c 3 length=17: f1c-before Button || 0/520
+I14PROBE VO f1c 4 length=1439: f1c part 1. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 2. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 3. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 4. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 5. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 6. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 7. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f1c part 8. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 0/520
+I14PROBE VO f1c 5 length=16: f1c-after Button || 0/520
+I14PROBE VO f3 1 length=16: f3 title Heading || 0/816
+I14PROBE VO f3 2 length=11: (no speech) || 0/816
+I14PROBE VO f3 3 length=16: f3-before Button || 0/816
+I14PROBE VO f3 4 length=1440: f3 terms f3 part 1. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 2. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 3. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 4. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 5. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 6. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 7. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f3 part 8. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 0/816
+I14PROBE VO f3 5 length=15: f3-after Button || 0/816
+I14PROBE VO f4 1 length=16: f4 title Heading || 0/520
+I14PROBE VO f4 2 length=11: (no speech) || 0/520
+I14PROBE VO f4 3 length=16: f4-before Button || 0/520
+I14PROBE VO f4 4 length=1431: f4 part 1. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 2. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 3. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 4. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 5. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 6. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 7. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. f4 part 8. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 0/520
+I14PROBE VO f4 5 length=15: f4-after Button || 0/520
+I14PROBE VO b4g 1 length=17: b4g title Heading || 0/674
+I14PROBE VO b4g 2 length=11: (no speech) || 0/674
+I14PROBE VO b4g 3 length=17: b4g-before Button || 0/674
+I14PROBE VO b4g 4 length=11: (no speech) || 0/674
+I14PROBE VO b4g 5 length=179: b4g part 1. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 0/674
+I14PROBE VO b4g 6 length=179: b4g part 2. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 38/674
+I14PROBE VO b4g 7 length=16: b4g-after Button || 38/674
+I14PROBE VO b1 1 length=16: b1 title Heading || 0/674
+I14PROBE VO b1 2 length=11: (no speech) || 0/674
+I14PROBE VO b1 3 length=16: b1-before Button || 0/674
+I14PROBE VO b1 4 length=11: (no speech) || 0/674
+I14PROBE VO b1 5 length=178: b1 part 1. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 0/674
+I14PROBE VO b1 6 length=178: b1 part 2. The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves. || 38/674
+I14PROBE VO b1 7 length=15: b1-after Button || 38/674

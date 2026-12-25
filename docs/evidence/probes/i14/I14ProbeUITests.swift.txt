@@ -219,4 +219,71 @@ final class I14ProbeUITests: XCTestCase {
     try skipped(native, "UIScrollView", "n1", before: "before", after: "after")
     #endif
   }
+
+  func v1() -> String {
+    let s = status()
+    guard let r = s.range(of: "V1=[0-9]+/[0-9]+", options: .regularExpression) else { return "-" }
+    return String(s[r].dropFirst(3))
+  }
+
+  func keep(_ name: String) {
+    let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+    a.name = name; a.lifetime = .keepAlways; add(a)
+  }
+
+  /// Round 5: text widgets that are not scroll views (f1 to f4), and b1.
+  func testTextWidgets() {
+    let d = XCUIKeyboardKey.downArrow.rawValue, u = XCUIKeyboardKey.upArrow.rawValue
+    for id in ["b1", "b4g", "f1", "f1c", "f2", "f3", "f4"] {
+      open("/\(id)"); warm()
+      for q in [app.textViews, app.textFields] {
+        for e in q.allElementsBoundByIndex { say("\(id) element type=\(e.elementType.rawValue) id=\(e.identifier) label=\"\(e.label.prefix(30))\" valueLength=\((e.value as? String)?.count ?? -1) enabled=\(e.isEnabled) \(e.frame)") }
+      }
+      keep("\(id)-rest")
+      for i in 1...5 { press(tab); say("\(id) Tab \(i) || \(status())") }
+      open("/\(id)"); warm()
+      for _ in 1...5 {
+        press(tab)
+        let s = status()
+        if s.contains("f=i14-\(id)-box") || (id == "b4g" && s.contains("SelectableRegion")) || (["b1", "f2"].contains(id) && s.contains("f=i14-\(id)-after")) { break }
+      }
+      say("\(id) at the stop || \(status())")
+      keep("\(id)-focused")
+      // Focus may move the box: the same place without focus, too.
+      press(tab); say("\(id) left || \(status())"); keep("\(id)-left")
+      open("/\(id)"); warm()
+      for _ in 1...5 {
+        press(tab)
+        let s = status()
+        if s.contains("f=i14-\(id)-box") || s.contains("SelectableRegion") || (["b1", "f2"].contains(id) && s.contains("f=i14-\(id)-after")) { break }
+      }
+      typealias K = (String, String, XCUIElement.KeyModifierFlags, Int)
+      let set: [K] = [("Cmd+Down", d, .command, 3), ("Cmd+Up", u, .command, 3), ("Down", d, [], 45), ("Up", u, [], 45), ("Opt+Down", d, .option, 10), ("Opt+Up", u, .option, 10)]
+      for (name, key, f, n) in set {
+        var ys: [String] = []
+        for _ in 0..<n { app.typeKey(key, modifierFlags: f); usleep(n > 20 ? 150_000 : 500_000); ys.append(String(v1().split(separator: "/").first ?? "-")) }
+        say("\(id) \(name) x\(n): \(ys.joined(separator: " ")) of \(v1().split(separator: "/").last ?? "-") || \(status())")
+      }
+    }
+  }
+
+  /// Round 5 with VoiceOver: the whole utterance, and its length.
+  func testTextWidgetsVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    for id in ["f1", "f1c", "f3", "f4", "b4g", "b1"] {
+      open("/\(id)")
+      try vo.enable()
+      defer { try? vo.disable() }
+      for i in 1...10 {
+        var s = "(no speech)"
+        do { s = try vo.moveForward().utterance.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") } catch {}
+        say("VO \(id) \(i) length=\(s.count): \(s) || \(v1())")
+        if s.hasPrefix("\(id)-after") { break }
+      }
+      try vo.disable()
+    }
+    #endif
+  }
 }
