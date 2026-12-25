@@ -58,6 +58,25 @@ INSIDE = ", inside of web content. "
 LEAVE = "To exit this web area, press Control-Option-Shift-Up Arrow."
 
 
+KEYS = "press Control-Option-"
+# What VoiceOver's help says to do, in every form a recording in
+# docs/evidence has, with what it names: the stop's role, or None for what is
+# round the stop.
+ACTIONS = {
+    f"To click this button, {KEYS}Space": "button",
+    f"To select or deselect this checkbox, {KEYS}Space": "checkbox",
+    f"To toggle this switch, {KEYS}Space": "switch",
+    f"To start interacting with the slider, {KEYS}Shift-Down Arrow": "slider",
+    f"To choose this menu item, {KEYS}Space": "menu item",
+    f"To select this option, {KEYS}Space": "option",
+    f"To move between items in this list, {KEYS}Right Arrow or Control-Option-Left Arrow": "list",
+    f"To exit this web area, {KEYS}Shift-Up Arrow": None,
+    f"To exit this group, {KEYS}Shift-Up Arrow": None,
+    f"To interact with items in this group, {KEYS}Shift-Down Arrow": None,
+}
+MADE_UP = f"To spin this carousel, {KEYS}Space"
+
+
 def help_for(role):
     """VoiceOver's help at a stop with `role`."""
     act = f"To click this {role}, press Control-Option-Space. " if role.startswith("button") else ""
@@ -482,6 +501,23 @@ class TheWalk(WalkCase):
 
         self.each(scenarios, check)
 
+    def test_help_that_contradicts_the_row_before_a_command_fails(self):
+        # Text and then a button's help, or a button and then a slider's: the
+        # row's own command fails after it, or the next row's does.
+        scenarios = []
+        for slug, r in every_row():
+            rows = list(expected()[slug])
+            act = f"To click this button, {KEYS}Space" if role_of(slug, r) != "button" else f"To start interacting with the slider, {KEYS}Shift-Down Arrow"
+            scenarios.append({"slug": slug, "row": r, "during": {r: [*want(slug, r), act]}, "failsAfter": r})
+            for later in rows[rows.index(r) + 1:][:1]:
+                scenarios.append({"slug": slug, "row": r, "phrases": {r: [*want(slug, r), act]}, "failsAfter": later})
+
+        def check(sc, got):
+            self.assertIn("[verdict wrong]", record_of(got, sc["slug"], sc["row"]))
+            self.assert_result(got, sc["slug"], "FAIL")
+
+        self.each(scenarios, check)
+
     def test_a_row_is_printed_when_the_next_one_begins(self):
         # Speech read in the last read before the next command is in it.
         def check(sc, got):
@@ -617,6 +653,31 @@ class TheJudge(unittest.TestCase):
                     with self.subTest(hint=hint):
                         self.assertEqual(judge(slug, r, [*want(slug, r), hint]), "right")
                         self.assertEqual(judge(slug, r, [hint]), "incomplete")
+
+    def test_help_on_how_to_act_names_a_role_too(self):
+        """Each sentence on every row, in both browsers: after the row's
+        words and late, only its own role; before them, that of the row
+        before as well. What is round the stop says nothing against it."""
+        cases = []
+        for slug, r in every_row():
+            for sentence, role in {**ACTIONS, MADE_UP: "carousel"}.items():
+                own = role in (None, role_of(slug, r))
+                for browser in ("chromium", "webkit"):
+                    words = want(slug, r, browser)
+                    for hint in (sentence, f"{sentence}."):
+                        for heard, late, ok in (([*words, hint], [], own), ([f"{words[0]} {hint}"], [], own), (words, [hint], own),
+                                                ([hint, *words], [], own or role == role_before(slug, r))):
+                            cases.append((slug, browser, {"row": r, "heard": heard, "late": late, "seen": {}, "closed": True, "ended": True},
+                                          "right" if ok else "wrong"))
+        got = call(WALKS, f"({json.dumps([c[:3] for c in cases])}).map(([slug, browser, r]) => w.rowVerdict(slug, browser, r).verdict)")
+        for case, verdict in zip(cases, got, strict=True):
+            with self.subTest(case=case):
+                self.assertEqual(verdict, case[3])
+        self.assertEqual({v for *_, v in cases}, {"right", "wrong"})
+
+    def test_help_on_how_to_act_alone_is_incomplete(self):
+        for sentence in (*ACTIONS, MADE_UP):
+            self.assertEqual(judge("good-material", "booking", [sentence]), "incomplete", sentence)
 
     def test_an_empty_group_and_its_help_as_c09_recorded_them(self):
         # docs/evidence/C09/voiceover-web.md, in Chromium.

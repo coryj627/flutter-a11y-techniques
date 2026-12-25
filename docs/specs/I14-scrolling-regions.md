@@ -246,10 +246,13 @@ not silent.
 | `bad-text-box` | from Back: `title`, `kind`, `defect`, `example`, `booking`, `boarding` | "heading level 1 Scrolling box of text alone", the page's own lines, "heading level 2 Example", then each part | Help for the heading's own level, or for selectable text; before it, that of the row before |
 
 VoiceOver's help is where the cursor is ("You are currently on a button"),
-with or without "inside of web content", and how to act. It is left out of
-the row's speech, and help for a role that the table does not allow there,
+with or without "inside of web content", and how to act ("To click this
+button, press Control-Option-Space"). It is left out of the row's speech,
+and help of either kind for a role that the table does not allow there,
 after the row's own speech or late, is wrong: "Fern button" and then "You
-are currently on a slider". The help of the row before counts only in
+are currently on a slider". "To exit this web area", "To exit this group"
+and "To interact with items in this group" name what is round the stop and
+are allowed on every row. The help of the row before counts only in
 phrases of its own before the row's own speech. A row where only help was
 heard, whatever role it names, is incomplete and never right; one where
 nothing was heard is wrong.

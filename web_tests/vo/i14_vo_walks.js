@@ -224,9 +224,22 @@ function rolesOf(slug, row) {
   return heading ? [heading[0]] : ['selectable text'];
 }
 
-/** The roles named in `phrase` by the first of HINT_SENTENCES. */
-const rolesNamed = (phrase) => (isNotification(phrase) ? [] : phrase.match(HINT_SENTENCES[0]) ?? [])
-  .map((hint) => hint.replace(/^You are currently (?:on|in) (?:a|an) /, '').replace(/(?:, inside of .*)?(?:, \d+ of \d+)?\.?$/, ''));
+/** Help on how to act that names what is round a stop, and not the stop. */
+const ROUND_IT = /^To (?:exit this (?:web area|group)|interact with items in this group), press /;
+
+/**
+ * The roles that the help in `phrase` names: where the cursor is ("You are
+ * currently on a button"), and what to act on ("To click this button"),
+ * which is the words after "this" or "the".
+ */
+function rolesNamed(phrase) {
+  if (isNotification(phrase)) return [];
+  const [where, act] = HINT_SENTENCES.map((sentence) => phrase.match(sentence) ?? []);
+  return [
+    ...where.map((s) => s.replace(/^You are currently (?:on|in) (?:a|an) /, '').replace(/(?:, inside of .*)?(?:, \d+ of \d+)?\.?$/, '')),
+    ...act.filter((s) => !ROUND_IT.test(s)).flatMap((s) => /.*\b(?:this|the) (.+), press /.exec(s)?.[1] ?? []),
+  ];
+}
 
 /**
  * The fault in the help in `phrases`, as they were heard at `row`, or null:
