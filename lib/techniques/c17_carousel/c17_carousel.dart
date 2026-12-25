@@ -6,10 +6,11 @@ import 'examples.dart';
 const _everywhere =
     'The good examples also meet these: neither view gives the number of '
     'slides (FL-861), a PageView has no keys (FL-463), a slide\'s own scroll '
-    'view uses up Page Down (FL-821), a live text is also said when the '
-    'screen opens (FL-010), and a TextButton, Save, shows focus with a faint '
-    'tint (FL-430). In a CarouselView each slide is a control by default '
-    '(FL-862), and Tab stops on the unseen next one (FL-864).';
+    'view uses up Page Down (FL-821), an animated page change does not '
+    'follow the request for less motion (FL-590), a live text is also said '
+    'when the screen opens (FL-010), and a TextButton, Save, shows focus with '
+    'a faint tint (FL-430). In a CarouselView each slide is a control by '
+    'default (FL-862), and Tab stops on the unseen next one (FL-864).';
 const _group = 'A group\'s name is read as text of its own (FL-320).';
 const _end = 'A CarouselView\'s animateToItem can stop short (FL-865).';
 

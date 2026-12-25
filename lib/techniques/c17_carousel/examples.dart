@@ -191,7 +191,9 @@ class _CarouselFrameState extends State<CarouselFrame> {
                   live: widget.live,
                 ),
               SizedBox(
-                height: MediaQuery.textScalerOf(context).scale(176),
+                // By how much the body text grows: Android's largest font
+                // size leaves a size as large as 176 as it is.
+                height: 176 * MediaQuery.textScalerOf(context).scale(14) / 14,
                 child: NotificationListener<ScrollEndNotification>(
                   onNotification: _onScrollEnd,
                   child: widget.view((name) => setState(() => _saved = name)),
