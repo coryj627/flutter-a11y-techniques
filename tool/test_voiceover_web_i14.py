@@ -1044,8 +1044,10 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
             with self.subTest(**sc):
                 self.assertIn(sc["skip"], got["early"])
                 if sc["skip"] >= 2:
-                    # Its words are lost, and its help alone is heard, late.
-                    self.assertEqual(got["verdicts"][sc["skip"] - 2], "incomplete")
+                    # Its words are lost, and its help alone is heard, late. The
+                    # first row's command then follows the focus at once, whose
+                    # words come in the row's time.
+                    self.assertEqual(got["verdicts"][sc["skip"] - 2], "wrong" if sc["skip"] == 2 else "incomplete")
 
     def test_the_spec_gives_the_walk_no_end_of_its_own(self):
         with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
