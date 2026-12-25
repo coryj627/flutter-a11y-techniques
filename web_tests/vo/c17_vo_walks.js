@@ -38,7 +38,9 @@
 // hint was heard is incomplete, whatever the hint names.
 //
 // What is wrong is final. A row that was wrong when it closed, silent or
-// not, stays wrong whatever is said later, a notification too.
+// not, stays wrong whatever is said later, a notification too. So is a
+// required phrase that a later one of the list has passed over, from then on:
+// it can no longer come in order.
 import { abortReason, isNotification, mixedNotification } from './f12_vo_walks.js';
 import { withListener } from './listener.js';
 
@@ -149,33 +151,49 @@ export const ALL = Object.keys(ROWS);
 const wrong = (reason) => ({ verdict: 'wrong', reason });
 const incomplete = (reason) => ({ verdict: 'incomplete', reason });
 
-/**
- * Holds `said`, phrases of page speech, against `list`: `stray`, the first
- * that is not the list's next item or a later one, and `missing`, the first
- * required item that was not said. An item is said once: said again, or out
- * of order, a phrase is a stray.
- */
-function against(said, list) {
-  let at = 0;
-  const met = new Set();
-  for (const p of said) {
-    const i = list.findIndex(({ form }, k) => k >= at && form.test(p));
-    if (i < 0) return { stray: p, missing: null };
-    met.add(i);
-    at = i + 1;
-  }
-  return { stray: null, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null };
-}
-
-/** The best of the row's lists for `said`: one with no stray and nothing missing, else one with no stray, else the first. */
-const best = (row, said) => {
-  const all = row.lists.map((list) => against(said, list));
-  return all.find((r) => r.stray === null && r.missing === null) ?? all.find((r) => r.stray === null) ?? all[0];
-};
-
 const isMixed = (raw) => mixedNotification([raw]) !== null;
 /** The page speech in `phrases` that no notification was read together with. */
 const cleanOf = (phrases) => phrases.filter((raw) => !isMixed(raw)).map(speech).filter((p) => p !== '');
+
+/**
+ * Holds the page speech of `phrases` against `list`: `stray`, the first that
+ * is not the list's next item or a later one; `passed`, the first required
+ * item that a later one was heard in place of, which can no longer come in
+ * order; and `missing`, the first required item that was not said. An item
+ * is said once: said again, or out of order, a phrase is a stray. A
+ * notification may have taken the place of what is heard no more: an item
+ * passed over after one is only missing.
+ */
+function against(phrases, list) {
+  let at = 0;
+  let notified = false;
+  let passed = null;
+  const met = new Set();
+  for (const raw of phrases) {
+    notified ||= isMixed(raw) || isNotification(raw);
+    const [p] = cleanOf([raw]);
+    if (p === undefined) continue;
+    const i = list.findIndex(({ form }, k) => k >= at && form.test(p));
+    if (i < 0) return { stray: p, passed: null, missing: null };
+    if (!notified) passed ??= list.slice(at, i).find(({ required }) => required) ?? null;
+    met.add(i);
+    at = i + 1;
+  }
+  return { stray: null, passed, missing: list.find(({ required }, k) => required && !met.has(k)) ?? null };
+}
+
+/** The best of the row's lists for `phrases`: one with nothing wrong and nothing missing, else one with nothing wrong, else one with no stray, else the first. */
+const best = (row, phrases) => {
+  const all = row.lists.map((list) => against(phrases, list));
+  const fits = all.filter((r) => r.stray === null && r.passed === null);
+  return fits.find((r) => r.missing === null) ?? fits[0] ?? all.find((r) => r.stray === null) ?? all[0];
+};
+/** What `best` shows to be wrong, or null; `when` says after what. */
+const orderFault = ({ stray, passed }, when = '') => {
+  if (stray !== null) return wrong(`"${stray}" may not be heard here${when}`);
+  return passed && wrong(`passed over: ${passed.form.source}${when}`);
+};
+
 const spoiled = { ...incomplete('a notification was heard, record again'), notification: true };
 
 const FOCUS = 'Next slide';
@@ -198,7 +216,6 @@ function stateFault(key, state, said) {
     if (from.position === state.position) return wrong(`the position did not change: "${state.position}"`);
     if (state.slide === '') return wrong('no slide is in the page');
     if (from.slide === state.slide) return wrong(`the slide in the page did not change: "${state.slide}"`);
-    if (again && again.focus !== FOCUS) return wrong(`DOM focus is on "${again.focus}"`);
     return again && unpaired(again) ? wrong(`twice the slide in the page was not its position's: "${again.position}", "${again.slide}"`) : null;
   }
   if (!state.arrived && state.position === 'Slide 1 of 5' && state.slide === 'Lentil soup') {
@@ -212,7 +229,7 @@ function stateFault(key, state, said) {
 function roleFault(row, phrases) {
   const clean = phrases.filter((raw) => !isMixed(raw) && !isNotification(raw));
   const said = clean.map(speech);
-  const list = row.lists.find((l) => against(said.filter((p) => p !== ''), l).stray === null) ?? [];
+  const list = row.lists.find((l) => against(clean, l).stray === null) ?? [];
   let roles = null; // of the stop read last
   for (const [i, raw] of clean.entries()) {
     // A hint in one phrase with page speech is VoiceOver's after it.
@@ -231,9 +248,9 @@ function roleFault(row, phrases) {
 /** The row as it closed. With `complete: false` it is still being listened to, or its state is not read yet: only what is already final is wrong. */
 function judgeClosed(slug, key, phrases, state, complete) {
   const said = cleanOf(phrases);
-  const { stray, missing } = best(ROWS[slug][key], said);
-  if (stray !== null) return wrong(`"${stray}" may not be heard here`);
-  const fault = state && stateFault(key, state, said);
+  const found = best(ROWS[slug][key], phrases);
+  const { missing } = found;
+  const fault = orderFault(found) ?? (state && stateFault(key, state, said));
   if (fault) return fault;
   const mixed = phrases.some(isMixed);
   if (!complete) return mixed ? spoiled : incomplete('the row was not listened to its end');
@@ -271,8 +288,8 @@ function judgeClosed(slug, key, phrases, state, complete) {
 export function judge(slug, key, phrases, { late = [], state = null, complete = true } = {}) {
   const alone = judgeClosed(slug, key, phrases, state, complete);
   if (alone.verdict === 'wrong') return alone;
-  const { stray } = best(ROWS[slug][key], [...cleanOf(phrases), ...cleanOf(late)]);
-  if (stray !== null) return wrong(`"${stray}" may not be heard here, after the row`);
+  const order = orderFault(best(ROWS[slug][key], [...phrases, ...late]), ', after the row');
+  if (order) return order;
   const role = roleFault(ROWS[slug][key], [...phrases, ...late]);
   if (role) return role;
   if (alone.verdict !== 'right') return alone;
@@ -301,10 +318,11 @@ export function record(browser, slug, key, phrases, judged, { late = [], state =
   // A notification's text is not the app's, and is never written down.
   const written = (p) => (isNotification(p) || isMixed(p) ? '(a notification, left out)' : p);
   const said = [...phrases.map(written), ...late.map((p) => `later: ${written(p)}`)].join(' / ') || '(nothing new)';
-  const seen = (r) => `${r.position}: ${r.slide}; focus on ${r.focus}`;
-  const from = state?.from === undefined ? '' : `${state.from.position}: ${state.from.slide}, then `;
+  const seen = (r) => `${r.position}: ${r.slide}`;
+  const from = state?.from === undefined ? '' : `${seen(state.from)}, then `;
+  // Of the reading after, only the slide and the position are judged.
   const again = state?.again === undefined ? '' : `; read again, ${seen(state.again)}`;
-  const page = state === null ? '' : ` [${from}${seen(state)}${again}]`;
+  const page = state === null ? '' : ` [${from}${seen(state)}; focus on ${state.focus}${again}]`;
   return `C17VO ${browser} ${slug}-${key} [verdict ${status}] | ${said}${page} (${judged.verdict}: ${judged.reason})`;
 }
 

@@ -12191,11 +12191,12 @@ yet), **Fixed in x.y** (verified on that version).
 - Status: Confirmed, Flutter 3.47.5, in widget tests as Android and as iOS
   and in Chromium; asserted by C17's widget test "FL-862: by default a
   slide is a stop that does nothing, and its ink well takes the taps meant
-  for a button in it, and the drags meant for its scroll view" and by its tests of `bad-tappable-slides`. Framework
-  source read: `material/carousel.dart`, where `enableSplash` is true by
-  default and stacks a `Material` with an `InkWell` over the slide, whose
-  `onTap` calls `widget.onTap?.call(index)`: a tap action also when
-  `onTap` is null. Found in the C17 probe (fixtures `c01`, `c02`).
+  for a button in it, and the drags meant for its scroll view" and by its
+  tests of `bad-tappable-slides`. Framework source read:
+  `material/carousel.dart`, where `enableSplash` is true by default and
+  stacks a `Material` with an `InkWell` over the slide, whose `onTap` calls
+  `widget.onTap?.call(index)`: a tap action also when `onTap` is null.
+  Found in the C17 probe (fixtures `c01`, `c02`).
 - WCAG: 4.1.2 Name, Role, Value, and 2.4.3 Focus Order as context: a thing
   that is no control is offered as one.
 - What happens, with slides of text: each has a tap action and takes
@@ -12274,21 +12275,21 @@ yet), **Fixed in x.y** (verified on that version).
 
 **`CarouselView.weighted(flexWeights: [1])` works out too small an end: `animateToItem` over several slides stops short with frames of 25 ms or more.**
 
-- Status: Confirmed, Flutter 3.47.5, for `CarouselView.weighted(flexWeights:
-  [1])`, in widget tests; asserted by C17's "FL-865: ...", run as every
-  platform, with a `PageView` as the control in the same test, written to
-  fail when slide 5 is reached. Not tried on a phone.
-  Framework source read: `material/carousel.dart`, whose sliver asks for
-  `estimateMaxScrollOffset`, and `widgets/sliver.dart`
+- Status: Confirmed, Flutter 3.47.5, for
+  `CarouselView.weighted(flexWeights: [1])`, in widget tests; asserted by
+  C17's "FL-865: ...", run as every platform, with a `PageView` as the
+  control in the same test, written to fail when slide 5 is reached. Not
+  tried on a phone. Framework source read: `material/carousel.dart`, whose
+  sliver asks for `estimateMaxScrollOffset`, and `widgets/sliver.dart`
   (`_extrapolateMaxScrollOffset`), which takes the average extent of the
   children that are built; the next slide, built with no width (FL-864),
-  halves it. Found in the C17 probe
-  (`docs/evidence/probes/c17/`, `flutter_frames.txt`).
+  halves it. Found in the C17 probe (`docs/evidence/probes/c17/`,
+  `flutter_frames.txt`).
 - Platforms: Android, and the web and the desktop on Android, Windows and
   Linux. On iOS and macOS the end is as small, but their bouncing physics
-  lets the animation pass it, so slide 5 is reached, which the
-  same test asserts. In Chromium slide 5 was reached at five widths
-  (`web_end.txt`), but on a Mac, so that run could not show the fault.
+  lets the animation pass it, so slide 5 is reached, which the same test
+  asserts. In Chromium slide 5 was reached at five widths (`web_end.txt`),
+  but on a Mac, so that run could not show the fault.
 - WCAG: none by itself; an app whose text says "Slide 5 of 5" while slide 4
   is shown gives wrong information.
 - What happens: five slides end four widths away, and on slide 1 the view

@@ -476,6 +476,17 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     }
   });
 
+  test('a required phrase that a later one has passed over is wrong at once', () => {
+    const early = (phrases, more = {}) => verdict('good-widgets', 'walk', phrases, { complete: false, ...more });
+    expect(early(WALK.slice(0, 6))).toBe('incomplete');
+    expect(early([...WALK.slice(0, 2), WALK[4]])).toBe('wrong');
+    expect(early([...WALK.slice(0, 2), WALK[4], NOTIFICATION])).toBe('wrong');
+    expect(early(WALK.slice(0, 2), { late: [WALK[4]] })).toBe('wrong');
+    for (const note of [NOTIFICATION, `Slide 2 of 5 ${NOTIFICATION}`]) expect(early([...WALK.slice(0, 2), note, WALK[4]])).toBe('incomplete');
+    // Of several lists one is enough: either order of a button and its group.
+    for (const first of ['Next slide button', 'Recipes of the week group']) expect(verdict('good-widgets', 'next', [first], { complete: false })).toBe('incomplete');
+  });
+
   test('late speech makes a row worse and never supplies what is missing', () => {
     expect(verdict('good-material', 'next', [NEXT], { late: ['Back button'] })).toBe('wrong');
     expect(verdict('good-material', 'step', ['Next slide button'], { late: ['Slide 2 of 5'], state: stepped })).toBe('wrong');

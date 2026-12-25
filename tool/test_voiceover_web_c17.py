@@ -358,6 +358,11 @@ class TheWalk(WalkCase):
                     got = run(slug, say={key: said})
                     self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
                     self.assertIn("You are currently", "".join(got["lines"]))
+                    # Late, it is still that of the stop read last.
+                    if key == "walk":
+                        got = run(slug, late={key: ON[stop_of(RIGHT[slug][key][-1])][0]})
+                        self.assertEqual(set(verdicts(got).values()), {"right"}, got["lines"])
+                        self.assertIn("later: ", got["lines"][-1])
 
     def test_a_hint_that_names_another_role(self):
         """Before the row's own words it may be the row before's. After
@@ -400,7 +405,8 @@ class TheWalk(WalkCase):
                 got = run("bad-no-stop", **more)
                 self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
                 self.assert_rescued(got, "bad-no-stop")
-        self.assertEqual(verdicts(run("bad-no-stop", late={"turn": HINT}))["turn"], "right")
+        for late in (HINT, NOTIFICATION):
+            self.assertEqual(verdicts(run("bad-no-stop", late={"turn": late}))["turn"], "right")
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -471,6 +477,43 @@ class WhatIsWrongStaysWrong(WalkCase):
                     if i > seen:
                         self.assertGreaterEqual(len(read), reads)
 
+    def test_a_required_phrase_that_is_passed_over(self):
+        """Wrong from the phrase that passes it over on: the walk then fails
+        at its next wait or read, and the retry hides nothing."""
+        for slug, rows in RIGHT.items():
+            if "walk" not in rows:
+                continue
+            own = rows["walk"]
+            head = len(HEAD) if slug == "bad-swipe-only" else 0
+
+            def stopped_after(said, phrase, **more):
+                """The walk that says `said`, failing right after the read that gave `phrase`."""
+                calls = run(slug, say={"walk": said}, **more)["calls"]
+                begun = next(i for i, c in enumerate(calls) if c["name"] in ("movePrevious", "moveNext"))
+                read = next(i for i, c in enumerate(calls) if i > begun and c["name"] == "read" and c["gave"] == phrase)
+                got = run(slug, say={"walk": said}, failAt=read + 1, **more)
+                self.assertIn(calls[read + 1]["name"], ("read", "wait"))
+                self.assertIsNotNone(got["error"])
+                return got
+
+            for i in range(head, len(own) - 1):
+                then = own[i + 1]
+                with self.subTest(slug=slug, left_out=own[i]):
+                    self.assert_fails(stopped_after([*own[:i], *own[i + 1:]], then), slug, "walk")
+                    # What a notification took the place of proves nothing.
+                    for note in (NOTIFICATION, f"{own[i]} {NOTIFICATION}"):
+                        got = stopped_after([*own[:i], [note, then], *own[i + 2:]], then)
+                        self.assertEqual(verdicts(got)["walk"].split("-")[0], "incomplete", got["lines"])
+                        self.assert_rescued(got, slug)
+                    # One after it changes nothing.
+                    got = run(slug, say={"walk": [*own[:i], [then, NOTIFICATION], *own[i + 2:]]})
+                    self.assert_fails(got, slug, "walk")
+            for i, phrase in enumerate(own[:-1]):
+                with self.subTest(slug=slug, right_up_to=phrase):
+                    got = stopped_after(own, phrase)
+                    self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
+                    self.assert_rescued(got, slug)
+
     def test_a_slide_that_is_not_the_positions(self):
         """A right page shows that for a moment as a turn begins; twice, half
         a second or more apart, it is wrong."""
@@ -480,7 +523,7 @@ class WhatIsWrongStaysWrong(WalkCase):
         got = run(slug, state=gap, again=fits)
         self.assertEqual(verdicts(got)["turn"], "right", got["lines"])
         self.assertIn("[Slide 1 of 5: Lentil soup, then Slide 3 of 5: Herb omelette; focus on Next slide; "
-                      "read again, Slide 3 of 5: Bean chilli; focus on Next slide]", got["lines"][-1])
+                      "read again, Slide 3 of 5: Bean chilli]", got["lines"][-1])
         reads = [c for c in got["calls"] if c["name"] == "readState"]
         self.assertEqual(len(reads), 3)
         self.assertGreaterEqual(reads[2]["began"] - reads[1]["ended"], 500)

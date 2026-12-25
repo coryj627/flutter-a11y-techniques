@@ -147,8 +147,8 @@ settled there:
 - `CarouselView.weighted(flexWeights: [1])` leaves an unseen Tab stop and
   ends too early; its other forms are compared under FL-864 and FL-865.
 - `animateToItem` over several slides stops short with frames of 25 ms or
-  more, and gets there with 8 to 20 ms, but on iOS and macOS with all of
-  them (FL-865). `jumpTo` and swipes were
+  more, and gets there with 8 to 20 ms; on iOS and macOS it gets there with
+  50 ms too (FL-865). `jumpTo` and swipes were
   right with every frame length tried. The first runs had frames of 100 ms
   and a swipe made in one step, and said more than is so.
 - On iOS the silent stop of FL-855 is in a plain sideways scroll view and in
@@ -187,7 +187,9 @@ phrase is judged whole, in order and once, as it comes. A hint before the
 row's own words is only shown, since it can be the row before's; after them,
 or late, it is wrong if it names a role that the stop does not have. A row in
 which only a hint was heard is incomplete. What is said once a row has been
-listened to can make it wrong and never right.
+listened to can make it wrong and never right. A required phrase that a
+later one of the row has passed over is wrong from then on, unless a
+notification was heard before that.
 
 The step ends on "Slide 2 of 5", which VoiceOver's last phrase would not show
 again if the walk read it first. So the walk of the good examples goes back
