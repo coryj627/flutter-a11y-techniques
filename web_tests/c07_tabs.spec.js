@@ -415,6 +415,17 @@ test.describe('the VoiceOver judge', () => {
     for (const other of ['Follow Fern button group', 'Follow Fern button group group', 'Follow Fern button']) expect(start(other), other).toBe('wrong');
   });
 
+  test('the first stop in a tab bar may read either unnamed group round the tab, both or neither, never without "Project Fern"', async () => {
+    for (const slug of TAB_BARS) {
+      const tab = walks.moveForms(slug, 0)[0];
+      expect(walks.startForms(slug)).toHaveLength(4);
+      for (const unnamed of ['', 'tab group ', 'group ', 'tab group group ']) {
+        expect(walks.judgeStart(slug, [`${tab} ${unnamed}Project Fern group`]).verdict, `${slug} ${unnamed}`).toBe('right');
+        expect(walks.judgeStart(slug, [`${tab} ${unnamed}`.trim()]).verdict, `${slug} ${unnamed}, no name`).toBe('wrong');
+      }
+    }
+  });
+
   // What bad-cupertino-tab-bar says is recorded, not judged: the test below.
   const JUDGED = walks.ALL.filter((s) => s !== 'bad-cupertino-tab-bar');
 

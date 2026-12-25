@@ -44,8 +44,8 @@
 //     (F18, C16, S09).
 // Not heard anywhere yet: what focus reads of the two groups with no name
 // between a tab and "Project Fern", and of the one between the panel's
-// button and "Overview" in bad-cupertino-tab-bar (startForms lists both
-// ways); what a change of tab says, if anything (changeForms); and where the
+// button and "Overview" in bad-cupertino-tab-bar (startForms accepts each
+// read or left out, and always asks for the name); what a change of tab says, if anything (changeForms); and where the
 // move back after the change starts in bad-cupertino-tab-bar, whose opened
 // tab is a new element, so that VoiceOver's cursor may not be on it. What is
 // said at that example's change, and on the move after it, is therefore
@@ -92,14 +92,16 @@ export function tabForm(slug, i, on) {
  * tabs take no focus, the panel's button, the last thing in the panel
  * before them. Between a TabBar's tab and "Project Fern" are the tab list
  * and its scroll view's group, neither with a name, and between that button
- * and "Overview" the panel's scroll view's group; whether focus reads such a
- * group is not known.
+ * and "Overview" the panel's scroll view's group. Whether focus reads such
+ * a group is not known, so each may be read or not: F17's good-cupertino has
+ * the same nesting, and its recording leaves the unnamed radio group out
+ * ("Day button Calendar view group").
  */
 export function startForms(slug) {
   if (slug === CUPERTINO) return ['Follow Fern button Overview group', 'Follow Fern button group Overview group'];
   const tab = tabForm(slug, 0, true);
   if (!TAB_BARS.includes(slug)) return [`${tab} Project Fern group`];
-  return [`${tab} tab group Project Fern group`, `${tab} tab group group Project Fern group`];
+  return ['tab group ', 'tab group group ', '', 'group '].map((unnamed) => `${tab} ${unnamed}Project Fern group`);
 }
 
 /** The move back from the first tab: the named group round the tabs. The tab list has no name (FL-851) and is no stop. */
