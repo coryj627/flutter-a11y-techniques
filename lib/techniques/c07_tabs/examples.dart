@@ -155,10 +155,11 @@ class PanelBox extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: MediaQuery.textScalerOf(context).scale(140) + 40,
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    // By how much the body text, 14, grows: Android scales large sizes less.
+    final scaler = MediaQuery.textScalerOf(context);
+    return SizedBox(height: 140 * scaler.scale(14) / 14 + 40, child: child);
+  }
 }
 // #endregion
 
