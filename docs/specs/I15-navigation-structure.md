@@ -377,10 +377,14 @@ something could have been said unread, from the read before the command until th
 row is settled. Silence is right only below 1.5 s, which is less than a stop's
 words stand before its hint (1.7 s for the shortest known, about 2.1 s for
 "Orders button"; `WORDS_STAND_MS`). Otherwise, or without a measured time,
-the row is incomplete. Its verdict gives the time ("with at most 250 ms
-unread"), and a transcript is judged again by it (`judgeAgain`). The first two
-recordings were made before the walk measured this. They can be judged again only in
-a mode asked for by name, which calls that row "not measured" and not right.
+the row is incomplete. A row that heard nothing in time says in its own words what
+its verdict rests on: which kind of read came before the command (nothing, a hint
+that this stop gives too, another hint or a notification, other words), and the
+time ("with at most 250 ms unread"). A transcript is judged again from that and
+nothing else, by the function the walk judges with (`verdictOf`), and must give
+the same verdict and reason. The first two recordings were made before the walk
+measured the time. They can be judged again only in a mode of the test asked for
+by name, which calls that row "not measured" and not right.
 A hint can come late, or not at all (F18, F14, F05, and one row
 here), so after `focused` the walk waits up to five seconds more for one, or for
 an empty read. With neither, the row is incomplete.

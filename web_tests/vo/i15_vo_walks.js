@@ -36,8 +36,8 @@
 // and the reads were close enough together (WORDS_STAND_MS). Were they not,
 // the words and the same hint again could have come between two of them.
 // Otherwise, and where that was not measured, the row is incomplete; its
-// verdict gives the time, so that a transcript can be judged again
-// (judgeAgain). Recordings heard a hint late, or none, on
+// record says what that read gave and the time, so that a transcript can be
+// judged again from its own words (verdictOf). Recordings heard a hint late, or none, on
 // some controls (F18, F14, F05, and one row of the second recording here), so
 // after `focused` the walk waits up to five seconds more for a hint or an
 // empty read. What the opened destination says of itself is required whole
@@ -417,13 +417,21 @@ const onlyHint = (phrase) => phrase !== '' && speech(phrase) === '';
  */
 const againIsNew = (before) => before !== null && speech(before) === '';
 
-/**
- * Whether `before` is a hint that the stop of `row` would give too. If that
- * came again, the row's own words and the empty phrase can have fallen
- * between two reads.
- */
-const givesToo = (slug, row, before) => /^You are currently /.test(before ?? '') && speech(before) === ''
-  && hintFault(slug, row, [], [before]) === null;
+/** What the last read before a row's command gave, in the words of the row's record. */
+export const BEFORE = {
+  nothing: 'a read that gave nothing',
+  // If that came again, the row's own words and the empty phrase can have fallen between two reads.
+  ownHint: 'a hint that this stop gives too',
+  hint: 'another hint or a notification',
+  words: 'other words or no read',
+};
+
+/** Which of BEFORE `phrase` is for `row`; null: no read was made. */
+export function kindBefore(slug, row, phrase) {
+  if (phrase === '') return BEFORE.nothing;
+  if (!againIsNew(phrase)) return BEFORE.words;
+  return /^You are currently /.test(phrase) && hintFault(slug, row, [], [phrase]) === null ? BEFORE.ownHint : BEFORE.hint;
+}
 
 /**
  * How long a stop's words stand before its hint takes their place, at least,
@@ -437,26 +445,13 @@ const givesToo = (slug, row, before) => /^You are currently /.test(before ?? '')
  */
 export const WORDS_STAND_MS = 1500;
 
-// The reasons for silence where silence is expected. With a time in them they
-// are read back by unreadIn, word for word.
-const AFTER_NOTHING = 'as expected, after a read that gave nothing';
-const NOT_MEASURED = 'nothing new was heard, but how far apart the reads were was not measured, record again';
-const closeReads = (ms) => `as expected, with at most ${ms} ms unread`;
-const farReads = (ms) => `nothing new was heard, but the reads were so far apart, with up to ${ms} ms unread, that words and the same hint again may have been missed, record again`;
-
-/** The time unread that a row's recorded reason gives, in ms, or null if it gives none in the walk's own words. */
-export function unreadIn(reason) {
-  const ms = Number(/ (\d+) ms unread\b/.exec(reason)?.[1]);
-  return [closeReads(ms), farReads(ms)].includes(reason) ? ms : null;
-}
-
 /** Whether something was said in `phrases`, and none of it was the page's. */
 const onlyHints = (phrases) => phrases.some(onlyHint) && heardOf(phrases).length === 0;
 const HINT_ALONE = incomplete('only a hint or a notification was heard, record again');
 
 /**
  * The verdict on what was heard at `row` of `slug`, once the capture has
- * ended; `before` is what the last read before the row's command gave, and
+ * ended; `before` is what the last read before the row's command gave (BEFORE), and
  * `unread` the longest time, in ms, for which something could have been said
  * unread since then (walkAll), or null if that was not measured. Silence after
  * a hint is never right without it.
@@ -470,16 +465,16 @@ export function judge(slug, row, heard, before = null, unread = null) {
   if (onlyHints(heard)) return HINT_ALONE;
   const lists = EXPECTED[slug][row];
   if (lists.some((l) => same(l, heardOf(heard)))) {
-    if (heardOf(heard).length > 0) return { verdict: 'right', reason: 'as expected' };
-    if (before === '') return { verdict: 'right', reason: AFTER_NOTHING };
-    if (againIsNew(before)) {
-      if (!Number.isInteger(unread) || unread <= 0) return incomplete(NOT_MEASURED);
-      return unread < WORDS_STAND_MS ? { verdict: 'right', reason: closeReads(unread) } : incomplete(farReads(unread));
+    if (heardOf(heard).length > 0 || before === BEFORE.nothing) return { verdict: 'right', reason: 'as expected' };
+    if (before !== BEFORE.ownHint && before !== BEFORE.hint) {
+      return incomplete('the last words from before the command may have been said again, record again');
     }
-    return incomplete('nothing new was heard, but the last words from before the command may have been said again, record again');
+    if (!Number.isInteger(unread) || unread <= 0) return incomplete('how far apart the reads were was not measured, record again');
+    if (unread < WORDS_STAND_MS) return { verdict: 'right', reason: 'as expected' };
+    return incomplete('the reads were so far apart that words and the same hint again may have been missed, record again');
   }
-  if (heard.length === 0 && givesToo(slug, row, before)) {
-    return incomplete('nothing new was heard after a hint that this stop gives too, record again');
+  if (heard.length === 0 && before === BEFORE.ownHint) {
+    return incomplete('that hint may have come again and the words before it been missed, record again');
   }
   return wrong(`${heardOf(heard).length === 0 ? 'nothing was heard; ' : ''}expected ${shownLists(lists)}`);
 }
@@ -503,28 +498,7 @@ export function rowVerdict(slug, row, judged, seen, done) {
   const state = judgeState(slug, row, seen);
   if (state) return state;
   if (done || judged.verdict === 'incomplete-notification') return judged;
-  return { verdict: 'incomplete', reason: `the row did not end: speech ${judged.verdict}, ${Object.keys(seen).length} readings done` };
-}
-
-/** The name of judgeAgain's mode for the recordings made before the walk measured the time unread. */
-export const BEFORE_READS_WERE_TIMED = 'recorded before the reads were timed';
-
-/**
- * The verdict on a row of a transcript, judged again from what is recorded of
- * it: what was `heard`, what was said `late`, the last phrase `before` its
- * command, the readings `seen`, and the `reason` its verdict had, which alone
- * says how long nothing was read. In `mode`, which must be given by name and
- * is for old recordings only, silence that is right but for a time that was
- * not measured gets a verdict of its own, which is not "right".
- */
-export function judgeAgain({ slug, row, heard, late, before, seen, reason }, mode = null) {
-  if (mode !== null && mode !== BEFORE_READS_WERE_TIMED) throw new Error(`no such mode: ${mode}`);
-  const judged = judge(slug, row, heard, reason === AFTER_NOTHING ? '' : before, unreadIn(reason));
-  const verdict = rowVerdict(slug, row, lateVerdict(slug, row, heard, judged, late), seen, true);
-  if (mode !== null && verdict.reason === NOT_MEASURED && reason === 'as expected') {
-    return { verdict: 'not measured', reason: 'as expected, but how far apart the reads were was not measured' };
-  }
-  return verdict;
+  return { verdict: 'incomplete', reason: `the row did not end: ${Object.keys(seen).length} readings done` };
 }
 
 const stateText = (seen) => Object.entries(seen).map(([k, v]) => `${k}: ${v}`).join('; ');
@@ -552,6 +526,29 @@ export function lateVerdict(slug, row, heard, judged, late, over = true) {
     return { verdict: 'incomplete-notification', reason: 'a notification was read together with page speech, record again' };
   }
   return judged;
+}
+
+/** What the reason of a row that heard nothing in time ends with: all that its verdict rests on beside its record. */
+const restsOn = (before, unread) => `; nothing new in time after ${before}, with at most ${unread} ms unread`;
+const RESTS_ON = new RegExp(`${restsOn(`(${Object.values(BEFORE).join('|')})`, '(\\d+)')}$`);
+
+/** The `before` and `unread` that a recorded reason ends with, or null. */
+export function readBack(reason) {
+  const told = RESTS_ON.exec(reason);
+  return told && { before: told[1], unread: Number(told[2]) };
+}
+
+/**
+ * The verdict on a row, from its record and, where nothing was heard in time,
+ * what restsOn adds to it. The walk judges with it, and so does whoever judges
+ * a transcript again. `closed` is whether the capture has ended, and `over`
+ * whether the wait after the row has.
+ */
+export function verdictOf({ slug, row, heard, late, seen, before, unread, closed = true, over = true }) {
+  const judged = closed ? judge(slug, row, heard, before, unread) : judgeSoFar(slug, row, heard);
+  const speech = lateVerdict(slug, row, heard, judged, late, over);
+  const verdict = rowVerdict(slug, row, speech, seen, closed && Object.keys(stateOf(slug, row)).every((name) => name in seen));
+  return heard.length > 0 ? verdict : { ...verdict, reason: verdict.reason + restsOn(before, unread) };
 }
 
 /** The error of a walk that does not know where VoiceOver's cursor is. */
@@ -631,9 +628,7 @@ export async function walkAll({
       const names = () => Object.keys(stateOf(slug, row));
       const recordOf = () => {
         // Judged anew each time: how long nothing was read can grow until the row is settled.
-        const judged = closed ? judge(slug, row, heard, before, unread()) : judgeSoFar(slug, row, heard);
-        const speech = lateVerdict(slug, row, heard, judged, late, over);
-        const verdict = rowVerdict(slug, row, speech, seen, closed && names().every((name) => name in seen));
+        const verdict = verdictOf({ slug, row, heard, late, seen, before: kindBefore(slug, row, before), unread: unread(), closed, over });
         return { verdict, line: rowRecord(browser, slug, row, [...heard, ...late.map((p) => LATE + p)], stateText(seen), verdict) };
       };
       const hold = () => log.hold(row, recordOf().line);

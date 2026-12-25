@@ -101,7 +101,7 @@ VOICEOVER_WEB_METHOD = (
     "whole, those said after that too (\"[late]\"), with what the page then shows (its text, the document's "
     "title, the element with DOM focus). Nothing new is right only on `bad-no-current-opened`, and there only "
     "if the last read before the command gave nothing, or gave VoiceOver's hint and less than 1.5 s at a time "
-    "went unread from then on; the row's verdict gives the longest such time. `-back` then requires the whole "
+    "went unread from then on; the row's reason gives the longest such time and what the read gave. `-back` then requires the whole "
     "phrase of the destination that is there, its state included. Where the navigation landmark is a stop of its own, Home is one move further (`-entered`); "
     "where a notification or a hint stood for Home's words, the attempt stops. A "
     "hint after a row's own words that names another role is wrong. A wrong phrase or reading fails for good; "
