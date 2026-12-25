@@ -1,0 +1,51 @@
+# C17 probe: PageView, CarouselView and TabPageSelector
+
+Flutter 3.47.5, 2026-12-24. Widget tests and Playwright's Chromium. The
+Android and iOS files are written and have not been run yet.
+
+`probe.dart.txt` was built as `lib/probe.dart`, never committed: one
+fixture a route. `c01` to `c23` are `CarouselView`, `PageView` and lists in
+their forms, with a button before and after; `e01` to `e06` are the
+technique's examples (`e01` good-material, `e02` good-widgets, `e03`
+bad-no-stop, `e04` bad-swipe-only, `e05` bad-dots-only, `e06`
+bad-tappable-slides).
+
+| Question | Run with | Output |
+| --- | --- | --- |
+| What is in the tree, where Tab stops, what keys and a screen reader's scroll do, as Android and as iOS | `probe_test.dart.txt` | `flutter_test.txt` |
+| The same for the examples, in a round of Tab a slide | `probe_examples_test.dart.txt` | `flutter_examples.txt` |
+| Does the slide shown agree with the one said, at 12 widths, by the buttons and by swipes | `probe_widths_test.dart.txt` | `flutter_widths.txt` |
+| The same after the window's width changes | `probe_resize_test.dart.txt` | `flutter_resize.txt` |
+| Which forms of `CarouselView` have the unseen stop (FL-864) and the wrong end (FL-865), with `PageView` as the control | `probe_forms_test.dart.txt` | `flutter_forms.txt` |
+| The page's elements, Tab, keys, clicks and every write to the live region; the role descriptions of plain HTML (FL-860) | `c17_probe.spec.js.txt` | `web.txt` |
+| Tab after Save, then Enter, with and without `ExcludeFocus` (FL-864) | the last tests of the same file | `web_enter.txt` |
+| Page Down, Page Up, Home, End and the arrows at 200%, 300% and 400% text, 320 by 640 | `c17_probe_keys.spec.js.txt` | `web_keys.txt`, `web_keys400.txt` |
+| Android: tree, swipes at the emulator's own width, Tab, TalkBack | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | not run |
+| iOS: elements, swipes, VoiceOver into the new slide | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | not run |
+
+The web build of these runs was made before fixture `c23` was added: `c23`
+was read in the widget tests only. `c17probe.config.js.txt` is the
+Playwright configuration.
+
+## What was found
+
+- `PageView` has no fault here: only the shown page is built, its end is
+  right at every width, and Tab reaches only its button.
+- `CarouselView` as it comes makes each slide a control that does nothing
+  (`c01`), and off the web its ink well takes the taps meant for a button
+  in the slide (`c02`): FL-862.
+- `CarouselView.weighted(flexWeights: [1])` has an unseen Tab stop
+  (`c03`; FL-864) and an end too early (`c19`; FL-865). `infinite: true`
+  (`c11`) has no wrong end. `itemExtent: double.infinity` (`c21`, `c22`)
+  has neither fault, and rests between two slides at two widths.
+- An index callback says every slide that is passed: with `c12` and `c13`,
+  a move from slide 5 to 1 wrote "Slide 4 of 5", "Slide 3 of 5", "Slide 2
+  of 5" and "Slide 1 of 5" to the live region. A text set once from the
+  button's target is written once (`e01`, `e02`).
+- A `ListView` and a `CustomScrollView` that stop at whole slides have a
+  count of their children (`c23`; FL-861), and Tab goes to every slide's
+  button in them.
+- At 200% and 300% text, with focus on a slide's Save, Page Down and Down
+  do nothing though the page has more to scroll: the slide's own scroll
+  view uses them up. End and Home, the browser's own keys, move the page.
+  At 400% the third slide has something to scroll, and the keys scroll it.

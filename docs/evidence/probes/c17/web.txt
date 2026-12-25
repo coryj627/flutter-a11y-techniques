@@ -1,0 +1,1281 @@
+npm notice run npx
+npm notice run 'playwright' test -c c17probe.config.js
+
+Running 29 tests using 3 workers
+
+C17PROBE ==== c01
+C17PROBE c01 flt-semantics-host  0,0 0x0
+C17PROBE c01   flt-semantics  0,0 500x800
+C17PROBE c01     flt-semantics  0,0 500x800
+C17PROBE c01       flt-semantics  0,0 500x800
+C17PROBE c01         flt-semantics  0,0 500x800
+C17PROBE c01           flt-semantics  0,0 500x56
+C17PROBE c01             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c01             h2  "c01 probe" 201,14 98x28
+C17PROBE c01           flt-semantics role="group" 0,56 500x276
+C17PROBE c01             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c01-before" "Before c01" 16,72 468x32
+C17PROBE c01             flt-semantics  16,104 468x120
+C17PROBE c01               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c01                 flt-semantics-scroll-overflow  16,104 1170x1
+C17PROBE c01                 flt-semantics role="button" tabindex="0" "Soup" 16,104 468x120
+C17PROBE c01             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c01-after" "After c01" 16,224 468x32
+C17PROBE c01             flt-semantics flt-semantics-identifier="c01-focus" 16,256 468x20
+C17PROBE c01               span  "c01 focus: minified:i8" 16,256 469x20
+C17PROBE c01             flt-semantics flt-semantics-identifier="c01-pixels" 16,276 468x20
+C17PROBE c01               span  "c01 pixels: 0.0" 16,276 467x20
+C17PROBE c01             flt-semantics flt-semantics-identifier="c01-log" 16,296 468x20
+C17PROBE c01               span  "c01 log: " 16,296 468x20
+C17PROBE c01 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c01 focus: minified:bS | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 2: active=c01-before 16,72 468x32 | c01 focus: c01-before | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 3: active=FLT-SEMANTICS 16,104 468x120 | c01 focus: minified:bS | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 4: active=FLUTTER-VIEW 0,0 500x800 | c01 focus: minified:bS | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 5: active=c01-after 16,224 468x32 | c01 focus: c01-after | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 6: active=BODY 0,0 500x800 | c01 focus: minified:i8 | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 7: active=FLUTTER-VIEW 0,0 500x800 | c01 focus: minified:i8 | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 8: active=FLT-SEMANTICS 8,8 40x40 | c01 focus: minified:bS | c01 pixels: 0.0 | c01 log: 
+C17PROBE c01 Tab 9: active=c01-before 16,72 468x32 | c01 focus: c01-before | c01 pixels: 0.0 | c01 log: 
+  ✓   3 c17_probe.spec.js:75:3 › c01 (11.0s)
+C17PROBE ==== c03
+C17PROBE c03 flt-semantics-host  0,0 0x0
+C17PROBE c03   flt-semantics  0,0 500x800
+C17PROBE c03     flt-semantics  0,0 500x800
+C17PROBE c03       flt-semantics  0,0 500x800
+C17PROBE c03         flt-semantics  0,0 500x800
+C17PROBE c03           flt-semantics  0,0 500x56
+C17PROBE c03             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c03             h2  "c03 probe" 201,14 98x28
+C17PROBE c03           flt-semantics role="group" 0,56 500x276
+C17PROBE c03             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c03-before" "Before c03" 16,72 468x32
+C17PROBE c03             flt-semantics  16,104 468x120
+C17PROBE c03               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c03                 flt-semantics-scroll-overflow  16,104 1170x1
+C17PROBE c03                 flt-semantics role="group" aria-label="Soup" 16,104 468x120
+C17PROBE c03                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c03-save0" "Save Soup" 69,108 90x32
+C17PROBE c03             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c03-after" "After c03" 16,224 468x32
+C17PROBE c03             flt-semantics flt-semantics-identifier="c03-focus" 16,256 468x20
+C17PROBE c03               span  "c03 focus: minified:i8" 16,256 469x20
+C17PROBE c03             flt-semantics flt-semantics-identifier="c03-pixels" 16,276 468x20
+C17PROBE c03               span  "c03 pixels: 0.0" 16,276 467x20
+C17PROBE c03             flt-semantics flt-semantics-identifier="c03-log" 16,296 468x20
+C17PROBE c03               span  "c03 log: " 16,296 468x20
+C17PROBE c03 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c03 focus: minified:bS | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 2: active=c03-before 16,72 468x32 | c03 focus: c03-before | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 3: active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 4: active=c03-save0 69,108 90x32 | c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 5: active=c03-after 16,224 468x32 | c03 focus: c03-after | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 6: active=BODY 0,0 500x800 | c03 focus: minified:i8 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 7: active=FLUTTER-VIEW 0,0 500x800 | c03 focus: minified:i8 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 8: active=FLT-SEMANTICS 8,8 40x40 | c03 focus: minified:bS | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 Tab 9: active=c03-before 16,72 468x32 | c03 focus: c03-before | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/469 16/477 16/481 16/483 16 16; active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+C17PROBE c03 mouse click on Save: active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: save 0; saved: undefined
+C17PROBE c03 mouse drag left: active=c03-save0 69,108 90x32 | c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: save 0
+  ✓   2 c17_probe.spec.js:75:3 › c03 (16.1s)
+C17PROBE ==== c02
+C17PROBE c02 flt-semantics-host  0,0 0x0
+C17PROBE c02   flt-semantics  0,0 500x800
+C17PROBE c02     flt-semantics  0,0 500x800
+C17PROBE c02       flt-semantics  0,0 500x800
+C17PROBE c02         flt-semantics  0,0 500x800
+C17PROBE c02           flt-semantics  0,0 500x56
+C17PROBE c02             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c02             h2  "c02 probe" 201,14 98x28
+C17PROBE c02           flt-semantics role="group" 0,56 500x276
+C17PROBE c02             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c02-before" "Before c02" 16,72 468x32
+C17PROBE c02             flt-semantics  16,104 468x120
+C17PROBE c02               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c02                 flt-semantics-scroll-overflow  16,104 1170x1
+C17PROBE c02                 flt-semantics role="group" tabindex="0" aria-label="Soup" 16,104 468x120
+C17PROBE c02                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c02-save0" "Save Soup" 69,108 90x32
+C17PROBE c02             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c02-after" "After c02" 16,224 468x32
+C17PROBE c02             flt-semantics flt-semantics-identifier="c02-focus" 16,256 468x20
+C17PROBE c02               span  "c02 focus: minified:i8" 16,256 469x20
+C17PROBE c02             flt-semantics flt-semantics-identifier="c02-pixels" 16,276 468x20
+C17PROBE c02               span  "c02 pixels: 0.0" 16,276 467x20
+C17PROBE c02             flt-semantics flt-semantics-identifier="c02-log" 16,296 468x20
+C17PROBE c02               span  "c02 log: " 16,296 468x20
+C17PROBE c02 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c02 focus: minified:bS | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 2: active=c02-before 16,72 468x32 | c02 focus: c02-before | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 3: active=FLT-SEMANTICS "Soup" 16,104 468x120 | c02 focus: minified:bS | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 4: active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 5: active=c02-save0 69,108 90x32 | c02 focus: c02-save1 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 6: active=FLUTTER-VIEW 0,0 500x800 | c02 focus: minified:bS | c02 pixels: 4.0 | c02 log: 
+C17PROBE c02 Tab 7: active=c02-after 16,224 468x32 | c02 focus: c02-after | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 8: active=BODY 0,0 500x800 | c02 focus: minified:i8 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 Tab 9: active=FLUTTER-VIEW 0,0 500x800 | c02 focus: minified:i8 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 ArrowRight on save0: slide left every 100ms 16/434 16/450 16/468 16/476 16/481 16/482 16 16; active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: 
+C17PROBE c02 mouse click on Save: active=c02-save0 69,108 90x32 | c02 focus: c02-save0 | c02 pixels: 0.0 | c02 log: save 0; saved: undefined
+C17PROBE c02 mouse drag left: active=FLT-SEMANTICS "Soup" 16,104 468x120 | c02 focus: minified:bS | c02 pixels: 0.0 | c02 log: save 0
+  ✓   1 c17_probe.spec.js:75:3 › c02 (16.5s)
+C17PROBE ==== c04
+C17PROBE c04 flt-semantics-host  0,0 0x0
+C17PROBE c04   flt-semantics  0,0 500x800
+C17PROBE c04     flt-semantics  0,0 500x800
+C17PROBE c04       flt-semantics  0,0 500x800
+C17PROBE c04         flt-semantics  0,0 500x800
+C17PROBE c04           flt-semantics  0,0 500x56
+C17PROBE c04             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c04             h2  "c04 probe" 201,14 98x28
+C17PROBE c04           flt-semantics role="group" 0,56 500x276
+C17PROBE c04             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c04-before" "Before c04" 16,72 468x32
+C17PROBE c04             flt-semantics  16,104 468x120
+C17PROBE c04               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c04                 flt-semantics-scroll-overflow  16,104 1170x1
+C17PROBE c04                 flt-semantics role="button" "Soup" 16,104 468x120
+C17PROBE c04             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c04-after" "After c04" 16,224 468x32
+C17PROBE c04             flt-semantics flt-semantics-identifier="c04-focus" 16,256 468x20
+C17PROBE c04               span  "c04 focus: minified:i8" 16,256 469x20
+C17PROBE c04             flt-semantics flt-semantics-identifier="c04-pixels" 16,276 468x20
+C17PROBE c04               span  "c04 pixels: 0.0" 16,276 467x20
+C17PROBE c04             flt-semantics flt-semantics-identifier="c04-log" 16,296 468x20
+C17PROBE c04               span  "c04 log: " 16,296 468x20
+C17PROBE c04 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c04 focus: minified:bS | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 2: active=c04-before 16,72 468x32 | c04 focus: c04-before | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 3: active=c04-after 16,224 468x32 | c04 focus: c04-after | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 4: active=BODY 0,0 500x800 | c04 focus: minified:i8 | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 5: active=FLUTTER-VIEW 0,0 500x800 | c04 focus: minified:i8 | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 6: active=FLT-SEMANTICS 8,8 40x40 | c04 focus: minified:bS | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 7: active=c04-before 16,72 468x32 | c04 focus: c04-before | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 8: active=c04-after 16,224 468x32 | c04 focus: c04-after | c04 pixels: 0.0 | c04 log: 
+C17PROBE c04 Tab 9: active=BODY 0,0 500x800 | c04 focus: minified:i8 | c04 pixels: 0.0 | c04 log: 
+  ✓   4 c17_probe.spec.js:75:3 › c04 (11.6s)
+C17PROBE ==== c05
+C17PROBE c05 flt-semantics-host  0,0 0x0
+C17PROBE c05   flt-semantics  0,0 500x800
+C17PROBE c05     flt-semantics  0,0 500x800
+C17PROBE c05       flt-semantics  0,0 500x800
+C17PROBE c05         flt-semantics  0,0 500x800
+C17PROBE c05           flt-semantics  0,0 500x56
+C17PROBE c05             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c05             h2  "c05 probe" 201,14 98x28
+C17PROBE c05           flt-semantics role="group" 0,56 500x276
+C17PROBE c05             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c05-before" "Before c05" 16,72 468x32
+C17PROBE c05             flt-semantics  16,104 468x120
+C17PROBE c05               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c05                 flt-semantics-scroll-overflow  16,104 1500x1
+C17PROBE c05                 flt-semantics role="button" tabindex="0" aria-current="false" "Soup" 16,104 300x120
+C17PROBE c05                 flt-semantics role="button" tabindex="0" aria-current="false" "Omelette" 316,104 168x120
+C17PROBE c05                 flt-semantics role="button" tabindex="0" aria-current="false" "Chilli" 616,104 118x120
+C17PROBE c05             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c05-after" "After c05" 16,224 468x32
+C17PROBE c05             flt-semantics flt-semantics-identifier="c05-focus" 16,256 468x20
+C17PROBE c05               span  "c05 focus: minified:i8" 16,256 469x20
+C17PROBE c05             flt-semantics flt-semantics-identifier="c05-pixels" 16,276 468x20
+C17PROBE c05               span  "c05 pixels: 0.0" 16,276 467x20
+C17PROBE c05             flt-semantics flt-semantics-identifier="c05-log" 16,296 468x20
+C17PROBE c05               span  "c05 log: " 16,296 468x20
+C17PROBE c05 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c05 focus: minified:bS | c05 pixels: 0.0 | c05 log: 
+C17PROBE c05 Tab 2: active=c05-before 16,72 468x32 | c05 focus: c05-before | c05 pixels: 0.0 | c05 log: 
+C17PROBE c05 Tab 3: active=FLT-SEMANTICS 16,104 300x120 | c05 focus: minified:bS | c05 pixels: 0.0 | c05 log: 
+C17PROBE c05 Tab 4: active=FLT-SEMANTICS 184,104 300x120 | c05 focus: minified:bS | c05 pixels: 132.0 | c05 log: 
+C17PROBE c05 Tab 5: active=FLT-SEMANTICS 184,104 300x120 | c05 focus: minified:bS | c05 pixels: 432.0 | c05 log: 
+C17PROBE c05 Tab 6: active=FLT-SEMANTICS 184,104 300x120 | c05 focus: minified:bS | c05 pixels: 732.0 | c05 log: 
+C17PROBE c05 Tab 7: active=FLT-SEMANTICS 184,104 300x120 | c05 focus: minified:bS | c05 pixels: 1032.0 | c05 log: 
+C17PROBE c05 Tab 8: active=c05-after 16,224 468x32 | c05 focus: c05-after | c05 pixels: 1032.0 | c05 log: 
+C17PROBE c05 Tab 9: active=BODY 0,0 500x800 | c05 focus: minified:i8 | c05 pixels: 1032.0 | c05 log: 
+  ✓   5 c17_probe.spec.js:75:3 › c05 (11.1s)
+C17PROBE ==== c06
+C17PROBE c06 flt-semantics-host  0,0 0x0
+C17PROBE c06   flt-semantics  0,0 500x800
+C17PROBE c06     flt-semantics  0,0 500x800
+C17PROBE c06       flt-semantics  0,0 500x800
+C17PROBE c06         flt-semantics  0,0 500x800
+C17PROBE c06           flt-semantics  0,0 500x56
+C17PROBE c06             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c06             h2  "c06 probe" 201,14 98x28
+C17PROBE c06           flt-semantics role="group" 0,56 500x276
+C17PROBE c06             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c06-before" "Before c06" 16,72 468x32
+C17PROBE c06             flt-semantics  16,104 468x120
+C17PROBE c06               flt-semantics  16,104 468x120
+C17PROBE c06                 flt-semantics role="group" aria-label="Soup" 16,104 468x120
+C17PROBE c06                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c06-save0" "Save Soup" 65,104 90x32
+C17PROBE c06             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c06-after" "After c06" 16,224 468x32
+C17PROBE c06             flt-semantics flt-semantics-identifier="c06-focus" 16,256 468x20
+C17PROBE c06               span  "c06 focus: minified:i8" 16,256 469x20
+C17PROBE c06             flt-semantics flt-semantics-identifier="c06-pixels" 16,276 468x20
+C17PROBE c06               span  "c06 pixels: 0.0" 16,276 467x20
+C17PROBE c06             flt-semantics flt-semantics-identifier="c06-log" 16,296 468x20
+C17PROBE c06               span  "c06 log: " 16,296 468x20
+C17PROBE c06 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c06 focus: minified:bS | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 2: active=c06-before 16,72 468x32 | c06 focus: c06-before | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 3: active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 4: active=c06-after 16,224 468x32 | c06 focus: c06-after | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 5: active=BODY 0,0 500x800 | c06 focus: minified:i8 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 6: active=FLUTTER-VIEW 0,0 500x800 | c06 focus: minified:i8 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 7: active=FLT-SEMANTICS 8,8 40x40 | c06 focus: minified:bS | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 8: active=c06-before 16,72 468x32 | c06 focus: c06-before | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 Tab 9: active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 ArrowRight on save0: slide left every 100ms 16/437 16/446 16/473 16/479 16/482 16 16 16; active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+C17PROBE c06 mouse click on Save: active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0; saved: undefined
+C17PROBE c06 mouse drag left: active=c06-save0 65,104 90x32 | c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+  ✓   6 c17_probe.spec.js:75:3 › c06 (16.1s)
+C17PROBE ==== c07
+C17PROBE c07 flt-semantics-host  0,0 0x0
+C17PROBE c07   flt-semantics  0,0 500x800
+C17PROBE c07     flt-semantics  0,0 500x800
+C17PROBE c07       flt-semantics  0,0 500x800
+C17PROBE c07         flt-semantics  0,0 500x800
+C17PROBE c07           flt-semantics  0,0 500x56
+C17PROBE c07             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c07             h2  "c07 probe" 201,14 98x28
+C17PROBE c07           flt-semantics role="group" 0,56 500x276
+C17PROBE c07             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c07-before" "Before c07" 16,72 468x32
+C17PROBE c07             flt-semantics  16,104 468x120
+C17PROBE c07               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c07                 flt-semantics-scroll-overflow  16,104 2340x1
+C17PROBE c07                 flt-semantics role="group" aria-label="Soup" 16,104 468x120
+C17PROBE c07                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c07-save0" "Save Soup" 65,104 90x32
+C17PROBE c07                 flt-semantics role="group" aria-label="Omelette" 484,104 468x120
+C17PROBE c07                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c07-save1" "Save Omelette" 559,104 115x32
+C17PROBE c07             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c07-after" "After c07" 16,224 468x32
+C17PROBE c07             flt-semantics flt-semantics-identifier="c07-focus" 16,256 468x20
+C17PROBE c07               span  "c07 focus: minified:i8" 16,256 469x20
+C17PROBE c07             flt-semantics flt-semantics-identifier="c07-pixels" 16,276 468x20
+C17PROBE c07               span  "c07 pixels: 0.0" 16,276 467x20
+C17PROBE c07             flt-semantics flt-semantics-identifier="c07-log" 16,296 468x20
+C17PROBE c07               span  "c07 log: " 16,296 468x20
+C17PROBE c07 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c07 focus: minified:bS | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 Tab 2: active=c07-before 16,72 468x32 | c07 focus: c07-before | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 Tab 3: active=c07-save0 65,104 90x32 | c07 focus: c07-save0 | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 Tab 4: active=c07-save1 525,104 115x32 | c07 focus: c07-save1 | c07 pixels: 190.1 | c07 log: 
+C17PROBE c07 Tab 5: active=c07-save2 504,104 89x32 | c07 focus: c07-save2 | c07 pixels: 604.8 | c07 log: page 1
+C17PROBE c07 Tab 6: active=c07-save3 504,104 94x32 | c07 focus: c07-save3 | c07 pixels: 1083.2 | c07 log: page 1, page 2
+C17PROBE c07 Tab 7: active=c07-save4 513,104 111x32 | c07 focus: c07-save4 | c07 pixels: 1585.4 | c07 log: page 1, page 2, page 3
+C17PROBE c07 Tab 8: active=c07-after 16,224 468x32 | c07 focus: c07-after | c07 pixels: 1585.4 | c07 log: page 1, page 2, page 3
+C17PROBE c07 Tab 9: active=BODY 0,0 500x800 | c07 focus: minified:i8 | c07 pixels: 1585.4 | c07 log: page 1, page 2, page 3
+C17PROBE c07 ArrowRight on save0: slide left every 100ms 16/437 16/446 16/465 16/475 16/480 16/482 16/484 16/484; active=c07-save0 65,104 90x32 | c07 focus: c07-save0 | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 ArrowDown on save0: slide left every 100ms 16/484 16/484 16/484 16/484 16/484 16/484 16/484 16/484; active=c07-save0 65,104 90x32 | c07 focus: c07-save0 | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 PageDown on save0: slide left every 100ms 16/484 16/484 16/484 16/484 16/484 16/484 16/484 16/484; active=c07-save0 65,104 90x32 | c07 focus: c07-save0 | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 End on save0: slide left every 100ms 16/484 16/484 16/484 16/484 16/484 16/484 16/484 16/484; active=c07-save0 65,104 90x32 | c07 focus: c07-save0 | c07 pixels: 0.0 | c07 log: 
+C17PROBE c07 PageUp on save0: slide left every 100ms 16/484 16/484 16/484 16/484 16/484 16/484 16/484 16/484; active=c07-save0 65,104 90x32 | c07 focus: c07-save0 | c07 pixels: 0.0 | c07 log: 
+  ✓   7 c17_probe.spec.js:75:3 › c07 (13.1s)
+C17PROBE ==== c08
+C17PROBE c08 flt-semantics-host  0,0 0x0
+C17PROBE c08   flt-semantics  0,0 500x800
+C17PROBE c08     flt-semantics  0,0 500x800
+C17PROBE c08       flt-semantics  0,0 500x800
+C17PROBE c08         flt-semantics  0,0 500x800
+C17PROBE c08           flt-semantics  0,0 500x56
+C17PROBE c08             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c08             h2  "c08 probe" 201,14 98x28
+C17PROBE c08           flt-semantics role="group" 0,56 500x336
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-before" "Before c08" 16,72 468x32
+C17PROBE c08             flt-semantics  24,112 33x20
+C17PROBE c08               span  "Soup" 24,112 33x20
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-save0" "Save Soup" 65,104 90x32
+C17PROBE c08             flt-semantics  24,148 59x20
+C17PROBE c08               span  "Omelette" 24,148 58x20
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-save1" "Save Omelette" 91,140 115x32
+C17PROBE c08             flt-semantics  24,184 32x20
+C17PROBE c08               span  "Chilli" 24,184 32x20
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-save2" "Save Chilli" 64,176 89x32
+C17PROBE c08             flt-semantics  24,220 37x20
+C17PROBE c08               span  "Pasta" 24,220 37x20
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-save3" "Save Pasta" 69,212 94x32
+C17PROBE c08             flt-semantics  24,256 54x20
+C17PROBE c08               span  "Crumble" 24,256 54x20
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-save4" "Save Crumble" 86,248 111x32
+C17PROBE c08             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c08-after" "After c08" 16,284 468x32
+C17PROBE c08             flt-semantics flt-semantics-identifier="c08-focus" 16,316 468x20
+C17PROBE c08               span  "c08 focus: minified:i8" 16,316 469x20
+C17PROBE c08             flt-semantics flt-semantics-identifier="c08-pixels" 16,336 468x20
+C17PROBE c08               span  "c08 pixels: 0.0" 16,336 467x20
+C17PROBE c08             flt-semantics flt-semantics-identifier="c08-log" 16,356 468x20
+C17PROBE c08               span  "c08 log: " 16,356 468x20
+C17PROBE c08 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c08 focus: minified:bS | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 2: active=c08-before 16,72 468x32 | c08 focus: c08-before | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 3: active=c08-save0 65,104 90x32 | c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 4: active=c08-save1 91,140 115x32 | c08 focus: c08-save1 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 5: active=c08-save2 64,176 89x32 | c08 focus: c08-save2 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 6: active=c08-save3 69,212 94x32 | c08 focus: c08-save3 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 7: active=c08-save4 86,248 111x32 | c08 focus: c08-save4 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 8: active=c08-after 16,284 468x32 | c08 focus: c08-after | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 Tab 9: active=BODY 0,0 500x800 | c08 focus: minified:i8 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 ArrowRight on save0: slide left every 100ms 24/24 24/24 24/24 24/24 24/24 24/24 24/24 24/24; active=c08-save0 65,104 90x32 | c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 ArrowDown on save0: slide left every 100ms 24/24 24/24 24/24 24/24 24/24 24/24 24/24 24/24; active=c08-save0 65,104 90x32 | c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 PageDown on save0: slide left every 100ms 24/24 24/24 24/24 24/24 24/24 24/24 24/24 24/24; active=c08-save0 65,104 90x32 | c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 End on save0: slide left every 100ms 24/24 24/24 24/24 24/24 24/24 24/24 24/24 24/24; active=c08-save0 65,104 90x32 | c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+C17PROBE c08 PageUp on save0: slide left every 100ms 24/24 24/24 24/24 24/24 24/24 24/24 24/24 24/24; active=c08-save0 65,104 90x32 | c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+  ✓   8 c17_probe.spec.js:75:3 › c08 (13.0s)
+C17PROBE ==== c09
+C17PROBE c09 flt-semantics-host  0,0 0x0
+C17PROBE c09   flt-semantics  0,0 500x800
+C17PROBE c09     flt-semantics  0,0 500x800
+C17PROBE c09       flt-semantics  0,0 500x800
+C17PROBE c09         flt-semantics  0,0 500x800
+C17PROBE c09           flt-semantics  0,0 500x56
+C17PROBE c09             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c09             h2  "c09 probe" 201,14 98x28
+C17PROBE c09           flt-semantics role="group" 0,56 500x196
+C17PROBE c09             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c09-before" "Before c09" 16,72 468x32
+C17PROBE c09             flt-semantics  200,104 100x20
+C17PROBE c09               span  "Tab 2 of 5" 200,104 100x20
+C17PROBE c09             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c09-after" "After c09" 16,144 468x32
+C17PROBE c09             flt-semantics flt-semantics-identifier="c09-focus" 16,176 468x20
+C17PROBE c09               span  "c09 focus: minified:i8" 16,176 469x20
+C17PROBE c09             flt-semantics flt-semantics-identifier="c09-pixels" 16,196 468x20
+C17PROBE c09               span  "c09 pixels: 0.0" 16,196 467x20
+C17PROBE c09             flt-semantics flt-semantics-identifier="c09-log" 16,216 468x20
+C17PROBE c09               span  "c09 log: " 16,216 468x20
+C17PROBE c09 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c09 focus: minified:bS | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 2: active=c09-before 16,72 468x32 | c09 focus: c09-before | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 3: active=c09-after 16,144 468x32 | c09 focus: c09-after | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 4: active=BODY 0,0 500x800 | c09 focus: minified:i8 | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 5: active=FLUTTER-VIEW 0,0 500x800 | c09 focus: minified:i8 | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 6: active=FLT-SEMANTICS 8,8 40x40 | c09 focus: minified:bS | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 7: active=c09-before 16,72 468x32 | c09 focus: c09-before | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 8: active=c09-after 16,144 468x32 | c09 focus: c09-after | c09 pixels: 0.0 | c09 log: 
+C17PROBE c09 Tab 9: active=BODY 0,0 500x800 | c09 focus: minified:i8 | c09 pixels: 0.0 | c09 log: 
+  ✓   9 c17_probe.spec.js:75:3 › c09 (10.6s)
+C17PROBE ==== c10
+C17PROBE c10 flt-semantics-host  0,0 0x0
+C17PROBE c10   flt-semantics  0,0 500x800
+C17PROBE c10     flt-semantics  0,0 500x800
+C17PROBE c10       flt-semantics  0,0 500x800
+C17PROBE c10         flt-semantics  0,0 500x800
+C17PROBE c10           flt-semantics  0,0 500x56
+C17PROBE c10             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c10             h2  "c10 probe" 201,14 98x28
+C17PROBE c10           flt-semantics role="group" 0,56 500x276
+C17PROBE c10             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-before" "Before c10" 16,72 468x32
+C17PROBE c10             flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c10               flt-semantics-scroll-overflow  16,104 1500x1
+C17PROBE c10               flt-semantics  24,154 33x20
+C17PROBE c10                 span  "Soup" 24,154 33x20
+C17PROBE c10               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-save0" "Save Soup" 65,146 90x32
+C17PROBE c10               flt-semantics  324,154 59x20
+C17PROBE c10                 span  "Omelette" 324,154 58x20
+C17PROBE c10               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-save1" "Save Omelette" 391,146 93x32
+C17PROBE c10               flt-semantics  624,154 32x20
+C17PROBE c10                 span  "Chilli" 624,154 32x20
+C17PROBE c10               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-save2" "Save Chilli" 664,146 89x32
+C17PROBE c10               flt-semantics  924,154 37x20
+C17PROBE c10                 span  "Pasta" 924,154 37x20
+C17PROBE c10               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-save3" "Save Pasta" 969,146 94x32
+C17PROBE c10               flt-semantics  1224,154 54x20
+C17PROBE c10                 span  "Crumble" 1224,154 54x20
+C17PROBE c10               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-save4" "Save Crumble" 1286,146 111x32
+C17PROBE c10             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c10-after" "After c10" 16,224 468x32
+C17PROBE c10             flt-semantics flt-semantics-identifier="c10-focus" 16,256 468x20
+C17PROBE c10               span  "c10 focus: minified:i8" 16,256 469x20
+C17PROBE c10             flt-semantics flt-semantics-identifier="c10-pixels" 16,276 468x20
+C17PROBE c10               span  "c10 pixels: 0.0" 16,276 467x20
+C17PROBE c10             flt-semantics flt-semantics-identifier="c10-log" 16,296 468x20
+C17PROBE c10               span  "c10 log: " 16,296 468x20
+C17PROBE c10 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c10 focus: minified:bS | c10 pixels: 0.0 | c10 log: 
+C17PROBE c10 Tab 2: active=c10-before 16,72 468x32 | c10 focus: c10-before | c10 pixels: 0.0 | c10 log: 
+C17PROBE c10 Tab 3: active=c10-save0 65,146 90x32 | c10 focus: c10-save0 | c10 pixels: 0.0 | c10 log: 
+C17PROBE c10 Tab 4: active=c10-save1 369,146 115x32 | c10 focus: c10-save1 | c10 pixels: 22.1 | c10 log: 
+C17PROBE c10 Tab 5: active=c10-save2 395,146 89x32 | c10 focus: c10-save2 | c10 pixels: 268.8 | c10 log: 
+C17PROBE c10 Tab 6: active=c10-save3 390,146 94x32 | c10 focus: c10-save3 | c10 pixels: 579.2 | c10 log: 
+C17PROBE c10 Tab 7: active=c10-save4 373,146 111x32 | c10 focus: c10-save4 | c10 pixels: 913.4 | c10 log: 
+C17PROBE c10 Tab 8: active=c10-after 16,224 468x32 | c10 focus: c10-after | c10 pixels: 913.4 | c10 log: 
+C17PROBE c10 Tab 9: active=BODY 0,0 500x800 | c10 focus: minified:i8 | c10 pixels: 913.4 | c10 log: 
+C17PROBE c10 ArrowRight on save0: slide left every 100ms -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274; active=c10-save0 16,146 89x32 | c10 focus: c10-save0 | c10 pixels: 50.0 | c10 log: 
+C17PROBE c10 ArrowDown on save0: slide left every 100ms -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274; active=c10-save0 16,146 89x32 | c10 focus: c10-save0 | c10 pixels: 50.0 | c10 log: 
+C17PROBE c10 PageDown on save0: slide left every 100ms -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274; active=c10-save0 16,146 89x32 | c10 focus: c10-save0 | c10 pixels: 50.0 | c10 log: 
+C17PROBE c10 End on save0: slide left every 100ms -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274; active=c10-save0 16,146 89x32 | c10 focus: c10-save0 | c10 pixels: 50.0 | c10 log: 
+C17PROBE c10 PageUp on save0: slide left every 100ms -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274 -26/274; active=c10-save0 16,146 89x32 | c10 focus: c10-save0 | c10 pixels: 50.0 | c10 log: 
+  ✓  10 c17_probe.spec.js:75:3 › c10 (13.0s)
+C17PROBE ==== c11
+C17PROBE c11 flt-semantics-host  0,0 0x0
+C17PROBE c11   flt-semantics  0,0 500x800
+C17PROBE c11     flt-semantics  0,0 500x800
+C17PROBE c11       flt-semantics  0,0 500x800
+C17PROBE c11         flt-semantics  0,0 500x800
+C17PROBE c11           flt-semantics  0,0 500x56
+C17PROBE c11             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c11             h2  "c11 probe" 201,14 98x28
+C17PROBE c11           flt-semantics role="group" 0,56 500x328
+C17PROBE c11             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c11-before" "Before c11" 16,72 468x32
+C17PROBE c11             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c11-previous" "Previous" 16,104 103x32
+C17PROBE c11             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c11-next" "Next" 119,104 77x32
+C17PROBE c11             flt-semantics flt-semantics-identifier="c11-live" 16,136 468x20
+C17PROBE c11               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c11             flt-semantics  16,156 468x120
+C17PROBE c11               flt-semantics role="group" 16,156 468x120 overflow:scroll
+C17PROBE c11                 flt-semantics-scroll-overflow  16,156 0x1
+C17PROBE c11                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c11                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c11-save0" "Save Soup" 69,160 90x32
+C17PROBE c11             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c11-after" "After c11" 16,276 468x32
+C17PROBE c11             flt-semantics flt-semantics-identifier="c11-focus" 16,308 468x20
+C17PROBE c11               span  "c11 focus: minified:i8" 16,308 467x20
+C17PROBE c11             flt-semantics flt-semantics-identifier="c11-pixels" 16,328 468x20
+C17PROBE c11               span  "c11 pixels: 0.0" 16,328 469x20
+C17PROBE c11             flt-semantics flt-semantics-identifier="c11-log" 16,348 468x20
+C17PROBE c11               span  "c11 log: " 16,348 472x20
+C17PROBE c11 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c11 focus: minified:bS | c11 pixels: 0.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 2: active=c11-before 16,72 468x32 | c11 focus: c11-before | c11 pixels: 0.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 3: active=c11-previous 16,104 103x32 | c11 focus: c11-previous | c11 pixels: 0.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 4: active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 0.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 5: active=c11-save0 69,160 90x32 | c11 focus: c11-save0 | c11 pixels: 0.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 6: active=c11-save0 69,160 90x32 | c11 focus: c11-save1 | c11 pixels: 2344.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 7: active=c11-after 16,276 468x32 | c11 focus: c11-after | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 8: active=BODY 0,0 500x800 | c11 focus: minified:i8 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Tab 9: active=FLUTTER-VIEW 0,0 500x800 | c11 focus: minified:i8 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/469 16/477 16/481 16/482 16 16; active=c11-save0 69,160 90x32 | c11 focus: c11-save0 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c11-save0 69,160 90x32 | c11 focus: c11-save0 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c11-save0 69,160 90x32 | c11 focus: c11-save0 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c11-save0 69,160 90x32 | c11 focus: c11-save0 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c11-save0 69,160 90x32 | c11 focus: c11-save0 | c11 pixels: 2340.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 PageDown on next: active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 0.0 | c11 log:  | Slide 1 of 5
+C17PROBE c11 Enter on Next 1: said 1359ms "Slide 2 of 5 ", 1471ms ""; active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 2808.0 | c11 log: index 1 | Slide 2 of 5
+C17PROBE c11 Enter on Next 2: said 2422ms "Slide 3 of 5", 2694ms ""; active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 3276.0 | c11 log: index 1, index 2 | Slide 3 of 5
+C17PROBE c11 Enter on Next 3: said 3629ms "Slide 4 of 5 ", 3917ms ""; active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 3744.0 | c11 log: index 1, index 2, index 3 | Slide 4 of 5
+C17PROBE c11 Enter on Next 4: said 4847ms "Slide 5 of 5", 5134ms ""; active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 4212.0 | c11 log: index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c11 Enter on Next 5: said 6062ms "Slide 1 of 5 ", 6352ms ""; active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 4680.0 | c11 log: index 1, index 2, index 3, index 4, index 0 | Slide 1 of 5
+C17PROBE c11 Enter on Next 6: said 7276ms "Slide 2 of 5", 7569ms ""; active=c11-next 119,104 77x32 | c11 focus: c11-next | c11 pixels: 5148.0 | c11 log: index 1, index 2, index 3, index 4, index 0, index 1 | Slide 2 of 5
+C17PROBE c11 Space on Previous 1: said 8695ms "Slide 1 of 5 ", 8994ms ""; active=c11-previous 16,104 103x32 | c11 focus: c11-previous | c11 pixels: 7020.0 | c11 log: index 1, index 2, index 3, index 4, index 0, index 1, index 2, index 3, index 4, index 0 | Slide 1 of 5
+C17PROBE c11 Space on Previous 2: said 9896ms "Slide 5 of 5", 10192ms ""; active=c11-previous 16,104 103x32 | c11 focus: c11-previous | c11 pixels: 8892.0 | c11 log: index 1, index 2, index 3, index 4, index 0, index 1, index 2, index 3, index 4, index 0, index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c11 Space on Previous 3: said 11108ms "Slide 4 of 5 ", 11402ms ""; active=c11-previous 16,104 103x32 | c11 focus: c11-previous | c11 pixels: 10764.0 | c11 log: index 1, index 2, index 3, index 4, index 0, index 1, index 2, index 3, index 4, index 0, index 1, index 2, index 3, index 4, index 0, index 1, index 2, index 3 | Slide 4 of 5
+  ✓  11 c17_probe.spec.js:75:3 › c11 (23.5s)
+C17PROBE ==== c12
+C17PROBE c12 flt-semantics-host  0,0 0x0
+C17PROBE c12   flt-semantics  0,0 500x800
+C17PROBE c12     flt-semantics  0,0 500x800
+C17PROBE c12       flt-semantics  0,0 500x800
+C17PROBE c12         flt-semantics  0,0 500x800
+C17PROBE c12           flt-semantics  0,0 500x56
+C17PROBE c12             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c12             h2  "c12 probe" 201,14 98x28
+C17PROBE c12           flt-semantics role="group" 0,56 500x328
+C17PROBE c12             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c12-before" "Before c12" 16,72 468x32
+C17PROBE c12             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c12-previous" "Previous" 16,104 103x32
+C17PROBE c12             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c12-next" "Next" 119,104 77x32
+C17PROBE c12             flt-semantics flt-semantics-identifier="c12-live" 16,136 468x20
+C17PROBE c12               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c12             flt-semantics  16,156 468x120
+C17PROBE c12               flt-semantics role="group" 16,156 468x120 overflow:scroll
+C17PROBE c12                 flt-semantics-scroll-overflow  16,156 1170x1
+C17PROBE c12                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c12                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c12-save0" "Save Soup" 69,160 90x32
+C17PROBE c12             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c12-after" "After c12" 16,276 468x32
+C17PROBE c12             flt-semantics flt-semantics-identifier="c12-focus" 16,308 468x20
+C17PROBE c12               span  "c12 focus: minified:i8" 16,308 469x20
+C17PROBE c12             flt-semantics flt-semantics-identifier="c12-pixels" 16,328 468x20
+C17PROBE c12               span  "c12 pixels: 0.0" 16,328 467x20
+C17PROBE c12             flt-semantics flt-semantics-identifier="c12-log" 16,348 468x20
+C17PROBE c12               span  "c12 log: " 16,348 468x20
+C17PROBE c12 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c12 focus: minified:bS | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 2: active=c12-before 16,72 468x32 | c12 focus: c12-before | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 3: active=c12-previous 16,104 103x32 | c12 focus: c12-previous | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 4: active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 5: active=c12-save0 69,160 90x32 | c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 6: active=c12-save0 69,160 90x32 | c12 focus: c12-save1 | c12 pixels: 4.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 7: active=c12-after 16,276 468x32 | c12 focus: c12-after | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 8: active=BODY 0,0 500x800 | c12 focus: minified:i8 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Tab 9: active=FLUTTER-VIEW 0,0 500x800 | c12 focus: minified:i8 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 ArrowRight on save0: slide left every 100ms 16/434 16/435 16/477 16/481 16/483 16 16 16; active=c12-save0 69,160 90x32 | c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c12-save0 69,160 90x32 | c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c12-save0 69,160 90x32 | c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c12-save0 69,160 90x32 | c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c12-save0 69,160 90x32 | c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 PageDown on next: active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 0.0 | c12 log:  | Slide 1 of 5
+C17PROBE c12 Enter on Next 1: said 1475ms "Slide 2 of 5 ", 1772ms ""; active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 468.0 | c12 log: index 1 | Slide 2 of 5
+C17PROBE c12 Enter on Next 2: said 2689ms "Slide 3 of 5", 2987ms ""; active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 936.0 | c12 log: index 1, index 2 | Slide 3 of 5
+C17PROBE c12 Enter on Next 3: said 3887ms "Slide 4 of 5 ", 4187ms ""; active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 1404.0 | c12 log: index 1, index 2, index 3 | Slide 4 of 5
+C17PROBE c12 Enter on Next 4: said 5121ms "Slide 5 of 5", 5419ms ""; active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 1872.0 | c12 log: index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c12 Enter on Next 5: said 6022ms "Slide 4 of 5 ", 6072ms "Slide 3 of 5", 6106ms "Slide 2 of 5 ", 6153ms "Slide 1 of 5", 6319ms ""; active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 0.0 | c12 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0 | Slide 1 of 5
+C17PROBE c12 Enter on Next 6: said 7520ms "Slide 2 of 5 ", 7818ms ""; active=c12-next 119,104 77x32 | c12 focus: c12-next | c12 pixels: 468.0 | c12 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1 | Slide 2 of 5
+C17PROBE c12 Space on Previous 1: said 8653ms "Slide 1 of 5", 8950ms ""; active=c12-previous 16,104 103x32 | c12 focus: c12-previous | c12 pixels: 0.0 | c12 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0 | Slide 1 of 5
+C17PROBE c12 Space on Previous 2: said 9901ms "Slide 2 of 5 ", 9935ms "Slide 3 of 5", 9987ms "Slide 4 of 5 ", 10154ms "Slide 5 of 5", 10199ms ""; active=c12-previous 16,104 103x32 | c12 focus: c12-previous | c12 pixels: 1872.0 | c12 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c12 Space on Previous 3: said 11053ms "Slide 4 of 5 ", 11351ms ""; active=c12-previous 16,104 103x32 | c12 focus: c12-previous | c12 pixels: 1404.0 | c12 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 4, index 3 | Slide 4 of 5
+  ✓  12 c17_probe.spec.js:75:3 › c12 (23.4s)
+C17PROBE ==== c13
+C17PROBE c13 flt-semantics-host  0,0 0x0
+C17PROBE c13   flt-semantics  0,0 500x800
+C17PROBE c13     flt-semantics  0,0 500x800
+C17PROBE c13       flt-semantics  0,0 500x800
+C17PROBE c13         flt-semantics  0,0 500x800
+C17PROBE c13           flt-semantics  0,0 500x56
+C17PROBE c13             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c13             h2  "c13 probe" 201,14 98x28
+C17PROBE c13           flt-semantics role="group" 0,56 500x328
+C17PROBE c13             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c13-before" "Before c13" 16,72 468x32
+C17PROBE c13             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c13-previous" "Previous" 16,104 103x32
+C17PROBE c13             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c13-next" "Next" 119,104 77x32
+C17PROBE c13             flt-semantics flt-semantics-identifier="c13-live" 16,136 468x20
+C17PROBE c13               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c13             flt-semantics  16,156 468x120
+C17PROBE c13               flt-semantics  16,156 468x120
+C17PROBE c13                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c13                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c13-save0" "Save Soup" 65,156 90x32
+C17PROBE c13             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c13-after" "After c13" 16,276 468x32
+C17PROBE c13             flt-semantics flt-semantics-identifier="c13-focus" 16,308 468x20
+C17PROBE c13               span  "c13 focus: minified:i8" 16,308 469x20
+C17PROBE c13             flt-semantics flt-semantics-identifier="c13-pixels" 16,328 468x20
+C17PROBE c13               span  "c13 pixels: 0.0" 16,328 467x20
+C17PROBE c13             flt-semantics flt-semantics-identifier="c13-log" 16,348 468x20
+C17PROBE c13               span  "c13 log: " 16,348 468x20
+C17PROBE c13 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c13 focus: minified:bS | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 2: active=c13-before 16,72 468x32 | c13 focus: c13-before | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 3: active=c13-previous 16,104 103x32 | c13 focus: c13-previous | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 4: active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 5: active=c13-save0 65,156 90x32 | c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 6: active=c13-after 16,276 468x32 | c13 focus: c13-after | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 7: active=BODY 0,0 500x800 | c13 focus: minified:i8 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | c13 focus: minified:i8 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | c13 focus: minified:bS | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 ArrowRight on save0: slide left every 100ms 16/434 16/450 16/468 16/477 16/481 16/482 16 16; active=c13-save0 65,156 90x32 | c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c13-save0 65,156 90x32 | c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c13-save0 65,156 90x32 | c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c13-save0 65,156 90x32 | c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c13-save0 65,156 90x32 | c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 PageDown on next: active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 0.0 | c13 log:  | Slide 1 of 5
+C17PROBE c13 Enter on Next 1: said 1241ms "Slide 2 of 5 ", 1539ms ""; active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 468.0 | c13 log: page 1 | Slide 2 of 5
+C17PROBE c13 Enter on Next 2: said 2489ms "Slide 3 of 5", 2787ms ""; active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 936.0 | c13 log: page 1, page 2 | Slide 3 of 5
+C17PROBE c13 Enter on Next 3: said 3656ms "Slide 4 of 5 ", 3954ms ""; active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 1404.0 | c13 log: page 1, page 2, page 3 | Slide 4 of 5
+C17PROBE c13 Enter on Next 4: said 4871ms "Slide 5 of 5", 5170ms ""; active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 1872.0 | c13 log: page 1, page 2, page 3, page 4 | Slide 5 of 5
+C17PROBE c13 Enter on Next 5: said 6022ms "Slide 4 of 5 ", 6054ms "Slide 3 of 5", 6088ms "Slide 2 of 5 ", 6154ms "Slide 1 of 5", 6321ms ""; active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 0.0 | c13 log: page 1, page 2, page 3, page 4, page 3, page 2, page 1, page 0 | Slide 1 of 5
+C17PROBE c13 Enter on Next 6: said 7289ms "Slide 2 of 5 ", 7587ms ""; active=c13-next 119,104 77x32 | c13 focus: c13-next | c13 pixels: 468.0 | c13 log: page 1, page 2, page 3, page 4, page 3, page 2, page 1, page 0, page 1 | Slide 2 of 5
+C17PROBE c13 Space on Previous 1: said 8722ms "Slide 1 of 5", 9020ms ""; active=c13-previous 16,104 103x32 | c13 focus: c13-previous | c13 pixels: 0.0 | c13 log: page 1, page 2, page 3, page 4, page 3, page 2, page 1, page 0, page 1, page 0 | Slide 1 of 5
+C17PROBE c13 Space on Previous 2: said 9855ms "Slide 2 of 5 ", 9888ms "Slide 3 of 5", 9921ms "Slide 4 of 5 ", 9988ms "Slide 5 of 5", 10153ms ""; active=c13-previous 16,104 103x32 | c13 focus: c13-previous | c13 pixels: 1872.0 | c13 log: page 1, page 2, page 3, page 4, page 3, page 2, page 1, page 0, page 1, page 0, page 1, page 2, page 3, page 4 | Slide 5 of 5
+C17PROBE c13 Space on Previous 3: said 11122ms "Slide 4 of 5 ", 11422ms ""; active=c13-previous 16,104 103x32 | c13 focus: c13-previous | c13 pixels: 1404.0 | c13 log: page 1, page 2, page 3, page 4, page 3, page 2, page 1, page 0, page 1, page 0, page 1, page 2, page 3, page 4, page 3 | Slide 4 of 5
+  ✓  13 c17_probe.spec.js:75:3 › c13 (23.3s)
+C17PROBE ==== c14
+C17PROBE c14 flt-semantics-host  0,0 0x0
+C17PROBE c14   flt-semantics  0,0 500x800
+C17PROBE c14     flt-semantics  0,0 500x800
+C17PROBE c14       flt-semantics  0,0 500x800
+C17PROBE c14         flt-semantics  0,0 500x800
+C17PROBE c14           flt-semantics  0,0 500x56
+C17PROBE c14             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c14             h2  "c14 probe" 201,14 98x28
+C17PROBE c14           flt-semantics role="group" 0,56 500x276
+C17PROBE c14             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c14-before" "Before c14" 16,72 468x32
+C17PROBE c14             flt-semantics  16,104 468x120
+C17PROBE c14               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c14                 flt-semantics-scroll-overflow  16,104 1170x1
+C17PROBE c14                 flt-semantics role="group" aria-label="Soup" 16,104 468x120
+C17PROBE c14                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c14-save0" "Save Soup" 69,108 90x32
+C17PROBE c14             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c14-after" "After c14" 16,224 468x32
+C17PROBE c14             flt-semantics flt-semantics-identifier="c14-focus" 16,256 468x20
+C17PROBE c14               span  "c14 focus: minified:i8" 16,256 469x20
+C17PROBE c14             flt-semantics flt-semantics-identifier="c14-pixels" 16,276 468x20
+C17PROBE c14               span  "c14 pixels: 0.0" 16,276 467x20
+C17PROBE c14             flt-semantics flt-semantics-identifier="c14-log" 16,296 468x20
+C17PROBE c14               span  "c14 log: " 16,296 468x20
+C17PROBE c14 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c14 focus: minified:bS | c14 pixels: 0.0 | c14 log: 
+C17PROBE c14 Tab 2: active=c14-before 16,72 468x32 | c14 focus: c14-before | c14 pixels: 0.0 | c14 log: 
+C17PROBE c14 Tab 3: active=c14-save0 69,108 90x32 | c14 focus: c14-save0 | c14 pixels: 0.0 | c14 log: 
+C17PROBE c14 Tab 4: active=c14-save0 69,108 90x32 | c14 focus: c14-save1 | c14 pixels: 4.0 | c14 log: 
+C17PROBE c14 Tab 5: active=c14-after 16,224 468x32 | c14 focus: c14-after | c14 pixels: 4.0 | c14 log: 
+C17PROBE c14 Tab 6: active=BODY 0,0 500x800 | c14 focus: minified:i8 | c14 pixels: 4.0 | c14 log: 
+C17PROBE c14 Tab 7: active=FLUTTER-VIEW 0,0 500x800 | c14 focus: minified:i8 | c14 pixels: 4.0 | c14 log: 
+C17PROBE c14 Tab 8: active=FLT-SEMANTICS 8,8 40x40 | c14 focus: minified:bS | c14 pixels: 4.0 | c14 log: 
+C17PROBE c14 Tab 9: active=c14-before 16,72 468x32 | c14 focus: c14-before | c14 pixels: 4.0 | c14 log: 
+C17PROBE c14 ArrowRight on save0: slide left every 100ms 16/437 16/434 16/434 16/434 16/434 16/434 16/434 16/434; active=c14-save0 19,108 90x32 | c14 focus: c14-save0 | c14 pixels: 50.0 | c14 log: 
+C17PROBE c14 ArrowDown on save0: slide left every 100ms 16/434 16/434 16/434 16/434 16/434 16/434 16/434 16/434; active=c14-save0 19,108 90x32 | c14 focus: c14-save0 | c14 pixels: 50.0 | c14 log: 
+C17PROBE c14 PageDown on save0: slide left every 100ms 16/434 16/434 16/434 16/434 16/434 16/434 16/434 16/434; active=c14-save0 19,108 90x32 | c14 focus: c14-save0 | c14 pixels: 50.0 | c14 log: 
+C17PROBE c14 End on save0: slide left every 100ms 16/434 16/434 16/434 16/434 16/434 16/434 16/434 16/434; active=c14-save0 19,108 90x32 | c14 focus: c14-save0 | c14 pixels: 50.0 | c14 log: 
+C17PROBE c14 PageUp on save0: slide left every 100ms 16/434 16/434 16/434 16/434 16/434 16/434 16/434 16/434; active=c14-save0 19,108 90x32 | c14 focus: c14-save0 | c14 pixels: 50.0 | c14 log: 
+  ✓  14 c17_probe.spec.js:75:3 › c14 (12.8s)
+C17PROBE ==== c15
+C17PROBE c15 flt-semantics-host  0,0 0x0
+C17PROBE c15   flt-semantics  0,0 500x800
+C17PROBE c15     flt-semantics  0,0 500x800
+C17PROBE c15       flt-semantics  0,0 500x800
+C17PROBE c15         flt-semantics  0,0 500x800
+C17PROBE c15           flt-semantics  0,0 500x56
+C17PROBE c15             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c15             h2  "c15 probe" 201,14 98x28
+C17PROBE c15           flt-semantics role="group" 0,56 500x316
+C17PROBE c15             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c15-before" "Before c15" 16,72 468x32
+C17PROBE c15             flt-semantics  16,104 468x160
+C17PROBE c15               flt-semantics  16,104 468x160
+C17PROBE c15                 flt-semantics  16,104 468x160
+C17PROBE c15                   flt-semantics role="group" aria-label="Soup" 16,104 468x160
+C17PROBE c15                     flt-semantics role="group" 16,104 468x160
+C17PROBE c15                       h3  "Soup" 234,104 33x20
+C17PROBE c15                       flt-semantics  183,124 134x20
+C17PROBE c15                         span  "Ready in 30 minutes." 183,124 134x20
+C17PROBE c15                       flt-semantics role="button" tabindex="0" "Save Soup" 205,144 90x32
+C17PROBE c15             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c15-after" "After c15" 16,264 468x32
+C17PROBE c15             flt-semantics flt-semantics-identifier="c15-focus" 16,296 468x20
+C17PROBE c15               span  "c15 focus: minified:i8" 16,296 469x20
+C17PROBE c15             flt-semantics flt-semantics-identifier="c15-pixels" 16,316 468x20
+C17PROBE c15               span  "c15 pixels: 0.0" 16,316 467x20
+C17PROBE c15             flt-semantics flt-semantics-identifier="c15-log" 16,336 468x20
+C17PROBE c15               span  "c15 log: " 16,336 468x20
+C17PROBE c15 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c15 focus: minified:bS | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 2: active=c15-before 16,72 468x32 | c15 focus: c15-before | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 3: active=FLT-SEMANTICS 205,144 90x32 | c15 focus: minified:bS | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 4: active=c15-after 16,264 468x32 | c15 focus: c15-after | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 5: active=BODY 0,0 500x800 | c15 focus: minified:i8 | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 6: active=FLUTTER-VIEW 0,0 500x800 | c15 focus: minified:i8 | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 7: active=FLT-SEMANTICS 8,8 40x40 | c15 focus: minified:bS | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 8: active=c15-before 16,72 468x32 | c15 focus: c15-before | c15 pixels: 0.0 | c15 log: 
+C17PROBE c15 Tab 9: active=FLT-SEMANTICS 205,144 90x32 | c15 focus: minified:bS | c15 pixels: 0.0 | c15 log: 
+  ✓  15 c17_probe.spec.js:75:3 › c15 (10.2s)
+C17PROBE ==== c17
+C17PROBE c17 flt-semantics-host  0,0 0x0
+C17PROBE c17   flt-semantics  0,0 500x800
+C17PROBE c17     flt-semantics  0,0 500x800
+C17PROBE c17       flt-semantics  0,0 500x800
+C17PROBE c17         flt-semantics  0,0 500x800
+C17PROBE c17           flt-semantics  0,0 500x56
+C17PROBE c17             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c17             h2  "c17 probe" 201,14 98x28
+C17PROBE c17           flt-semantics role="group" 0,56 500x276
+C17PROBE c17             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-before" "Before c17" 16,72 468x32
+C17PROBE c17             flt-semantics  16,104 468x120
+C17PROBE c17               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c17                 flt-semantics-scroll-overflow  16,104 1170x1
+C17PROBE c17                 flt-semantics  16,104 468x120
+C17PROBE c17                   span  "Soup" 16,104 467x120
+C17PROBE c17             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-after" "After c17" 16,224 468x32
+C17PROBE c17             flt-semantics flt-semantics-identifier="c17-focus" 16,256 468x20
+C17PROBE c17               span  "c17 focus: minified:i8" 16,256 469x20
+C17PROBE c17             flt-semantics flt-semantics-identifier="c17-pixels" 16,276 468x20
+C17PROBE c17               span  "c17 pixels: 0.0" 16,276 467x20
+C17PROBE c17             flt-semantics flt-semantics-identifier="c17-log" 16,296 468x20
+C17PROBE c17               span  "c17 log: " 16,296 468x20
+C17PROBE c17 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c17 focus: minified:bS | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 2: active=c17-before 16,72 468x32 | c17 focus: c17-before | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 3: active=c17-after 16,224 468x32 | c17 focus: c17-after | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 4: active=BODY 0,0 500x800 | c17 focus: minified:i8 | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 5: active=FLUTTER-VIEW 0,0 500x800 | c17 focus: minified:i8 | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 6: active=FLT-SEMANTICS 8,8 40x40 | c17 focus: minified:bS | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 7: active=c17-before 16,72 468x32 | c17 focus: c17-before | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 8: active=c17-after 16,224 468x32 | c17 focus: c17-after | c17 pixels: 0.0 | c17 log: 
+C17PROBE c17 Tab 9: active=BODY 0,0 500x800 | c17 focus: minified:i8 | c17 pixels: 0.0 | c17 log: 
+  ✓  17 c17_probe.spec.js:75:3 › c17 (10.2s)
+C17PROBE ==== c18
+C17PROBE c18 flt-semantics-host  0,0 0x0
+C17PROBE c18   flt-semantics  0,0 500x800
+C17PROBE c18     flt-semantics  0,0 500x800
+C17PROBE c18       flt-semantics  0,0 500x800
+C17PROBE c18         flt-semantics  0,0 500x800
+C17PROBE c18           flt-semantics  0,0 500x56
+C17PROBE c18             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c18             h2  "c18 probe" 201,14 98x28
+C17PROBE c18           flt-semantics role="group" 0,56 500x276
+C17PROBE c18             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c18-before" "Before c18" 16,72 468x32
+C17PROBE c18             flt-semantics  16,104 468x120
+C17PROBE c18               flt-semantics role="group" 16,104 468x120 overflow:scroll
+C17PROBE c18                 flt-semantics-scroll-overflow  16,104 2340x1
+C17PROBE c18                 flt-semantics role="group" aria-label="Soup" 16,104 468x120
+C17PROBE c18                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c18-save0" "Save Soup" 69,108 90x32
+C17PROBE c18             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c18-after" "After c18" 16,224 468x32
+C17PROBE c18             flt-semantics flt-semantics-identifier="c18-focus" 16,256 468x20
+C17PROBE c18               span  "c18 focus: minified:i8" 16,256 469x20
+C17PROBE c18             flt-semantics flt-semantics-identifier="c18-pixels" 16,276 468x20
+C17PROBE c18               span  "c18 pixels: 0.0" 16,276 467x20
+C17PROBE c18             flt-semantics flt-semantics-identifier="c18-log" 16,296 468x20
+C17PROBE c18               span  "c18 log: " 16,296 468x20
+C17PROBE c18 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c18 focus: minified:bS | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 2: active=c18-before 16,72 468x32 | c18 focus: c18-before | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 3: active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 4: active=c18-after 16,224 468x32 | c18 focus: c18-after | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 5: active=BODY 0,0 500x800 | c18 focus: minified:i8 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 6: active=FLUTTER-VIEW 0,0 500x800 | c18 focus: minified:i8 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 7: active=FLT-SEMANTICS 8,8 40x40 | c18 focus: minified:bS | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 8: active=c18-before 16,72 468x32 | c18 focus: c18-before | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 Tab 9: active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/468 16/476 16/480 16/482 16 16; active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+C17PROBE c18 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c18-save0 69,108 90x32 | c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+  ✓  18 c17_probe.spec.js:75:3 › c18 (12.7s)
+C17PROBE ==== c16
+C17PROBE c16 flt-semantics-host  0,0 0x0
+C17PROBE c16   flt-semantics  0,0 500x800
+C17PROBE c16     flt-semantics  0,0 500x800
+C17PROBE c16       flt-semantics  0,0 500x800
+C17PROBE c16         flt-semantics  0,0 500x800
+C17PROBE c16           flt-semantics  0,0 500x56
+C17PROBE c16             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c16             h2  "c16 probe" 201,14 98x28
+C17PROBE c16           flt-semantics role="group" 0,56 500x208
+C17PROBE c16             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c16-before" "Before c16" 16,72 468x32
+C17PROBE c16             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c16-previous" "Previous" 16,104 103x32
+C17PROBE c16             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c16-next" "Next" 119,104 77x32
+C17PROBE c16             flt-semantics flt-semantics-identifier="c16-live" 16,136 72x20
+C17PROBE c16               span  "Slide 1 of 5" 16,136 73x20
+C17PROBE c16             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c16-after" "After c16" 16,156 468x32
+C17PROBE c16             flt-semantics flt-semantics-identifier="c16-focus" 16,188 468x20
+C17PROBE c16               span  "c16 focus: minified:i8" 16,188 469x20
+C17PROBE c16             flt-semantics flt-semantics-identifier="c16-pixels" 16,208 468x20
+C17PROBE c16               span  "c16 pixels: 0.0" 16,208 467x20
+C17PROBE c16             flt-semantics flt-semantics-identifier="c16-log" 16,228 468x20
+C17PROBE c16               span  "c16 log: " 16,228 468x20
+C17PROBE c16 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c16 focus: minified:bS | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 2: active=c16-before 16,72 468x32 | c16 focus: c16-before | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 3: active=c16-previous 16,104 103x32 | c16 focus: c16-previous | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 4: active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 5: active=c16-after 16,156 468x32 | c16 focus: c16-after | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 6: active=BODY 0,0 500x800 | c16 focus: minified:i8 | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 7: active=FLUTTER-VIEW 0,0 500x800 | c16 focus: minified:i8 | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 8: active=FLT-SEMANTICS 8,8 40x40 | c16 focus: minified:bS | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Tab 9: active=c16-before 16,72 468x32 | c16 focus: c16-before | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 PageDown on next: active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Enter on Next 1: said 1177ms "Slide 2 of 5 ", 1439ms ""; active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 2 of 5
+C17PROBE c16 Enter on Next 2: said 2355ms "Slide 3 of 5", 2653ms ""; active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 3 of 5
+C17PROBE c16 Enter on Next 3: said 3569ms "Slide 4 of 5 ", 3856ms ""; active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 4 of 5
+C17PROBE c16 Enter on Next 4: said 4769ms "Slide 5 of 5", 5068ms ""; active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 5 of 5
+C17PROBE c16 Enter on Next 5: said 5985ms "Slide 1 of 5 ", 6274ms ""; active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Enter on Next 6: said 7201ms "Slide 2 of 5", 7485ms ""; active=c16-next 119,104 77x32 | c16 focus: c16-next | c16 pixels: 0.0 | c16 log:  | Slide 2 of 5
+C17PROBE c16 Space on Previous 1: said 8618ms "Slide 1 of 5 ", 8902ms ""; active=c16-previous 16,104 103x32 | c16 focus: c16-previous | c16 pixels: 0.0 | c16 log:  | Slide 1 of 5
+C17PROBE c16 Space on Previous 2: said 9817ms "Slide 5 of 5", 10111ms ""; active=c16-previous 16,104 103x32 | c16 focus: c16-previous | c16 pixels: 0.0 | c16 log:  | Slide 5 of 5
+C17PROBE c16 Space on Previous 3: said 11033ms "Slide 4 of 5 ", 11321ms ""; active=c16-previous 16,104 103x32 | c16 focus: c16-previous | c16 pixels: 0.0 | c16 log:  | Slide 4 of 5
+  ✓  16 c17_probe.spec.js:75:3 › c16 (20.3s)
+C17PROBE ==== c19
+C17PROBE c19 flt-semantics-host  0,0 0x0
+C17PROBE c19   flt-semantics  0,0 500x800
+C17PROBE c19     flt-semantics  0,0 500x800
+C17PROBE c19       flt-semantics  0,0 500x800
+C17PROBE c19         flt-semantics  0,0 500x800
+C17PROBE c19           flt-semantics  0,0 500x56
+C17PROBE c19             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c19             h2  "c19 probe" 201,14 98x28
+C17PROBE c19           flt-semantics role="group" 0,56 500x328
+C17PROBE c19             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c19-before" "Before c19" 16,72 468x32
+C17PROBE c19             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c19-previous" "Previous" 16,104 103x32
+C17PROBE c19             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c19-next" "Next" 119,104 77x32
+C17PROBE c19             flt-semantics flt-semantics-identifier="c19-live" 16,136 468x20
+C17PROBE c19               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c19             flt-semantics  16,156 468x120
+C17PROBE c19               flt-semantics role="group" 16,156 468x120 overflow:scroll
+C17PROBE c19                 flt-semantics-scroll-overflow  16,156 1170x1
+C17PROBE c19                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c19                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c19-save0" "Save Soup" 69,160 90x32
+C17PROBE c19             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c19-after" "After c19" 16,276 468x32
+C17PROBE c19             flt-semantics flt-semantics-identifier="c19-focus" 16,308 468x20
+C17PROBE c19               span  "c19 focus: minified:i8" 16,308 469x20
+C17PROBE c19             flt-semantics flt-semantics-identifier="c19-pixels" 16,328 468x20
+C17PROBE c19               span  "c19 pixels: 0.0" 16,328 467x20
+C17PROBE c19             flt-semantics flt-semantics-identifier="c19-log" 16,348 468x20
+C17PROBE c19               span  "c19 log: " 16,348 468x20
+C17PROBE c19 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c19 focus: minified:bS | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 2: active=c19-before 16,72 468x32 | c19 focus: c19-before | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 3: active=c19-previous 16,104 103x32 | c19 focus: c19-previous | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 4: active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 5: active=c19-save0 69,160 90x32 | c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 6: active=c19-after 16,276 468x32 | c19 focus: c19-after | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 7: active=BODY 0,0 500x800 | c19 focus: minified:i8 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | c19 focus: minified:i8 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | c19 focus: minified:bS | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/468 16/476 16/480 16/482 16 16; active=c19-save0 69,160 90x32 | c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c19-save0 69,160 90x32 | c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c19-save0 69,160 90x32 | c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c19-save0 69,160 90x32 | c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c19-save0 69,160 90x32 | c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 PageDown on next: active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 0.0 | c19 log:  | Slide 1 of 5
+C17PROBE c19 Enter on Next 1: said 1264ms "Slide 2 of 5 ", 1448ms ""; active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 468.0 | c19 log: index 1 | Slide 2 of 5
+C17PROBE c19 Enter on Next 2: said 2363ms "Slide 3 of 5", 2656ms ""; active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 936.0 | c19 log: index 1, index 2 | Slide 3 of 5
+C17PROBE c19 Enter on Next 3: said 3580ms "Slide 4 of 5 ", 3864ms ""; active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 1404.0 | c19 log: index 1, index 2, index 3 | Slide 4 of 5
+C17PROBE c19 Enter on Next 4: said 4781ms "Slide 5 of 5", 5078ms ""; active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 1872.0 | c19 log: index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c19 Enter on Next 5: said 5997ms "Slide 1 of 5 ", 6288ms ""; active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 0.0 | c19 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0 | Slide 1 of 5
+C17PROBE c19 Enter on Next 6: said 7212ms "Slide 2 of 5", 7498ms ""; active=c19-next 119,104 77x32 | c19 focus: c19-next | c19 pixels: 468.0 | c19 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1 | Slide 2 of 5
+C17PROBE c19 Space on Previous 1: said 8630ms "Slide 1 of 5 ", 8929ms ""; active=c19-previous 16,104 103x32 | c19 focus: c19-previous | c19 pixels: 0.0 | c19 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0 | Slide 1 of 5
+C17PROBE c19 Space on Previous 2: said 9846ms "Slide 5 of 5", 10131ms ""; active=c19-previous 16,104 103x32 | c19 focus: c19-previous | c19 pixels: 1872.0 | c19 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c19 Space on Previous 3: said 11049ms "Slide 4 of 5 ", 11345ms ""; active=c19-previous 16,104 103x32 | c19 focus: c19-previous | c19 pixels: 1404.0 | c19 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 4, index 3 | Slide 4 of 5
+  ✓  19 c17_probe.spec.js:75:3 › c19 (23.1s)
+C17PROBE ==== c20
+C17PROBE c20 flt-semantics-host  0,0 0x0
+C17PROBE c20   flt-semantics  0,0 500x800
+C17PROBE c20     flt-semantics  0,0 500x800
+C17PROBE c20       flt-semantics  0,0 500x800
+C17PROBE c20         flt-semantics  0,0 500x800
+C17PROBE c20           flt-semantics  0,0 500x56
+C17PROBE c20             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c20             h2  "c20 probe" 201,14 98x28
+C17PROBE c20           flt-semantics role="group" 0,56 500x328
+C17PROBE c20             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c20-before" "Before c20" 16,72 468x32
+C17PROBE c20             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c20-previous" "Previous" 16,104 103x32
+C17PROBE c20             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c20-next" "Next" 119,104 77x32
+C17PROBE c20             flt-semantics flt-semantics-identifier="c20-live" 16,136 468x20
+C17PROBE c20               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c20             flt-semantics  16,156 468x120
+C17PROBE c20               flt-semantics role="group" 16,156 468x120 overflow:scroll
+C17PROBE c20                 flt-semantics-scroll-overflow  16,156 1170x1
+C17PROBE c20                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c20                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c20-save0" "Save Soup" 69,160 90x32
+C17PROBE c20             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c20-after" "After c20" 16,276 468x32
+C17PROBE c20             flt-semantics flt-semantics-identifier="c20-focus" 16,308 468x20
+C17PROBE c20               span  "c20 focus: minified:i8" 16,308 469x20
+C17PROBE c20             flt-semantics flt-semantics-identifier="c20-pixels" 16,328 468x20
+C17PROBE c20               span  "c20 pixels: 0.0" 16,328 467x20
+C17PROBE c20             flt-semantics flt-semantics-identifier="c20-log" 16,348 468x20
+C17PROBE c20               span  "c20 log: " 16,348 468x20
+C17PROBE c20 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c20 focus: minified:bS | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 2: active=c20-before 16,72 468x32 | c20 focus: c20-before | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 3: active=c20-previous 16,104 103x32 | c20 focus: c20-previous | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 4: active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 5: active=c20-save0 69,160 90x32 | c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 6: active=c20-save0 69,160 90x32 | c20 focus: c20-save1 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 7: active=c20-after 16,276 468x32 | c20 focus: c20-after | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 8: active=BODY 0,0 500x800 | c20 focus: minified:i8 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Tab 9: active=FLUTTER-VIEW 0,0 500x800 | c20 focus: minified:i8 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/468 16/476 16/480 16/482 16 16; active=c20-save0 69,160 90x32 | c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c20-save0 69,160 90x32 | c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c20-save0 69,160 90x32 | c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c20-save0 69,160 90x32 | c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c20-save0 69,160 90x32 | c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 PageDown on next: active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 0.0 | c20 log:  | Slide 1 of 5
+C17PROBE c20 Enter on Next 1: said 1179ms "Slide 2 of 5 ", 1448ms ""; active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 468.0 | c20 log: index 1 | Slide 2 of 5
+C17PROBE c20 Enter on Next 2: said 2370ms "Slide 3 of 5", 2662ms ""; active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 936.0 | c20 log: index 1, index 2 | Slide 3 of 5
+C17PROBE c20 Enter on Next 3: said 3585ms "Slide 4 of 5 ", 3872ms ""; active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 1404.0 | c20 log: index 1, index 2, index 3 | Slide 4 of 5
+C17PROBE c20 Enter on Next 4: said 4790ms "Slide 5 of 5", 5083ms ""; active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 1872.0 | c20 log: index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c20 Enter on Next 5: said 6002ms "Slide 1 of 5 ", 6295ms ""; active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 0.0 | c20 log: index 1, index 2, index 3, index 4, index 0 | Slide 1 of 5
+C17PROBE c20 Enter on Next 6: said 7219ms "Slide 2 of 5", 7507ms ""; active=c20-next 119,104 77x32 | c20 focus: c20-next | c20 pixels: 468.0 | c20 log: index 1, index 2, index 3, index 4, index 0, index 1 | Slide 2 of 5
+C17PROBE c20 Space on Previous 1: said 8638ms "Slide 1 of 5 ", 8936ms ""; active=c20-previous 16,104 103x32 | c20 focus: c20-previous | c20 pixels: 0.0 | c20 log: index 1, index 2, index 3, index 4, index 0, index 1, index 0 | Slide 1 of 5
+C17PROBE c20 Space on Previous 2: said 9836ms "Slide 5 of 5", 10133ms ""; active=c20-previous 16,104 103x32 | c20 focus: c20-previous | c20 pixels: 1872.0 | c20 log: index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4 | Slide 5 of 5
+C17PROBE c20 Space on Previous 3: said 11052ms "Slide 4 of 5 ", 11341ms ""; active=c20-previous 16,104 103x32 | c20 focus: c20-previous | c20 pixels: 1404.0 | c20 log: index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3 | Slide 4 of 5
+  ✓  20 c17_probe.spec.js:75:3 › c20 (23.1s)
+C17PROBE ==== c21
+C17PROBE c21 flt-semantics-host  0,0 0x0
+C17PROBE c21   flt-semantics  0,0 500x800
+C17PROBE c21     flt-semantics  0,0 500x800
+C17PROBE c21       flt-semantics  0,0 500x800
+C17PROBE c21         flt-semantics  0,0 500x800
+C17PROBE c21           flt-semantics  0,0 500x56
+C17PROBE c21             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c21             h2  "c21 probe" 201,14 98x28
+C17PROBE c21           flt-semantics role="group" 0,56 500x328
+C17PROBE c21             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c21-before" "Before c21" 16,72 468x32
+C17PROBE c21             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c21-previous" "Previous" 16,104 103x32
+C17PROBE c21             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c21-next" "Next" 119,104 77x32
+C17PROBE c21             flt-semantics flt-semantics-identifier="c21-live" 16,136 468x20
+C17PROBE c21               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c21             flt-semantics  16,156 468x120
+C17PROBE c21               flt-semantics role="group" 16,156 468x120 overflow:scroll
+C17PROBE c21                 flt-semantics-scroll-overflow  16,156 2340x1
+C17PROBE c21                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c21                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c21-save0" "Save Soup" 69,160 90x32
+C17PROBE c21             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c21-after" "After c21" 16,276 468x32
+C17PROBE c21             flt-semantics flt-semantics-identifier="c21-focus" 16,308 468x20
+C17PROBE c21               span  "c21 focus: minified:i8" 16,308 469x20
+C17PROBE c21             flt-semantics flt-semantics-identifier="c21-pixels" 16,328 468x20
+C17PROBE c21               span  "c21 pixels: 0.0" 16,328 467x20
+C17PROBE c21             flt-semantics flt-semantics-identifier="c21-log" 16,348 468x20
+C17PROBE c21               span  "c21 log: " 16,348 468x20
+C17PROBE c21 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c21 focus: minified:bS | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 2: active=c21-before 16,72 468x32 | c21 focus: c21-before | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 3: active=c21-previous 16,104 103x32 | c21 focus: c21-previous | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 4: active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 5: active=c21-save0 69,160 90x32 | c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 6: active=c21-after 16,276 468x32 | c21 focus: c21-after | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 7: active=BODY 0,0 500x800 | c21 focus: minified:i8 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | c21 focus: minified:i8 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | c21 focus: minified:bS | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/468 16/476 16/481 16/482 16 16; active=c21-save0 69,160 90x32 | c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c21-save0 69,160 90x32 | c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c21-save0 69,160 90x32 | c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c21-save0 69,160 90x32 | c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c21-save0 69,160 90x32 | c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 PageDown on next: active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 0.0 | c21 log:  | Slide 1 of 5
+C17PROBE c21 Enter on Next 1: said 1275ms "Slide 2 of 5 ", 1444ms ""; active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 468.0 | c21 log: index 1 | Slide 2 of 5
+C17PROBE c21 Enter on Next 2: said 2368ms "Slide 3 of 5", 2655ms ""; active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 936.0 | c21 log: index 1, index 2 | Slide 3 of 5
+C17PROBE c21 Enter on Next 3: said 3571ms "Slide 4 of 5 ", 3867ms ""; active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 1404.0 | c21 log: index 1, index 2, index 3 | Slide 4 of 5
+C17PROBE c21 Enter on Next 4: said 4786ms "Slide 5 of 5", 5076ms ""; active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 1872.0 | c21 log: index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c21 Enter on Next 5: said 6000ms "Slide 1 of 5 ", 6284ms ""; active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 0.0 | c21 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0 | Slide 1 of 5
+C17PROBE c21 Enter on Next 6: said 7202ms "Slide 2 of 5", 7496ms ""; active=c21-next 119,104 77x32 | c21 focus: c21-next | c21 pixels: 468.0 | c21 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1 | Slide 2 of 5
+C17PROBE c21 Space on Previous 1: said 8619ms "Slide 1 of 5 ", 8918ms ""; active=c21-previous 16,104 103x32 | c21 focus: c21-previous | c21 pixels: 0.0 | c21 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0 | Slide 1 of 5
+C17PROBE c21 Space on Previous 2: said 9834ms "Slide 5 of 5", 10116ms ""; active=c21-previous 16,104 103x32 | c21 focus: c21-previous | c21 pixels: 1872.0 | c21 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c21 Space on Previous 3: said 11033ms "Slide 4 of 5 ", 11325ms ""; active=c21-previous 16,104 103x32 | c21 focus: c21-previous | c21 pixels: 1404.0 | c21 log: index 1, index 2, index 3, index 4, index 3, index 2, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 4, index 3 | Slide 4 of 5
+  ✓  21 c17_probe.spec.js:75:3 › c21 (23.1s)
+C17PROBE ==== c22
+C17PROBE c22 flt-semantics-host  0,0 0x0
+C17PROBE c22   flt-semantics  0,0 500x800
+C17PROBE c22     flt-semantics  0,0 500x800
+C17PROBE c22       flt-semantics  0,0 500x800
+C17PROBE c22         flt-semantics  0,0 500x800
+C17PROBE c22           flt-semantics  0,0 500x56
+C17PROBE c22             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE c22             h2  "c22 probe" 201,14 98x28
+C17PROBE c22           flt-semantics role="group" 0,56 500x328
+C17PROBE c22             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c22-before" "Before c22" 16,72 468x32
+C17PROBE c22             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c22-previous" "Previous" 16,104 103x32
+C17PROBE c22             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c22-next" "Next" 119,104 77x32
+C17PROBE c22             flt-semantics flt-semantics-identifier="c22-live" 16,136 468x20
+C17PROBE c22               span  "Slide 1 of 5" 16,136 469x20
+C17PROBE c22             flt-semantics  16,156 468x120
+C17PROBE c22               flt-semantics role="group" 16,156 468x120 overflow:scroll
+C17PROBE c22                 flt-semantics-scroll-overflow  16,156 2340x1
+C17PROBE c22                 flt-semantics role="group" aria-label="Soup" 16,156 468x120
+C17PROBE c22                   flt-semantics role="button" tabindex="0" flt-semantics-identifier="c22-save0" "Save Soup" 69,160 90x32
+C17PROBE c22             flt-semantics role="button" tabindex="0" flt-semantics-identifier="c22-after" "After c22" 16,276 468x32
+C17PROBE c22             flt-semantics flt-semantics-identifier="c22-focus" 16,308 468x20
+C17PROBE c22               span  "c22 focus: minified:i8" 16,308 469x20
+C17PROBE c22             flt-semantics flt-semantics-identifier="c22-pixels" 16,328 468x20
+C17PROBE c22               span  "c22 pixels: 0.0" 16,328 467x20
+C17PROBE c22             flt-semantics flt-semantics-identifier="c22-log" 16,348 468x20
+C17PROBE c22               span  "c22 log: " 16,348 468x20
+C17PROBE c22 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | c22 focus: minified:bS | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 2: active=c22-before 16,72 468x32 | c22 focus: c22-before | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 3: active=c22-previous 16,104 103x32 | c22 focus: c22-previous | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 4: active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 5: active=c22-save0 69,160 90x32 | c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 6: active=c22-after 16,276 468x32 | c22 focus: c22-after | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 7: active=BODY 0,0 500x800 | c22 focus: minified:i8 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | c22 focus: minified:i8 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | c22 focus: minified:bS | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 ArrowRight on save0: slide left every 100ms 16/437 16/450 16/468 16/476 16/480 16/482 16 16; active=c22-save0 69,160 90x32 | c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 ArrowDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c22-save0 69,160 90x32 | c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 PageDown on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c22-save0 69,160 90x32 | c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 End on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c22-save0 69,160 90x32 | c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 PageUp on save0: slide left every 100ms 16 16 16 16 16 16 16 16; active=c22-save0 69,160 90x32 | c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 PageDown on next: active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 0.0 | c22 log:  | Slide 1 of 5
+C17PROBE c22 Enter on Next 1: said 1174ms "Slide 2 of 5 ", 1444ms ""; active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 468.0 | c22 log: index 1 | Slide 2 of 5
+C17PROBE c22 Enter on Next 2: said 2369ms "Slide 3 of 5", 2656ms ""; active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 936.0 | c22 log: index 1, index 2 | Slide 3 of 5
+C17PROBE c22 Enter on Next 3: said 3585ms "Slide 4 of 5 ", 3868ms ""; active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 1404.0 | c22 log: index 1, index 2, index 3 | Slide 4 of 5
+C17PROBE c22 Enter on Next 4: said 4802ms "Slide 5 of 5", 5083ms ""; active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 1872.0 | c22 log: index 1, index 2, index 3, index 4 | Slide 5 of 5
+C17PROBE c22 Enter on Next 5: said 6003ms "Slide 1 of 5 ", 6299ms ""; active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 0.0 | c22 log: index 1, index 2, index 3, index 4, index 0 | Slide 1 of 5
+C17PROBE c22 Enter on Next 6: said 7218ms "Slide 2 of 5", 7508ms ""; active=c22-next 119,104 77x32 | c22 focus: c22-next | c22 pixels: 468.0 | c22 log: index 1, index 2, index 3, index 4, index 0, index 1 | Slide 2 of 5
+C17PROBE c22 Space on Previous 1: said 8635ms "Slide 1 of 5 ", 8933ms ""; active=c22-previous 16,104 103x32 | c22 focus: c22-previous | c22 pixels: 0.0 | c22 log: index 1, index 2, index 3, index 4, index 0, index 1, index 0 | Slide 1 of 5
+C17PROBE c22 Space on Previous 2: said 9838ms "Slide 5 of 5", 10132ms ""; active=c22-previous 16,104 103x32 | c22 focus: c22-previous | c22 pixels: 1872.0 | c22 log: index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4 | Slide 5 of 5
+C17PROBE c22 Space on Previous 3: said 11049ms "Slide 4 of 5 ", 11343ms ""; active=c22-previous 16,104 103x32 | c22 focus: c22-previous | c22 pixels: 1404.0 | c22 log: index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3 | Slide 4 of 5
+  ✓  22 c17_probe.spec.js:75:3 › c22 (23.1s)
+C17PROBE ==== e01
+C17PROBE e01 flt-semantics-host  0,0 0x0
+C17PROBE e01   flt-semantics  0,0 500x800
+C17PROBE e01     flt-semantics  0,0 500x800
+C17PROBE e01       flt-semantics  0,0 500x800
+C17PROBE e01         flt-semantics  0,0 500x800
+C17PROBE e01           flt-semantics  0,0 500x56
+C17PROBE e01             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE e01             h2  "e01 probe" 201,14 98x28
+C17PROBE e01           flt-semantics role="group" 0,56 500x460
+C17PROBE e01             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e01-before" "Before e01" 16,72 468x32
+C17PROBE e01             flt-semantics role="group" aria-label="Recipes of the week" flt-semantics-identifier="c17-good-material-carousel" 16,104 468x276
+C17PROBE e01               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-good-material-previous" "Previous slide" 16,136 136x32
+C17PROBE e01               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-good-material-next" "Next slide" 160,136 111x32
+C17PROBE e01               flt-semantics flt-semantics-identifier="c17-good-material-position" 16,176 72x20
+C17PROBE e01                 span  "Slide 1 of 5" 16,176 73x20
+C17PROBE e01               flt-semantics  16,204 468x176
+C17PROBE e01                 flt-semantics role="group" 16,204 468x176 overflow:scroll
+C17PROBE e01                   flt-semantics-scroll-overflow  16,204 0x1
+C17PROBE e01                   flt-semantics  16,204 468x176
+C17PROBE e01                     flt-semantics role="group" 20,208 460x168
+C17PROBE e01                       flt-semantics role="group" aria-label="Lentil soup" 36,224 428x96
+C17PROBE e01                         flt-semantics  36,260 280x20
+C17PROBE e01                           span  "Red lentils and cumin. Ready in 30 minutes." 36,260 280x20
+C17PROBE e01                         flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-good-material-save" "Save Lentil soup" 36,288 56x32
+C17PROBE e01             flt-semantics flt-semantics-identifier="c17-good-material-saved" 16,388 468x20
+C17PROBE e01               span  "Saved: none" 16,388 466x20
+C17PROBE e01             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e01-after" "After e01" 16,408 468x32
+C17PROBE e01             flt-semantics flt-semantics-identifier="e01-focus" 16,440 468x20
+C17PROBE e01               span  "e01 focus: minified:i8" 16,440 469x20
+C17PROBE e01             flt-semantics flt-semantics-identifier="e01-pixels" 16,460 468x20
+C17PROBE e01               span  "e01 pixels: 0.0" 16,460 467x20
+C17PROBE e01             flt-semantics flt-semantics-identifier="e01-log" 16,480 468x20
+C17PROBE e01               span  "e01 log: " 16,480 468x20
+C17PROBE e01 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | e01 focus: minified:bS | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 2: active=e01-before 16,72 468x32 | e01 focus: e01-before | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 3: active=c17-good-material-previous 16,136 136x32 | e01 focus: c17-good-material-previous | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 4: active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 5: active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 6: active=e01-after 16,408 468x32 | e01 focus: e01-after | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 7: active=BODY 0,0 500x800 | e01 focus: minified:i8 | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | e01 focus: minified:i8 | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | e01 focus: minified:bS | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 ArrowRight on -save: slide left every 100ms 36 36 36 36 36 36 36 36; active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 ArrowDown on -save: slide left every 100ms 36 36 36 36 36 36 36 36; active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 PageDown on -save: slide left every 100ms 36 36 36 36 36 36 36 36; active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 End on -save: slide left every 100ms 36 36 36 36 36 36 36 36; active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 PageUp on -save: slide left every 100ms 36 36 36 36 36 36 36 36; active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 PageDown on next: active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Enter on Next 1: said 1227ms "Slide 2 of 5", 1442ms ""; active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 2808.0 | e01 log:  | Slide 2 of 5
+C17PROBE e01 Enter on Next 2: said 2364ms "Slide 3 of 5 ", 2656ms ""; active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 3276.0 | e01 log:  | Slide 3 of 5
+C17PROBE e01 Enter on Next 3: said 3581ms "Slide 4 of 5", 3868ms ""; active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 3744.0 | e01 log:  | Slide 4 of 5
+C17PROBE e01 Enter on Next 4: said 4786ms "Slide 5 of 5 ", 5078ms ""; active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 4212.0 | e01 log:  | Slide 5 of 5
+C17PROBE e01 Enter on Next 5: said 5999ms "Slide 1 of 5", 6295ms ""; active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 4680.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Enter on Next 6: said 7214ms "Slide 2 of 5 ", 7503ms ""; active=c17-good-material-next 160,136 111x32 | e01 focus: c17-good-material-next | e01 pixels: 5148.0 | e01 log:  | Slide 2 of 5
+C17PROBE e01 Space on Previous 1: said 8632ms "Slide 1 of 5", 8930ms ""; active=c17-good-material-previous 16,136 136x32 | e01 focus: c17-good-material-previous | e01 pixels: 4680.0 | e01 log:  | Slide 1 of 5
+C17PROBE e01 Space on Previous 2: said 9833ms "Slide 5 of 5 ", 10127ms ""; active=c17-good-material-previous 16,136 136x32 | e01 focus: c17-good-material-previous | e01 pixels: 4212.0 | e01 log:  | Slide 5 of 5
+C17PROBE e01 Space on Previous 3: said 11047ms "Slide 4 of 5", 11334ms ""; active=c17-good-material-previous 16,136 136x32 | e01 focus: c17-good-material-previous | e01 pixels: 3744.0 | e01 log:  | Slide 4 of 5
+C17PROBE e01 mouse click on Save: active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5; saved: Saved: Lentil soup
+C17PROBE e01 mouse drag left: active=c17-good-material-save 36,288 56x32 | e01 focus: c17-good-material-save | e01 pixels: 0.0 | e01 log:  | Slide 1 of 5
+  ✓  23 c17_probe.spec.js:75:3 › e01 (25.6s)
+C17PROBE ==== e02
+C17PROBE e02 flt-semantics-host  0,0 0x0
+C17PROBE e02   flt-semantics  0,0 500x800
+C17PROBE e02     flt-semantics  0,0 500x800
+C17PROBE e02       flt-semantics  0,0 500x800
+C17PROBE e02         flt-semantics  0,0 500x800
+C17PROBE e02           flt-semantics  0,0 500x56
+C17PROBE e02             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE e02             h2  "e02 probe" 201,14 98x28
+C17PROBE e02           flt-semantics role="group" 0,56 500x460
+C17PROBE e02             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e02-before" "Before e02" 16,72 468x32
+C17PROBE e02             flt-semantics role="group" aria-label="Recipes of the week" flt-semantics-identifier="c17-good-widgets-carousel" 16,104 468x276
+C17PROBE e02               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-good-widgets-previous" "Previous slide" 16,136 136x32
+C17PROBE e02               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-good-widgets-next" "Next slide" 160,136 111x32
+C17PROBE e02               flt-semantics flt-semantics-identifier="c17-good-widgets-position" 16,176 72x20
+C17PROBE e02                 span  "Slide 1 of 5" 16,176 73x20
+C17PROBE e02               flt-semantics  16,204 468x176
+C17PROBE e02                 flt-semantics  16,204 468x176
+C17PROBE e02                   flt-semantics  16,204 468x176
+C17PROBE e02                     flt-semantics role="group" 16,204 468x176
+C17PROBE e02                       flt-semantics role="group" aria-label="Lentil soup" 32,220 436x96
+C17PROBE e02                         flt-semantics  32,256 280x20
+C17PROBE e02                           span  "Red lentils and cumin. Ready in 30 minutes." 32,256 280x20
+C17PROBE e02                         flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-good-widgets-save" "Save Lentil soup" 32,284 56x32
+C17PROBE e02             flt-semantics flt-semantics-identifier="c17-good-widgets-saved" 16,388 468x20
+C17PROBE e02               span  "Saved: none" 16,388 466x20
+C17PROBE e02             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e02-after" "After e02" 16,408 468x32
+C17PROBE e02             flt-semantics flt-semantics-identifier="e02-focus" 16,440 468x20
+C17PROBE e02               span  "e02 focus: minified:i8" 16,440 469x20
+C17PROBE e02             flt-semantics flt-semantics-identifier="e02-pixels" 16,460 468x20
+C17PROBE e02               span  "e02 pixels: 0.0" 16,460 467x20
+C17PROBE e02             flt-semantics flt-semantics-identifier="e02-log" 16,480 468x20
+C17PROBE e02               span  "e02 log: " 16,480 468x20
+C17PROBE e02 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | e02 focus: minified:bS | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 2: active=e02-before 16,72 468x32 | e02 focus: e02-before | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 3: active=c17-good-widgets-previous 16,136 136x32 | e02 focus: c17-good-widgets-previous | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 4: active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 5: active=c17-good-widgets-save 32,284 56x32 | e02 focus: c17-good-widgets-save | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 6: active=e02-after 16,408 468x32 | e02 focus: e02-after | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 7: active=BODY 0,0 500x800 | e02 focus: minified:i8 | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | e02 focus: minified:i8 | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | e02 focus: minified:bS | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 ArrowRight on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-good-widgets-save 32,284 56x32 | e02 focus: c17-good-widgets-save | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 ArrowDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-good-widgets-save 32,284 56x32 | e02 focus: c17-good-widgets-save | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 PageDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-good-widgets-save 32,284 56x32 | e02 focus: c17-good-widgets-save | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 End on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-good-widgets-save 32,284 56x32 | e02 focus: c17-good-widgets-save | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 PageUp on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-good-widgets-save 32,284 56x32 | e02 focus: c17-good-widgets-save | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 PageDown on next: active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Enter on Next 1: said 1239ms "Slide 2 of 5", 1439ms ""; active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 468.0 | e02 log:  | Slide 2 of 5
+C17PROBE e02 Enter on Next 2: said 2363ms "Slide 3 of 5 ", 2650ms ""; active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 936.0 | e02 log:  | Slide 3 of 5
+C17PROBE e02 Enter on Next 3: said 3578ms "Slide 4 of 5", 3859ms ""; active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 1404.0 | e02 log:  | Slide 4 of 5
+C17PROBE e02 Enter on Next 4: said 4779ms "Slide 5 of 5 ", 5072ms ""; active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 1872.0 | e02 log:  | Slide 5 of 5
+C17PROBE e02 Enter on Next 5: said 5995ms "Slide 1 of 5", 6280ms ""; active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Enter on Next 6: said 7196ms "Slide 2 of 5 ", 7490ms ""; active=c17-good-widgets-next 160,136 111x32 | e02 focus: c17-good-widgets-next | e02 pixels: 468.0 | e02 log:  | Slide 2 of 5
+C17PROBE e02 Space on Previous 1: said 8612ms "Slide 1 of 5", 8910ms ""; active=c17-good-widgets-previous 16,136 136x32 | e02 focus: c17-good-widgets-previous | e02 pixels: 0.0 | e02 log:  | Slide 1 of 5
+C17PROBE e02 Space on Previous 2: said 9829ms "Slide 5 of 5 ", 10115ms ""; active=c17-good-widgets-previous 16,136 136x32 | e02 focus: c17-good-widgets-previous | e02 pixels: 1872.0 | e02 log:  | Slide 5 of 5
+C17PROBE e02 Space on Previous 3: said 11030ms "Slide 4 of 5", 11328ms ""; active=c17-good-widgets-previous 16,136 136x32 | e02 focus: c17-good-widgets-previous | e02 pixels: 1404.0 | e02 log:  | Slide 4 of 5
+  ✓  24 c17_probe.spec.js:75:3 › e02 (23.0s)
+C17PROBE ==== e04
+C17PROBE e04 flt-semantics-host  0,0 0x0
+C17PROBE e04   flt-semantics  0,0 500x800
+C17PROBE e04     flt-semantics  0,0 500x800
+C17PROBE e04       flt-semantics  0,0 500x800
+C17PROBE e04         flt-semantics  0,0 500x800
+C17PROBE e04           flt-semantics  0,0 500x56
+C17PROBE e04             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE e04             h2  "e04 probe" 201,14 98x28
+C17PROBE e04           flt-semantics role="group" 0,56 500x420
+C17PROBE e04             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e04-before" "Before e04" 16,72 468x32
+C17PROBE e04             flt-semantics role="group" aria-label="Recipes of the week" flt-semantics-identifier="c17-bad-swipe-only-carousel" 16,104 468x236
+C17PROBE e04               flt-semantics flt-semantics-identifier="c17-bad-swipe-only-position" 16,136 72x20
+C17PROBE e04                 span  "Slide 1 of 5" 16,136 73x20
+C17PROBE e04               flt-semantics  16,164 468x176
+C17PROBE e04                 flt-semantics  16,164 468x176
+C17PROBE e04                   flt-semantics  16,164 468x176
+C17PROBE e04                     flt-semantics role="group" 16,164 468x176
+C17PROBE e04                       flt-semantics role="group" aria-label="Lentil soup" 32,180 436x96
+C17PROBE e04                         flt-semantics  32,216 280x20
+C17PROBE e04                           span  "Red lentils and cumin. Ready in 30 minutes." 32,216 280x20
+C17PROBE e04                         flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-swipe-only-save" "Save Lentil soup" 32,244 56x32
+C17PROBE e04             flt-semantics flt-semantics-identifier="c17-bad-swipe-only-saved" 16,348 468x20
+C17PROBE e04               span  "Saved: none" 16,348 466x20
+C17PROBE e04             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e04-after" "After e04" 16,368 468x32
+C17PROBE e04             flt-semantics flt-semantics-identifier="e04-focus" 16,400 468x20
+C17PROBE e04               span  "e04 focus: minified:i8" 16,400 469x20
+C17PROBE e04             flt-semantics flt-semantics-identifier="e04-pixels" 16,420 468x20
+C17PROBE e04               span  "e04 pixels: 0.0" 16,420 467x20
+C17PROBE e04             flt-semantics flt-semantics-identifier="e04-log" 16,440 468x20
+C17PROBE e04               span  "e04 log: " 16,440 468x20
+C17PROBE e04 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | e04 focus: minified:bS | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 2: active=e04-before 16,72 468x32 | e04 focus: e04-before | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 3: active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 4: active=e04-after 16,368 468x32 | e04 focus: e04-after | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 5: active=BODY 0,0 500x800 | e04 focus: minified:i8 | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 6: active=FLUTTER-VIEW 0,0 500x800 | e04 focus: minified:i8 | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 7: active=FLT-SEMANTICS 8,8 40x40 | e04 focus: minified:bS | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 8: active=e04-before 16,72 468x32 | e04 focus: e04-before | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 Tab 9: active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 ArrowRight on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 ArrowDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 PageDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 End on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+C17PROBE e04 PageUp on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-swipe-only-save 32,244 56x32 | e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log:  | Slide 1 of 5
+  ✓  26 c17_probe.spec.js:75:3 › e04 (12.5s)
+C17PROBE ==== e05
+C17PROBE e05 flt-semantics-host  0,0 0x0
+C17PROBE e05   flt-semantics  0,0 500x800
+C17PROBE e05     flt-semantics  0,0 500x800
+C17PROBE e05       flt-semantics  0,0 500x800
+C17PROBE e05         flt-semantics  0,0 500x800
+C17PROBE e05           flt-semantics  0,0 500x56
+C17PROBE e05             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE e05             h2  "e05 probe" 201,14 98x28
+C17PROBE e05           flt-semantics role="group" 0,56 500x460
+C17PROBE e05             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e05-before" "Before e05" 16,72 468x32
+C17PROBE e05             flt-semantics role="group" aria-label="Recipes of the week" flt-semantics-identifier="c17-bad-dots-only-carousel" 16,104 468x276
+C17PROBE e05               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-dots-only-previous" "Previous slide" 16,136 136x32
+C17PROBE e05               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-dots-only-next" "Next slide" 160,136 111x32
+C17PROBE e05               flt-semantics  16,204 468x176
+C17PROBE e05                 flt-semantics  16,204 468x176
+C17PROBE e05                   flt-semantics  16,204 468x176
+C17PROBE e05                     flt-semantics role="group" 16,204 468x176
+C17PROBE e05                       flt-semantics role="group" aria-label="Lentil soup" 32,220 436x96
+C17PROBE e05                         flt-semantics  32,256 280x20
+C17PROBE e05                           span  "Red lentils and cumin. Ready in 30 minutes." 32,256 280x20
+C17PROBE e05                         flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-dots-only-save" "Save Lentil soup" 32,284 56x32
+C17PROBE e05             flt-semantics flt-semantics-identifier="c17-bad-dots-only-saved" 16,388 468x20
+C17PROBE e05               span  "Saved: none" 16,388 466x20
+C17PROBE e05             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e05-after" "After e05" 16,408 468x32
+C17PROBE e05             flt-semantics flt-semantics-identifier="e05-focus" 16,440 468x20
+C17PROBE e05               span  "e05 focus: minified:i8" 16,440 469x20
+C17PROBE e05             flt-semantics flt-semantics-identifier="e05-pixels" 16,460 468x20
+C17PROBE e05               span  "e05 pixels: 0.0" 16,460 467x20
+C17PROBE e05             flt-semantics flt-semantics-identifier="e05-log" 16,480 468x20
+C17PROBE e05               span  "e05 log: " 16,480 468x20
+C17PROBE e05 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | e05 focus: minified:bS | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 2: active=e05-before 16,72 468x32 | e05 focus: e05-before | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 3: active=c17-bad-dots-only-previous 16,136 136x32 | e05 focus: c17-bad-dots-only-previous | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 4: active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 5: active=c17-bad-dots-only-save 32,284 56x32 | e05 focus: c17-bad-dots-only-save | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 6: active=e05-after 16,408 468x32 | e05 focus: e05-after | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 7: active=BODY 0,0 500x800 | e05 focus: minified:i8 | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | e05 focus: minified:i8 | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | e05 focus: minified:bS | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 ArrowRight on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-dots-only-save 32,284 56x32 | e05 focus: c17-bad-dots-only-save | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 ArrowDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-dots-only-save 32,284 56x32 | e05 focus: c17-bad-dots-only-save | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 PageDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-dots-only-save 32,284 56x32 | e05 focus: c17-bad-dots-only-save | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 End on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-dots-only-save 32,284 56x32 | e05 focus: c17-bad-dots-only-save | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 PageUp on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-dots-only-save 32,284 56x32 | e05 focus: c17-bad-dots-only-save | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 PageDown on next: active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Enter on Next 1: said (nothing); active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 468.0 | e05 log: 
+C17PROBE e05 Enter on Next 2: said (nothing); active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 936.0 | e05 log: 
+C17PROBE e05 Enter on Next 3: said (nothing); active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 1404.0 | e05 log: 
+C17PROBE e05 Enter on Next 4: said (nothing); active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 1872.0 | e05 log: 
+C17PROBE e05 Enter on Next 5: said (nothing); active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Enter on Next 6: said (nothing); active=c17-bad-dots-only-next 160,136 111x32 | e05 focus: c17-bad-dots-only-next | e05 pixels: 468.0 | e05 log: 
+C17PROBE e05 Space on Previous 1: said (nothing); active=c17-bad-dots-only-previous 16,136 136x32 | e05 focus: c17-bad-dots-only-previous | e05 pixels: 0.0 | e05 log: 
+C17PROBE e05 Space on Previous 2: said (nothing); active=c17-bad-dots-only-previous 16,136 136x32 | e05 focus: c17-bad-dots-only-previous | e05 pixels: 1872.0 | e05 log: 
+C17PROBE e05 Space on Previous 3: said (nothing); active=c17-bad-dots-only-previous 16,136 136x32 | e05 focus: c17-bad-dots-only-previous | e05 pixels: 1404.0 | e05 log: 
+  ✓  27 c17_probe.spec.js:75:3 › e05 (22.9s)
+C17PROBE html: region "Recipes of the week" roledescription=carousel
+C17PROBE html: group "Lentil soup" roledescription=slide
+C17PROBE e01: group "" roledescription=none
+C17PROBE e01: group "Recipes of the week" roledescription=none
+C17PROBE e01: group "" roledescription=none
+C17PROBE e01: group "" roledescription=none
+C17PROBE e01: group "Lentil soup" roledescription=none
+  ✓  29 c17_probe.spec.js:141:1 › html role description control (1.4s)
+C17PROBE ==== e03
+C17PROBE e03 flt-semantics-host  0,0 0x0
+C17PROBE e03   flt-semantics  0,0 500x800
+C17PROBE e03     flt-semantics  0,0 500x800
+C17PROBE e03       flt-semantics  0,0 500x800
+C17PROBE e03         flt-semantics  0,0 500x800
+C17PROBE e03           flt-semantics  0,0 500x56
+C17PROBE e03             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE e03             h2  "e03 probe" 201,14 98x28
+C17PROBE e03           flt-semantics role="group" 0,56 500x460
+C17PROBE e03             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e03-before" "Before e03" 16,72 468x32
+C17PROBE e03             flt-semantics role="group" aria-label="Recipes of the week" flt-semantics-identifier="c17-bad-no-stop-carousel" 16,104 468x276
+C17PROBE e03               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-no-stop-previous" "Previous slide" 16,136 136x32
+C17PROBE e03               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-no-stop-next" "Next slide" 160,136 111x32
+C17PROBE e03               flt-semantics flt-semantics-identifier="c17-bad-no-stop-position" 16,176 72x20
+C17PROBE e03                 span  "Slide 1 of 5" 16,176 73x20
+C17PROBE e03               flt-semantics  16,204 468x176
+C17PROBE e03                 flt-semantics  16,204 468x176
+C17PROBE e03                   flt-semantics  16,204 468x176
+C17PROBE e03                     flt-semantics role="group" 16,204 468x176
+C17PROBE e03                       flt-semantics role="group" aria-label="Lentil soup" 32,220 436x96
+C17PROBE e03                         flt-semantics  32,256 280x20
+C17PROBE e03                           span  "Red lentils and cumin. Ready in 30 minutes." 32,256 280x20
+C17PROBE e03                         flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-no-stop-save" "Save Lentil soup" 32,284 56x32
+C17PROBE e03             flt-semantics flt-semantics-identifier="c17-bad-no-stop-saved" 16,388 468x20
+C17PROBE e03               span  "Saved: none" 16,388 466x20
+C17PROBE e03             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e03-after" "After e03" 16,408 468x32
+C17PROBE e03             flt-semantics flt-semantics-identifier="e03-focus" 16,440 468x20
+C17PROBE e03               span  "e03 focus: minified:i8" 16,440 469x20
+C17PROBE e03             flt-semantics flt-semantics-identifier="e03-pixels" 16,460 468x20
+C17PROBE e03               span  "e03 pixels: 0.0" 16,460 467x20
+C17PROBE e03             flt-semantics flt-semantics-identifier="e03-log" 16,480 468x20
+C17PROBE e03               span  "e03 log: " 16,480 468x20
+C17PROBE e03 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | e03 focus: minified:bS | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 2: active=e03-before 16,72 468x32 | e03 focus: e03-before | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 3: active=c17-bad-no-stop-previous 16,136 136x32 | e03 focus: c17-bad-no-stop-previous | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 4: active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 5: active=c17-bad-no-stop-save 32,284 56x32 | e03 focus: c17-bad-no-stop-save | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 6: active=e03-after 16,408 468x32 | e03 focus: e03-after | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 7: active=BODY 0,0 500x800 | e03 focus: minified:i8 | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 8: active=FLUTTER-VIEW 0,0 500x800 | e03 focus: minified:i8 | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Tab 9: active=FLT-SEMANTICS 8,8 40x40 | e03 focus: minified:bS | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 ArrowRight on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-no-stop-save 32,284 56x32 | e03 focus: c17-bad-no-stop-save | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 ArrowDown on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=c17-bad-no-stop-save 32,284 56x32 | e03 focus: c17-bad-no-stop-save | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 PageDown on -save: slide left every 100ms 32 32 32 32 32 16/396 16/125 -428/40; active=c17-bad-no-stop-save -428,284 56x32 | e03 focus: c17-bad-no-stop-save | e03 pixels: 0.0 | e03 log:  | Slide 2 of 5
+C17PROBE e03 End on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=FLUTTER-VIEW 0,0 500x800 | e03 focus: c17-bad-no-stop-save | e03 pixels: 468.0 | e03 log:  | Slide 2 of 5
+C17PROBE e03 PageUp on -save: slide left every 100ms 32 32 32 32 32 32 32 32; active=FLUTTER-VIEW 0,0 500x800 | e03 focus: c17-bad-no-stop-save | e03 pixels: 468.0 | e03 log:  | Slide 2 of 5
+C17PROBE e03 PageDown on next: active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Enter on Next 1: said (nothing); active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 468.0 | e03 log:  | Slide 2 of 5
+C17PROBE e03 Enter on Next 2: said (nothing); active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 1404.0 | e03 log:  | Slide 4 of 5
+C17PROBE e03 Enter on Next 3: said (nothing); active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 1872.0 | e03 log:  | Slide 5 of 5
+C17PROBE e03 Enter on Next 4: said (nothing); active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 0.0 | e03 log:  | Slide 1 of 5
+C17PROBE e03 Enter on Next 5: said (nothing); active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 468.0 | e03 log:  | Slide 3 of 5
+C17PROBE e03 Enter on Next 6: said (nothing); active=c17-bad-no-stop-next 160,136 111x32 | e03 focus: c17-bad-no-stop-next | e03 pixels: 1404.0 | e03 log:  | Slide 4 of 5
+C17PROBE e03 Space on Previous 1: said (nothing); active=c17-bad-no-stop-previous 16,136 136x32 | e03 focus: c17-bad-no-stop-previous | e03 pixels: 936.0 | e03 log:  | Slide 3 of 5
+C17PROBE e03 Space on Previous 2: said (nothing); active=c17-bad-no-stop-previous 16,136 136x32 | e03 focus: c17-bad-no-stop-previous | e03 pixels: 468.0 | e03 log:  | Slide 3 of 5
+C17PROBE e03 Space on Previous 3: said (nothing); active=c17-bad-no-stop-previous 16,136 136x32 | e03 focus: c17-bad-no-stop-previous | e03 pixels: 468.0 | e03 log:  | Slide 2 of 5
+C17PROBE e03 left alone for 9 s: said (nothing); active=FLT-SEMANTICS 8,8 40x40 | e03 focus: minified:i8 | e03 pixels: 936.0 | e03 log:  | Slide 3 of 5
+  ✓  25 c17_probe.spec.js:75:3 › e03 (33.0s)
+C17PROBE ==== e06
+C17PROBE e06 flt-semantics-host  0,0 0x0
+C17PROBE e06   flt-semantics  0,0 500x800
+C17PROBE e06     flt-semantics  0,0 500x800
+C17PROBE e06       flt-semantics  0,0 500x800
+C17PROBE e06         flt-semantics  0,0 500x800
+C17PROBE e06           flt-semantics  0,0 500x56
+C17PROBE e06             flt-semantics role="button" tabindex="0" "Back" 8,8 40x40
+C17PROBE e06             h2  "e06 probe" 201,14 98x28
+C17PROBE e06           flt-semantics role="group" 0,56 500x432
+C17PROBE e06             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e06-before" "Before e06" 16,72 468x32
+C17PROBE e06             flt-semantics role="group" aria-label="Recipes of the week" flt-semantics-identifier="c17-bad-tappable-slides-carousel" 16,104 468x276
+C17PROBE e06               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-tappable-slides-previous" "Previous slide" 16,136 136x32
+C17PROBE e06               flt-semantics role="button" tabindex="0" flt-semantics-identifier="c17-bad-tappable-slides-next" "Next slide" 160,136 111x32
+C17PROBE e06               flt-semantics flt-semantics-identifier="c17-bad-tappable-slides-position" 16,176 72x20
+C17PROBE e06                 span  "Slide 1 of 5" 16,176 73x20
+C17PROBE e06               flt-semantics  16,204 468x176
+C17PROBE e06                 flt-semantics role="group" 16,204 468x176 overflow:scroll
+C17PROBE e06                   flt-semantics-scroll-overflow  16,204 0x1
+C17PROBE e06                   flt-semantics role="button" tabindex="0" "Lentil soup
+Red lentils and cumin. Ready in 30 minutes." 16,204 468x176
+C17PROBE e06             flt-semantics role="button" tabindex="0" flt-semantics-identifier="e06-after" "After e06" 16,380 468x32
+C17PROBE e06             flt-semantics flt-semantics-identifier="e06-focus" 16,412 468x20
+C17PROBE e06               span  "e06 focus: minified:i8" 16,412 469x20
+C17PROBE e06             flt-semantics flt-semantics-identifier="e06-pixels" 16,432 468x20
+C17PROBE e06               span  "e06 pixels: 0.0" 16,432 467x20
+C17PROBE e06             flt-semantics flt-semantics-identifier="e06-log" 16,452 468x20
+C17PROBE e06               span  "e06 log: " 16,452 468x20
+C17PROBE e06 Tab 1: active=FLT-SEMANTICS 8,8 40x40 | e06 focus: minified:bS | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 2: active=e06-before 16,72 468x32 | e06 focus: e06-before | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 3: active=c17-bad-tappable-slides-previous 16,136 136x32 | e06 focus: c17-bad-tappable-slides-previous | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 4: active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 5: active=FLT-SEMANTICS 16,204 468x176 | e06 focus: minified:bS | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 6: active=FLUTTER-VIEW 0,0 500x800 | e06 focus: minified:bS | e06 pixels: 2340.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 7: active=e06-after 16,380 468x32 | e06 focus: e06-after | e06 pixels: 2340.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 8: active=BODY 0,0 500x800 | e06 focus: minified:i8 | e06 pixels: 2340.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Tab 9: active=FLUTTER-VIEW 0,0 500x800 | e06 focus: minified:i8 | e06 pixels: 2340.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 PageDown on next: active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Enter on Next 1: said 1222ms "Slide 2 of 5 ", 1438ms ""; active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 2808.0 | e06 log:  | Slide 2 of 5
+C17PROBE e06 Enter on Next 2: said 2357ms "Slide 3 of 5", 2651ms ""; active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 3276.0 | e06 log:  | Slide 3 of 5
+C17PROBE e06 Enter on Next 3: said 3573ms "Slide 4 of 5 ", 3863ms ""; active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 3744.0 | e06 log:  | Slide 4 of 5
+C17PROBE e06 Enter on Next 4: said 4790ms "Slide 5 of 5", 5088ms ""; active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 4212.0 | e06 log:  | Slide 5 of 5
+C17PROBE e06 Enter on Next 5: said 5991ms "Slide 1 of 5 ", 6278ms ""; active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 4680.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Enter on Next 6: said 7193ms "Slide 2 of 5", 7486ms ""; active=c17-bad-tappable-slides-next 160,136 111x32 | e06 focus: c17-bad-tappable-slides-next | e06 pixels: 5148.0 | e06 log:  | Slide 2 of 5
+C17PROBE e06 Space on Previous 1: said 8624ms "Slide 1 of 5 ", 8922ms ""; active=c17-bad-tappable-slides-previous 16,136 136x32 | e06 focus: c17-bad-tappable-slides-previous | e06 pixels: 4680.0 | e06 log:  | Slide 1 of 5
+C17PROBE e06 Space on Previous 2: said 9822ms "Slide 5 of 5", 10113ms ""; active=c17-bad-tappable-slides-previous 16,136 136x32 | e06 focus: c17-bad-tappable-slides-previous | e06 pixels: 4212.0 | e06 log:  | Slide 5 of 5
+C17PROBE e06 Space on Previous 3: said 11041ms "Slide 4 of 5 ", 11323ms ""; active=c17-bad-tappable-slides-previous 16,136 136x32 | e06 focus: c17-bad-tappable-slides-previous | e06 pixels: 3744.0 | e06 log:  | Slide 4 of 5
+C17PROBE e06 mouse click on Save: active=FLUTTER-VIEW 0,0 500x800 | e06 focus: minified:i8 | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5; saved: undefined
+C17PROBE e06 mouse drag left: active=FLUTTER-VIEW 0,0 500x800 | e06 focus: minified:i8 | e06 pixels: 0.0 | e06 log:  | Slide 1 of 5
+  ✓  28 c17_probe.spec.js:75:3 › e06 (22.8s)
+
+  29 passed (2.9m)

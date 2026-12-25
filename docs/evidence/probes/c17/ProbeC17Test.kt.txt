@@ -1,0 +1,172 @@
+// C17 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/c17/ProbeC17Test.kt.txt). Runs against lib/probe.dart.
+// tree: the nodes of the carousel, their scroll actions, collection info
+// and role description (FL-860, FL-861, FL-862, FL-863). swipes: how far a
+// swipe and a screen reader's scroll go, at this screen's own width
+// (FL-865). keys: the Tab stops (FL-864). talkBack: what is said on the
+// carousel, on Next slide and after it, on the new slide, and after
+// TalkBack's own scroll; in the endless view too.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeC17Test : TechniqueTest("C17") {
+    private val tag = "C17PROBE"
+
+    private fun say(s: String) = Log.i(tag, s.replace("\n", "\\n"))
+
+    private fun launch(id: String) {
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$id"))
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$id-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_500)
+    }
+
+    private fun collect(n: AccessibilityNodeInfo?, depth: Int, out: MutableList<Pair<Int, AccessibilityNodeInfo>>) {
+        if (n == null) return
+        out.add(depth to n)
+        for (i in 0 until n.childCount) collect(n.getChild(i), depth + 1, out)
+    }
+
+    private fun nodes(): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, 0, out)
+        return out
+    }
+
+    private fun label(n: AccessibilityNodeInfo) = n.name().ifEmpty { n.text?.toString().orEmpty() }
+    private fun top(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }
+    private fun line(id: String, what: String) =
+        nodes().map { it.second }.lastOrNull { it.viewIdResourceName == "$id-$what" }?.let { label(it) } ?: "?"
+    private fun state(id: String) = "${line(id, "pixels")} | ${line(id, "log")} | ${line(id, "focus")} | in the tree: " +
+        nodes().map { label(it.second) }.filter { l -> NAMES.any { l.startsWith(it) } }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val actions = n.actionList.joinToString(",") { it.id.toString() }
+        val role = n.extras.getCharSequence("AccessibilityNodeInfo.roleDescription")
+        val c = n.collectionInfo?.let { "${it.rowCount}x${it.columnCount}" }
+        return "\"${label(n)}\" ${n.type()} id=${n.viewIdResourceName ?: "-"} role=$role collection=$c " +
+            "clickable=${n.isClickable} scrollable=${n.isScrollable} live=${n.liveRegion} ${top(n).toShortString()} [$actions]"
+    }
+
+    @Test
+    fun tree() {
+        for (id in listOf("c01", "c03", "c09", "c13", "c23", "e01", "e02", "e05", "e06")) {
+            launch(id)
+            say("==== $id")
+            for ((d, n) in nodes()) say("$id ${"  ".repeat(d)}${describe(n)}")
+        }
+    }
+
+    /** The slides' own node: the first, below the page's, that scrolls sideways. */
+    private fun view(): AccessibilityNodeInfo? = nodes().map { it.second }.firstOrNull { n ->
+        n.actionList.any {
+            it == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT ||
+                it == AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT
+        }
+    }
+
+    @Test
+    fun swipes() {
+        for (id in listOf("c03", "c11", "c13", "c19", "e01", "e02")) {
+            for (how in listOf("swipe", "action")) {
+                launch(id)
+                say("$id $how: at the start ${state(id)}; view ${view()?.let { top(it).toShortString() }}")
+                for (n in 1..6) {
+                    val v = view() ?: break
+                    val r = top(v)
+                    val ok = if (how == "swipe") device.swipe(
+                        r.left + r.width() * 8 / 10, r.top + 30, r.left + r.width() * 2 / 10, r.top + 30, 20)
+                    else v.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                    Thread.sleep(1_500)
+                    say("$id $how $n returned $ok: ${state(id)}")
+                }
+            }
+        }
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(900)
+    }
+
+    @Test
+    fun keys() {
+        for (id in listOf("c03", "c13", "e01", "e02", "e06")) {
+            launch(id)
+            for (n in 1..9) {
+                key("TAB")
+                say("$id Tab $n: ${state(id)}; isFocused: " +
+                    nodes().map { it.second }.filter { it.isFocused && label(it).isNotEmpty() }.map { label(it) })
+            }
+        }
+    }
+
+    private fun find(what: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
+        val end = System.currentTimeMillis() + 8_000
+        while (System.currentTimeMillis() < end) {
+            nodes().map { it.second }.firstOrNull(what)?.let { return it }
+            Thread.sleep(250)
+        }
+        throw AssertionError("not found")
+    }
+
+    private fun step(marker: String, millis: Long = 6_000, action: () -> Unit) {
+        Log.i(talkBackTag, "FOCUS c17-$marker")
+        action()
+        Thread.sleep(millis)
+        val on = nodes().map { it.second }.firstOrNull { it.isAccessibilityFocused }
+        say("TB $marker: TalkBack's focus on ${on?.let { "\"${label(it)}\" ${it.type()} ${top(it).toShortString()}" }}")
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in listOf("e02", "e01")) {
+            val slug = if (id == "e01") "good-material" else "good-widgets"
+            launch(id)
+            Thread.sleep(7_000)
+            step("$id-carousel") { talkBackFocus("carousel") { find { it.viewIdResourceName == "c17-$slug-carousel" } } }
+            for (way in listOf("Next slide", "Previous slide")) {
+                val w = way.take(4)
+                step("$id-$w") { talkBackFocus(way) { find { label(it) == way } } }
+                // Past both ends: 1, 2, 3, 4, 5, 1 and back below the first.
+                for (n in 1..6) step("$id-$w-click$n") { find { label(it) == way }.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+            }
+            // Next item, by a swipe, from Next slide on into the slide.
+            step("$id-again") { talkBackFocus("Next slide") { find { label(it) == "Next slide" } } }
+            for (n in 1..6) step("$id-item$n", 3_000) { device.executeShellCommand("input swipe 300 1300 800 1300 80") }
+            // The slides' own scroll, as TalkBack's two-finger swipe does.
+            step("$id-scroll") { say("$id scroll returned ${view()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}") }
+            Log.i(talkBackTag, "END $id")
+        }
+        // A list with a count of its children (FL-861), and the dots with a name (FL-863).
+        for (id in listOf("c23", "c13", "c09")) {
+            launch(id)
+            Thread.sleep(7_000)
+            step("$id-before") { talkBackFocus("Before") { find { label(it) == "Before $id" } } }
+            for (n in 1..6) step("$id-item$n", 3_000) { device.executeShellCommand("input swipe 300 1300 800 1300 80") }
+            step("$id-scroll") { say("$id scroll returned ${view()?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)}") }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+
+    private companion object {
+        val NAMES = listOf("Soup", "Omelette", "Chilli", "Pasta", "Crumble",
+            "Lentil soup", "Herb omelette", "Bean chilli", "Tomato pasta", "Apple crumble")
+    }
+}

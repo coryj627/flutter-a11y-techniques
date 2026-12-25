@@ -1,0 +1,187 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_forms_test.dart.txt):
+// CarouselView in its other forms, and PageView as the control. Five slides
+// with a button in each. For each form: which slides' buttons Tab stops on
+// and where each is drawn, which slides are in the semantics tree, how far
+// the view says it scrolls against how far the last slide is, and which
+// slide is at the start of the view after animateToItem(4) or
+// animateToPage(4), and after five swipes.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Widget slide(int i) => SizedBox.expand(
+    child: Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(
+        width: 60,
+        height: 48,
+        child: TextButton(
+          key: ValueKey('b$i'),
+          focusNode: nodes[i],
+          onPressed: () {},
+          child: Text('S${i + 1}'),
+        ),
+      ),
+    ),
+  );
+  final slides = [for (var i = 0; i < 5; i++) slide(i)];
+  CarouselView weighted(
+    CarouselController c,
+    List<int> w, {
+    bool snap = true,
+  }) => CarouselView.weighted(
+    controller: c,
+    flexWeights: w,
+    itemSnapping: snap,
+    enableSplash: false,
+    padding: EdgeInsets.zero,
+    children: slides,
+  );
+  final forms = <String, Widget Function(CarouselController)>{
+    'weighted [1]': (c) => weighted(c, const [1]),
+    'weighted [1], no snapping': (c) => weighted(c, const [1], snap: false),
+    'weighted [1], infinite': (c) => CarouselView.weighted(
+      controller: c,
+      flexWeights: const [1],
+      itemSnapping: true,
+      infinite: true,
+      enableSplash: false,
+      padding: EdgeInsets.zero,
+      children: slides,
+    ),
+    'weighted [1, 1]': (c) => weighted(c, const [1, 1]),
+    'weighted [7, 1]': (c) => weighted(c, const [7, 1]),
+    'weighted [1, 7, 1]': (c) => weighted(c, const [1, 7, 1]),
+    'weighted [3, 2, 1]': (c) => weighted(c, const [3, 2, 1]),
+    'itemExtent infinity': (c) => CarouselView(
+      controller: c,
+      itemExtent: double.infinity,
+      itemSnapping: true,
+      enableSplash: false,
+      padding: EdgeInsets.zero,
+      children: slides,
+    ),
+    'itemExtent 200': (c) => CarouselView(
+      controller: c,
+      itemExtent: 200,
+      itemSnapping: true,
+      enableSplash: false,
+      padding: EdgeInsets.zero,
+      children: slides,
+    ),
+  };
+
+  for (final name in [...forms.keys, 'PageView (control)']) {
+    testWidgets(name, (tester) async {
+      final handle = tester.ensureSemantics();
+      addTearDown(tester.view.reset);
+      tester.view.devicePixelRatio = 1;
+      for (final width in [368.0, 379.4]) {
+        tester.view.physicalSize = Size(width, 640);
+        final carousel = CarouselController();
+        final page = PageController();
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Material(
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 200,
+                    child:
+                        forms[name]?.call(carousel) ??
+                        PageView(controller: page, children: slides),
+                  ),
+                  TextButton(
+                    focusNode: nodes[5],
+                    onPressed: () {},
+                    child: const Text('After'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final view = tester.getRect(find.byType(Scrollable));
+        String inTree() => [
+          for (var i = 1; i <= 5; i++)
+            if (find.semantics.byLabel('S$i').evaluate().isNotEmpty) '$i',
+        ].join('+');
+        String first() {
+          for (var i = 0; i < 5; i++) {
+            final f = find.byKey(ValueKey('b$i'), skipOffstage: false);
+            if (f.evaluate().isEmpty) continue;
+            final x = tester.getTopLeft(f).dx;
+            if (x > view.left - 5)
+              return '${i + 1} at ${(x - view.left).toStringAsFixed(1)}';
+          }
+          return 'none';
+        }
+
+        final stops = <String>[];
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+        for (var i = 0; i < 6; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          final n = nodes.indexWhere((f) => f.hasPrimaryFocus);
+          stops.add(
+            n == 5
+                ? 'After'
+                : n < 0
+                ? '?'
+                : 'S${n + 1} ${tester.getRect(find.byKey(ValueKey('b$n'), skipOffstage: false)).width.toStringAsFixed(0)} wide at ${tester.getTopLeft(find.byKey(ValueKey('b$n'), skipOffstage: false)).dx.toStringAsFixed(0)}',
+          );
+          if (n == 5) break;
+        }
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        final said = StringBuffer(
+          '$name, $width wide: Tab ${stops.join(' > ')}; ',
+        );
+        position.jumpTo(0);
+        await tester.pumpAndSettle();
+        said.write(
+          'tree ${inTree()}; max extent ${position.maxScrollExtent.toStringAsFixed(1)}; ',
+        );
+        if (forms.containsKey(name)) {
+          carousel.animateToItem(4);
+        } else {
+          page.animateToPage(
+            4,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.ease,
+          );
+        }
+        await tester.pumpAndSettle();
+        said.write(
+          'asked for 5: first ${first()}, tree ${inTree()}, pixels ${position.pixels.toStringAsFixed(1)}, max ${position.maxScrollExtent.toStringAsFixed(1)}; ',
+        );
+        if (!name.contains('infinite')) {
+          position.jumpTo(0);
+          await tester.pumpAndSettle();
+          final seen = <String>[];
+          for (var i = 0; i < 5; i++) {
+            await tester.dragFrom(
+              view.center + const Offset(0, 40),
+              Offset(-0.6 * width, 0),
+            );
+            await tester.pumpAndSettle();
+            seen.add(inTree());
+          }
+          said.write('swipes ${seen.join(', ')}');
+        }
+        debugPrint(said.toString());
+        await tester.pumpWidget(const SizedBox());
+        carousel.dispose();
+        page.dispose();
+      }
+      handle.dispose();
+    });
+  }
+}
+
+final nodes = [for (var i = 0; i < 6; i++) FocusNode(debugLabel: 'n$i')];

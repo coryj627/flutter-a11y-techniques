@@ -1,0 +1,19 @@
+npm notice run npx
+npm notice run 'playwright' test -c c17probe.config.js c17_probe_keys -g a slide that
+
+Running 2 tests using 2 workers
+
+C17PROBE 400% e02 slide 3 on c17-good-widgets-save PageUp: page's Next at -488, Save at 312, scrollers page y 1096 of 1672 x 0 of 574, slide y 272 of 414 x 0 of 1146 -> page's Next at -488, Save at 584, scrollers page y 1096 of 1672 x 0 of 574, slide y 0 of 414 x 0 of 1146
+C17PROBE 400% e02 slide 3 on c17-good-widgets-save ArrowUp: page's Next at -488, Save at 312, scrollers page y 1096 of 1672 x 0 of 574, slide y 272 of 414 x 0 of 1146 -> page's Next at -488, Save at 362, scrollers page y 1096 of 1672 x 0 of 574, slide y 222 of 414 x 0 of 1146
+C17PROBE 400% e02 slide 3 on c17-good-widgets-save PageDown: page's Next at -488, Save at 312, scrollers page y 1096 of 1672 x 0 of 574, slide y 272 of 414 x 0 of 1146 -> page's Next at -488, Save at 296, scrollers page y 1096 of 1672 x 0 of 574, slide y 288 of 414 x 0 of 1146
+C17PROBE 400% e02 slide 3 on c17-good-widgets-save End: page's Next at -488, Save at 312, scrollers page y 1096 of 1672 x 0 of 574, slide y 272 of 414 x 0 of 1146 -> page's Next at -488, Save at 296, scrollers page y 1096 of 1672 x 0 of 574, slide y 288 of 414 x 0 of 1146
+C17PROBE 400% e02 slide 3 on c17-good-widgets-save Home: page's Next at -488, Save at 312, scrollers page y 1096 of 1672 x 0 of 574, slide y 272 of 414 x 0 of 1146 -> page's Next at -488, Save at 584, scrollers page y 1096 of 1672 x 0 of 574, slide y 0 of 414 x 0 of 1146
+  ✓  2 c17_probe_keys.spec.js:55:3 › e02 a slide that scrolls (30.6s)
+C17PROBE 400% e01 slide 3 on c17-good-material-save PageUp: page's Next at -488, Save at 308, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 280 of 422 x 0 of 1154 -> page's Next at -488, Save at 588, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 0 of 422 x 0 of 1154
+C17PROBE 400% e01 slide 3 on c17-good-material-save ArrowUp: page's Next at -488, Save at 308, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 280 of 422 x 0 of 1154 -> page's Next at -488, Save at 358, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 230 of 422 x 0 of 1154
+C17PROBE 400% e01 slide 3 on c17-good-material-save PageDown: page's Next at -488, Save at 308, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 280 of 422 x 0 of 1154 -> page's Next at -488, Save at 292, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 296 of 422 x 0 of 1154
+C17PROBE 400% e01 slide 3 on c17-good-material-save End: page's Next at -488, Save at 308, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 280 of 422 x 0 of 1154 -> page's Next at -488, Save at 292, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 296 of 422 x 0 of 1154
+C17PROBE 400% e01 slide 3 on c17-good-material-save Home: page's Next at -488, Save at 308, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 280 of 422 x 0 of 1154 -> page's Next at -488, Save at 588, scrollers page y 1096 of 1672 x 0 of 585, slide y 0 of 0 x 0 of 0, slide y 0 of 422 x 0 of 1154
+  ✓  1 c17_probe_keys.spec.js:55:3 › e01 a slide that scrolls (30.9s)
+
+  2 passed (31.3s)
