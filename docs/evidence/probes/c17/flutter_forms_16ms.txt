@@ -1,0 +1,32 @@
+00:00 +0: loading /Users/cory/dev/flutter-a11y-techniques/.claude/worktrees/agent-a657d09e28401d65d/test/zz_probe_forms_test.dart
+00:00 +0: weighted [1]
+weighted [1], 368.0 wide: Tab S1 60 wide at 0 > S2 0 wide at 368 > After; tree 1; max extent 552.0; asked for 5: first 5 at 0.0, tree 5, pixels 1472.0, max 1472.0; swipes 2, 3, 4, 5, 5
+weighted [1], 379.4 wide: Tab S1 60 wide at 0 > S2 0 wide at 379 > After; tree 1; max extent 569.1; asked for 5: first 5 at 0.0, tree 5, pixels 1517.6, max 1517.6; swipes 2, 3, 3, 3, 3
+00:00 +1: weighted [1], no snapping
+weighted [1], no snapping, 368.0 wide: Tab S1 60 wide at 0 > S2 0 wide at 368 > After; tree 1; max extent 552.0; asked for 5: first 5 at 0.0, tree 5, pixels 1472.0, max 1472.0; swipes 1+2, 2+3, 2+3, 3+4, 3+4
+weighted [1], no snapping, 379.4 wide: Tab S1 60 wide at 0 > S2 0 wide at 379 > After; tree 1; max extent 569.1; asked for 5: first 5 at 0.0, tree 5, pixels 1517.6, max 1517.6; swipes 1+2, 2+3, 2+3, 3+4, 3+4
+00:01 +2: weighted [1], infinite
+weighted [1], infinite, 368.0 wide: Tab S1 60 wide at 0 > S2 0 wide at 368 > After; tree 1; max extent Infinity; asked for 5: first 1 at 368.0, tree 5, pixels 3312.0, max Infinity; 
+weighted [1], infinite, 379.4 wide: Tab S1 60 wide at 0 > S2 0 wide at 379 > After; tree 1; max extent Infinity; asked for 5: first 1 at 379.4, tree 5, pixels 3414.6, max Infinity; 
+00:01 +3: weighted [1, 1]
+weighted [1, 1], 368.0 wide: Tab S1 60 wide at 0 > S2 60 wide at 184 > After; tree 1+2; max extent 552.0; asked for 5: first 4 at 0.0, tree 4+5, pixels 552.0, max 552.0; swipes 2+3, 3+4, 4+5, 4+5, 4+5
+weighted [1, 1], 379.4 wide: Tab S1 60 wide at 0 > S2 60 wide at 190 > After; tree 1+2; max extent 569.1; asked for 5: first 4 at 0.0, tree 4+5, pixels 569.1, max 569.1; swipes 2+3, 3+4, 4+5, 4+5, 4+5
+00:01 +4: weighted [7, 1]
+weighted [7, 1], 368.0 wide: Tab S1 60 wide at 0 > S2 46 wide at 322 > After; tree 1+2; max extent 552.0; asked for 5: first 3 at 0.0, tree 3+4, pixels 644.0, max 828.0; swipes 2+3, 3+4, 4+5, 4+5, 4+5
+weighted [7, 1], 379.4 wide: Tab S1 60 wide at 0 > S2 47 wide at 332 > After; tree 1+2; max extent 569.1; asked for 5: first 3 at 0.0, tree 3+4, pixels 663.9, max 853.6; swipes 2+3, 3+4, 4+5, 4+5, 4+5
+00:01 +5: weighted [1, 7, 1]
+weighted [1, 7, 1], 368.0 wide: Tab S1 60 wide at 41 > S2 41 wide at 327 > After; tree 1+2; max extent 490.7; asked for 5: first 4 at 0.0, tree 4+5, pixels 163.6, max 163.6; swipes 3+4+5, 4+5, 4+5, 4+5, 4+5
+weighted [1, 7, 1], 379.4 wide: Tab S1 60 wide at 42 > S2 42 wide at 337 > After; tree 1+2; max extent 505.9; asked for 5: first 4 at 0.0, tree 4+5, pixels 168.6, max 168.6; swipes 3+4+5, 4+5, 4+5, 4+5, 4+5
+00:01 +6: weighted [3, 2, 1]
+weighted [3, 2, 1], 368.0 wide: Tab S1 60 wide at 0 > S2 60 wide at 184 > S3 60 wide at 307 > After; tree 1+2+3; max extent 245.3; asked for 5: first 4 at 0.0, tree 4+5, pixels 736.0, max 736.0; swipes 2+3+4, 3+4+5, 4+5, 4+5, 4+5
+weighted [3, 2, 1], 379.4 wide: Tab S1 60 wide at 0 > S2 60 wide at 190 > S3 60 wide at 316 > After; tree 1+2+3; max extent 252.9; asked for 5: first 4 at 0.0, tree 4+5, pixels 758.8, max 758.8; swipes 2+3+4, 3+4+5, 4+5, 4+5, 4+5
+00:02 +7: itemExtent infinity
+itemExtent infinity, 368.0 wide: Tab S1 60 wide at 0 > After; tree 1; max extent 1472.0; asked for 5: first 5 at 0.0, tree 5, pixels 1472.0, max 1472.0; swipes 2, 3, 4, 5, 5
+itemExtent infinity, 379.4 wide: Tab S1 60 wide at 0 > After; tree 1; max extent 1517.6; asked for 5: first 5 at 0.0, tree 5, pixels 1517.6, max 1517.6; swipes 2, 3, 3+4, 5, 5
+00:02 +8: itemExtent 200
+itemExtent 200, 368.0 wide: Tab S1 60 wide at 0 > S2 60 wide at 200 > After; tree 1+2; max extent 632.0; asked for 5: first 4 at 0.0, tree 4+5, pixels 632.0, max 632.0; swipes 2+3, 3+4, 4+5, 4+5, 4+5
+itemExtent 200, 379.4 wide: Tab S1 60 wide at 0 > S2 60 wide at 200 > After; tree 1+2; max extent 620.6; asked for 5: first 4 at 0.0, tree 4+5, pixels 620.6, max 620.6; swipes 2+3, 3+4, 4+5, 4+5, 4+5
+00:02 +9: PageView (control)
+PageView (control), 368.0 wide: Tab S1 60 wide at 0 > After; tree 1; max extent 1472.0; asked for 5: first 5 at 0.0, tree 5, pixels 1472.0, max 1472.0; swipes 2, 3, 4, 5, 5
+PageView (control), 379.4 wide: Tab S1 60 wide at 0 > After; tree 1; max extent 1517.6; asked for 5: first 5 at 0.0, tree 5, pixels 1517.6, max 1517.6; swipes 2, 3, 4, 5, 5
+00:02 +10: All tests passed!

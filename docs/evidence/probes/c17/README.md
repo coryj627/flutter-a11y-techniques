@@ -21,8 +21,13 @@ bad-tappable-slides).
 | The page's elements, Tab, keys, clicks and every write to the live region; the role descriptions of plain HTML (FL-860) | `c17_probe.spec.js.txt` | `web.txt` |
 | Tab after Save, then Enter, with and without `ExcludeFocus` (FL-864) | the last tests of the same file | `web_enter.txt` |
 | Page Down, Page Up, Home, End and the arrows at 200%, 300% and 400% text, 320 by 640 | `c17_probe_keys.spec.js.txt` | `web_keys.txt`, `web_keys400.txt` |
-| Android: tree and Tab | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
-| iOS: elements, swipes, VoiceOver into the new slide | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
+| Is the wrong end (FL-865) there at a real frame rate: `animateToItem`, single steps, `jumpTo` and swipes with frames of 8 to 100 ms, and with one late frame | `probe_frames_test.dart.txt` | `flutter_frames.txt` |
+| The forms and the widths again with frames of 16 ms | the same two tests, `pumpAndSettle(16 ms)` | `flutter_forms_16ms.txt`, `flutter_widths_16ms.txt` |
+| Swipes of a finger that moves, at 505 widths, lifted at once or after a rest | `probe_slow_swipe_test.dart.txt` | `flutter_slow_swipe.txt` |
+| `animateToItem(4)` in Chromium at five widths, with `animateToPage(4)` as the control | `c17_probe_end.spec.js.txt` | `web_end.txt` |
+| Android: tree and Tab (its swipe lines found no view: see the next row) | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
+| Android: swipes and a screen reader's scroll action, by hand and by TalkBack | the same, a second run | `android-swipes.txt`, `android-talkback.md`, `android-talkback-markers.txt` |
+| iOS: elements, swipes, VoiceOver into the new slide; which views have the silent stop | `ProbeC17UITests.swift.txt`, `ios_probe.sh.txt` | `ios.txt` |
 
 The web build of these runs was made before fixture `c23` was added: `c23`
 was read in the widget tests only. `c17probe.config.js.txt` is the
@@ -61,3 +66,21 @@ Playwright configuration.
 - iOS swipes at 370 wide: `c03`, `e01` and `e02` went on by one slide each
   time, to the fifth. Those of `c13` and `c19` were made on the row of
   buttons above the view and show nothing.
+- **The wrong end of FL-865 needs a late frame.** The first runs let the
+  tests' clock go on by 100 ms a frame, `pumpAndSettle`'s default. With
+  frames of 16 or 20 ms `animateToItem(4)` reaches slide 5 at all 12
+  widths, and so it did in Chromium at five; with frames of 25 ms or more,
+  or one late frame of 50 ms on the way, it stops at slide 4 or before.
+  Single steps and `jumpTo` were right with frames of 8 to 50 ms.
+- A swipe that stops at slide 3 was seen only where the test moved the
+  finger all the way in one step, in views exactly 379.4 and 411.4 wide.
+  With a finger that moves, none of 505 widths had it, nor had the Android
+  emulator (`c03`, `c19`, a view of 379.4: slide 5 by swipes and by the
+  scroll action).
+- Android, TalkBack: after its scroll action in `e01` and `e02` it said
+  "Slide 2 of 5". The first slide of the list `c23` was read "Soup / In
+  list. 5 items".
+- iOS, the silent stop: a plain sideways scroll view (`c10`), the finite
+  `CarouselView` (`c03`, `c18`) and the endless one (`c11`, `e01`) have
+  it, each before the slide, and one move back and one forward found it in
+  the same place. `PageView` (`c13`, `e02`) has none.

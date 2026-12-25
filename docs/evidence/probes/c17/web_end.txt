@@ -1,0 +1,10 @@
+C17PROBE c13 1280 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c13 pixels: 4992.0; c13 log: page 2, page 3, page 4
+C17PROBE c13 375 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c13 pixels: 1372.0; c13 log: page 3, page 4
+C17PROBE c13 412 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c13 pixels: 1520.0; c13 log: page 2, page 3, page 4
+C17PROBE c13 443 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c13 pixels: 1644.0; c13 log: page 3, page 4
+C17PROBE c13 500 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c13 pixels: 1872.0; c13 log: page 3, page 4
+C17PROBE c19 1280 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c19 pixels: 4992.0; c19 log: index 1, index 3, index 4
+C17PROBE c19 375 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c19 pixels: 1372.0; c19 log: index 3, index 4
+C17PROBE c19 412 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c19 pixels: 1520.0; c19 log: index 2, index 3, index 4
+C17PROBE c19 443 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c19 pixels: 1644.0; c19 log: index 3, index 4
+C17PROBE c19 500 wide, Previous on slide 1: says "Slide 5 of 5", slide shown has ["Save Crumble"]; c19 pixels: 1872.0; c19 log: index 2, index 3, index 4

@@ -270,3 +270,13 @@ e06 type=1 id=c17-bad-tappable-slides-position label="Slide 1 of 5" value=Option
 e06 type=46 id= label="" value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
 e06 type=48 id= label="Lentil soup\nRed lentils and cumin. Ready in 30 minutes." value=Optional() frame=(16.0, 298.0, 370.0, 176.0)
 Test Case '-[RunnerUITests.ProbeC17UITests testTree]' passed (66.512 seconds).
+
+== second run, 2026-12-25: testSilentStop, the control for the silent stop
+C17PROBE VO c03 silent stop: c03 probe / Before c03 Button / (error 3) / [one back: Before c03 Button; forward again: (error 3)] / Soup / Save Soup Button / After c03 Button / c03 focus: _ModalScopeState<dynamic> Focus Scope
+C17PROBE VO c11 silent stop: c11 probe / Before c11 Button / Previous Button / Next Button / Slide 1 of 5 / (error 3) / [one back: Slide 1 of 5; forward again: (error 3)] / Soup / Save Soup Button / After c11 Button / c11 focus: _ModalScopeState<dynamic> Focus Scope
+C17PROBE VO c18 silent stop: c18 probe / Before c18 Button / (error 3) / [one back: Before c18 Button; forward again: (error 3)] / Soup / Save Soup Button / After c18 Button / c18 focus: _ModalScopeState<dynamic> Focus Scope
+C17PROBE VO c13 silent stop: c13 probe / Before c13 Button / Previous Button / Next Button / Slide 1 of 5 / Soup / Save Soup Button / After c13 Button / c13 focus: _ModalScopeState<dynamic> Focus Scope
+C17PROBE VO c10 silent stop: c10 probe / Before c10 Button / (error 3) / [one back: Before c10 Button; forward again: (error 3)] / Soup / Save Soup Button / Omelette / After c10 Button / c10 focus: _ModalScopeState<dynamic> Focus Scope
+C17PROBE VO e01 silent stop: e01 probe / Before e01 Button / Recipes of the week / Previous slide Button / Next slide Button / Slide 1 of 5 / (error 3) / [one back: Slide 1 of 5; forward again: (error 3)] / Lentil soup / Red lentils and cumin. Ready in 30 minutes. / Save Lentil soup Button / Saved: none / After e01 Button / e01 focus: _ModalScopeState<dynamic> Focus Scope
+C17PROBE VO e02 silent stop: e02 probe / Before e02 Button / Recipes of the week / Previous slide Button / Next slide Button / Slide 1 of 5 / Lentil soup / Red lentils and cumin. Ready in 30 minutes. / Save Lentil soup Button / Saved: none / After e02 Button / e02 focus: _ModalScopeState<dynamic> Focus Scope
+Test Case '-[RunnerUITests.ProbeC17UITests testSilentStop]' passed (240.774 seconds).
