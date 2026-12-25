@@ -46,7 +46,9 @@
 // What VoiceOver says after a capture has ended belongs to that row: while
 // the walk waits for quiet after the start, at the read before the next
 // action, and at one more read after the last move. Late speech can make
-// its row worse, and never supplies an announcement the row missed.
+// its row worse, and never supplies an announcement the row missed. A
+// capture that was wrong when it ended, silent or not, stays wrong whatever
+// is said later: a notification after it does not make it "record again".
 //
 // Every phrase is judged alone and whole: it must be exactly one of the
 // forms its place permits (FORMS). Nothing is taken out of a phrase first:
@@ -234,9 +236,13 @@ export const heardNothing = () => ({ stale: [], phrases: [], late: [] });
 const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late], row, what);
 
 /**
- * Judges a complete capture of a row: nothing final wrong (faults), late
- * speech included, and one of the row's `forms` among the phrases heard in
- * the capture itself. Where it is missing, a capture that heard only the
+ * Judges a complete capture of a row, first by itself, then with what was
+ * said after it (`late`). A capture that is wrong by itself, silence
+ * included, stays wrong whatever is said later, a notification too; late
+ * speech can only make the verdict worse (faults).
+ *
+ * By itself: nothing final wrong (faults), and one of the row's `forms`
+ * among the phrases heard. Where it is missing, a capture that heard only the
  * row's hint is incomplete (the reader missed the announcement, record
  * again), and one that heard nothing is wrong. With a stale phrase the row
  * is never right: wrong where nothing at all followed it and it is not the
@@ -244,7 +250,14 @@ const faultsOf = (heard, row, what) => faults([...heard.phrases, ...heard.late],
  * else incomplete.
  */
 export function judgeRow(heard, row, what) {
-  const f = faultsOf(heard, row, what);
+  const alone = judgeCapture(heard, row, what);
+  if (isWrong(alone)) return alone;
+  return faultsOf(heard, row, what) ?? alone;
+}
+
+/** judgeRow's first half: the finished capture by itself, late speech left out. */
+function judgeCapture(heard, row, what) {
+  const f = faults(heard.phrases, row, what);
   if (f) return f;
   const said = pageSpeech(heard.phrases);
   const own = [...row.forms, ...row.hints];
@@ -319,8 +332,9 @@ function without(heard, drop) {
  * elsewhere, or one that did not arrive, is a delivery failure, and
  * incomplete: also for bad-stuck-step, whose right state, nothing changed,
  * is then no evidence.
- * Then a notification spoils it; then anything not yet observed is
- * incomplete; then the row's speech.
+ * So is a finished capture without the change's speech, once the move back
+ * has shown that it was live. Then a notification spoils it, in the capture
+ * or after it; then anything not yet observed is incomplete; then right.
  *
  * The slider read with its value from before the key (oldAt), before the
  * change's own phrase, is no fault in two cases, and is never the change's
@@ -359,6 +373,11 @@ export function judgeChange(slug, heard, { focus = { lost: null, atKey: null }, 
     }
     if (state.arrived !== true) return incomplete(`${what}: the line reads "${tidy(state.count)}", and the key did not arrive at the slider: record again`);
   }
+  // The finished capture by itself, before a late notification is looked at.
+  const alone = own.phrases.length === 0 && heard.phrases.length > 0
+    ? wrong(`${what}: only the value from before the key was read, "${heard.phrases[0]}"`)
+    : judgeCapture(own, row, what);
+  if (state !== null && live?.verdict === 'right' && !stateOnly && isWrong(alone)) return alone;
   if (f) return f;
   if (focus.atKey === null) return incomplete(`${what}: the key was not pressed`);
   if (state === null) return incomplete(`${what}: the state was not read`);
@@ -367,10 +386,7 @@ export function judgeChange(slug, heard, { focus = { lost: null, atKey: null }, 
   if (stateOnly) {
     return right(`${what}, by its state alone: the key arrived, ${tidy(state.count)}, value "${tidy(state.value)}"; focus had been given again, so speech after the key was not shown`);
   }
-  if (own.phrases.length === 0 && heard.phrases.length > 0) {
-    return wrong(`${what}: only the value from before the key was read, "${heard.phrases[0]}"`);
-  }
-  return judgeRow(own, row, what);
+  return alone;
 }
 
 /**

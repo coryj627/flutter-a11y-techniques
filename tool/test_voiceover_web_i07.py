@@ -74,7 +74,8 @@ def key_of(name):
     return "moves" if name.startswith("MOVE") else name.lower()
 
 
-# Runs the walk of one example with stand-ins, once whole (`fail` null) or
+# For each scenario of a list, prints one line: runs the walk of one
+# example with stand-ins, once whole (`fail` null) or
 # with one awaited call failing, then a retry in which everything is right.
 # The scenario: `phrases`, what each step named says (default: its row's
 # first form); `heard`, what a step's command returns as logged while it
@@ -83,13 +84,12 @@ def key_of(name):
 # start, and `quietThrows`, whether that wait then throws; `state` (by
 # default the key arrived) and `focus`, what those readings return;
 # `refocus`, what is said for giving focus again, read before what the
-# change says; `fail`,
-# the number of the call that throws; `error`, its message. `mode` "sweep"
-# fails each call in turn.
+# change says; `fail`, the number of the call that throws; `error`, its
+# message. `mode` "sweep" fails each call in turn.
 RUNNER = r"""
 import * as w from __WALKS__;
 import { keepAttempts } from __ATTEMPTS__;
-const sc = __SCENARIO__;
+for (const sc of __SCENARIOS__) {
 const slug = sc.slug;
 const f = w.FORMS[slug];
 const names = ['START', ...(w.changes(slug) ? ['CHANGE'] : []), 'BACK', ...f.moves.map((_, i) => `MOVE${i + 1}`)];
@@ -211,13 +211,19 @@ if (sc.mode !== 'sweep') {
   console.log(JSON.stringify({ n: full.calls.length, seen, firstWrong: full.firstWrong,
     nextCall: full.calls[seen + 1] ?? null, missing, early, lines: after ?? full.lines }));
 }
+}
 """
 
 
-def run(slug, **scenario):
+def run_all(slug, scenarios):
+    """What each of `scenarios` gave, all run by one node process."""
     code = (RUNNER.replace("__WALKS__", json.dumps(WALKS)).replace("__ATTEMPTS__", json.dumps(ATTEMPTS))
-            .replace("__SCENARIO__", json.dumps({"slug": slug, **scenario})))
-    return json.loads(node(code)[-1])
+            .replace("__SCENARIOS__", json.dumps([{"slug": slug, **s} for s in scenarios])))
+    return [json.loads(line) for line in node(code)]
+
+
+def run(slug, **scenario):
+    return run_all(slug, [scenario])[0]
 
 
 def first_attempt(got):
@@ -720,6 +726,74 @@ class SpeechForGivingFocusAgain(WalkCase):
         calls = run("good-material", focus=self.LOST, refocus=READINGS[:1])["calls"]
         at = calls.index("refocus")
         self.assertEqual(calls[at:at + 3], ["refocus", "readFocus", "key"])
+
+
+@unittest.skipUnless(NODE, "needs node")
+class AFinishedCaptureThatIsWrongStaysWrong(WalkCase):
+    """The rule, for every row of every example: whatever way its finished
+    capture is wrong, and whatever is said after it, a passing retry does
+    not make the run pass."""
+
+    @staticmethod
+    def wrongs(slug, name):
+        """(what, scenario) for each way the capture of `name` can be wrong."""
+        row = row_of(slug, name)
+        steps = names(slug)
+        out = [("a wrong phrase", {"phrases": {name: [WRONG]}}),
+               ("a wrong phrase after the right one", {"phrases": {name: [row["needs"], WRONG]}})]
+        if name != "CHANGE":
+            out.append(("silence", {"phrases": {name: []}}))
+        if name not in ("START", "CHANGE"):
+            before = row_of(slug, steps[steps.index(name) - 1])
+            out.append(("a stale phrase alone", {"phrases": {name: []}, "heard": {name: [before["needs"]]}}))
+            others = [h for h in before["hints"] if h not in row["hints"]]
+            if others:
+                out.append(("a stale hint alone", {"phrases": {name: []}, "heard": {name: others[:1]}}))
+                out.append(("a stale hint alone, polled", {"phrases": {name: others[:1]}}))
+        if name == "CHANGE":
+            moved = slug in MOVED
+            lost = {"focus": [False, True], "quiet": row_of(slug, "START")["hints"][:1]}
+            out.append(("silence", {"phrases": {name: []}}))
+            out.append(("a count too high", {"state": {"count": "Changes: 2", "value": "Large"}}))
+            out.append(("no count", {"state": {"count": "", "value": "Medium"}}))
+            out.append(("a value against its count", {"state": {"count": "Changes: 0", "value": "Large"}}))
+            out.append(("that, with focus off the slider", {
+                "focus": [False, False], "state": {"count": "Changes: 0", "value": "Large", "arrived": False}}))
+            if moved:
+                out.append(("nothing changed", {"state": NOTHING_CHANGED}))
+                out.append(("nothing changed, focus read off the slider", {
+                    "focus": [False, False], "state": NOTHING_CHANGED}))
+                out.append(("the old value alone, focus kept", {"phrases": {name: READINGS[:1]}}))
+                out.append(("silence, focus given again", {**lost, "phrases": {name: []}}))
+                out.append(("the old value alone, focus given again", {
+                    **lost, "refocus": READINGS[:1], "phrases": {name: []}}))
+        return out
+
+    @staticmethod
+    def lates(slug, name):
+        """(what, phrase) for each kind of late phrase; None for nothing."""
+        row = row_of(slug, name)
+        return [("a notification", NOTIFICATION), ("a notification with page speech", f"{row['needs']} {NOTIFICATION}"),
+                ("a hint", row["hints"][0]), ("the row's own words", row["needs"]), ("nothing", None)]
+
+    def test_whatever_is_said_after_it(self):
+        n = 0
+        for slug in SLUGS:
+            cases = []
+            for name in names(slug):
+                for wrong, scenario in self.wrongs(slug, name):
+                    for late, phrase in self.lates(slug, name):
+                        said = {} if phrase is None else {"late": {name: phrase}}
+                        cases.append(((name, wrong, late), {**scenario, **said}))
+                        if name == "START" and phrase is not None:
+                            # While the walk waits for quiet, too.
+                            cases.append(((name, wrong, f"{late}, in quiet()"), {**scenario, "quiet": [phrase]}))
+            for (name, wrong, late), got in zip([c[0] for c in cases], run_all(slug, [c[1] for c in cases])):
+                with self.subTest(slug=slug, step=name, capture=wrong, late=late):
+                    n += 1
+                    self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong")
+                    self.assert_fails(got, slug, key_of(name))
+        self.assertGreater(n, 600)
 
 
 @unittest.skipUnless(NODE, "needs node")

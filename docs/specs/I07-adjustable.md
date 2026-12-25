@@ -192,7 +192,8 @@ in a record:
   changed; the row is then incomplete.
 - "[late]": a phrase that came after a row's capture had ended. It is judged
   with that row, which it can make worse; it never supplies what the row
-  requires.
+  requires. A capture that was wrong when it ended, silence included, stays
+  wrong whatever is said later, a notification too.
 
 The change is judged in this order: wrong speech; a count, or a value for
 that count, that the slider cannot have; too few changes after a key that
