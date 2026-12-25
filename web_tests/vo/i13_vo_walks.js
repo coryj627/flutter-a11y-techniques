@@ -172,8 +172,8 @@ const oneList = {
  * `flutter-view`, the element round the page (safeRemoveSync), and some
  * milliseconds later it goes to the other trail's button: the web spec holds
  * both. VoiceOver may read that element, as a lone "group", and its cursor
- * can fall to the top of the page: so in five of the recordings' eight
- * attempts, and in four of the five the status line was not heard. That is
+ * can fall to the top of the page: so in six of the recordings' nine
+ * attempts, and in four of the six the status line was not heard. That is
  * the defect too, and nothing wrong with the page. But lost words look the
  * same, so an attempt without the new place is incomplete, never right.
  * The row is judged by the page's state, by the new place said, and by where
@@ -192,8 +192,8 @@ const lostStep = () => {
     // Not heard in those recordings: C16 heard the first, before its rows
     // ("Back Back An AppBar whose ..."); F05 the second.
     line(`Back Back ${LOST_TITLE}`), line('Back button'),
-    // The top read as one stop, Back and what is round it: once, in the
-    // third recording. In these words only.
+    // The top read as one stop, Back and what is round it: in the third
+    // recording and the fourth. In these words only.
     line('Back and 1 more item and 1 more item group'),
   ];
   const ends = [tooltip, read, ...top];

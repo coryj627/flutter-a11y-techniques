@@ -12250,11 +12250,11 @@ yet), **Fixed in x.y** (verified on that version).
   `flutter-view`, the element round the whole page (`semantics.dart`,
   `SemanticsObject.dispose`, calls `safeRemoveSync`; source read), and then to
   the next control, about 6 ms later in headless Chromium (order asserted by
-  I13's web test). In I13's first three recordings (macOS 27, Chromium)
-  VoiceOver was heard at the top of the page, on Back, in five of eight
+  I13's web test). In I13's four recordings (macOS 27, Chromium)
+  VoiceOver was heard at the top of the page, on Back, in six of nine
   attempts, and in four of those the status line's new text was not heard;
-  in two attempts it said "group" first
-  (`docs/evidence/probes/i13/web-voiceover-first-recording.md`,
+  in two attempts it said "group" first (`docs/evidence/I13/voiceover-web.md`,
+  the fourth; `docs/evidence/probes/i13/web-voiceover-first-recording.md`,
   `web-voiceover-second-recording.md` and `web-voiceover-third-recording.md`).
 - Effect: a keyboard user who presses twice moves two things, and a screen
   reader user has to find the item again.
