@@ -87,26 +87,49 @@ export const STATE = {
  * `hints` the whole phrases of VoiceOver's own usage hint, accepted in that
  * row and nowhere else, and never counted as the announcement.
  *
- * NOT YET RECORDED: these are the forms F18's and F12's web recordings
- * heard for the same widgets, with I07's words. I07's first recording is to
- * confirm or correct each row's announcement.
+ * Heard in I07's first recording (2026-12-25, Chromium; the page is in
+ * docs/evidence/probes/i07/web-voiceover-first-recording.md), at each kind
+ * of stop, the hints in their short form:
+ *   start    "Medium slider Text size group"; in bad-no-adjust "Smaller
+ *            button group";
+ *   change   "Large slider", and once, in good-cupertino, "Large" alone;
+ *            in bad-stuck-step only "Medium slider" for giving focus again;
+ *   back     "Text size group"; in bad-no-adjust "Text size Medium";
+ *   moves    "Large slider" or "Medium slider", "end of Text size group",
+ *            "Smaller button", "Larger button", "Changes: 1" or "Changes: 0".
  *
- * "dimmed slider" is accepted beside "slider", as in F11: F10's recording
- * read every Flutter slider in Chromium so, at the same kind of stop, and
- * F18's none. It is a real fault, an enabled slider called unavailable: a
- * Flutter slider's input is disabled for half a second after any pointer
- * event, and VoiceOver's moves send some (FL-127). It is not of this
- * technique's making, in the good examples or the bad ones. The record has
- * the words as heard.
+ * The new value alone is how VoiceOver may announce a change while its
+ * cursor stays on the slider: the person hears what the row is about, and
+ * the start and the first move are judged for the role. So it is allowed in
+ * the change of the three examples the key changes, and nowhere else. The
+ * state must show the change too (judgeChange). The old value alone is
+ * wrong, in bad-stuck-step as well.
  *
- * The hints on a button, a text and a group have two forms each, without
- * and with ", inside of web content": committed recordings hold both, and
- * the form changes between attempts of one row (F12's round 1, C11, C16).
- * Both stay whichever a recording hears. No recording has the second for a
- * slider, so it is not allowed there. A group has three more, also hints
- * only: with "To interact with items in this group", in both forms (I03,
- * I08; C09 without "inside of web content"), and "You are currently in a
- * group." (docs/evidence/probes/f13/web-voiceover-first-recording-popup.md).
+ * Allowed, and not heard in that recording:
+ * - "Smaller button" at bad-no-adjust's start: F12 and F16 were each
+ *   recorded once with their first control read so, and once with "group"
+ *   after it (F12's round 1 is in docs/evidence/probes/f12/, and F16's two
+ *   are told of in docs/evidence/probes/f16/web_opener_group.txt).
+ * - "dimmed slider" beside "slider", as in F11: F10's recording read every
+ *   Flutter slider in Chromium so, at the same kind of stop, and F18's and
+ *   I07's none. It is a real fault, an enabled slider called unavailable: a
+ *   Flutter slider's input is disabled for half a second after any pointer
+ *   event, and VoiceOver's moves send some (FL-127). It is not of this
+ *   technique's making, in the good examples or the bad ones. The record
+ *   has the words as heard.
+ * - "Medium slider" as bad-stuck-step's change with DOM focus kept: focus
+ *   had left the slider before every key of the recording. The first move
+ *   read the same words after the key.
+ * - The old reading with its group, "Medium slider Text size group", for
+ *   giving focus again: heard at the start, for the same action.
+ * - The hints with ", inside of web content" on a button, a text and a
+ *   group: other committed recordings hold them, and the form changes
+ *   between attempts of one row (F12's round 1, C11, C16). None has it for
+ *   a slider, so it is not allowed there.
+ * - A group's three other hints: with "To interact with items in this
+ *   group", in both forms (I03, I08; C09 without "inside of web content"),
+ *   and "You are currently in a group."
+ *   (docs/evidence/probes/f13/web-voiceover-first-recording-popup.md).
  * Not allowed: "You are currently on a button, group". "X button, group"
  * was recorded in S13 bad-role-on-standard, a button inside a button, and
  * F09 bad-tile-not-merged, as well as S06 good-cupertino, so it can mark a
@@ -137,7 +160,8 @@ const count = (n) => row([`Changes: ${n}`], HINT.text);
 /** The rows of a slider named "Text size", read as Medium and then as `after`, with the rows `rest` after it. */
 const slider = (after, rest) => ({
   start: row(sliderForms('Medium', ' Text size group'), HINT.slider),
-  change: row(sliderForms(after), HINT.slider),
+  // The new value alone too, where the key gives one.
+  change: row([...sliderForms(after), ...(after === START_VALUE ? [] : [after])], HINT.slider),
   back: row(['Text size group'], HINT.group),
   moves: [
     row(sliderForms(after), HINT.slider),
@@ -156,8 +180,8 @@ export const FORMS = {
   // The defect: text, with no "slider".
   'bad-no-adjust': {
     // The first control given focus is read with the example screen's own
-    // unnamed group in some runs and without it in others (F12, F16): here,
-    // and at no later stop.
+    // unnamed group in some recordings and without it in others: here, and
+    // at no later stop.
     start: row(['Smaller button', 'Smaller button group'], HINT.button),
     back: row(['Text size Medium'], HINT.text),
     moves: [button('Smaller'), button('Larger'), count(0)],

@@ -31,6 +31,7 @@ from test_vo_listener import STAND_IN  # noqa: E402
 from test_voiceover_web_attempt_records import NODE, VO, generate, result, retried  # noqa: E402
 
 SLIDERS = ["good-material", "good-cupertino", "bad-stuck-step", "bad-next-value"]
+MOVED = ("good-material", "good-cupertino", "bad-next-value")  # those the key changes
 SLUGS = [*SLIDERS, "bad-no-adjust"]
 WALKS = os.environ.get("I07_WALKS", os.path.join(VO, "i07_vo_walks.js"))
 ATTEMPTS = os.path.join(VO, "vo_attempts.js")
@@ -444,6 +445,53 @@ class TheWalkItself(WalkCase):
                 got = run(slug, phrases={name: [phrase]})
                 self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong", got["lines"])
         self.assertNotIn("dimmed", json.dumps(tables("bad-no-adjust")))
+
+    def test_the_new_value_alone_after_the_key_is_right(self):
+        # The first recording (docs/evidence/probes/i07/): "Large" and the
+        # hint, in good-cupertino. VoiceOver's cursor had not left the slider.
+        for slug in MOVED:
+            hint = row_of(slug, "CHANGE")["hints"][0]
+            for said in (["Large"], ["Large", hint], ["Large", "Large slider"]):
+                for more in ({}, {"focus": [False, True]}, {"focus": [False, True], "refocus": ["Medium slider"]}):
+                    with self.subTest(slug=slug, said=said, **more):
+                        got = run(slug, phrases={"CHANGE": said}, **more)
+                        self.assertEqual(verdicts(got), right_walk(slug), got["lines"])
+                        self.assertTrue(any('(right: the change: "Large")' in l or "Large slider" in said
+                                            for l in first_attempt(got)), got["lines"])
+
+    def test_the_new_value_alone_is_right_only_where_the_state_shows_the_change(self):
+        for slug in MOVED:
+            for count, value, arrived, want in (("Changes: 0", "Medium", True, "wrong"),
+                                                ("Changes: 0", "Large", True, "wrong"),
+                                                ("Changes: 1", "Medium", True, "wrong"),
+                                                ("Changes: 0", "Medium", False, "incomplete"),
+                                                ("Changes: 1", "Large", False, "incomplete")):
+                with self.subTest(slug=slug, count=count, value=value, arrived=arrived):
+                    got = run(slug, phrases={"CHANGE": ["Large"]}, state={"count": count, "value": value, "arrived": arrived})
+                    self.assertEqual(verdicts(got)[f"{slug}-change"], want, got["lines"])
+
+    def test_the_old_value_alone_after_the_key_is_wrong(self):
+        for slug in SLIDERS:
+            for said in (["Medium"], ["Medium", row_of(slug, "CHANGE")["needs"]], [row_of(slug, "CHANGE")["needs"], "Medium"]):
+                for more in ({}, {"focus": [False, True]}):
+                    with self.subTest(slug=slug, said=said, **more):
+                        got = run(slug, phrases={"CHANGE": said}, **more)
+                        self.assertEqual(verdicts(got)[f"{slug}-change"], "wrong", got["lines"])
+        for slug in MOVED:
+            with self.subTest(slug=slug, said="the old reading after the new value"):
+                got = run(slug, phrases={"CHANGE": ["Large", "Medium slider"]}, focus=[False, True])
+                self.assertEqual(verdicts(got)[f"{slug}-change"], "wrong", got["lines"])
+        got = run("bad-stuck-step", phrases={"CHANGE": ["Large"]})
+        self.assertEqual(verdicts(got)["bad-stuck-step-change"], "wrong", got["lines"])
+
+    def test_a_value_alone_in_any_other_row_is_wrong(self):
+        for slug in SLUGS:
+            for name in names(slug):
+                for value in ("Medium", "Large"):
+                    if name != "CHANGE":
+                        with self.subTest(slug=slug, step=name, value=value):
+                            got = run(slug, phrases={name: [value]})
+                            self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "wrong", got["lines"])
 
     def test_a_percentage_in_place_of_the_words_is_wrong(self):
         for name, text in (("START", "33% slider Text size group"), ("CHANGE", "67% slider"),

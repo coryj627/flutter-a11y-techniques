@@ -165,7 +165,7 @@ as custom solutions.
 | L3 iOS | Each slider an element of type Other, label "Text size", value "Medium"; `bad-no-adjust` static text. The buttons named, and a tap on each moves the size. Keys sent with `app.typeKey`: what a key does after n Tabs shows Tab's reach: on `good-material` Right first moves the size after two, then every arrow key is one size; on the Cupertino examples Space after one closes the example (Back), after two makes it Small and after three Large; and FL-633 and FL-001. `bad-stuck-step`: no arrow key changes it, and then Tab (to Back), Down (back to the slider), Tab and Space close the example by Back, which without the Down would stay open, so an arrow key arrives by the same path; a tap on the track does change it. |
 | L4 TalkBack | Whole utterances ("=="): each setting on arriving; then, with TalkBack's focus kept on it, after the adjust action its swipe sends, up and then down; `bad-no-adjust`'s two refused actions, silent; Larger, and nothing said when it is pressed; the setting read again after that; the count. |
 | L4 VoiceOver iOS | The cursor moved forward to the setting; `app.swipeUp()` and then `app.swipeDown()`, VoiceOver's adjust gestures with its cursor on an adjustable element, with what it says after each (`bad-next-value`: the real sizes, its defect being Android's only); then the setting read again, and the count. The good examples go on to both ends and one step past each, every size heard. Before a swipe that is to be answered with the word said last (past each end, and `bad-stuck-step`'s down) the setting is read again, so that a lost swipe cannot pass. `bad-no-adjust` read without "adjustable"; unchanged by both swipes, and after the swipe down VoiceOver says "T Tango", a move by character: the swipe arrived and was not an adjust. |
-| L4 VoiceOver web | Chromium. The slider given DOM focus (in `bad-no-adjust`, which has nothing to focus, the button after it); where focus is read before the key (lost focus is [FL-127](../flutter-limitations.md#fl-127), recorded, and focus given again); the Right arrow; the "Changes:" line, `aria-valuetext` and whether the key arrived at the slider, by a listener in the page, read in one call; one move back; VO-Right moves to the count. Every phrase judged whole against its row's forms, every observation held as it is made. Tests with stand-ins in `tool/test_voiceover_web_i07.py` and `tool/test_vo_listener.py`: a phrase said at every moment of the walk, with every await in turn slow and failing. |
+| L4 VoiceOver web | Chromium only (FL-029, below). The slider given DOM focus (in `bad-no-adjust`, which has nothing to focus, the button after it); where focus is read before the key (lost focus is [FL-127](../flutter-limitations.md#fl-127), recorded, and focus given again); the Right arrow; the "Changes:" line, `aria-valuetext` and whether the key arrived at the slider, by a listener in the page, read in one call; one move back; VO-Right moves to the count. Every phrase judged whole against its row's forms, every observation held as it is made. Tests with stand-ins in `tool/test_voiceover_web_i07.py` and `tool/test_vo_listener.py`: a phrase said at every moment of the walk, with every await in turn slow and failing. |
 
 ### The web walk: what is required and what is allowed
 
@@ -212,39 +212,67 @@ other phrase is wrong, and the record says that speech after the key was not
 shown. That VoiceOver reads the unchanged value after the key is then shown
 by the first move.
 
-**Not yet recorded.** The forms below are those F12's and F18's web
-recordings heard for the same widgets, with I07's words; I07's first
-recording is to confirm or correct each required phrase. The least certain
-are `bad-stuck-step`'s change, where nothing in the page changes, and
-`bad-no-adjust`'s start, for which both recorded forms are accepted.
+**What the first recording heard** (2026-12-25, Chromium;
+`docs/evidence/probes/i07/web-voiceover-first-recording.md`), the hints in
+their short form:
 
-**"dimmed slider" is accepted wherever "slider" is required or allowed**, as in
-F11, and printed as heard. F10's web recording read every Flutter slider in
-Chromium so ("40% dimmed slider"); F18's read none so. It is a real fault, an
-enabled slider called unavailable, and it is
-[FL-127](../flutter-limitations.md#fl-127)'s: the input is disabled for half a
-second after any pointer event, and VoiceOver's moves send some. It is not
-something this technique's page does. In `bad-no-adjust`, which has no slider,
-it is wrong.
+| Stop | Heard |
+| --- | --- |
+| start | "Medium slider Text size group"; in `bad-no-adjust` "Smaller button group" |
+| change | "Large slider", and once, in `good-cupertino`, "Large" alone; in `bad-stuck-step` only "Medium slider", for giving focus again |
+| back | "Text size group"; in `bad-no-adjust` "Text size Medium" |
+| moves | "Large slider" ("Medium slider" in `bad-stuck-step`), "end of Text size group", "Smaller button", "Larger button", the count |
 
-The hints of a button, a text and a group have two forms each, the short one
-and one with ", inside of web content": committed recordings hold both, and
-the form changes between attempts of one row. Both stay allowed, as a hint
-only, whichever of them I07's recording hears. The slider's has one form: no
-recording has the other. A group has three more hints, recorded at other
-stops: with "To interact with items in this group, press
-Control-Option-Shift-Down Arrow.", in both forms (I03, I08, C09), and "You are
-currently in a group." (the F13 probe). "You are currently on a button,
-group" is not allowed: "X button, group" was recorded in S13
-`bad-role-on-standard`, a button inside a button, and F09
+DOM focus had left the slider before every key (FL-127), and every key then
+arrived.
+
+**The new value alone, "Large", is allowed in the change**, of the three
+examples the key changes, and nowhere else. The recording failed on it once.
+VoiceOver may announce a change so while its cursor stays on the slider: the
+person hears what this row is about, and the start and the first move are
+judged for the role. The state must show the change as well. The old value alone,
+"Medium", is wrong after the key in all four.
+
+**Allowed, and not heard in that recording:**
+
+- "Smaller button" at `bad-no-adjust`'s start. F12 and F16 were each recorded
+  once with their first control read so, and once with "group" after it (the
+  screen's own unnamed group).
+- "dimmed slider" wherever "slider" is required or allowed, as in F11, and
+  printed as heard. F10's web recording read every Flutter slider in Chromium
+  so ("40% dimmed slider"); F18's and I07's read none so. It is a real fault, an
+  enabled slider called unavailable, and it is
+  [FL-127](../flutter-limitations.md#fl-127)'s: the input is disabled for half a
+  second after any pointer event, and VoiceOver's moves send some. It is not
+  something this technique's page does. In `bad-no-adjust`, which has no slider,
+  it is wrong.
+- "Medium slider" as `bad-stuck-step`'s change with focus kept, since focus was
+  never kept. The first move read the same words after the key.
+- "Medium slider Text size group" for giving focus again: heard at the start,
+  for the same action.
+- The hints of a button, a text and a group with ", inside of web content":
+  other committed recordings hold them, and the form changes between attempts
+  of one row. The slider's has one form: no recording has the other.
+- A group's three other hints, recorded at other stops: with "To interact with
+  items in this group, press Control-Option-Shift-Down Arrow.", in both forms
+  (I03, I08, C09), and "You are currently in a group." (the F13 probe).
+
+"You are currently on a button, group" is not allowed: "X button, group" was
+recorded in S13 `bad-role-on-standard`, a button inside a button, and F09
 `bad-tile-not-merged`, as well as S06 `good-cupertino`, so it can mark a real
 fault.
+
+**Chromium only.** In Playwright's WebKit build VoiceOver's cursor leaves the
+page on a screen with a Material `Slider`
+([FL-029](../flutter-limitations.md#fl-029)), as `good-material` and
+`bad-stuck-step` have, so nothing would be read of them. The other three have
+none and were not tried there. The transcript therefore has one section.
 
 | Row | Required | Allowed |
 | --- | --- | --- |
 | start, a slider | "Medium slider Text size group" | the slider hint |
-| start, `bad-no-adjust` | "Smaller button" or, here only, "Smaller button group" | the button hint, either form |
-| change, `good-material`, `good-cupertino`, `bad-next-value` | "Large slider"; the count 1 and "Large", the key having arrived at the slider | the slider hint; with focus given again, first "Medium slider" or "Medium slider Text size group" |
+| start, `bad-no-adjust` | "Smaller button group" or "Smaller button"; at no later stop the first | the button hint, either form |
+| change, `good-material`, `good-cupertino`, `bad-next-value` | "Large slider" or, here only, "Large"; the count 1 and "Large", the key having arrived at the slider | the slider hint; with focus given again, first "Medium slider" or "Medium slider Text size group" |
 | change, `bad-stuck-step`, focus kept | "Medium slider"; the count 0 and "Medium", the key having arrived at the slider | the slider hint |
 | change, `bad-stuck-step`, focus given again | no speech; the count 0 and "Medium", the key having arrived at the slider | the slider hint, "Medium slider", "Medium slider Text size group" |
 | back, a slider | "Text size group" | a group hint, any of the five |

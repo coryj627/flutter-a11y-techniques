@@ -102,11 +102,5 @@ VOICEOVER_WEB_METHOD = (
     "row, which it can make worse and never complete. Every phrase of every capture is judged whole against the forms of its place "
     "(FORMS in web_tests/vo/i07_vo_walks.js), nothing taken out first, and every reading against "
     "STATE there. The move back is the change's liveness: it must read the page as measured, not "
-    "only a hint or a notification, or the change is incomplete. Every attempt of a retried walk "
-    "is kept, in the Retried section, each classed by the status its record carries in a field of "
-    "its own, before the speech: right, wrong, or incomplete. A capture with a macOS notification "
-    "read together with page speech is spoiled, and counts as incomplete, as does an attempt that "
-    "stopped before its walk was done (aborted). The run fails if any attempt is a complete "
-    "capture judged wrong, even when a retry then passes; only an incomplete attempt may be "
-    "rescued by a retry"
+    "only a hint or a notification, or the change is incomplete"
 )
