@@ -922,10 +922,15 @@ yet), **Fixed in x.y** (verified on that version).
 
 - Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`). Chromium;
   Android 17; iOS 27.0 with VoiceOver. The navigation landmark: Confirmed,
-  measured again in I15 (`docs/evidence/probes/i15/`) and asserted by
-  I15's widget tests ("skipping the destinations") and
-  `web_tests/i15_navigation_structure.spec.js` ("the navigation landmark
-  (FL-019)").
+  measured again in I15 (`docs/evidence/probes/i15/`). Source read: Android's
+  `RoleConfiguratorFactory.java` has no case for the role, and the iOS
+  embedder does not read a node's role. With no label, that nothing is said
+  of it is asserted by `I15NavigationStructureUITests.testVoiceOverSpeech`
+  and by I15's TalkBack walk (whole utterances of `good-navigation-bar`).
+  The web's role is asserted by I15's widget tests ("skipping the
+  destinations") and `web_tests/i15_navigation_structure.spec.js` ("the
+  navigation landmark (FL-019)"). The extra stop of a labelled one is
+  Observed (I15's probe, p03, p07).
 - WCAG: 1.3.1 Info and Relationships, 2.4.1 Bypass Blocks.
 - What happens: `Semantics(role: SemanticsRole.main)` and the `navigation`,
   `complementary`, `contentInfo`, `region`, and `form` roles become
@@ -6870,8 +6875,9 @@ yet), **Fixed in x.y** (verified on that version).
     container, in order with it), and in landscape by V07's tests of the
     card's nodes and its screen-reader walks.
 - Measured again in I15 (2026-12-24), a `NavigationRail` beside its page
-  (p04, p23, `docs/evidence/probes/i15/`): Tab went Home, Orders, the
-  page's first button, Account, on the web, Android and iOS. With a
+  (p04 on the web, Android and iOS; p23 on the web;
+  `docs/evidence/probes/i15/`): Tab went Home, Orders, the
+  page's first button, Account. With a
   `FocusTraversalGroup` round the rail and one round the page (p24), Tab
   went through the rail and then the page, on the web and in the probe's
   widget tests.
@@ -9261,7 +9267,8 @@ yet), **Fixed in x.y** (verified on that version).
   `label`. The flag lands on the destination's own node, and its name does
   not change: `android.widget.Button`, and TalkBack says "selected. / Home
   Tab 1 of 3 / Button" (p05). On iOS VoiceOver says "selected Home Tab 1 of
-  3 Button" (p05), where p04 has no "Button". On the web nothing changes.
+  3 Button" (p05), where p04 has no "Button". On the web nothing changes
+  (p05, p08, p10, p12; p09 was not run there).
   No example does it: a role given to a control by hand is a custom
   solution ([custom-solutions.md](custom-solutions.md)), not a parameter of
   the rail, so it does not lift this limitation.
@@ -12211,9 +12218,30 @@ yet), **Fixed in x.y** (verified on that version).
   the web as on Android. The web has no tab list there, so the name speaks
   of a tab that no role backs. In a `NavigationBar` the web leaves the words
   out: the tab is named "Home".
-- Workaround: none within these widgets. An app that builds its
-  destinations itself can make each a link as C03 does; that is a custom
-  solution ([FL-221](#fl-221)), and was not built.
+- Workaround: none. No parameter of these widgets gives a link.
+- A link flag given by hand (I15's probe, Chromium, `probe_link.dart.txt`,
+  `web_link.txt`): `Semantics(link: true, linkUrl:)` round a
+  `NavigationRailDestination`'s label (l01), a
+  `NavigationDrawerDestination`'s label (l02) or a
+  `BottomNavigationBarItem`'s icon (l03) lands on the destination's own
+  node.
+  - The destination becomes an `a` with the `href`, and a link in Chromium's
+    tree. Its name ("Orders Tab 2 of 3") and `aria-current` stay.
+  - It is a Tab stop, and Enter and Space open the destination in the app,
+    which stays at its address.
+  - A mouse click, or the `click()` a screen reader makes, leaves the app:
+    the browser loads the link's address as a new document. Without the flag
+    (l05 to l07) both open the destination in the app.
+  - In a `NavigationBar`, the same round a destination's icon changes
+    nothing: it stays a tab (l04).
+  - No example does it: a role given to a control by hand is a custom
+    solution ([custom-solutions.md](custom-solutions.md)), so it does not
+    lift this limitation.
+- An app that builds its destinations itself can make each a link as C03
+  does; that is a custom solution ([FL-221](#fl-221)), and was not built. A
+  native `nav` of links in an `HtmlElementView` was not tried; it would be a
+  web-only workaround (D32), never a good example.
+- Upstream issue: not searched yet (D25).
 
 ## FL-890
 

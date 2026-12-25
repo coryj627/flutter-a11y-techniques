@@ -1,0 +1,60 @@
+// Throwaway I15 web probe, second round; not committed as code (kept as
+// docs/evidence/probes/i15/i15_link_probe.spec.js.txt). A link flag and a
+// URL given by hand inside a destination (probe_link.dart.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('I15LINK', ...a);
+const ids = ['l01', 'l02', 'l03', 'l04', 'l05', 'l06', 'l07'];
+
+async function open(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { window.sameDocument = true; });
+}
+
+const active = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  if (!e || e === document.body) return 'body';
+  return `<${e.tagName.toLowerCase()} role=${e.getAttribute('role')}> "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\n/g, '\\n').slice(0, 40)}"`;
+});
+const shown = (page) => page.evaluate(() =>
+  [...document.querySelectorAll('flt-semantics, flt-semantics span')].map((e) => e.textContent.trim()).filter((t) => /^Showing \w+, opened \d+$/.test(t))[0] ?? '(no page)');
+const state = async (page) => `focus ${await active(page)} | ${await shown(page)} | address ${new URL(page.url()).pathname}${new URL(page.url()).hash} | ${await page.evaluate(() => (window.sameDocument ? 'same document' : 'NEW DOCUMENT'))}`;
+
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    await open(page, id);
+    const els = await page.evaluate(() =>
+      [...document.querySelectorAll('flt-semantics-host *')].map((e) => {
+        const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|href|flt-tappable)/.test(x.name)).map((x) => `${x.name}=${x.value.replace(/\n/g, '\\n')}`).join(' ');
+        const text = [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim();
+        return e.tagName !== 'SPAN' && (a || text) ? `<${e.tagName.toLowerCase()} ${a}>${text ? ` text=${text.replace(/\n/g, '\\n')}` : ''}` : null;
+      }).filter(Boolean));
+    for (const e of els) log(id, 'EL', e);
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    log(id, 'CHROMIUM', nodes.filter((n) => !n.ignored && /^(link|button|tab|tablist|navigation|image)$/.test(n.role?.value ?? ''))
+      .map((n) => `${n.role.value} "${(n.name?.value ?? '').replace(/\n/g, '\\n')}" ${(n.properties ?? []).filter((p) => /^(selected|focusable|url)$/.test(p.name)).map((p) => `${p.name}=${p.value.value}`).join(' ')}`).join('; '));
+    for (let i = 1; i <= 4; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(500);
+      log(id, `TAB ${i}`, await state(page));
+    }
+    const orders = () => page.locator('flt-semantics-host a, flt-semantics-host [role=button], flt-semantics-host [role=tab]').filter({ hasText: 'Orders' })
+      .or(page.locator('flt-semantics-host [aria-label^="Orders"]')).last();
+    for (const [name, act] of [
+      ['Enter', async () => { await orders().focus(); await page.keyboard.press('Enter'); }],
+      ['Space', async () => { await orders().focus(); await page.keyboard.press('Space'); }],
+      ['mouse click', async () => { const b = await orders().boundingBox(); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); }],
+      ['click(), as a screen reader makes', async () => { await orders().evaluate((e) => e.click()); }],
+    ]) {
+      await open(page, id);
+      try { await act(); } catch (e) { log(id, name, `failed: ${String(e).split('\n')[0]}`); continue; }
+      await page.waitForTimeout(1500);
+      log(id, name, await state(page));
+    }
+  });
+}
