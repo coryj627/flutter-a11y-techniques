@@ -180,7 +180,8 @@ recording. The first recording decides them all, and no claim in this
 technique rests on this table.
 
 Chromium only. The walk starts with DOM focus on Back and moves with
-`voiceOver.next()`, one move a row. Each row's speech is compared whole with
+`voiceOver.next({ capture: false })`, one move a row, so that the walk's own
+reads begin as soon as the key is sent. Each row's speech is compared whole with
 `EXPECTED` (`web_tests/vo/i16_vo_walks.js`), after VoiceOver's hints are taken
 out, and the page the shop shows is read after it. What is said after a row's
 capture is read before the next move, shown as "[late]", and judged with that

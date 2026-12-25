@@ -19,6 +19,10 @@
 // test holds this), so a cursor that did not move is a row with its phrase
 // missing.
 //
+// A move is sent with `{ capture: false }` (moveNext): with Guidepup's own
+// capture on, next() returns only after it has polled for speech, and what
+// was said and replaced meanwhile would never be read here.
+//
 // A row in which only a hint or a notification was heard is incomplete: the
 // reader missed the stop's own speech. That hint can be the one of the row before,
 // read late: it is shown, and never stands for this row's speech. A row that
@@ -341,6 +345,9 @@ export async function walkAll({ browser, slug, log, prepare, readPhrase, wait, o
   await close();
   return verdicts;
 }
+
+/** One move of VoiceOver's cursor, which returns as soon as the key is sent (see the top of this file). */
+export const moveNext = (voiceOver) => voiceOver.next({ capture: false });
 
 /** Each reading of the page, for Playwright's `page`: one browser call each. */
 export const observeOf = (page) => ({

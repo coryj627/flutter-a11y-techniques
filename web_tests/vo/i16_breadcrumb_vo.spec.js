@@ -12,7 +12,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, abortedRecord, observeOf, rowsOf, walkAll } from './i16_vo_walks.js';
+import { ALL, abortedRecord, moveNext, observeOf, rowsOf, walkAll } from './i16_vo_walks.js';
 
 /** Puts VoiceOver where `row` starts and returns the row's action. */
 async function prepare(page, voiceOver, slug, row) {
@@ -20,7 +20,7 @@ async function prepare(page, voiceOver, slug, row) {
     await page.getByRole('button', { name: 'Back', exact: true }).focus();
     await waitUntilQuiet(page, 2000, 10000);
   }
-  return () => voiceOver.next();
+  return () => moveNext(voiceOver);
 }
 
 const begin = keepAttempts(test, abortedRecord);

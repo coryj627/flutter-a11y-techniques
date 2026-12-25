@@ -157,6 +157,31 @@ class NothingSaidVanishes(unittest.TestCase):
         self.assertEqual(self.capture("A", ["A", "", "A"]), {"heard": ["A"], "last": "A"})
         self.assertEqual(self.capture("A", ["B", "", "B"]), {"heard": ["B", "B"], "last": "B"})
 
+    def move(self, call, says):
+        # A stand-in for Guidepup's VoiceOver, on a clock of 50 ms steps: it
+        # says a phrase of `says` every 100 ms from the key on, and next()
+        # returns 300 ms later unless it is told not to capture.
+        return json.loads(node(
+            f"const says = {json.dumps(says)}; let t = 0; let sent = null;\n"
+            "const voiceOver = { next: async (o) => { sent = t; if (o?.capture !== false) t += 300; } };\n"
+            "const last = () => (sent === null ? 'before' : says[Math.min(Math.floor((t - sent) / 100), says.length - 1)]);\n"
+            "const got = await w.capture({ before: 'before', ms: 3000, now: () => t,\n"
+            f"  action: () => {call}, readPhrase: async () => last(), wait: async () => {{ t += 50; }} }});\n"
+            "console.log(JSON.stringify(got.heard));"))
+
+    def test_what_is_said_while_a_command_runs_is_read(self):
+        says = ["Back button", "Garden button 2 of 3"]
+        self.assertEqual(self.move("w.moveNext(voiceOver)", says), says)
+        self.assertEqual(judge("good-material", "garden", says), "wrong")
+        # The control: with Guidepup's capture on, the wrong phrase is lost.
+        self.assertEqual(self.move("voiceOver.next()", says), says[1:])
+
+    def test_the_spec_sends_no_command_but_moveNext(self):
+        with open(os.path.join(VO, "i16_breadcrumb_vo.spec.js")) as f:
+            spec = f.read()
+        self.assertIn("moveNext(voiceOver)", spec)
+        self.assertNotRegex(spec, r"voiceOver\.\w+\(")
+
     def late(self, heard, late):
         return node("const h = %s; const l = %s; const [s, r] = ['good-material', 'garden'];\n"
                     "console.log(w.lateVerdict(s, r, h, w.judge(s, r, h), l).verdict);" % (json.dumps(heard), json.dumps(late)))

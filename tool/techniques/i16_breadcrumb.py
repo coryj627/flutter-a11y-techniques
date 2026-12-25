@@ -73,8 +73,8 @@ VOICEOVER_IOS_METHOD = (
 
 # tool/voiceover_web.py: how the speech was captured.
 VOICEOVER_WEB_METHOD = (
-    "On the deepest page of each example's shop, DOM focus on Back, then `voiceOver.next()` from stop to "
-    "stop to the last one, VoiceOver's last phrase read over AppleScript every 50 ms for three seconds "
+    "On the deepest page of each example's shop, DOM focus on Back, then `voiceOver.next({ capture: false })` "
+    "from stop to stop to the last one, VoiceOver's last phrase read over AppleScript every 50 ms for three seconds "
     "after each move. Each row is a stop, and every phrase in it is judged whole, those said after its "
     "capture too (\"[late]\"), with the page the shop then shows, read after the speech and held before "
     "the next step. A wrong phrase or reading fails for good; only an attempt cut short, or one that "
