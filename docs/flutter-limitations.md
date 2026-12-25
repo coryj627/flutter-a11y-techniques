@@ -12095,7 +12095,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-890
 
-**On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's.**
+**On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker.**
 
 - Status: Confirmed, Flutter 3.47.5, in Chromium and WebKit on a Mac, by
   the source and by a probe
