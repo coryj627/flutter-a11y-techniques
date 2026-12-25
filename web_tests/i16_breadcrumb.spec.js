@@ -4,17 +4,12 @@
 // docs/specs/I16-breadcrumb.md. Runs against the release build in build/web.
 import { test, expect } from '@playwright/test';
 import { byId, exampleHeading, technique } from './support/techniques.js';
-import { observeOf, rowsOf, stateOf } from './vo/i16_vo_walks.js';
+import { TEXTS, observeOf, rowsOf, stateOf, treeOf } from './vo/i16_vo_walks.js';
 
 const { open } = technique('I16', { ready: exampleHeading, settle: 600 });
 
 const GOOD = ['good-material', 'good-cupertino'];
 const SLUGS = [...GOOD, 'bad-current-looks-only', 'bad-no-landmark'];
-const TEXTS = {
-  Home: 'Everything for a small garden.',
-  Garden: 'Tools, pots and seeds.',
-  'Watering cans': 'Three cans are in stock.',
-};
 
 /** Waits until the shop shows the page `name`, and no other. */
 async function onPage(page, name) {
@@ -43,8 +38,8 @@ async function back(page) {
 
 /**
  * What Chromium's accessibility tree holds on the screen, in reading order:
- * every landmark, list, list item, heading, link, button, image and text, two
- * spaces deeper than the one it is in, as "<role> <name>"; and after it
+ * every landmark, group, list, list item, heading, link, button, image and
+ * text, two spaces deeper than the one it is in, as "<role> <name>"; and after it
  * "current=<value>" where the element, or the one round a text, has
  * aria-current, which Chromium's tree does not show.
  */
@@ -52,7 +47,7 @@ async function screen(page) {
   const client = await page.context().newCDPSession(page);
   const { nodes } = await client.send('Accessibility.getFullAXTree');
   const byNodeId = new Map(nodes.map((n) => [n.nodeId, n]));
-  const kept = /^(navigation|main|banner|region|complementary|contentinfo|list|listitem|heading|link|button|image|img|StaticText)$/;
+  const kept = /^(navigation|main|banner|region|complementary|contentinfo|group|list|listitem|heading|link|button|image|img|StaticText)$/;
   const found = [];
   const visit = (n, depth, inside) => {
     if (!n) return;
@@ -96,31 +91,19 @@ async function press(page, key, n = 1) {
   return stops;
 }
 
-/** The screen of `slug` on the page called `name`. */
-function expected(slug, name) {
-  const names = Object.keys(TEXTS);
-  const parents = names.slice(0, names.indexOf(name));
-  const current = slug === 'bad-current-looks-only' ? 'button' : 'text';
-  const items = [...parents.map((p) => `button ${p}`), `${current} ${name}`];
-  const list = ['list', ...items.flatMap((i) => ['  listitem', `    ${i}`])];
-  // The defect of bad-no-landmark: the list alone. The top page has no trail.
-  const trail = slug === 'bad-no-landmark' ? list : ['navigation Breadcrumb', ...list.map((l) => `  ${l}`)];
-  return ['button Back', `heading ${name}`, ...(parents.length ? trail : []), `text ${TEXTS[name]}`];
-}
-
 test.describe('each page of the shop, in reading order', () => {
   for (const slug of SLUGS) {
     test(`${slug}: landmark, list, crumbs and the current page; no separator is in the tree`, async ({ page }) => {
       await openShop(page, slug);
       // Written to fail when Flutter's buttons become links (FL-221), or the
       // separators, which are drawn, are read.
-      await expect.poll(() => screen(page)).toEqual(expected(slug, 'Watering cans'));
+      await expect.poll(() => screen(page)).toEqual(treeOf(slug, 'Watering cans'));
       await crumb(page, slug, 'Garden').click();
       await onPage(page, 'Garden');
-      await expect.poll(() => screen(page)).toEqual(expected(slug, 'Garden'));
+      await expect.poll(() => screen(page)).toEqual(treeOf(slug, 'Garden'));
       await crumb(page, slug, 'Home').click();
       await onPage(page, 'Home');
-      await expect.poll(() => screen(page)).toEqual(expected(slug, 'Home'));
+      await expect.poll(() => screen(page)).toEqual(treeOf(slug, 'Home'));
     });
   }
 
@@ -266,7 +249,7 @@ test('in a window 280 pixels wide the trail wraps and its order stays', async ({
     await page.waitForTimeout(600);
     const narrow = await tops();
     expect(narrow[2] - narrow[0], slug).toBeGreaterThan(24);
-    expect(await screen(page), slug).toEqual(expected(slug, 'Watering cans'));
+    expect(await screen(page), slug).toEqual(treeOf(slug, 'Watering cans'));
   }
 });
 

@@ -274,7 +274,7 @@ place under the title do, to someone who sees them.
 | Layer | What is asserted |
 | --- | --- |
 | L1 widget tests | Guidelines in light and dark on the example and all three pages; at 200% text at 320 by 640 no overflow, the trail on more lines and the same reading order. The trail's whole tree on each page, as Android and as iOS: landmark, name, list, items, buttons, text. What a screen reader comes to, in order. Each crumb, then Back, and the current page's crumb where it is a button, then Back: no second copy of a page. Tab, Enter, Space; the focus line, there with focus and not without. Right to left: the trail runs from the right, and its separators are turned round and have no label. The SDK alone: `isSemanticButton`, two landmarks. |
-| L3 web | Each page in the order of Chromium's accessibility tree, whole: landmark and name, list, items, buttons, text; no separator, no link, no `aria-current`. The landmark is no Tab stop. The current page is text in its item. Each crumb, then Back, as in L1. Tab, Shift+Tab, Enter, Space; Enter does nothing in `good-cupertino` (written to fail when FL-002 is fixed). The trail at 280 pixels. A plain HTML trail read by the same helper. |
+| L3 web | Each page in the order of Chromium's accessibility tree, whole: the scroll view's group, landmark and name, list, items, buttons, text; no separator, no link, no `aria-current`. The landmark is no Tab stop. The current page is text in its item. Each crumb, then Back, as in L1. Tab, Shift+Tab, Enter, Space; Enter does nothing in `good-cupertino` (written to fail when FL-002 is fixed). The trail at 280 pixels. A plain HTML trail read by the same helper. |
 | L3 Android | Each page's nodes in the order of the tree, and which can be clicked. Each crumb, then Back, as in L1. Tab the whole round, Enter and Space. |
 | L3 iOS | The same, with the keyboard shown by what opens. |
 | L4 TalkBack | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT); no "Double-tap to activate" on a current page that is text. |
@@ -297,26 +297,39 @@ closes three seconds after its move, and then the page the shop shows is read.
 What is said later, up to the next move, is still that row's, shown as
 "[late]": it can make the row worse and never supplies what the row missed.
 Every phrase is compared whole with `EXPECTED` (`web_tests/vo/i16_vo_walks.js`)
-as it comes, after VoiceOver's hints are taken out. A hint after the row's own
-words that is not true of the row is wrong: its role, its place in the list,
-what it is inside of, or what it says can be done. A row that heard only
-a hint or a notification is incomplete and is recorded again; one that heard
-nothing is wrong. The rows marked "expected" have two forms each, and keep the
-one the first recording hears. The `landmark` row needs the name "Breadcrumb"
-in both; its end may leave the name out, as "end of list" does for a named
-list, because the way in requires it.
+as it comes, after VoiceOver's hints are taken out.
 
-| Example | Row | Required (whole) | Allowed besides |
+A hint after the row's own words is judged by four claims, each against what
+that stop is in that example's own tree (`treeOf`, to which the web spec holds
+Chromium's tree): the role it names, its place in the list, what it is inside
+of, and what it says can be done. One that is not true of the row is wrong, so
+"inside of a navigation" is wrong in `bad-no-landmark`. Every row may be inside
+of the web content or the web area, and be told how to exit the web area. The
+scroll view round the page's body is a group with no name in Chromium's tree:
+every row but `title` may also be inside of a group, and be told how to exit it
+or interact with it. Not judged: the keys a hint names; the sentence about the
+"more content" menu, which makes none of the four claims; a hint before the
+row's own words, which can be the row before's; and a phrase in which a
+notification was read together with page speech, after which the row is
+recorded again.
+
+A row that heard only a hint or a notification is incomplete and is recorded
+again; one that heard nothing is wrong. The rows marked "expected" have two
+forms each, and keep the one the first recording hears. The `landmark` row
+needs the name "Breadcrumb" in both; its end may leave the name out, as "end of
+list" does for a named list, because the way in requires it.
+
+| Example | Row | Required (whole) | A hint after it may name |
 | --- | --- | --- | --- |
-| all | `title` | "heading level 1 Watering cans" | Hints: the role "heading level 1"; how to exit the web area or a group, or interact with a group |
-| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | Hints: a role that is no control (text, a group, a list, navigation, a heading, the web area), and how to exit it, interact with it or move in it |
-| all | `list` | "list 3 items" | as `landmark` |
-| all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | as `title`, with the roles "button", "button, group" and "group", and "To click this button" |
-| all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" or "Watering cans" (expected) | as `landmark` |
+| all | `title` | "heading level 1 Watering cans" | "heading level 1" |
+| all but `bad-no-landmark` | `landmark` | "Breadcrumb navigation" or "navigation Breadcrumb" (expected) | "navigation" or "group" (expected); exiting it or interacting with it |
+| all | `list` | "list 3 items" | "list"; exiting it, interacting with it or moving in it; the landmark, where there is one: exiting it, interacting with it, being inside of it |
+| all | `home`, `garden` | "Home button 1 of 3", "Garden button 2 of 3" | "button", "button, group" or "group"; its own place; clicking it; the list, and the landmark where there is one: exiting it, interacting with it, being inside of it |
+| all but `bad-current-looks-only` | `current` | "Watering cans 3 of 3" or "Watering cans" (expected) | "selectable text" or "text" (expected), never "group" (FL-315); its own place; the list, and the landmark where there is one: exiting it, interacting with it, being inside of it; moving in the list |
 | `bad-current-looks-only` | `current` | "Watering cans button 3 of 3" | as `home` |
-| all | `list-end` | "end of list" | as `landmark` |
+| all | `list-end` | "end of list" | as `list` |
 | all but `bad-no-landmark` | `landmark-end` | "end of Breadcrumb navigation" or "end of navigation" (expected) | as `landmark` |
-| all | `text` | "Three cans are in stock." | as `title`, with the role "selectable text" |
+| all | `text` | "Three cans are in stock." | "selectable text" |
 
 ## 7. What the build found (Flutter 3.47.5)
 

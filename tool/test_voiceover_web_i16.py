@@ -38,51 +38,117 @@ HINTS = [HINT,
          "To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow",
          "You are currently on a list, inside of web content. To move between items in this list, press "
          "Control-Option-Right Arrow or Control-Option-Left Arrow."]
-ROLE_OF = {"title": "heading level 1", "text": "selectable text",
-           # Not recorded: what such a stop might say.
-           "landmark": "navigation", "list": "list", "current": "text", "list-end": "list", "landmark-end": "group"}
-
-
-# The rows whose hint nobody has recorded, and every role the hint pattern
-# names by itself, sorted by whether such a row may have it.
-OPEN_ROWS = ["landmark", "list", "current", "list-end", "landmark-end"]
-NO_CONTROL = ["selectable text", "text", "group", "tab group", "list", "navigation", "heading level 1",
-              "heading level 2", "web area", "web content"]
-REFUSED = ["radio button", "pop up button", "menu button", "toggle button", "disclosure triangle button", "tab button",
-           "text field", "secure text field", "search field", "search text field", "check box", "checkbox", "combo box",
-           "list box", "menu item", "menu bar", "alert dialog",
-           # By its one-word rest: controls, and a word made up.
-           "button", "link", "slider", "switch", "tab", "zebra"]
-
-
-# Every sentence on how to act that a committed recording holds, sorted by
-# the rows it may be heard on after their own words, and some made up.
 COMMAND = ", press Control-Option-Space."
-AROUND = ["To exit this web area, press Control-Option-Shift-Up Arrow.", "To exit this group, press Control-Option-Shift-Up Arrow.",
-          "To interact with items in this group, press Control-Option-Shift-Down Arrow.",
-          "Press Control-Option-Command-Slash to bring up the more content menu."]
-IN_LIST = ["To move between items in this list, press Control-Option-Right Arrow or Control-Option-Left Arrow."]
 CLICK = "To click this button" + COMMAND
+ZEBRA = "To stroke this zebra" + COMMAND
+
+
+def row_of(roles, place=None, inside=(), act=(), move=False, click=False):
+    """What a hint may say on a row: its roles; its place; what it is inside
+    of besides the web content; what it may be told to exit or to interact
+    with, besides exiting the web area; "move between items in this list";
+    and "click this button"."""
+    return {"roles": roles, "place": place, "inside": inside, "act": act, "move": move, "click": click}
+
+
+# Written by hand from the pages' trees as docs/specs/I16-breadcrumb.md
+# (section 1 and 5) has them, and from no code: the walk works its own answer
+# out from treeOf.
+# All but the title is in the page's scroll view, a group with no name.
+BUTTON = ["button", "button, group", "group"]
+GOOD = {
+    "title": row_of(["heading level 1"]),
+    "landmark": row_of(["navigation", "group"], inside=("group",), act=("group", "navigation")),
+    "list": row_of(["list"], inside=("group", "navigation"), act=("group", "navigation", "list"), move=True),
+    "home": row_of(BUTTON, "1 of 3", ("group", "navigation", "list"), ("group", "navigation", "list"), click=True),
+    "garden": row_of(BUTTON, "2 of 3", ("group", "navigation", "list"), ("group", "navigation", "list"), click=True),
+    "current": row_of(["selectable text", "text"], "3 of 3", ("group", "navigation", "list"),
+                      ("group", "navigation", "list"), move=True),
+    "list-end": row_of(["list"], inside=("group", "navigation"), act=("group", "navigation", "list"), move=True),
+    "landmark-end": row_of(["navigation", "group"], inside=("group",), act=("group", "navigation")),
+    "text": row_of(["selectable text"], inside=("group",), act=("group",)),
+}
+MAY_SAY = {
+    "good-material": GOOD,
+    "good-cupertino": GOOD,
+    # The current page is one more button.
+    "bad-current-looks-only": {
+        **GOOD,
+        "current": row_of(BUTTON, "3 of 3", ("group", "navigation", "list"), ("group", "navigation", "list"), click=True),
+    },
+    # No landmark: nothing is in a navigation.
+    "bad-no-landmark": {
+        "title": row_of(["heading level 1"]),
+        "list": row_of(["list"], inside=("group",), act=("group", "list"), move=True),
+        "home": row_of(BUTTON, "1 of 3", ("group", "list"), ("group", "list"), click=True),
+        "garden": row_of(BUTTON, "2 of 3", ("group", "list"), ("group", "list"), click=True),
+        "current": row_of(["selectable text", "text"], "3 of 3", ("group", "list"), ("group", "list"), move=True),
+        "list-end": row_of(["list"], inside=("group",), act=("group", "list"), move=True),
+        "text": row_of(["selectable text"], inside=("group",), act=("group",)),
+    },
+}
+# Every role the hint pattern names by itself, and some by its one-word rest.
+ALL_ROLES = ["heading level 1", "heading level 2", "radio button", "pop up button", "menu button", "toggle button",
+             "disclosure triangle button", "tab button", "text field", "secure text field", "search field",
+             "search text field", "check box", "checkbox", "selectable text", "combo box", "list box", "menu item",
+             "menu bar", "tab group", "web area", "web content", "alert dialog", "button", "button, group", "group",
+             "list", "navigation", "text", "link", "slider", "switch", "tab", "dialog", "zebra"]
+PLACES = ["1 of 3", "2 of 3", "3 of 3", "3 of 5"]
+AROUND = ["group", "list", "navigation", "dialog", "alert dialog", "button", "zebra"]
+TARGETS = ["web area", "web content", "group", "list", "navigation", "tab group", "text", "selectable text", "button",
+           "heading", "dialog", "zebra"]
+# Said of no row: recorded on other controls, or made up.
 NEVER = ["To select or deselect this checkbox" + COMMAND, "To toggle this switch" + COMMAND,
          "To choose this menu item" + COMMAND, "To select this option" + COMMAND,
          "To start interacting with the slider, press Control-Option-Shift-Down Arrow.",
          # Recorded, and no hint that the pattern takes out: speech.
          "To enter text in this field, type.", "To close this menu, press Escape.",
-         # Made up.
-         "To stroke this zebra" + COMMAND, "To click this text" + COMMAND, "To click this group" + COMMAND,
-         "To click" + COMMAND, "To exit this button" + COMMAND, "To exit this dialog" + COMMAND,
-         "To click this button in this group" + COMMAND]
+         ZEBRA, "To click" + COMMAND, "To click this button in this group" + COMMAND]
+MORE = "Press Control-Option-Command-Slash to bring up the more content menu."
 
 
-def is_button(slug, row):
-    return row in ("home", "garden") or (slug, row) == ("bad-current-looks-only", "current")
+def claims_of(may):
+    """Every claim a hint can make, as [sentence, whether it may be said]."""
+    out = [[f"You are currently {on} a {role}{where}.", role in may["roles"]]
+           for role in ALL_ROLES for on, where in (("on", ""), ("in", ", inside of web content"))]
+    for role in may["roles"]:
+        if role == "button, group":
+            continue
+        out += [[f"You are currently on a {role}, {place}.", place == may["place"]] for place in PLACES]
+        out += [[f"You are currently on a {role}, inside of {where}.", True] for where in ("web content", "a web area")]
+        out += [[f"You are currently on a {role}, inside of a {where}.", where in may["inside"]] for where in AROUND]
+    for target in TARGETS:
+        out += [[f"To exit this {target}, press Control-Option-Shift-Up Arrow.", target == "web area" or target in may["act"]],
+                [f"To interact with items in this {target}, press Control-Option-Shift-Down Arrow.", target in may["act"]],
+                [f"To move between items in this {target}, press Control-Option-Right Arrow or Control-Option-Left Arrow.",
+                 may["move"] and target == "list"],
+                [f"To click this {target}{COMMAND}", may["click"] and target == "button"]]
+    return out + [[sentence, False] for sentence in NEVER] + [[MORE, True]]
+
+
+# Whole hints as committed recordings hold them, by the row they fit here.
+EXIT = " To exit this web area, press Control-Option-Shift-Up Arrow."
+RECORDED = {
+    "title": ["You are currently on a heading level 1.", "You are currently on a heading level 1, inside of web content." + EXIT],
+    "garden": ["You are currently on a button.", "You are currently on a button, inside of web content.",
+               "You are currently on a button. " + CLICK, "You are currently on a button, inside of web content. " + CLICK + EXIT,
+               "You are currently on a button, group. " + CLICK,
+               "You are currently on a button, group, inside of web content. " + CLICK + EXIT,
+               "You are currently in a group. To exit this group, press Control-Option-Shift-Up Arrow."],
+    "list-end": ["You are currently on a list, inside of web content. To move between items in this list, press "
+                 "Control-Option-Right Arrow or Control-Option-Left Arrow." + EXIT],
+    "landmark-end": ["You are currently on a group.", "You are currently in a group.",
+                     "You are currently on a group, inside of web content." + EXIT,
+                     "You are currently on a group, inside of web content. To interact with items in this group, press "
+                     "Control-Option-Shift-Down Arrow." + EXIT],
+    "text": ["You are currently on a selectable text.", "You are currently on a selectable text, inside of web content." + EXIT],
+}
 
 
 def own_hint(slug, row):
-    """A hint that names the role the row has."""
-    if is_button(slug, row):
-        return HINT
-    return f"You are currently on a {ROLE_OF[row]}, inside of web content." + LEAVE
+    """A hint that is true of the row."""
+    may = MAY_SAY[slug][row]
+    return HINT if may["click"] else f"You are currently on a {may['roles'][0]}, inside of web content." + LEAVE
 
 
 NOTIFICATION = "Claude, Done, all finished group To open the notifications menu, press Control-Option-N."
@@ -179,47 +245,21 @@ class WholePhrasesOnly(unittest.TestCase):
                 self.assertEqual(judge("good-material", "garden", [hint + " Garden button 2 of 3"]), "right")
                 self.assertEqual(judge("good-material", "garden", [hint + " Back button"]), "wrong")
 
-    def test_a_role_the_row_does_not_have_after_its_own_words_is_wrong(self):
-        calls = []
-        for slug in SLUGS:
-            for row, lists in EXPECTED[slug].items():
-                for role in NO_CONTROL + REFUSED:
-                    if is_button(slug, row):
-                        ok = role in ("button", "group")
-                    elif row in OPEN_ROWS:
-                        ok = role in NO_CONTROL
-                    else:
-                        ok = role == {"title": "heading level 1", "text": "selectable text"}[row]
-                    hint = f"You are currently on a {role}, inside of web content."
-                    calls += [[slug, row, own, hint, ok] for own, in lists]
+    def test_every_claim_on_every_row_of_every_example(self):
+        self.assertEqual({s: list(rows) for s, rows in MAY_SAY.items()}, {s: list(rows) for s, rows in EXPECTED.items()})
+        self.assert_each([[slug, row, own, sentence, ok] for slug, rows in MAY_SAY.items() for row, may in rows.items()
+                          for sentence, ok in claims_of(may) for own, in EXPECTED[slug][row]])
+
+    def test_the_recorded_hints_pass_and_not_those_of_a_dialog(self):
+        calls = [[slug, row, own, hint, True] for slug in SLUGS for row, hints in RECORDED.items() if row in EXPECTED[slug]
+                 for hint in hints for own, in EXPECTED[slug][row]]
+        calls.append(["good-material", "garden", "Garden button 2 of 3", "You are currently on a button, inside of a dialog. "
+                      + CLICK + " To exit this group, press Control-Option-Shift-Up Arrow.", False])
         self.assert_each(calls)
 
-    def test_every_recorded_sentence_on_how_to_act(self):
-        calls = []
-        for slug in SLUGS:
-            for row, lists in EXPECTED[slug].items():
-                button = is_button(slug, row)
-                sorted_ = [(h, True) for h in AROUND] + [(h, not button and row in OPEN_ROWS) for h in IN_LIST]
-                sorted_ += [(CLICK, button)] + [(h, False) for h in NEVER]
-                calls += [[slug, row, own, hint, ok] for hint, ok in sorted_ for own, in lists]
-        self.assert_each(calls)
-        # A notification's own is no hint of the page: never judged, and never right.
+    def test_a_notifications_own_sentence_is_never_right(self):
         menu = "To open the notifications menu, press Control-Option-N."
         self.assertEqual(judge("good-material", "current", ["Watering cans", menu]), "incomplete-notification")
-
-    def test_the_place_and_what_it_is_inside_of(self):
-        places = {"home": "1 of 3", "garden": "2 of 3", "current": "3 of 3"}
-        calls = []
-        for slug in SLUGS:
-            for row, lists in EXPECTED[slug].items():
-                role = "button" if is_button(slug, row) else ROLE_OF[row]
-                claims = [(f"{role}, {p}", places.get(row) == p) for p in ("1 of 3", "2 of 3", "3 of 3", "3 of 5")]
-                claims += [(f"{role}, inside of {where}", ok) for where, ok in
-                           [("web content", True), ("a web area", True), ("a group", True), ("a list", True),
-                            ("a navigation", True), ("a dialog", False), ("an alert dialog", False),
-                            ("a button", False), ("a zebra", False)]]
-                calls += [[slug, row, own, f"You are currently on a {claim}.", ok] for claim, ok in claims for own, in lists]
-        self.assert_each(calls)
 
     def assert_each(self, calls):
         """[slug, row, own words, sentence, whether it may follow them], in every way it can be heard."""
@@ -240,8 +280,8 @@ for (const [s, r, own, hint, ok] of %s) {
 console.log(JSON.stringify(out));""" % (json.dumps(calls), json.dumps(NOTIFICATION))))
         self.assertEqual(got, [])
 
-    def test_the_sorted_roles_are_all_the_pattern_names(self):
-        # A role added to the hint pattern has to be sorted here as well.
+    def test_the_roles_in_the_table_are_all_the_pattern_names(self):
+        # A role added to the hint pattern has to be added to ALL_ROLES as well.
         with open(WALKS) as f:
             self.assertIn(r"(?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|"
                           r"(?:secure )?text field|search (?:field|text field)|check ?box|selectable text|combo box|"
@@ -432,17 +472,23 @@ class TheWalkItself(WalkCase):
         self.assertIn("[late] You are currently on a button", first_line(got, "good-material", "current"))
 
     def test_a_contradicting_hint_and_then_a_failed_move(self):
-        for row in OPEN_ROWS:
-            following = list(EXPECTED["good-material"])[list(EXPECTED["good-material"]).index(row) + 1]
-            for own, in EXPECTED["good-material"][row]:
-                for hint in ("You are currently on a combo box, inside of web content.", CLICK, NEVER[7]):
-                    for says, during, fails in [([[own, 60], [hint, 160]], {}, row), ([[f"{own} {hint}", 60]], {}, row),
-                                                ([[own, 60], [hint, 160]], {}, following),
-                                                ([[own, 60]], {row: [[hint, 50]]}, following)]:
-                        with self.subTest(own=own, hint=hint, during=bool(during), fails=fails):
-                            got = walk(rows={row: says}, during=during, pageMs=400, failRow=fails)
-                            self.assertEqual(got["error"], "the command failed")
-                            self.assert_fails(got, "good-material", row)
+        combo = "You are currently on a combo box, inside of web content."
+        cases = [("good-material", row, hint) for row in ("landmark", "list", "current", "list-end", "landmark-end")
+                 for hint in (combo, CLICK, ZEBRA)]
+        # Codex, round 5.
+        cases += [("bad-no-landmark", "home", "You are currently on a button, inside of a navigation."),
+                  ("bad-no-landmark", "current", "To exit this navigation, press Control-Option-Shift-Up Arrow.")]
+        for slug, row, hint in cases:
+            rows = list(EXPECTED[slug])
+            following = rows[rows.index(row) + 1]
+            for own, in EXPECTED[slug][row]:
+                for says, during, fails in [([[own, 60], [hint, 160]], {}, row), ([[f"{own} {hint}", 60]], {}, row),
+                                            ([[own, 60], [hint, 160]], {}, following),
+                                            ([[own, 60]], {row: [[hint, 50]]}, following)]:
+                    with self.subTest(slug=slug, own=own, hint=hint, during=bool(during), fails=fails):
+                        got = walk(slug=slug, rows={row: says}, during=during, pageMs=400, failRow=fails)
+                        self.assertEqual(got["error"], "the command failed")
+                        self.assert_fails(got, slug, row)
 
     def test_a_wrong_reading(self):
         for row in ("title", "garden", "text"):

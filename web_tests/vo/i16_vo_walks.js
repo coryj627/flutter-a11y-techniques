@@ -38,6 +38,32 @@ import { withListener } from './listener.js';
 
 export const ALL = ['good-material', 'good-cupertino', 'bad-current-looks-only', 'bad-no-landmark'];
 
+/** The shop's pages, from the top down, and the line of text of each. */
+export const TEXTS = {
+  Home: 'Everything for a small garden.',
+  Garden: 'Tools, pots and seeds.',
+  'Watering cans': 'Three cans are in stock.',
+};
+
+/**
+ * The page `name` of `slug` in reading order, as "<role> <name>", two spaces
+ * deeper than what it is in. The web spec holds Chromium's tree to these
+ * lines (i16_breadcrumb.spec.js), and the judge takes from them what each
+ * stop is and what it is in, so that the two cannot disagree.
+ */
+export function treeOf(slug, name) {
+  const names = Object.keys(TEXTS);
+  const parents = names.slice(0, names.indexOf(name));
+  const current = slug === 'bad-current-looks-only' ? 'button' : 'text';
+  const items = [...parents.map((p) => `button ${p}`), `${current} ${name}`];
+  const list = ['list', ...items.flatMap((i) => ['  listitem', `    ${i}`])];
+  // The defect of bad-no-landmark: the list alone. The top page has no trail.
+  const trail = slug === 'bad-no-landmark' ? list : ['navigation Breadcrumb', ...list.map((l) => `  ${l}`)];
+  const body = [...(parents.length ? trail : []), `text ${TEXTS[name]}`];
+  // The scroll view the body is in is a group with no name.
+  return ['button Back', `heading ${name}`, 'group', ...body.map((l) => `  ${l}`)];
+}
+
 const TITLE = { title: 'heading level 1 Watering cans' };
 const LIST = {
   list: 'list 3 items',
@@ -152,49 +178,78 @@ export const heardOf = (phrases) => phrases.map(speech).filter((p) => p !== '');
 
 // What a hint may say after the row's own words. A hint sentence makes up to
 // four claims: the role under the cursor, its place in a set, what it is
-// inside of, and what can be done. Each is held to what is allowed, so that
-// one nobody thought of is wrong. The third kind of sentence, "Press ... to
-// bring up the more content menu.", makes none of them: F06 and F18 recorded
-// it on controls that have a description.
-//
-// The roles recorded for buttons, a heading and plain text.
-const BUTTON_ROLES = ['button', 'button, group', 'group'];
-const ROLES = {
-  title: ['heading level 1'],
-  home: BUTTON_ROLES,
-  garden: BUTTON_ROLES,
-  text: ['selectable text'],
-};
-// On the other rows no hint was recorded: only a role that is no control.
-// "empty group" is not here: the pattern above leaves its "group." as speech,
-// which is wrong, and on the current page it would be FL-315.
-const NO_CONTROL = '(?:selectable text|text|group|tab group|list|navigation|heading level \\d|web area|web content)';
-const rolesOf = (slug, row) => (slug === 'bad-current-looks-only' && row === 'current' ? BUTTON_ROLES : ROLES[row]);
-const PLACES = { home: '1 of 3', garden: '2 of 3', current: '3 of 3' };
-// Round every stop: no dialog, and no control.
-const INSIDE = /^(?:an? )?(?:web content|web area|group|list|navigation)$/;
-// What is round the stop, on any row (LESSONS 60 of the wave).
-const ROUND_ACTION = /^(?:exit this (?:web area|group)|interact with items in this group)$/;
-// "To move between items in this list" was recorded on the list and on its
-// end only (S08, probes/s08/voiceover-web-round4-fail.log.txt), never on a
-// button in a list (F14's bad-selected-tiles), so the rows in ROLES refuse it.
-const OPEN_ACTION = new RegExp(`^(?:exit|interact with items in|move between items in|start interacting with) (?:this|the) ${NO_CONTROL}$`);
+// inside of, and what can be done. Each is held to what is true of that row of
+// that example (LESSONS 63 of the wave), so that one nobody thought of is
+// wrong. Not judged: the keys a hint names, and the sentence "Press ... to
+// bring up the more content menu.", which makes none of the four claims (F06
+// and F18 recorded it on controls that have a description).
 
-/** Whether the hint `sentence` can be about `row` of `slug`. */
+/** The line of treeOf that each row's stop is. */
+const LINES = {
+  title: /^heading /,
+  landmark: /^navigation /,
+  list: /^list$/,
+  home: /^button Home$/,
+  garden: /^button Garden$/,
+  current: /^(?:button|text) Watering cans$/,
+  'list-end': /^list$/,
+  'landmark-end': /^navigation /,
+  text: new RegExp(`^text ${TEXTS['Watering cans'].replace('.', '\\.')}$`),
+};
+
+/** What the stop of `row` is, the group, landmark and list it is in, and its place in the list, from treeOf. */
+function stopOf(slug, row) {
+  const lines = treeOf(slug, 'Watering cans').map((line) => ({ depth: line.search(/\S/), text: line.trim() }));
+  const at = lines.findIndex(({ text }) => LINES[row].test(text));
+  const around = [];
+  let place = null;
+  for (let i = at - 1, depth = lines[at].depth; i >= 0; i--) {
+    if (lines[i].depth >= depth) continue;
+    ({ depth } = lines[i]);
+    if (lines[i].text === 'listitem') {
+      const items = lines.filter(({ text }) => text === 'listitem');
+      place = `${items.indexOf(lines[i]) + 1} of ${items.length}`;
+    } else around.push(lines[i].text.split(' ')[0]);
+  }
+  return { is: lines[at].text.split(' ')[0], around, place };
+}
+
+// The roles a hint may name on each kind of stop. Recorded: a button's, a
+// heading's, "selectable text", and "list" on a list's end (S08). Not heard
+// yet: "navigation"; "group" on a landmark, as on S09's named group; and
+// "text" on a text in a list. "group" on that text is not here: it would be
+// FL-315, as "empty group" would, which the pattern above leaves as speech.
+const ROLES = {
+  heading: ['heading level 1'],
+  button: ['button', 'button, group', 'group'],
+  text: ['selectable text'],
+  navigation: ['navigation', 'group'],
+  list: ['list'],
+};
+
+/** Whether the hint `sentence` is true of `row` of `slug`. */
 function fits(slug, row, sentence) {
-  const roles = rolesOf(slug, row);
+  const { is, around, place } = stopOf(slug, row);
+  const roles = is === 'text' && around.includes('list') ? [...ROLES.text, 'text'] : ROLES[is];
   const at = /^You are currently (?:on|in) an? (.+?)\.?$/.exec(sentence)?.[1];
   if (at !== undefined) {
     const [stop, inside] = at.split(', inside of ');
-    const place = /, (\d+ of \d+)/.exec(stop)?.[1];
-    const role = stop.replace(/, \d+ of \d+/, '');
-    return (roles ? roles.includes(role) : new RegExp(`^${NO_CONTROL}(?:, group)?$`).test(role))
-      && (place === undefined || place === PLACES[row])
-      && (inside === undefined || INSIDE.test(inside));
+    const said = /, (\d+ of \d+)/.exec(stop)?.[1];
+    return roles.includes(stop.replace(/, \d+ of \d+/, ''))
+      && (said === undefined || said === place)
+      && (inside === undefined || ['web content', 'web area', ...around].includes(inside.replace(/^an? /, '')));
   }
   const action = /^To (.+?), press /.exec(sentence)?.[1];
   if (action === undefined) return true; // the "more content" sentence
-  return ROUND_ACTION.test(action) || (roles ? roles === BUTTON_ROLES && action === 'click this button' : OPEN_ACTION.test(action));
+  if (action === 'click this button') return is === 'button';
+  // What the stop is in, and the landmark or the list on its own stops.
+  const targets = ['navigation', 'list'].includes(is) ? [...around, is] : around;
+  const [, verb, target] = /^(exit|interact with items in|move between items in) this (.+)$/.exec(action) ?? [];
+  if (verb === 'exit') return target === 'web area' || targets.includes(target);
+  if (verb === 'interact with items in') return targets.includes(target);
+  // Recorded on a list's end only (S08, probes/s08/voiceover-web-round4-fail.log.txt),
+  // and never on a button in a list (F14's bad-selected-tiles).
+  return verb === 'move between items in' && target === 'list' && targets.includes('list') && is !== 'button';
 }
 
 /**
@@ -393,7 +448,7 @@ export const observeOf = (page) => ({
     const shown = Object.keys(texts).filter((name) =>
       [...document.querySelectorAll('flt-semantics')].some((e) => e.textContent.trim() === texts[name]));
     return shown.join(' and ') || '(none)';
-  }, { Home: 'Everything for a small garden.', Garden: 'Tools, pots and seeds.', 'Watering cans': 'Three cans are in stock.' }),
+  }, TEXTS),
 });
 
 /**
