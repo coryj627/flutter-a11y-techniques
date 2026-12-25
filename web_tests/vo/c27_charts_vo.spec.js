@@ -1,9 +1,9 @@
 // L4 on web for C27 Charts: what VoiceOver on macOS says as its cursor
-// walks each example from the Back button to its last stop, and, once the
-// button has shown the other year, the good chart's points and the stale
-// ones again. Needs Guidepup's setup and macOS automation permissions on
-// the machine. Run through `python3 tool/voiceover_web.py C27`, which also
-// writes the transcript.
+// walks each example from the Back button to its last expected stop, and,
+// once the button has shown the other year, the good chart's points and the
+// stale ones again. Needs Guidepup's setup and macOS automation permissions
+// on the machine. Run through `python3 tool/voiceover_web.py C27`, which
+// also writes the transcript.
 //
 // The walk is walkAll in c27_vo_walks.js, given every call it awaits: the
 // start on Back, the moves, VoiceOver's reads, the polling waits and the
@@ -14,7 +14,7 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, EXPECTED, abortedRecord, isAfter, observeOf, rowsOf, slugOfWalk, walkAll } from './c27_vo_walks.js';
+import { ALL, EXPECTED, SENT, abortedRecord, isAfter, observeOf, rowsOf, slugOfWalk, walkAll } from './c27_vo_walks.js';
 
 const part = (page, slug, name) => page.locator(`[flt-semantics-identifier="c27-${slug}-${name}"]`);
 
@@ -45,11 +45,9 @@ for (const walk of ALL) {
         await page.getByRole('button', { name: 'Back' }).focus();
         await waitUntilQuiet(page, 2000, 10000);
       },
-      next: () => voiceOver.next(),
+      // Returns once the key is sent: the walk itself reads all that follows.
+      next: () => voiceOver.next(SENT),
       readPhrase: lastPhrase,
-      // What Guidepup logged while the move was awaited: read right after
-      // every move (c27_vo_walks.js, walkRow, loggedPhrases).
-      readLogged: () => voiceOver.lastSpokenPhrase(),
       wait: () => page.waitForTimeout(READ_EVERY_MS),
       observe: observeOf(page, walk),
     });
