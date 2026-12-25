@@ -93,23 +93,24 @@ export const STATE = {
  * `hints` the whole phrases of VoiceOver's own usage hint, accepted in that
  * row and nowhere else, and never counted as the announcement.
  *
- * Heard in I07's first recording (2026-12-25, Chromium; the page is in
- * docs/evidence/probes/i07/web-voiceover-first-recording.md), at each kind
- * of stop, the hints in their short form:
+ * Heard in I07's recording (2026-12-25, Chromium;
+ * docs/evidence/I07/voiceover-web.md), at each kind of stop, the hints in
+ * their short form:
  *   start    "Medium slider Text size group"; in bad-no-adjust "Smaller
  *            button group";
- *   change   "Large slider", and once, in good-cupertino, "Large" alone;
- *            in bad-stuck-step only "Medium slider" for giving focus again;
+ *   change   "Large slider"; in bad-stuck-step only "Medium slider", for
+ *            giving focus again;
  *   back     "Text size group"; in bad-no-adjust "Text size Medium";
  *   moves    "Large slider" or "Medium slider", "end of Text size group",
  *            "Smaller button", "Larger button", "Changes: 1" or "Changes: 0".
  *
- * The new value alone is how VoiceOver may announce a change while its
- * cursor stays on the slider: the person hears what the row is about, and
- * the start and the first move are judged for the role. So it is allowed in
- * the change of the three examples the key changes, and nowhere else. The
- * state must show the change too (judgeChange). The old value alone is
- * wrong, in bad-stuck-step as well.
+ * The new value alone, "Large", was heard once in each of the two failed
+ * recordings before it (docs/evidence/probes/i07/). It is how VoiceOver may
+ * announce a change while its cursor stays on the slider: the person hears
+ * what the row is about, and the start and the first move are judged for the
+ * role. So it is allowed in the change of the three examples the key
+ * changes, and nowhere else. The state must show the change too
+ * (judgeChange). The old value alone is wrong, in bad-stuck-step as well.
  *
  * Allowed, and not heard in that recording:
  * - "Smaller button" at bad-no-adjust's start: F12 and F16 were each
@@ -479,7 +480,7 @@ const heldOf = (judged, why) => (judged.verdict === 'wrong' ? judged : incomplet
  * Each row begins with speech_end.js's wait, and one more follows the last,
  * so what is said in it is the row before's, late. The change's comes before
  * focus is read, which can have left meanwhile (FL-127). There is none
- * between giving it again and the key: in both recordings focus had left
+ * between giving it again and the key: in all three recordings focus had left
  * before every key, so a wait there could lose it once more.
  *
  * Every observation is judged and held at once: each phrase, late or not,

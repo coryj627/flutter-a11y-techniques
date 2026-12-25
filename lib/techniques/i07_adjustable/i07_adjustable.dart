@@ -110,8 +110,8 @@ final i07Adjustable = Technique(
       title: 'Slider read as plain text',
       variant: ExampleVariant.cupertino,
       defect:
-          'The slider is read as text, "Text size, Medium": nothing says it '
-          'can be adjusted, and swiping up or down does not change it. '
+          'The slider is read as text, only its name and its value: nothing '
+          'says it can be adjusted, and swiping up or down does not change it. '
           'Not part of this defect: at Extra large its button Larger, and at '
           'Small its Smaller, is not reported as disabled, a limitation of '
           'the widget (FL-001).',

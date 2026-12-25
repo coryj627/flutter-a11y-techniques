@@ -1364,6 +1364,9 @@ yet), **Fixed in x.y** (verified on that version).
   (`web_tests/i07_adjustable.spec.js`, "the sliders"). Every node with an
   increase or decrease action is such an input, so on the web no adjustable
   control has a name, and this entry is why I07 is a limitation there.
+  Heard with VoiceOver in Chromium (`docs/evidence/I07/voiceover-web.md`):
+  "Medium slider Text size group" when the slider is given focus, "Text size
+  group" as a stop of its own, and at the slider only "Large slider".
 - Upstream issue: not searched yet (D25).
 
 ## FL-029
@@ -1867,7 +1870,8 @@ yet), **Fixed in x.y** (verified on that version).
   (`I07AdjustableTest`,
   `eachAdjustActionMovesItOneSizeAndItStopsAtTheEnds`).
 - Neither value reaches the web page: `aria-valuetext` is the current value
-  (I07's web test of `bad-next-value`).
+  (I07's web test of `bad-next-value`), and after a step VoiceOver in
+  Chromium said "Large slider" (`docs/evidence/I07/voiceover-web.md`).
 - Upstream issue: not searched yet (D25). This is probably intended.
 
 ## FL-039
@@ -2606,6 +2610,11 @@ yet), **Fixed in x.y** (verified on that version).
   says in the change's record when it had left the slider; it gives focus
   again only on a slider. On the radio group (`good-radio`) focus must
   not have moved, and the change is wrong if it has.
+- The same in I07 (2026-12-25, Chromium): in the web VoiceOver walk DOM focus
+  had left the slider before the key in all four slider walks, two Material
+  and two Cupertino, and was given again
+  (`docs/evidence/I07/voiceover-web.md`). VoiceOver called none of them
+  "dimmed".
 - Upstream issue: not searched yet (D25).
 
 ## FL-140

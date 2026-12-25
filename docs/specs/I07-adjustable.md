@@ -1,6 +1,7 @@
 # Spec: I07 Adjustable (increase / decrease)
 
-Status: Draft 1 (2026-12-24). Flutter pin: 3.47.5.
+Status: Draft 1 (2026-12-25), written with the build; every layer has passed.
+Flutter pin: 3.47.5. The web was measured in Chromium only.
 
 A control that a screen reader moves a step up or down in place: which
 Flutter widgets are one, how big a step is, and what is spoken after it.
@@ -28,7 +29,9 @@ do not build one.
 On the web Flutter makes every node with an increase or decrease action an
 `<input type="range" role="slider">` and leaves its label on the element
 around it, so no adjustable control has a name (R1), and no parameter
-changes that. This alone decides the status.
+changes that. VoiceOver in Chromium says the label as a group round the
+slider, "Text size group", and the slider itself is only "Large slider".
+This alone decides the status.
 
 The good examples meet other limitations there, with which the other
 requirements are still met: the numbers of the range in the page are
@@ -124,16 +127,16 @@ as measured on each platform (section 7).
 | Slug | Defect | Cause | Violates | Fails |
 | --- | --- | --- | --- | --- |
 | `bad-stuck-step` | A screen reader's swipe up or down and an arrow key do nothing: the size stays Medium. Only a tap or a drag changes it | `good-material` without `divisions`: a step is 0.15 or 0.3, and `onChanged` rounds it back | R4 (and R7, the same cause) | 4.1.2, 2.1.1 |
-| `bad-no-adjust` | It is read as text, "Text size, Medium": nothing says it can be adjusted, and a swipe does nothing | `good-cupertino`'s slider replaced in the semantics by `Semantics(label:, value:, excludeSemantics: true)`. The buttons still work | R3 (and R4, the same cause) | 4.1.2 |
+| `bad-no-adjust` | It is read as text, only its name and its value: nothing says it can be adjusted, and a swipe does nothing | `good-cupertino`'s slider replaced in the semantics by `Semantics(label:, value:, excludeSemantics: true)`. The buttons still work | R3 (and R4, the same cause) | 4.1.2 |
 | `bad-next-value` | On Android, after the adjust action TalkBack's swipe up sends, from Medium, the screen says "Large" and TalkBack says "67%" | `good-cupertino` with `value:` given, `increasedValue:` and `decreasedValue:` left out, so TalkBack speaks the slider's percentages ([FL-038](../flutter-limitations.md#fl-038)) | R5, R2 | 4.1.2 |
 
 Each is one of the good examples with one thing changed. On Android each
-has exactly one defect of its own. On iOS so have the first two, and `bad-next-value`
-has none: VoiceOver says the value the slider then has. On the web
-`bad-stuck-step` and `bad-next-value` have the widget's missing name
-(FL-028), which cannot be separated from them, and `bad-next-value`'s own
-defect is not there: the web never gets the next values. The defect texts
-say this.
+has exactly one defect of its own. On iOS and the web so have the first two,
+and `bad-next-value` has none: VoiceOver on iOS says the value the slider
+then has, and the web never gets the next values, so VoiceOver in Chromium
+reads it as it reads `good-cupertino`. On the web `bad-stuck-step` and
+`bad-next-value` also have the widget's missing name (FL-028), which cannot
+be separated from them. The defect texts say this.
 
 `bad-no-adjust` and `bad-next-value` also carry what their step buttons have
 in `good-cupertino`: at a limit the disabled button is not reported as
@@ -203,13 +206,14 @@ failure the attempt cannot be right, and what was heard still counts.
 
 Each command waits for VoiceOver's hint for the stop before, or a limit
 (`web_tests/vo/speech_end.js`), and the walk waits so once more after its last
-move. Without that wait the start lost its words in
-four attempts of the second recording
+move. Without that wait the start lost its words in four attempts of the
+second recording
 (`docs/evidence/probes/i07/web-voiceover-second-recording.md`). The one
 exception is the key where focus had been given again: it follows at once.
-Focus is read after the wait. In both recordings it had left the slider
+Focus is read after the wait. In all three recordings it had left the slider
 before every key, so a wait between giving it again and the key could lose it
-once more. In both, the new value was heard after every key that changed it.
+once more. In all three the new value was heard after every key that changed
+it.
 
 A row in which nothing was heard is wrong, but incomplete where the last
 phrase before it was a hint that it gives too (the change, after the start;
@@ -229,27 +233,29 @@ other phrase is wrong, and the record says that speech after the key was not
 shown. That VoiceOver reads the unchanged value after the key is then shown
 by the first move.
 
-**What the first recording heard** (2026-12-25, Chromium;
-`docs/evidence/probes/i07/web-voiceover-first-recording.md`), the hints in
-their short form:
+**What was heard** (2026-12-25, Chromium; `docs/evidence/I07/voiceover-web.md`),
+the hints in their short form:
 
 | Stop | Heard |
 | --- | --- |
 | start | "Medium slider Text size group"; in `bad-no-adjust` "Smaller button group" |
-| change | "Large slider", and once, in `good-cupertino`, "Large" alone; in `bad-stuck-step` only "Medium slider", for giving focus again |
+| change | "Large slider"; in `bad-stuck-step` only "Medium slider", for giving focus again |
 | back | "Text size group"; in `bad-no-adjust` "Text size Medium" |
-| moves | "Large slider" ("Medium slider" in `bad-stuck-step`), "end of Text size group", "Smaller button", "Larger button", the count |
+| moves | "Large slider" ("Medium slider" in `bad-stuck-step`) and "end of Text size group", but neither in `bad-no-adjust`; on the Cupertino ones "Smaller button" and "Larger button"; then "Changes: 1", or in `bad-stuck-step` and `bad-no-adjust` "Changes: 0" |
+
+`bad-next-value` was read as `good-cupertino` is, word for word.
 
 DOM focus had left the slider before every key (FL-127), and every key then
 arrived.
 
 **The new value alone, "Large", is allowed in the change**, of the three
-examples the key changes, and nowhere else. The recording failed on it once;
-the second heard it once too, in `bad-next-value`.
-VoiceOver may announce a change so while its cursor stays on the slider: the
-person hears what this row is about, and the start and the first move are
-judged for the role. The state must show the change as well. The old value alone,
-"Medium", is wrong after the key in all four.
+examples the key changes, and nowhere else. It was heard once in each of the
+two failed recordings (`docs/evidence/probes/i07/`), in `good-cupertino` and
+in `bad-next-value`; the first failed on it. VoiceOver may announce a change
+so while its cursor stays on the slider: the person hears what this row is
+about, and the start and the first move are judged for the role. The state
+must show the change as well. The old value alone, "Medium", is wrong after
+the key in all four.
 
 **Allowed, and not heard in that recording:**
 
@@ -306,15 +312,16 @@ Probe: `docs/evidence/probes/i07/` (README there). Transcripts:
 ### Requirement by platform
 
 Each cell names the test that drove it, on both good examples unless it
-says otherwise.
+says otherwise. The web is Chromium, its VoiceOver the walk of section 6
+(`docs/evidence/I07/voiceover-web.md`).
 
 | Req | Android | iOS | Web |
 | --- | --- | --- | --- |
-| R1 name | "Medium, Text size" (`everySliderIsASeekBar…`); TalkBack "Text size" (`talkBackWalk`) | label "Text size" (`testEverySettingHas…`); VoiceOver "Text size Medium adjustable" | **Not met**: the input has no name (web spec, "the sliders"; FL-028) |
-| R2 value in words | the same description; TalkBack "Medium" | value "Medium"; VoiceOver the same | `aria-valuetext` "Medium" |
-| R3 adjustable | `SeekBar` with both actions; TalkBack "Slider" and its adjust hint | VoiceOver "adjustable" (`testVoiceOverSpeech`) | `role="slider"` |
+| R1 name | "Medium, Text size" (`everySliderIsASeekBar…`); TalkBack "Text size" (`talkBackWalk`) | label "Text size" (`testEverySettingHas…`); VoiceOver "Text size Medium adjustable" | **Not met**: the input has no name (web spec, "the sliders"; FL-028); VoiceOver "Text size group" round it, and at the slider "Large slider" |
+| R2 value in words | the same description; TalkBack "Medium" | value "Medium"; VoiceOver the same | `aria-valuetext` "Medium"; VoiceOver "Medium slider Text size group" |
+| R3 adjustable | `SeekBar` with both actions; TalkBack "Slider" and its adjust hint | VoiceOver "adjustable" (`testVoiceOverSpeech`) | `role="slider"`; VoiceOver "slider" |
 | R4 a step, every value | `eachAdjustActionMovesItOneSize…` | VoiceOver's adjust gestures, through every size (`testVoiceOverSpeech`) | web spec, "each step through the input is one size" |
-| R5 the value after it | TalkBack "Large" and then "Medium", with focus kept (`talkBackWalk`, `-up`, `-down`) | VoiceOver "Large", "Medium" | `aria-valuetext` "Large" after the change |
+| R5 the value after it | TalkBack "Large" and then "Medium", with focus kept (`talkBackWalk`, `-up`, `-down`) | VoiceOver "Large", "Medium" | `aria-valuetext` "Large" after the change; VoiceOver "Large slider" after the Right arrow |
 | R6 the ends | `eachAdjustActionMovesItOneSize…`, past each end | one swipe past each end: "Extra large" and "Small" again, no change counted (`testVoiceOverSpeech`) | web spec, the same test |
 | R7 keyboard, `good-material` | two Tabs, then the arrow keys (`goodMaterial_tabReaches…`) | the same (`testGoodMaterialTab…`) | web spec, "the keyboard" |
 | R7 keyboard, `good-cupertino` | not the slider; Tab to the buttons, Space (`cupertino_tabGoesPast…`) | the same (`testCupertinoTab…`) | web spec, "the keyboard" (Space; Enter does nothing, FL-002) |

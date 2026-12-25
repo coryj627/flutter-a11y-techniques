@@ -253,7 +253,7 @@ class _BadStuckStepState extends State<BadStuckStep> with _TextSize {
 /// The slider of `good-cupertino` with its semantics replaced by a name and
 /// a value: `excludeSemantics` takes out the percentages, and the slider's
 /// role and its increase and decrease actions with them. A screen reader
-/// reads "Text size, Medium" as it reads text, and a swipe up or down does
+/// reads the name and the value as it reads text, and a swipe up or down does
 /// nothing. The buttons still work.
 class BadNoAdjust extends StatefulWidget {
   const BadNoAdjust({super.key});
