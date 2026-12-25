@@ -121,17 +121,20 @@ final class I15NavigationStructureUITests: XCTestCase, CountedTechniqueUITest {
     }
   }
 
-  /// Home, then Right twice and Left once, is Orders, and opens nothing
-  /// until Enter.
+  /// The third stop is Home: Right goes to Orders, which Enter opens (from
+  /// Orders it would be Account). Then Left goes back to Home, which Space
+  /// opens. Neither arrow opens anything.
   func testTheArrowKeysMoveBetweenTheDestinationsWithoutOpeningOne() {
     openApp("good-navigation-bar")
     for _ in 0..<3 { key(tab) }
     key(XCUIKeyboardKey.rightArrow.rawValue)
-    key(XCUIKeyboardKey.rightArrow.rawValue)
-    key(XCUIKeyboardKey.leftArrow.rawValue)
     XCTAssertTrue(element(labelled: Self.texts[0]).exists, "still on Home")
     key("\n")
     XCTAssertTrue(shows(1), "Enter on Orders")
+    key(XCUIKeyboardKey.leftArrow.rawValue)
+    XCTAssertTrue(element(labelled: Self.texts[1]).exists, "still on Orders")
+    key(" ")
+    XCTAssertTrue(shows(0), "Space on Home")
   }
 
   // L4. Five rows of the transcript for each example, all whole
@@ -150,10 +153,12 @@ final class I15NavigationStructureUITests: XCTestCase, CountedTechniqueUITest {
   //   stayed in its place in the bar.
   // - `<slug>-pass1`: the Orders screen, walked as the first. Two forms are
   //   right, and the row says which was heard: the whole screen, or the one
-  //   recorded, in which the new title is passed over (missed). Plain UIKit
-  //   does the same with XCUIVoiceOverService and with swipes
-  //   (docs/evidence/probes/i15/ios_change.txt), and what decides between
-  //   the two was not found.
+  //   recorded (missed), in which the new title is passed over, or in
+  //   bad-no-bypass the old title is met first and then the whole page.
+  //   Plain UIKit can pass over the title too, moving back from a bar below
+  //   the page (docs/evidence/probes/i15/ios_change.txt). It was not run on
+  //   this test's path, nor with the bar above the page, and what decides
+  //   between the two forms was not found.
   // - `<slug>-orders`: the same walk once more, always the whole screen. The
   //   title is a heading, and it is where the page starts.
 
@@ -193,7 +198,8 @@ final class I15NavigationStructureUITests: XCTestCase, CountedTechniqueUITest {
   /// Which of the two right forms the first walk has, or nil.
   static func firstForm(_ slug: String, _ walk: Walk) -> String? {
     if walk == whole(slug) { return "the whole page" }
-    return walk == missed(slug) ? "the new title passed over" : nil
+    guard walk == missed(slug) else { return nil }
+    return slug == "bad-no-bypass" ? "the old title, then the whole page" : "the new title passed over"
   }
 
   /// One move forward and one back from Orders' place once Orders is open.
@@ -251,12 +257,20 @@ final class I15NavigationStructureUITests: XCTestCase, CountedTechniqueUITest {
       ])
   }
 
+  func testWhatTheOtherFirstFormIsCalled() {
+    XCTAssertEqual(
+      Self.slugs.map { Self.firstForm($0, Self.missed($0)) },
+      [
+        "the new title passed over", "the new title passed over", "the new title passed over",
+        "the old title, then the whole page",
+      ])
+  }
+
   /// The first walk has two right forms and no third; the second has one.
   func testTheWalksOnOrdersAreJudgedWhole() {
     for slug in Self.slugs {
       let whole = Self.whole(slug), missed = Self.missed(slug)
       XCTAssertEqual(Self.firstForm(slug, whole), "the whole page")
-      XCTAssertEqual(Self.firstForm(slug, missed), "the new title passed over")
       XCTAssertNotEqual(missed, whole, "\(slug): the title missing on the second walk")
       let title = whole.stops.firstIndex(of: slug == "bad-no-bypass" ? "Orders" : "Orders Heading")!
       var wrong: [Walk] = [Walk(reachedBack: !whole.reachedBack, stops: whole.stops)]

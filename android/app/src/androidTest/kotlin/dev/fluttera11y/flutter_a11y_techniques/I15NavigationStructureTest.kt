@@ -129,15 +129,109 @@ class I15NavigationStructureTest : TechniqueTest("I15") {
 
     private fun key(name: String) = device.executeShellCommand("input keyevent KEYCODE_$name")
 
-    /** The name of what has keyboard focus, or "(none)". */
-    private fun focus(): String =
-        everywhere().firstOrNull { it.isFocused && label(it).isNotEmpty() }?.let { label(it) } ?: "(none)"
+    /** The names of the nodes with keyboard focus in one read of the screen. */
+    private fun focused(): List<String> =
+        everywhere().filter { it.isFocused && label(it).isNotEmpty() }.map { label(it) }
 
-    /** Presses [name] and waits up to 3 seconds for focus on [expected]. */
+    /** The one name in [focused], or "(none)". Fails if two nodes have focus. */
+    private fun only(what: String, focused: List<String>): String {
+        assertTrue("$what: nodes with focus: $focused", focused.size <= 1)
+        return focused.singleOrNull() ?: "(none)"
+    }
+
+    /**
+     * Where focus is after a key that must move it from [from] to [to], as
+     * C14's test reads it. A read takes the nodes one by one, so one made
+     * during the move can find focus on both (seen on the CI emulator, API
+     * 35). That pair, and no other, is read again; if it is still there
+     * after [ms], both really have focus, and it fails.
+     */
+    private fun afterMove(
+        what: String, from: String, to: String, ms: Long = 3_000, read: () -> List<String> = ::focused,
+    ): String {
+        val end = System.currentTimeMillis() + ms
+        while (true) {
+            val late = System.currentTimeMillis() >= end
+            val focused = read()
+            val moving = focused.size == 2 && focused.toSet() == setOf(from, to)
+            if (late || !moving) {
+                val now = only(what, focused)
+                if (late || now == to) return now
+            }
+            Thread.sleep(100)
+        }
+    }
+
+    /**
+     * Where focus is after a page opened, which must not move it. Its place
+     * can get another name ([to]) a little later than the page its text, so
+     * it is waited for; two nodes with focus fail at once.
+     */
+    private fun afterStay(
+        what: String, to: String, ms: Long = 3_000, read: () -> List<String> = ::focused,
+    ): String {
+        val end = System.currentTimeMillis() + ms
+        while (true) {
+            val late = System.currentTimeMillis() >= end
+            val now = only(what, read())
+            if (late || now == to) return now
+            Thread.sleep(100)
+        }
+    }
+
+    /** What the two above make of reads that were made up; the last one stays. */
+    @Test
+    fun howFocusIsRead() {
+        fun reads(vararg all: List<String>): () -> List<String> {
+            var i = 0
+            return { all[minOf(i++, all.size - 1)] }
+        }
+        fun fails(what: String, run: () -> String) {
+            val got = try { run() } catch (e: AssertionError) { return }
+            throw AssertionError("$what was taken for \"$got\"")
+        }
+        val a = listOf("A"); val b = listOf("B"); val c = listOf("C"); val none = listOf<String>()
+        fun move(vararg all: List<String>) = afterMove("move", "A", "B", 500, reads(*all))
+        fun stay(vararg all: List<String>) = afterStay("stay", "B", 500, reads(*all))
+        assertEquals("B", move(b))
+        assertEquals("B", move(a, a + b, b + a, b))
+        assertEquals("B", move(none, b))
+        assertEquals("a key that did nothing", "A", move(a))
+        assertEquals("a key that went elsewhere", "C", move(a, c))
+        assertEquals("(none)", move(none))
+        fails("focus on both for good") { move(a + b) }
+        fails("focus on the new one and a third, then right") { move(b + c, b) }
+        fails("focus on the old one and a third, then right") { move(a + c, b) }
+        fails("three nodes, then right") { move(a + b + c, b) }
+        fails("two of the same name, then right") { move(b + b, b) }
+        assertEquals("B", stay(b))
+        assertEquals("the place's name follows", "B", stay(a, b))
+        assertEquals("A", stay(a))
+        fails("two for a moment, where focus stays") { stay(a + b, b) }
+    }
+
+    /** Presses [name], which must move focus to [expected]. */
     private fun press(what: String, name: String, expected: String) {
+        val from = only(what, focused())
         key(name)
-        waitFor(3_000) { focus() == expected }
-        assertEquals("$what: $name", expected, focus())
+        assertEquals("$what: $name", expected, afterMove("$what: $name", from, expected))
+    }
+
+    /**
+     * From the opened app to Back, the first stop. The first Tab can be taken
+     * by the window (the probe), so Tab is pressed at most three times, each
+     * given 3 seconds: one pressed too soon would go past Back.
+     */
+    private fun tabToBack(slug: String) {
+        var now = only(slug, focused())
+        var pressed = 0
+        while (now != "Back" && pressed < 3) {
+            key("TAB")
+            pressed++
+            now = afterMove("$slug: Tab", now, "Back")
+        }
+        Log.i("I15", "$slug: Back had focus after $pressed Tab")
+        assertEquals("$slug: Tab", "Back", now)
     }
 
     private fun stops(slug: String) =
@@ -149,30 +243,19 @@ class I15NavigationStructureTest : TechniqueTest("I15") {
             openApp(slug)
             val stops = stops(slug)
             val first = if (slug == "bad-no-bypass") listOf("Back") else listOf("Back", ACTIONS[0])
-            // The first Tab can be taken by the window (the probe): press
-            // until Back has focus, at most three times.
-            var pressed = 0
-            while (focus() != "Back" && pressed < 3) {
-                key("TAB")
-                pressed++
-                waitFor(1_500) { focus() == "Back" }
-            }
-            Log.i("I15", "$slug: Back had focus after $pressed Tab")
-            assertEquals("$slug: Tab", "Back", focus())
+            tabToBack(slug)
             for (stop in (first + stops).drop(1).takeWhile { it != stops[2] }) press(slug, "TAB", stop)
             // On Orders: Enter opens it, and focus stays where it was.
             key("ENTER")
             waitForPage("$slug, Enter", 1)
             val after = if (slug == "bad-order-changes") "Home Tab 2 of 3" else stops[1]
-            waitFor(3_000) { focus() == after }
-            assertEquals("$slug: focus after Enter", after, focus())
+            assertEquals("$slug: focus after Enter", after, afterStay("$slug: Enter", after))
             press("$slug, Orders", "TAB", stops[2])
             key("SPACE")
             waitForPage("$slug, Space", 2)
             // On round to Back: nothing else on the screen is a stop.
             val account = if (slug == "bad-order-changes") "Orders Tab 3 of 3" else stops[2]
-            waitFor(3_000) { focus() == account }
-            assertEquals("$slug: focus after Space", account, focus())
+            assertEquals("$slug: focus after Space", account, afterStay("$slug: Space", account))
             if (slug == "bad-no-bypass") press("$slug, Account", "TAB", ACTIONS[2])
             press("$slug, Account", "TAB", "Back")
         }
@@ -182,12 +265,9 @@ class I15NavigationStructureTest : TechniqueTest("I15") {
     fun theArrowKeysMoveBetweenTheDestinationsWithoutOpeningOne() {
         openApp("good-navigation-bar")
         val stops = stops("good-navigation-bar")
-        for (i in 0 until 5) {
-            if (focus() == stops[0]) break
-            key("TAB")
-            waitFor(1_500) { focus() == stops[0] }
-        }
-        assertEquals("Tab reached Home", stops[0], focus())
+        tabToBack("good-navigation-bar")
+        press("arrows", "TAB", ACTIONS[0])
+        press("arrows", "TAB", stops[0])
         press("arrows", "DPAD_RIGHT", stops[1])
         press("arrows", "DPAD_RIGHT", stops[2])
         press("arrows", "DPAD_LEFT", stops[1])
