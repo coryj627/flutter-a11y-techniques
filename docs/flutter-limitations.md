@@ -959,8 +959,10 @@ yet), **Fixed in x.y** (verified on that version).
   trail") and `web_tests/i16_breadcrumb.spec.js` ("the landmark"). On the
   web `Semantics(role: SemanticsRole.navigation, label: 'Breadcrumb')`
   round a list of buttons is `role="navigation"` with that name, and no Tab
-  stop (p01). The label with no role is a `role="group"` (p09), the role
-  with no label a landmark with no name (p08).
+  stop (p01). VoiceOver in Chromium says "Breadcrumb navigation" before the
+  list and "end of Breadcrumb navigation" after it (2026-12-25,
+  `docs/evidence/I16/voiceover-web.md`). The label with no role is a
+  `role="group"` (p09), the role with no label a landmark with no name (p08).
   - A page can have this landmark and another, such as a main navigation
     bar's. Flutter's debug check then asks for a label on each: "navigation
     landmark role should have a unique label" (I16's widget tests, "a second
@@ -3569,7 +3571,8 @@ yet), **Fixed in x.y** (verified on that version).
   the empty handler and the link is not followed. Not covered: any screen
   reader, how focus looks, Android and iOS, and the Widgetbook.
 - Also met by I16 Breadcrumb, whose crumbs should be links and are buttons:
-  the reason for its limitation on the web.
+  the reason for its limitation on the web. VoiceOver in Chromium says "Home
+  button 1 of 3" (2026-12-25, `docs/evidence/I16/voiceover-web.md`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-240
@@ -5801,18 +5804,18 @@ yet), **Fixed in x.y** (verified on that version).
   and its place twice.
 - WCAG: none claimed. The item's name, its role, and its place are
   conveyed; the extra words are noise, not a missing relationship.
-- Workaround: none tried with a recording. A list item that holds a
-  node of its own does hold an element in the page (the probe's p26, a
-  `MergeSemantics` row inside the item, is a list item holding a text
-  element, `web.txt`); whether VoiceOver reads that without "empty group"
-  was not recorded.
-- I16's list items (2026-12-24) avoid it: with `explicitChildNodes: true`
-  on the item, a text in it is an element inside the `listitem`, which has
-  no `aria-label` (`docs/evidence/probes/i16/web.txt`, p01; the merged one is
-  p02). Asserted by `web_tests/i16_breadcrumb.spec.js` ("the current page").
-  VoiceOver on the web said "Watering cans 3 of 3" for it, and no group, in
-  I16's first recording, which failed for other reasons
-  (`docs/evidence/probes/i16/web-voiceover-first-recording.md`).
+- Workaround, recorded in Chromium only: `explicitChildNodes: true` on the
+  list item, which I16 Breadcrumb uses for its current page, the last item of
+  a list whose other two hold buttons. The text is then an element inside the
+  `listitem`, which has no `aria-label` (`docs/evidence/probes/i16/web.txt`,
+  p01; the merged one is p02), asserted by `web_tests/i16_breadcrumb.spec.js`
+  ("the current page"). VoiceOver said "Watering cans 3 of 3", then "You are
+  currently on a selectable list item.", and no "group", in the three examples
+  that have the text (2026-12-25, `docs/evidence/I16/voiceover-web.md`). Not
+  recorded: WebKit, a list of texts alone, and S08's examples made this way.
+  The S08 probe's p26, a `MergeSemantics` row inside the item, is a list item
+  holding a text element too (`web.txt`); what VoiceOver says of it was not
+  recorded.
 - Upstream issue: not searched yet (D25).
 
 ## FL-320

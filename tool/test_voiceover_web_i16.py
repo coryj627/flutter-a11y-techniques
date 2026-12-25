@@ -22,6 +22,7 @@ from test_voiceover_web_attempt_records import NODE, VO, generate, result, retri
 from test_vo_listener import STAND_IN  # noqa: E402
 
 WALKS = os.path.join(VO, "i16_vo_walks.js")
+TRANSCRIPT = os.path.join(VO, "..", "..", "docs", "evidence", "I16", "voiceover-web.md")
 FIRST = os.path.join(VO, "..", "..", "docs", "evidence", "probes", "i16", "web-voiceover-first-recording.md")
 HINT = "You are currently on a button. To click this button, press Control-Option-Space."
 # Hints that committed recordings hold, in both their forms.
@@ -289,6 +290,19 @@ class WholePhrasesOnly(unittest.TestCase):
         self.assertEqual((len(calls), was.count("wrong")), (9 * 3 + 7 + 2 * 2 * 9, 3 + 2 * 2))
         got = json.loads(node(f"console.log(JSON.stringify({json.dumps(calls)}.map((c) => w.judge(...c).verdict)));"))
         self.assertEqual([(c, v) for c, v in zip(calls, got) if v != "right"], [])
+
+    def test_the_committed_transcript_judged_again(self):
+        with open(TRANSCRIPT, encoding="utf-8") as f:
+            text = f.read()
+        self.assertTrue(result(text).startswith("Result: PASS"), result(text))
+        rows = re.findall(r"^\| `([a-z-]+)` \| (.+) \[page: Watering cans\] \(right: as expected\) \|$", text, re.M)
+        keys = {f"{slug}-{row}": (slug, row) for slug in SLUGS for row in EXPECTED[slug]}
+        self.assertEqual([key for key, _ in rows], list(keys))
+        self.assertEqual(len(re.findall(r"^\| `", text, re.M)), len(rows))
+        for key, spoken in rows:
+            with self.subTest(key):
+                self.assertNotIn("[", spoken)
+                self.assertEqual(judge(*keys[key], spoken.split(" / ")), "right")
 
     def test_a_notifications_own_sentence_is_never_right(self):
         menu = "To open the notifications menu, press Control-Option-N."

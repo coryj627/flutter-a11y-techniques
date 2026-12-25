@@ -1,8 +1,8 @@
 # Spec: I16 Breadcrumb
 
 Status: Draft 1 (2026-12-24), written with the build. Wave 8. Flutter
-pin: 3.47.5. The first recording of VoiceOver on the web failed and is to be
-made again (section 6.1).
+pin: 3.47.5. VoiceOver on the web was recorded on 2026-12-25, in Chromium
+only, and passed (section 6.1).
 
 A breadcrumb trail shows the way down to the current page and is a short way
 up. This technique is about the trail as a whole: what says that it is one,
@@ -38,9 +38,13 @@ signs between the names are not read.
   because its good links are kept as flagged custom solutions
   ([the register](../custom-solutions.md#c03-stand-alone-link)), and I16 has
   no custom example, so here the shortfall of Flutter's own widgets is a
-  limitation. The status rests on this one requirement. The landmark, its
-  name, the list, the order and the Tab key work. `good-cupertino` also meets
-  a limitation of its buttons: Enter does nothing
+  limitation. The status rests on this one requirement. It is heard:
+  VoiceOver says "Home button 1 of 3" and "Garden button 2 of 3", and "link"
+  nowhere ([the recording](../evidence/I16/voiceover-web.md)). The rest works:
+  it says "Breadcrumb navigation", "list 3 items", "Watering cans 3 of 3" for
+  the current page, "end of list" and "end of Breadcrumb navigation", in that
+  order, and the Tab key works. All of this was measured in Chromium only.
+  `good-cupertino` also meets a limitation of its buttons: Enter does nothing
   ([FL-002](../flutter-limitations.md#fl-002)).
 - **Android.** Every requirement counted there is met (section 4). TalkBack
   reads the name "Breadcrumb", "In list", each crumb as a button and the
@@ -247,14 +251,18 @@ top page and has no trail.
 where you are", and the tree has a button like the others. Whether that
 fails 1.3.1 is not settled. The crumb is the last item of the list, and the
 page's level 1 heading has the same name, so the current page can be found
-out from the tree. C03 argues its unsettled cases the same way. What it does
+out from the tree. VoiceOver in Chromium says "Watering cans button 3 of 3"
+for it, and then how to click the button. In the good examples it says
+"Watering cans 3 of 3", and then "You are currently on a selectable list
+item." C03 argues its unsettled cases the same way. What it does
 break is the pattern: the APG and G65 both want the current page marked where
 it is a control. Pressing it does nothing, since it goes to the page it is
 on.
 
 **`bad-no-landmark`** keeps the list and everything else. A list of two
-buttons and a word does not say what it is a list of. The chevrons and the
-place under the title do, to someone who sees them.
+buttons and a word does not say what it is a list of: VoiceOver in Chromium
+goes from the title to "list 3 items". The chevrons and the place under the
+title do, to someone who sees them.
 
 ### Not built
 
@@ -279,14 +287,19 @@ place under the title do, to someone who sees them.
 | L3 iOS | The same, with the keyboard shown by what opens. |
 | L4 TalkBack | On the deepest page: title, the landmark's name, each crumb, the current page, the text. Whole utterances (STRICT); no "Double-tap to activate" on a current page that is text. |
 | L4 VoiceOver iOS | The deepest page, every stop from the title to the end, whole. |
-| L4 VoiceOver web (first recording failed, to be made again) | Section 6.1. |
+| L4 VoiceOver web (Chromium only) | The deepest page, every stop from the title to the page's line of text, whole: section 6.1. |
 
 ### 6.1 Web VoiceOver rows: required and allowed
 
-**Recorded once, on 2026-12-25, and failed:** the
-[first recording](../evidence/probes/i16/web-voiceover-first-recording.md).
-Every required phrase below was heard in it, in all six walks that were made,
-and every other form that had been expected is gone. It failed for two things:
+**Recorded on 2026-12-25, in Chromium only, and passed:**
+[the transcript](../evidence/I16/voiceover-web.md). All 34 rows of the four
+examples were right at the first attempt.
+
+A [first recording](../evidence/probes/i16/web-voiceover-first-recording.md)
+of the same day failed. In both VoiceOver said the same at every row, hints
+included. Every required phrase below was heard in all six walks of the first
+one, and every other form that had been expected is gone. It failed for two
+things:
 
 - **A hint that was not allowed**, "You are currently on a selectable list
   item.", on the current page where it is text. It is now, there and nowhere
@@ -298,7 +311,8 @@ and every other form that had been expected is gone. It failed for two things:
   is now moved off Back before the start, and Back is looked for by a name
   that holds with the tooltip open, for ten seconds.
 
-No status in this technique rests on this table.
+The web's status rests on the crumbs being buttons (section 2). The web spec
+holds that in Chromium's tree, and this recording has it in speech.
 
 Chromium only. The walk starts with DOM focus on Back and moves with
 `voiceOver.next({ capture: false })` from stop to stop, one move a row, to the
@@ -338,8 +352,8 @@ incomplete, never right. The record of a silent row shows what was read last
 before its move, as "[before]". The landmark's name is required on the way in
 and on the way out.
 
-Every role a hint may name is one that a recording has: those of the first
-recording, and for a button "button, group" (S06) and "group" (C11).
+Every role a hint may name is one that a recording has: those of I16's own
+two recordings, and for a button "button, group" (S06) and "group" (C11).
 "selectable text" on the current page is what VoiceOver says of any other text.
 What a hint may say the stop is in, and what may be left or moved in, follows
 from the tree. Of these, recordings hold "inside of web content", leaving the
@@ -366,7 +380,8 @@ The probe is in
   is only the `aria-label` of an empty `listitem` (p02), the shape VoiceOver
   read as "empty group" in S08
   ([FL-315](../flutter-limitations.md#fl-315)). With it the text is an
-  element inside the item (p01). TalkBack and VoiceOver on iOS read both the
+  element inside the item (p01), and VoiceOver in Chromium says "Watering
+  cans 3 of 3" and no "group". TalkBack and VoiceOver on iOS read both the
   same.
 - **`isSemanticButton`** ([FL-221](../flutter-limitations.md#fl-221)).
   `TextButton` has a documented parameter that takes its button flag away.
@@ -383,17 +398,19 @@ The probe is in
   Watering cans" and VoiceOver on iOS "selected Watering cans": no empty group
   and no extra stop, and a word for a choice, which this is not. It is left
   out. On the web only its attribute was read.
-- **The list** is heard in TalkBack alone: "In list" on the first crumb and
-  "Out of list" after the last (p01), and neither without it (p21).
+- **The list**, on the phones, is heard in TalkBack alone: "In list" on the
+  first crumb and "Out of list" after the last (p01), and neither without it
+  (p21). On the web VoiceOver says "list 3 items", each crumb's place in it
+  and "end of list".
 - **A second navigation landmark** must have a name as well: Flutter's debug
   check fails if one has none. A release build shows both (p22).
 - **While Back's tooltip shows**, Back's name in Chromium is "Back" twice. It
   is the app bar's button, not part of the trail; the tests move the mouse
   away.
 
-**Not done yet.** A passing recording of web VoiceOver. A long trail that is
-shortened in the middle. How well keyboard focus shows on a crumb (V14 has the
-measure).
+**Not done yet.** VoiceOver on the web in a browser other than Chromium. A
+long trail that is shortened in the middle. How well keyboard focus shows on a
+crumb (V14 has the measure).
 
 ## 8. Decisions
 

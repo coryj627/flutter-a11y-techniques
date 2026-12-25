@@ -32,10 +32,12 @@ final i16Breadcrumb = Technique(
     AppPlatform.web: PlatformStatus.limitation(
       'No Flutter widget makes a link (limitation FL-221), and there is no '
       'breadcrumb widget (FL-840), so the crumbs are buttons. A link can be '
-      'made by hand with Semantics(link: true, linkUrl:), as C03 does. The '
-      'landmark, its name, the list, the order and the Tab key work. The '
+      'made by hand with Semantics(link: true, linkUrl:), as C03 does. '
+      'VoiceOver in Chromium says "Home button 1 of 3". The rest works: it '
+      'says "Breadcrumb navigation", "list 3 items" and the current page as '
+      '"Watering cans 3 of 3", in order, and the Tab key works. The '
       'Cupertino example also meets a limitation of its buttons: Enter does '
-      'nothing (FL-002).',
+      'nothing (FL-002). Other browsers were not measured.',
     ),
   },
   wcag: const [

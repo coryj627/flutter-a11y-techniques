@@ -66,7 +66,8 @@ How each platform was looked at, and the raw output:
 - `web-voiceover-first-recording.md` is not of the probe app: it is the first
   recording of I16's own web VoiceOver walk (2026-12-25), which failed. The
   hint "You are currently on a selectable list item." was not yet allowed, and
-  three attempts stopped on the tooltip of Back before their first row.
+  three attempts stopped on the tooltip of Back before their first row. The
+  next one, of the same day, passed: `docs/evidence/I16/voiceover-web.md`.
 
 What was not measured of the probe app: VoiceOver on the web.
 
