@@ -691,6 +691,25 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     }
   });
 
+  test('bad-focus-lost: where VoiceOver ends is judged over the late speech too, and only to make a step worse', () => {
+    const late = (phrases, after) => judge('bad-focus-lost', 'step', phrases, { state: other, late: after });
+    for (const p of ['Lake loop group', 'end of Fern walk group']) {
+      for (const after of [[p], [HINT, p], [p, HINT], ['Back', p], [NOTIFICATION, p], [p, NOTIFICATION]]) {
+        const got = late(['Back button', said, tip], after);
+        expect(got.verdict, after.join(' / ')).toBe('incomplete');
+        expect(got.reason, after.join(' / ')).toBe(after.includes(NOTIFICATION) ? 'a notification was heard, record again' : 'where VoiceOver ended was not heard');
+      }
+    }
+    // The end that is told is the last one.
+    expect(late([said, tip], ['Back', HINT])).toEqual({ verdict: 'right', reason: 'focus is on another trail\'s button; VoiceOver said the new place, and ended on "Back"' });
+    expect(late([said, tip], ['end of Fern walk group', read])).toEqual({ verdict: 'right', reason: `focus is on another trail's button; VoiceOver said the new place, and ended on "${read}"` });
+    for (const after of [[HINT], [NOTIFICATION], []]) expect(late([said, tip], after).verdict).toBe('right');
+    // It supplies nothing, and what is wrong stays wrong.
+    expect(late([said], [read]).verdict).toBe('incomplete');
+    expect(late([read], [said, tip]).verdict).toBe('incomplete');
+    expect(late([said, tip], ['Move Fern walk up button']).verdict).toBe('wrong');
+  });
+
   test('the good examples: the top of the page is wrong in every row', () => {
     for (const slug of GOOD) {
       for (const [key, row] of Object.entries(ROWS[slug])) {
@@ -908,6 +927,8 @@ test.describe('the web VoiceOver judge, on made-up phrases', () => {
     expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: ['Move Lake loop down button'] })).toBe('wrong');
     expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: [HINT] })).toBe('right');
     expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: [NOTIFICATION] })).toBe('right');
+    // Read together with something else, a notification may hide what that was.
+    expect(verdict('good-material', 'button', ['Move Lake loop down button'], { late: [`Move Lake loop down ${NOTIFICATION}`] })).toBe('incomplete');
   });
 
   test('a walk reads every trail and no control', () => {

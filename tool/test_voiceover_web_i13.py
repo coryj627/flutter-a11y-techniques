@@ -12,6 +12,7 @@ tool/test_voiceover_web_attempt_records.py, whose helpers are used. That the
 listener loses no phrase is tested in tool/test_vo_listener.py."""
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -74,6 +75,8 @@ LONGEST = {
         "heading level 2 Example", "Plan your Saturday. Drag a trail to the other list by its handle.",
         "heading level 3 Ideas", *_TRAILS[:3], "heading level 3 Saturday", _TRAILS[3], "Nothing moved yet"]},
 }
+with open(os.path.join(VO, "i13_vo_walks.js")) as _walks:
+    TIME_LIMIT = int(re.search(r"^export const TIME_LIMIT = (\d+) \* 60 \* 1000;$", _walks.read(), re.M)[1]) * 60_000
 ROWS = [(slug, key) for slug, rows in RIGHT.items() for key in rows]
 
 # One scenario: `says`, the rows whose reading is not RIGHT's; `after`, ms
@@ -121,7 +124,7 @@ async function run(more = {}, retry = 0, says = { ...sc.right, ...sc.says }, lat
     phrases.forEach((p, i) => vo.say(p, (sc.after ?? 150) + i * (sc.gap ?? 900)));
     const last = key !== 'walk' || moved === says.walk.length - 1;
     if (key === 'walk' && phrases.length > 0) vo.say(__TEXT_HINT__, (sc.after ?? 150) + (sc.gap ?? 900));
-    if (late[key] !== undefined && last) vo.say(late[key], (MS[key] ?? 3000) + 300);
+    if (late[key] !== undefined && last) vo.say(late[key], sc.lateAt ?? (MS[key] ?? 3000) + 300);
     if (sc.failsAfter === key && retry === 0) throw new Error('AppleScript failed');
   }, 100);
   let error = null; let results = null;
@@ -234,7 +237,7 @@ import { limitFor, speechEnd } from __SPEECH_END__;
 __STAND_IN__
 const HINT_MS = 1600;
 const TEXT = __TEXT_HINT__;
-async function run({ slug, right, after = 2600, skip = null, hints = true }) {
+async function run({ slug, right, after = 2600, skip = null, hints = true, silent = {} }) {
   const vo = standIn();
   const early = []; const sent = []; const waits = []; const notes = [];
   let pending = []; let until = 0; let waited = 0; let moved = -1; let noted = false;
@@ -269,7 +272,12 @@ async function run({ slug, right, after = 2600, skip = null, hints = true }) {
     browser: 'chromium', slug, log: { hold: () => {}, print: (l) => lines.push(l) }, now: vo.now, wait: vo.wait, end, focus,
     click: command('click', () => ['heading level 2 Example, and a long name after it for a long wait', TEXT]),
     activate: command('activate', () => right.step),
-    next: command('next', () => [...right.walk.slice(++moved, moved + 1), TEXT]),
+    // `silent`: how many moves say nothing after the phrase of that number.
+    next: command('next', () => {
+      const at = String(moved);
+      if (silent[at] > 0) { silent[at] -= 1; return []; }
+      return [...right.walk.slice(++moved, moved + 1), TEXT];
+    }),
     readState: vo.call('readState', () => ({ arrived: true, ...w.ROWS[slug].step.state }), 30),
   }));
   return { verdicts: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, v.verdict])), early, sent, waits: waits.length, notes, end: vo.now(), lines };
@@ -328,11 +336,49 @@ class I13Waits(unittest.TestCase):
         for slug in RIGHT:
             with self.subTest(slug=slug):
                 [got] = drops(slug, {"hints": False}, right=LONGEST.get(slug))
-                # A walk's end is first heard in the wait for one more move, which is then not made.
-                self.assertEqual(len(got["notes"]), len(got["sent"]) - 1 + ("walk" in RIGHT[slug]))
+                # One after each command, the last too. A walk's end is first
+                # heard in the wait for one more move, which is then not made.
+                self.assertEqual(len(got["notes"]), len(got["sent"]) + ("walk" in RIGHT[slug]))
                 self.assertEqual(set(got["verdicts"].values()), {"right"}, got["lines"])
-                # The spec's sum, 172 s, without VoiceOver's start.
-                self.assertLess(got["end"], 152_000)
+                self.assertLess(got["end"], TIME_LIMIT - 60_000)
+
+    def test_a_walk_ends_after_three_moves_in_a_row_with_nothing_heard(self):
+        reason = "nothing was heard on 3 moves in a row"
+        for slug in LONGEST:
+            texts = LONGEST[slug]["walk"]
+            for at in range(-1, len(texts) - 1):  # before the first, and after each but the last
+                with self.subTest(slug=slug, after=at):
+                    two, three, more, no_hints = drops(
+                        slug, {"silent": {at: 2}}, {"silent": {at: 3}}, {"silent": {at: 99}}, {"silent": {at: 99}, "hints": False},
+                        right=LONGEST[slug])
+                    self.assertEqual(two["verdicts"], {"walk": "right"}, two["lines"])
+                    self.assertEqual([s["id"] for s in two["sent"]].count("next"), len(texts) + 2)
+                    for got in (three, more, no_hints):
+                        self.assertEqual(got["verdicts"], {"walk": "incomplete"}, got["lines"])
+                        self.assertIn(f"(incomplete: {reason})", got["lines"][-1])
+                        self.assertEqual([s["id"] for s in got["sent"]].count("next"), at + 1 + 3)
+                        self.assertLess(got["end"], TIME_LIMIT - 60_000)
+
+    def test_silent_moves_that_are_not_in_a_row_do_not_end_it(self):
+        for slug in LONGEST:
+            [got] = drops(slug, {"silent": {0: 2, 1: 2, 5: 1}}, right=LONGEST[slug])
+            self.assertEqual(got["verdicts"], {"walk": "right"}, got["lines"])
+
+    def test_a_walk_that_ends_so_is_still_wrong_for_what_was_wrong(self):
+        texts = LONGEST["bad-actions-only"]["walk"]
+        stray = [*texts[:6], "Move Lake loop down button", *texts[6:]]
+        [got] = drops("bad-actions-only", {"silent": {6: 3}}, right={"walk": stray})
+        self.assertEqual(got["verdicts"], {"walk": "wrong"}, got["lines"])
+
+    def test_the_time_limit_covers_the_longest_walk(self):
+        # Every text with no hint, three silent moves after the longest, the
+        # rows' own listening, the last wait, the three times it listens on,
+        # and a minute for VoiceOver's start.
+        for slug, rows in LONGEST.items():
+            texts = ["heading level 2 Example", "Back button", *rows["walk"]]
+            texts += 3 * [max(texts, key=len)]
+            [waits] = node(f"import * as s from {json.dumps(SPEECH_END)};\nconsole.log(JSON.stringify([s.longestWait({json.dumps(texts)})]));")
+            self.assertLess(waits + 1200 * (len(texts) - 1) + 3 * 10_000 + 60_000, TIME_LIMIT, slug)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -458,6 +504,23 @@ class I13Walk(unittest.TestCase):
                 got = walk("bad-focus-lost", **{"says": {"step": ["Back", _BUTTON_HINT]}, **more})
                 self.assertEqual(verdicts(got["whole"])["step"], "wrong")
                 self.fails("bad-focus-lost", got["whole"], got["good"])
+
+    def test_a_false_hint_after_the_last_rows_listening_makes_the_walk_wrong(self):
+        # The last words come late, and the hint after the two seconds that
+        # the walk listens on, but before the limit made from those words.
+        slider = "You are currently on a slider, inside of web content."
+        for slug, rows in RIGHT.items():
+            key = list(rows)[-1]
+            said = [p for p in rows[key] if not p.startswith("You are currently")]
+            hint = _TEXT_HINT if key == "walk" else "You are currently on a button."
+            for late, verdict in ((slider, "wrong"), (hint, "right")):
+                with self.subTest(slug=slug, late=late):
+                    if key == "walk":
+                        got = walk(slug, says={key: said}, late={key: late}, lateAt=3900, gap=99_000)
+                    else:
+                        got = walk(slug, says={key: said}, late={key: late}, lateAt=7450, after=2900)
+                    self.assertIn(f"later: {late}", "".join(got["whole"]))
+                    self.assertEqual(verdicts(got["whole"])[key], verdict, got["whole"])
 
     def test_the_record_shows_the_order_and_where_a_walk_began(self):
         self.assertIn("[Lake loop is now 2 of 4; order Mill path, Lake loop, Fern walk, Ridge way; focus on Move Lake loop down]",

@@ -14,20 +14,14 @@ import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase } from './vo_helpers.js';
 import { speechEnd, waitLog } from './speech_end.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, ROWS, abortedRecord, commands, pageReaders, walk } from './i13_vo_walks.js';
+import { ALL, ROWS, TIME_LIMIT, abortedRecord, commands, pageReaders, walk } from './i13_vo_walks.js';
 
 const status = (page, slug) => page.locator(`[flt-semantics-identifier="i13-${slug}-status"]`);
 
 const begin = keepAttempts(test, abortedRecord);
 
-// The longest walk is bad-drag-only's: 14 commands, each with a text of its
-// own, of up to 188 characters. If VoiceOver gives no hint at all the waits
-// take 89 s at most (longestWait), and 18 s more if the move after the longest
-// text says nothing; the rows take 15 s, the three times it listens on 30 s
-// at most, and VoiceOver's start about 20 s: 172 s. (bad-actions-only: 12
-// commands, a text of 251 characters: 170 s.) No wait follows a press here.
-test.describe.configure({ timeout: 4 * 60 * 1000 });
-// A click or a focus that finds nothing does not wait for that.
+test.describe.configure({ timeout: TIME_LIMIT });
+// A click or a focus that finds nothing does not wait that long.
 test.use({ actionTimeout: 10000 });
 
 for (const slug of ALL) {
