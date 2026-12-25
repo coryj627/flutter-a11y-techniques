@@ -749,6 +749,17 @@ class EachCommandWaitsForTheStopBefore(WalkCase):
                         self.assertEqual(got["taken"], [name])
                         self.assertEqual(verdicts(got)[f"{slug}-{key_of(name)}"], "incomplete", got["lines"])
 
+    def test_the_wait_is_told_of_every_command(self):
+        # Where a stop's words come within its row the wait would end right
+        # without being told, so this is read from the code.
+        with open(WALKS, encoding="utf-8") as f:
+            code = f.read()
+        body = code[code.index("export async function walk({"):]
+        body = re.sub(r"^\s*(?://|\*|/\*).*$", "", body[body.index("}) {"):body.index("\n}\n")], flags=re.M)
+        for name in ("click", "focusStart", "refocus", "pressKey", "previous", "next"):
+            with self.subTest(name):
+                self.assertEqual(re.findall(rf"[\w.]*\(?(?<![.\w]){name}\b", body), [f"end.command({name}"])
+
     def test_the_key_follows_at_once_when_focus_was_given_again(self):
         for slug in SLIDERS:
             with self.subTest(slug):
