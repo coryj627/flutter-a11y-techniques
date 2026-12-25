@@ -17,11 +17,14 @@ import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
 import { READ_EVERY_MS, activateBrowser, lastPhrase, waitUntilQuiet } from './vo_helpers.js';
 import { keepAttempts } from './vo_attempts.js';
-import { ALL, SCREENS, abortedRecord, commandsOf, observeOf, rowsOf, walkAll } from './i14_vo_walks.js';
+import { ALL, ATTEMPT_MS, SCREENS, abortedRecord, commandsOf, observeOf, rowsOf, walkAll } from './i14_vo_walks.js';
 
 // Each attempt's log (vo_attempts.js): an attempt that stops before it is
 // done prints the records it holds and an aborted record, in fixed words.
 const begin = keepAttempts(test, abortedRecord);
+
+// Not test.setTimeout in the test: VoiceOver's own start counts too.
+test.describe.configure({ timeout: ATTEMPT_MS });
 
 for (const slug of ALL) {
   test(`voiceover reads ${slug}`, async ({ page, voiceOver, browserName }) => {

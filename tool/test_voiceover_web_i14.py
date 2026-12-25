@@ -706,6 +706,40 @@ class TheJudge(unittest.TestCase):
                 with self.subTest(phrase=phrase):
                     self.assertEqual(call(WALKS, f"w.speech({json.dumps(phrase)})"), left)
 
+    def test_help_for_a_text_in_a_list_item_is_whole_and_wrong_here(self):
+        # As I16 heard it in Chromium.
+        self.no_stop_has("You are currently on a selectable list item.", "selectable list item")
+
+    def test_help_for_a_chosen_radio_button_is_whole_and_wrong_here(self):
+        # As I13 heard it in Chromium.
+        self.no_stop_has("You are currently on a selected radio button, 1 of 4.", "selected radio button")
+
+    def no_stop_has(self, hint, role):
+        """`hint` is taken out whole, and no row of I14, none of which is in a
+        list or a radio button, is right with it, or for it."""
+        for phrase, left in ((hint, ""), (hint[:-1], ""), (f"{hint} Birch button", "Birch button"), (f"Birch button {hint}", "Birch button"),
+                             (f"{hint} {LEAVE}", "")):
+            with self.subTest(phrase=phrase):
+                self.assertEqual(call(WALKS, f"w.speech({json.dumps(phrase)})"), left)
+        for slug, r in every_row():
+            for browser in ("chromium", "webkit"):
+                words = want(slug, r, browser)
+                with self.subTest(slug=slug, row=r, browser=browser):
+                    self.assertEqual(judge(slug, r, [hint], browser), "incomplete")
+                    for heard in ([*words, hint], [hint, *words], [f"{words[0]} {hint}"]):
+                        got = call(WALKS, f"w.judge({json.dumps(slug)}, {json.dumps(r)}, {json.dumps(heard)}, {json.dumps(browser)})")
+                        self.assertEqual(got["verdict"], "wrong")
+                        self.assertIn(f'help for "{role}"', got["reason"])
+
+    def test_an_attempt_has_time_for_the_longest_walk(self):
+        rows = max(len(rows) for rows in expected().values())
+        self.assertEqual(rows, 6)
+        # 8 seconds a row, 20 for the browser, two waits for quiet of 10, and
+        # two minutes for VoiceOver's start.
+        self.assertGreaterEqual(call(WALKS, "w.ATTEMPT_MS"), (rows * 8 + 20 + 2 * 10 + 120) * 1000)
+        with open(os.path.join(VO, "i14_scrolling_regions_vo.spec.js")) as f:
+            self.assertIn("test.describe.configure({ timeout: ATTEMPT_MS });", f.read())
+
     def test_a_row_is_not_the_next_ones(self):
         for slug, rows in expected().items():
             names = list(rows)

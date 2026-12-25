@@ -142,10 +142,11 @@ function inScroller(slug, row) {
 }
 
 // From here to isHint: copied whole from web_tests/vo/c14_vo_walks.js
-// (through F13's and F05's copies); keep them the same, but for two roles
-// of the help that committed recordings hold: "button, group", for
-// Cupertino's Back (S06), and "selectable text", for text; a place (", 3 of
-// 5") after the role; the second command of a list's hint; and the sentence
+// (through F13's and F05's copies); keep them the same, but for four roles
+// of the help that recordings hold: "button, group", for Cupertino's Back
+// (S06), "selectable text", for text, "selectable list item", for a text in
+// a list item (I16, in Chromium), and "selected radio button" (I13, in
+// Chromium); a place (", 3 of 5") after the role; the second command of a list's hint; and the sentence
 // on the more content menu.
 
 /**
@@ -162,7 +163,7 @@ const HINT_SENTENCES = [
   // with or without its full stop. Bounded, so that page speech after a hint
   // with no full stop is kept, and the hint's role word never lends a role
   // to it (Codex, review round 5 of C09, and the C11 check after it).
-  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|selectable text|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
+  /You are currently (?:on|in) (?:a|an) (?:heading level \d|(?:(?:selected )?radio|pop up|menu|toggle|disclosure triangle|tab) button|button, group|selectable (?:text|list item)|(?:secure )?text field|search (?:field|text field)|check ?box|combo box|list box|menu (?:item|bar)|tab group|web (?:area|content)|alert dialog|[a-z]+)(?:, inside of (?:a |an )?(?:web content|web area|dialog|alert dialog|group|[a-z]+))?(?:, \d+ of \d+)?\.?/g,
   // How to act, up to the exact key command, so that speech after a
   // command with no full stop is kept (Codex, review round 5 of C09).
   // A list's hint has two commands (recorded in S08's probe, round 4).
@@ -218,7 +219,12 @@ export const isHint = (phrase) => speech(phrase) === '';
 
 const BUTTON_ROLES = ['button', 'button, group', 'group'];
 
-/** The roles VoiceOver's help may name for the row's own stop. */
+/**
+ * The roles VoiceOver's help may name for the row's own stop. No stop of
+ * these walks is in a list or is a radio button (none of the screens has
+ * either), so help that names "selectable list item" or "selected radio
+ * button" is taken out of the speech whole, and is wrong at every row.
+ */
 function rolesOf(slug, row) {
   if (isButton(slug, row)) return BUTTON_ROLES;
   const heading = /^heading level \d/.exec(EXPECTED[slug][row].chromium[0][0]);
@@ -400,6 +406,15 @@ export function rowVerdict(slug, browser, { row, heard, late, seen, closed, ende
 
 /** How long each row is listened to: a screen's opening takes longer. */
 export const listenMs = (row) => (row === 'opened' ? 6000 : 3000);
+
+/**
+ * The time limit of one attempt. The longest walks have six rows, at up to
+ * 8 seconds each with the reads and the page's readings; before them come
+ * VoiceOver's start, the browser's (up to 20) and two waits for quiet (up
+ * to 10 each). The folder's 3 minutes ran out in three of I16's nine
+ * attempts, so this leaves more.
+ */
+export const ATTEMPT_MS = 5 * 60 * 1000;
 
 /**
  * The walk of one example: `start()` puts the page and VoiceOver where the
