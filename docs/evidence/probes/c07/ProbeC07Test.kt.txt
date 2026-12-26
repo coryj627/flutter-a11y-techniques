@@ -1,0 +1,157 @@
+// C07 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/c07/ProbeC07Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart) and ProbeNativeActivity.
+//
+// tree(): every node of each fixture, then of the native tabs. keys(): the
+// key presses named in the log, with the app's own Focus and Showing lines
+// after each. talkBack(): with TalkBack on, its focus on each tab, a click
+// on the second with its focus there, its focus on each part of the panel,
+// then swipes right past the panel's end, logging where its focus is and
+// which tab is open.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeC07Test : TechniqueTest("C07") {
+    private val tag = "C07PROBE"
+    private val ids = (1..18).map { "p%02d".format(it) }
+    private val native = listOf("n01", "n02")
+    private fun log(s: String) = Log.i(tag, s.replace("\n", "\\n"))
+
+    private fun collect(root: AccessibilityNodeInfo?, depth: Int, out: MutableList<Pair<Int, AccessibilityNodeInfo>>) {
+        if (root == null) return
+        out.add(depth to root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), depth + 1, out)
+    }
+
+    private fun nodes(): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, 0, out)
+        return out
+    }
+
+    private fun label(n: AccessibilityNodeInfo) = n.name().ifEmpty { n.text?.toString().orEmpty() }
+
+    private fun launch(id: String) {
+        val isNative = id.startsWith("n")
+        val cls: Class<out Activity> = if (isNative) ProbeNativeActivity::class.java else MainActivity::class.java
+        inst.targetContext.startActivity(Intent(inst.targetContext, cls)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$id").putExtra("fixture", id))
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { if (isNative) label(it) == "$id end" else it.viewIdResourceName == "$id-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_200)
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val role = n.extras?.getCharSequence("AccessibilityNodeInfo.roleDescription") ?: ""
+        val ci = n.collectionInfo?.let { " collection=${it.rowCount}x${it.columnCount}" } ?: ""
+        val ii = n.collectionItemInfo?.let { " item=${it.rowIndex},${it.columnIndex} selected=${it.isSelected}" } ?: ""
+        val flags = listOf("clickable" to n.isClickable, "focusable" to n.isFocusable, "selected" to n.isSelected,
+            "heading" to n.isHeading, "scrollable" to n.isScrollable).filter { it.second }.joinToString(" ") { it.first }
+        return "${n.type()} id=${n.viewIdResourceName ?: "-"} desc=\"${n.name()}\" text=\"${n.text ?: ""}\" " +
+            "state=\"${n.stateDescription ?: ""}\" roleDesc=\"$role\" $flags$ci$ii $r"
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids + native) {
+            launch(id)
+            log("==== $id")
+            for ((d, n) in nodes()) log("  ".repeat(d) + describe(n))
+        }
+    }
+
+    private fun lineOf(start: String) = nodes().map { label(it.second) }.firstOrNull { it.startsWith(start) } ?: "?"
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(900)
+    }
+
+    @Test
+    fun keys() {
+        val runs = listOf(
+            listOf("TAB", "TAB", "TAB", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_RIGHT", "DPAD_LEFT", "MOVE_HOME", "MOVE_END", "SPACE", "TAB", "ENTER", "TAB", "TAB"),
+            listOf("TAB", "TAB", "TAB", "TAB", "TAB", "TAB", "DPAD_RIGHT", "DPAD_LEFT", "DPAD_UP"),
+        )
+        for (id in listOf("p02", "p08", "p10", "p11", "p12")) for (run in runs) {
+            launch(id)
+            log("$id KEYS " + run.joinToString(" ; ") { key(it); "$it -> ${lineOf("Focus: ").removePrefix("Focus: ")}, ${lineOf("Showing: ")}" })
+        }
+    }
+
+    private fun find(text: String): AccessibilityNodeInfo? =
+        nodes().map { it.second }.firstOrNull { label(it) == text }
+            ?: nodes().map { it.second }.firstOrNull { label(it).startsWith(text) }
+
+    private fun stop(marker: String, text: String) {
+        val n = find(text) ?: run { log("$marker: no node \"$text\""); return }
+        log("$marker on ${describe(n)}")
+        Log.i(talkBackTag, "FOCUS $marker")
+        try { talkBackFocus(marker) { find(text)!! } } catch (e: AssertionError) { log("$marker: focus refused") }
+        Thread.sleep(4_500)
+    }
+
+    private fun focused(): String =
+        nodes().map { it.second }.firstOrNull { it.isAccessibilityFocused }?.let { label(it).ifEmpty { "(${it.type()} no name)" } } ?: "(none)"
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        // The first screen only gives TalkBack time to start, and to show its
+        // own one-time question about notifications, which the next covers.
+        launch("p01"); Thread.sleep(12_000)
+        for (id in listOf("p01", "p02", "p05", "p07", "p08", "p09", "p10", "p11", "p12", "p16", "p17", "p18") + native) try {
+            launch(id)
+            Thread.sleep(6_000)
+            val tabs = when (id) { "p08" -> listOf("Overview", "Messages", "Files"); "p09" -> listOf("Overview", "Messages", "Files"); else -> listOf("Overview", "Activity", "Files") }
+            // The tab itself: a tab's name starts with the word; on p02 the
+            // panel is named "Overview" alone, so the longer name is taken.
+            // A TabHost's tab has no name of its own: its text is in its child, in capitals.
+            fun named(n: AccessibilityNodeInfo): String = label(n).ifEmpty { if (n.childCount == 1) n.getChild(0)?.let { label(it) }.orEmpty() else "" }
+            fun tabNode(t: String) = nodes().map { it.second }.first { named(it).startsWith(t, ignoreCase = true) && it.isClickable && !named(it).contains("button") }
+            log("$id active window: ${automation.windows.firstOrNull { it.isActive }?.title}")
+            if (id == "p07") stop("$id-group", "Project")
+            if (id == "p18") stop("$id-group", "Project Fern")
+            for (t in tabs) {
+                Log.i(talkBackTag, "FOCUS $id-tab-$t")
+                try { talkBackFocus(t) { tabNode(t) } } catch (e: AssertionError) { log("$id $t: focus refused") }
+                Thread.sleep(4_500)
+            }
+            Log.i(talkBackTag, "FOCUS $id-back-to-second")
+            try { talkBackFocus(tabs[1]) { tabNode(tabs[1]) } } catch (e: AssertionError) { log("$id: focus refused") }
+            Thread.sleep(4_500)
+            Log.i(talkBackTag, "FOCUS $id-click-second")
+            log("$id click: ${tabNode(tabs[1]).performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+            Thread.sleep(4_500)
+            log("$id after the click: ${lineOf("Showing: ")}, TalkBack focus on ${focused()}")
+            if (id == "p10" || id.startsWith("n")) { Log.i(talkBackTag, "END $id"); continue }
+            // The third tab again, then TalkBack's own swipe right through
+            // the panel and past its end.
+            try { talkBackFocus(tabs[2]) { tabNode(tabs[2]) } } catch (e: AssertionError) { log("$id: focus refused") }
+            Thread.sleep(3_000)
+            for (i in 1..9) {
+                Log.i(talkBackTag, "FOCUS $id-swipe-$i")
+                device.executeShellCommand("input swipe 250 1900 850 1900 150")
+                Thread.sleep(3_200)
+                log("$id swipe $i: TalkBack focus on ${focused()}, ${lineOf("Showing: ")}")
+            }
+            Log.i(talkBackTag, "END $id")
+        } catch (e: Exception) { log("$id stopped: $e"); Log.i(talkBackTag, "END $id") }
+    }
+}

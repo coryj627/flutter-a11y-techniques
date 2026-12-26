@@ -67,6 +67,7 @@ example is added without a decision.
 | [C04 Links inline with text](#c04-links-inline-with-text) | 3 | 3 | 0 | 0 |
 | [C05 Accordion](#c05-accordion) | 3 | 3 | 0 | 0 |
 | [C06 Disclosure](#c06-disclosure) | 1 | 0 | 0 | 1 |
+| [C07 Tabs](#c07-tabs) | 2 | 0 | 0 | 2 |
 | [C08 Modal dialog](#c08-modal-dialog) | 1 | 0 | 0 | 1 |
 | [C09 Alert and confirmation dialog](#c09-alert-and-confirmation-dialog) | 1 | 0 | 0 | 1 |
 | [C10 Bottom sheet](#c10-bottom-sheet) | 2 | 2 | 0 | 0 |
@@ -129,7 +130,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 208 | 56 | 15 | 137 |
+| All | 210 | 56 | 15 | 139 |
 
 ## C01 Button
 
@@ -193,6 +194,15 @@ Flagged: none.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: `ExpansionTile(internalAddSemanticForOnTap: true)`, a documented parameter its documentation calls "a temporary flag", with a `Text` title and its own panel | `ExpansionTile` | The button role on Android and iOS ([FL-264](flutter-limitations.md#fl-264)), filled with the widget's own parameter; the missing expanded state is not filled, and is a limitation on all three platforms | R1, R2, R3, R4: APG Disclosure, MDN `summary`, Flutter's ExpansionTile documentation, 4.1.2 | not custom |
+
+## C07 Tabs
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `TabBar` and a `TabBarView`, each page in `Semantics(label:, explicitChildNodes: true)`, the visible label and the bar in `Semantics(container: true)`, which the label names | `TabBar`, `TabBarView` | none filled: the roles off the web ([FL-850](flutter-limitations.md#fl-850)), the tab list's own name ([FL-851](flutter-limitations.md#fl-851)), the keyboard ([FL-852](flutter-limitations.md#fl-852)) and the tie between tab and panel ([FL-853](flutter-limitations.md#fl-853)) are left as limitations | R1 to R9: Android Compose Tab Rows, iOS Tabs, APG Tabs, Flutter's TabBar documentation, 4.1.2, 1.3.1 | not custom |
+| `good-scrollable-icons` | Nothing: the same with five `Tab(icon:)`s, each named by `Icon(semanticLabel:)`; the `Badge`'s drawn count is left out and the name gives it in words | `TabBar`, `TabBarView`, `Badge` | none filled, as `good-material` | R1 to R9, as `good-material` | not custom |
 
 ## C08 Modal dialog
 

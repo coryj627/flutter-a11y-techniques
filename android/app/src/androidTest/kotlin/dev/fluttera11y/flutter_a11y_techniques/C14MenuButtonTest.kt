@@ -131,19 +131,26 @@ class C14MenuButtonTest : TechniqueTest("C14") {
         Thread.sleep(700)
     }
 
+    /** The nodes with keyboard focus in one read of the screen. */
+    private fun focusedNodes(slug: String): List<AccessibilityNodeInfo> =
+        screen(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+
+    /** What [stop] calls [node]. */
+    private fun part(slug: String, node: AccessibilityNodeInfo): String {
+        if (node.name() == "Back") return "back"
+        val id = node.viewIdResourceName.orEmpty()
+        return if (id.startsWith("c14-$slug-")) id.removePrefix("c14-$slug-") else "other: $id ${node.name()}"
+    }
+
     /**
      * The control with keyboard focus, from one read of the screen: "back",
      * a part of the example by the last part of its identifier, or "none".
      * Fails if two nodes have it.
      */
-    private fun stop(slug: String): String {
-        val focused = screen(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+    private fun stop(slug: String, focused: List<AccessibilityNodeInfo> = focusedNodes(slug)): String {
         if (focused.isEmpty()) return "none"
         assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
-        val node = focused.single()
-        if (node.name() == "Back") return "back"
-        val id = node.viewIdResourceName.orEmpty()
-        return if (id.startsWith("c14-$slug-")) id.removePrefix("c14-$slug-") else "other: $id ${node.name()}"
+        return part(slug, focused.single())
     }
 
     /** The stop once it is [expected], or the last one read after three seconds. */
@@ -179,8 +186,33 @@ class C14MenuButtonTest : TechniqueTest("C14") {
      * CI emulator (API 35) a move came after [key]'s 700 ms. A check that a
      * key does nothing still uses [walk], which does not wait.
      */
-    private fun walkTo(slug: String, expected: List<String>, press: () -> Unit): List<String> =
-        expected.map { press(); stopWhen(slug, it) }
+    private fun walkTo(slug: String, expected: List<String>, press: () -> Unit): List<String> {
+        var from = stop(slug)
+        return expected.map { to ->
+            press()
+            stopAfterMove(slug, from, to).also { from = it }
+        }
+    }
+
+    /**
+     * [stopWhen] after a key that must move focus from [from] to [to]. A read
+     * takes the nodes one by one, so one made during the move can find focus
+     * on both (CI, API 35). That pair, and no other, is read again; if it is
+     * still there after three seconds, both really have focus, and it fails.
+     */
+    private fun stopAfterMove(slug: String, from: String, to: String): String {
+        val end = System.currentTimeMillis() + 3_000
+        while (true) {
+            val focused = focusedNodes(slug)
+            val late = System.currentTimeMillis() >= end
+            val moving = focused.size == 2 && focused.map { part(slug, it) }.toSet() == setOf(from, to)
+            if (late || !moving) {
+                val now = stop(slug, focused)
+                if (late || now == to) return now
+            }
+            Thread.sleep(200)
+        }
+    }
 
     /** Waits for the app's window to be the active one: a key sent to another window acts there. */
     private fun appInFront(slug: String) {

@@ -1,0 +1,25 @@
+// C07 probe, second round (throwaway): the tree of each fixture of
+// lib/probe_list.dart.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/probe_list.dart' as p;
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final id in p.fixtures.keys) {
+    testWidgets(id, (t) async {
+      t.view.physicalSize = const Size(1080, 2424);
+      t.view.devicePixelRatio = 2.625;
+      addTearDown(t.view.reset);
+      final h = t.ensureSemantics();
+      t.platformDispatcher.defaultRouteNameTestValue = '/$id';
+      p.main();
+      await t.pumpAndSettle();
+      final root = t.binding.renderViews.single.owner!.semanticsOwner!.rootSemanticsNode!;
+      // ignore: avoid_print
+      print('==== $id\n${root.toStringDeep(childOrder: DebugSemanticsDumpOrder.traversalOrder).split('\n').where((l) => RegExp('SemanticsNode|role|label|flags').hasMatch(l)).join('\n')}');
+      expect(t.takeException(), isNull);
+      h.dispose();
+    });
+  }
+}

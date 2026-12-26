@@ -1,0 +1,124 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p01 active window: Flutter A11Y Techniques
+p01 click: true
+p01 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p01 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p01 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 active window: Flutter A11Y Techniques
+p02 click: true
+p02 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p02 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p02 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 active window: Flutter A11Y Techniques
+p05 click: true
+p05 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p05 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p05 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 active window: Flutter A11Y Techniques
+p07-group on android.view.View id= desc="Project" text="" state="" roleDesc="" focusable Rect(42, 478 - 1038, 604)
+p07 click: true
+p07 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p07 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p07 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 active window: Flutter A11Y Techniques
+p08 click: true
+p08 after the click: Showing: Activity, TalkBack focus on Messages, 3 new\nTab 2 of 3
+p08 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p08 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p09 active window: Flutter A11Y Techniques
+p09 stopped: java.util.NoSuchElementException: Collection contains no element matching the predicate.
+p10 active window: Flutter A11Y Techniques
+p10 click: true
+p10 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p11 active window: Flutter A11Y Techniques
+p11 click: true
+p11 after the click: Showing: Activity, TalkBack focus on Back
+p11 swipe 1: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 2: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 3: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 4: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 5: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 6: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 7: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 8: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p11 swipe 9: TalkBack focus on Files, Tab 3 of 3, Showing: Activity
+p12 active window: Flutter A11Y Techniques
+p12 click: true
+p12 after the click: Showing: Activity, TalkBack focus on Activity
+p12 swipe 1: TalkBack focus on Files, Showing: Activity
+p12 swipe 2: TalkBack focus on Files, Showing: Activity
+p12 swipe 3: TalkBack focus on Files, Showing: Activity
+p12 swipe 4: TalkBack focus on Files, Showing: Activity
+p12 swipe 5: TalkBack focus on Files, Showing: Activity
+p12 swipe 6: TalkBack focus on Files, Showing: Activity
+p12 swipe 7: TalkBack focus on Files, Showing: Activity
+p12 swipe 8: TalkBack focus on Files, Showing: Activity
+p12 swipe 9: TalkBack focus on Files, Showing: Activity
+p16 active window: Flutter A11Y Techniques
+p16 click: true
+p16 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p16 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p16 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p17 active window: Flutter A11Y Techniques
+p17 stopped: java.util.NoSuchElementException: Collection contains no element matching the predicate.
+p18 active window: Flutter A11Y Techniques
+p18-group on android.view.View id= desc="Project Fern" text="" state="" roleDesc="" focusable Rect(42, 478 - 1038, 657)
+p18 click: true
+p18 after the click: Showing: Activity, TalkBack focus on Activity\nTab 2 of 3
+p18 swipe 1: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 2: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 3: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 4: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 5: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 6: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 7: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 8: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+p18 swipe 9: TalkBack focus on Files\nTab 3 of 3, Showing: Activity
+n01 active window: Flutter A11Y Techniques
+n01 click: true
+n01 after the click: ?, TalkBack focus on (android.widget.LinearLayout no name)
+n02 active window: Flutter A11Y Techniques
+n02 click: true
+n02 after the click: ?, TalkBack focus on Activity
