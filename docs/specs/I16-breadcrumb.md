@@ -113,7 +113,7 @@ are not all asked by the web alone:
 - **Not counted on Android and iOS**, because for a breadcrumb trail only a
   web document asks for them: the landmark role (R1), the list (R2) and links
   (R3). They are recorded here and give no limitation status there. F17 set
-  this (its section 2) and C07 follows it.
+  this (its section 2) and [C07](C07-tabs.md) follows it (its section 2).
 
 The list is the closest of the three. The Android reference repositories ask
 that content shown as a list be one, with its size
@@ -127,10 +127,10 @@ for it.
 **The name on entry (R7).** The iOS page names no kind of control, and the
 crumbs are related controls in a named group.
 [S09](S09-content-grouping.md) has the same requirement (its R4) for the same
-construct and is a limitation on iOS for it, and C07 Tabs, not on `main` yet,
-counts it there too. On Android it is not counted here: the page is an iOS
-document. S09 does count it on Android, from its own measurement of a native
-group in TalkBack; C07 does not. On the web nothing asks for it. Other merged
+construct and is a limitation on iOS for it, and [C07](C07-tabs.md) counts it
+there too (its R5), among its reasons. On Android it is not counted here: the
+page is an iOS document. S09 does count it on Android, from its own
+measurement of a native group in TalkBack; C07 does not. On the web nothing asks for it. Other merged
 techniques have a named group of controls and do not count this on iOS, among
 them [F07](F07-checkbox.md), [F08](F08-radio-group.md), [F09](F09-switch.md),
 [F14](F14-multi-selection-list.md), [F17](F17-segmented-control.md),
