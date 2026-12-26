@@ -491,13 +491,14 @@ class C07TabsTest : TechniqueTest("C07") {
     // The slowest that the limits let pass is good-scrollable-icons, with
     // five tabs: 4 Tabs at most to the first tab and 15 moves after it, 3
     // seconds each, 57; 4 keys that move nothing, watched for 3 seconds, 12;
-    // 2 panels, 10 seconds each, 20; 89 in all. Opening the example has 35
-    // at most (20 to open, 10 for the window's focus, 5 to be the active
-    // window) and up to 10 for the app to be idle: 134. That leaves 46
-    // seconds for what has no limit here: 25 `input` commands, the slowest
-    // of them 4 times more (a key that moves nothing is watched as long as
-    // the slowest move took, its command included), so 1.5 seconds for each,
-    // and the reads.
+    // 2 panels, 10 seconds each, 20; 89 in all. Opening the example has 56
+    // at most: 20 to open, and 11 more where its last look, of 1 second, also
+    // waits for the app to be idle; 10 for the window's focus, 10 to be idle, 5 to be
+    // the active window. That is 145, and leaves 35 seconds for what has no
+    // limit here: the reads, and 25 `input` commands, the slowest of them 4
+    // times more (a key that moves nothing is watched as long as the slowest
+    // move took, its command included), so 1.2 seconds for each at most. A
+    // slower run is stopped and fails; it never passes for that.
     private fun tabStopsAndArrowKeys(slug: String) {
         val keys = openForKeys(slug)
         val ids = sections(slug).map { it.id }
