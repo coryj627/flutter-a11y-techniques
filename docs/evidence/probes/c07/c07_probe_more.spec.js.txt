@@ -1,0 +1,34 @@
+// Throwaway C07 web probe, second round; not committed as code (kept as
+// docs/evidence/probes/c07/c07_probe_more.spec.js.txt). r01 and r02: every
+// semantics element with its role, name and identifier. r03, r04 and r06:
+// the widths of each tab's text at 320 by 640, as the app reports them.
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('C07WEB', ...a);
+
+async function open(page, id) {
+  await page.goto(`/#/${id}`);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await page.waitForTimeout(800);
+}
+
+for (const id of ['r01', 'r02']) {
+  test(id, async ({ page }) => {
+    await open(page, id);
+    const found = await page.evaluate(() => [...document.querySelectorAll('flt-semantics[role]')].map((e) =>
+      `role=${e.getAttribute('role')} aria-label=${JSON.stringify(e.getAttribute('aria-label'))} text=${JSON.stringify(e.textContent)} id=${e.getAttribute('flt-semantics-identifier') ?? ''}`));
+    log(`==== ${id}\n${found.join('\n')}`);
+  });
+}
+
+for (const id of ['r03', 'r04', 'r06']) {
+  test(id, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, id);
+    const widths = page.locator('[flt-semantics-identifier="widths"]');
+    await page.waitForFunction(() => /Widths: /.test(document.querySelector('[flt-semantics-identifier="widths"]')?.textContent ?? ''));
+    log(`==== ${id}\n${await widths.textContent()}`);
+    await page.screenshot({ path: `../build/c07_logs/${id}.png` });
+  });
+}

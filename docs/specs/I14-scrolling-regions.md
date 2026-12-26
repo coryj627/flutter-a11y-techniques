@@ -73,7 +73,8 @@ with a single tap as well as a swipe.
   In the simulator VoiceOver's move forward, sent through XCTest, left out
   what was out of view ([FL-823](../flutter-limitations.md#fl-823)); a
   person's swipe on a device was not checked. It also made one stop with
-  no speech before the first part (FL-855, recorded by C07).
+  no speech before the first part
+  ([FL-855](../flutter-limitations.md#fl-855), recorded by C07).
   In `good-cupertino` the navigation bar's own Back is two buttons, and
   the one that takes the tap has no name
   ([FL-303](../flutter-limitations.md#fl-303)).
@@ -412,8 +413,8 @@ The probe, its fixtures and its raw output are in
 - **VoiceOver on iOS**, moved forward through XCTest, reads what is in view
   and goes past the rest; a UIKit view was read to its end (FL-823). Before
   the first part there is a stop with no speech, the scroll view itself,
-  which C07 records as FL-855. V14
-  had seen the first half of this and handed it here.
+  which C07 records as [FL-855](../flutter-limitations.md#fl-855). V14 had
+  seen the first half of this and handed it here.
 - **Focus after VoiceOver has read the text, in Chromium** (FL-827). It is
   on the page's body on both parts the walk goes to. With focus put there by
   script and VoiceOver off, Down, Page Down, Space and End moved nothing on

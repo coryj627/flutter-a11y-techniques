@@ -92,6 +92,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-046](#fl-046) | `RadioGroup` has no label parameter: it is named by text inside it, and a label around it misses | All | Confirmed |
 | [FL-047](#fl-047) | A radio button is a button for VoiceOver on iOS, and a hand-built one has no state there | iOS | Confirmed (source read) |
 | **FL-048 to FL-069** | Work outside the waves | | |
+| [FL-048](#fl-048) | An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back | iOS (Android not tested) | Confirmed |
+| [FL-049](#fl-049) | On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, which then does not come back by itself | iOS | Confirmed |
 | **FL-070 to FL-099** | Wave 10, the limitation entries | | |
 | **FL-100 to FL-199** | Wave 1, forms | | |
 | [FL-100](#fl-100) | TalkBack says "checked" as well as "on" for a switch that is on | Android | Confirmed; cause not found |
@@ -323,6 +325,12 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-825](#fl-825) | On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it | Web | Observed |
 | [FL-826](#fl-826) | Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight | Android, iOS, Web | Confirmed |
 | [FL-827](#fl-827) | In Chromium, when VoiceOver reads the text of a scroll view that holds no control, keyboard focus goes to the page's body; with focus put there by script and VoiceOver off, no key scrolls until the next Tab | Web | Observed |
+| [FL-850](#fl-850) | On Android and iOS a `TabBar`'s tab has no role, and neither the bar nor a `TabBarView`'s panel has one; a `NavigationBar`'s destination is a button | Android, iOS | Confirmed |
+| [FL-851](#fl-851) | On the web a `TabBar`'s and a `NavigationBar`'s tab list has no name, and no parameter gives it one | Web | Confirmed |
+| [FL-852](#fl-852) | Each tab of a `TabBar` and each destination of a `NavigationBar` is a Tab stop of its own; on the web the arrow keys, Home and End do not move between them | All | Confirmed |
+| [FL-853](#fl-853) | A `TabBarView`'s panel is not named by its tab and nothing ties the two; a page that does not scroll is merged into the panel's own node | All | Confirmed |
+| [FL-854](#fl-854) | `CupertinoTabBar` takes no keyboard focus from Flutter's Tab key, and its tabs have no role | All | Confirmed |
+| [FL-855](#fl-855) | In the iOS simulator VoiceOver stops with no speech on some scroll views that scroll: a scrollable `TabBar`, a `ListView`, a `SingleChildScrollView` and a `CarouselView`, but not a `PageView` | iOS | Observed |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 
@@ -542,6 +550,11 @@ yet), **Fixed in x.y** (verified on that version).
   one node with role, name, and identifier on all three platforms. A plain
   outer `Semantics(identifier:)` without `MergeSemantics` is
   [FL-043](#fl-043).
+- The same in C07 (2026-12-24): an identifier inside a `Tab` is a node of
+  its own and turns the tab's name round, "Tab 1 of 3" then "Overview"
+  (widget test, `docs/evidence/probes/c07/more.txt`, r01, with r02 as the
+  control; on the web, where the name has no place in it, it does not).
+  C07's tabs have no identifier, and the tests find them by role and name.
 - Upstream issue: not searched yet (D25).
 
 ## FL-008
@@ -2192,6 +2205,9 @@ yet), **Fixed in x.y** (verified on that version).
   the unnamed `radiogroup` (F17 probe, fixtures p09, p10, p12, p18; F17
   `good-cupertino`, asserted at every layer). A `SegmentedButton` has no
   group node at all; the same container gives it a named group.
+- The same in C07 (2026-12-24) for a tab list: a label round a `TabBar`
+  names a group, and the `tablist` inside has no name
+  ([FL-851](#fl-851)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-047
@@ -2237,6 +2253,111 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-048 to FL-069: Work outside the waves. Entries in this range go below, in id order. -->
+
+## FL-048
+
+**An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back.**
+
+- Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
+  the iOS simulator (26.5 on CI, 27.2 locally). Android was not tested.
+  Found while looking into F15's iOS tests, which failed now and then on CI
+  ([probe](evidence/probes/ios-lost-input/README.md)).
+- WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
+- What happens: the overlay is still open and on the screen, but its
+  items are no longer in the tree. On iOS 27.2, on a screen of Flutter's own
+  widgets, VoiceOver read the page's four elements and "Item one" and "Item
+  two" of an open `MenuAnchor`; after the page's body had been excluded from
+  semantics for one frame, it read the four and neither item. With the menu
+  closed, 50 such frames, in two runs, lost nothing.
+- Cause, from the source: an `OverlayPortal`'s child is painted in the
+  overlay but sent, off the web, as a child in traversal order of the widget
+  it hangs from (`semantics/semantics.dart`). When that widget leaves the
+  tree, the iOS engine, which keeps only what the root reaches in traversal
+  order, drops all that hung from it, the overlay's nodes with it
+  (`accessibility_bridge.mm`). When the widget
+  comes back, the framework sends it again, but not the overlay's nodes:
+  they never left the framework's own tree, so they are not marked as
+  changed. The widget then names a child that the engine does not have.
+- Seen with, in widget tests that kept the iOS engine's list of nodes beside
+  what the framework sent: `MenuAnchor`, a plain `OverlayPortal`,
+  `Autocomplete` and an editable `DropdownMenu`.
+- What makes the widget leave: `ExcludeSemantics` or `Visibility` switched
+  round it, or a page body with no height left. A dialog opened over the
+  menu and closed again did not do it. In F15 it was the keyboard: as it
+  went away or came back after a key, `Scaffold`'s body was gone from the
+  semantics for one update. Why was not found; the keyboard's height in that
+  frame was not recorded. In the widget test a keyboard 733 of the screen's
+  874 points high, for one frame, did it, and one of 667 did not.
+- How often: rare in F15. On CI 3 of 226 launches (1,783 keys) had such an
+  update.
+- Effect: a screen reader user has a menu or list open that they cannot
+  reach, and is told nothing. On iOS the whole app can go too (FL-049).
+- Reproduce: open a `MenuAnchor`'s menu, put the whole `MenuAnchor`, not
+  only the button its builder makes, under `ExcludeSemantics(excluding:
+  true)` for one frame, and read the screen with VoiceOver.
+- It comes back when the menu is closed and opened again (widget test
+  only).
+- Workaround, in the SDK: none for all cases. `Scaffold(
+  resizeToAvoidBottomInset: false)` kept the body in the tree in the widget
+  test of the keyboard case; the keyboard can then cover the page. An app
+  that hides the widget itself can close its overlay first (not tested).
+- Android: not tested. Its engine keeps what the root reaches in traversal
+  order or in hit-test order (`updateRecursively` in
+  `AccessibilityBridge.java`), and the overlay stays in the second, so it
+  may keep the overlay's nodes. The web, by the source, keeps the overlay
+  where it is painted, not under the widget it hangs from; not tested
+  either.
+- Upstream issue: two web searches found none; the tracker is not searched
+  yet (D25).
+
+## FL-049
+
+**On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, which then does not come back by itself.**
+
+- Status: Confirmed, Flutter 3.47.5, by reading the source and in probes on
+  the iOS simulator (26.5 on CI, 27.2 locally). Not checked on an iPhone.
+  Found with FL-048, the one case known in which the framework sends such
+  an update.
+- WCAG: 1.3.1 Info and Relationships; 4.1.2 Name, Role, Value.
+- What happens: the app is drawn as before, but its accessibility tree
+  is one element with no size and no children. Flutter's own semantics tree
+  is whole: 21 nodes at one such moment. In F15 this followed a key in a
+  field whose suggestions were open, in `good-autocomplete` and
+  `bad-no-label`.
+- Cause, from the source: `AccessibilityBridge::UpdateSemantics`
+  (`accessibility_bridge.mm`) goes through the update's map of nodes. For a
+  child it does not have, `GetOrCreateObject` looks the child up in that
+  same map with `updates[uid]`, which adds an empty node when there is none.
+  An empty node's id is 0, which is the root's. If the loop then reaches
+  the added node, it gives the root no size and no children, and drops
+  every other node. Whether it does depends on the order of the map, so on
+  the ids; otherwise only the overlay is lost (FL-048).
+- Measured: one update sent on purpose, naming a child that does not
+  exist, emptied the tree in 4 of 4 launches. Of the 226 launches on CI,
+  the tree was lost in the 3 in which the framework had sent such an update
+  by itself, and in no other. Not every such update does it: of 24 on a
+  screen of Flutter's own widgets on iOS 27.2, 16 of them on pages of
+  different lengths, one did. Which will do it was not worked out.
+- It did not come back in what was tried: 45 seconds, a key, a tap, Home
+  and back, a layout-changed or screen-changed notification, and setting the
+  view's `accessibilityElements` again. The next launch has it. On an iPhone
+  turning VoiceOver off and on may bring it back: by the source, Flutter
+  then drops its tree and builds it again. This was not tested, and cannot
+  be on the simulator, where Flutter always keeps the tree on
+  (`onAccessibilityStatusChanged` in `FlutterViewController.mm`).
+- Effect: VoiceOver has no element of the page left to read. On the iOS 27.2
+  simulator, on a screen of Flutter's own widgets with a menu open, the tree
+  went about three seconds after VoiceOver was switched on. Each of the
+  eighteen moves to the next element after that said only "Flutter A11Y
+  Techniques Demo open", the app's name and the page's title; no line,
+  button or menu item of the page was read.
+- Reproduce: as FL-048, with different numbers of elements on the page until
+  the tree goes; or send with `FlutterView.updateSemantics` an update in
+  which a node names a child that was never sent.
+- Workaround, in the SDK: none found once it has happened. Before it, those
+  of FL-048.
+- Upstream issue: two web searches found none; the tracker is not searched
+  yet (D25).
 
 <!-- FL-070 to FL-099: Wave 10, the limitation entries. Entries in this range go below, in id order. -->
 
@@ -3352,6 +3473,10 @@ yet), **Fixed in x.y** (verified on that version).
   item that is not chosen says so only through a `Semantics` value, "Not
   selected", as the iOS source does for its own list (and see
   [FL-651](#fl-651) for clearing that value).
+- Also in C07 (2026-12-24): the open tab of a `CupertinoTabBar`, which has
+  no role, is `role="button"` with `aria-current`
+  (`web_tests/c07_tabs.spec.js`). A `TabBar`'s tab has the tab role and
+  `aria-selected`.
 - Upstream issue: not searched yet (D25).
 
 ## FL-202
@@ -4821,6 +4946,8 @@ yet), **Fixed in x.y** (verified on that version).
   holds every card's text.
 - Workaround, in the SDK: `Card(semanticContainer: false)`, as its
   documentation says (C18 `good-material`).
+- The same in C07 (2026-12-24) for a page put straight into a
+  `TabBarView`: its heading and texts are one node ([FL-853](#fl-853)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-280
@@ -5842,6 +5969,10 @@ yet), **Fixed in x.y** (verified on that version).
 - How to read this entry: Flutter has not added a group role yet: no way
   to set Android's container title or iOS's semantic group container
   type, which TalkBack and VoiceOver were measured to speak (above).
+- The same in C07 (2026-12-24): the name given to a `TabBarView`'s panel,
+  "Overview", and the label round a `TabBar`, "Project Fern", are each an
+  item of their own on Android and iOS, before what they name (C07's
+  Android tree test and `docs/evidence/C07/voiceover-ios.md`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-330
@@ -6412,6 +6543,7 @@ yet), **Fixed in x.y** (verified on that version).
   Enter and Space activate it, and it is a button on all three platforms.
 - How to read this entry: Flutter has not added keyboard support or a role
   to `CupertinoListTile` yet. Re-check when the pinned version changes.
+- `CupertinoTabBar`'s tabs have the same gap ([FL-854](#fl-854)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-401
@@ -10861,6 +10993,8 @@ yet), **Fixed in x.y** (verified on that version).
 - No parameter changes it. A `Shortcuts` and a roving focus written round
   the control would be a hand-built keyboard (framework widget first); not
   built.
+- The same in C07 (2026-12-24) for the tabs of a `TabBar` and the
+  destinations of a `NavigationBar` ([FL-852](#fl-852)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-682
@@ -12102,6 +12236,8 @@ yet), **Fixed in x.y** (verified on that version).
   web Up and Down move between the items, as F14's widget tests and the
   Android and iOS key tests drive them. A roving focus for the list would
   be hand-built, which F14 does not build.
+- The same in C07 (2026-12-24) for a tab list, which APG also makes one
+  Tab stop ([FL-852](#fl-852)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-792
@@ -12146,6 +12282,12 @@ yet), **Fixed in x.y** (verified on that version).
   which is `closedLoop` and would trap Tab in the group. `AppBar` has no
   parameter for this: its actions would need the same scope put round
   them by the app.
+- The same in C07 (2026-12-24): on Android and iOS Right on the button in
+  an open panel goes to a tab of the `TabBar` above it (C07's probe,
+  fixtures p02 and p08). Left on the first tab goes to the screen's Back
+  button in a window 800 wide, where the example is centred and Back's
+  middle is left of the tab; at a phone's width it stays on the tab (C07's
+  widget tests, "Left on the first tab goes to ...").
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
@@ -12610,6 +12752,256 @@ yet), **Fixed in x.y** (verified on that version).
   readers; Chrome itself.
 - Related: [FL-820](#fl-820), no scroll view takes focus;
   [FL-821](#fl-821), where a scroll key goes.
+- Upstream issue: not searched yet (D25).
+
+## FL-850
+
+**On Android and iOS a `TabBar`'s tab has no role, and neither the bar nor a `TabBarView`'s panel has one; a `NavigationBar`'s destination is a button.**
+
+- Status: Confirmed, Flutter 3.47.5, Android 17 emulator and iOS 27
+  simulator. Found in the C07 probe (`docs/evidence/probes/c07/`: `TabBar`
+  p01, p02, p08; `NavigationBar` p10). For `TabBar` asserted by
+  `C07TabsTest.eachTabHasItsNameAndStateButNoRole` and
+  `C07TabsUITests.testEachTabHasItsNameAndStateButNoRole`, written to fail
+  when a role is given. `NavigationBar` was measured in the probe only.
+  Framework source read: `material/tabs.dart` gives `SemanticsRole.tabBar`,
+  `tab` and `tabPanel`; `material/navigation_bar.dart` gives `tabBar` and
+  `tab`, and also `button: true`.
+- What happens, `TabBar`: Android has a plain `android.view.View` named
+  "Overview", "Tab 1 of 3", with the selected state, no role description,
+  and no collection on it or round it. iOS has the same label and the
+  selected trait; XCUITest reads the tab as neither a button nor a tab, and
+  finds no tab bar. The name, place and state are right; the role is
+  missing.
+- What happens, `NavigationBar`: the same, but each destination is an
+  `android.widget.Button` on Android and a button on iOS.
+- What the screen readers say: VoiceOver on iOS, "selected Overview Tab 1 of
+  3" for a `TabBar`, with "Button" after it for a `NavigationBar`; a native
+  `UITabBar` in the same app, "Tab Bar selected Overview Tab 1 of 3". So on
+  iOS what is not heard is "Tab Bar", and the place is. TalkBack says
+  "selected. / Overview Tab 1 of 3" for a `TabBar`, with "Button" after it
+  for a `NavigationBar`. Native views given a tab's role description and
+  collection info by hand (probe n02) are "selected. Overview. Tab. 1 of 3.
+  In list. 3 items": the role and the list are what is missing. (A
+  `TabHost`'s tab, an old native widget, has no role either: "selected.
+  OVERVIEW", n01.)
+- The panel: no role on either platform. A name given to it
+  ([FL-853](#fl-853)) is a node of its own, before the content
+  ([FL-320](#fl-320)).
+- Not a fix: `Semantics(button: true)` inside a tab's child makes the tab a
+  button on both platforms (widget tests, p05: the button flag;
+  `android.widget.Button`; VoiceOver on iOS "selected Overview Tab 1 of 3
+  Button"). A button is not a tab, so no example does it. `SemanticsRole` is
+  the documented way to give a role, and Flutter gives it already.
+- Tried for the group, in one shape: `role: SemanticsRole.list` on the
+  `Semantics(container: true)` round the visible label and the bar (C07's
+  probe, second round, `android-list-talkback.md`, q01 to q06). On Android
+  the container becomes an `android.widget.ListView`, and TalkBack says
+  "Project Fern / List" on it, but on the tabs only what it says without the
+  role, "selected. / Overview Tab 1 of 3", with no "In list" before or after,
+  in a fixed bar, a scrolling one that fits and one wider than the screen.
+  A container with the same role round three text buttons (q05, q06) is
+  heard: "Overview / Button. In list Project Fern", then "Out of list Project
+  Fern". In q01 to q03 the container has one child, the bar, because the
+  label is merged into it; in q05 and q06 it has three. TalkBack's published
+  source (`CollectionState.java`, `shouldEnter`, read at commit 229212f; the
+  emulator has 17.0.0.889642762, not checked to be the same code) does not enter a list that has
+  no collection information ([FL-311](#fl-311)) and one child or fewer,
+  which would explain all six. A container with a second child
+  (`explicitChildNodes: true`, the label a node of its own, so that the list
+  has no name) was not tried, and is not proposed: its items would be the
+  label and the bar, a list of two, and not the tabs. On iOS XCUITest's
+  elements and VoiceOver's speech are the same with the role and without
+  (`ios-list.txt`).
+- WCAG: 4.1.2 (role).
+- On the web the roles are given: `tablist`, `tab` with `aria-selected`,
+  `tabpanel`. VoiceOver on macOS, in Chromium
+  (`docs/evidence/C07/voiceover-web.md`), says "Overview selected tab, 1 of
+  3", "Activity tab, 2 of 3" and "Files tab panel", and "selected" when a
+  tab is opened. It announces no tab list ([FL-851](#fl-851)).
+- Upstream issue: not searched yet (D25).
+
+## FL-851
+
+**On the web a `TabBar`'s and a `NavigationBar`'s tab list has no name, and no parameter gives it one.**
+
+- Status: Confirmed, Flutter 3.47.5, Chromium. Found in the C07 probe
+  (`docs/evidence/probes/c07/`, fixtures p01, p06, p07, p10, p18). Asserted
+  by `web_tests/c07_tabs.spec.js` ("an unnamed tab list, in a group named
+  "Project Fern", holds a tab for each section") and C07's widget tests,
+  written to fail when the list gets a name. Framework source read:
+  `material/tabs.dart` and `material/navigation_bar.dart` each build
+  `Semantics(role: SemanticsRole.tabBar, explicitChildNodes: true)`
+  themselves, with no label.
+- What happens: `role="tablist"` with no `aria-label` and no
+  `aria-labelledby`. A `Semantics(label:)` put round the bar, with or
+  without `container: true`, does not land on it: it is a `role="group"` of
+  its own, named, with the unnamed list inside (p06, p07).
+- What is asked: APG's tabs pattern gives the `tablist` a name, by
+  `aria-labelledby` where a label is visible, else `aria-label`.
+- What C07 does: the visible label and the bar are in one
+  `Semantics(container: true)`, which the label's text names, so the list is
+  in a named group (p18). The list itself stays unnamed, and is a
+  limitation. The same shape as `RadioGroup`'s, [FL-046](#fl-046).
+- What VoiceOver says on macOS, in Chromium
+  (`docs/evidence/C07/voiceover-web.md`): "Overview selected tab, 1 of 3
+  Project Fern group" when the open tab takes focus, and "Project Fern
+  group" on the move back from it. The name comes from the group round the
+  list; no tab list is announced.
+- Off the web there is no tab list to name ([FL-850](#fl-850)).
+- Upstream issue: not searched yet (D25).
+
+## FL-852
+
+**Each tab of a `TabBar` and each destination of a `NavigationBar` is a Tab stop of its own; on the web the arrow keys, Home and End do not move between them.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C07 probe
+  (`TabBar`: p01, p08; `NavigationBar`: p10). For `TabBar` asserted by C07's
+  widget tests ("Tab stops on each tab, then in the panel; the arrow keys
+  move without opening; Home and End do nothing", as Android and as iOS),
+  `web_tests/c07_tabs.spec.js`, `C07TabsTest.tabStopsAndArrowKeys` and
+  `C07TabsUITests.testTabStopsAndArrowKeys`. `NavigationBar` was measured in
+  the probe only: widget tests (as Android and as iOS), Chromium, UI
+  Automator and XCUITest; Left on its first destination in widget tests
+  alone (`more.txt`).
+- What happens, the same in both widgets: Tab stops on every tab in turn,
+  whichever is open, then goes on past the bar. On Android and iOS Left and
+  Right move focus from tab to tab and open nothing, and Home and End do
+  nothing. Right on the last tab and Left on the first stay there where no
+  control lies further that way: at a phone's width, driven for C07's
+  `TabBar`s in the widget tests, on the emulator and in the simulator. Where
+  one does, focus leaves the bar ([FL-792](#fl-792)): in a window 800 wide
+  Left on the first tab goes to the screen's Back button (widget tests).
+  They never go round, as APG's do. On the web the arrow keys, Home and End do
+  nothing: focus stays on the tab. Space and Enter open the tab with focus
+  on every platform, and focus stays on it.
+- What is asked: APG's tabs pattern makes the tabs one Tab stop, on the open
+  tab, with the arrow keys moving between them and going round at the ends;
+  Home and End are optional. A plain HTML version of the pattern, run beside
+  the probe in the same browser, does all of it (`tabs_control.html.txt`).
+- Effect: every tab is still reached and opened from the keyboard, so 2.1.1
+  is met. A keyboard user presses Tab once for each tab to get past the bar,
+  and a user who knows the pattern finds that the arrow keys do nothing.
+- No parameter changes it. A roving focus and `Shortcuts` written round the
+  widget would be a hand-built keyboard (framework widget first); not built.
+- The same cause as in a `SegmentedButton` ([FL-681](#fl-681)) and a toolbar
+  ([FL-791](#fl-791)): each control is a stop, and on the web the app's
+  default shortcuts give the arrow keys to scrolling. On Android and iOS an
+  arrow key can also leave the panel for the bar ([FL-792](#fl-792)): in the
+  widget tests Right or Left on the panel's button went to a tab (p02,
+  p14).
+- Upstream issue: not searched yet (D25).
+
+## FL-853
+
+**A `TabBarView`'s panel is not named by its tab and nothing ties the two; a page that does not scroll is merged into the panel's own node.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C07 probe
+  (p01 to p04, p14 to p16). Asserted by C07's widget, web, Android and iOS
+  tests (`bad-panel-merged`; "good-material: the panel is named by
+  aria-label, not aria-labelledby, and has no tabindex"; "no tab has
+  aria-controls"). Framework source read: `material/tabs.dart` wraps each
+  page in `Semantics(role: SemanticsRole.tabPanel, child: child)`, with no
+  label, `explicitChildNodes`, or link to its tab.
+- What happens with a page put straight in: its heading and texts become the
+  panel node's label, and the heading's level the node's. On Android and iOS
+  that is one long heading; on the web a `tabpanel` named by all the text,
+  with no heading in it, since the element's role is `tabpanel`, which
+  VoiceOver reads as one stop, "Shared files Garden plan, 2 pages. Seed
+  list, 1 page. tab panel" (`docs/evidence/C07/voiceover-web.md`). Buttons
+  stay apart. The same merge as in a `Card` ([FL-269](#fl-269)).
+- A page in a scroll view (`SingleChildScrollView`) is not merged, but its
+  panel has no name (p01).
+- Workaround, in the SDK: `Semantics(label: <the tab's name>,
+  explicitChildNodes: true)` round each page. The label lands on the panel's
+  node, and the parts stay apart, whether the page scrolls or not (C07's
+  good examples; p02, p14). VoiceOver on the web then says "Files tab
+  panel", "heading level 3 Shared files" and "Garden plan, 2 pages." in
+  turn.
+- Not met, on the web: the panel has `aria-label`, not an `aria-labelledby`
+  pointing at its tab; no tab has `aria-controls` (neither `TabBar` nor
+  `TabBarView` has a parameter for it); and the panel is no Tab stop, which APG
+  asks for when its content does not begin with something focusable.
+- Not tried: `Semantics(controlsNodes:)` inside a tab, which might give
+  `aria-controls` if it is set in the update that builds the panel
+  ([FL-266](#fl-266)). Nothing gives `aria-labelledby`.
+- WCAG: 1.3.1 (the merge).
+- Upstream issue: not searched yet (D25).
+
+## FL-854
+
+**`CupertinoTabBar` takes no keyboard focus from Flutter's Tab key, and its tabs have no role.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Found in the C07 probe
+  (p11). Asserted by C07's `bad-cupertino-tab-bar`: the widget and web tests
+  "Tab never reaches a tab",
+  `C07TabsTest.badCupertinoTabBarIsNeverReachedByTab` and
+  `C07TabsUITests.testBadCupertinoTabBarIsNeverReachedByTab`, each with the
+  panel's button, which Tab does reach, as the positive control. Framework
+  source read: `cupertino/bottom_tab_bar.dart` builds each tab as a
+  `GestureDetector` in `Semantics(selected:, hint:)`, with no focus node and
+  no role.
+- Effect: Flutter's Tab key cannot reach another tab, so 2.1.1 fails on
+  Android and the web, and on iOS unless Full Keyboard Access reaches the
+  tabs (not verified, below).
+- A screen reader's focus is lost when a tab is opened: the bar wraps only
+  the open item in an `IconTheme` and a `DefaultTextStyle`
+  (`_wrapActiveItem`), so the item is built anew and its semantics node is
+  replaced (C07's widget test "the node of a tab that is opened is
+  replaced", with `TabBar`, whose node is kept, as the control). In the
+  probe TalkBack's focus and VoiceOver's on iOS both went to the screen's
+  Back button, which each read; with a `TabBar` they stayed on the tab. On
+  the web the opened tab's element is replaced too: VoiceOver on macOS, in
+  Chromium (`docs/evidence/C07/voiceover-web.md`), said "no action
+  available button" at the press, though the tab opened, and one move back
+  read the page's title, not the tab before; with a `TabBar` it said
+  "selected", and the move back read the tab before.
+- iOS's Full Keyboard Access is not verified: it is a setting of the
+  system's, off by default, with a focus of its own. In the simulator, with
+  it on, no key from XCUITest reached the app (I01's probe,
+  `docs/evidence/probes/i01/README.md`), so it was not tried again for this
+  bar. The engine's source, read there, says that it moves over every node
+  that has a tap action, which these tabs have.
+- The tree: a name, the selected state, and the hint "Tab 1 of 3"; no focus
+  action. On Android a plain `android.view.View` named "Overview, Tab 1 of
+  3", which TalkBack says as "selected. / Overview, / Tab 1 of 3"; on iOS
+  the label "Overview", and VoiceOver says "selected Overview Tab 1 of 3".
+  On the web each is `role="button"` with `aria-current` ([FL-006](#fl-006),
+  [FL-201](#fl-201)), no `tabindex`, and no tab list round them; VoiceOver
+  says "Overview Tab 1 of 3 current item button".
+- No parameter changes it. The same gap as `CupertinoListTile`'s
+  ([FL-400](#fl-400)).
+- Upstream issue: not searched yet (D25).
+
+## FL-855
+
+**In the iOS simulator VoiceOver stops with no speech on some scroll views that scroll: a scrollable `TabBar`, a `ListView`, a `SingleChildScrollView` and a `CarouselView`, but not a `PageView`.**
+
+- Status: Observed, Flutter 3.47.5, iOS 27.2 simulator, with
+  `XCUIVoiceOverService`. Not measured with VoiceOver's own gestures or on
+  a device. Asserted by `C07TabsUITests.testVoiceOverSpeech`
+  (`good-scrollable-icons`), and by the VoiceOver walks of V14
+  (`good-notice-below`, `bad-notice-over-list`), S08 (`bad-lazy-list`),
+  V06 (`bad-scroll-row`) and I14 (all six examples).
+- What happens: a `TabBar(isScrollable: true)` with more tabs than fit has
+  one stop with no speech between the group's name and the first tab
+  (`docs/evidence/C07/voiceover-ios.md`). With tabs that fit
+  (`good-material`) there is none. The same stop is before a `ListView`
+  that scrolls (S08), a sideways `SingleChildScrollView` (V06) and an
+  upright one taller than its box (V14). C17's probe, not merged yet, heard
+  it before a plain sideways `SingleChildScrollView` and before a
+  `CarouselView`, finite and endless, and heard none before a `PageView`,
+  in a plain fixture and in C17's `good-widgets`.
+- What the engine's source says (`FlutterSemanticsScrollView.mm`,
+  `isAccessibilityElement`): while VoiceOver runs, a scroll view is an
+  element only if it has a label; otherwise it is one when its content is
+  larger than its frame. The second rule fits the stops, but by it a
+  `PageView`, whose content is larger than its frame too, should have one,
+  and it has none. So the cause is not settled.
+- Effect: one swipe more, on a stop that says nothing. The names after it
+  are read as usual.
+- No example works round it: a label on the scroll view would be a stop
+  that speaks, not the absence of one.
 - Upstream issue: not searched yet (D25).
 
 ## FL-890

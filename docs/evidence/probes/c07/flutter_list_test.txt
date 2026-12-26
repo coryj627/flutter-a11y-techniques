@@ -1,0 +1,229 @@
+==== q01
+SemanticsNode#0
+ └─SemanticsNode#1
+   └─SemanticsNode#2
+     └─SemanticsNode#3
+       │ flags: scopesRoute
+       ├─SemanticsNode#12
+       │ ├─SemanticsNode#13
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Back"
+       │ └─SemanticsNode#14
+       │     flags: isHeader, namesRoute
+       │     label: "q01"
+       ├─SemanticsNode#4
+       │   label: "Before"
+       ├─SemanticsNode#5
+       │ │ label: "Project Fern"
+       │ │ role: list
+       │ └─SemanticsNode#6
+       │   │ role: tabBar
+       │   ├─SemanticsNode#7
+       │   │   flags: isSelected, isFocusable, hasSelectedState
+       │   │   label:
+       │   │   role: tab
+       │   ├─SemanticsNode#8
+       │   │   flags: isFocusable, hasSelectedState
+       │   │   label:
+       │   │   role: tab
+       │   └─SemanticsNode#9
+       │       flags: isFocusable, hasSelectedState
+       │       label:
+       │       role: tab
+       ├─SemanticsNode#10
+       │   label: "After"
+       └─SemanticsNode#11
+           label: "Showing: Overview"
+00:00 +1: q02
+==== q02
+SemanticsNode#0
+ └─SemanticsNode#1
+   └─SemanticsNode#2
+     └─SemanticsNode#3
+       │ flags: scopesRoute
+       ├─SemanticsNode#13
+       │ ├─SemanticsNode#14
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Back"
+       │ └─SemanticsNode#15
+       │     flags: isHeader, namesRoute
+       │     label: "q02"
+       ├─SemanticsNode#4
+       │   label: "Before"
+       ├─SemanticsNode#5
+       │ │ label: "Project Fern"
+       │ │ role: list
+       │ └─SemanticsNode#6
+       │   │ flags: hasImplicitScrolling
+       │   └─SemanticsNode#7
+       │     │ role: tabBar
+       │     ├─SemanticsNode#8
+       │     │   flags: isSelected, isFocusable, hasSelectedState
+       │     │   label:
+       │     │   role: tab
+       │     ├─SemanticsNode#9
+       │     │   flags: isFocusable, hasSelectedState
+       │     │   label:
+       │     │   role: tab
+       │     └─SemanticsNode#10
+       │         flags: isFocusable, hasSelectedState
+       │         label:
+       │         role: tab
+       ├─SemanticsNode#11
+       │   label: "After"
+       └─SemanticsNode#12
+           label: "Showing: Overview"
+00:00 +2: q03
+==== q03
+SemanticsNode#0
+ └─SemanticsNode#1
+   └─SemanticsNode#2
+     └─SemanticsNode#3
+       │ flags: scopesRoute
+       ├─SemanticsNode#15
+       │ ├─SemanticsNode#16
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Back"
+       │ └─SemanticsNode#17
+       │     flags: isHeader, namesRoute
+       │     label: "q03"
+       ├─SemanticsNode#4
+       │   label: "Before"
+       ├─SemanticsNode#5
+       │ │ label: "Project Fern"
+       │ │ role: list
+       │ └─SemanticsNode#6
+       │   │ flags: hasImplicitScrolling
+       │   └─SemanticsNode#7
+       │     │ role: tabBar
+       │     ├─SemanticsNode#8
+       │     │   flags: isSelected, isFocusable, hasSelectedState
+       │     │   label:
+       │     │   role: tab
+       │     ├─SemanticsNode#9
+       │     │   flags: isFocusable, hasSelectedState
+       │     │   label:
+       │     │   role: tab
+       │     ├─SemanticsNode#10
+       │     │   flags: isFocusable, hasSelectedState
+       │     │   label:
+       │     │   role: tab
+       │     ├─SemanticsNode#11
+       │     │   flags: isFocusable, hasSelectedState
+       │     │   label:
+       │     │   role: tab
+       │     └─SemanticsNode#12
+       │         flags: isFocusable, hasSelectedState
+       │         label:
+       │         role: tab
+       ├─SemanticsNode#13
+       │   label: "After"
+       └─SemanticsNode#14
+           label: "Showing: Overview"
+00:00 +3: q04
+==== q04
+SemanticsNode#0
+ └─SemanticsNode#1
+   └─SemanticsNode#2
+     └─SemanticsNode#3
+       │ flags: scopesRoute
+       ├─SemanticsNode#12
+       │ ├─SemanticsNode#13
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Back"
+       │ └─SemanticsNode#14
+       │     flags: isHeader, namesRoute
+       │     label: "q04"
+       ├─SemanticsNode#4
+       │   label: "Before"
+       ├─SemanticsNode#5
+       │ │ label: "Project Fern"
+       │ └─SemanticsNode#6
+       │   │ role: tabBar
+       │   ├─SemanticsNode#7
+       │   │   flags: isSelected, isFocusable, hasSelectedState
+       │   │   label:
+       │   │   role: tab
+       │   ├─SemanticsNode#8
+       │   │   flags: isFocusable, hasSelectedState
+       │   │   label:
+       │   │   role: tab
+       │   └─SemanticsNode#9
+       │       flags: isFocusable, hasSelectedState
+       │       label:
+       │       role: tab
+       ├─SemanticsNode#10
+       │   label: "After"
+       └─SemanticsNode#11
+           label: "Showing: Overview"
+00:00 +4: q05
+==== q05
+SemanticsNode#0
+ └─SemanticsNode#1
+   └─SemanticsNode#2
+     └─SemanticsNode#3
+       │ flags: scopesRoute
+       ├─SemanticsNode#14
+       │ ├─SemanticsNode#15
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Back"
+       │ └─SemanticsNode#16
+       │     flags: isHeader, namesRoute
+       │     label: "q05"
+       ├─SemanticsNode#4
+       │   label: "Before"
+       ├─SemanticsNode#5
+       │ │ label: "Project Fern"
+       │ │ role: list
+       │ ├─SemanticsNode#6
+       │ │ │ role: listItem
+       │ │ └─SemanticsNode#7
+       │ │     flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │     label: "Overview"
+       │ ├─SemanticsNode#8
+       │ │ │ role: listItem
+       │ │ └─SemanticsNode#9
+       │ │     flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │     label: "Activity"
+       │ └─SemanticsNode#10
+       │   │ role: listItem
+       │   └─SemanticsNode#11
+       │       flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │       label: "Files"
+       ├─SemanticsNode#12
+       │   label: "After"
+       └─SemanticsNode#13
+           label: "Showing: Overview"
+00:00 +5: q06
+==== q06
+SemanticsNode#0
+ └─SemanticsNode#1
+   └─SemanticsNode#2
+     └─SemanticsNode#3
+       │ flags: scopesRoute
+       ├─SemanticsNode#11
+       │ ├─SemanticsNode#12
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Back"
+       │ └─SemanticsNode#13
+       │     flags: isHeader, namesRoute
+       │     label: "q06"
+       ├─SemanticsNode#4
+       │   label: "Before"
+       ├─SemanticsNode#5
+       │ │ label: "Project Fern"
+       │ │ role: list
+       │ ├─SemanticsNode#6
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Overview"
+       │ ├─SemanticsNode#7
+       │ │   flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │ │   label: "Activity"
+       │ └─SemanticsNode#8
+       │     flags: isButton, hasEnabledState, isEnabled, isFocusable
+       │     label: "Files"
+       ├─SemanticsNode#9
+       │   label: "After"
+       └─SemanticsNode#10
+           label: "Showing: Overview"
+00:00 +6: All tests passed!

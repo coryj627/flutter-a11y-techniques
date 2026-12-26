@@ -1,0 +1,38 @@
+// C07 probe, second round (throwaway, not committed as code; kept as
+// docs/evidence/probes/c07/ProbeC07ListUITests.swift.txt): the element tree
+// and a VoiceOver walk of each fixture of lib/probe_list.dart.
+import XCTest
+
+final class ProbeC07ListUITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func log(_ s: String) { print("C07PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    defer { try? vo.disable() }
+    for id in ["q01", "q02", "q03", "q04", "q05", "q06"] {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      XCTAssertTrue(app.descendants(matching: .any)["\(id)-value"].waitForExistence(timeout: 30), id)
+      sleep(1)
+      for e in app.descendants(matching: .any).allElementsBoundByIndex where !e.label.isEmpty {
+        log("\(id) EL type=\(e.elementType.rawValue) label=\(e.label.debugDescription) selected=\(e.isSelected)")
+      }
+      try vo.enable()
+      sleep(2)
+      app.descendants(matching: .any)["Before"].firstMatch.tap()
+      sleep(2)
+      log("VO \(id) Before: \(current())")
+      for i in 0..<(id == "q03" ? 8 : 6) { log("VO \(id) fwd \(i): \(norm((try? vo.moveForward().utterance) ?? "(none)"))") }
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

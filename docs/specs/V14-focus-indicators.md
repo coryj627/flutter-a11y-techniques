@@ -602,7 +602,7 @@ read from pixels; "read in the source" marks what was not measured.
   silent stop before the first trail (the transcript); Tab reaches every
   trail. Looked into by I14: the trails left out are
   [FL-823](../flutter-limitations.md#fl-823), and the silent stop is
-  FL-855, recorded by C07 (section 8).
+  [FL-855](../flutter-limitations.md#fl-855), recorded by C07 (section 8).
 
 **Not done yet.** A physical keyboard on a physical Android device (the
 `uinput` keyboard is a kernel input device on the emulator); a real
@@ -645,7 +645,8 @@ of later waves.
   VoiceOver on iOS, moving by swipes, stopped once silently before the
   box's first trail and did not go on to the trails scrolled out of the
   box (the V14 VoiceOver transcript for iOS). Two entries cover this. The
-  silent stop is the scroll view itself: FL-855, recorded by C07. The
+  silent stop is the scroll view itself:
+  [FL-855](../flutter-limitations.md#fl-855), recorded by C07. The
   trails not gone on to are those Flutter marks hidden when the example
   opens (I14's `docs/evidence/probes/i14/hidden.txt`), which XCTest's move
   forward leaves out:
