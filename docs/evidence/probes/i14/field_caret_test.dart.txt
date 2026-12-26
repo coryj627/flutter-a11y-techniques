@@ -1,0 +1,33 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// I14 probe, round 5, on the framework's key maps: where a read-only
+// TextField's caret is when Tab gives it focus, with and without a selection
+// in its controller (docs/evidence/probes/i14/field_caret.txt).
+void main() {
+  final terms = [for (var i = 1; i <= 30; i++) 'Line $i of the fictional terms'].join('\n');
+  for (final start in [false, true]) {
+    for (final first in [LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.pageDown]) {
+      testWidgets('selection at the start=$start, ${first.keyLabel}', (tester) async {
+        final c = TextEditingController.fromValue(TextEditingValue(
+          text: terms,
+          selection: start ? const TextSelection.collapsed(offset: 0) : const TextSelection.collapsed(offset: -1),
+        ));
+        await tester.pumpWidget(MaterialApp(home: Scaffold(body: TextField(controller: c, readOnly: true, maxLines: 6))));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final p = tester.state<ScrollableState>(find.descendant(of: find.byType(EditableText), matching: find.byType(Scrollable)).last).position;
+        final out = ['caret ${c.selection.baseOffset} of ${terms.length}, at ${p.pixels.toStringAsFixed(0)}:'];
+        for (var i = 0; i < 30; i++) {
+          await tester.sendKeyEvent(first);
+          await tester.pumpAndSettle();
+          out.add(p.pixels.toStringAsFixed(0));
+        }
+        debugPrint('I14T ${defaultTargetPlatform.name} selection at the start=$start, ${first.keyLabel}: ${out.join(' ')} of ${p.maxScrollExtent.toStringAsFixed(0)}, box ${p.viewportDimension.toStringAsFixed(0)}');
+        c.dispose();
+      }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+    }
+  }
+}

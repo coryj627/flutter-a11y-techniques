@@ -184,7 +184,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-360](#fl-360) | `Localizations.override` sets the whole app's language to its own, and nothing sets it back when its screen closes | All (after the screen closes: Android, Web; iOS not measured) | Confirmed |
 | [FL-361](#fl-361) | A language set with `localeForSubtree` inside a node that merges its children, such as a `ListTile`'s title, is lost | All | Confirmed |
 | [FL-370](#fl-370) | A `Directionality` that is not the locale's mirrors the layout and turns Tab right to left, but a screen reader is still given the parts left to right: the order is sorted in the locale's direction | All | Confirmed |
-| [FL-371](#fl-371) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read) | Confirmed on the web; Observed (source read) on Android and iOS |
+| [FL-371](#fl-371) | Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS | All (web measured; Android and iOS source read, but for Android's scroll actions, measured) | Confirmed on the web; Observed on Android and iOS (source read, but for Android's scroll actions) |
 | **FL-400 to FL-499** | Wave 4, focus and keyboard | | |
 | [FL-400](#fl-400) | A `CupertinoListTile` with `onTap` takes no keyboard focus, and is not a button on Android and iOS | All (no focus); Android, iOS (no role) | Confirmed |
 | [FL-401](#fl-401) | An `InkWell` with `onTap` is not a button on Android and iOS | Android, iOS | Confirmed |
@@ -317,6 +317,14 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-820](#fl-820) | No scroll view takes keyboard focus, and none has a parameter for it | Android, iOS, Web | Confirmed |
+| [FL-821](#fl-821) | A scroll key goes only to the nearest scroll view round the focused control, whichever way that one scrolls, and is used up there even when it moves nothing | Android, iOS, Web | Confirmed |
+| [FL-822](#fl-822) | On iOS a tap on the track of a `Scrollbar` or a `CupertinoScrollbar` moves nothing | iOS | Confirmed |
+| [FL-823](#fl-823) | On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view | iOS | Observed |
+| [FL-824](#fl-824) | Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text | iOS | Not verified |
+| [FL-825](#fl-825) | On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it | Web | Observed |
+| [FL-826](#fl-826) | Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight | Android, iOS, Web | Confirmed |
+| [FL-827](#fl-827) | In Chromium, when VoiceOver reads the text of a scroll view that holds no control, keyboard focus goes to the page's body; with focus put there by script and VoiceOver off, no key scrolls until the next Tab | Web | Observed |
 | [FL-850](#fl-850) | On Android and iOS a `TabBar`'s tab has no role, and neither the bar nor a `TabBarView`'s panel has one; a `NavigationBar`'s destination is a button | Android, iOS | Confirmed |
 | [FL-851](#fl-851) | On the web a `TabBar`'s and a `NavigationBar`'s tab list has no name, and no parameter gives it one | Web | Confirmed |
 | [FL-852](#fl-852) | Each tab of a `TabBar` and each destination of a `NavigationBar` is a Tab stop of its own; on the web the arrow keys, Home and End do not move between them | All | Confirmed |
@@ -407,6 +415,11 @@ yet), **Fixed in x.y** (verified on that version).
   `showCupertinoModalPopup`, does not open on Enter on the web; Space
   does. Asserted by `web_tests/f13_select_picker_listbox.spec.js`, with
   Space as the positive control in the same test.
+- The same in I14 (2026-12-24): Enter on Done, the `CupertinoButton.filled`
+  that closes `good-cupertino`'s screen, does nothing on the web; Space
+  closes it. Asserted by `web_tests/i14_scrolling_regions.spec.js`, with
+  Space as the control in the same test and Enter on `good-material`'s
+  Done, which closes the screen.
 - Upstream issue: not found. To be filed.
 
 ## FL-003
@@ -639,6 +652,7 @@ yet), **Fixed in x.y** (verified on that version).
     after the list: items 7 to 30 were not reached by moving forward, and
     the list was not scrolled. VoiceOver's three-finger scroll was not
     tried.
+    The same in FL-823, beside a UIKit view that was read to its end.
   - VoiceOver on the web, moving with `next()` through S08 `bad-lazy-list`:
     how far it goes varied between recordings in both browsers, and the
     cause was not found. Six recordings (2026-11-26 and 27, with no end
@@ -653,6 +667,11 @@ yet), **Fixed in x.y** (verified on that version).
     and that whatever is read beyond them is the next items in order.
   - What each platform says about the list itself is FL-312 (web) and
     FL-313 (Android); on iOS a list is a container of no particular kind (FL-310).
+- Tab as well (I14 probe, 2026-12-24, fixtures `b5` and `b5n`, Chromium):
+  in a `ListView.builder` of text whose next button is item 20, below what
+  is built, Tab never reached that button and went on to the control after
+  the list; with every item built it did.
+  The same on Android and iOS (`android.txt`, `ios.txt`).
 - Upstream issue: not searched yet. Lazy building is by design; the effect on
   assistive technology navigation is the limitation.
 
@@ -3811,8 +3830,9 @@ yet), **Fixed in x.y** (verified on that version).
 
 **On the web `SelectableText` is an empty, disabled text field: its text and its links are not in the page.**
 
-- Status: Observed, Flutter 3.47.5, Chromium, in the C04 probe only
-  (fixture r07, `docs/evidence/probes/c04/web.txt`). On Android and iOS the
+- Status: Observed, Flutter 3.47.5, in the C04 probe (Chromium, fixture
+  r07, `docs/evidence/probes/c04/web.txt`) and the I14 probe (Chromium and
+  WebKit, below). On Android and iOS the
   same fixture's words and links are nodes as a `Text.rich`'s are
   ([FL-240](#fl-240)).
 - What happens: `SelectableText.rich` with two link spans is a
@@ -3821,6 +3841,12 @@ yet), **Fixed in x.y** (verified on that version).
   its words or its links.
 - WCAG: 1.3.1 and 4.1.2 for its links, as candidates; nothing is claimed,
   as no example was built and no screen reader was run on it.
+- With keyboard focus, in the I14 probe (2026-12-24, fixtures `f1`, `f1c`
+  and `f2`, `docs/evidence/probes/i14/web5.txt`): given a `focusNode` and
+  `maxLines`, a plain `SelectableText` takes Flutter's focus and the page
+  keys scroll it. Its `<textarea>` then gets the text as its value and
+  stays `disabled`, and the browser's focus stays on the button before it.
+  Focus changed 0 pixels on the screen, also with `showCursor: true`.
 - Why it matters: selectable text with links in it is not exposed at all
   on the web.
 - Workaround: none tried. C04's links are in a `Text.rich`, which is not
@@ -5516,6 +5542,9 @@ yet), **Fixed in x.y** (verified on that version).
   button, so that good example has this framework defect on iOS, and its
   spec, doc, and code say so; its widget test skips the labelled tap
   target guideline on the opened screen and asserts this instead.
+- Also in I14 (2026-12-24): `good-cupertino` has the same bar. On Android
+  its unnamed outer button is the one that takes keyboard focus: I14's
+  Android key test has to look inside it for the name.
 - Upstream issue: not searched yet (D25).
 
 ## FL-304
@@ -6438,7 +6467,8 @@ yet), **Fixed in x.y** (verified on that version).
 **Flutter's text direction reaches no platform's accessibility API: on the web no `dir`, and nothing on Android or iOS.**
 
 - Status: Confirmed on the web, Flutter 3.47.5, Chromium; Android and iOS
-  read in the engine's source only. Found in the S17 probe (`web.txt`,
+  read in the engine's source only, but for Android's scroll actions,
+  measured in the I14 probe (below). Found in the S17 probe (`web.txt`,
   "elements with dir", every fixture, at both sizes); asserted by S17's
   web tree spec (no element with `dir` in any example, `html` included),
   written to fail when one appears. Engine source read: the web's
@@ -6455,6 +6485,12 @@ yet), **Fixed in x.y** (verified on that version).
   no element gets `dir`, `html` neither, in an Arabic locale or any
   other. HTML's `dir`, which H56 uses, is how a page tells the browser and
   assistive technology the direction of a text.
+- Scrolling on Android, measured in the I14 probe (2026-12-24, fixture
+  `d2`, `docs/evidence/probes/i14/android.txt`), which is the engine's
+  "TODO" at work: a sideways scroll view in a right-to-left layout, at its
+  start, offers Android only "scroll backward". Forward is refused there,
+  and backward brings the later cards into view. Left to right (`d1`) it
+  offers forward. What TalkBack does with this was not measured.
 - Effect: not measured beyond the tree. What a screen reader, or a braille
   display, would do differently with the direction was not measured.
 - Workaround: none in the SDK.
@@ -7082,6 +7118,14 @@ yet), **Fixed in x.y** (verified on that version).
   tried in the probe, with the same result in a widget test: an
   `OrderedTraversalPolicy` over the screen with the app bar ordered first
   and the grouped body second.
+- The same for a box that scrolls inside a page (I14 probe, 2026-12-24,
+  fixture `b2`, Chromium): Tab went back and forth between the box's
+  buttons and the button after the box, as the box scrolled. With the box
+  in a `FocusTraversalGroup` (`b2g`, and I14 `good-controls-inside`) Tab
+  goes through the box and then on.
+  Android and iOS gave the same order without the group (`b2`,
+  `android.txt`, `ios.txt`); the group was probed on the web only, and
+  I14's device tests check it on `good-controls-inside`.
 - Upstream issue: not searched yet (D25).
 
 ## FL-430
@@ -7219,7 +7263,8 @@ yet), **Fixed in x.y** (verified on that version).
   Flutter has no counterpart to CSS `scroll-padding`, the web's way to
   keep focused content clear of a sticky bar (technique C43); a custom
   `FocusTraversalPolicy.requestFocusCallback` that scrolls with an
-  `alignment` could serve, and was not tried.
+  `alignment` could serve, and was not tried ([FL-826](#fl-826) uses the
+  callback for something else).
 - How to read this entry: Flutter has not added a way to tell scrolling
   what part of a view is covered yet.
 - Upstream issue: not searched yet (D25).
@@ -7709,6 +7754,7 @@ yet), **Fixed in x.y** (verified on that version).
   with Left and Right mapped to the controller's `previousPage` and
   `nextPage`, as the I04 examples do for their strip of photos. Left to
   I14 Scrolling regions and C17 Carousel.
+- The same for every scroll view, and what was tried: FL-820 (I14).
 - Upstream issue: not searched yet (D25).
 
 ## FL-464
@@ -9382,6 +9428,11 @@ yet), **Fixed in x.y** (verified on that version).
   tree spec.
 - Workaround: none within the framework's widget; the engine writes
   the element's scroll position.
+- Seen again in the I14 probe (2026-12-24, fixture `t5`, `web4.txt`), on
+  macOS in Chromium and in WebKit, by 42 pixels: a card cut to a sliver by
+  the row's edge had text 62 pixels taller than its own element (FL-825),
+  which gave the row's element the room. After the next scroll, with no
+  card cut so thin, the elements were back in place.
 - Upstream issue: not searched yet (D25).
 
 ## FL-590
@@ -9792,6 +9843,12 @@ yet), **Fixed in x.y** (verified on that version).
   buttons, a reset, a value loaded later.
 - Reproduce: F12 `good-material` on the web.
 - Workaround: none found through the widget's parameters.
+- The same with a read-only field, in the I14 probe (2026-12-24, fixtures
+  `f3` and `f4`, `docs/evidence/probes/i14/web5.txt`, Chromium and WebKit):
+  a `TextField` and a `CupertinoTextField` with `readOnly: true`, holding
+  text to read, are a `<textarea>` that is empty and not `readonly` until
+  first focused. Focused, it has the text and is `readonly`. What VoiceOver
+  says of it was not measured.
 - The same in F05 (Redundant entry): a value the app carries forward or
   copies is not in the page until the field is focused, so it is not
   offered as WCAG 3.3.7 asks to anything that reads the page without
@@ -12235,6 +12292,468 @@ yet), **Fixed in x.y** (verified on that version).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
 
+## FL-820
+
+**No scroll view takes keyboard focus, and none has a parameter for it.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted by I14's widget tests
+  "FL-820: no scroll view takes keyboard focus", for a
+  `SingleChildScrollView`, a `ListView`, a `GridView`, a
+  `CustomScrollView`, a `PageView`, a `ListView` in a `Scrollbar`, a
+  `NestedScrollView`, a `DraggableScrollableSheet`, a `ListWheelScrollView`
+  and an `InteractiveViewer`, each written to fail when Tab stops on one;
+  and with real keys on I14 `bad-text-box` by its web, Android and iOS
+  tests. Framework source read: `widgets/scroll_view.dart`, `widgets/scrollable.dart`,
+  `widgets/page_view.dart`. Found in the I14 probe
+  (`docs/evidence/probes/i14/`, fixture `b1`).
+- WCAG: 2.1.1 Keyboard, for a part that scrolls and holds no control
+  (ACT rule 0ssw9k). 2.4.3 and 2.4.7 are what Android's Compose reference
+  cites for making every scrolling part a stop.
+- What happens: Tab goes from the control before the box to the control
+  after it. The scroll keys go to the scroll view round the control that
+  has focus, which is the page, never the box (FL-821). Compose has
+  `Modifier.focusable()` for this and HTML `tabindex="0"`; and Chromium
+  makes any scroller with nothing focusable in it a stop by itself.
+- Measured the same on Android (Android 17 emulator, hardware keys through
+  `uinput`, `android.txt`) and iOS (iOS 27.2 simulator, `ios.txt`): Tab
+  passed the box, and no scroll key moved it from any stop. On the same
+  emulator a native `ScrollView` holding only text was a Tab stop, and
+  Page Down, Down and End scrolled it.
+- V06 `good-scrolling-table` without buttons, as merged in wave 5, at 320
+  by 640 on Android: 58 of its pixels were out of view, and no key moved
+  it, with focus nowhere or on Back, the only stop on that screen.
+- On Android the box's node says `isFocusable` all the same, as every
+  scroll view's did in the probe, though Tab never stops on it.
+- In Chromium the engine's element for the box is such a scroller (an
+  unnamed `role="group"` with `overflow: scroll`), and the browser does
+  stop on it, but only when Flutter has no stop left after it: Flutter
+  moves focus itself on Tab and lets the browser have the key only at its
+  last control. Measured: the box of text as the last thing on a page
+  (fixture `b9`) took the browser's focus on the Tab after the last
+  control, with nothing drawn to show it, and then scrolled with the
+  browser's own keys. With a button after it (`b1`, `bad-text-box`) it
+  was never reached. WebKit did not stop on `b9`'s box. V06's
+  `good-scrolling-table` without buttons, as merged in wave 5, ended its
+  page and was reached this way in Chromium at 360 pixels wide, and
+  scrolled with the Right arrow. Not a workaround: it depends on what
+  follows, on the browser, and shows nothing.
+- Effect: someone who uses a keyboard reads the first lines of a box that
+  holds only text in a scroll view, and no more.
+- Workaround: none as a parameter of a scroll view. What I14 uses:
+  - The text as the screen's primary scroll view, on a screen of its own
+    (I14 `good-material`, `good-cupertino`).
+  - Controls that belong in the box, near enough to each other that the
+    keys reach all of the text between them (I14 `good-controls-inside`).
+  - The box made as tall as its text, so that the page scrolls.
+- Not scroll views, but widgets of the SDK that take focus and move a box
+  of text. Each was put between two buttons, with the same text in a plain
+  scroll view (`b1`) as the control: Tab passed that one, and no key moved
+  it. What the app's author can use, for a box of plain text alone:
+  - On Android and iOS a read-only `TextField` with `maxLines`: every line
+    with the keys, focus that can be seen, and all of the text read. Its
+    costs: the text is one stop and one utterance, with nothing inside it
+    to stop at, and it holds plain text only, no headings and no controls.
+    Tab leaves the caret at the end of the text unless the field's
+    controller has a selection, and then the first arrow key goes to the
+    end. With a `TextEditingController` whose `selection` is at the start,
+    the arrow keys and Page Down go through the text from its first line
+    (widget tests on both key maps, `field_caret.txt`; the phones were run
+    without it).
+  - On the web none of them: each lacks something, below. An app that also
+    runs on the web needs controls in the box or a screen of its own for
+    the text.
+- On the web, in Chromium and WebKit with the same results (fixtures
+  and `web5.txt`, `web6.txt` in `docs/evidence/probes/i14/`; what VoiceOver
+  on the web says was not measured for any of them):
+  - `SelectionArea` inside the box's scroll view (`b4`). With focus on it
+    Page Down and Page Up moved the box to its end and back, 126 of its 158
+    pixels at a time, so every line was shown; the arrow keys, Home and End
+    did not move it. All of its text is in the page. Focus shows nothing on
+    the screen, and the page is not told of it: the browser's focus stayed
+    on the control before (Chromium, `web1.txt`), as `SelectableRegion`
+    gives its focus with `includeSemantics: false`
+    (`widgets/selectable_region.dart`, lines 1983 to 1985), and the region has no role or name.
+    Taking focus threw the box to its end, 674 of 674 pixels, so a reader
+    starts at the last line. It is two stops of Tab. They came after the
+    button that follows the box, and between the two buttons when the box
+    was in a `FocusTraversalGroup` (`b4g`).
+  - A read-only `TextField` with `maxLines` (`f3`). One stop, which shows
+    that it has focus, and Page Down and Page Up brought every line into
+    view, 115 of 144 pixels at a time. Its text is not in the page until it
+    is first focused ([FL-632](#fl-632)). A read-only `CupertinoTextField`
+    (`f4`) does the same; focus changed no pixel of it.
+  - `SelectableText` with `maxLines` and a `focusNode` of the app's (`f1`;
+    without the `focusNode`, `f2`, Tab passes it). One stop, and Page Down
+    and Page Up brought every line into view, 96 of 120 pixels at a time.
+    Focus changed no pixel, with `showCursor: true` neither, and its
+    element is an empty, disabled text field ([FL-245](#fl-245)).
+  - None is an I14 example. A border drawn by the app while the
+    `SelectionArea`'s `focusNode` has focus is possible, is hand-built, was
+    not tried, and would not repair the missing browser focus.
+- On the phones (Android 17 emulator and iOS 27.2 simulator, hardware keys,
+  the same fixtures and control; `android5.txt`, `android-talkback5.md`,
+  `ios5.txt`, `focus_pixels5.txt`):
+  - A read-only `TextField` (`f3`). One stop of Tab, with its outline and
+    label changed by focus. The arrow keys brought every line into view and
+    back. TalkBack and VoiceOver read its label and all eight parts of the
+    text as one utterance, in one stop, and said no role: the engine gives a
+    read-only field neither Android's `EditText` class
+    (`io/flutter/view/BaseRoleConfigurator.java`, lines 159 to 165) nor
+    iOS's text input object (`accessibility_bridge.mm`, line 269). Asserted
+    by I14's widget test "FL-820: a read-only TextField".
+  - `SelectableText` with a `focusNode` (`f1`) and a read-only
+    `CupertinoTextField` (`f4`): the same keys and the same reading. Focus
+    changed no pixel of the box, and they have no name.
+  - On Android the page keys move these fields' caret, and Tab leaves the
+    caret at the end of the text: the first Page Down went to the end, and
+    in `SelectableText` Page Up passed over a line (140 in a box of 120).
+    On iOS's key map the page keys move the text by 80% of the box (widget
+    tests, `text_keys.txt`; XCUITest cannot send them).
+  - `SelectionArea` in the scroll view (`b4g`). One stop; taking focus threw
+    the box to its end, and changed no pixel of it. On Android Page Up and
+    Control with an arrow moved it. On iOS no key XCUITest can send did,
+    Command with an arrow included; on iOS's key map Page Up and Page Down
+    move it (widget tests, `selection_area.txt`). Screen readers said the
+    same as without it, in the same stops: TalkBack all eight parts,
+    VoiceOver's moves the two in view (FL-823).
+- `Focus` round the text, with a ring drawn by hand (`b8`), took focus and
+  the keys moved the box, with the same order and the same jump to the end.
+  It is a hand-built control, which would also need a role and a name on
+  the web, and is not used.
+- C17 Carousel meets the same with `PageView` (FL-463) and `CarouselView`.
+- Upstream issue: not searched yet (D25).
+
+## FL-821
+
+**A scroll key goes only to the nearest scroll view round the focused control, whichever way that one scrolls, and is used up there even when it moves nothing.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted by I14's widget tests
+  "FL-821: a scroll key goes to the nearest scroll view only" and by its
+  web tests (`good-sideways-cards`: Page Down does not move the page;
+  `good-controls-inside`: at the end of the box Page Down does not go on
+  to the page), each written to fail when the key goes on. Framework
+  source read: `widgets/scrollable_helpers.dart`. `ScrollAction` takes
+  `Scrollable.maybeOf` for the focused control, and only when there is
+  none the route's `PrimaryScrollController`; a key for the other axis
+  gives an increment of 0 (`ScrollAction.getDirectionalIncrement`), and the
+  action counts as done either way. Found in the I14 probe (fixtures `b2`,
+  `b3`).
+- WCAG: none failed by itself: the page can be scrolled with focus on a
+  control outside the inner view. With no such control it is 2.1.1.
+- What happens:
+  - With focus on a button in a sideways row, Page Down, Page Up, Up and
+    Down (the last two on the web) do nothing, to the row or to the page.
+  - With focus in a box that is at its end, Page Down does nothing. An
+    HTML scroller at its end lets the key go on to the page (measured in
+    Chromium with a plain page).
+  - In Chromium Home and End are not among Flutter's keys. The browser
+    handles them and moves the nearest view round the focused control that
+    scrolls up and down: from a sideways row they moved the page to its end
+    and back, and in a box the box. With focus outside the scroll view, as
+    on Back in I14 `good-material`, they moved nothing (`web1.txt`).
+  - The same on Android (`android.txt`): with focus in a sideways row Page
+    Down moved nothing, and in a native `HorizontalScrollView` it scrolled
+    the page.
+  - With focus on a control in no scroll view, such as an app bar's Back
+    button, the key goes to the primary scroll view. A vertical scroll
+    view is that by default on Android and iOS, and not in a desktop
+    browser or on a desktop platform (`ScrollView.primary`,
+    `PrimaryScrollController`): there the keys do nothing until focus is
+    inside the view, or `primary: true` is set.
+- Effect: a keyboard user finds that Page Down has stopped working, and
+  has to Tab out of the inner view to get it back.
+- Workaround: `primary: true` on the scroll view that fills a screen (I14
+  `good-material`, `good-cupertino`; measured with focus nowhere, on Back
+  and on Done). For the inner view: none as a parameter. An app can map
+  the keys itself with `Shortcuts` and `Actions`; not built.
+- Upstream issue: not searched yet (D25).
+
+## FL-822
+
+**On iOS a tap on the track of a `Scrollbar` or a `CupertinoScrollbar` moves nothing.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by I14's widget test "FL-822:
+  Material's and Cupertino's scrollbars on iOS", with `RawScrollbar` as the
+  control, written to fail when the framework changes; seen on the iOS
+  27.2 simulator in the I14 probe (`docs/evidence/probes/i14/`, fixtures
+  `t1` to `t4`, `ios2.txt`); and read in the framework source.
+- WCAG: 2.5.7 Dragging Movements, where the bar is the only way to scroll
+  that is not a drag.
+- What happens: a sideways row under a `Scrollbar` that is always shown, a
+  `Scrollbar` with `interactive: true` and `trackVisibility: true`, and a
+  `CupertinoScrollbar`. Taps at eleven heights from 1 to 41 points above
+  the control under the row left each at its start. In the same test run
+  the same taps on a `RawScrollbar` paged the row, by 322 and then 321
+  points.
+- Cause: on iOS `Scrollbar` builds a `CupertinoScrollbar`, which does not
+  take `interactive` or `trackVisibility` from it, and
+  `CupertinoScrollbar` answers a tap on the track on every platform but
+  iOS, on purpose ("On iOS, tapping the track does not page towards the
+  position of the tap")
+  (`packages/flutter/lib/src/material/scrollbar.dart`,
+  `packages/flutter/lib/src/cupertino/scrollbar.dart`).
+- On Android (`android.txt`) the track paged on `RawScrollbar`,
+  `CupertinoScrollbar` and `Scrollbar(interactive: true)`, and not on a
+  `Scrollbar` with only `thumbVisibility`: `interactive` is off there
+  unless it is set.
+- Effect: someone who can tap and not drag has no way to move the row by
+  its bar.
+- Workaround: `RawScrollbar` with `thumbVisibility`, `trackVisibility` and
+  `interactive` true, whose track pages on every platform. I14
+  `good-sideways-cards` uses it; its iOS, Android and web tests tap the
+  track.
+- Upstream issue: not searched yet (D25).
+
+## FL-823
+
+**On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view.**
+
+- Status: Observed: moving forward through `XCUIVoiceOverService` in the
+  iOS 27.2 simulator, Flutter 3.47.5. A person's own swipe on a device was
+  not checked, and neither was VoiceOver's three-finger scroll, which has
+  no call in XCTest. The engine source is written to scroll to a hidden
+  element (below), so this may be the test service and not what a person
+  meets.
+- WCAG: none claimed. If a person's swipe did the same, 1.3.2 Meaningful
+  Sequence and 2.1.1 Keyboard would need looking at.
+- What happens (I14 probe, `docs/evidence/probes/i14/ios2.txt`): eight
+  parts of text in a box 160 high.
+  - In a `SingleChildScrollView` and in a `ListView`, moving forward read
+    parts 1 and 2 and went on to the button after the box. Moving back
+    from that button entered the box at part 2, the last in view, not at
+    part 8.
+  - A drag left part 3 whole in view and the edges of parts 2 and 4.
+    Moving forward read parts 2 and 3 and not 4: the box had scrolled to
+    show part 2 whole, which took part 4 out of view. Moving back read
+    parts 3 and 2.
+  - The parts left out were in XCUITest's tree, with an empty frame
+    (0 by 0). In the `ListView`, parts further down were not in the tree
+    at all, not being built yet (FL-011).
+  - A UIKit scroll view with the same text, through the same calls in the
+    same test run, was read to its end, all eight parts, and scrolled as
+    it went. Its parts out of view had their real frames.
+  - A screen of text does the same: I14 `good-material` was read down to
+    the last part in view, then Done.
+- What the engine source says: a node marked hidden stays an element
+  (`SemanticsObject.mm`, `isFocusable`), it is scrolled to when it takes
+  VoiceOver's focus (`accessibilityElementDidBecomeFocused`), and
+  `accessibilityScrollToVisible` is answered. Its `accessibilityFrame` is
+  the superclass's, not its place on the page, which fits the empty frame
+  seen. Whether the empty frame is why the move leaves it out was not
+  tested.
+- The boundary: what is partly in view when the move is made is read, and
+  the view scrolls to show it whole (part 2 above). C07
+  `good-scrollable-icons`, a `TabBar(isScrollable: true)` wider than the
+  screen, had its fifth and last tab read (C07's VoiceOver recording on
+  iOS). Laid out in a widget test at the size of that simulator's screen, 18 of the tab's 88 points are inside
+  the bar at the start, and its node is not marked hidden
+  (`docs/evidence/probes/i14/c07_tab.txt`). I14's own walks
+  read cards and parts that the edge cuts.
+- Not the same as FL-855 (C07): there VoiceOver makes one stop with no
+  speech on the scroll view itself, and nothing is left out. Both are met
+  in one walk: in every I14 example VoiceOver stops with no speech before
+  the first part, reads the parts in view, and leaves out the rest.
+- Seen before: S08 `bad-lazy-list` (FL-011) and V14 `good-notice-below`
+  and `bad-notice-over-list`, whose iOS transcripts end at the last item
+  in view: the trails left out are the ones marked hidden in `hidden.txt`. No committed iOS VoiceOver transcript was found that reads an
+  element which began out of view: the examples laid out at 402 by 874
+  with something hidden are in `hidden.txt`, and I04 scrolls to the end
+  before its walk.
+- Not so on Android: TalkBack's "next" command, sent with its keyboard
+  shortcut, read all eight parts of the same box and scrolled it, as in a
+  native `ScrollView` (`android-talkback-markers.txt`).
+- Effect: a VoiceOver transcript made this way proves what is in view and
+  says nothing about the rest.
+- Workaround: none looked for in the app, since a person's swipe was not
+  shown to need one. Not tried: `cacheExtent`, or keeping the frames of
+  hidden nodes. I14's VoiceOver test asserts the parts in view, and that
+  the walk stops short, so that a change is noticed.
+- Upstream issue: not searched yet (D25).
+
+## FL-824
+
+**Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text.**
+
+- Status: Not verified. Read, not run: the engine's
+  `SemanticsObject+UIFocusSystem.mm` gives iOS an item that can take focus
+  for a node that has a tap action and is not hidden (`canBecomeFocused`),
+  and none for a scroll view (`FlutterSemanticsScrollView` answers no); and
+  the iOS reference says that
+  with Full Keyboard Access a scroll view cannot be scrolled unless a
+  control that takes focus is in it or after it
+  ([Scroll Views](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/ScrollViews.md)).
+  The I14 probe did not turn it on: the simulator's setting was left as it
+  was, and I01 found that with it on no key XCUITest types reaches the app.
+- WCAG: 2.1.1 Keyboard.
+- What is known: I14's good examples scroll with a hardware keyboard while
+  Full Keyboard Access is off, which is iOS's default; its iOS tests drive
+  that. With it on, iOS takes Tab and the arrow keys for itself before
+  the app.
+- Effect: not measured. I14 `good-material` and `good-cupertino` have a
+  control after the text, which is the arrangement the reference asks for;
+  whether iOS then scrolls a Flutter view was not run.
+- Workaround: none tried, as nothing was run with it on.
+- Upstream issue: not searched yet (D25).
+
+## FL-825
+
+**On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it.**
+
+- Status: Observed, Flutter 3.47.5, Chromium and WebKit (Playwright), in
+  the I14 probe (fixture `t5`, `web4.txt`). No example has it: I14's web
+  tests assert that no card of `good-sideways-cards` has text hanging out
+  of its element or is lifted, at 320, 390 and 768 pixels.
+- WCAG: none by itself; a click that does something other than what is
+  drawn under the pointer is a failure of whatever was meant.
+- What happens: six cards, each a `ListTile` with two lines of text, in a
+  sideways `RawScrollbar`. With 10 pixels of the sixth card in sight, its
+  element was 10 by 64 and its text, wrapped to that width, 126 high, with
+  `overflow: visible` and `pointer-events: all`. A click on the
+  scrollbar's track 18 pixels under that sliver went to the card: it took
+  focus and the row did not move. The same click 15 pixels to the left
+  moved the row.
+- The text also gives the row's element vertical room, so FL-564 follows:
+  every card's element was lifted 42 pixels away from the card drawn.
+- Effect: a scrollbar, or a button, just under a sideways row works or
+  not depending on where the row has been scrolled to.
+- Workaround, in the SDK: text that cannot wrap in a sliver, such as a
+  one-word name, and room under the row (I14 `good-sideways-cards`).
+- Upstream issue: not searched yet (D25).
+
+## FL-826
+
+**Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight.**
+
+- Status: Confirmed, Flutter 3.47.5. Asserted by I14's widget tests, on
+  the Android and iOS key maps, with the names "FL-826: with the callback
+  on neither group" and "on the box" (written to fail when Flutter changes
+  it). Measured in Chromium and WebKit
+  (`docs/evidence/probes/i14/web7.txt`), on the Android emulator and in the
+  iOS simulator with the default put back in I14's examples
+  (`docs/evidence/probes/i14/default_policy_phones.txt`), and on this app's
+  own page layout in a widget test as macOS
+  (`docs/evidence/probes/i14/page_tab_after_scroll.txt`). Found by I14's
+  Android test at 320 by 640, which did not find focus on the next button.
+  Framework source read: `widgets/focus_traversal.dart`,
+  `widgets/scroll_position.dart`.
+- WCAG: 2.4.7 Focus Visible. The control has focus and an indicator, and
+  neither is on the screen.
+- What happens: someone scrolls with the mouse's wheel, the everyday way,
+  or with Page Down, and then presses Tab. Focus goes to the control after
+  the one that had it, which has been scrolled away, and the view does not
+  move. In I14 `good-controls-inside` without the workaround, 320 by 640:
+  with the box scrolled to its end, the next three presses of Tab each
+  gave focus to a button above the view; with it back at its start, four
+  presses of Shift+Tab each gave it to one below. The keys and the wheel
+  gave the same. In the sideways row, scrolled with the wheel, the next
+  three cards were wholly out of view and the fourth cut to 80 of its 200
+  pixels, both ways.
+- Why (source read): the default `requestFocusCallback` calls
+  `Scrollable.ensureVisible` with `keepVisibleAtEnd` for Tab and
+  `keepVisibleAtStart` for Shift+Tab. The first scrolls only when the
+  control ends below the view's end, the second only when it starts above
+  its start. A control on the other side is left where it is.
+- Where: any `Scrollable`, up and down or sideways, and a whole page as
+  well as a box on it.
+- Effect: a keyboard user does not see where they are, and Enter presses
+  something they cannot see.
+- Workaround, in the SDK: `requestFocusCallback`, a documented parameter of
+  `ReadingOrderTraversalPolicy`, on a `FocusTraversalGroup`. The callback
+  gives focus and calls `Scrollable.ensureVisible` with both policies, the
+  end first and the start second, so that a control taller than the view
+  shows its start (`focusInView` in I14's examples; asserted by I14's
+  widget, web, Android and iOS tests, both directions). It brings in what
+  has focus. For a Material button on a phone that is the drawn button, 40
+  high, and up to 4 of the empty room above or below it that makes its
+  touch target 48 can stay out of view.
+- **It calls the pair twice.** Each call goes once through every scroll
+  view round the control, from the inside out, under one policy. With the
+  pair called once, the start policy moved the box and so pushed the
+  control down past the end of the page's view, which nothing checked
+  again: Tab from Save Booking at 320 by 568 with 200% text, with the box
+  at its end and the page at its start, showed 0 of Save Boarding's 80
+  pixels. I14's widget test of that state, both directions, compares focus
+  with the box's view and the page's. Twice is enough for a box on a page;
+  a third scroll view round them was not measured.
+- **It must be on the group round the page and on every group inside it.**
+  A press of Tab uses the policy of the group that focus is in: the
+  callback on the box's group alone does not help focus come into a
+  scrolled box from outside, and on the page's group alone it does not
+  help between two controls in the box (I14's widget tests "FL-826").
+- In this app: I14's two examples have it on their own groups, where it
+  also scrolls the page round the box.
+  `PageScaffold`, the page round every example, does not, so focus that
+  comes into a scrolled box from outside is not covered here.
+- Not run: other browsers; a wheel on the phones, where the box was
+  scrolled with the keys and the row with taps on its track; the arrow
+  keys, which move focus by direction and use the same callback.
+- Upstream issue: not searched yet (D25).
+
+## FL-827
+
+**In Chromium, when VoiceOver reads the text of a scroll view that holds no control, keyboard focus goes to the page's body; with focus put there by script and VoiceOver off, no key scrolls until the next Tab.**
+
+- Status: Observed, Flutter 3.47.5, in the Chromium of Playwright 1.65.0 on
+  macOS 27.2.1, in two halves that were measured apart. Where focus goes
+  was recorded with VoiceOver on (`docs/evidence/I14/voiceover-web.md`, and
+  `docs/evidence/probes/i14/web-voiceover-first-recording.md`, which found
+  it). What the keys do from there was measured with VoiceOver off and
+  focus put there by script, and is asserted by I14's web tests "FL-827" on
+  `good-material` and `good-cupertino`, each written to fail when a key
+  scrolls from there: that would be good news. The two together, the scroll
+  keys pressed with VoiceOver on, were not measured.
+- WCAG: 2.1.1 Keyboard, if the scroll keys do nothing with VoiceOver on
+  either, which is expected and was not measured. The text is not lost to
+  someone who listens: VoiceOver reads it.
+- What happens, with VoiceOver: focus is on Back, and VoiceOver's cursor
+  goes on from the heading to the text. When it has read the first part,
+  and still when it has read the second, focus is on the page's body, on
+  each of I14's `good-material`, `good-cupertino`, `bad-text-box` and
+  `bad-own-controller`. Focus had left Back in all 16 attempts of the two
+  recordings, four on each example. The four of the second name the body on
+  both parts. The 12 of the first say only that focus was on no control;
+  the page snapshots in Playwright's error files show the body on the
+  second part.
+- Not in WebKit, where focus stayed on Back in the same examples, and not
+  in I14 `good-controls-inside`, whose box has buttons: there focus stayed
+  on the button VoiceOver came from, in both browsers.
+- What the keys do from that state, put there by script and without
+  VoiceOver (`docs/evidence/probes/i14/focus_off_back.txt`), on
+  `good-material` and `good-cupertino`:
+
+  | Focus on | Down, Page Down, Space | End |
+  | --- | --- | --- |
+  | Back | scroll the text | nothing |
+  | the scroll view's own element | scroll the text | goes to the end |
+  | `flutter-view`, the element round the page | scroll the text | nothing |
+  | the page's body | nothing | nothing |
+
+  One press of Tab or Shift+Tab brings the keys back. Where it lands
+  depends on how focus was lost: from Back, on the scroll view's element
+  or on `flutter-view`; from the scroll view's element, on Done or on
+  Back.
+- Cause: not known. One way that gives the same end was reproduced without
+  VoiceOver, and is not shown to be the cause: with focus on the scroll
+  view's element, one move of the pointer makes the engine set the
+  element's overflow to hidden for half a second
+  (`_temporarilyDisableBrowserGestureMode` in `semantics/semantics.dart`,
+  `_updateCssOverflow` in `semantics/scrollable.dart`). It can then have no
+  focus, Chromium moves focus to the body, and it does not come back.
+- Effect, expected and not measured: someone who listens with VoiceOver and
+  then presses Page Down finds that nothing happens until they press Tab.
+  Someone who uses only a keyboard is not
+  touched while they read: they come to the body only by pressing Tab past
+  the last control on the page.
+- Workaround: none for a scroll view that holds only text. Focus stayed
+  where the view had a control in it (I14 `good-controls-inside`). With
+  VoiceOver off one press of Tab brings the keys back; with it on that is
+  expected and was not measured.
+- Not covered: the scroll keys and Tab with VoiceOver on; other screen
+  readers; Chrome itself.
+- Related: [FL-820](#fl-820), no scroll view takes focus;
+  [FL-821](#fl-821), where a scroll key goes.
+- Upstream issue: not searched yet (D25).
+
 ## FL-850
 
 **On Android and iOS a `TabBar`'s tab has no role, and neither the bar nor a `TabBarView`'s panel has one; a `NavigationBar`'s destination is a button.**
@@ -12462,8 +12981,8 @@ yet), **Fixed in x.y** (verified on that version).
   `XCUIVoiceOverService`. Not measured with VoiceOver's own gestures or on
   a device. Asserted by `C07TabsUITests.testVoiceOverSpeech`
   (`good-scrollable-icons`), and by the VoiceOver walks of V14
-  (`good-notice-below`, `bad-notice-over-list`), S08 (`bad-lazy-list`) and
-  V06 (`bad-scroll-row`).
+  (`good-notice-below`, `bad-notice-over-list`), S08 (`bad-lazy-list`),
+  V06 (`bad-scroll-row`) and I14 (all six examples).
 - What happens: a `TabBar(isScrollable: true)` with more tabs than fit has
   one stop with no speech between the group's name and the first tab
   (`docs/evidence/C07/voiceover-ios.md`). With tabs that fit

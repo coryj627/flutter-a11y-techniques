@@ -1,0 +1,40 @@
+I14T android group=false Tab 1: Before box/page=0/0
+I14T android group=false Tab 2: area box/page=640/0
+I14T android group=false Tab 3: Before box/page=640/0
+I14T android group=false Tab 4: After box/page=640/0
+I14T android group=false Tab 5: area box/page=640/0
+I14T android group=false focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T android group=false focus=area max=640 Page Down: 128/0 256/0 384/0 512/0 640/0 640/0 640/0
+I14T android group=false focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T android group=false focus=area max=640 Command+Down: 0/0 0/0 0/0 0/0
+I14T android group=false focus=area max=640 Command+Up: 0/0 0/0 0/0 0/0
+I14T iOS group=false Tab 1: Before box/page=0/0
+I14T iOS group=false Tab 2: area box/page=640/0
+I14T iOS group=false Tab 3: Before box/page=640/0
+I14T iOS group=false Tab 4: After box/page=640/0
+I14T iOS group=false Tab 5: area box/page=640/0
+I14T iOS group=false focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T iOS group=false focus=area max=640 Page Down: 128/0 256/0 384/0 512/0 640/0 640/0 640/0
+I14T iOS group=false focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T iOS group=false focus=area max=640 Command+Down: 0/0 0/0 0/0 0/0
+I14T iOS group=false focus=area max=640 Command+Up: 0/0 0/0 0/0 0/0
+I14T android group=true Tab 1: Before box/page=0/0
+I14T android group=true Tab 2: area box/page=640/0
+I14T android group=true Tab 3: After box/page=640/0
+I14T android group=true Tab 4: Before box/page=640/0
+I14T android group=true Tab 5: area box/page=640/0
+I14T android group=true focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T android group=true focus=area max=640 Page Down: 128/0 256/0 384/0 512/0 640/0 640/0 640/0
+I14T android group=true focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T android group=true focus=area max=640 Command+Down: 0/0 0/0 0/0 0/0
+I14T android group=true focus=area max=640 Command+Up: 0/0 0/0 0/0 0/0
+I14T iOS group=true Tab 1: Before box/page=0/0
+I14T iOS group=true Tab 2: area box/page=640/0
+I14T iOS group=true Tab 3: After box/page=640/0
+I14T iOS group=true Tab 4: Before box/page=640/0
+I14T iOS group=true Tab 5: area box/page=640/0
+I14T iOS group=true focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T iOS group=true focus=area max=640 Page Down: 128/0 256/0 384/0 512/0 640/0 640/0 640/0
+I14T iOS group=true focus=area max=640 Page Up: 512/0 384/0 256/0 128/0 0/0 0/0 0/0
+I14T iOS group=true focus=area max=640 Command+Down: 0/0 0/0 0/0 0/0
+I14T iOS group=true focus=area max=640 Command+Up: 0/0 0/0 0/0 0/0

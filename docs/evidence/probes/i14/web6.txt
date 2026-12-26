@@ -1,0 +1,112 @@
+I14PROBE chromium b1 at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE chromium b1 Tab 1 || S /b1 f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE chromium b1 Tab 2 || S /b1 f=i14-b1-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE chromium b1 Tab 3 || S /b1 f=i14-b1-after up=V prim=0 key=Tab/3 | V0=0/532 V1=0/674
+I14PROBE chromium b1 Tab 4 || S /b1 f=none up=- prim=- key=Tab/4 | V0=0/532 V1=0/674
+I14PROBE chromium b1 Tab 5 || S /b1 f=scope up=none prim=0 key=Tab/5 | V0=0/532 V1=0/674
+I14PROBE chromium b1 Tab 6 || S /b1 f=Back up=none prim=0 key=Tab/6 | V0=0/532 V1=0/674
+I14PROBE chromium b1: no stop on the box
+I14PROBE chromium b4 at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE chromium b4 Tab 1 || S /b4 f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE chromium b4 Tab 2 || S /b4 f=i14-b4-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE chromium b4 Tab 3 || S /b4 f=i14-b4-after up=V prim=0 key=Tab/3 | V0=0/532 V1=0/674
+I14PROBE chromium b4 Tab 4 || S /b4 f=minified:alf up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE chromium b4 Tab 5 || S /b4 f=minified:nd up=V prim=0 key=Tab/5 | V0=0/532 V1=674/674
+I14PROBE chromium b4 Tab 6 || S /b4 f=i14-b4-after up=V prim=0 key=Tab/6 | V0=0/532 V1=674/674
+I14PROBE chromium b4 on the box after 4 Tab || S /b4 f=minified:alf up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE chromium b4 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE chromium b4 on the box: PageDown x9: 126 253 379 506 632 674 674 674 674 of 674
+I14PROBE chromium b4 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE chromium b4 on the box: ArrowDown x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE chromium b4 on the box: ArrowUp x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE chromium b4 on the box: End x1: 0(page 532) of 674
+I14PROBE chromium b4 on the box: Home x1: 0 of 674
+I14PROBE chromium b4 on the box, back at the start || S /b4 f=minified:alf up=V prim=0 key=Home/65 | V0=0/532 V1=0/674
+I14PROBE chromium b4g at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE chromium b4g Tab 1 || S /b4g f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE chromium b4g Tab 2 || S /b4g f=i14-b4g-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE chromium b4g Tab 3 || S /b4g f=minified:alf up=V prim=0 key=Tab/3 | V0=0/532 V1=674/674
+I14PROBE chromium b4g Tab 4 || S /b4g f=minified:nd up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE chromium b4g Tab 5 || S /b4g f=i14-b4g-after up=V prim=0 key=Tab/5 | V0=0/532 V1=674/674
+I14PROBE chromium b4g Tab 6 || S /b4g f=none up=- prim=- key=Tab/6 | V0=0/532 V1=674/674
+I14PROBE chromium b4g on the box after 3 Tab || S /b4g f=minified:alf up=V prim=0 key=Tab/3 | V0=0/532 V1=674/674
+I14PROBE chromium b4g on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE chromium b4g on the box: PageDown x9: 126 253 379 506 632 674 674 674 674 of 674
+I14PROBE chromium b4g on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE chromium b4g on the box: ArrowDown x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE chromium b4g on the box: ArrowUp x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE chromium b4g on the box: End x1: 0(page 532) of 674
+I14PROBE chromium b4g on the box: Home x1: 0 of 674
+I14PROBE chromium b4g on the box, back at the start || S /b4g f=minified:alf up=V prim=0 key=Home/64 | V0=0/532 V1=0/674
+I14PROBE chromium b8 at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE chromium b8 Tab 1 || S /b8 f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE chromium b8 Tab 2 || S /b8 f=i14-b8-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE chromium b8 Tab 3 || S /b8 f=i14-b8-after up=V prim=0 key=Tab/3 | V0=0/532 V1=0/674
+I14PROBE chromium b8 Tab 4 || S /b8 f=minified:nd up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE chromium b8 Tab 5 || S /b8 f=i14-b8-after up=V prim=0 key=Tab/5 | V0=0/532 V1=674/674
+I14PROBE chromium b8 Tab 6 || S /b8 f=none up=- prim=- key=Tab/6 | V0=0/532 V1=674/674
+I14PROBE chromium b8 on the box after 4 Tab || S /b8 f=minified:nd up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE chromium b8 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE chromium b8 on the box: PageDown x9: 126 253 379 506 632 674 674 674 674 of 674
+I14PROBE chromium b8 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE chromium b8 on the box: ArrowDown x16: 50 100 150 200 250 300 350 400 450 500 550 600 650 674 674 674 of 674
+I14PROBE chromium b8 on the box: ArrowUp x16: 624 574 524 474 424 374 324 274 224 174 124 74 24 0 0 0 of 674
+I14PROBE chromium b8 on the box: End x1: 674 of 674
+I14PROBE chromium b8 on the box: Home x1: 0 of 674
+I14PROBE chromium b8 on the box, back at the start || S /b8 f=minified:nd up=V prim=0 key=Home/65 | V0=0/532 V1=0/674
+I14PROBE webkit b1 at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE webkit b1 Tab 1 || S /b1 f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE webkit b1 Tab 2 || S /b1 f=i14-b1-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE webkit b1 Tab 3 || S /b1 f=i14-b1-after up=V prim=0 key=Tab/3 | V0=0/532 V1=0/674
+I14PROBE webkit b1 Tab 4 || S /b1 f=none up=- prim=- key=Tab/4 | V0=0/532 V1=0/674
+I14PROBE webkit b1 Tab 5 || S /b1 f=scope up=none prim=0 key=Tab/5 | V0=0/532 V1=0/674
+I14PROBE webkit b1 Tab 6 || S /b1 f=Back up=none prim=0 key=Tab/6 | V0=0/532 V1=0/674
+I14PROBE webkit b1: no stop on the box
+I14PROBE webkit b4 at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE webkit b4 Tab 1 || S /b4 f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE webkit b4 Tab 2 || S /b4 f=i14-b4-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE webkit b4 Tab 3 || S /b4 f=i14-b4-after up=V prim=0 key=Tab/3 | V0=0/532 V1=0/674
+I14PROBE webkit b4 Tab 4 || S /b4 f=minified:alf up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE webkit b4 Tab 5 || S /b4 f=minified:nd up=V prim=0 key=Tab/5 | V0=0/532 V1=674/674
+I14PROBE webkit b4 Tab 6 || S /b4 f=i14-b4-after up=V prim=0 key=Tab/6 | V0=0/532 V1=674/674
+I14PROBE webkit b4 on the box after 4 Tab || S /b4 f=minified:alf up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE webkit b4 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE webkit b4 on the box: PageDown x9: 126 253 379 506 632 674 674 674 674 of 674
+I14PROBE webkit b4 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE webkit b4 on the box: ArrowDown x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE webkit b4 on the box: ArrowUp x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE webkit b4 on the box: End x1: 0(page 532) of 674
+I14PROBE webkit b4 on the box: Home x1: 0 of 674
+I14PROBE webkit b4 on the box, back at the start || S /b4 f=minified:alf up=V prim=0 key=Home/65 | V0=0/532 V1=0/674
+I14PROBE webkit b4g at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE webkit b4g Tab 1 || S /b4g f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE webkit b4g Tab 2 || S /b4g f=i14-b4g-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE webkit b4g Tab 3 || S /b4g f=minified:alf up=V prim=0 key=Tab/3 | V0=0/532 V1=674/674
+I14PROBE webkit b4g Tab 4 || S /b4g f=minified:nd up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE webkit b4g Tab 5 || S /b4g f=i14-b4g-after up=V prim=0 key=Tab/5 | V0=0/532 V1=674/674
+I14PROBE webkit b4g Tab 6 || S /b4g f=none up=- prim=- key=Tab/6 | V0=0/532 V1=674/674
+I14PROBE webkit b4g on the box after 3 Tab || S /b4g f=minified:alf up=V prim=0 key=Tab/3 | V0=0/532 V1=674/674
+I14PROBE webkit b4g on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE webkit b4g on the box: PageDown x9: 126 253 379 506 632 674 674 674 674 of 674
+I14PROBE webkit b4g on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE webkit b4g on the box: ArrowDown x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE webkit b4g on the box: ArrowUp x16: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674
+I14PROBE webkit b4g on the box: End x1: 0(page 532) of 674
+I14PROBE webkit b4g on the box: Home x1: 0 of 674
+I14PROBE webkit b4g on the box, back at the start || S /b4g f=minified:alf up=V prim=0 key=Home/64 | V0=0/532 V1=0/674
+I14PROBE webkit b8 at rest, parts whose text is in the page: 1,2,3,4,5,6,7,8
+I14PROBE webkit b8 Tab 1 || S /b8 f=Back up=none prim=0 key=Tab/1 | V0=0/532 V1=0/674
+I14PROBE webkit b8 Tab 2 || S /b8 f=i14-b8-before up=V prim=0 key=Tab/2 | V0=0/532 V1=0/674
+I14PROBE webkit b8 Tab 3 || S /b8 f=i14-b8-after up=V prim=0 key=Tab/3 | V0=0/532 V1=0/674
+I14PROBE webkit b8 Tab 4 || S /b8 f=minified:nd up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE webkit b8 Tab 5 || S /b8 f=i14-b8-after up=V prim=0 key=Tab/5 | V0=0/532 V1=674/674
+I14PROBE webkit b8 Tab 6 || S /b8 f=none up=- prim=- key=Tab/6 | V0=0/532 V1=674/674
+I14PROBE webkit b8 on the box after 4 Tab || S /b8 f=minified:nd up=V prim=0 key=Tab/4 | V0=0/532 V1=674/674
+I14PROBE webkit b8 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE webkit b8 on the box: PageDown x9: 126 253 379 506 632 674 674 674 674 of 674
+I14PROBE webkit b8 on the box: PageUp x9: 548 421 295 168 42 0 0 0 0 of 674
+I14PROBE webkit b8 on the box: ArrowDown x16: 50 100 150 200 250 300 350 400 450 500 550 600 650 674 674 674 of 674
+I14PROBE webkit b8 on the box: ArrowUp x16: 624 574 524 474 424 374 324 274 224 174 124 74 24 0 0 0 of 674
+I14PROBE webkit b8 on the box: End x1: 674 of 674
+I14PROBE webkit b8 on the box: Home x1: 0 of 674
+I14PROBE webkit b8 on the box, back at the start || S /b8 f=minified:nd up=V prim=0 key=Home/65 | V0=0/532 V1=0/674

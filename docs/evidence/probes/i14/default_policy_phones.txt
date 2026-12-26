@@ -1,0 +1,47 @@
+FL-826 on the phones: I14's examples with Flutter's default policy (the two
+changed lines below) and the four tests of FL-826 on each phone, 2026-12-25.
+Pixel_10a emulator, iPhone 17 simulator, Flutter 3.47.5. Every test failed
+after the view was scrolled away. On iOS the first control that Tab or
+Shift+Tab came to was not wholly in view. On Android focus was not found on
+the control expected, as nodes out of view are not in the tree; the log does
+not name it. Written by default_policy_phones.sh.txt.
+
+== built from:  1 file changed, 2 insertions(+), 2 deletions(-)
+-              requestFocusCallback: focusInView,
++              requestFocusCallback: null,
+-            requestFocusCallback: focusInView,
++            requestFocusCallback: null,
+== mutated android tabInTheBoxShowsWhatItReachesAfterTheScrollKeys
+Error in tabInTheBoxShowsWhatItReachesAfterTheScrollKeys(dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest):
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.focusMovesTo(I14ScrollingRegionsTest.kt:169)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.tabTo(I14ScrollingRegionsTest.kt:160)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.tabInTheBoxShowsWhatItReachesAfterTheScrollKeys(I14ScrollingRegionsTest.kt:320)
+FAILURES!!!
+== mutated android shiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys
+Error in shiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys(dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest):
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.focusMovesTo(I14ScrollingRegionsTest.kt:169)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.shiftTabTo(I14ScrollingRegionsTest.kt:163)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.shiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys(I14ScrollingRegionsTest.kt:334)
+FAILURES!!!
+== mutated android tabInTheRowShowsWhatItReachesAfterTheTrack
+Error in tabInTheRowShowsWhatItReachesAfterTheTrack(dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest):
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.focusMovesTo(I14ScrollingRegionsTest.kt:169)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.tabTo(I14ScrollingRegionsTest.kt:160)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.cardsAfterTheTrack(I14ScrollingRegionsTest.kt:361)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.tabInTheRowShowsWhatItReachesAfterTheTrack(I14ScrollingRegionsTest.kt:341)
+== mutated android shiftTabInTheRowShowsWhatItReachesAfterTheTrack
+Error in shiftTabInTheRowShowsWhatItReachesAfterTheTrack(dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest):
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.focusMovesTo(I14ScrollingRegionsTest.kt:169)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.shiftTabTo(I14ScrollingRegionsTest.kt:163)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.cardsAfterTheTrack(I14ScrollingRegionsTest.kt:361)
+	at dev.fluttera11y.flutter_a11y_techniques.I14ScrollingRegionsTest.shiftTabInTheRowShowsWhatItReachesAfterTheTrack(I14ScrollingRegionsTest.kt:344)
+== mutated ios
+ios/RunnerUITests/I14ScrollingRegionsUITests.swift:230: error: -[RunnerUITests.I14ScrollingRegionsUITests testShiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys] : XCTAssertTrue failed - Shift+Tab: all of weather's button is in the box
+Test Case '-[RunnerUITests.I14ScrollingRegionsUITests testShiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys]' failed (34.957 seconds).
+ios/RunnerUITests/I14ScrollingRegionsUITests.swift:264: error: -[RunnerUITests.I14ScrollingRegionsUITests testShiftTabInTheRowShowsWhatItReachesAfterTheTrack] : XCTAssertTrue failed - Shift+Tab: all of fern is in view
+Test Case '-[RunnerUITests.I14ScrollingRegionsUITests testShiftTabInTheRowShowsWhatItReachesAfterTheTrack]' failed (21.876 seconds).
+ios/RunnerUITests/I14ScrollingRegionsUITests.swift:230: error: -[RunnerUITests.I14ScrollingRegionsUITests testTabInTheBoxShowsWhatItReachesAfterTheScrollKeys] : XCTAssertTrue failed - Tab: all of boarding's button is in the box
+Test Case '-[RunnerUITests.I14ScrollingRegionsUITests testTabInTheBoxShowsWhatItReachesAfterTheScrollKeys]' failed (29.153 seconds).
+ios/RunnerUITests/I14ScrollingRegionsUITests.swift:264: error: -[RunnerUITests.I14ScrollingRegionsUITests testTabInTheRowShowsWhatItReachesAfterTheTrack] : XCTAssertTrue failed - Tab: all of birch is in view
+Test Case '-[RunnerUITests.I14ScrollingRegionsUITests testTabInTheRowShowsWhatItReachesAfterTheTrack]' failed (16.399 seconds).
+	 Executed 4 tests, with 4 failures (0 unexpected) in 102.385 (102.389) seconds

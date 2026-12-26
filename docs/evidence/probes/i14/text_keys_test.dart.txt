@@ -1,0 +1,45 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// I14 probe, round 5, on the framework's key maps: how far each key scrolls
+// the text widgets (docs/evidence/probes/i14/text_keys.txt).
+void main() {
+  const variant = TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS});
+  final terms = [for (var i = 1; i <= 40; i++) 'Line $i of the fictional terms'].join('\n');
+  for (final name in ['SelectableText', 'TextField', 'CupertinoTextField']) {
+    for (final keys in [
+      [LogicalKeyboardKey.pageDown, LogicalKeyboardKey.pageUp],
+      [LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp],
+    ]) {
+      testWidgets('$name ${keys.first.keyLabel}', (tester) async {
+        final node = FocusNode();
+        final controller = TextEditingController(text: terms);
+        await tester.pumpWidget(MaterialApp(home: Material(child: Column(children: [
+          switch (name) {
+            'TextField' => TextField(controller: controller, focusNode: node, readOnly: true, maxLines: 6),
+            'CupertinoTextField' => CupertinoTextField(controller: controller, focusNode: node, readOnly: true, maxLines: 6),
+            _ => SelectableText(terms, maxLines: 6, focusNode: node),
+          },
+        ]))));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        final p = tester.state<ScrollableState>(find.descendant(of: find.byType(EditableText), matching: find.byType(Scrollable)).last).position;
+        final e = tester.state<EditableTextState>(find.byType(EditableText));
+        for (final key in keys) {
+          final out = <String>[];
+          for (var i = 0; i < (key == LogicalKeyboardKey.pageDown || key == LogicalKeyboardKey.pageUp ? 9 : 42); i++) {
+            await tester.sendKeyEvent(key);
+            await tester.pumpAndSettle();
+            out.add(p.pixels.toStringAsFixed(0));
+          }
+          debugPrint('I14T ${defaultTargetPlatform.name} $name focus=${node.hasFocus} view=${p.viewportDimension.toStringAsFixed(0)} of ${p.maxScrollExtent.toStringAsFixed(0)} ${key.keyLabel}: ${out.join(' ')} caret=${e.textEditingValue.selection.baseOffset}');
+        }
+        node.dispose();
+        controller.dispose();
+      }, variant: variant);
+    }
+  }
+}

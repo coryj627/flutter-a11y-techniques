@@ -1,0 +1,12 @@
+Round 5: pixels of the box that differ with and without keyboard focus,
+in screenshots of the same launch. The box alone is compared; the button
+that takes focus next is not in it. "rest" is before any key, "left" is
+after one more Tab. A box that moves when it takes focus (b4g) is compared
+with "left" only, where it stands at the same place.
+
+Fixture  Android rest  Android left  iOS rest  iOS left
+b4g      -             0             -         0
+f1       0             0             0         0
+f1c      0             0             0         0
+f3       14867         14867         20100     20100
+f4       0             0             0         0

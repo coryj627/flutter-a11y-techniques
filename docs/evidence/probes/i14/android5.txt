@@ -1,0 +1,97 @@
+== device: Android 17, Physical size: 1080x2424 , Physical density: 420 
+I14PROBE b1 Tab 1 || S /b1 f=scope(_ModalScopeState<dynamic>_Focus_Scope) up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 2 || S /b1 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 3 || S /b1 f=i14-b1-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 4 || S /b1 f=i14-b1-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 5 || S /b1 f=Back up=none prim=1 key=Tab/4 | V0=0/405 V1=0/674
+I14PROBE b1 at the stop || S /b1 f=i14-b1-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE b1 left || S /b1 f=Back up=none prim=1 key=Tab/4 | V0=0/405 V1=0/674
+I14PROBE b1 PAGEDOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=i14-b1-after up=V prim=null key=PageDown/17 | V0=405/405 V1=0/674
+I14PROBE b1 PAGEUP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=i14-b1-after up=V prim=null key=PageUp/31 | V0=0/405 V1=0/674
+I14PROBE b1 DOWN x50: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=i14-b1-after up=V prim=null key=ArrowDown/81 | V0=0/405 V1=0/674
+I14PROBE b1 UP x50: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=Back up=none prim=1 key=ArrowUp/131 | V0=0/405 V1=0/674
+I14PROBE b1 LEFTCTRL+DOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=Back up=none prim=1 key=Ctrl+ArrowDown/159 | V0=405/405 V1=0/674
+I14PROBE b1 LEFTCTRL+UP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b1 f=Back up=none prim=1 key=Ctrl+ArrowUp/187 | V0=0/405 V1=0/674
+I14PROBE b4g Tab 1 || S /b4g f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE b4g Tab 2 || S /b4g f=i14-b4g-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/674
+I14PROBE b4g Tab 3 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Tab/3 | V0=0/405 V1=674/674
+I14PROBE b4g Tab 4 || S /b4g f=i14-b4g-after up=V prim=null key=Tab/4 | V0=0/405 V1=674/674
+I14PROBE b4g Tab 5 || S /b4g f=Back up=none prim=1 key=Tab/5 | V0=0/405 V1=674/674
+I14PROBE b4g at the stop || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Tab/3 | V0=0/405 V1=674/674
+I14PROBE b4g left || S /b4g f=i14-b4g-after up=V prim=null key=Tab/4 | V0=0/405 V1=674/674
+I14PROBE b4g PAGEDOWN x14: 674 674 674 674 674 674 674 674 674 674 674 674 674 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=PageDown/17 | V0=0/405 V1=674/674
+I14PROBE b4g PAGEUP x14: 548 421 295 168 42 0 0 0 0 0 0 0 0 0 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=PageUp/31 | V0=0/405 V1=0/674
+I14PROBE b4g DOWN x50: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowDown/81 | V0=0/405 V1=0/674
+I14PROBE b4g UP x50: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowUp/131 | V0=0/405 V1=0/674
+I14PROBE b4g LEFTCTRL+DOWN x14: 50 100 150 200 250 300 350 400 450 500 550 600 650 674 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Ctrl+ArrowDown/159 | V0=0/405 V1=674/674
+I14PROBE b4g LEFTCTRL+UP x14: 624 574 524 474 424 374 324 274 224 174 124 74 24 0 of 674 || S /b4g f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Ctrl+ArrowUp/187 | V0=0/405 V1=0/674
+I14PROBE f1 node android.view.View id=i14-f1-box textLength=1431 hint=null desc=null editable=false enabled=true focusable=true multiLine=false actions=[64, 32]
+I14PROBE f1 Tab 1 || S /f1 f=Back up=none prim=1 key=Tab/1 | V0=0/383 V1=0/520
+I14PROBE f1 Tab 2 || S /f1 f=i14-f1-before up=V prim=null key=Tab/2 | V0=0/383 V1=0/520
+I14PROBE f1 Tab 3 || S /f1 f=i14-f1-box up=V prim=null key=Tab/3 | V0=0/383 V1=0/520
+I14PROBE f1 Tab 4 || S /f1 f=i14-f1-after up=V prim=null key=Tab/4 | V0=0/383 V1=0/520
+I14PROBE f1 Tab 5 || S /f1 f=Back up=none prim=1 key=Tab/5 | V0=0/383 V1=0/520
+I14PROBE f1 at the stop || S /f1 f=i14-f1-box up=V prim=null key=Tab/3 | V0=0/383 V1=0/520
+I14PROBE f1 left || S /f1 f=i14-f1-after up=V prim=null key=Tab/4 | V0=0/383 V1=0/520
+I14PROBE f1 PAGEDOWN x14: 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f1 f=i14-f1-box up=V prim=null key=PageDown/17 | V0=0/383 V1=520/520
+I14PROBE f1 PAGEUP x14: 500 380 260 120 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=PageUp/31 | V0=0/383 V1=0/520
+I14PROBE f1 DOWN x50: 0 0 0 0 0 20 40 60 60 100 120 140 160 180 200 220 240 260 280 300 320 340 360 380 400 420 440 440 480 500 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f1 f=i14-f1-box up=V prim=null key=ArrowDown/81 | V0=0/383 V1=520/520
+I14PROBE f1 UP x50: 520 520 520 520 520 500 480 460 440 420 400 380 360 340 320 300 280 260 240 220 200 180 160 140 120 100 80 60 40 20 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=ArrowUp/131 | V0=0/383 V1=0/520
+I14PROBE f1 LEFTCTRL+DOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=Ctrl+ArrowDown/159 | V0=0/383 V1=0/520
+I14PROBE f1 LEFTCTRL+UP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1 f=i14-f1-box up=V prim=null key=Ctrl+ArrowUp/187 | V0=0/383 V1=0/520
+I14PROBE f1c node android.view.View id=i14-f1c-box textLength=1439 hint=null desc=null editable=false enabled=true focusable=true multiLine=false actions=[64, 32]
+I14PROBE f1c Tab 1 || S /f1c f=Back up=none prim=1 key=Tab/1 | V0=0/383 V1=0/520
+I14PROBE f1c Tab 2 || S /f1c f=i14-f1c-before up=V prim=null key=Tab/2 | V0=0/383 V1=0/520
+I14PROBE f1c Tab 3 || S /f1c f=i14-f1c-box up=V prim=null key=Tab/3 | V0=0/383 V1=0/520
+I14PROBE f1c Tab 4 || S /f1c f=i14-f1c-after up=V prim=null key=Tab/4 | V0=0/383 V1=0/520
+I14PROBE f1c Tab 5 || S /f1c f=Back up=none prim=1 key=Tab/5 | V0=0/383 V1=0/520
+I14PROBE f1c at the stop || S /f1c f=i14-f1c-box up=V prim=null key=Tab/3 | V0=0/383 V1=0/520
+I14PROBE f1c left || S /f1c f=i14-f1c-after up=V prim=null key=Tab/4 | V0=0/383 V1=0/520
+I14PROBE f1c PAGEDOWN x14: 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=PageDown/17 | V0=0/383 V1=520/520
+I14PROBE f1c PAGEUP x14: 500 380 260 120 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=PageUp/31 | V0=0/383 V1=0/520
+I14PROBE f1c DOWN x50: 0 0 0 0 0 20 40 60 80 100 120 140 160 180 200 220 240 260 280 300 320 340 360 380 400 420 440 460 480 500 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=ArrowDown/81 | V0=0/383 V1=520/520
+I14PROBE f1c UP x50: 520 520 520 520 520 500 480 460 440 420 400 380 360 340 320 300 280 260 240 220 200 180 160 140 120 100 80 60 40 20 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=ArrowUp/131 | V0=0/383 V1=0/520
+I14PROBE f1c LEFTCTRL+DOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=Ctrl+ArrowDown/159 | V0=0/383 V1=0/520
+I14PROBE f1c LEFTCTRL+UP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f1c f=i14-f1c-box up=V prim=null key=Ctrl+ArrowUp/187 | V0=0/383 V1=0/520
+I14PROBE f2 node android.view.View id=i14-f2-box textLength=1431 hint=null desc=null editable=false enabled=true focusable=true multiLine=false actions=[64, 32]
+I14PROBE f2 Tab 1 || S /f2 f=Back up=none prim=1 key=Tab/1 | V0=0/383 V1=0/520
+I14PROBE f2 Tab 2 || S /f2 f=i14-f2-before up=V prim=null key=Tab/2 | V0=0/383 V1=0/520
+I14PROBE f2 Tab 3 || S /f2 f=i14-f2-after up=V prim=null key=Tab/3 | V0=0/383 V1=0/520
+I14PROBE f2 Tab 4 || S /f2 f=Back up=none prim=1 key=Tab/4 | V0=0/383 V1=0/520
+I14PROBE f2 Tab 5 || S /f2 f=i14-f2-before up=V prim=null key=Tab/5 | V0=0/383 V1=0/520
+I14PROBE f2 at the stop || S /f2 f=i14-f2-after up=V prim=null key=Tab/3 | V0=0/383 V1=0/520
+I14PROBE f2 left || S /f2 f=Back up=none prim=1 key=Tab/4 | V0=0/383 V1=0/520
+I14PROBE f2 PAGEDOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=i14-f2-after up=V prim=null key=PageDown/17 | V0=383/383 V1=0/520
+I14PROBE f2 PAGEUP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=i14-f2-after up=V prim=null key=PageUp/31 | V0=0/383 V1=0/520
+I14PROBE f2 DOWN x50: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=i14-f2-after up=V prim=null key=ArrowDown/81 | V0=0/383 V1=0/520
+I14PROBE f2 UP x50: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=Back up=none prim=1 key=ArrowUp/131 | V0=0/383 V1=0/520
+I14PROBE f2 LEFTCTRL+DOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=Back up=none prim=1 key=Ctrl+ArrowDown/159 | V0=383/383 V1=0/520
+I14PROBE f2 LEFTCTRL+UP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f2 f=Back up=none prim=1 key=Ctrl+ArrowUp/187 | V0=0/383 V1=0/520
+I14PROBE f3 node android.view.View id=i14-f3-box textLength=1431 hint=f3 terms desc=null editable=false enabled=true focusable=true multiLine=false actions=[64]
+I14PROBE f3 Tab 1 || S /f3 f=Back up=none prim=1 key=Tab/1 | V0=0/421 V1=0/624
+I14PROBE f3 Tab 2 || S /f3 f=i14-f3-before up=V prim=null key=Tab/2 | V0=0/421 V1=0/624
+I14PROBE f3 Tab 3 || S /f3 f=i14-f3-box up=V prim=null key=Tab/3 | V0=0/421 V1=0/624
+I14PROBE f3 Tab 4 || S /f3 f=i14-f3-after up=V prim=null key=Tab/4 | V0=0/421 V1=0/624
+I14PROBE f3 Tab 5 || S /f3 f=Back up=none prim=1 key=Tab/5 | V0=0/421 V1=0/624
+I14PROBE f3 at the stop || S /f3 f=i14-f3-box up=V prim=null key=Tab/3 | V0=0/421 V1=0/624
+I14PROBE f3 left || S /f3 f=i14-f3-after up=V prim=null key=Tab/4 | V0=0/421 V1=0/624
+I14PROBE f3 PAGEDOWN x14: 624 624 624 624 624 624 624 624 624 624 624 624 624 624 of 624 || S /f3 f=i14-f3-box up=V prim=null key=PageDown/17 | V0=0/421 V1=624/624
+I14PROBE f3 PAGEUP x14: 600 456 312 168 24 0 0 0 0 0 0 0 0 0 of 624 || S /f3 f=i14-f3-box up=V prim=null key=PageUp/31 | V0=0/421 V1=0/624
+I14PROBE f3 DOWN x50: 0 0 0 0 0 24 48 72 96 120 144 168 192 216 240 264 288 312 336 360 384 408 432 456 480 504 528 552 576 600 624 624 624 624 624 624 624 624 624 624 624 624 624 624 624 624 624 624 624 624 of 624 || S /f3 f=i14-f3-box up=V prim=null key=ArrowDown/81 | V0=0/421 V1=624/624
+I14PROBE f3 UP x50: 624 624 624 624 624 600 600 552 528 504 480 456 432 408 384 360 336 312 288 264 240 216 192 168 144 120 96 72 48 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 624 || S /f3 f=i14-f3-box up=V prim=null key=ArrowUp/131 | V0=0/421 V1=0/624
+I14PROBE f3 LEFTCTRL+DOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 624 || S /f3 f=i14-f3-box up=V prim=null key=Ctrl+ArrowDown/159 | V0=0/421 V1=0/624
+I14PROBE f3 LEFTCTRL+UP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 624 || S /f3 f=i14-f3-box up=V prim=null key=Ctrl+ArrowUp/187 | V0=0/421 V1=0/624
+I14PROBE f4 node android.view.View id=i14-f4-box textLength=1431 hint=null desc=null editable=false enabled=true focusable=true multiLine=false actions=[64]
+I14PROBE f4 Tab 1 || S /f4 f=Back up=none prim=1 key=Tab/1 | V0=0/379 V1=0/520
+I14PROBE f4 Tab 2 || S /f4 f=i14-f4-before up=V prim=null key=Tab/2 | V0=0/379 V1=0/520
+I14PROBE f4 Tab 3 || S /f4 f=i14-f4-box up=V prim=null key=Tab/3 | V0=0/379 V1=0/520
+I14PROBE f4 Tab 4 || S /f4 f=i14-f4-after up=V prim=null key=Tab/4 | V0=0/379 V1=0/520
+I14PROBE f4 Tab 5 || S /f4 f=Back up=none prim=1 key=Tab/5 | V0=0/379 V1=0/520
+I14PROBE f4 at the stop || S /f4 f=i14-f4-box up=V prim=null key=Tab/3 | V0=0/379 V1=0/520
+I14PROBE f4 left || S /f4 f=i14-f4-after up=V prim=null key=Tab/4 | V0=0/379 V1=0/520
+I14PROBE f4 PAGEDOWN x14: 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f4 f=i14-f4-box up=V prim=null key=PageDown/17 | V0=0/379 V1=520/520
+I14PROBE f4 PAGEUP x14: 500 380 260 140 20 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=PageUp/31 | V0=0/379 V1=0/520
+I14PROBE f4 DOWN x50: 0 0 0 0 0 20 40 60 80 100 120 140 160 180 200 220 240 260 280 300 320 340 360 380 400 420 440 460 480 500 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 520 of 520 || S /f4 f=i14-f4-box up=V prim=null key=ArrowDown/81 | V0=0/379 V1=520/520
+I14PROBE f4 UP x50: 520 520 520 520 520 500 480 460 440 420 400 380 360 340 320 300 280 260 240 220 200 180 160 140 120 100 80 80 40 20 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=ArrowUp/131 | V0=0/379 V1=0/520
+I14PROBE f4 LEFTCTRL+DOWN x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=Ctrl+ArrowDown/159 | V0=0/379 V1=0/520
+I14PROBE f4 LEFTCTRL+UP x14: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 of 520 || S /f4 f=i14-f4-box up=V prim=null key=Ctrl+ArrowUp/187 | V0=0/379 V1=0/520

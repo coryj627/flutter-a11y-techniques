@@ -1,0 +1,324 @@
+// I14 probe on Android (throwaway, not committed; kept as
+// docs/evidence/probes/i14/ProbeI14Test.kt.txt). Runs against lib/probe.dart.
+// Keys come from a keyboard registered with the shell's uinput tool, as in
+// V14 and S11, so they arrive as a hardware keyboard's.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.app.UiAutomation
+import android.content.Intent
+import android.graphics.Rect
+import android.os.ParcelFileDescriptor
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private class I14Keys(automation: UiAutomation, dumpsys: () -> String) : AutoCloseable {
+    private val fds: Array<ParcelFileDescriptor> = automation.executeShellCommandRw("uinput -")
+    private val stdin = ParcelFileDescriptor.AutoCloseOutputStream(fds[1])
+
+    init {
+        send("""{"id":1,"command":"register","name":"$NAME","vid":4660,"pid":22138,"bus":"usb",""" +
+            """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_SYN"]},""" +
+            """{"type":"UI_SET_KEYBIT","data":["KEY_TAB","KEY_SPACE","KEY_ENTER","KEY_LEFTSHIFT","KEY_LEFTCTRL",""" +
+            """"KEY_LEFTALT","KEY_LEFTMETA","KEY_RIGHT","KEY_LEFT","KEY_DOWN","KEY_UP","KEY_PAGEUP","KEY_PAGEDOWN","KEY_HOME","KEY_END"]}]}""")
+        val end = System.currentTimeMillis() + 10_000
+        while (!dumpsys().contains(NAME)) {
+            if (System.currentTimeMillis() > end) throw AssertionError("the uinput keyboard was not registered")
+            Thread.sleep(200)
+        }
+        Thread.sleep(1_000)
+    }
+
+    private fun send(json: String) { stdin.write((json + "\n").toByteArray()); stdin.flush() }
+
+    fun chord(vararg keys: String) {
+        val down = keys.joinToString(",") { "\"EV_KEY\",\"$it\",1,\"EV_SYN\",\"SYN_REPORT\",0" }
+        val up = keys.reversed().joinToString(",") { "\"EV_KEY\",\"$it\",0,\"EV_SYN\",\"SYN_REPORT\",0" }
+        send("""{"id":1,"command":"inject","events":[$down,$up]}""")
+    }
+
+    override fun close() {
+        stdin.close()
+        ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() }
+    }
+
+    companion object { const val NAME = "I14 probe keyboard" }
+}
+
+@RunWith(AndroidJUnit4::class)
+class ProbeI14Test : TechniqueTest("I14") {
+    private val tag = "I14PROBE"
+    private var keyboard: I14Keys? = null
+    private fun keys() = keyboard ?: I14Keys(automation) { device.executeShellCommand("dumpsys input") }.also { keyboard = it }
+
+    @After
+    fun removeKeyboard() { keyboard?.close(); keyboard = null }
+
+    private fun say(s: String) = Log.i(tag, s)
+
+    private fun status(): String = all().firstOrNull { it.viewIdResourceName == "i14-status" }?.name() ?: "(no status)"
+
+    private fun launch(route: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", route)
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "i14-status" && it.name().startsWith("S $route ") }) {
+            if (System.currentTimeMillis() > end) { say("$route did not open"); return }
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_500)
+    }
+
+    private fun press(vararg k: String) { keys().chord(*k); Thread.sleep(700) }
+
+    private val vertical = listOf(arrayOf("KEY_PAGEDOWN"), arrayOf("KEY_PAGEUP"), arrayOf("KEY_LEFTCTRL", "KEY_DOWN"),
+        arrayOf("KEY_LEFTCTRL", "KEY_UP"), arrayOf("KEY_END"), arrayOf("KEY_HOME"), arrayOf("KEY_DOWN"))
+    private val sideways = listOf(arrayOf("KEY_PAGEDOWN"), arrayOf("KEY_PAGEUP"), arrayOf("KEY_LEFTCTRL", "KEY_RIGHT"),
+        arrayOf("KEY_LEFTCTRL", "KEY_RIGHT"), arrayOf("KEY_LEFTCTRL", "KEY_LEFT"), arrayOf("KEY_LEFTCTRL", "KEY_DOWN"),
+        arrayOf("KEY_RIGHT"))
+
+    private fun matrix(route: String, tabs: Int, set: List<Array<String>> = vertical) {
+        keys()
+        launch(route)
+        say("$route opened || ${status()}")
+        for (i in 0 until tabs) press("KEY_TAB")
+        say("$route after $tabs Tab || ${status()}")
+        for (k in set) {
+            press(*k)
+            say("$route after $tabs Tab: ${k.joinToString("+") { it.removePrefix("KEY_") }} || ${status()}")
+        }
+    }
+
+    @Test
+    fun keyMatrix() {
+        for (id in listOf("a1", "a2", "a3", "a4", "a6")) for (t in listOf(0, 1)) matrix("/$id", t)
+        for (t in 0..3) matrix("/b1", t)
+        for (t in listOf(1, 3)) matrix("/b2", t)
+        for (t in listOf(1, 3)) matrix("/b3", t, sideways)
+        for (t in listOf(1, 3)) matrix("/b4", t)
+        matrix("/b8", 3)
+    }
+
+    /** V06's table: the fixture and the merged example in the real app. */
+    @Test
+    fun table() {
+        for (route in listOf("/b6", "/t/V06/good-scrolling-table")) for (t in 0..3) matrix(route, t, sideways)
+    }
+
+    @Test
+    fun tabOrder() {
+        keys()
+        for (id in listOf("a1", "a2", "b1", "b2", "b4", "b5", "b5n", "b6", "b8")) {
+            launch("/$id")
+            for (i in 1..(if (id == "b2") 12 else 7)) { press("KEY_TAB"); say("$id Tab $i || ${status()}") }
+        }
+    }
+
+    private fun openNative() {
+        inst.targetContext.startActivity(Intent(inst.targetContext, ProbeNativeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.text?.toString() == "n-before" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("native screen did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_500)
+    }
+
+    private fun nativeState(): String {
+        var s = ""
+        inst.runOnMainSync {
+            val a = ProbeNativeActivity.current!!
+            val f = a.currentFocus
+            s = "focus=${f?.javaClass?.simpleName}${(f as? android.widget.TextView)?.let { ":" + it.text } ?: ""}${f?.tag?.let { ":$it" } ?: ""}" +
+                " isBox=${f === a.box} page=${a.page.scrollY} box=${a.box.scrollY} n2=${a.hsv("n2").scrollX} n3=${a.hsv("n3").scrollX}"
+        }
+        return s
+    }
+
+    @Test
+    fun nativeKeys() {
+        keys()
+        openNative()
+        say("native opened || ${nativeState()}")
+        for (i in 1..7) { press("KEY_TAB"); say("native Tab $i || ${nativeState()}") }
+        for (t in 1..5) {
+            openNative()
+            for (i in 0 until t) press("KEY_TAB")
+            say("native after $t Tab || ${nativeState()}")
+            for (k in listOf(arrayOf("KEY_PAGEDOWN"), arrayOf("KEY_DOWN"), arrayOf("KEY_DOWN"), arrayOf("KEY_RIGHT"), arrayOf("KEY_RIGHT"), arrayOf("KEY_END"), arrayOf("KEY_HOME"))) {
+                press(*k); say("native after $t Tab: ${k.joinToString("+")} || ${nativeState()}")
+            }
+        }
+    }
+
+    private fun label(n: AccessibilityNodeInfo?): String = n?.let {
+        it.contentDescription?.toString().orEmpty().ifEmpty { it.text?.toString().orEmpty() }.replace("\n", "\\n").take(30)
+            .ifEmpty { "(${it.className} no name)" } } ?: "(null)"
+
+    private fun actionsOf(n: AccessibilityNodeInfo) = n.actionList.mapNotNull {
+        when (it.id) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> "forward"
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> "backward"
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT.id -> "left"
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT.id -> "right"
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id -> "up"
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id -> "down"
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_PAGE_LEFT.id -> "pageLeft"
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_PAGE_RIGHT.id -> "pageRight"
+            else -> null
+        }
+    }
+
+    private fun scrollers() = all().filter { it.isScrollable || it.className?.toString()?.contains("ScrollView") == true }
+
+    private fun dumpScrollers(what: String) {
+        for (n in scrollers()) {
+            val r = Rect().also { n.getBoundsInScreen(it) }
+            val kids = (0 until n.childCount).map { label(n.getChild(it)) }
+            say("$what: ${n.className} scrollable=${n.isScrollable} focusable=${n.isFocusable} label=\"${n.name()}\" $r actions=${actionsOf(n)} children=${kids.take(4)}")
+        }
+    }
+
+    /** Probe 5: scroll actions at the start, the middle and the end. */
+    @Test
+    fun actions() {
+        fun steps(what: String, state: () -> String) {
+            fun sidewaysOne() = scrollers().lastOrNull { it.className?.toString()?.contains("Horizontal") == true &&
+                (what.startsWith("d") || label(it.getChild(0)?.takeIf { c -> c.childCount == 0 } ?: it.getChild(0)?.getChild(0)).startsWith(what)) }
+            dumpScrollers("$what start")
+            for (action in listOf(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)) {
+                for (i in 1..5) {
+                    val n = sidewaysOne() ?: run { say("$what no sideways node"); return }
+                    val ok = n.performAction(action)
+                    Thread.sleep(900)
+                    say("$what ${if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) "forward" else "backward"} $i returned $ok; now ${sidewaysOne()?.let { actionsOf(it) }} || ${state()}")
+                    if (!ok) break
+                }
+            }
+        }
+        launch("/d1"); steps("d1") { status() }
+        launch("/d2"); steps("d2") { status() }
+        launch("/b1"); dumpScrollers("b1")
+        openNative(); steps("n2") { nativeState() }
+        openNative(); steps("n3") { nativeState() }
+    }
+
+    /** Probe 6: a tap in the track near its end. */
+    @Test
+    fun trackTap() {
+        for (id in listOf("t1", "t2", "t3", "t4")) {
+            launch("/$id")
+            val r = Rect().also { scrollers().last { it.className?.toString()?.contains("Horizontal") == true }.getBoundsInScreen(it) }
+            val d = inst.targetContext.resources.displayMetrics.density
+            // The bar is in the 16 dp under the cards (the view's bottom edge).
+            for (dy in listOf(10, 13)) for (i in 1..4) {
+                device.click(r.right - (30 * d).toInt(), r.bottom + (dy * d).toInt())
+                Thread.sleep(900)
+                say("$id tap right end, ${dy}dp under the view, $i || view=$r ${status()}")
+            }
+            device.click(r.left + (12 * d).toInt(), r.bottom + (10 * d).toInt())
+            Thread.sleep(900)
+            say("$id tap left end || ${status()}")
+        }
+    }
+
+    private fun a11yFocused(): String {
+        for (w in automation.windows) w.root?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.let { return label(it) }
+        return "(none)"
+    }
+
+    /** Probe 4: TalkBack "next" (Search+Right) through a box and past it. */
+    @Test
+    fun talkBackNext() {
+        assumeTalkBack()
+        keys()
+        for (id in listOf("b7", "b1", "d1", "native")) {
+            if (id == "native") openNative() else launch("/$id")
+            Thread.sleep(6_000)
+            val first = if (id == "native") "n-before" else "$id-before"
+            talkBackFocus(first) { all().first { label(it) == first } }
+            Thread.sleep(2_500)
+            for (i in 1..24) {
+                Log.i(talkBackTag, "FOCUS i14-$id-$i")
+                keys().chord("KEY_LEFTMETA", "KEY_RIGHT")
+                Thread.sleep(2_600)
+                val now = a11yFocused()
+                say("$id next $i on \"$now\" || ${if (id == "native") nativeState() else "(status is in another node) " + status().substringAfter("| ")}")
+                if (now.contains("-after")) break
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+
+    private fun v1(): String = Regex("V1=(\\d+/\\d+)").find(status())?.groupValues?.get(1) ?: "-"
+
+    private fun shot(name: String) {
+        val dir = inst.targetContext.getExternalFilesDir(null)!!
+        device.takeScreenshot(java.io.File(dir, "$name.png"))
+    }
+
+    /** Round 5: text widgets that are not scroll views (f1 to f4), and b1. */
+    @Test
+    fun textWidgets() {
+        keys()
+        for (id in listOf("b1", "b4g", "f1", "f1c", "f2", "f3", "f4")) {
+            launch("/$id")
+            for (n in all().filter { it.className?.toString() == "android.widget.EditText" || it.viewIdResourceName == "i14-$id-box" })
+                say("$id node ${n.className} id=${n.viewIdResourceName} textLength=${n.text?.length} hint=${n.hintText} desc=${n.contentDescription?.length} editable=${n.isEditable} enabled=${n.isEnabled} focusable=${n.isFocusable} multiLine=${n.isMultiLine} actions=${n.actionList.map { it.id }}")
+            shot("$id-rest")
+            for (i in 1..5) { press("KEY_TAB"); say("$id Tab $i || ${status()}") }
+            launch("/$id")
+            // The first key after touch mode may be used up: Tab until the
+            // stop is the box, or for good after five.
+            for (i in 1..5) {
+                press("KEY_TAB")
+                if (status().contains("f=i14-$id-box") || (id == "b4g" && status().contains("SelectableRegion")) || (id in listOf("b1", "f2") && status().contains("f=i14-$id-after"))) break
+            }
+            say("$id at the stop || ${status()}")
+            shot("$id-focused")
+            // Focus may move the box: the same place without focus, too.
+            press("KEY_TAB"); say("$id left || ${status()}"); shot("$id-left")
+            launch("/$id")
+            for (i in 1..5) {
+                press("KEY_TAB")
+                if (status().contains("f=i14-$id-box") || status().contains("SelectableRegion") || (id in listOf("b1", "f2") && status().contains("f=i14-$id-after"))) break
+            }
+            for ((k, n) in listOf(arrayOf("KEY_PAGEDOWN") to 14, arrayOf("KEY_PAGEUP") to 14, arrayOf("KEY_DOWN") to 50, arrayOf("KEY_UP") to 50,
+                arrayOf("KEY_LEFTCTRL", "KEY_DOWN") to 14, arrayOf("KEY_LEFTCTRL", "KEY_UP") to 14)) {
+                val ys = (1..n).map { keys().chord(*k); Thread.sleep(if (n > 20) 250 else 500); v1() }
+                say("$id ${k.joinToString("+") { it.removePrefix("KEY_") }} x$n: ${ys.joinToString(" ") { it.substringBefore("/") }} of ${v1().substringAfter("/")} || ${status()}")
+            }
+        }
+    }
+
+    /** Round 5 with TalkBack: what it says of each, and where "next" goes. */
+    @Test
+    fun talkBackText() {
+        assumeTalkBack()
+        keys()
+        for (id in listOf("f1", "f1c", "f3", "f4", "b4g", "b1")) {
+            launch("/$id")
+            Thread.sleep(6_000)
+            talkBackFocus("$id-before") { all().first { label(it) == "$id-before" } }
+            Thread.sleep(2_500)
+            for (i in 1..(if (id.startsWith("b")) 11 else 5)) {
+                Log.i(talkBackTag, "FOCUS i14-$id-$i")
+                keys().chord("KEY_LEFTMETA", "KEY_RIGHT")
+                Thread.sleep(if (id.startsWith("b")) 7_000 else 9_000)
+                val now = a11yFocused()
+                say("$id next $i on \"$now\" || ${v1()}")
+                if (now.contains("-after")) break
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}

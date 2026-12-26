@@ -1,0 +1,12 @@
+#!/bin/sh
+# I14 probe, round 5, on iOS, under tool/with_devices.py, from the worktree
+# root (throwaway; kept as docs/evidence/probes/i14/): the text widgets with
+# hardware keys, then with VoiceOver. Built as for ios_probe2.sh.
+xcrun simctl list devices booted | grep -i iphone
+for t in testTextWidgets testTextWidgetsVoiceOver; do
+  echo "== $t"
+  rm -rf build/i14_logs/ios5-$t.xcresult
+  xcodebuild test-without-building -xctestrun build/ios_products_probe/Runner_iphonesimulator27.2-arm64.xctestrun -destination "platform=iOS Simulator,name=iPhone 17" -only-testing:"RunnerUITests/I14ProbeUITests/$t" -resultBundlePath build/i14_logs/ios5-$t.xcresult 2>&1 | grep --line-buffered -E "I14PROBE|error:|passed|failed|skipped" | grep --line-buffered -v "Test Suite"
+done
+xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
+exit 0

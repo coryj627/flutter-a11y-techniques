@@ -102,6 +102,7 @@ example is added without a decision.
 | [I04 Keyboard actions and shortcuts](#i04-keyboard-actions-and-shortcuts) | 3 | 3 | 0 | 0 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
+| [I14 Scrolling regions](#i14-scrolling-regions) | 4 | 0 | 0 | 4 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
 | [S02 Informative images](#s02-informative-images) | 4 | 0 | 0 | 4 |
 | [S03 Decorative images](#s03-decorative-images) | 5 | 0 | 0 | 5 |
@@ -129,7 +130,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 208 | 56 | 15 | 137 |
+| All | 212 | 56 | 15 | 141 |
 
 ## C01 Button
 
@@ -539,6 +540,17 @@ Nothing flagged.
 | `good-live-region` | Nothing: `Semantics(liveRegion: true)` on the message | `Semantics.liveRegion` | none | R1, R2, R3: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, Android View and Compose, MDN live regions, MDN output | not custom |
 | `good-announce` | Nothing is built: `SemanticsService.sendAnnouncement` where `MediaQuery.supportsAnnounceOf` is true, and a live region otherwise, as the `SemanticsService` documentation says | `SemanticsService.sendAnnouncement` | Not supported on Android ([FL-018](flutter-limitations.md#fl-018)), handled as the documentation says | R1, R2, R4: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, iOS, Android Compose | not custom |
 | `good-snackbar` | Nothing: `ScaffoldMessenger.showSnackBar` | `SnackBar` | none | R1, R2: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert | not custom |
+
+## I14 Scrolling regions
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `SingleChildScrollView(primary: true)` as the body of a `Scaffold` | `SingleChildScrollView` | none filled: no scroll view takes focus ([FL-820](flutter-limitations.md#fl-820)), left as it is; `primary` sends the scroll keys to it from the rest of the screen ([FL-821](flutter-limitations.md#fl-821)) | R1: ACT 0ssw9k, iOS Scroll Views, Understanding 2.1.1 | not custom |
+| `good-cupertino` | Nothing: the same scroll view in a `CupertinoPageScaffold` | `SingleChildScrollView` | the same | R1: the same | not custom |
+| `good-controls-inside` | Nothing: a `SingleChildScrollView` in a `FocusTraversalGroup`, holding text and `TextButton`s given a focus outline through their own `style` | `SingleChildScrollView`, `TextButton` | Tab going out of the box and back as it scrolls ([FL-422](flutter-limitations.md#fl-422)), filled with `FocusTraversalGroup`; Tab leaving focus out of sight after the box was scrolled ([FL-826](flutter-limitations.md#fl-826)), filled with `requestFocusCallback`, a documented parameter of the group's own policy, which calls `Scrollable.ensureVisible`; a faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1: the same | not custom |
+| `good-sideways-cards` | Nothing: `OutlinedButton`s in a sideways `SingleChildScrollView` in a `RawScrollbar(thumbVisibility: true, trackVisibility: true, interactive: true)`, its colours and thickness set with its own parameters | `RawScrollbar`, the base of `Scrollbar` and `CupertinoScrollbar` | Both of those ignore a tap on the track on iOS ([FL-822](flutter-limitations.md#fl-822)), filled by using their base class; Tab leaving focus out of sight after the row was scrolled (FL-826), filled with the same `requestFocusCallback` | R1, R3, R4: ACT 0ssw9k, iOS Horizontal Scroll Views, Understanding 1.4.10 and 2.5.7 | not custom |
 
 ## S01 Accessible names
 
