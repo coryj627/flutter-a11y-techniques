@@ -614,6 +614,10 @@ def run_to_the_end(command, timeout=None, **kwargs):
     the command has ended, whatever is left of its session, and whatever it
     had started outside it, is ended too before this process exits.
 
+    If the process table cannot be read while the command runs, the command
+    is interrupted in the same way, and LookFailed is raised once all of it
+    has gone.
+
     With a timeout (seconds), a command still running then is stopped the
     same way, with its session and what it started, and
     subprocess.TimeoutExpired is raised once all of it has gone.
@@ -625,24 +629,45 @@ def run_to_the_end(command, timeout=None, **kwargs):
     started = set()  # what the command had started, seen once it was interrupted
     mark = run_mark()
     kwargs["env"] = {**kwargs.get("env", os.environ), ENV_RUN: mark}
-    child = subprocess.Popen(command, start_new_session=True, **child_fds(), **kwargs)
+    child = None
 
-    def forward(signum, _frame):
+    def note(signum, _frame):
+        # Only noted; the loop below passes it on. What a handler raises can
+        # be dropped, or leave subprocess with a lock taken for ever: see
+        # with_devices.run_group().
         received.append(signum)
-        if len(received) > 1:
-            return
+
+    failed = []  # what went wrong with looks at the process table
+
+    def look():
+        """record(). A look that fails while the command runs is a reason to
+        stop, like a signal: the command gets the same interrupt and the same
+        time to clean up. The looks after it has ended must succeed, since
+        they are what shows that nothing is left."""
+        try:
+            record(started, child.pid, mark)
+        except LookFailed as problem:
+            if child.poll() is not None:
+                raise
+            failed.append(problem)
+
+    def interrupt():
         interrupted_at.append(time.monotonic())
         # Before the interrupt: once the command has ended, what it started
         # can no longer be traced to it.
-        record(started, child.pid, mark)
+        look()
         try:
             child.send_signal(signal.SIGINT)
         except ProcessLookupError:
             pass
 
-    previous = {s: signal.signal(s, forward)
-                for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    previous = {}
     try:
+        # Before the launch, so that a signal during it is not lost.
+        for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            previous[signum] = signal.signal(signum, note)
+        child = subprocess.Popen(command, start_new_session=True, **child_fds(), **kwargs)
+
         def signal_all(signum):
             signal_group(child.pid, signum)
             for pid in started:
@@ -652,6 +677,8 @@ def run_to_the_end(command, timeout=None, **kwargs):
         stage = 0  # 0 waiting, 1 told to stop, 2 killed
         ended_at = None  # when the interrupted command was seen to have ended
         while True:
+            if (received or failed) and not interrupted_at:
+                interrupt()
             try:
                 # Waits for the command and for its output to close, which
                 # anything it started and left running can hold open.
@@ -666,7 +693,7 @@ def run_to_the_end(command, timeout=None, **kwargs):
             # it has ended, they can no longer be traced to it. And what
             # those have started in their turn, and the members of its
             # group, which stay traceable after it has ended.
-            record(started, child.pid, mark)
+            look()
             if timeout is not None and ended_at is None and now - begun >= timeout:
                 timed_out = True
             if not interrupted_at and ended_at is None and not timed_out:
@@ -692,14 +719,17 @@ def run_to_the_end(command, timeout=None, **kwargs):
         # go on driving a device after the lock is given up. First its
         # session, then what it had started in groups of their own.
         try:
-            record(started, child.pid, mark)
-            end_group(child.pid, KILL_AFTER, reap=child.poll, started=started, mark=mark)
-            end_processes(started | marked(mark), KILL_AFTER, mark)
+            if child is not None:
+                record(started, child.pid, mark)
+                end_group(child.pid, KILL_AFTER, reap=child.poll, started=started, mark=mark)
+                end_processes(started | marked(mark), KILL_AFTER, mark)
         finally:
             for signum, handler in previous.items():
                 signal.signal(signum, handler)
-    if received:
-        sys.exit(128 + received[0])
+        if received:
+            sys.exit(128 + received[0])
+    if failed:
+        raise failed[0]
     if timed_out:
         raise subprocess.TimeoutExpired(command, timeout, output=out, stderr=err)
     return subprocess.CompletedProcess(command, child.returncode, out, err)

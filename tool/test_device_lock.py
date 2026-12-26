@@ -5,6 +5,7 @@ Run: python3 -m unittest discover -s tool -p 'test_*.py'
 import io
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -793,6 +794,11 @@ class RunToTheEndTest(LockTestCase):
 
 
 class WithDevicesTest(LockTestCase):
+    # Seconds a stopped tool gets to end. It takes about 2, and many times
+    # that on a busy machine; but less than the 60 for which the commands
+    # below sleep, so that a tool that waits for its command is a failure.
+    STOPPED = 45
+
     def run_tool(self, *args):
         return subprocess.run([sys.executable, os.path.join(TOOL, "with_devices.py"), *args],
                               cwd=TOOL, env=self.env(), capture_output=True, text=True)
@@ -1040,7 +1046,7 @@ class WithDevicesTest(LockTestCase):
         self.addCleanup(self.kill, detached)
         time.sleep(0.5)
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         try:
             os.kill(detached, 0)
             self.fail("a detached process outlived the tool, and so the lock")
@@ -1058,7 +1064,7 @@ class WithDevicesTest(LockTestCase):
         descendant = int(tool.stdout.readline())
         self.addCleanup(self.kill, descendant)
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         # The tool had the lock until it exited, and exited only once the
         # descendant was gone.
         try:
@@ -1100,7 +1106,7 @@ class WithDevicesTest(LockTestCase):
         # Still cleaning up: the lock is still taken.
         with self.assertRaises(device_lock.Busy):
             device_lock.acquire("mine", wait=False)
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         self.assertTrue(os.path.exists(marker), "the clean-up was cut short")
 
     def test_command_that_will_not_stop_is_killed_after_the_grace_period(self):
@@ -1114,9 +1120,229 @@ class WithDevicesTest(LockTestCase):
         self.addCleanup(tool.stdout.close)
         self.assertEqual(tool.stdout.readline().strip(), "up")
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         device_lock.acquire("mine", wait=False).release()
         device_lock.acquire("mine", wait=False).release()
+
+    def test_the_stop_signal_is_not_lost_while_a_finished_process_is_deleted(self):
+        # What a handler raises inside Popen.__del__ is dropped by Python.
+        # The signal is sent there, at the first look at the process table.
+        tool = subprocess.Popen(
+            [sys.executable, "-c",
+             "import os, signal, subprocess, sys, with_devices\n"
+             "sent, delete = [], subprocess.Popen.__del__\n"
+             "def gone(self, *args, **kwargs):\n"
+             "    if not sent and self.args[0] == 'ps':\n"
+             "        sent.append(True)\n"
+             "        os.kill(os.getpid(), signal.SIGTERM)\n"
+             "    delete(self, *args, **kwargs)\n"
+             "subprocess.Popen.__del__ = gone\n"
+             "sys.exit(with_devices.main())",
+             "--", sys.executable, "-c", "import time; time.sleep(60)"],
+            cwd=TOOL, env=self.env(), stderr=subprocess.DEVNULL)
+        self.addCleanup(tool.wait)
+        self.addCleanup(tool.terminate)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
+
+    def test_the_stop_handler_raises_nothing_into_what_it_interrupts(self):
+        # Raised just after subprocess has taken a Popen's own lock, an
+        # exception would leave the lock taken and the tool waiting for ever.
+        # Nor does the handler look at the process table, which can fail.
+        record = device_lock.record
+        for run in (with_devices.run_group, device_lock.run_to_the_end):
+            raised = []
+
+            def interrupted(*args):
+                if not raised:
+                    with mock.patch.object(device_lock, "_process_table",
+                                           side_effect=device_lock.LookFailed):
+                        try:
+                            signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
+                            raised.append(None)
+                        except BaseException as error:
+                            raised.append(error)
+                record(*args)
+
+            begun = time.monotonic()
+            with self.subTest(run=run.__name__), \
+                    mock.patch.object(device_lock, "record", interrupted), \
+                    self.assertRaises(SystemExit) as stopped:
+                run([sys.executable, "-c", "import time; time.sleep(60)"],
+                    stderr=subprocess.DEVNULL)
+            self.assertEqual(raised, [None])
+            self.assertEqual(stopped.exception.code, 128 + 15)
+            self.assertLess(time.monotonic() - begun, self.STOPPED)
+
+    def run_with_failing_looks(self, run, failing, signal_at=None):
+        """Has `run` run a command while its looks at the process table with
+        the numbers in `failing` fail, and sends it SIGTERM at the look
+        `signal_at`. Once it is told to stop, the command waits with putting
+        things back until all that has happened. Returns all that the command
+        was told, and the exit status or the error."""
+        directory = tempfile.mkdtemp(dir=self.dir.name)
+        said, ready, go = (os.path.join(directory, name) for name in ("said", "ready", "go"))
+        told = "SIGINT" if run is device_lock.run_to_the_end else "SIGTERM"
+        command = ("import os, signal, sys, time\n"
+                   "def say(what):\n"
+                   f"    with open({said!r}, 'a') as f: f.write(what + ' ')\n"
+                   "def stop(signum, _frame):\n"
+                   "    say(signal.Signals(signum).name)\n"
+                   f"    if signum != signal.{told}: return\n"
+                   f"    while not os.path.exists({go!r}): time.sleep(0.02)\n"
+                   "    say('restored')\n"
+                   "    sys.exit()\n"
+                   "for s in (signal.SIGINT, signal.SIGTERM): signal.signal(s, stop)\n"
+                   f"open({ready!r}, 'w').close()\n"
+                   "time.sleep(60)\n")
+        record, looks = device_lock.record, []
+
+        def look(*args):
+            looks.append(args[1])
+            if len(looks) == 1:
+                until = time.monotonic() + self.STOPPED
+                while not os.path.exists(ready) and time.monotonic() < until:
+                    time.sleep(0.02)
+            if len(looks) == signal_at:
+                os.kill(os.getpid(), signal.SIGTERM)
+            if len(looks) in failing:
+                raise device_lock.LookFailed()
+            if len(looks) > max(failing) and len(looks) >= (signal_at or 0):
+                open(go, "w").close()
+            record(*args)
+
+        with mock.patch.object(device_lock, "record", look), \
+                mock.patch.object(with_devices, "WATCH", 0.2):
+            try:
+                run([sys.executable, "-c", command])
+                outcome = None
+            except SystemExit as stopped:
+                outcome = stopped.code
+            except device_lock.LookFailed:
+                outcome = "LookFailed"
+        self.assert_gone(looks[0])
+        with open(said) as f:
+            return f.read(), outcome
+
+    def test_a_stopped_command_gets_its_time_when_the_process_table_cannot_be_read(self):
+        for run, told in ((device_lock.run_to_the_end, "SIGINT"), (with_devices.run_group, "SIGTERM")):
+            for failing, signal_at in (({1}, 1), ({2}, 1), ({1, 2, 3, 4}, 1),
+                                       # Told to stop only while it is stopping already.
+                                       ({1}, 2), ({1, 2}, 3)):
+                with self.subTest(run=run.__name__, failing=failing, signal_at=signal_at):
+                    self.assertEqual(self.run_with_failing_looks(run, failing, signal_at),
+                                     (f"{told} restored ", 128 + 15))
+
+    def test_a_failed_look_stops_the_command_and_reaches_the_caller(self):
+        for run, told in ((device_lock.run_to_the_end, "SIGINT"), (with_devices.run_group, "SIGTERM")):
+            for failing in ({1}, {1, 2, 3}):
+                with self.subTest(run=run.__name__, failing=failing):
+                    self.assertEqual(self.run_with_failing_looks(run, failing),
+                                     (f"{told} restored ", "LookFailed"))
+
+    def test_failed_looks_do_not_keep_a_tool_waiting_for_what_its_command_left(self):
+        # The command ends when it is interrupted; a process it started, of
+        # which no look could tell, still holds its output open.
+        for signalled in (False, True):
+            helper_file = os.path.join(self.dir.name, f"helper-{signalled}")
+            command = ("import os, subprocess, sys, time\n"
+                       "p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(40)'], "
+                       "start_new_session=True)\n"
+                       f"open({helper_file!r} + '.new', 'w').write(str(p.pid))\n"
+                       f"os.replace({helper_file!r} + '.new', {helper_file!r})\n"
+                       "time.sleep(60)\n")
+            looks = []
+
+            def look(*_args):
+                looks.append(1)
+                if len(looks) == 1:
+                    until = time.monotonic() + self.STOPPED
+                    while not os.path.exists(helper_file) and time.monotonic() < until:
+                        time.sleep(0.02)
+                    if signalled:
+                        os.kill(os.getpid(), signal.SIGTERM)
+                raise device_lock.LookFailed()
+
+            with self.subTest(signalled=signalled), \
+                    mock.patch.object(device_lock, "record", look), \
+                    self.assertRaises(device_lock.LookFailed):
+                device_lock.run_to_the_end([sys.executable, "-c", command],
+                                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            with open(helper_file) as f:
+                helper = int(f.read())
+            self.addCleanup(self.kill, helper)
+            os.kill(helper, 0)  # still there: the tool did not wait for it
+
+    # Sends this process SIGTERM as soon as it has launched its command, whose
+    # pid it prints first.
+    STOPPED_AT_LAUNCH = ("import os, signal, subprocess, sys, {module}\n"
+                         "launch = subprocess.Popen.__init__\n"
+                         "def launched(self, args, *rest, **kwargs):\n"
+                         "    launch(self, args, *rest, **kwargs)\n"
+                         "    if args[0] != 'ps':\n"
+                         "        print(self.pid, flush=True)\n"
+                         "        os.kill(os.getpid(), signal.SIGTERM)\n"
+                         "subprocess.Popen.__init__ = launched\n")
+
+    def assert_stopped_at_launch(self, script, *args):
+        tool = subprocess.Popen([sys.executable, "-c", script, *args], cwd=TOOL, env=self.env(),
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        self.addCleanup(tool.stdout.close)
+        self.addCleanup(tool.wait)
+        self.addCleanup(tool.terminate)
+        command = int(tool.stdout.readline())
+        self.addCleanup(self.kill, command)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
+        with self.assertRaises(ProcessLookupError, msg="the command outlived the tool"):
+            os.kill(command, 0)
+
+    def test_a_signal_as_the_command_is_launched_ends_it(self):
+        self.assert_stopped_at_launch(
+            self.STOPPED_AT_LAUNCH.format(module="with_devices")
+            + "sys.exit(with_devices.main())",
+            "--", sys.executable, "-c", "import time; time.sleep(60)")
+        device_lock.acquire("mine", wait=False).release()
+
+    def test_a_signal_as_run_to_the_end_launches_its_command_ends_it(self):
+        self.assert_stopped_at_launch(
+            self.STOPPED_AT_LAUNCH.format(module="device_lock")
+            + "device_lock.run_to_the_end([sys.executable, '-c', 'import time; time.sleep(60)'])")
+
+    def test_a_signal_and_a_command_that_cannot_be_launched_stop_the_tool(self):
+        def launch(*_args, **_kwargs):
+            os.kill(os.getpid(), signal.SIGTERM)
+            raise FileNotFoundError
+
+        before = signal.getsignal(signal.SIGTERM)
+        for run in (with_devices.run_group, device_lock.run_to_the_end):
+            with self.subTest(run=run.__name__), \
+                    mock.patch.object(subprocess, "Popen", launch), \
+                    self.assertRaises(SystemExit) as stopped:
+                run(["no-such-command-fa11y"])
+            self.assertEqual(stopped.exception.code, 128 + 15)
+            self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+
+    def test_a_first_signal_while_what_is_left_is_ended_stops_the_tool(self):
+        # The command has ended by itself, with status 0. Without this, a
+        # stopped tool/evidence.py would go on to its next step.
+        end, seen = device_lock.end_group, []
+
+        def interrupted(*args, **kwargs):
+            os.kill(os.getpid(), signal.SIGTERM)
+            seen.append(end(*args, **kwargs))
+
+        read, write = os.pipe()
+        self.addCleanup(os.close, read)
+        with mock.patch.object(with_devices, "STRAGGLER_GRACE", 0.3), \
+                mock.patch.object(device_lock, "end_group", interrupted), \
+                self.assertRaises(SystemExit) as stopped:
+            try:
+                with_devices.run_group([sys.executable, "-c", self.LEAVES_ONE.format(then="pass")],
+                                       stdout=write)
+            finally:
+                os.close(write)
+        self.assertEqual(stopped.exception.code, 128 + 15)
+        self.assertEqual(seen, [None], "the clean-up was cut short")
+        self.assert_gone(int(os.read(read, 100)))
 
     def test_missing_command_is_a_usage_error(self):
         self.assertEqual(self.run_tool("--label", "x").returncode, 2)
@@ -1131,7 +1357,7 @@ class WithDevicesTest(LockTestCase):
             cwd=TOOL, env=self.env(), stdout=subprocess.PIPE, text=True)
         child_pid = int(tool.stdout.readline())
         tool.terminate()
-        self.assertEqual(tool.wait(timeout=15), 128 + 15)
+        self.assertEqual(tool.wait(timeout=self.STOPPED), 128 + 15)
         tool.stdout.close()
         for _ in range(50):
             try:
