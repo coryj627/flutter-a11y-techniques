@@ -1,0 +1,111 @@
+  // PROBE, NOT FOR MERGE: the first probe's keys and reads, unchanged, until
+  // the app's tree empties; then the app is asked for its own state, and to
+  // try to bring the tree back.
+  func testProbeTree() throws {
+    let budget = Double(ProcessInfo.processInfo.environment["PROBE_SECONDS"] ?? "") ?? 2700
+    let end = Date().addingTimeInterval(budget)
+    continueAfterFailure = true
+    var launches = 0, keys = 0, lost = 0
+    func now() -> String { String(format: "%.3f", Date().timeIntervalSince1970) }
+    func ask(_ name: String) {
+      CFNotificationCenterPostNotification(
+        CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
+    }
+    func report(_ what: String) { print("F15PROBE \(now()) \(what): fields \(app.textFields.count) texts \(app.staticTexts.count)") }
+    while Date() < end && lost < 2 {
+      let slug = launches % 2 == 0 ? "bad-no-label" : "good-autocomplete"
+      launches += 1
+      open(slug)
+      focusWithRoomForTheList(slug)
+      var typed = false
+      for _ in 1...2 where !typed {
+        field.typeText("l")
+        let start = Date()
+        while !typed && Date().timeIntervalSince(start) < 4 { typed = (field.value as? String) == "l" }
+      }
+      if !typed { report("NOT TYPED \(slug) launch \(launches)"); continue }
+      if budget < 200 {
+        // The short job: does an update that names an unknown child empty
+        // the tree by itself?
+        ask("probe.dump"); sleep(2)
+        for n in 1...40 {
+          ask("probe.poison")
+          usleep(1_200_000)
+          let left = app.textFields.count
+          if left == 0 || n % 10 == 0 { report("POISON launch \(launches) try \(n)") }
+          if left == 0 { ask("probe.dump"); sleep(2); break }
+        }
+        continue
+      }
+      for n in 1...8 {
+        app.typeKey(n % 2 == 1 ? "o" : XCUIKeyboardKey.delete.rawValue, modifierFlags: [])
+        keys += 1
+        let start = Date()
+        var gone = false
+        while Date().timeIntervalSince(start) < 2.2 {
+          let f = app.textFields.count
+          _ = app.keyboards.count
+          if f == 0 { gone = true; break }
+        }
+        if !gone { continue }
+        lost += 1
+        print("F15PROBE \(now()) LOST \(slug) launch \(launches) key \(n)\n" + app.debugDescription)
+        sleep(5)
+        report("after 5 s")
+        ask("probe.dump"); sleep(3)
+        report("after the dump")
+        for name in ["probe.layoutChanged", "probe.screenChanged", "probe.reset"] {
+          ask(name); sleep(3)
+          report("after \(name)")
+        }
+        ask("probe.dump"); sleep(2)
+        print("F15PROBE \(now()) END\n" + app.debugDescription)
+        break
+      }
+      print("F15PROBE \(now()) total launches \(launches) keys \(keys) lost \(lost)")
+    }
+  }
+
+  // PROBE, NOT FOR MERGE: what VoiceOver says of a screen of framework
+  // widgets before and after its body leaves the semantics tree for one
+  // frame, with no menu open and with one.
+  func testProbeVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let voiceOver = XCUIDevice.shared.voiceOverService
+    func ask(_ name: String) {
+      CFNotificationCenterPostNotification(
+        CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString), nil, nil, true)
+      usleep(1_500_000)
+    }
+    func counts() -> String { "texts \(app.staticTexts.count) buttons \(app.buttons.count)" }
+    func speech() -> String { (try? voiceOver.currentSpeech().utterance) ?? "(silent)" }
+    func walk(_ what: String) {
+      var said: [String] = []
+      for _ in 1...9 {
+        do { said.append(try voiceOver.moveForward().utterance) } catch { said.append("(\(error.localizedDescription); now: \(speech()))") }
+      }
+      print("F15VO \(what) | \(counts()) | " + said.joined(separator: " / "))
+    }
+    open("bad-no-label")
+    for demo in ["demoClosed", "demoOpen"] {
+      ask("probe." + demo)
+      sleep(2)
+      try voiceOver.enable()
+      sleep(3)
+      walk("\(demo) before")
+      ask("probe.blinkUntilLost")
+      let start = Date()
+      while app.buttons.count > 0 && Date().timeIntervalSince(start) < (demo == "demoOpen" ? 62 : 25) { usleep(300_000) }
+      print("F15VO \(demo) blinked for \(Int(Date().timeIntervalSince(start))) s | \(counts())")
+      ask("probe.dump")
+      walk("\(demo) after")
+      if app.buttons.count == 0 { print("F15VO TREE\n" + app.debugDescription) }
+      try? voiceOver.disable()
+      sleep(2)
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

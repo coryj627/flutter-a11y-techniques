@@ -86,8 +86,8 @@ final class F15ComboboxAutocompleteUITests: XCTestCase, TechniqueUITest {
   /// On CI's iOS 26.5 a key now and then empties the app's whole tree, as
   /// the on-screen keyboard comes back after it: 1 of 308 keys in a probe,
   /// where the tree did not come back in 45 seconds, nor after a key, a tap
-  /// or Home, and the next launch had it again. Why is not known
-  /// (docs/evidence/probes/ios-lost-input/README.md). At that rate two in
+  /// or Home, and the next launch had it again. It is a fault of Flutter's
+  /// (FL-049 in docs/flutter-limitations.md). At that rate two in
   /// one test, of at most 30 keys, are not to be expected, so an example
   /// that itself loses its tree every time, or often, still fails. The
   /// launch set aside prints an F15TREE line, so that it can be counted.

@@ -1,0 +1,556 @@
+Round 1: tree and keys (its speech run stopped after the native bar; see README.md)
+C07PROBE p01 EL type=48 label="Showing: Overview" value=Optional() id=p01-value selected=false enabled=true
+C07PROBE p01 EL type=48 label="Presses: 0" value=Optional() id=p01-presses selected=false enabled=true
+C07PROBE p01 EL type=48 label="Focus: scope" value=Optional() id=p01-focus selected=false enabled=true
+C07PROBE p01 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=48 label="p01 TabBar and TabBarView as is" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=1 label="" value=Optional() id=p01-before selected=false enabled=true
+C07PROBE p01 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p01 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=1 label="" value=Optional() id=p01-after selected=false enabled=true
+C07PROBE p01 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p01 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=48 label="Showing: Overview" value=Optional() id=p02-value selected=false enabled=true
+C07PROBE p02 EL type=48 label="Presses: 0" value=Optional() id=p02-presses selected=false enabled=true
+C07PROBE p02 EL type=48 label="Focus: scope" value=Optional() id=p02-focus selected=false enabled=true
+C07PROBE p02 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=48 label="p02 Pages named, explicitChildNodes" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=1 label="" value=Optional() id=p02-before selected=false enabled=true
+C07PROBE p02 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p02 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=1 label="" value=Optional() id=p02-after selected=false enabled=true
+C07PROBE p02 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p02 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=48 label="Showing: Overview" value=Optional() id=p03-value selected=false enabled=true
+C07PROBE p03 EL type=48 label="Presses: 0" value=Optional() id=p03-presses selected=false enabled=true
+C07PROBE p03 EL type=48 label="Focus: scope" value=Optional() id=p03-focus selected=false enabled=true
+C07PROBE p03 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=48 label="p03 As p01, heading header: true" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=1 label="" value=Optional() id=p03-before selected=false enabled=true
+C07PROBE p03 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p03 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=1 label="" value=Optional() id=p03-after selected=false enabled=true
+C07PROBE p03 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p03 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=48 label="Showing: Overview" value=Optional() id=p04-value selected=false enabled=true
+C07PROBE p04 EL type=48 label="Presses: 0" value=Optional() id=p04-presses selected=false enabled=true
+C07PROBE p04 EL type=48 label="Focus: scope" value=Optional() id=p04-focus selected=false enabled=true
+C07PROBE p04 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=48 label="p04 As p02, heading header: true" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=1 label="" value=Optional() id=p04-before selected=false enabled=true
+C07PROBE p04 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p04 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=1 label="" value=Optional() id=p04-after selected=false enabled=true
+C07PROBE p04 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p04 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=48 label="Showing: Overview" value=Optional() id=p05-value selected=false enabled=true
+C07PROBE p05 EL type=48 label="Presses: 0" value=Optional() id=p05-presses selected=false enabled=true
+C07PROBE p05 EL type=48 label="Focus: scope" value=Optional() id=p05-focus selected=false enabled=true
+C07PROBE p05 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=48 label="p05 Semantics(button: true) in Tab.child" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=1 label="" value=Optional() id=p05-before selected=false enabled=true
+C07PROBE p05 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=9 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p05 EL type=9 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=9 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=1 label="" value=Optional() id=p05-after selected=false enabled=true
+C07PROBE p05 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p05 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=48 label="Showing: Overview" value=Optional() id=p06-value selected=false enabled=true
+C07PROBE p06 EL type=48 label="Presses: 0" value=Optional() id=p06-presses selected=false enabled=true
+C07PROBE p06 EL type=48 label="Focus: scope" value=Optional() id=p06-focus selected=false enabled=true
+C07PROBE p06 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=48 label="p06 Semantics(label:) round the TabBar" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=1 label="" value=Optional() id=p06-before selected=false enabled=true
+C07PROBE p06 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=1 label="Project" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=1 label="" value=Optional() id=p06-after selected=false enabled=true
+C07PROBE p06 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p06 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p06 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=48 label="Showing: Overview" value=Optional() id=p07-value selected=false enabled=true
+C07PROBE p07 EL type=48 label="Presses: 0" value=Optional() id=p07-presses selected=false enabled=true
+C07PROBE p07 EL type=48 label="Focus: scope" value=Optional() id=p07-focus selected=false enabled=true
+C07PROBE p07 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=48 label="p07 Semantics(container, label) round the TabBar" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=1 label="" value=Optional() id=p07-before selected=false enabled=true
+C07PROBE p07 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=1 label="Project" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=1 label="" value=Optional() id=p07-after selected=false enabled=true
+C07PROBE p07 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p07 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p07 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=48 label="Showing: Overview" value=Optional() id=p08-value selected=false enabled=true
+C07PROBE p08 EL type=48 label="Presses: 0" value=Optional() id=p08-presses selected=false enabled=true
+C07PROBE p08 EL type=48 label="Focus: scope" value=Optional() id=p08-focus selected=false enabled=true
+C07PROBE p08 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=48 label="p08 Scrollable icon tabs, count in the name" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=1 label="" value=Optional() id=p08-before selected=false enabled=true
+C07PROBE p08 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=1 label="" value=Optional() id=p08-after selected=false enabled=true
+C07PROBE p08 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p08 EL type=48 label="Messages, 3 new\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p08 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=48 label="Showing: Overview" value=Optional() id=p09-value selected=false enabled=true
+C07PROBE p09 EL type=48 label="Presses: 0" value=Optional() id=p09-presses selected=false enabled=true
+C07PROBE p09 EL type=48 label="Focus: scope" value=Optional() id=p09-focus selected=false enabled=true
+C07PROBE p09 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=48 label="p09 Scrollable icon tabs, count as the value" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=1 label="" value=Optional() id=p09-before selected=false enabled=true
+C07PROBE p09 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=1 label="" value=Optional() id=p09-after selected=false enabled=true
+C07PROBE p09 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p09 EL type=48 label="Messages\nTab 2 of 3" value=Optional(3 new) id= selected=false enabled=true
+C07PROBE p09 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p09 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p10 EL type=48 label="Showing: Overview" value=Optional() id=p10-value selected=false enabled=true
+C07PROBE p10 EL type=48 label="Presses: 0" value=Optional() id=p10-presses selected=false enabled=true
+C07PROBE p10 EL type=48 label="Focus: scope" value=Optional() id=p10-focus selected=false enabled=true
+C07PROBE p10 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p10 EL type=48 label="p10 NavigationBar" value=Optional() id= selected=false enabled=true
+C07PROBE p10 EL type=1 label="" value=Optional() id=p10-before selected=false enabled=true
+C07PROBE p10 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p10 EL type=9 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p10 EL type=9 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p10 EL type=9 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p10 EL type=1 label="" value=Optional() id=p10-after selected=false enabled=true
+C07PROBE p10 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=1 label="Overview" value=Optional() id= selected=true enabled=true
+C07PROBE p11 EL type=48 label="Activity" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=48 label="Files" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=48 label="Showing: Overview" value=Optional() id=p11-value selected=false enabled=true
+C07PROBE p11 EL type=48 label="Presses: 0" value=Optional() id=p11-presses selected=false enabled=true
+C07PROBE p11 EL type=48 label="Focus: scope" value=Optional() id=p11-focus selected=false enabled=true
+C07PROBE p11 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=48 label="p11 CupertinoTabBar" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=1 label="" value=Optional() id=p11-before selected=false enabled=true
+C07PROBE p11 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p11 EL type=1 label="" value=Optional() id=p11-after selected=false enabled=true
+C07PROBE p11 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=9 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=9 label="Activity" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=9 label="Files" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=48 label="Showing: Overview" value=Optional() id=p12-value selected=false enabled=true
+C07PROBE p12 EL type=48 label="Presses: 0" value=Optional() id=p12-presses selected=false enabled=true
+C07PROBE p12 EL type=48 label="Focus: scope" value=Optional() id=p12-focus selected=false enabled=true
+C07PROBE p12 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=48 label="p12 TextButtons used as tabs" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=1 label="" value=Optional() id=p12-before selected=false enabled=true
+C07PROBE p12 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p12 EL type=1 label="" value=Optional() id=p12-after selected=false enabled=true
+C07PROBE p12 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=48 label="Showing: Overview" value=Optional() id=p13-value selected=false enabled=true
+C07PROBE p13 EL type=48 label="Presses: 0" value=Optional() id=p13-presses selected=false enabled=true
+C07PROBE p13 EL type=48 label="Focus: scope" value=Optional() id=p13-focus selected=false enabled=true
+C07PROBE p13 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=48 label="p13 The panel outside a TabBarView (control)" value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=1 label="" value=Optional() id=p13-before selected=false enabled=true
+C07PROBE p13 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p13 EL type=1 label="" value=Optional() id=p13-after selected=false enabled=true
+C07PROBE p13 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=48 label="Showing: Overview" value=Optional() id=p14-value selected=false enabled=true
+C07PROBE p14 EL type=48 label="Presses: 0" value=Optional() id=p14-presses selected=false enabled=true
+C07PROBE p14 EL type=48 label="Focus: scope" value=Optional() id=p14-focus selected=false enabled=true
+C07PROBE p14 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=48 label="p14 As p02, pages do not scroll" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=1 label="" value=Optional() id=p14-before selected=false enabled=true
+C07PROBE p14 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p14 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=1 label="" value=Optional() id=p14-after selected=false enabled=true
+C07PROBE p14 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p14 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=48 label="Showing: Overview" value=Optional() id=p15-value selected=false enabled=true
+C07PROBE p15 EL type=48 label="Presses: 0" value=Optional() id=p15-presses selected=false enabled=true
+C07PROBE p15 EL type=48 label="Focus: scope" value=Optional() id=p15-focus selected=false enabled=true
+C07PROBE p15 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=48 label="p15 Semantics(container) round the page, no name" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=1 label="" value=Optional() id=p15-before selected=false enabled=true
+C07PROBE p15 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p15 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=1 label="" value=Optional() id=p15-after selected=false enabled=true
+C07PROBE p15 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p15 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=48 label="Showing: Overview" value=Optional() id=p16-value selected=false enabled=true
+C07PROBE p16 EL type=48 label="Presses: 0" value=Optional() id=p16-presses selected=false enabled=true
+C07PROBE p16 EL type=48 label="Focus: scope" value=Optional() id=p16-focus selected=false enabled=true
+C07PROBE p16 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=48 label="p16 As p01, pages do not scroll" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=1 label="" value=Optional() id=p16-before selected=false enabled=true
+C07PROBE p16 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p16 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=1 label="" value=Optional() id=p16-after selected=false enabled=true
+C07PROBE p16 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=1 label="Overview heading\nOverview first text.\nOverview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p16 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=48 label="Showing: Overview" value=Optional() id=p17-value selected=false enabled=true
+C07PROBE p17 EL type=48 label="Presses: 0" value=Optional() id=p17-presses selected=false enabled=true
+C07PROBE p17 EL type=48 label="Focus: scope" value=Optional() id=p17-focus selected=false enabled=true
+C07PROBE p17 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=48 label="p17 Text tab with a count as the value" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=1 label="" value=Optional() id=p17-before selected=false enabled=true
+C07PROBE p17 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p17 EL type=48 label="Activity\nTab 2 of 3" value=Optional(3 new) id= selected=false enabled=true
+C07PROBE p17 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=1 label="" value=Optional() id=p17-after selected=false enabled=true
+C07PROBE p17 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p17 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=48 label="Showing: Overview" value=Optional() id=p18-value selected=false enabled=true
+C07PROBE p18 EL type=48 label="Presses: 0" value=Optional() id=p18-presses selected=false enabled=true
+C07PROBE p18 EL type=48 label="Focus: scope" value=Optional() id=p18-focus selected=false enabled=true
+C07PROBE p18 EL type=9 label="Back" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=48 label="p18 A visible label and the TabBar in Semantics(container: true)" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=1 label="" value=Optional() id=p18-before selected=false enabled=true
+C07PROBE p18 EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=1 label="Project Fern" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=1 label="" value=Optional() id=p18-after selected=false enabled=true
+C07PROBE p18 EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=1 label="Overview\nTab 1 of 3" value=Optional() id= selected=true enabled=true
+C07PROBE p18 EL type=48 label="Activity\nTab 2 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=48 label="Files\nTab 3 of 3" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=1 label="Overview" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=1 label="Overview heading" value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=48 label="Overview first text." value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=48 label="Overview second text." value=Optional() id= selected=false enabled=true
+C07PROBE p18 EL type=9 label="Overview button" value=Optional() id= selected=false enabled=true
+Test Case '-[RunnerUITests.ProbeC07UITests testTree]' passed (147.952 seconds).
+C07PROBE p02 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Right -> Activity, Showing: Overview ; Right -> Files, Showing: Overview ; Right -> Files, Showing: Overview ; Left -> Activity, Showing: Overview ; Home -> Activity, Showing: Overview ; End -> Activity, Showing: Overview ; Space -> Activity, Showing: Activity ; Tab -> Files, Showing: Activity ; Enter -> Files, Showing: Files ; Tab -> Files button, Showing: Files ; Tab -> After, Showing: Files
+C07PROBE p02 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Tab -> Activity, Showing: Overview ; Tab -> Files, Showing: Overview ; Tab -> Overview button, Showing: Overview ; Right -> Activity, Showing: Overview ; Left -> Overview, Showing: Overview
+C07PROBE p08 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Right -> Messages, 3 new|3, Showing: Overview ; Right -> Files, Showing: Overview ; Right -> Files, Showing: Overview ; Left -> Messages, 3 new|3, Showing: Overview ; Home -> Messages, 3 new|3, Showing: Overview ; End -> Messages, 3 new|3, Showing: Overview ; Space -> Messages, 3 new|3, Showing: Activity ; Tab -> Files, Showing: Activity ; Enter -> Files, Showing: Files ; Tab -> Files button, Showing: Files ; Tab -> After, Showing: Files
+C07PROBE p08 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Tab -> Messages, 3 new|3, Showing: Overview ; Tab -> Files, Showing: Overview ; Tab -> Overview button, Showing: Overview ; Right -> Files, Showing: Overview ; Left -> Messages, 3 new|3, Showing: Overview
+C07PROBE p10 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Right -> Activity, Showing: Overview ; Right -> Files, Showing: Overview ; Right -> Files, Showing: Overview ; Left -> Activity, Showing: Overview ; Home -> Activity, Showing: Overview ; End -> Activity, Showing: Overview ; Space -> Activity, Showing: Activity ; Tab -> Files, Showing: Activity ; Enter -> Files, Showing: Files ; Tab -> After, Showing: Files ; Tab -> (no text), Showing: Files
+C07PROBE p10 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Tab -> Activity, Showing: Overview ; Tab -> Files, Showing: Overview ; Tab -> After, Showing: Overview ; Right -> Activity, Showing: Overview ; Left -> After, Showing: Overview
+C07PROBE p11 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview button, Showing: Overview ; Right -> Overview button, Showing: Overview ; Right -> Overview button, Showing: Overview ; Right -> Overview button, Showing: Overview ; Left -> Before, Showing: Overview ; Home -> Before, Showing: Overview ; End -> Before, Showing: Overview ; Space -> Before, Showing: Overview ; Tab -> Overview button, Showing: Overview ; Enter -> Overview button, Showing: Overview ; Tab -> After, Showing: Overview ; Tab -> (no text), Showing: Overview
+C07PROBE p11 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview button, Showing: Overview ; Tab -> After, Showing: Overview ; Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Right -> Overview button, Showing: Overview ; Left -> Before, Showing: Overview
+C07PROBE p12 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Right -> Activity, Showing: Overview ; Right -> Files, Showing: Overview ; Right -> Files, Showing: Overview ; Left -> Activity, Showing: Overview ; Home -> Activity, Showing: Overview ; End -> Activity, Showing: Overview ; Space -> Activity, Showing: Activity ; Tab -> Files, Showing: Activity ; Enter -> Files, Showing: Files ; Tab -> Files button, Showing: Files ; Tab -> After, Showing: Files
+C07PROBE p12 KEYS Tab -> (no text), Showing: Overview ; Tab -> Before, Showing: Overview ; Tab -> Overview, Showing: Overview ; Tab -> Activity, Showing: Overview ; Tab -> Files, Showing: Overview ; Tab -> Overview button, Showing: Overview ; Right -> Files, Showing: Overview ; Left -> Activity, Showing: Overview
+Test Case '-[RunnerUITests.ProbeC07UITests testKeys]' passed (196.527 seconds).
+C07PROBE native EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=22 label="Tab Bar" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=48 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=48 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=9 label="Overview" value=Optional() id= selected=true enabled=true
+C07PROBE native EL type=9 label="Activity" value=Optional(3 new) id= selected=false enabled=true
+C07PROBE native EL type=9 label="Files" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=43 label="info" value=Optional() id=info.circle selected=false enabled=true
+C07PROBE native EL type=43 label="get mail" value=Optional() id=envelope selected=false enabled=true
+C07PROBE native EL type=43 label="move" value=Optional() id=folder selected=false enabled=true
+C07PROBE VO native first: Tab Bar selected Overview Tab 1 of 3
+C07PROBE VO native back: Before Button
+C07PROBE VO native fwd 0: Tab Bar selected Overview Tab 1 of 3
+C07PROBE VO native fwd 1: Activity 3 new Tab 2 of 3
+C07PROBE VO native fwd 2: Files Tab 3 of 3
+C07PROBE VO native fwd 3: After Button
+C07PROBE VO native fwd 4: After Button
+C07PROBE VO native fwd 5: After Button
+C07PROBE VO native fwd 6: After Button
+C07PROBE VO native fwd 7: After Button
+C07PROBE VO native fwd 8: After Button
+C07PROBE VO native fwd 9: After Button
+C07PROBE VO native on second: Tab Bar Activity 3 new Tab 2 of 3
+C07PROBE VO native after double tap: Tab Bar Activity 3 new Tab 2 of 3
+C07PROBE VO native fwd after: Files Tab 3 of 3
+C07PROBE VO native 
+Test Case '-[RunnerUITests.ProbeC07UITests testVoiceOver]' failed (167.539 seconds).
+
+Round 2: VoiceOver
+C07PROBE VO p01 first: selected Overview Tab 1 of 3
+C07PROBE VO p01 back: Before Button
+C07PROBE VO p01 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p01 fwd 1: Activity Tab 2 of 3
+C07PROBE VO p01 fwd 2: Files Tab 3 of 3
+C07PROBE VO p01 fwd 3: Overview heading Heading
+C07PROBE VO p01 fwd 4: Overview first text.
+C07PROBE VO p01 fwd 5: Overview second text.
+C07PROBE VO p01 fwd 6: Overview Button
+C07PROBE VO p01 fwd 7: After Button
+C07PROBE VO p01 fwd 8: Showing: Overview
+C07PROBE VO p01 fwd 9: Presses: 0
+C07PROBE VO p01 on second: Activity Tab 2 of 3
+C07PROBE VO p01 after double tap: Activity Tab 2 of 3
+C07PROBE VO p01 fwd after: Files Tab 3 of 3
+C07PROBE VO p01 Showing: Activity
+C07PROBE VO p02 first: selected Overview Tab 1 of 3
+C07PROBE VO p02 back: Before Button
+C07PROBE VO p02 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p02 fwd 1: Activity Tab 2 of 3
+C07PROBE VO p02 fwd 2: Files Tab 3 of 3
+C07PROBE VO p02 fwd 3: Overview
+C07PROBE VO p02 fwd 4: Overview heading Heading
+C07PROBE VO p02 fwd 5: Overview first text.
+C07PROBE VO p02 fwd 6: Overview second text.
+C07PROBE VO p02 fwd 7: Overview Button
+C07PROBE VO p02 fwd 8: After Button
+C07PROBE VO p02 fwd 9: Showing: Overview
+C07PROBE VO p02 on second: Activity Tab 2 of 3
+C07PROBE VO p02 after double tap: Activity Tab 2 of 3
+C07PROBE VO p02 fwd after: Files Tab 3 of 3
+C07PROBE VO p02 Showing: Activity
+C07PROBE VO p05 first: selected Overview Tab 1 of 3 Button
+C07PROBE VO p05 back: Before Button
+C07PROBE VO p05 fwd 0: selected Overview Tab 1 of 3 Button
+C07PROBE VO p05 fwd 1: Activity Tab 2 of 3 Button
+C07PROBE VO p05 fwd 2: Files Tab 3 of 3 Button
+C07PROBE VO p05 fwd 3: Overview
+C07PROBE VO p05 fwd 4: Overview heading Heading
+C07PROBE VO p05 fwd 5: Overview first text.
+C07PROBE VO p05 fwd 6: Overview second text.
+C07PROBE VO p05 fwd 7: Overview Button
+C07PROBE VO p05 fwd 8: After Button
+C07PROBE VO p05 fwd 9: Showing: Overview
+C07PROBE VO p05 on second: Activity Tab 2 of 3 Button
+C07PROBE VO p05 after double tap: Activity Tab 2 of 3 Button
+C07PROBE VO p05 fwd after: Files Tab 3 of 3 Button
+C07PROBE VO p05 Showing: Activity
+C07PROBE VO p07 first: selected Overview Tab 1 of 3
+C07PROBE VO p07 back: Project
+C07PROBE VO p07 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p07 fwd 1: Activity Tab 2 of 3
+C07PROBE VO p07 fwd 2: Files Tab 3 of 3
+C07PROBE VO p07 fwd 3: Overview
+C07PROBE VO p07 fwd 4: Overview heading Heading
+C07PROBE VO p07 fwd 5: Overview first text.
+C07PROBE VO p07 fwd 6: Overview second text.
+C07PROBE VO p07 fwd 7: Overview Button
+C07PROBE VO p07 fwd 8: After Button
+C07PROBE VO p07 fwd 9: Showing: Overview
+C07PROBE VO p07 on second: Activity Tab 2 of 3
+C07PROBE VO p07 after double tap: Activity Tab 2 of 3
+C07PROBE VO p07 fwd after: Files Tab 3 of 3
+C07PROBE VO p07 Showing: Activity
+C07PROBE VO p08 first: selected Overview Tab 1 of 3
+C07PROBE VO p08 back: Before Button
+C07PROBE VO p08 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p08 fwd 1: Messages, 3 new Tab 2 of 3
+C07PROBE VO p08 fwd 2: Files Tab 3 of 3
+C07PROBE VO p08 fwd 3: Overview
+C07PROBE VO p08 fwd 4: Overview heading Heading
+C07PROBE VO p08 fwd 5: Overview first text.
+C07PROBE VO p08 fwd 6: Overview second text.
+C07PROBE VO p08 fwd 7: Overview Button
+C07PROBE VO p08 fwd 8: After Button
+C07PROBE VO p08 fwd 9: Showing: Overview
+C07PROBE VO p08 on second: Messages, 3 new Tab 2 of 3
+C07PROBE VO p08 after double tap: Messages, 3 new Tab 2 of 3
+C07PROBE VO p08 fwd after: Files Tab 3 of 3
+C07PROBE VO p08 Showing: Activity
+C07PROBE VO p09 first: selected Overview Tab 1 of 3
+C07PROBE VO p09 back: Before Button
+C07PROBE VO p09 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p09 fwd 1: Messages Tab 2 of 3 3 new
+C07PROBE VO p09 fwd 2: Files Tab 3 of 3
+C07PROBE VO p09 fwd 3: Overview
+C07PROBE VO p09 fwd 4: Overview heading Heading
+C07PROBE VO p09 fwd 5: Overview first text.
+C07PROBE VO p09 fwd 6: Overview second text.
+C07PROBE VO p09 fwd 7: Overview Button
+C07PROBE VO p09 fwd 8: After Button
+C07PROBE VO p09 fwd 9: Showing: Overview
+C07PROBE VO p09 on second: Messages Tab 2 of 3 3 new
+C07PROBE VO p09 after double tap: Messages Tab 2 of 3 3 new
+C07PROBE VO p09 fwd after: Files Tab 3 of 3
+C07PROBE VO p09 Showing: Activity
+C07PROBE VO p10 first: selected Overview Tab 1 of 3 Button
+C07PROBE VO p10 back: Before Button
+C07PROBE VO p10 fwd 0: selected Overview Tab 1 of 3 Button
+C07PROBE VO p10 fwd 1: Activity Tab 2 of 3 Button
+C07PROBE VO p10 fwd 2: Files Tab 3 of 3 Button
+C07PROBE VO p10 fwd 3: After Button
+C07PROBE VO p10 fwd 4: Showing: Overview
+C07PROBE VO p10 fwd 5: Presses: 0
+C07PROBE VO p10 fwd 6: Focus: scope
+C07PROBE VO p10 fwd 7: Focus: scope
+C07PROBE VO p10 fwd 8: Focus: scope
+C07PROBE VO p10 fwd 9: Focus: scope
+C07PROBE VO p10 on second: Activity Tab 2 of 3 Button
+C07PROBE VO p10 after double tap: Activity Tab 2 of 3 Button
+C07PROBE VO p10 fwd after: Files Tab 3 of 3 Button
+C07PROBE VO p10 Showing: Activity
+C07PROBE VO p11 first: selected Overview Tab 1 of 3
+C07PROBE VO p11 back: Overview Button
+C07PROBE VO p11 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p11 fwd 1: Activity Tab 2 of 3
+C07PROBE VO p11 fwd 2: Files Tab 3 of 3
+C07PROBE VO p11 fwd 3: After Button
+C07PROBE VO p11 fwd 4: Showing: Overview
+C07PROBE VO p11 fwd 5: Presses: 0
+C07PROBE VO p11 fwd 6: Focus: scope
+C07PROBE VO p11 fwd 7: Focus: scope
+C07PROBE VO p11 fwd 8: Focus: scope
+C07PROBE VO p11 fwd 9: Focus: scope
+C07PROBE VO p11 on second: Activity Tab 2 of 3
+C07PROBE VO p11 after double tap: Activity Tab 2 of 3
+C07PROBE VO p11 after double tap: Back Button
+C07PROBE VO p11 fwd after: p11 CupertinoTabBar
+C07PROBE VO p11 Showing: Activity
+C07PROBE VO p12 first: Overview Button
+C07PROBE VO p12 back: Before Button
+C07PROBE VO p12 fwd 0: Overview Button
+C07PROBE VO p12 fwd 1: Activity Button
+C07PROBE VO p12 fwd 2: Files Button
+C07PROBE VO p12 fwd 3: Overview heading Heading
+C07PROBE VO p12 fwd 4: Overview first text.
+C07PROBE VO p12 fwd 5: Overview second text.
+C07PROBE VO p12 fwd 6: Overview Button
+C07PROBE VO p12 fwd 7: After Button
+C07PROBE VO p12 fwd 8: Showing: Overview
+C07PROBE VO p12 fwd 9: Presses: 0
+C07PROBE VO p12 on second: Activity Button
+C07PROBE VO p12 after double tap: Activity Button
+C07PROBE VO p12 fwd after: Files Button
+C07PROBE VO p12 Showing: Activity
+C07PROBE VO p16 first: selected Overview Tab 1 of 3
+C07PROBE VO p16 back: Before Button
+C07PROBE VO p16 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p16 fwd 1: Activity Tab 2 of 3
+C07PROBE VO p16 fwd 2: Files Tab 3 of 3
+C07PROBE VO p16 fwd 3: Overview heading Overview first text. Overview second text. Heading
+C07PROBE VO p16 fwd 4: Overview Button
+C07PROBE VO p16 fwd 5: After Button
+C07PROBE VO p16 fwd 6: Showing: Overview
+C07PROBE VO p16 fwd 7: Presses: 0
+C07PROBE VO p16 fwd 8: Focus: scope
+C07PROBE VO p16 fwd 9: Focus: scope
+C07PROBE VO p16 on second: Activity Tab 2 of 3
+C07PROBE VO p16 after double tap: Activity Tab 2 of 3
+C07PROBE VO p16 fwd after: Files Tab 3 of 3
+C07PROBE VO p16 Showing: Activity
+C07PROBE VO p17 first: selected Overview Tab 1 of 3
+C07PROBE VO p17 back: Before Button
+C07PROBE VO p17 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p17 fwd 1: Activity Tab 2 of 3 3 new
+C07PROBE VO p17 fwd 2: Files Tab 3 of 3
+C07PROBE VO p17 fwd 3: Overview
+C07PROBE VO p17 fwd 4: Overview heading Heading
+C07PROBE VO p17 fwd 5: Overview first text.
+C07PROBE VO p17 fwd 6: Overview second text.
+C07PROBE VO p17 fwd 7: Overview Button
+C07PROBE VO p17 fwd 8: After Button
+C07PROBE VO p17 fwd 9: Showing: Overview
+C07PROBE VO p17 on second: Activity Tab 2 of 3 3 new
+C07PROBE VO p17 after double tap: Activity Tab 2 of 3 3 new
+C07PROBE VO p17 fwd after: Files Tab 3 of 3
+C07PROBE VO p17 Showing: Activity
+C07PROBE VO p18 first: selected Overview Tab 1 of 3
+C07PROBE VO p18 back: Project Fern
+C07PROBE VO p18 fwd 0: selected Overview Tab 1 of 3
+C07PROBE VO p18 fwd 1: Activity Tab 2 of 3
+C07PROBE VO p18 fwd 2: Files Tab 3 of 3
+C07PROBE VO p18 fwd 3: Overview
+C07PROBE VO p18 fwd 4: Overview heading Heading
+C07PROBE VO p18 fwd 5: Overview first text.
+C07PROBE VO p18 fwd 6: Overview second text.
+C07PROBE VO p18 fwd 7: Overview Button
+C07PROBE VO p18 fwd 8: After Button
+C07PROBE VO p18 fwd 9: Showing: Overview
+C07PROBE VO p18 on second: Activity Tab 2 of 3
+C07PROBE VO p18 after double tap: Activity Tab 2 of 3
+C07PROBE VO p18 fwd after: Files Tab 3 of 3
+C07PROBE VO p18 Showing: Activity
+C07PROBE native EL type=9 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=22 label="Tab Bar" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=9 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=48 label="Before" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=48 label="After" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=9 label="Overview" value=Optional() id= selected=true enabled=true
+C07PROBE native EL type=9 label="Activity" value=Optional(3 new) id= selected=false enabled=true
+C07PROBE native EL type=9 label="Files" value=Optional() id= selected=false enabled=true
+C07PROBE native EL type=43 label="info" value=Optional() id=info.circle selected=false enabled=true
+C07PROBE native EL type=43 label="get mail" value=Optional() id=envelope selected=false enabled=true
+C07PROBE native EL type=43 label="move" value=Optional() id=folder selected=false enabled=true
+C07PROBE VO native first: Tab Bar selected Overview Tab 1 of 3
+C07PROBE VO native back: Before Button
+C07PROBE VO native fwd 0: Tab Bar selected Overview Tab 1 of 3
+C07PROBE VO native fwd 1: Activity 3 new Tab 2 of 3
+C07PROBE VO native fwd 2: Files Tab 3 of 3
+C07PROBE VO native fwd 3: After Button
+C07PROBE VO native fwd 4: After Button
+C07PROBE VO native fwd 5: After Button
+C07PROBE VO native fwd 6: After Button
+C07PROBE VO native fwd 7: After Button
+C07PROBE VO native fwd 8: After Button
+C07PROBE VO native fwd 9: After Button
+C07PROBE VO native on second: Tab Bar Activity 3 new Tab 2 of 3
+C07PROBE VO native after double tap: Tab Bar Activity 3 new Tab 2 of 3
+C07PROBE VO native fwd after: Files Tab 3 of 3
+C07PROBE VO native 
+Test Case '-[RunnerUITests.ProbeC07UITests testVoiceOver]' passed (571.813 seconds).
