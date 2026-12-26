@@ -1,0 +1,15 @@
+// Throwaway C07 probe config; not committed as code (kept as
+// docs/evidence/probes/c07/c07probe_more.config.js.txt).
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const { app: port } = ports();
+export default defineConfig({
+  testDir: '.',
+  testMatch: /c07_probe_more\.spec\.js$/,
+  reporter: 'list',
+  workers: 1,
+  timeout: 120_000,
+  use: { baseURL: `http://127.0.0.1:${port}`, browserName: 'chromium' },
+  webServer: webServer('build/web_more', port),
+});

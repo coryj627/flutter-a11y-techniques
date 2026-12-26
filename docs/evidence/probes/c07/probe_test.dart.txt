@@ -1,0 +1,91 @@
+// C07 probe (throwaway; kept as docs/evidence/probes/c07/probe_test.dart.txt):
+// the semantics tree of each fixture and what the keys do, as Android and as
+// iOS.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String _node(SemanticsNode n, int depth) {
+  final d = n.getSemanticsData();
+  final b = StringBuffer('${'  ' * depth}#');
+  String q(String s) => s.replaceAll('\n', r'\n');
+  if (d.role != SemanticsRole.none) b.write(' role=${d.role.name}');
+  if (d.label.isNotEmpty) b.write(' label="${q(d.label)}"');
+  if (d.value.isNotEmpty) b.write(' value="${d.value}"');
+  if (d.hint.isNotEmpty) b.write(' hint="${d.hint}"');
+  if (d.headingLevel != 0) b.write(' headingLevel=${d.headingLevel}');
+  if (d.identifier.isNotEmpty) b.write(' id=${d.identifier}');
+  b.write(' flags=${d.flagsCollection.toStrings().join(',')}');
+  final actions = [
+    for (final a in SemanticsAction.values)
+      if (d.hasAction(a)) a.name,
+  ];
+  if (actions.isNotEmpty) b.write(' actions=${actions.join(',')}');
+  return b.toString();
+}
+
+void _dump(SemanticsNode n, int depth, StringBuffer out) {
+  out.writeln(_node(n, depth));
+  n.visitChildren((c) {
+    _dump(c, depth + 1, out);
+    return true;
+  });
+}
+
+String _line(String start) =>
+    (find.textContaining(start).evaluate().first.widget as Text).data!;
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('C07PROBE ${platform.name} $id', (t) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final h = t.ensureSemantics();
+        t.platformDispatcher.defaultRouteNameTestValue = '/$id';
+        await t.pumpWidget(const ProbeApp());
+        await t.pumpAndSettle();
+        final out = StringBuffer(
+          'C07PROBE ${platform.name} $id ${fixtures[id]!.$1}\n',
+        );
+        _dump(
+          t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+          0,
+          out,
+        );
+        String state() =>
+            '${_line('Focus: ')} | ${_line('Showing: ')} | ${_line('Presses: ')}';
+        Focus.of(t.element(find.text('Before'))).requestFocus();
+        await t.pumpAndSettle();
+        out.writeln('  start: ${state()}');
+        for (final k in [
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Right', LogicalKeyboardKey.arrowRight),
+          ('Right', LogicalKeyboardKey.arrowRight),
+          ('Right', LogicalKeyboardKey.arrowRight),
+          ('Home', LogicalKeyboardKey.home),
+          ('Left', LogicalKeyboardKey.arrowLeft),
+          ('End', LogicalKeyboardKey.end),
+          ('Space', LogicalKeyboardKey.space),
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Enter', LogicalKeyboardKey.enter),
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Right', LogicalKeyboardKey.arrowRight),
+          ('Left', LogicalKeyboardKey.arrowLeft),
+          ('Tab', LogicalKeyboardKey.tab),
+          ('Tab', LogicalKeyboardKey.tab),
+        ]) {
+          await t.sendKeyEvent(k.$2);
+          await t.pumpAndSettle();
+          out.writeln('  ${k.$1} -> ${state()}');
+        }
+        // ignore: avoid_print
+        print(out);
+        h.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

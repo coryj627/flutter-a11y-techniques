@@ -1,0 +1,129 @@
+// C07 probe, second round (throwaway, never committed as code; kept as
+// docs/evidence/probes/c07/probe_list.dart.txt): the list role round a
+// TabBar. Each fixture is a route of its own, /q01 to /q06: "Before", the
+// visible label "Project Fern" and the tabs in one Semantics(container:
+// true), with or without `role: SemanticsRole.list`, then "After" and the
+// name of the open tab.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() => runApp(
+  MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final id = fixtures.containsKey(name) ? name : 'q01';
+      return MaterialPageRoute(
+        settings: s,
+        builder: (_) => _Page(id: id, key: ValueKey(id)),
+      );
+    },
+  ),
+);
+
+enum Kind { fixed, scrolls, icons, buttons, items }
+
+/// The fixture's kind, and whether the container has the list role.
+const fixtures = <String, (Kind, bool)>{
+  'q01': (Kind.fixed, true),
+  'q02': (Kind.scrolls, true),
+  'q03': (Kind.icons, true),
+  'q04': (Kind.fixed, false),
+  // Positive controls: a list TalkBack is known to announce (S08, F14), and
+  // the same without list items.
+  'q05': (Kind.items, true),
+  'q06': (Kind.buttons, true),
+};
+
+const names = ['Overview', 'Activity', 'Files', 'Messages', 'People'];
+const _icons = [
+  Icons.info_outline,
+  Icons.history,
+  Icons.folder_outlined,
+  Icons.mail_outline,
+  Icons.group_outlined,
+];
+
+class _Page extends StatefulWidget {
+  const _Page({super.key, required this.id});
+  final String id;
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> with SingleTickerProviderStateMixin {
+  late final (Kind, bool) f = fixtures[widget.id]!;
+  late final int count = f.$1 == Kind.icons ? 5 : 3;
+  late final c = TabController(length: count, vsync: this)
+    ..addListener(() => setState(() {}));
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  Widget _tabs() => switch (f.$1) {
+    Kind.fixed => TabBar(
+      controller: c,
+      tabs: [for (final n in names.take(3)) Tab(text: n)],
+    ),
+    Kind.scrolls => TabBar(
+      controller: c,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      tabs: [for (final n in names.take(3)) Tab(text: n)],
+    ),
+    Kind.icons => TabBar(
+      controller: c,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 32),
+      tabs: [
+        for (var i = 0; i < 5; i++)
+          Tab(icon: Icon(_icons[i], semanticLabel: names[i])),
+      ],
+    ),
+    Kind.buttons || Kind.items => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < 3; i++)
+          Semantics(
+            role: f.$1 == Kind.items ? SemanticsRole.listItem : null,
+            explicitChildNodes: f.$1 == Kind.items,
+            child: TextButton(
+              onPressed: () => c.index = i,
+              child: Text(names[i]),
+            ),
+          ),
+      ],
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.id)),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          const Text('Before'),
+          Semantics(
+            container: true,
+            role: f.$2 ? SemanticsRole.list : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [const Text('Project Fern'), _tabs()],
+            ),
+          ),
+          const Text('After'),
+          Semantics(
+            identifier: '${widget.id}-value',
+            child: Text('Showing: ${names[c.index]}'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

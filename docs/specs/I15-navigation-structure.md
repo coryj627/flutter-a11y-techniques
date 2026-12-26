@@ -10,14 +10,11 @@ Flutter it is Material's `NavigationBar`, inside a navigation landmark for
 the web.
 
 Related techniques own the parts: a tab that switches a panel inside one
-screen is C07; the screen's title, and what is said when a screen opens, is
-[S06](S06-screen-titles.md); headings are [S05](S05-headings.md); choosing
-a bar or a rail by the window's width is
+screen is [C07](C07-tabs.md); the screen's title, and what is said when a
+screen opens, is [S06](S06-screen-titles.md); headings are
+[S05](S05-headings.md); choosing a bar or a rail by the window's width is
 [V06](V06-reflow-adaptive-layout.md); the other landmarks are S07; a
 breadcrumb is I16.
-
-C07 is built at the same time and is not on `main` yet. Its limitation
-entries FL-850 to FL-854 are named here by number, without a link.
 
 ## 1. Rule
 
@@ -36,8 +33,9 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   asks of a navigation bar (R3). It asks that the items announce list
   semantics, and that a label has no limit on its height.
   - A `NavigationBar`'s destinations are in no list, even with a list role
-    round the bar (FL-850), and at its defaults its labels stop growing at
-    130% of the text size ([FL-550](../flutter-limitations.md#fl-550)).
+    round the bar ([FL-850](../flutter-limitations.md#fl-850)), and at its
+    defaults its labels stop growing at 130% of the text size
+    ([FL-550](../flutter-limitations.md#fl-550)).
   - A `BottomNavigationBar`'s destinations are in a list once the bar has
     that role, and at its defaults its labels do not grow at all (FL-550).
 
@@ -59,31 +57,36 @@ page: it comes after the page, or a heading or a landmark lets them skip it.
   The good example also meets smaller limitations: the pane title stays the
   first screen's ([FL-305](../flutter-limitations.md#fl-305)), the landmark
   does nothing ([FL-019](../flutter-limitations.md#fl-019)), and each
-  destination is a Tab stop of its own (FL-852).
+  destination is a Tab stop of its own ([FL-852](../flutter-limitations.md#fl-852)).
 - **iOS.** VoiceOver says each destination's name, its place, whether it is
-  selected, and "Button". The bar comes after the page, and the screen's
-  title is a heading. Every requirement stated for iOS is met. On the
-  simulator, the first way back from the bar after a destination is opened
-  can pass over the new title; the next way through reads it (section 7).
-  The good example also meets smaller limitations: a destination is a button
-  and the bar is no tab bar (FL-850), each destination is a Tab stop of its
-  own (FL-852), a new screen's title is not said when it opens
+  selected, and "Button". The bar comes after the page, and the screen's title
+  is a heading. Every requirement stated for iOS is met. On the simulator, the
+  first way back from the bar after a destination is opened can pass over the
+  new title; the next way through reads it (section 7). The good example also
+  meets smaller limitations: a destination is a button and the bar is no tab
+  bar ([FL-850](../flutter-limitations.md#fl-850)), each destination is a Tab
+  stop of its own ([FL-852](../flutter-limitations.md#fl-852)), a new screen's
+  title is not said when it opens
   ([FL-302](../flutter-limitations.md#fl-302)), the landmark does nothing
   ([FL-019](../flutter-limitations.md#fl-019)), which no source asks for on
   iOS, and the labels stop growing at 130% of the text size
-  ([FL-550](../flutter-limitations.md#fl-550)). C07, which is about tabs as
-  tabs, is a limitation on iOS for FL-850 and this technique is not: only
-  R7's role is asked here, and a button is one.
+  ([FL-550](../flutter-limitations.md#fl-550)). [C07](C07-tabs.md), which is
+  about tabs as tabs, is a limitation on iOS for
+  [FL-850](../flutter-limitations.md#fl-850) and
+  [FL-320](../flutter-limitations.md#fl-320), and this technique is not.
+  Here R7 asks only for a role, and a button is one, and the good example's
+  group has no name that could be read as an item of its own.
 - **Web.** The main destinations have to be links in a `nav` (R4). A
-  `NavigationBar` gives tabs, and a `BottomNavigationBar`, a
-  `NavigationRail` and a `NavigationDrawer` give buttons
-  ([FL-831](../flutter-limitations.md#fl-831)). This is the one requirement that
-  both bars fail, and the status rests on it. The good example also meets
+  `NavigationBar` gives tabs, and a `BottomNavigationBar`, a `NavigationRail`
+  and a `NavigationDrawer` give buttons
+  ([FL-831](../flutter-limitations.md#fl-831)). This is the one requirement
+  that both bars fail, and the status rests on it. The good example also meets
   the limitations of `NavigationBar`'s tabs: no tab panels
   ([FL-830](../flutter-limitations.md#fl-830)), a tab list with no name
-  (FL-851), no arrow keys (FL-852), and labels that stop growing at 130% of
-  the text size ([FL-550](../flutter-limitations.md#fl-550)). After Back the
-  browser keeps the closed screen's title
+  ([FL-851](../flutter-limitations.md#fl-851)), no arrow keys
+  ([FL-852](../flutter-limitations.md#fl-852)), and labels that stop growing
+  at 130% of the text size ([FL-550](../flutter-limitations.md#fl-550)). After
+  Back the browser keeps the closed screen's title
   ([FL-300](../flutter-limitations.md#fl-300)). The table shows the rest.
 
 The two bars on the web, each inside the same landmark (the probe, p02 and
@@ -97,7 +100,7 @@ p14; text size from V05's probe, m7 and m8):
 | R5 tabs have a tab panel | **no** ([FL-830](../flutter-limitations.md#fl-830)) | not asked: no tabs |
 | R7 name | yes: "Home" | yes, with words too many: "Home Tab 1 of 3", in no tab list |
 | R7 keyboard | yes: each is a Tab stop, Enter and Space open it | the same |
-| APG's arrow keys between tabs | **no** (FL-852) | not asked: no tabs |
+| APG's arrow keys between tabs | **no** ([FL-852](../flutter-limitations.md#fl-852)) | not asked: no tabs |
 | Label at twice the browser's font size | 130% ([FL-550](../flutter-limitations.md#fl-550)) | 100% |
 
 At 200% browser zoom both bars grow with the page, which 1.4.4 accepts.
@@ -151,7 +154,7 @@ Met by `good-navigation-bar`, as the tests show:
 | --- | --- | --- | --- |
 | R1 order | yes | yes | yes |
 | R2 a way past | yes: after the page, and a heading | yes: the same | yes: the same, and a landmark |
-| R3 list | **no** (FL-850) | not asked | not asked |
+| R3 list | **no** ([FL-850](../flutter-limitations.md#fl-850)) | not asked | not asked |
 | R3 label and icon | always shown, no limit on its lines, icon filled when selected: yes. No limit on its height: **no**. The bar has a fixed height, 80 unless `height:` is given, that does not follow the text size, and the label stops growing at 130% (FL-550). The example's one-word labels fit | not asked | not asked |
 | R4 links in a `nav` | not asked | not asked | the `nav` yes, links **no** (FL-831) |
 | R5 the current one, tab panels | not asked | not asked | the current one yes, panels **no** (FL-830) |
@@ -185,8 +188,8 @@ items are announced so, and does not ask for it. Nothing tried gives it.
 | `BottomNavigationBar` | Tried (p13, TalkBack): the same. With a list role round it (q07, q11): the same, and **"In list"** and "Out of list". But at its defaults its labels stay at 100% whatever the text size, where a `NavigationBar`'s grow to 130% ([FL-550](../flutter-limitations.md#fl-550)). Font sizes computed from the page's own scaler do lift both: `selectedFontSize` and `unselectedFontSize` on a `BottomNavigationBar`, `labelTextStyle` with `height:` on a `NavigationBar` (200% whole, widget tests only). That reads the scaler past the bar's clamp, a custom solution, and is not built. | Tried (p13): a button. With a link flag round its icon (l03): a link, by hand (below) |
 | `NavigationRail` | Tried (p04, TalkBack): the same without "Button". With a list role round it (q09): the same, no "In list" | Tried (p04): a button. With a link flag round its label (l01): a link, by hand (below) |
 | `NavigationDrawer` | Tried (p11 in the tree, q12 with TalkBack): **in a list**, as it holds a `ListView`: "Orders Tab 2 of 3", "2 of 3", and "In list. 3 items" on the first, but no "Button" | Tried (p11): a button. With a link flag round its label (l02): a link, by hand (below) |
-| `TabBar` | Tried in C07 (FL-850): no role, and no list | C07: a tab |
-| `CupertinoTabBar` | Tried in C07 (FL-854): takes no keyboard focus, so it fails R7 first | The same |
+| `TabBar` | Tried in [C07](C07-tabs.md) ([FL-850](../flutter-limitations.md#fl-850)): no role, and no list, also with a list role round it | C07: a tab |
+| `CupertinoTabBar` | Tried in C07 ([FL-854](../flutter-limitations.md#fl-854)): takes no keyboard focus, so it fails R7 first | The same |
 | `Drawer`, or a page, with a `ListView` of `ListTile`s | Not tried. Source: the list is the `ListView`'s; a `ListTile` with `onTap` is a button | Not tried. Source: a button |
 | `BottomAppBar`, `Row` and the like, with buttons | Tried with `TextButton` (p15, TalkBack): "Orders", "Button", in no list, and no selected state | Tried (p15): a button |
 | `SegmentedButton`, `ToggleButtons`, `CupertinoSegmentedControl`, `CupertinoSlidingSegmentedControl`, `MenuBar` | Not tried here. They choose a value or a command. Source: none has a tab's role | Not tried here. Source: none sets the link flag |
@@ -274,8 +277,9 @@ its own under 1.3.1 (S05); it cannot be separated from "no heading".
 
 - **A Cupertino example.** The Cupertino widget is `CupertinoTabBar`. Tab
   never reaches its tabs, and opening one loses the screen reader's focus
-  (FL-854). Mending that would mean building the bar's focus and keys by
-  hand. It is C07's bad example.
+  ([FL-854](../flutter-limitations.md#fl-854)). Mending that would mean
+  building the bar's focus and keys by hand. It is a bad example of
+  [C07](C07-tabs.md).
 - **A `NavigationRail`.** Its destinations have no role on Android and iOS
   ([FL-563](../flutter-limitations.md#fl-563)), and a good example has to
   work on every platform it can be checked on. A button role given by hand
@@ -522,8 +526,8 @@ The probe is in
   the page, Tab goes to the bar before the page's last controls once the
   page has scrolled ([FL-422](../flutter-limitations.md#fl-422)). The
   examples have the group.
-- **The arrow keys** move between the destinations on Android and iOS and
-  do nothing on the web (FL-852).
+- **The arrow keys** move between the destinations on Android and iOS and do
+  nothing on the web ([FL-852](../flutter-limitations.md#fl-852)).
 
 **Not done yet.** Web VoiceOver in Safari: section 6.1 is Chromium only. A
 `NavigationBar` with a badge or a disabled destination. Right-to-left. How well keyboard focus
@@ -549,35 +553,6 @@ being said.
   the bar's clamp, a custom solution, and is not built.
 - The rail is not a good example, by the technique checklist.
 - No role is given to a control by hand. The measurement of it is in FL-563.
-- Text ready for C07's entries, to be put in once C07 is on `main`:
-
-  - FL-850, in its status: "For `NavigationBar` asserted by I15's widget
-    tests ("what a screen reader comes to, in order"),
-    `I15NavigationStructureTest.eachScreenInTheTreesOrder` and I15's
-    TalkBack and VoiceOver walks, whole utterances." At its end: "The same
-    in I15, whose `good-navigation-bar` is a limitation on Android for it
-    and for FL-550: the Compose reference asks that a navigation bar's items
-    announce list semantics, and a `NavigationBar`'s are in no list. `role:
-    SemanticsRole.list` on a container was heard only where the list's node
-    has more than one child in the tree, be they the controls (q06, q07,
-    q11) or list items that hold them (q05). Round a bar that is a node of
-    its own, as the tab bar role makes a `NavigationBar`, the list has one
-    child, that node, and TalkBack does not say "In list": so with a `NavigationBar`, inside a navigation
-    landmark, outside one, and with a name (I15's probe,
-    `android-list-talkback.md`, q01, q02, q04), and with a `NavigationRail`
-    (q09), whose node has no role, as with C07's `TabBar`. Round a `BottomNavigationBar`, whose
-    destinations are the list's own children, it does (q07, q11): "Orders
-    Tab 2 of 3", "Button. In list"."
-  - FL-851, in its status: "For `NavigationBar` asserted by
-    `web_tests/i15_navigation_structure.spec.js` ("a NavigationBar's
-    roles")." At its end: "The same in I15, where the list is in a
-    navigation landmark, also with no name: there is only one."
-  - FL-852, in its status: "For `NavigationBar` asserted by I15's widget
-    tests ("keyboard"), `web_tests/i15_navigation_structure.spec.js`
-    ("keyboard"), `I15NavigationStructureTest` and
-    `I15NavigationStructureUITests`." At its end: "The same in I15."
-  - The plain ids FL-850 to FL-854 in this spec and the technique doc become
-    links at the same time.
 
 ## 9. Custom solutions
 
