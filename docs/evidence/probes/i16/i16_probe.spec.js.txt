@@ -1,0 +1,109 @@
+// Throwaway I16 web probe; not committed as code (kept as
+// docs/evidence/probes/i16/i16_probe.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('I16WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return 'body';
+    return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+
+async function open(page, p) {
+  await page.goto('about:blank');
+  await page.goto(p.includes('html') ? `/${p}` : `/#/${p}`);
+  await page.waitForTimeout(2000);
+}
+
+/** The page's elements, nested, with their roles and `aria-` attributes. */
+const dump = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    const plainSpan = (n) => n.tagName === 'SPAN' && !n.hasAttribute('aria-current');
+    const visit = (e, depth) => {
+      const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|href)/.test(x.name)).map((x) => ` ${x.name}="${x.value}"`).join('');
+      const text = [...e.childNodes].filter((n) => n.nodeType === 3 || plainSpan(n)).map((n) => n.textContent).join('').trim();
+      const tag = e.tagName.toLowerCase();
+      const plain = tag === 'flt-semantics-container' || tag === 'body' || tag === 'flt-semantics-host';
+      if (!plain) out.push(`${'  '.repeat(depth)}<${tag}${a}>${text}`);
+      for (const c of e.children) if (!plainSpan(c) && c.tagName !== 'SCRIPT') visit(c, plain ? depth : depth + 1);
+    };
+    const host = document.querySelector('flt-semantics-host') ?? document.body;
+    visit(host, 0);
+    return out;
+  });
+
+/** Chromium's accessibility tree: role, name and properties of each node. */
+async function ax(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const by = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, d) => {
+    if (!n) return;
+    const keep = !n.ignored && !/^(InlineTextBox|none|RootWebArea)$/.test(n.role?.value ?? '');
+    if (keep) {
+      const props = (n.properties ?? []).filter((x) => /^(focusable|selected|url)$/.test(x.name)).map((x) => ` ${x.name}=${x.value.value}`).join('');
+      out.push(`${'  '.repeat(d)}${n.role.value} "${n.name?.value ?? ''}"${props}`);
+    }
+    for (const id of n.childIds ?? []) visit(by.get(id), keep ? d + 1 : d);
+  };
+  visit(nodes.find((n) => !n.parentId), 0);
+  return out;
+}
+
+const pages = ['crumbs_control.html', ...Array.from({ length: 22 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`)];
+for (const p of pages) {
+  test(p, async ({ page }) => {
+    await open(page, p);
+    log(p, 'ELEMENTS\n' + (await dump(page)).join('\n'));
+    log(p, 'AXTREE\n' + (await ax(page)).join('\n'));
+    if (p === 'p01' || p === 'p19') {
+      log(p, 'PLACES', await page.evaluate(() => ['Home', 'Garden', 'Watering cans'].map((t) => {
+        const e = [...document.querySelectorAll('flt-semantics')].filter((x) => x.textContent.trim() === t).pop();
+        const r = e.getBoundingClientRect();
+        return `${t} at ${Math.round(r.x)}, ${Math.round(r.y)}`;
+      }).join(' | ')));
+    }
+    const stops = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      stops.push(await active(page));
+    }
+    log(p, 'TAB', stops.join(' | '));
+  });
+}
+
+// What opens /dest, and how often: a mouse click, a DOM click with no
+// pointer events, Tab then Enter, Tab then Space.
+const where = (page) =>
+  page.evaluate(() => `${location.hash} | history ${history.length} | ${[...document.querySelectorAll('flt-semantics')].map((e) => [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('')).find((t) => /App opened it|^After$/.test(t)) ?? '?'}`);
+const act = {
+  'mouse click': async (page) => {
+    const b = await page.evaluate(() => {
+      const e = [...document.querySelectorAll('[role=button],a')].find((x) => /Garden/.test(x.getAttribute('aria-label') ?? x.textContent));
+      const r = e.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    });
+    await page.mouse.click(b.x, b.y);
+  },
+  'DOM click': (page) => page.evaluate(() => [...document.querySelectorAll('[role=button],a')].filter((x) => /Garden/.test(x.getAttribute('aria-label') ?? x.textContent)).pop().click()),
+  Enter: async (page) => { await page.keyboard.press('Tab'); await page.waitForTimeout(300); await page.keyboard.press('Enter'); },
+  Space: async (page) => { await page.keyboard.press('Tab'); await page.waitForTimeout(300); await page.keyboard.press('Space'); },
+};
+for (const p of ['p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16']) {
+  test(`${p} opened`, async ({ page }) => {
+    for (const [name, run] of Object.entries(act)) {
+      await open(page, p);
+      const before = await where(page);
+      await run(page);
+      await page.waitForTimeout(1500);
+      const after = await where(page);
+      await page.goBack().catch(() => {});
+      await page.waitForTimeout(1200);
+      log(p, 'OPEN', `${name}: ${before} -> ${after} -> back: ${await where(page)}`);
+    }
+  });
+}

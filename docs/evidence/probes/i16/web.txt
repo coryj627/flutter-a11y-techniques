@@ -1,0 +1,1208 @@
+npm notice run npx
+npm notice run 'playwright' test -c i16probe.config.js --workers 1
+
+Running 30 tests using 1 worker
+
+I16WEB crumbs_control.html ELEMENTS
+<h1>Breadcrumb controls
+<nav aria-label="c1 text">
+  <ol>
+    <li>
+      <a href="#h">Home
+    <li>
+      <a href="#g">Garden
+    <li>Watering cans
+<nav aria-label="c2 span page">
+  <ol>
+    <li>
+      <a href="#h">Home
+    <li>
+      <a href="#g">Garden
+    <li>
+      <span aria-current="page">Watering cans
+<nav aria-label="c3 span true">
+  <ol>
+    <li>
+      <a href="#h">Home
+    <li>
+      <a href="#g">Garden
+    <li>
+      <span aria-current="true">Watering cans
+<nav aria-label="c4 link page">
+  <ol>
+    <li>
+      <a href="#h">Home
+    <li>
+      <a href="#g">Garden
+    <li>
+      <a href="#w" aria-current="page">Watering cans
+<nav aria-label="c5 link true">
+  <ol>
+    <li>
+      <a href="#h">Home
+    <li>
+      <a href="#g">Garden
+    <li>
+      <a href="#w" aria-current="true">Watering cans
+<nav aria-label="c6 item page">
+  <ol>
+    <li>
+      <a href="#h">Home
+    <li>
+      <a href="#g">Garden
+    <li aria-current="page">Watering cans
+I16WEB crumbs_control.html AXTREE
+heading "Breadcrumb controls"
+  StaticText "Breadcrumb controls"
+navigation "c1 text"
+  list ""
+    listitem ""
+      ListMarker "1. "
+      link "Home" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#h
+        StaticText "Home"
+    listitem ""
+      ListMarker "2. "
+      link "Garden" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#g
+        StaticText "Garden"
+    listitem ""
+      ListMarker "3. "
+      StaticText "Watering cans"
+navigation "c2 span page"
+  list ""
+    listitem ""
+      ListMarker "1. "
+      link "Home" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#h
+        StaticText "Home"
+    listitem ""
+      ListMarker "2. "
+      link "Garden" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#g
+        StaticText "Garden"
+    listitem ""
+      ListMarker "3. "
+      generic ""
+        StaticText "Watering cans"
+navigation "c3 span true"
+  list ""
+    listitem ""
+      ListMarker "1. "
+      link "Home" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#h
+        StaticText "Home"
+    listitem ""
+      ListMarker "2. "
+      link "Garden" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#g
+        StaticText "Garden"
+    listitem ""
+      ListMarker "3. "
+      generic ""
+        StaticText "Watering cans"
+navigation "c4 link page"
+  list ""
+    listitem ""
+      ListMarker "1. "
+      link "Home" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#h
+        StaticText "Home"
+    listitem ""
+      ListMarker "2. "
+      link "Garden" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#g
+        StaticText "Garden"
+    listitem ""
+      ListMarker "3. "
+      link "Watering cans" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#w
+        StaticText "Watering cans"
+navigation "c5 link true"
+  list ""
+    listitem ""
+      ListMarker "1. "
+      link "Home" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#h
+        StaticText "Home"
+    listitem ""
+      ListMarker "2. "
+      link "Garden" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#g
+        StaticText "Garden"
+    listitem ""
+      ListMarker "3. "
+      link "Watering cans" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#w
+        StaticText "Watering cans"
+navigation "c6 item page"
+  list ""
+    listitem ""
+      ListMarker "1. "
+      link "Home" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#h
+        StaticText "Home"
+    listitem ""
+      ListMarker "2. "
+      link "Garden" focusable=true url=http://127.0.0.1:22850/crumbs_control.html#g
+        StaticText "Garden"
+    listitem ""
+      ListMarker "3. "
+      StaticText "Watering cans"
+I16WEB crumbs_control.html TAB a "Home" | a "Garden" | a "Home" | a "Garden" | a "Home" | a "Garden"
+  ✓   1 i16_probe.spec.js:58:3 › crumbs_control.html (3.7s)
+I16WEB p01 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p01 text
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p01 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p01 text" focusable=true
+                  StaticText "p01 text"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p01 PLACES Home at 0, 88 | Garden at 82, 88 | Watering cans at 171, 94
+I16WEB p01 TAB button "Home" | button "Garden" | body | flutter-view "p01 textBeforeHomeGardenWatering cansAft" | button "Home" | button "Garden"
+  ✓   2 i16_probe.spec.js:58:3 › p01 (3.6s)
+I16WEB p02 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p02 merged text
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem" aria-label="Watering cans">
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p02 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p02 merged text" focusable=true
+                  StaticText "p02 merged text"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p02 TAB button "Home" | button "Garden" | body | flutter-view "p02 merged textBeforeHomeGardenAfterPres" | button "Home" | button "Garden"
+  ✓   3 i16_probe.spec.js:58:3 › p02 (3.6s)
+I16WEB p03 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p03 selected text
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics aria-current="true">Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p03 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p03 selected text" focusable=true
+                  StaticText "p03 selected text"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p03 TAB button "Home" | button "Garden" | body | flutter-view "p03 selected textBeforeHomeGardenWaterin" | button "Home" | button "Garden"
+  ✓   4 i16_probe.spec.js:58:3 › p03 (3.6s)
+I16WEB p04 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p04 selected item
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem" aria-label="Watering cans" aria-current="true">
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p04 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p04 selected item" focusable=true
+                  StaticText "p04 selected item"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p04 TAB button "Home" | button "Garden" | body | flutter-view "p04 selected itemBeforeHomeGardenAfterPr" | button "Home" | button "Garden"
+  ✓   5 i16_probe.spec.js:58:3 › p04 (3.6s)
+I16WEB p05 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p05 current is a button
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p05 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p05 current is a button" focusable=true
+                  StaticText "p05 current is a button"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      button "Watering cans" focusable=true
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p05 TAB button "Home" | button "Garden" | button "Watering cans" | body | flutter-view "p05 current is a buttonBeforeHomeGardenW" | button "Home"
+  ✓   6 i16_probe.spec.js:58:3 › p05 (3.6s)
+I16WEB p06 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p06 current is a selected button
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0" aria-current="true">Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p06 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p06 current is a selected button" focusable=true
+                  StaticText "p06 current is a selected button"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      button "Watering cans" focusable=true
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p06 TAB button "Home" | button "Garden" | button "Watering cans" | body | flutter-view "p06 current is a selected buttonBeforeHo" | button "Home"
+  ✓   7 i16_probe.spec.js:58:3 › p06 (3.6s)
+I16WEB p07 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p07 no landmark, no name
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="list">
+            <flt-semantics role="listitem">
+              <flt-semantics role="button" tabindex="0">Home
+            <flt-semantics role="listitem">
+              <flt-semantics role="button" tabindex="0">Garden
+            <flt-semantics role="listitem">
+              <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p07 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p07 no landmark, no name" focusable=true
+                  StaticText "p07 no landmark, no name"
+              group ""
+                generic ""
+                  StaticText "Before"
+                list ""
+                  listitem ""
+                    button "Home" focusable=true
+                      StaticText "Home"
+                  listitem ""
+                    button "Garden" focusable=true
+                      StaticText "Garden"
+                  listitem ""
+                    generic ""
+                      StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p07 TAB button "Home" | button "Garden" | body | flutter-view "p07 no landmark, no nameBeforeHomeGarden" | button "Home" | button "Garden"
+  ✓   8 i16_probe.spec.js:58:3 › p07 (3.6s)
+I16WEB p08 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p08 landmark, no name
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p08 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p08 landmark, no name" focusable=true
+                  StaticText "p08 landmark, no name"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation ""
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p08 TAB button "Home" | button "Garden" | body | flutter-view "p08 landmark, no nameBeforeHomeGardenWat" | button "Home" | button "Garden"
+  ✓   9 i16_probe.spec.js:58:3 › p08 (3.6s)
+I16WEB p09 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p09 name, no landmark
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="group" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p09 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p09 name, no landmark" focusable=true
+                  StaticText "p09 name, no landmark"
+              group ""
+                generic ""
+                  StaticText "Before"
+                group "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p09 TAB button "Home" | button "Garden" | body | flutter-view "p09 name, no landmarkBeforeHomeGardenWat" | button "Home" | button "Garden"
+  ✓  10 i16_probe.spec.js:58:3 › p09 (3.6s)
+I16WEB p10 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p10 TextButton
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="button" tabindex="0">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p10 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p10 TextButton" focusable=true
+                  StaticText "p10 TextButton"
+              group ""
+                generic ""
+                  StaticText "Before"
+                button "Garden" focusable=true
+                  StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p10 TAB button "Garden" | body | flutter-view "p10 TextButtonBeforeGardenAfterPressed: " | button "Garden" | body | flutter-view "p10 TextButtonBeforeGardenAfterPressed: "
+  ✓  11 i16_probe.spec.js:58:3 › p10 (3.6s)
+I16WEB p11 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p11 TextButton, no button
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="button" tabindex="0">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p11 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p11 TextButton, no button" focusable=true
+                  StaticText "p11 TextButton, no button"
+              group ""
+                generic ""
+                  StaticText "Before"
+                button "Garden" focusable=true
+                  StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p11 TAB button "Garden" | body | flutter-view "p11 TextButton, no buttonBeforeGardenAft" | button "Garden" | body | flutter-view "p11 TextButton, no buttonBeforeGardenAft"
+  ✓  12 i16_probe.spec.js:58:3 › p11 (3.6s)
+I16WEB p12 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p12 link merged with p11, address
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <a tabindex="0" href="#/dest">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p12 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p12 link merged with p11, address" focusable=true
+                  StaticText "p12 link merged with p11, address"
+              group ""
+                generic ""
+                  StaticText "Before"
+                link "Garden" focusable=true url=http://127.0.0.1:22850/#/dest
+                  StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p12 TAB a "Garden" | body | flutter-view "p12 link merged with p11, addressBeforeG" | a "Garden" | body | flutter-view "p12 link merged with p11, addressBeforeG"
+  ✓  13 i16_probe.spec.js:58:3 › p12 (3.6s)
+I16WEB p13 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p13 link merged with p11, no address
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <a tabindex="0">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p13 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p13 link merged with p11, no address" focusable=true
+                  StaticText "p13 link merged with p11, no address"
+              group ""
+                generic ""
+                  StaticText "Before"
+                link "Garden" focusable=true
+                  StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p13 TAB a "Garden" | body | flutter-view "p13 link merged with p11, no addressBefo" | a "Garden" | body | flutter-view "p13 link merged with p11, no addressBefo"
+  ✓  14 i16_probe.spec.js:58:3 › p13 (3.6s)
+I16WEB p14 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p14 link round p11, not merged
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <a href="#/dest">
+            <flt-semantics role="button" tabindex="0">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p14 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p14 link round p11, not merged" focusable=true
+                  StaticText "p14 link round p11, not merged"
+              group ""
+                generic ""
+                  StaticText "Before"
+                link "Garden" focusable=true url=http://127.0.0.1:22850/#/dest
+                  button "Garden" focusable=true
+                    StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p14 TAB button "Garden" | body | flutter-view "p14 link round p11, not mergedBeforeGard" | button "Garden" | body | flutter-view "p14 link round p11, not mergedBeforeGard"
+  ✓  15 i16_probe.spec.js:58:3 › p14 (3.6s)
+I16WEB p15 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p15 link merged with p10, address
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <a tabindex="0" href="#/dest">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p15 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p15 link merged with p10, address" focusable=true
+                  StaticText "p15 link merged with p10, address"
+              group ""
+                generic ""
+                  StaticText "Before"
+                link "Garden" focusable=true url=http://127.0.0.1:22850/#/dest
+                  StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p15 TAB a "Garden" | body | flutter-view "p15 link merged with p10, addressBeforeG" | a "Garden" | body | flutter-view "p15 link merged with p10, addressBeforeG"
+  ✓  16 i16_probe.spec.js:58:3 › p15 (3.6s)
+I16WEB p16 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p16 C03 MaterialLink
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <a tabindex="0" href="#/dest">Garden
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p16 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p16 C03 MaterialLink" focusable=true
+                  StaticText "p16 C03 MaterialLink"
+              group ""
+                generic ""
+                  StaticText "Before"
+                link "Garden" focusable=true url=http://127.0.0.1:22850/#/dest
+                  StaticText "Garden"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p16 TAB a "Garden" | body | flutter-view "p16 C03 MaterialLinkBeforeGardenAfterPre" | a "Garden" | body | flutter-view "p16 C03 MaterialLinkBeforeGardenAfterPre"
+  ✓  17 i16_probe.spec.js:58:3 › p16 (3.6s)
+I16WEB p17 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p17 slash text separators
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+                <flt-semantics>/
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+                <flt-semantics>/
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p17 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p17 slash text separators" focusable=true
+                  StaticText "p17 slash text separators"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                      generic ""
+                        StaticText "/"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                      generic ""
+                        StaticText "/"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p17 TAB button "Home" | button "Garden" | body | flutter-view "p17 slash text separatorsBeforeHome/Gard" | button "Home" | button "Garden"
+  ✓  18 i16_probe.spec.js:58:3 › p17 (3.6s)
+I16WEB p18 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p18 no separators
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p18 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p18 no separators" focusable=true
+                  StaticText "p18 no separators"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p18 TAB button "Home" | button "Garden" | body | flutter-view "p18 no separatorsBeforeHomeGardenWaterin" | button "Home" | button "Garden"
+  ✓  19 i16_probe.spec.js:58:3 › p18 (3.6s)
+I16WEB p19 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p19 wrapped
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p19 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p19 wrapped" focusable=true
+                  StaticText "p19 wrapped"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p19 PLACES Home at 0, 88 | Garden at 82, 88 | Watering cans at 0, 120
+I16WEB p19 TAB button "Home" | button "Garden" | body | flutter-view "p19 wrappedBeforeHomeGardenWatering cans" | button "Home" | button "Garden"
+  ✓  20 i16_probe.spec.js:58:3 › p19 (3.6s)
+I16WEB p20 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p20 Cupertino
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p20 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p20 Cupertino" focusable=true
+                  StaticText "p20 Cupertino"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p20 TAB button "Home" | button "Garden" | body | flutter-view "p20 CupertinoBeforeHomeGardenWatering ca" | button "Home" | button "Garden"
+  ✓  21 i16_probe.spec.js:58:3 › p20 (3.6s)
+I16WEB p21 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p21 landmark, no list
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="button" tabindex="0">Home
+            <flt-semantics role="button" tabindex="0">Garden
+            <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p21 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p21 landmark, no list" focusable=true
+                  StaticText "p21 landmark, no list"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation "Breadcrumb"
+                  button "Home" focusable=true
+                    StaticText "Home"
+                  button "Garden" focusable=true
+                    StaticText "Garden"
+                  generic ""
+                    StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p21 TAB button "Home" | button "Garden" | body | flutter-view "p21 landmark, no listBeforeHomeGardenWat" | button "Home" | button "Garden"
+  ✓  22 i16_probe.spec.js:58:3 › p21 (3.6s)
+I16WEB p22 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p22 two landmarks, the first with no name
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="navigation">
+            <flt-semantics role="button" tabindex="0">Main
+          <flt-semantics role="navigation" aria-label="Breadcrumb">
+            <flt-semantics role="list">
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Home
+              <flt-semantics role="listitem">
+                <flt-semantics role="button" tabindex="0">Garden
+              <flt-semantics role="listitem">
+                <flt-semantics>Watering cans
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+I16WEB p22 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p22 two landmarks, the first with no name" focusable=true
+                  StaticText "p22 two landmarks, the first with no name"
+              group ""
+                generic ""
+                  StaticText "Before"
+                navigation ""
+                  button "Main" focusable=true
+                    StaticText "Main"
+                navigation "Breadcrumb"
+                  list ""
+                    listitem ""
+                      button "Home" focusable=true
+                        StaticText "Home"
+                    listitem ""
+                      button "Garden" focusable=true
+                        StaticText "Garden"
+                    listitem ""
+                      generic ""
+                        StaticText "Watering cans"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+I16WEB p22 TAB button "Main" | button "Home" | button "Garden" | body | flutter-view "p22 two landmarks, the first with no nam" | button "Main"
+  ✓  23 i16_probe.spec.js:58:3 › p22 (3.6s)
+I16WEB p10 OPEN mouse click: #/p10 | history 3 | After -> #/dest | history 3 | App opened it: 1 -> back: #/p10 | history 3 | After
+I16WEB p10 OPEN DOM click: #/p10 | history 6 | After -> #/dest | history 6 | App opened it: 1 -> back: #/p10 | history 6 | After
+I16WEB p10 OPEN Enter: #/p10 | history 9 | After -> #/dest | history 9 | App opened it: 1 -> back: #/p10 | history 9 | After
+I16WEB p10 OPEN Space: #/p10 | history 12 | After -> #/dest | history 12 | App opened it: 1 -> back: #/p10 | history 12 | After
+  ✓  24 i16_probe.spec.js:97:3 › p10 opened (19.6s)
+I16WEB p11 OPEN mouse click: #/p11 | history 3 | After -> #/dest | history 3 | App opened it: 1 -> back: #/p11 | history 3 | After
+I16WEB p11 OPEN DOM click: #/p11 | history 6 | After -> #/dest | history 6 | App opened it: 1 -> back: #/p11 | history 6 | After
+I16WEB p11 OPEN Enter: #/p11 | history 9 | After -> #/dest | history 9 | App opened it: 1 -> back: #/p11 | history 9 | After
+I16WEB p11 OPEN Space: #/p11 | history 12 | After -> #/dest | history 12 | App opened it: 1 -> back: #/p11 | history 12 | After
+  ✓  25 i16_probe.spec.js:97:3 › p11 opened (19.6s)
+I16WEB p12 OPEN mouse click: #/p12 | history 3 | After -> #/p12 | history 3 | After -> back:  | history 3 | ?
+I16WEB p12 OPEN DOM click: #/p12 | history 3 | After -> #/p12 | history 4 | App opened it: 1 -> back: #/dest | history 3 | App opened it: 1
+I16WEB p12 OPEN Enter: #/p12 | history 6 | After -> #/dest | history 6 | App opened it: 1 -> back: #/p12 | history 6 | After
+I16WEB p12 OPEN Space: #/p12 | history 9 | After -> #/dest | history 9 | App opened it: 1 -> back: #/p12 | history 9 | After
+  ✓  26 i16_probe.spec.js:97:3 › p12 opened (19.6s)
+I16WEB p13 OPEN mouse click: #/p13 | history 3 | After -> #/dest | history 3 | App opened it: 1 -> back: #/p13 | history 3 | After
+I16WEB p13 OPEN DOM click: #/p13 | history 6 | After -> #/dest | history 6 | App opened it: 1 -> back: #/p13 | history 6 | After
+I16WEB p13 OPEN Enter: #/p13 | history 9 | After -> #/dest | history 9 | App opened it: 1 -> back: #/p13 | history 9 | After
+I16WEB p13 OPEN Space: #/p13 | history 12 | After -> #/dest | history 12 | App opened it: 1 -> back: #/p13 | history 12 | After
+  ✓  27 i16_probe.spec.js:97:3 › p13 opened (19.6s)
+I16WEB p14 OPEN mouse click: #/p14 | history 3 | After -> #/p14 | history 3 | After -> back:  | history 3 | ?
+I16WEB p14 OPEN DOM click: #/p14 | history 3 | After -> #/p14 | history 4 | App opened it: 1 -> back: #/dest | history 3 | App opened it: 1
+I16WEB p14 OPEN Enter: #/p14 | history 6 | After -> #/dest | history 6 | App opened it: 1 -> back: #/p14 | history 6 | After
+I16WEB p14 OPEN Space: #/p14 | history 9 | After -> #/dest | history 9 | App opened it: 1 -> back: #/p14 | history 9 | After
+  ✓  28 i16_probe.spec.js:97:3 › p14 opened (19.6s)
+I16WEB p15 OPEN mouse click: #/p15 | history 3 | After -> #/p15 | history 3 | After -> back:  | history 3 | ?
+I16WEB p15 OPEN DOM click: #/p15 | history 3 | After -> #/p15 | history 4 | App opened it: 1 -> back: #/dest | history 3 | App opened it: 1
+I16WEB p15 OPEN Enter: #/p15 | history 6 | After -> #/dest | history 6 | App opened it: 1 -> back: #/p15 | history 6 | After
+I16WEB p15 OPEN Space: #/p15 | history 9 | After -> #/dest | history 9 | App opened it: 1 -> back: #/p15 | history 9 | After
+  ✓  29 i16_probe.spec.js:97:3 › p15 opened (19.6s)
+I16WEB p16 OPEN mouse click: #/p16 | history 3 | After -> #/dest | history 4 | App opened it: 0 -> back: #/p16 | history 3 | After
+I16WEB p16 OPEN DOM click: #/p16 | history 6 | After -> #/dest | history 7 | App opened it: 0 -> back: #/p16 | history 6 | After
+I16WEB p16 OPEN Enter: #/p16 | history 9 | After -> #/dest | history 10 | App opened it: 0 -> back: #/p16 | history 9 | After
+I16WEB p16 OPEN Space: #/p16 | history 12 | After -> #/p16 | history 12 | After -> back:  | history 12 | ?
+  ✓  30 i16_probe.spec.js:97:3 › p16 opened (19.7s)
+
+  30 passed (3.7m)

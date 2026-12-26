@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- I16 probe: plain HTML controls. c1 is MDN's recipe with the current page
+     as text; c2 to c5 give the current page as APG, G65 and `true` do. -->
+<title>Breadcrumb controls</title>
+<h1>Breadcrumb controls</h1>
+<nav aria-label="c1 text"><ol><li><a href="#h">Home</a></li><li><a href="#g">Garden</a></li><li>Watering cans</li></ol></nav>
+<nav aria-label="c2 span page"><ol><li><a href="#h">Home</a></li><li><a href="#g">Garden</a></li><li><span aria-current="page">Watering cans</span></li></ol></nav>
+<nav aria-label="c3 span true"><ol><li><a href="#h">Home</a></li><li><a href="#g">Garden</a></li><li><span aria-current="true">Watering cans</span></li></ol></nav>
+<nav aria-label="c4 link page"><ol><li><a href="#h">Home</a></li><li><a href="#g">Garden</a></li><li><a href="#w" aria-current="page">Watering cans</a></li></ol></nav>
+<nav aria-label="c5 link true"><ol><li><a href="#h">Home</a></li><li><a href="#g">Garden</a></li><li><a href="#w" aria-current="true">Watering cans</a></li></ol></nav>
+<nav aria-label="c6 item page"><ol><li><a href="#h">Home</a></li><li><a href="#g">Garden</a></li><li aria-current="page">Watering cans</li></ol></nav>

@@ -1,0 +1,38 @@
+// I16 probe (throwaway; kept as
+// docs/evidence/probes/i16/i16_widgetbook.spec.js.txt): the shop opens, the
+// crumbs go up and Back leaves it, inside the Widgetbook. Run in web_tests/
+// after `cd widgetbook && flutter build web`:
+//   WB_MATCH=i16_wb_probe.spec.js npx playwright test -c widgetbook.config.js
+import { test, expect } from '@playwright/test';
+
+for (const [slug, entry] of [
+  ['good-material', 'trail-of-text-buttons-(good)'],
+  ['good-cupertino', 'trail-of-cupertino-buttons-(good)'],
+  ['bad-current-looks-only', 'current-page-as-one-more-crumb-(bad)'],
+  ['bad-no-landmark', 'crumbs-with-no-landmark-or-name-(bad)'],
+]) {
+  test(`${slug} in the Widgetbook`, async ({ page }) => {
+    const id = (part) => page.locator(`[flt-semantics-identifier="i16-${slug}-${part}"]`);
+    const text = (t) => page.getByText(t, { exact: true });
+    const address = () => page.evaluate(() => location.hash);
+    await page.goto(`/#/?path=interaction-and-input/i16-breadcrumb/${entry}`);
+    await expect(id('open')).toBeVisible();
+    const before = await address();
+    for (const [crumb, shown] of [['garden', 'Tools, pots and seeds.'], ['home', 'Everything for a small garden.']]) {
+      await id('open').click();
+      await expect(text('Three cans are in stock.')).toBeVisible();
+      await page.waitForTimeout(700);
+      await id(crumb).click();
+      await expect(text(shown)).toBeVisible();
+      await page.waitForTimeout(700);
+      for (let i = 0; i < (crumb === 'garden' ? 2 : 1); i++) {
+        await page.getByRole('button', { name: 'Back', exact: true }).last().click();
+        await page.mouse.move(700, 650);
+        await page.waitForTimeout(900);
+      }
+      await expect(id('open')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Documentation', level: 2 })).toBeAttached();
+      expect(await address()).toBe(before);
+    }
+  });
+}
