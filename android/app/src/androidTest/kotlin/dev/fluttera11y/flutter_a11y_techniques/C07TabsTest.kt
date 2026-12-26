@@ -8,11 +8,14 @@
 //
 // Every keyboard stop is named: after each key the test names the one node
 // that reports isFocused, which follows Flutter's keyboard focus
-// (docs/evidence/probes/i01/README.md). Keys are sent with `input
-// keyevent`. The line "Showing: ..." says which panel a key or a click
-// opened.
+// (docs/evidence/probes/i01/README.md), and no key is sent before the one
+// before it has been seen to move focus, or watched to move nothing
+// (TabKeys). Keys are sent with `input keyevent`. The line "Showing: ..."
+// says which panel a key or a click opened.
 package dev.fluttera11y.flutter_a11y_techniques
 
+import android.graphics.Rect
+import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -51,6 +54,136 @@ private val PEOPLE = Section("people", "People", "Members", "Six people garden h
 
 private fun sections(slug: String) =
     if (slug == ICONS) listOf(OVERVIEW, MESSAGES, ACTIVITY, FILES, PEOPLE) else listOf(OVERVIEW, ACTIVITY, FILES)
+
+/** How long a key that must move focus is given to do it. */
+private const val MOVE_MS = 5_000L
+
+/** How long the screen must be the same to stand still: more than a slow emulator's time between two frames. */
+private const val STILL_MS = 1_500L
+
+/**
+ * Sends keys and says where keyboard focus goes. [read] names every control
+ * that reports focus now, and [send] sends a key.
+ *
+ * On a slow emulator a move can be drawn after any fixed pause. One read
+ * after a pause then finds focus where it was, and a Tab pressed again for
+ * that goes past the stop that is looked for. So after a key that must move
+ * focus the reads go on until focus is on another stop, and one that must
+ * move nothing is read all through the time that the slowest move took.
+ * Every failure names each stop that was read.
+ */
+private class TabKeys(private val what: String, private val read: () -> List<String>, private val send: (String) -> Unit) {
+    /** The stop with focus, "none" before the first key. */
+    private var at = shown(read())
+    private val trail = mutableListOf(at)
+
+    /** The longest a key took to move focus, in ms. */
+    private var longest = 1_500L
+
+    private fun shown(on: List<String>) = on.joinToString(" and ").ifEmpty { "none" }
+
+    private fun fail(why: String): Nothing =
+        throw AssertionError("$what: $why; stops read: ${trail.joinToString(", ")}")
+
+    /**
+     * Sends [key] and waits until focus has left the stop it was on for one
+     * other stop, which is [at] then. A read takes the nodes one by one, so
+     * one made during the move can find focus on both stops, or on neither:
+     * it is taken again. Any other pair fails at once ([to] is the stop to
+     * come, if it is known). With [first], a key that moves nothing before
+     * any control has focus is no failure.
+     */
+    private fun move(key: String, to: String? = null, first: Boolean = false) {
+        val from = at
+        val start = System.currentTimeMillis()
+        send(key)
+        val end = System.currentTimeMillis() + MOVE_MS
+        while (true) {
+            val late = System.currentTimeMillis() >= end
+            val on = read()
+            if (on.size == 1 && on.single() != from) {
+                at = on.single()
+                trail += "$key $at"
+                longest = maxOf(longest, System.currentTimeMillis() - start)
+                return
+            }
+            val moving = on.size < 2 || on.size == 2 && from in on && (to == null || to in on)
+            if (late || !moving) {
+                trail += "$key ${shown(on)}"
+                if (first && from == "none" && on.isEmpty()) return
+                fail(when {
+                    shown(on) == from -> "$key moved nothing in $MOVE_MS ms, focus is still on $from"
+                    late -> "$MOVE_MS ms after $key on $from focus is on ${shown(on)}"
+                    else -> "after $key on $from focus is on ${shown(on)}"
+                })
+            }
+            Thread.sleep(50)
+        }
+    }
+
+    /**
+     * Presses Tab until focus is on [part], [most] times at most. A Tab that
+     * moves nothing fails, but for one before any control has focus, which
+     * counts as a press: the window can take the first Tab (I15's probe).
+     */
+    fun tabTo(part: String, most: Int = 4) {
+        var presses = 0
+        while (at != part) {
+            if (presses++ == most) fail("$most presses of Tab do not reach $part")
+            move("TAB", first = true)
+        }
+    }
+
+    /** Presses [key] once for each stop of [to], which it must go to in order. */
+    fun walk(key: String, to: List<String>) {
+        for (next in to) {
+            val from = at
+            move(key, next)
+            if (at != next) fail("$key goes from $from to $at, not to $next")
+        }
+    }
+
+    /**
+     * Presses [key], which must leave focus where it is, and reads all
+     * through as long as the slowest move took: one read that differs fails,
+     * even if the next is as before again.
+     */
+    fun stays(key: String) {
+        send(key)
+        val start = System.currentTimeMillis()
+        do {
+            val since = System.currentTimeMillis() - start
+            val on = shown(read())
+            if (on != at) {
+                trail += "$key $on"
+                fail("$since ms after $key focus is on $on, and not still on $at")
+            }
+            Thread.sleep(50)
+        } while (since < longest)
+        trail += "$key $at"
+    }
+
+    override fun toString() = "slowest move $longest ms or less; ${trail.joinToString(", ")}"
+}
+
+/**
+ * Made-up readings for [TabKeys]: [does] gives for each key in turn what is
+ * read after it, each reading with the ms from the key on which it starts.
+ */
+private class MadeUpKeys(private vararg val does: List<Pair<Long, List<String>>>) {
+    private val readings = mutableListOf(0L to emptyList<String>())
+    var sent = 0
+
+    fun send(@Suppress("UNUSED_PARAMETER") key: String) {
+        val now = System.currentTimeMillis()
+        does.getOrNull(sent++)?.forEach { (ms, on) -> readings += now + ms to on }
+    }
+
+    fun read(): List<String> {
+        val now = System.currentTimeMillis()
+        return readings.filter { it.first <= now }.maxBy { it.first }.second
+    }
+}
 
 @RunWith(AndroidJUnit4::class)
 class C07TabsTest : TechniqueTest("C07") {
@@ -120,6 +253,34 @@ class C07TabsTest : TechniqueTest("C07") {
         assertEquals(slug, "Showing: ${s.name}", showing(slug))
     }
 
+    /** Every node of [slug] now, not as UiAutomation has kept it: an event that says it changed can be late. */
+    private fun fresh(slug: String): List<AccessibilityNodeInfo> {
+        if (Build.VERSION.SDK_INT >= 34) automation.clearCache()
+        return screen(slug)
+    }
+
+    /**
+     * Waits for a key to have opened the panel of [s], and for the panels to
+     * stand still: they slide for 300 ms, longer on a slow emulator, and a
+     * Tab meanwhile goes to the button of the panel that is leaving.
+     */
+    private fun waitForPanel(slug: String, s: Section) {
+        waitForShowing(slug, s)
+        fun places() = fresh(slug).map { n -> n.says() to Rect().also { n.getBoundsInScreen(it) } }
+        val end = System.currentTimeMillis() + 15_000
+        var last = places()
+        var since = System.currentTimeMillis()
+        while (System.currentTimeMillis() - since < STILL_MS) {
+            assertTrue("$slug: still moving 15 seconds after ${s.id} was opened", System.currentTimeMillis() < end)
+            Thread.sleep(50)
+            val now = places()
+            if (now != last) {
+                last = now
+                since = System.currentTimeMillis()
+            }
+        }
+    }
+
     /** Opens the panel of [s] with the tab's own click action. */
     private fun choose(slug: String, s: Section) {
         assertTrue("$slug: click ${s.id}", tab(slug, s).performAction(AccessibilityNodeInfo.ACTION_CLICK))
@@ -128,54 +289,29 @@ class C07TabsTest : TechniqueTest("C07") {
         Thread.sleep(600)
     }
 
-    private fun key(name: String) {
-        device.executeShellCommand("input keyevent KEYCODE_$name")
-        Thread.sleep(700)
-    }
-
-    /** The control with keyboard focus: "back", a section's id, "action" (the panel's button) or "none". */
-    private fun stop(slug: String): String {
-        val focused = screen(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
-        if (focused.isEmpty()) return "none"
-        assertEquals("nodes with focus: ${focused.map { it.viewIdResourceName ?: it.name() }}", 1, focused.size)
-        val node = focused.single()
-        if (node.name() == "Back") return "back"
-        sections(slug).firstOrNull { isTab(slug, node, it) }?.let { return it.id }
-        val id = node.viewIdResourceName.orEmpty()
-        return if (id.startsWith("c07-$slug-")) id.removePrefix("c07-$slug-") else "other: $id ${node.name()}"
-    }
-
-    /** Waits up to three seconds for keyboard focus to be on [expected], and returns where it is. */
-    private fun stopAfterMove(slug: String, expected: String): String {
-        val end = System.currentTimeMillis() + 3_000
-        var now = stop(slug)
-        while (now != expected && System.currentTimeMillis() < end) {
-            Thread.sleep(200)
-            now = stop(slug)
+    /**
+     * The controls with keyboard focus, one unless the read was made during
+     * a move: "back", a section's id or "action" (the panel's button).
+     */
+    private fun focused(slug: String): List<String> =
+        fresh(slug).filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }.map { node ->
+            val id = node.viewIdResourceName.orEmpty()
+            when {
+                node.name() == "Back" -> "back"
+                else -> sections(slug).firstOrNull { isTab(slug, node, it) }?.id
+                    ?: if (id.startsWith("c07-$slug-")) id.removePrefix("c07-$slug-") else "other: $id ${node.name()}"
+            }
         }
-        return now
-    }
-
-    /** Presses [key] once for each of [expected] and names where focus went. */
-    private fun moves(slug: String, key: String, expected: List<String>): List<String> =
-        expected.map { key(key); stopAfterMove(slug, it) }
-
-    private fun tabTo(slug: String, part: String, max: Int = 4): Boolean {
-        for (i in 0 until max) {
-            if (stop(slug) == part) return true
-            key("TAB")
-        }
-        return stopAfterMove(slug, part) == part
-    }
 
     /** Opens [slug] and waits for the app's window to be the active one: a key sent to another acts there. */
-    private fun openForKeys(slug: String) {
+    private fun openForKeys(slug: String): TabKeys {
         open(slug)
         val end = System.currentTimeMillis() + 5_000
         while (automation.rootInActiveWindow?.packageName?.toString() != inst.targetContext.packageName &&
             System.currentTimeMillis() < end) Thread.sleep(250)
         assertEquals("$slug: the active window's app", inst.targetContext.packageName,
             automation.rootInActiveWindow?.packageName?.toString())
+        return TabKeys(slug, { focused(slug) }, { device.executeShellCommand("input keyevent KEYCODE_$it") })
     }
 
     private fun describe(n: AccessibilityNodeInfo) =
@@ -329,31 +465,29 @@ class C07TabsTest : TechniqueTest("C07") {
     @Test
     fun tabStopsAndArrowKeys() {
         for (slug in TAB_BARS + NO_STATE) {
-            openForKeys(slug)
+            val keys = openForKeys(slug)
             val ids = sections(slug).map { it.id }
-            assertTrue("$slug: Tab reaches ${ids[0]}", tabTo(slug, ids[0]))
-            assertEquals("$slug Tab", ids.drop(1), moves(slug, "TAB", ids.drop(1)))
+            keys.tabTo(ids[0])
+            keys.walk("TAB", ids.drop(1))
             // MOVE_HOME and MOVE_END are the Home and End keys; HOME is Android's own.
-            key("MOVE_HOME")
-            assertEquals("$slug Home", ids.last(), stop(slug))
-            assertEquals("$slug: Right on the last tab", listOf(ids.last()), moves(slug, "DPAD_RIGHT", listOf(ids.last())))
-            val back = ids.reversed().drop(1) + ids.first()
-            assertEquals("$slug: Left from the last tab, and on the first", back, moves(slug, "DPAD_LEFT", back))
-            assertEquals("$slug: Right after Left on the first tab", listOf(ids[1]), moves(slug, "DPAD_RIGHT", listOf(ids[1])))
-            assertEquals("$slug Left", listOf(ids[0]), moves(slug, "DPAD_LEFT", listOf(ids[0])))
-            key("MOVE_END")
-            assertEquals("$slug End", ids.first(), stop(slug))
+            keys.stays("MOVE_HOME")
+            // Right on the last tab, and Left on the first.
+            keys.stays("DPAD_RIGHT")
+            keys.walk("DPAD_LEFT", ids.reversed().drop(1))
+            keys.stays("DPAD_LEFT")
+            keys.walk("DPAD_RIGHT", listOf(ids[1]))
+            keys.walk("DPAD_LEFT", listOf(ids[0]))
+            keys.stays("MOVE_END")
             assertEquals("$slug: the arrow keys opened a panel", "Showing: Overview", showing(slug))
-            assertEquals("$slug Right", listOf(ids[1]), moves(slug, "DPAD_RIGHT", listOf(ids[1])))
-            key("SPACE")
-            waitForShowing(slug, sections(slug)[1])
-            assertEquals("$slug: focus after Space", ids[1], stopAfterMove(slug, ids[1]))
-            assertEquals("$slug Right", listOf(ids[2]), moves(slug, "DPAD_RIGHT", listOf(ids[2])))
-            key("ENTER")
-            waitForShowing(slug, sections(slug)[2])
-            assertEquals("$slug: focus after Enter", ids[2], stopAfterMove(slug, ids[2]))
-            val rest = ids.drop(3) + "action"
-            assertEquals("$slug: Tab into the panel", rest, moves(slug, "TAB", rest))
+            keys.walk("DPAD_RIGHT", listOf(ids[1]))
+            keys.stays("SPACE")
+            waitForPanel(slug, sections(slug)[1])
+            keys.walk("DPAD_RIGHT", listOf(ids[2]))
+            keys.stays("ENTER")
+            waitForPanel(slug, sections(slug)[2])
+            // Into the panel.
+            keys.walk("TAB", ids.drop(3) + "action")
+            Log.i("C07KEYS", "$slug | $keys")
         }
     }
 
@@ -362,11 +496,61 @@ class C07TabsTest : TechniqueTest("C07") {
     // stop, is the positive control. Written to fail when a tab takes focus.
     @Test
     fun badCupertinoTabBarIsNeverReachedByTab() {
-        openForKeys(CUPERTINO)
-        assertTrue("Tab reaches the panel's button", tabTo(CUPERTINO, "action"))
-        val round = listOf("back", "action", "back", "action", "back")
-        assertEquals("Tab stops", round, moves(CUPERTINO, "TAB", round))
+        val keys = openForKeys(CUPERTINO)
+        keys.tabTo("action")
+        keys.walk("TAB", listOf("back", "action", "back", "action", "back"))
         assertEquals("Showing: Overview", showing(CUPERTINO))
+        Log.i("C07KEYS", "$CUPERTINO | $keys")
+    }
+
+    // TabKeys on made-up readings: a move that is read late is waited for
+    // and never makes a second press, and what goes wrong fails in plain
+    // words, with every stop that was read.
+    @Test
+    fun aKeyIsNotSentBeforeTheMoveBeforeItIsOver() {
+        fun on(vararg stops: String) = stops.toList()
+        fun after(ms: Long, vararg stops: String) = listOf(ms to stops.toList())
+        /** What [check] fails with on the readings of [app], or "no failure". */
+        fun said(app: MadeUpKeys, check: TabKeys.() -> Unit) =
+            try { TabKeys("made up", app::read, app::send).check(); "no failure" } catch (e: AssertionError) { e.message.orEmpty() }
+        val four = arrayOf(after(100, "back"), after(100, "overview"), after(100, "activity"), after(100, "files"))
+
+        // The second Tab's move is read late, with one of these before it.
+        for (between in listOf(on("back"), on(), on("back", "overview"))) {
+            val late = MadeUpKeys(four[0], listOf(1_200L to between, 2_000L to on("overview")), four[2], four[3])
+            assertEquals("late, $between between", "no failure", said(late) { tabTo("overview"); walk("TAB", on("activity")) })
+            assertEquals("late, $between between: presses", 3, late.sent)
+        }
+        // The window takes the first Tab.
+        val taken = MadeUpKeys(emptyList(), four[0], four[1])
+        assertEquals("the first Tab taken", "no failure", said(taken) { tabTo("overview") })
+        assertEquals("the first Tab taken: presses", 3, taken.sent)
+        for ((says, app, check) in listOf<Triple<String, MadeUpKeys, TabKeys.() -> Unit>>(
+            Triple("TAB moved nothing in 5000 ms, focus is still on back; stops read: none, TAB back, TAB back",
+                MadeUpKeys(four[0])) { tabTo("overview") },
+            Triple("4 presses of Tab do not reach people; stops read: none, TAB back, TAB overview, TAB activity, TAB files",
+                MadeUpKeys(*four)) { tabTo("people") },
+            Triple("5000 ms after TAB on back focus is on none; stops read: none, TAB back, TAB none",
+                MadeUpKeys(four[0], after(100))) { tabTo("overview") },
+            Triple("5000 ms after TAB on back focus is on back and overview; stops read: none, TAB back, TAB back and overview",
+                MadeUpKeys(four[0], after(100, "back", "overview"))) { tabTo("overview") },
+            Triple("after TAB on back focus is on activity and overview; stops read: none, TAB back, TAB activity and overview",
+                MadeUpKeys(four[0], after(100, "activity", "overview"))) { tabTo("overview") },
+            Triple("after TAB on back focus is on back and activity; stops read: none, TAB back, TAB back and activity",
+                MadeUpKeys(four[0], after(100, "back", "activity"))) { walk("TAB", on("back", "overview")) },
+            Triple("TAB goes from back to activity, not to overview; stops read: none, TAB back, TAB activity",
+                MadeUpKeys(four[0], four[2])) { walk("TAB", on("back", "overview")) },
+        )) assertEquals("made up: $says", said(app, check))
+
+        val stay: TabKeys.() -> Unit = { walk("TAB", on("back")); stays("END") }
+        assertEquals("stays", "no failure", said(MadeUpKeys(four[0]), stay))
+        for (away in listOf(on("overview"), on(), on("back", "overview"))) {
+            val back = said(MadeUpKeys(four[0], listOf(600L to away, 900L to on("back"))), stay)
+            assertTrue("away and back: $back", Regex("made up: \\d+ ms after END focus is on .*, and not still on back; .*").matches(back))
+            assertTrue("away late", said(MadeUpKeys(four[0], listOf(1_300L to away)), stay) != "no failure")
+        }
+        // After a slow move, a key that must move nothing is watched as long.
+        assertTrue("away later still", said(MadeUpKeys(after(3_000, "back"), after(2_500, "overview")), stay) != "no failure")
     }
 
     /** The node of [slug], in any window, that [match] accepts. */
