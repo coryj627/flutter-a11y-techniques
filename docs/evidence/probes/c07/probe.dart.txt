@@ -1,0 +1,423 @@
+// C07 probe (throwaway, never committed as code; kept as
+// docs/evidence/probes/c07/probe.dart.txt). Every fixture is a route of its
+// own, /p01 to /p18, and shows "Before", the fixture, "After", a line with
+// the tab that is open, a line with the count of the panel's button, and a
+// line with what has Flutter's keyboard focus.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const ProbeApp());
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final id = fixtures.containsKey(name) ? name : 'p01';
+      return MaterialPageRoute(
+        settings: s,
+        builder: (_) => _Page(id: id, f: fixtures[id]!),
+      );
+    },
+  );
+}
+
+/// What a fixture is given: its id, the open tab, how to open one, how to
+/// count a press of the panel's button.
+class Ctx {
+  const Ctx(this.id, this.index, this.open, this.press);
+  final String id;
+  final int index;
+  final ValueChanged<int> open;
+  final VoidCallback press;
+}
+
+typedef Fixture = (String title, Widget Function(Ctx c) build);
+
+const names = ['Overview', 'Activity', 'Files'];
+
+class _Page extends StatefulWidget {
+  const _Page({required this.id, required this.f});
+  final String id;
+  final Fixture f;
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  int index = 0;
+  int presses = 0;
+  String focus = 'none';
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    super.dispose();
+  }
+
+  void _focus() {
+    final now = focusName();
+    if (mounted && now != focus) setState(() => focus = now);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text('${widget.id} ${widget.f.$1}')),
+    body: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Semantics(
+            identifier: '${widget.id}-before',
+            child: TextButton(onPressed: () {}, child: const Text('Before')),
+          ),
+          widget.f.$2(
+            Ctx(
+              widget.id,
+              index,
+              (i) => setState(() => index = i),
+              () => setState(() => presses++),
+            ),
+          ),
+          Semantics(
+            identifier: '${widget.id}-after',
+            child: TextButton(onPressed: () {}, child: const Text('After')),
+          ),
+          Semantics(
+            identifier: '${widget.id}-value',
+            child: Text('Showing: ${names[index]}'),
+          ),
+          Semantics(
+            identifier: '${widget.id}-presses',
+            child: Text('Presses: $presses'),
+          ),
+          Semantics(
+            identifier: '${widget.id}-focus',
+            child: Text('Focus: $focus'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The texts under the focused node, or its debug label.
+String focusName() {
+  final f = FocusManager.instance.primaryFocus;
+  final ctx = f?.context;
+  if (f == null || ctx == null) return 'none';
+  if (f is FocusScopeNode) return 'scope';
+  final out = <String>[];
+  void visit(Element e) {
+    final w = e.widget;
+    if (w is Text && w.data != null) out.add(w.data!);
+    if (w is Icon && w.semanticLabel != null) out.add(w.semanticLabel!);
+    e.visitChildren(visit);
+  }
+
+  (ctx as Element).visitChildren(visit);
+  return out.isEmpty ? '(no text)' : out.take(2).join('|');
+}
+
+enum Head { level, header, none }
+
+/// One panel: a heading, two texts and a button that counts.
+Widget page(Ctx c, int i, {Head head = Head.level, bool scroll = true}) {
+  final n = names[i];
+  final title = Text(
+    '$n heading',
+    style: const TextStyle(fontWeight: FontWeight.bold),
+  );
+  final column = Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      switch (head) {
+        Head.level => Semantics(headingLevel: 3, child: title),
+        Head.header => Semantics(header: true, headingLevel: 3, child: title),
+        Head.none => title,
+      },
+      Text('$n first text.'),
+      Text('$n second text.'),
+      TextButton(onPressed: c.press, child: Text('$n button')),
+    ],
+  );
+  return scroll ? SingleChildScrollView(child: column) : column;
+}
+
+/// A TabBar and a TabBarView on one controller, reporting the open tab.
+class TabsBox extends StatefulWidget {
+  const TabsBox({
+    super.key,
+    required this.c,
+    required this.tabs,
+    required this.pages,
+    this.scrollable = false,
+    this.wrapBar,
+  });
+  final Ctx c;
+  final List<Widget> tabs;
+  final List<Widget> pages;
+  final bool scrollable;
+  final Widget Function(Widget bar)? wrapBar;
+  @override
+  State<TabsBox> createState() => _TabsBoxState();
+}
+
+class _TabsBoxState extends State<TabsBox> with SingleTickerProviderStateMixin {
+  late final TabController controller = TabController(
+    length: widget.tabs.length,
+    vsync: this,
+  )..addListener(_changed);
+  void _changed() {
+    if (controller.index != widget.c.index) widget.c.open(controller.index);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget bar = TabBar(
+      controller: controller,
+      isScrollable: widget.scrollable,
+      tabs: widget.tabs,
+    );
+    return Column(
+      children: [
+        widget.wrapBar?.call(bar) ?? bar,
+        SizedBox(
+          height: 170,
+          child: TabBarView(controller: controller, children: widget.pages),
+        ),
+      ],
+    );
+  }
+}
+
+List<Widget> textTabs() => [for (final n in names) Tab(text: n)];
+
+/// Each page in `Semantics(label: tabName, explicitChildNodes: true)`.
+List<Widget> named(Ctx c, {Head head = Head.level, bool scroll = true}) => [
+  for (var i = 0; i < 3; i++)
+    Semantics(
+      label: names[i],
+      explicitChildNodes: true,
+      child: page(c, i, head: head, scroll: scroll),
+    ),
+];
+
+const _icons = [Icons.info_outline, Icons.mail_outline, Icons.folder_outlined];
+const _iconNames = ['Overview', 'Messages', 'Files'];
+
+final fixtures = <String, Fixture>{
+  'p01': (
+    'TabBar and TabBarView as is',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: [for (var i = 0; i < 3; i++) page(c, i)],
+    ),
+  ),
+  'p02': (
+    'Pages named, explicitChildNodes',
+    (c) => TabsBox(c: c, tabs: textTabs(), pages: named(c)),
+  ),
+  'p03': (
+    'As p01, heading header: true',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: [for (var i = 0; i < 3; i++) page(c, i, head: Head.header)],
+    ),
+  ),
+  'p04': (
+    'As p02, heading header: true',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: named(c, head: Head.header),
+    ),
+  ),
+  'p05': (
+    'Semantics(button: true) in Tab.child',
+    (c) => TabsBox(
+      c: c,
+      tabs: [
+        for (final n in names)
+          Tab(child: Semantics(button: true, child: Text(n))),
+      ],
+      pages: named(c),
+    ),
+  ),
+  'p06': (
+    'Semantics(label:) round the TabBar',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: named(c),
+      wrapBar: (b) => Semantics(label: 'Project', child: b),
+    ),
+  ),
+  'p07': (
+    'Semantics(container, label) round the TabBar',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: named(c),
+      wrapBar: (b) => Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: 'Project',
+        child: b,
+      ),
+    ),
+  ),
+  'p08': (
+    'Scrollable icon tabs, count in the name',
+    (c) => TabsBox(
+      c: c,
+      scrollable: true,
+      tabs: [
+        for (var i = 0; i < 3; i++)
+          Tab(
+            icon: i == 1
+                ? Badge(
+                    label: const ExcludeSemantics(child: Text('3')),
+                    child: Icon(_icons[i], semanticLabel: 'Messages, 3 new'),
+                  )
+                : Icon(_icons[i], semanticLabel: _iconNames[i]),
+          ),
+      ],
+      pages: named(c),
+    ),
+  ),
+  'p09': (
+    'Scrollable icon tabs, count as the value',
+    (c) => TabsBox(
+      c: c,
+      scrollable: true,
+      tabs: [
+        for (var i = 0; i < 3; i++)
+          Tab(
+            icon: i == 1
+                ? Semantics(
+                    value: '3 new',
+                    child: Badge(
+                      label: const ExcludeSemantics(child: Text('3')),
+                      child: Icon(_icons[i], semanticLabel: 'Messages'),
+                    ),
+                  )
+                : Icon(_icons[i], semanticLabel: _iconNames[i]),
+          ),
+      ],
+      pages: named(c),
+    ),
+  ),
+  'p10': (
+    'NavigationBar',
+    (c) => NavigationBar(
+      selectedIndex: c.index,
+      onDestinationSelected: c.open,
+      destinations: [
+        for (var i = 0; i < 3; i++)
+          NavigationDestination(icon: Icon(_icons[i]), label: names[i]),
+      ],
+    ),
+  ),
+  'p11': (
+    'CupertinoTabBar',
+    (c) => Column(
+      children: [
+        SizedBox(height: 170, child: page(c, c.index)),
+        CupertinoTabBar(
+          currentIndex: c.index,
+          onTap: c.open,
+          items: [
+            for (var i = 0; i < 3; i++)
+              BottomNavigationBarItem(icon: Icon(_icons[i]), label: names[i]),
+          ],
+        ),
+      ],
+    ),
+  ),
+  'p12': (
+    'TextButtons used as tabs',
+    (c) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < 3; i++)
+              TextButton(onPressed: () => c.open(i), child: Text(names[i])),
+          ],
+        ),
+        SizedBox(height: 170, child: page(c, c.index)),
+      ],
+    ),
+  ),
+  'p13': ('The panel outside a TabBarView (control)', (c) => page(c, 0)),
+  'p14': (
+    'As p02, pages do not scroll',
+    (c) => TabsBox(c: c, tabs: textTabs(), pages: named(c, scroll: false)),
+  ),
+  'p15': (
+    'Semantics(container) round the page, no name',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: [
+        for (var i = 0; i < 3; i++)
+          Semantics(explicitChildNodes: true, child: page(c, i)),
+      ],
+    ),
+  ),
+  'p16': (
+    'As p01, pages do not scroll',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: [for (var i = 0; i < 3; i++) page(c, i, scroll: false)],
+    ),
+  ),
+  'p17': (
+    'Text tab with a count as the value',
+    (c) => TabsBox(
+      c: c,
+      tabs: [
+        for (final n in names)
+          Tab(
+            child: n == 'Activity'
+                ? Semantics(value: '3 new', child: Text(n))
+                : Text(n),
+          ),
+      ],
+      pages: named(c),
+    ),
+  ),
+  'p18': (
+    'A visible label and the TabBar in Semantics(container: true)',
+    (c) => TabsBox(
+      c: c,
+      tabs: textTabs(),
+      pages: named(c),
+      wrapBar: (b) => Semantics(
+        container: true,
+        child: Column(children: [const Text('Project Fern'), b]),
+      ),
+    ),
+  ),
+};

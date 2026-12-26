@@ -1,0 +1,75 @@
+// Throwaway native comparison for the C07 probe. Not committed as code; kept
+// as docs/evidence/probes/c07/ProbeNativeActivity.kt.txt, declared for the
+// run in the debug manifest.
+//
+// n01: the platform's own TabHost and TabWidget, with three text tabs.
+// n02: three TextViews in a LinearLayout, given by AccessibilityDelegates
+// what Compose's Role.Tab and Material's TabLayout give: the role
+// description "Tab", the selected state, a CollectionInfo of 1 by 3 on the
+// row and a CollectionItemInfo on each. A panel of three texts under each.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.app.Activity
+import android.os.Bundle
+import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TabHost
+import android.widget.TabWidget
+import android.widget.TextView
+
+class ProbeNativeActivity : Activity() {
+    private fun text(s: String) = TextView(this).apply { text = s; textSize = 18f; setPadding(24, 24, 24, 24) }
+    private val names = listOf("Overview", "Activity", "Files")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val which = intent.getStringExtra("fixture") ?: "n01"
+        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 200, 40, 40) }
+        column.addView(text("Before $which"))
+        if (which == "n01") {
+            val host = TabHost(this, null).apply { id = android.R.id.tabhost }
+            val inner = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            inner.addView(TabWidget(this).apply { id = android.R.id.tabs })
+            inner.addView(FrameLayout(this).apply { id = android.R.id.tabcontent })
+            host.addView(inner)
+            host.setup()
+            for (n in names) host.addTab(host.newTabSpec(n).setIndicator(n).setContent { text("$n first text.") })
+            column.addView(host)
+        } else {
+            var chosen = 0
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val panel = text("Overview first text.")
+            row.accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.setCollectionInfo(AccessibilityNodeInfo.CollectionInfo(1, 3, false,
+                        AccessibilityNodeInfo.CollectionInfo.SELECTION_MODE_SINGLE))
+                }
+            }
+            names.forEachIndexed { i, n ->
+                row.addView(text(n).apply {
+                    isFocusable = true
+                    setOnClickListener {
+                        chosen = i
+                        for (j in names.indices) row.getChildAt(j).isSelected = j == i
+                        panel.text = "$n first text."
+                    }
+                    isSelected = i == chosen
+                    accessibilityDelegate = object : View.AccessibilityDelegate() {
+                        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                            super.onInitializeAccessibilityNodeInfo(host, info)
+                            info.extras.putCharSequence("AccessibilityNodeInfo.roleDescription", "Tab")
+                            info.setCollectionItemInfo(AccessibilityNodeInfo.CollectionItemInfo(0, 1, i, 1, false, i == chosen))
+                        }
+                    }
+                })
+            }
+            column.addView(row)
+            column.addView(panel)
+        }
+        column.addView(text("$which end"))
+        setContentView(column)
+    }
+}
