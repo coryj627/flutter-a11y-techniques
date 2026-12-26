@@ -1,0 +1,109 @@
+// C07 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/c07/ProbeC07UITests.swift.txt): the element tree, the
+// keys and a VoiceOver walk of each fixture of lib/probe.dart, and of a
+// native UITabBar (SceneDelegate, launch argument -c07native).
+import XCTest
+
+final class ProbeC07UITests: XCTestCase {
+  let app = XCUIApplication()
+  let ids = (1...18).map { String(format: "p%02d", $0) }
+
+  func log(_ s: String) { print("C07PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+  func line(_ id: String) -> String { el(id).exists ? el(id).label : "(no \(id))" }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      if id == "native" {
+        app.launchArguments = ["-c07native"]
+        app.launch()
+        if app.buttons["After"].waitForExistence(timeout: 30) { sleep(1); return }
+      } else {
+        app.launchArguments = []
+        app.open(URL(string: "fluttera11y:///\(id)")!)
+        if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+      }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func tree(_ id: String) {
+    for e in app.descendants(matching: .any).allElementsBoundByIndex {
+      if e.label.isEmpty && e.identifier.isEmpty && (e.value as? String ?? "").isEmpty { continue }
+      log("\(id) EL type=\(e.elementType.rawValue) label=\(e.label.debugDescription) value=\(String(describing: e.value)) id=\(e.identifier) selected=\(e.isSelected) enabled=\(e.isEnabled)")
+    }
+  }
+
+  func testTree() {
+    for id in ids { open(id); tree(id) }
+  }
+
+  func key(_ k: String) {
+    app.typeKey(k, modifierFlags: [])
+    usleep(800_000)
+  }
+
+  func testKeys() {
+    let tab = XCUIKeyboardKey.tab.rawValue, right = XCUIKeyboardKey.rightArrow.rawValue, left = XCUIKeyboardKey.leftArrow.rawValue
+    let home = XCUIKeyboardKey.home.rawValue, end = XCUIKeyboardKey.end.rawValue
+    let names = [tab: "Tab", right: "Right", left: "Left", home: "Home", end: "End", " ": "Space", "\n": "Enter"]
+    let runs: [[String]] = [
+      [tab, tab, tab, right, right, right, left, home, end, " ", tab, "\n", tab, tab],
+      [tab, tab, tab, tab, tab, tab, right, left],
+    ]
+    for id in ["p02", "p08", "p10", "p11", "p12"] {
+      for run in runs {
+        open(id)
+        var out: [String] = []
+        for k in run {
+          key(k)
+          out.append("\(names[k] ?? k) -> \(line("\(id)-focus").replacingOccurrences(of: "Focus: ", with: "")), \(line("\(id)-value"))")
+        }
+        log("\(id) KEYS \(out.joined(separator: " ; "))")
+      }
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    defer { try? vo.disable() }
+    for id in ["p01", "p02", "p05", "p07", "p08", "p09", "p10", "p11", "p12", "p16", "p17", "p18", "native"] {
+      open(id)
+      let icon = ["p08", "p09"].contains(id)
+      let second = icon ? "Messages" : "Activity"
+      func tab(_ n: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT label CONTAINS 'heading' AND NOT label CONTAINS 'text' AND NOT label CONTAINS 'button'", n)).firstMatch
+      }
+      if id == "native" { tree(id) }
+      try vo.enable()
+      sleep(2)
+      tab("Overview").tap()
+      sleep(2)
+      log("VO \(id) first: \(current())")
+      log("VO \(id) back: \(norm((try? vo.moveBackward().utterance) ?? "(none)"))")
+      for i in 0..<10 { log("VO \(id) fwd \(i): \(norm((try? vo.moveForward().utterance) ?? "(none)"))") }
+      tab(second).tap()
+      sleep(2)
+      log("VO \(id) on second: \(current())")
+      tab(second).doubleTap()
+      var last = ""
+      let end = Date().addingTimeInterval(5)
+      while Date() < end {
+        let s = current()
+        if s != last { log("VO \(id) after double tap: \(s)"); last = s }
+        usleep(100_000)
+      }
+      log("VO \(id) fwd after: \(norm((try? vo.moveForward().utterance) ?? "(none)"))")
+      try vo.disable()
+      log("VO \(id) \(id == "native" ? "" : line("\(id)-value"))")
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

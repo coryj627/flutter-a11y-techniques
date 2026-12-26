@@ -1,0 +1,1589 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading test/c07_probe_test.dart
+00:00 +0: C07PROBE android p01
+C07PROBE android p01 TabBar and TabBarView as is
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p01-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p01-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p01-value flags=
+        # label="Presses: 0" id=p01-presses flags=
+        # label="Focus: scope" id=p01-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p01 TabBar and TabBarView as is" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:00 +1: C07PROBE android p02
+C07PROBE android p02 Pages named, explicitChildNodes
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p02-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p02-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p02-value flags=
+        # label="Presses: 0" id=p02-presses flags=
+        # label="Focus: scope" id=p02-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p02 Pages named, explicitChildNodes" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:00 +2: C07PROBE android p03
+C07PROBE android p03 As p01, heading header: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p03-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=isHeader
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p03-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p03-value flags=
+        # label="Presses: 0" id=p03-presses flags=
+        # label="Focus: scope" id=p03-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p03 As p01, heading header: true" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:00 +3: C07PROBE android p04
+C07PROBE android p04 As p02, heading header: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p04-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=isHeader
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p04-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p04-value flags=
+        # label="Presses: 0" id=p04-presses flags=
+        # label="Focus: scope" id=p04-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p04 As p02, heading header: true" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:00 +4: C07PROBE android p05
+C07PROBE android p05 Semantics(button: true) in Tab.child
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p05-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p05-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p05-value flags=
+        # label="Presses: 0" id=p05-presses flags=
+        # label="Focus: scope" id=p05-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p05 Semantics(button: true) in Tab.child" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:01 +5: C07PROBE android p06
+C07PROBE android p06 Semantics(label:) round the TabBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p06-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Project" flags=
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p06-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p06-value flags=
+        # label="Presses: 0" id=p06-presses flags=
+        # label="Focus: scope" id=p06-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p06 Semantics(label:) round the TabBar" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:01 +6: C07PROBE android p07
+C07PROBE android p07 Semantics(container, label) round the TabBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p07-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Project" flags=
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p07-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p07-value flags=
+        # label="Presses: 0" id=p07-presses flags=
+        # label="Focus: scope" id=p07-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p07 Semantics(container, label) round the TabBar" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:01 +7: C07PROBE android p08
+C07PROBE android p08 Scrollable icon tabs, count in the name
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p08-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # flags=hasImplicitScrolling
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Messages, 3 new\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p08-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p08-value flags=
+        # label="Presses: 0" id=p08-presses flags=
+        # label="Focus: scope" id=p08-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p08 Scrollable icon tabs, count in the name" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+  End -> Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+  Space -> Focus: Messages, 3 new|3 | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Files button | Showing: Files | Presses: 0
+  Left -> Focus: Files button | Showing: Files | Presses: 0
+  Tab -> Focus: After | Showing: Files | Presses: 0
+  Tab -> Focus: Back | Showing: Files | Presses: 0
+
+00:01 +8: C07PROBE android p09
+C07PROBE android p09 Scrollable icon tabs, count as the value
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p09-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # flags=hasImplicitScrolling
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Messages\nTab 2 of 3" value="3 new" flags=isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p09-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p09-value flags=
+        # label="Presses: 0" id=p09-presses flags=
+        # label="Focus: scope" id=p09-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p09 Scrollable icon tabs, count as the value" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Messages|3 | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Messages|3 | Showing: Overview | Presses: 0
+  End -> Focus: Messages|3 | Showing: Overview | Presses: 0
+  Space -> Focus: Messages|3 | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Files button | Showing: Files | Presses: 0
+  Left -> Focus: Files button | Showing: Files | Presses: 0
+  Tab -> Focus: After | Showing: Files | Presses: 0
+  Tab -> Focus: Back | Showing: Files | Presses: 0
+
+00:01 +9: C07PROBE android p10
+C07PROBE android p10 NavigationBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p10-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap,focus
+        # id=p10-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p10-value flags=
+        # label="Presses: 0" id=p10-presses flags=
+        # label="Focus: scope" id=p10-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p10 NavigationBar" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: After | Showing: Files | Presses: 0
+  Right -> Focus: Overview | Showing: Files | Presses: 0
+  Left -> Focus: After | Showing: Files | Presses: 0
+  Tab -> Focus: Back | Showing: Files | Presses: 0
+  Tab -> Focus: Before | Showing: Files | Presses: 0
+
+00:01 +10: C07PROBE android p11
+C07PROBE android p11 CupertinoTabBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p11-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Overview heading" headingLevel=3 flags=
+          # label="Overview first text." flags=
+          # label="Overview second text." flags=
+          # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Overview" hint="Tab 1 of 3" flags=isSelected,hasSelectedState actions=tap
+        # label="Activity" hint="Tab 2 of 3" flags=hasSelectedState actions=tap
+        # label="Files" hint="Tab 3 of 3" flags=hasSelectedState actions=tap
+        # id=p11-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p11-value flags=
+        # label="Presses: 0" id=p11-presses flags=
+        # label="Focus: scope" id=p11-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p11 CupertinoTabBar" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Home -> Focus: Overview button | Showing: Overview | Presses: 0
+  Left -> Focus: Before | Showing: Overview | Presses: 0
+  End -> Focus: Before | Showing: Overview | Presses: 0
+  Space -> Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 0
+  Enter -> Focus: Overview button | Showing: Overview | Presses: 1
+  Tab -> Focus: After | Showing: Overview | Presses: 1
+  Right -> Focus: Overview button | Showing: Overview | Presses: 1
+  Left -> Focus: Before | Showing: Overview | Presses: 1
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 1
+  Tab -> Focus: After | Showing: Overview | Presses: 1
+
+00:01 +11: C07PROBE android p12
+C07PROBE android p12 TextButtons used as tabs
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p12-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Overview" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Activity" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Files" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Overview heading" headingLevel=3 flags=
+          # label="Overview first text." flags=
+          # label="Overview second text." flags=
+          # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p12-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p12-value flags=
+        # label="Presses: 0" id=p12-presses flags=
+        # label="Focus: scope" id=p12-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p12 TextButtons used as tabs" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:01 +12: C07PROBE android p13
+C07PROBE android p13 The panel outside a TabBarView (control)
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p13-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # flags=hasImplicitScrolling
+          # label="Overview heading" headingLevel=3 flags=
+          # label="Overview first text." flags=
+          # label="Overview second text." flags=
+          # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p13-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p13-value flags=
+        # label="Presses: 0" id=p13-presses flags=
+        # label="Focus: scope" id=p13-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p13 The panel outside a TabBarView (control)" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Home -> Focus: Overview button | Showing: Overview | Presses: 0
+  Left -> Focus: Overview button | Showing: Overview | Presses: 0
+  End -> Focus: Overview button | Showing: Overview | Presses: 0
+  Space -> Focus: Overview button | Showing: Overview | Presses: 1
+  Tab -> Focus: After | Showing: Overview | Presses: 1
+  Enter -> Focus: After | Showing: Overview | Presses: 1
+  Tab -> Focus: Back | Showing: Overview | Presses: 1
+  Right -> Focus: Before | Showing: Overview | Presses: 1
+  Left -> Focus: Back | Showing: Overview | Presses: 1
+  Tab -> Focus: Before | Showing: Overview | Presses: 1
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 1
+
+00:01 +13: C07PROBE android p14
+C07PROBE android p14 As p02, pages do not scroll
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p14-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # label="Overview heading" headingLevel=3 flags=
+              # label="Overview first text." flags=
+              # label="Overview second text." flags=
+              # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p14-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p14-value flags=
+        # label="Presses: 0" id=p14-presses flags=
+        # label="Focus: scope" id=p14-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p14 As p02, pages do not scroll" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:01 +14: C07PROBE android p15
+C07PROBE android p15 Semantics(container) round the page, no name
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p15-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p15-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p15-value flags=
+        # label="Presses: 0" id=p15-presses flags=
+        # label="Focus: scope" id=p15-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p15 Semantics(container) round the page, no name" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +15: C07PROBE android p16
+C07PROBE android p16 As p01, pages do not scroll
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p16-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview heading\nOverview first text.\nOverview second text." headingLevel=3 flags=
+              # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p16-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p16-value flags=
+        # label="Presses: 0" id=p16-presses flags=
+        # label="Focus: scope" id=p16-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p16 As p01, pages do not scroll" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +16: C07PROBE android p17
+C07PROBE android p17 Text tab with a count as the value
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p17-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Activity\nTab 2 of 3" value="3 new" flags=isFocusable,hasSelectedState actions=tap,focus
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p17-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p17-value flags=
+        # label="Presses: 0" id=p17-presses flags=
+        # label="Focus: scope" id=p17-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p17 Text tab with a count as the value" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +17: C07PROBE android p18
+C07PROBE android p18 A visible label and the TabBar in Semantics(container: true)
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p18-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Project Fern" flags=
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap,focus
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # id=p18-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+        # label="Showing: Overview" id=p18-value flags=
+        # label="Presses: 0" id=p18-presses flags=
+        # label="Focus: scope" id=p18-focus flags=
+        # flags=
+          # label="Back" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap,focus
+          # label="p18 A visible label and the TabBar in Semantics(container: true)" flags=isHeader,namesRoute
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +18: C07PROBE iOS p01
+C07PROBE iOS p01 TabBar and TabBarView as is
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p01-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p01-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p01-value flags=
+        # label="Presses: 0" id=p01-presses flags=
+        # label="Focus: scope" id=p01-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p01 TabBar and TabBarView as is" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +19: C07PROBE iOS p02
+C07PROBE iOS p02 Pages named, explicitChildNodes
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p02-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p02-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p02-value flags=
+        # label="Presses: 0" id=p02-presses flags=
+        # label="Focus: scope" id=p02-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p02 Pages named, explicitChildNodes" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +20: C07PROBE iOS p03
+C07PROBE iOS p03 As p01, heading header: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p03-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=isHeader
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p03-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p03-value flags=
+        # label="Presses: 0" id=p03-presses flags=
+        # label="Focus: scope" id=p03-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p03 As p01, heading header: true" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +21: C07PROBE iOS p04
+C07PROBE iOS p04 As p02, heading header: true
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p04-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=isHeader
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p04-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p04-value flags=
+        # label="Presses: 0" id=p04-presses flags=
+        # label="Focus: scope" id=p04-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p04 As p02, heading header: true" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +22: C07PROBE iOS p05
+C07PROBE iOS p05 Semantics(button: true) in Tab.child
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p05-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isButton,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isButton,isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p05-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p05-value flags=
+        # label="Presses: 0" id=p05-presses flags=
+        # label="Focus: scope" id=p05-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p05 Semantics(button: true) in Tab.child" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +23: C07PROBE iOS p06
+C07PROBE iOS p06 Semantics(label:) round the TabBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p06-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Project" flags=
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p06-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p06-value flags=
+        # label="Presses: 0" id=p06-presses flags=
+        # label="Focus: scope" id=p06-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p06 Semantics(label:) round the TabBar" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +24: C07PROBE iOS p07
+C07PROBE iOS p07 Semantics(container, label) round the TabBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p07-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Project" flags=
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p07-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p07-value flags=
+        # label="Presses: 0" id=p07-presses flags=
+        # label="Focus: scope" id=p07-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p07 Semantics(container, label) round the TabBar" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:02 +25: C07PROBE iOS p08
+C07PROBE iOS p08 Scrollable icon tabs, count in the name
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p08-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # flags=hasImplicitScrolling
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Messages, 3 new\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p08-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p08-value flags=
+        # label="Presses: 0" id=p08-presses flags=
+        # label="Focus: scope" id=p08-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p08 Scrollable icon tabs, count in the name" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+  End -> Focus: Messages, 3 new|3 | Showing: Overview | Presses: 0
+  Space -> Focus: Messages, 3 new|3 | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Files button | Showing: Files | Presses: 0
+  Left -> Focus: Files button | Showing: Files | Presses: 0
+  Tab -> Focus: After | Showing: Files | Presses: 0
+  Tab -> Focus: (no text) | Showing: Files | Presses: 0
+
+00:02 +26: C07PROBE iOS p09
+C07PROBE iOS p09 Scrollable icon tabs, count as the value
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p09-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # flags=hasImplicitScrolling
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Messages\nTab 2 of 3" value="3 new" flags=isFocusable,hasSelectedState actions=tap
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p09-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p09-value flags=
+        # label="Presses: 0" id=p09-presses flags=
+        # label="Focus: scope" id=p09-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p09 Scrollable icon tabs, count as the value" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Messages|3 | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Messages|3 | Showing: Overview | Presses: 0
+  End -> Focus: Messages|3 | Showing: Overview | Presses: 0
+  Space -> Focus: Messages|3 | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Files button | Showing: Files | Presses: 0
+  Left -> Focus: Files button | Showing: Files | Presses: 0
+  Tab -> Focus: After | Showing: Files | Presses: 0
+  Tab -> Focus: (no text) | Showing: Files | Presses: 0
+
+00:02 +27: C07PROBE iOS p10
+C07PROBE iOS p10 NavigationBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p10-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isButton,hasEnabledState,isEnabled,isFocusable,hasSelectedState actions=tap
+        # id=p10-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p10-value flags=
+        # label="Presses: 0" id=p10-presses flags=
+        # label="Focus: scope" id=p10-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p10 NavigationBar" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: After | Showing: Files | Presses: 0
+  Right -> Focus: Overview | Showing: Files | Presses: 0
+  Left -> Focus: After | Showing: Files | Presses: 0
+  Tab -> Focus: (no text) | Showing: Files | Presses: 0
+  Tab -> Focus: Before | Showing: Files | Presses: 0
+
+00:02 +28: C07PROBE iOS p11
+C07PROBE iOS p11 CupertinoTabBar
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p11-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # flags=hasImplicitScrolling
+          # label="Overview heading" headingLevel=3 flags=
+          # label="Overview first text." flags=
+          # label="Overview second text." flags=
+          # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Overview" hint="Tab 1 of 3" flags=isSelected,hasSelectedState actions=tap
+        # label="Activity" hint="Tab 2 of 3" flags=hasSelectedState actions=tap
+        # label="Files" hint="Tab 3 of 3" flags=hasSelectedState actions=tap
+        # id=p11-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p11-value flags=
+        # label="Presses: 0" id=p11-presses flags=
+        # label="Focus: scope" id=p11-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p11 CupertinoTabBar" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Home -> Focus: Overview button | Showing: Overview | Presses: 0
+  Left -> Focus: Before | Showing: Overview | Presses: 0
+  End -> Focus: Before | Showing: Overview | Presses: 0
+  Space -> Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 0
+  Enter -> Focus: Overview button | Showing: Overview | Presses: 1
+  Tab -> Focus: After | Showing: Overview | Presses: 1
+  Right -> Focus: Overview button | Showing: Overview | Presses: 1
+  Left -> Focus: Before | Showing: Overview | Presses: 1
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 1
+  Tab -> Focus: After | Showing: Overview | Presses: 1
+
+00:03 +29: C07PROBE iOS p12
+C07PROBE iOS p12 TextButtons used as tabs
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p12-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Overview" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Activity" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Files" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # flags=hasImplicitScrolling
+          # label="Overview heading" headingLevel=3 flags=
+          # label="Overview first text." flags=
+          # label="Overview second text." flags=
+          # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p12-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p12-value flags=
+        # label="Presses: 0" id=p12-presses flags=
+        # label="Focus: scope" id=p12-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p12 TextButtons used as tabs" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:03 +30: C07PROBE iOS p13
+C07PROBE iOS p13 The panel outside a TabBarView (control)
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p13-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # flags=hasImplicitScrolling
+          # label="Overview heading" headingLevel=3 flags=
+          # label="Overview first text." flags=
+          # label="Overview second text." flags=
+          # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p13-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p13-value flags=
+        # label="Presses: 0" id=p13-presses flags=
+        # label="Focus: scope" id=p13-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p13 The panel outside a TabBarView (control)" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Right -> Focus: Overview button | Showing: Overview | Presses: 0
+  Home -> Focus: Overview button | Showing: Overview | Presses: 0
+  Left -> Focus: Overview button | Showing: Overview | Presses: 0
+  End -> Focus: Overview button | Showing: Overview | Presses: 0
+  Space -> Focus: Overview button | Showing: Overview | Presses: 1
+  Tab -> Focus: After | Showing: Overview | Presses: 1
+  Enter -> Focus: After | Showing: Overview | Presses: 1
+  Tab -> Focus: (no text) | Showing: Overview | Presses: 1
+  Right -> Focus: Before | Showing: Overview | Presses: 1
+  Left -> Focus: (no text) | Showing: Overview | Presses: 1
+  Tab -> Focus: Before | Showing: Overview | Presses: 1
+  Tab -> Focus: Overview button | Showing: Overview | Presses: 1
+
+00:03 +31: C07PROBE iOS p14
+C07PROBE iOS p14 As p02, pages do not scroll
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p14-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # label="Overview heading" headingLevel=3 flags=
+              # label="Overview first text." flags=
+              # label="Overview second text." flags=
+              # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p14-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p14-value flags=
+        # label="Presses: 0" id=p14-presses flags=
+        # label="Focus: scope" id=p14-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p14 As p02, pages do not scroll" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:03 +32: C07PROBE iOS p15
+C07PROBE iOS p15 Semantics(container) round the page, no name
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p15-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p15-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p15-value flags=
+        # label="Presses: 0" id=p15-presses flags=
+        # label="Focus: scope" id=p15-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p15 Semantics(container) round the page, no name" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:03 +33: C07PROBE iOS p16
+C07PROBE iOS p16 As p01, pages do not scroll
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p16-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview heading\nOverview first text.\nOverview second text." headingLevel=3 flags=
+              # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p16-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p16-value flags=
+        # label="Presses: 0" id=p16-presses flags=
+        # label="Focus: scope" id=p16-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p16 As p01, pages do not scroll" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:03 +34: C07PROBE iOS p17
+C07PROBE iOS p17 Text tab with a count as the value
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p17-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # role=tabBar flags=
+          # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+          # role=tab label="Activity\nTab 2 of 3" value="3 new" flags=isFocusable,hasSelectedState actions=tap
+          # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p17-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p17-value flags=
+        # label="Presses: 0" id=p17-presses flags=
+        # label="Focus: scope" id=p17-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p17 Text tab with a count as the value" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:03 +35: C07PROBE iOS p18
+C07PROBE iOS p18 A visible label and the TabBar in Semantics(container: true)
+# flags=
+  # flags=
+    # flags=
+      # flags=scopesRoute
+        # id=p18-before flags=
+          # label="Before" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Project Fern" flags=
+          # role=tabBar flags=
+            # role=tab label="Overview\nTab 1 of 3" flags=isSelected,isFocusable,hasSelectedState actions=tap
+            # role=tab label="Activity\nTab 2 of 3" flags=isFocusable,hasSelectedState actions=tap
+            # role=tab label="Files\nTab 3 of 3" flags=isFocusable,hasSelectedState actions=tap
+        # flags=
+          # flags= actions=scrollLeft
+            # role=tabPanel label="Overview" flags=
+              # flags=hasImplicitScrolling
+                # label="Overview heading" headingLevel=3 flags=
+                # label="Overview first text." flags=
+                # label="Overview second text." flags=
+                # label="Overview button" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # id=p18-after flags=
+          # label="After" flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+        # label="Showing: Overview" id=p18-value flags=
+        # label="Presses: 0" id=p18-presses flags=
+        # label="Focus: scope" id=p18-focus flags=
+        # flags=
+          # flags=isButton,hasEnabledState,isEnabled,isFocusable actions=tap
+          # label="p18 A visible label and the TabBar in Semantics(container: true)" flags=isHeader
+  start: Focus: Before | Showing: Overview | Presses: 0
+  Tab -> Focus: Overview | Showing: Overview | Presses: 0
+  Right -> Focus: Activity | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Right -> Focus: Files | Showing: Overview | Presses: 0
+  Home -> Focus: Files | Showing: Overview | Presses: 0
+  Left -> Focus: Activity | Showing: Overview | Presses: 0
+  End -> Focus: Activity | Showing: Overview | Presses: 0
+  Space -> Focus: Activity | Showing: Activity | Presses: 0
+  Tab -> Focus: Files | Showing: Activity | Presses: 0
+  Enter -> Focus: Files | Showing: Files | Presses: 0
+  Tab -> Focus: Files button | Showing: Files | Presses: 0
+  Right -> Focus: Activity | Showing: Files | Presses: 0
+  Left -> Focus: Overview | Showing: Files | Presses: 0
+  Tab -> Focus: Activity | Showing: Files | Presses: 0
+  Tab -> Focus: Files | Showing: Files | Presses: 0
+
+00:03 +36: All tests passed!

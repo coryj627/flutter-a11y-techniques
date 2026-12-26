@@ -7,6 +7,7 @@ import 'c03_stand_alone_link/c03_stand_alone_link.dart';
 import 'c04_links_inline_with_text/c04_links_inline_with_text.dart';
 import 'c05_accordion/c05_accordion.dart';
 import 'c06_disclosure/c06_disclosure.dart';
+import 'c07_tabs/c07_tabs.dart';
 import 'c08_modal_dialog/c08_modal_dialog.dart';
 import 'c09_alert_dialog/c09_alert_dialog.dart';
 import 'c10_bottom_sheet/c10_bottom_sheet.dart';
@@ -79,6 +80,7 @@ final List<Technique> allTechniques = [
   c04LinksInlineWithText,
   c05Accordion,
   c06Disclosure,
+  c07Tabs,
   c08ModalDialog,
   c09AlertDialog,
   c10BottomSheet,

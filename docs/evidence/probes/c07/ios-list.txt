@@ -1,0 +1,109 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testVoiceOver
+2026-12-24 20:11:30.270 xcodebuild[77467:78059857] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C07PROBE q01 EL type=48 label="Before" selected=false
+C07PROBE q01 EL type=48 label="After" selected=false
+C07PROBE q01 EL type=48 label="Showing: Overview" selected=false
+C07PROBE q01 EL type=9 label="Back" selected=false
+C07PROBE q01 EL type=48 label="q01" selected=false
+C07PROBE q01 EL type=1 label="Project Fern" selected=false
+C07PROBE q01 EL type=1 label="Overview\nTab 1 of 3" selected=true
+C07PROBE q01 EL type=48 label="Activity\nTab 2 of 3" selected=false
+C07PROBE q01 EL type=48 label="Files\nTab 3 of 3" selected=false
+C07PROBE VO q01 Before: Before
+C07PROBE VO q01 fwd 0: Project Fern
+C07PROBE VO q01 fwd 1: selected Overview Tab 1 of 3
+C07PROBE VO q01 fwd 2: Activity Tab 2 of 3
+C07PROBE VO q01 fwd 3: Files Tab 3 of 3
+C07PROBE VO q01 fwd 4: After
+C07PROBE VO q01 fwd 5: Showing: Overview
+2026-12-24 20:11:57.306 xcodebuild[77467:78059857] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C07PROBE q02 EL type=48 label="Before" selected=false
+C07PROBE q02 EL type=48 label="After" selected=false
+C07PROBE q02 EL type=48 label="Showing: Overview" selected=false
+C07PROBE q02 EL type=9 label="Back" selected=false
+C07PROBE q02 EL type=48 label="q02" selected=false
+C07PROBE q02 EL type=1 label="Project Fern" selected=false
+C07PROBE q02 EL type=1 label="Overview\nTab 1 of 3" selected=true
+C07PROBE q02 EL type=48 label="Activity\nTab 2 of 3" selected=false
+C07PROBE q02 EL type=48 label="Files\nTab 3 of 3" selected=false
+C07PROBE VO q02 Before: Before
+C07PROBE VO q02 fwd 0: Project Fern
+C07PROBE VO q02 fwd 1: selected Overview Tab 1 of 3
+C07PROBE VO q02 fwd 2: Activity Tab 2 of 3
+C07PROBE VO q02 fwd 3: Files Tab 3 of 3
+C07PROBE VO q02 fwd 4: After
+C07PROBE VO q02 fwd 5: Showing: Overview
+2026-12-24 20:12:23.457 xcodebuild[77467:78059857] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C07PROBE q03 EL type=48 label="Before" selected=false
+C07PROBE q03 EL type=48 label="After" selected=false
+C07PROBE q03 EL type=48 label="Showing: Overview" selected=false
+C07PROBE q03 EL type=9 label="Back" selected=false
+C07PROBE q03 EL type=48 label="q03" selected=false
+C07PROBE q03 EL type=1 label="Project Fern" selected=false
+C07PROBE q03 EL type=1 label="Overview\nTab 1 of 5" selected=true
+C07PROBE q03 EL type=48 label="Activity\nTab 2 of 5" selected=false
+C07PROBE q03 EL type=48 label="Files\nTab 3 of 5" selected=false
+C07PROBE q03 EL type=48 label="Messages\nTab 4 of 5" selected=false
+C07PROBE q03 EL type=48 label="People\nTab 5 of 5" selected=false
+C07PROBE VO q03 Before: Before
+C07PROBE VO q03 fwd 0: Project Fern
+C07PROBE VO q03 fwd 1: (none)
+C07PROBE VO q03 fwd 2: selected Overview Tab 1 of 5
+C07PROBE VO q03 fwd 3: Activity Tab 2 of 5
+C07PROBE VO q03 fwd 4: Files Tab 3 of 5
+C07PROBE VO q03 fwd 5: Messages Tab 4 of 5
+C07PROBE VO q03 fwd 6: People Tab 5 of 5
+C07PROBE VO q03 fwd 7: After
+2026-12-24 20:12:59.730 xcodebuild[77467:78059857] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C07PROBE q04 EL type=48 label="Before" selected=false
+C07PROBE q04 EL type=48 label="After" selected=false
+C07PROBE q04 EL type=48 label="Showing: Overview" selected=false
+C07PROBE q04 EL type=9 label="Back" selected=false
+C07PROBE q04 EL type=48 label="q04" selected=false
+C07PROBE q04 EL type=1 label="Project Fern" selected=false
+C07PROBE q04 EL type=1 label="Overview\nTab 1 of 3" selected=true
+C07PROBE q04 EL type=48 label="Activity\nTab 2 of 3" selected=false
+C07PROBE q04 EL type=48 label="Files\nTab 3 of 3" selected=false
+C07PROBE VO q04 Before: Before
+C07PROBE VO q04 fwd 0: Project Fern
+C07PROBE VO q04 fwd 1: selected Overview Tab 1 of 3
+C07PROBE VO q04 fwd 2: Activity Tab 2 of 3
+C07PROBE VO q04 fwd 3: Files Tab 3 of 3
+C07PROBE VO q04 fwd 4: After
+C07PROBE VO q04 fwd 5: Showing: Overview
+2026-12-24 20:13:25.792 xcodebuild[77467:78059857] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C07PROBE q05 EL type=48 label="Before" selected=false
+C07PROBE q05 EL type=48 label="After" selected=false
+C07PROBE q05 EL type=48 label="Showing: Overview" selected=false
+C07PROBE q05 EL type=9 label="Back" selected=false
+C07PROBE q05 EL type=48 label="q05" selected=false
+C07PROBE q05 EL type=1 label="Project Fern" selected=false
+C07PROBE q05 EL type=9 label="Overview" selected=false
+C07PROBE q05 EL type=9 label="Activity" selected=false
+C07PROBE q05 EL type=9 label="Files" selected=false
+C07PROBE VO q05 Before: Before
+C07PROBE VO q05 fwd 0: Project Fern
+C07PROBE VO q05 fwd 1: Overview Button
+C07PROBE VO q05 fwd 2: Activity Button
+C07PROBE VO q05 fwd 3: Files Button
+C07PROBE VO q05 fwd 4: After
+C07PROBE VO q05 fwd 5: Showing: Overview
+2026-12-24 20:13:51.905 xcodebuild[77467:78059857] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+C07PROBE q06 EL type=48 label="Before" selected=false
+C07PROBE q06 EL type=48 label="After" selected=false
+C07PROBE q06 EL type=48 label="Showing: Overview" selected=false
+C07PROBE q06 EL type=9 label="Back" selected=false
+C07PROBE q06 EL type=48 label="q06" selected=false
+C07PROBE q06 EL type=1 label="Project Fern" selected=false
+C07PROBE q06 EL type=9 label="Overview" selected=false
+C07PROBE q06 EL type=9 label="Activity" selected=false
+C07PROBE q06 EL type=9 label="Files" selected=false
+C07PROBE VO q06 Before: Before
+C07PROBE VO q06 fwd 0: Project Fern
+C07PROBE VO q06 fwd 1: Overview Button
+C07PROBE VO q06 fwd 2: Activity Button
+C07PROBE VO q06 fwd 3: Files Button
+C07PROBE VO q06 fwd 4: After
+C07PROBE VO q06 fwd 5: Showing: Overview
+Test Case '-[RunnerUITests.ProbeC07ListUITests testVoiceOver]' passed (172.430 seconds).
