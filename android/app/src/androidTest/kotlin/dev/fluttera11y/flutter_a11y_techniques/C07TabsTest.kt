@@ -56,7 +56,10 @@ private fun sections(slug: String) =
     if (slug == ICONS) listOf(OVERVIEW, MESSAGES, ACTIVITY, FILES, PEOPLE) else listOf(OVERVIEW, ACTIVITY, FILES)
 
 /** How long a key that must move focus is given to do it. */
-private const val MOVE_MS = 5_000L
+private const val MOVE_MS = 3_000L
+
+/** How long a panel is given to open and stand still, its key included. */
+private const val PANEL_MS = 10_000L
 
 /** How long the screen must be the same to stand still: more than a slow emulator's time between two frames. */
 private const val STILL_MS = 1_500L
@@ -70,7 +73,9 @@ private const val STILL_MS = 1_500L
  * that goes past the stop that is looked for. So after a key that must move
  * focus the reads go on until focus is on another stop, and one that must
  * move nothing is read all through the time that the slowest move took.
- * Every failure names each stop that was read.
+ * Between two keys focus must stay too: before each key a read must still
+ * find it where the last key left it. Every failure names each stop that
+ * was read.
  */
 private class TabKeys(private val what: String, private val read: () -> List<String>, private val send: (String) -> Unit) {
     /** The stop with focus, "none" before the first key. */
@@ -85,6 +90,16 @@ private class TabKeys(private val what: String, private val read: () -> List<Str
     private fun fail(why: String): Nothing =
         throw AssertionError("$what: $why; stops read: ${trail.joinToString(", ")}")
 
+    /** Sends [key], if focus is still where the last key left it. */
+    private fun press(key: String) {
+        val on = shown(read())
+        if (on != at) {
+            trail += "before $key $on"
+            fail("before $key focus is on $on, and not still on $at")
+        }
+        send(key)
+    }
+
     /**
      * Sends [key] and waits until focus has left the stop it was on for one
      * other stop, which is [at] then. A read takes the nodes one by one, so
@@ -96,7 +111,7 @@ private class TabKeys(private val what: String, private val read: () -> List<Str
     private fun move(key: String, to: String? = null, first: Boolean = false) {
         val from = at
         val start = System.currentTimeMillis()
-        send(key)
+        press(key)
         val end = System.currentTimeMillis() + MOVE_MS
         while (true) {
             val late = System.currentTimeMillis() >= end
@@ -145,11 +160,12 @@ private class TabKeys(private val what: String, private val read: () -> List<Str
 
     /**
      * Presses [key], which must leave focus where it is, and reads all
-     * through as long as the slowest move took: one read that differs fails,
-     * even if the next is as before again.
+     * through as long as the slowest move took, and until what the key
+     * started is [over]: one read that differs fails, even if the next is as
+     * before again.
      */
-    fun stays(key: String) {
-        send(key)
+    fun stays(key: String, over: () -> Boolean = { true }) {
+        press(key)
         val start = System.currentTimeMillis()
         do {
             val since = System.currentTimeMillis() - start
@@ -158,8 +174,9 @@ private class TabKeys(private val what: String, private val read: () -> List<Str
                 trail += "$key $on"
                 fail("$since ms after $key focus is on $on, and not still on $at")
             }
+            val done = over()
             Thread.sleep(50)
-        } while (since < longest)
+        } while (since < longest || !done)
         trail += "$key $at"
     }
 
@@ -259,25 +276,32 @@ class C07TabsTest : TechniqueTest("C07") {
         return screen(slug)
     }
 
+    /** The line "Showing: ..." of [nodes], where it is: nothing is scrolled to it, which could take focus out of view. */
+    private fun lineIn(slug: String, nodes: List<AccessibilityNodeInfo>) =
+        nodes.firstOrNull { it.viewIdResourceName == "c07-$slug-showing" }?.says() ?: "(the line is not in view)"
+
     /**
-     * Waits for a key to have opened the panel of [s], and for the panels to
-     * stand still: they slide for 300 ms, longer on a slow emulator, and a
-     * Tab meanwhile goes to the button of the panel that is leaving.
+     * Says, each time it is asked, whether the panel of [s] is open and the
+     * panels stand still; fails when they do not in [PANEL_MS]. They slide
+     * for 300 ms, longer on a slow emulator, and a Tab meanwhile goes to the
+     * button of the panel that is leaving.
      */
-    private fun waitForPanel(slug: String, s: Section) {
-        waitForShowing(slug, s)
-        fun places() = fresh(slug).map { n -> n.says() to Rect().also { n.getBoundsInScreen(it) } }
-        val end = System.currentTimeMillis() + 15_000
-        var last = places()
-        var since = System.currentTimeMillis()
-        while (System.currentTimeMillis() - since < STILL_MS) {
-            assertTrue("$slug: still moving 15 seconds after ${s.id} was opened", System.currentTimeMillis() < end)
-            Thread.sleep(50)
-            val now = places()
-            if (now != last) {
-                last = now
-                since = System.currentTimeMillis()
+    private fun panelAtRest(slug: String, s: Section): () -> Boolean {
+        val end = System.currentTimeMillis() + PANEL_MS
+        var last = emptyList<Pair<String, Rect>>()
+        var since = 0L
+        return {
+            val nodes = fresh(slug)
+            val places = nodes.map { n -> n.says() to Rect().also { n.getBoundsInScreen(it) } }
+            val now = System.currentTimeMillis()
+            if (places != last) {
+                last = places
+                since = now
             }
+            val line = lineIn(slug, nodes)
+            val atRest = line == "Showing: ${s.name}" && now - since >= STILL_MS
+            assertTrue("$slug: the panel of ${s.id} is not open and at rest in $PANEL_MS ms; $line", atRest || now < end)
+            atRest
         }
     }
 
@@ -462,34 +486,53 @@ class C07TabsTest : TechniqueTest("C07") {
     // extra arrow at an end the opposite one is pressed, and moves: the keys
     // do arrive there. Then Space and Enter open the tab with focus, and Tab
     // goes on into the panel.
-    @Test
-    fun tabStopsAndArrowKeys() {
-        for (slug in TAB_BARS + NO_STATE) {
-            val keys = openForKeys(slug)
-            val ids = sections(slug).map { it.id }
-            keys.tabTo(ids[0])
-            keys.walk("TAB", ids.drop(1))
-            // MOVE_HOME and MOVE_END are the Home and End keys; HOME is Android's own.
-            keys.stays("MOVE_HOME")
-            // Right on the last tab, and Left on the first.
-            keys.stays("DPAD_RIGHT")
-            keys.walk("DPAD_LEFT", ids.reversed().drop(1))
-            keys.stays("DPAD_LEFT")
-            keys.walk("DPAD_RIGHT", listOf(ids[1]))
-            keys.walk("DPAD_LEFT", listOf(ids[0]))
-            keys.stays("MOVE_END")
-            assertEquals("$slug: the arrow keys opened a panel", "Showing: Overview", showing(slug))
-            keys.walk("DPAD_RIGHT", listOf(ids[1]))
-            keys.stays("SPACE")
-            waitForPanel(slug, sections(slug)[1])
-            keys.walk("DPAD_RIGHT", listOf(ids[2]))
-            keys.stays("ENTER")
-            waitForPanel(slug, sections(slug)[2])
-            // Into the panel.
-            keys.walk("TAB", ids.drop(3) + "action")
-            Log.i("C07KEYS", "$slug | $keys")
-        }
+    //
+    // One test for each example, since a test is stopped after 180 seconds.
+    // The slowest that the limits let pass is good-scrollable-icons, with
+    // five tabs: 4 Tabs at most to the first tab and 15 moves after it, 3
+    // seconds each, 57; 4 keys that move nothing, watched for 3 seconds, 12;
+    // 2 panels, 10 seconds each, 20; 89 in all. Opening the example has 35
+    // at most (20 to open, 10 for the window's focus, 5 to be the active
+    // window) and up to 10 for the app to be idle: 134. That leaves 46
+    // seconds for what has no limit here: 25 `input` commands, the slowest
+    // of them 4 times more (a key that moves nothing is watched as long as
+    // the slowest move took, its command included), so 1.5 seconds for each,
+    // and the reads.
+    private fun tabStopsAndArrowKeys(slug: String) {
+        val keys = openForKeys(slug)
+        val ids = sections(slug).map { it.id }
+        keys.tabTo(ids[0])
+        keys.walk("TAB", ids.drop(1))
+        // MOVE_HOME and MOVE_END are the Home and End keys; HOME is Android's own.
+        keys.stays("MOVE_HOME")
+        // Right on the last tab, and Left on the first.
+        keys.stays("DPAD_RIGHT")
+        keys.walk("DPAD_LEFT", ids.reversed().drop(1))
+        keys.stays("DPAD_LEFT")
+        keys.walk("DPAD_RIGHT", listOf(ids[1]))
+        keys.walk("DPAD_LEFT", listOf(ids[0]))
+        keys.stays("MOVE_END")
+        assertEquals("$slug: the arrow keys opened a panel", "Showing: Overview", lineIn(slug, fresh(slug)))
+        keys.walk("DPAD_RIGHT", listOf(ids[1]))
+        keys.stays("SPACE", panelAtRest(slug, sections(slug)[1]))
+        keys.walk("DPAD_RIGHT", listOf(ids[2]))
+        keys.stays("ENTER", panelAtRest(slug, sections(slug)[2]))
+        // Into the panel.
+        keys.walk("TAB", ids.drop(3) + "action")
+        Log.i("C07KEYS", "$slug | $keys")
     }
+
+    @Test
+    fun tabStopsAndArrowKeysInGoodMaterial() = tabStopsAndArrowKeys("good-material")
+
+    @Test
+    fun tabStopsAndArrowKeysInGoodScrollableIcons() = tabStopsAndArrowKeys(ICONS)
+
+    @Test
+    fun tabStopsAndArrowKeysInBadPanelMerged() = tabStopsAndArrowKeys(MERGED)
+
+    @Test
+    fun tabStopsAndArrowKeysInBadNoSelectedState() = tabStopsAndArrowKeys(NO_STATE)
 
     // The defect of bad-cupertino-tab-bar (FL-854): Tab goes from Back to
     // the panel's button and round again, never to a tab. The button, a
@@ -499,7 +542,7 @@ class C07TabsTest : TechniqueTest("C07") {
         val keys = openForKeys(CUPERTINO)
         keys.tabTo("action")
         keys.walk("TAB", listOf("back", "action", "back", "action", "back"))
-        assertEquals("Showing: Overview", showing(CUPERTINO))
+        assertEquals("Showing: Overview", lineIn(CUPERTINO, fresh(CUPERTINO)))
         Log.i("C07KEYS", "$CUPERTINO | $keys")
     }
 
@@ -526,13 +569,13 @@ class C07TabsTest : TechniqueTest("C07") {
         assertEquals("the first Tab taken", "no failure", said(taken) { tabTo("overview") })
         assertEquals("the first Tab taken: presses", 3, taken.sent)
         for ((says, app, check) in listOf<Triple<String, MadeUpKeys, TabKeys.() -> Unit>>(
-            Triple("TAB moved nothing in 5000 ms, focus is still on back; stops read: none, TAB back, TAB back",
+            Triple("TAB moved nothing in 3000 ms, focus is still on back; stops read: none, TAB back, TAB back",
                 MadeUpKeys(four[0])) { tabTo("overview") },
             Triple("4 presses of Tab do not reach people; stops read: none, TAB back, TAB overview, TAB activity, TAB files",
                 MadeUpKeys(*four)) { tabTo("people") },
-            Triple("5000 ms after TAB on back focus is on none; stops read: none, TAB back, TAB none",
+            Triple("3000 ms after TAB on back focus is on none; stops read: none, TAB back, TAB none",
                 MadeUpKeys(four[0], after(100))) { tabTo("overview") },
-            Triple("5000 ms after TAB on back focus is on back and overview; stops read: none, TAB back, TAB back and overview",
+            Triple("3000 ms after TAB on back focus is on back and overview; stops read: none, TAB back, TAB back and overview",
                 MadeUpKeys(four[0], after(100, "back", "overview"))) { tabTo("overview") },
             Triple("after TAB on back focus is on activity and overview; stops read: none, TAB back, TAB activity and overview",
                 MadeUpKeys(four[0], after(100, "activity", "overview"))) { tabTo("overview") },
@@ -550,7 +593,34 @@ class C07TabsTest : TechniqueTest("C07") {
             assertTrue("away late", said(MadeUpKeys(four[0], listOf(1_300L to away)), stay) != "no failure")
         }
         // After a slow move, a key that must move nothing is watched as long.
-        assertTrue("away later still", said(MadeUpKeys(after(3_000, "back"), after(2_500, "overview")), stay) != "no failure")
+        assertTrue("away later still", said(MadeUpKeys(after(2_500, "back"), after(2_000, "overview")), stay) != "no failure")
+
+        // While what a key started goes on, a panel here for 2.5 seconds, focus
+        // is read all through: also where it goes away late and comes back.
+        fun opens(vararg enter: Pair<Long, List<String>>) = said(MadeUpKeys(four[0], enter.toList(), four[1])) {
+            walk("TAB", on("back"))
+            var asked = 0L
+            stays("ENTER") {
+                if (asked == 0L) asked = System.currentTimeMillis()
+                System.currentTimeMillis() - asked >= 2_500
+            }
+            walk("TAB", on("overview"))
+        }
+        assertEquals("opens", "no failure", opens())
+        for (away in listOf(opens(2_000L to on("overview")), opens(2_000L to on("overview"), 2_300L to on("back")))) {
+            assertTrue("away while it opens: $away", Regex("made up: \\d+ ms after ENTER focus is on overview, and not still on back; .*").matches(away))
+        }
+
+        // Between two keys: Enter moves focus once nobody watches, and the
+        // Tab after it does nothing.
+        fun between(enter: List<Pair<Long, List<String>>>, tab: List<Pair<Long, List<String>>>, check: TabKeys.() -> Unit) =
+            said(MadeUpKeys(four[0], enter, tab)) { walk("TAB", on("back")); stays("ENTER"); Thread.sleep(1_000); check() }
+        val next: TabKeys.() -> Unit = { walk("TAB", on("overview")) }
+        assertEquals("between", "no failure", between(emptyList(), four[1], next))
+        assertEquals("away between, Tab does nothing",
+            "made up: before TAB focus is on overview, and not still on back; stops read: none, TAB back, ENTER back, before TAB overview",
+            between(after(2_000, "overview"), emptyList(), next))
+        assertTrue("away between, before a key that stays", between(after(2_000, "overview"), emptyList()) { stays("END") } != "no failure")
     }
 
     /** The node of [slug], in any window, that [match] accepts. */
