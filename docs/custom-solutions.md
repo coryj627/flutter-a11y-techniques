@@ -130,7 +130,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 208 | 56 | 15 | 137 |
+| All | 210 | 56 | 15 | 139 |
 
 ## C01 Button
 
