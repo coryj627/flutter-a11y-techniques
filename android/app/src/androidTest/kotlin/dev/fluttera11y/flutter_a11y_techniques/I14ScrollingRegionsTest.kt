@@ -470,11 +470,19 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
      * What [read] gives of the tree as the app has it now. UiAutomation keeps
      * the nodes it has read until an event says that they changed, and an
      * event can be late: the same answer twice from there would not say that
-     * nothing moves.
+     * nothing moves. A reading that finds nothing of the example is none: the
+     * tree can be missing for a moment. It is taken again for up to 3 seconds,
+     * and then fails.
      */
     private fun <T> fresh(read: () -> T): T {
-        if (Build.VERSION.SDK_INT >= 34) automation.clearCache()
-        return read()
+        val end = System.currentTimeMillis() + 3_000
+        while (true) {
+            if (Build.VERSION.SDK_INT >= 34) automation.clearCache()
+            val reading = read()
+            if (reading !is Map<*, *> || reading.isNotEmpty()) return reading
+            assertTrue("nothing of the example is on the screen, for 3 seconds: it may have closed", System.currentTimeMillis() < end)
+            Thread.sleep(50)
+        }
     }
 
     /**
@@ -514,7 +522,7 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
      * it used them up, and a key that scrolled was taken for one that did
      * not. [before] has settled too, so the end of one scroll is not taken
      * for the next key's: it is what the last movement came to, or is read
-     * here. Nothing left to read is no movement: the screen may have gone.
+     * here.
      */
     private fun <T : Any> movedTo(read: () -> T, before: T = settled(read), act: () -> Unit): T? {
         val start = System.currentTimeMillis()
@@ -525,18 +533,14 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
             if (seen != before) {
                 val took = System.currentTimeMillis() - start
                 val now = settled(read)
-                if (now == before && !isNothing(seen)) throw AssertionError("moved to $seen and came back to $before")
-                if (now != before && !isNothing(now)) {
-                    longest = maxOf(longest, took)
-                    return now
-                }
+                if (now == before) throw AssertionError("moved to $seen and came back to $before")
+                longest = maxOf(longest, took)
+                return now
             }
             Thread.sleep(50)
         }
         return null
     }
-
-    private fun isNothing(reading: Any) = reading is Map<*, *> && reading.isEmpty()
 
     /** Whether [act] moved what [read] gives ([movedTo]). */
     private fun moves(read: () -> Any, act: () -> Unit) = movedTo(read, act = act) != null
@@ -594,24 +598,42 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         assertEquals("cases the checks have wrong", emptyList<String>(), wrong)
     }
 
-    /** The checks of what moves and what stays, on made-up readings: what goes away and comes back is not forgotten by either. */
+    /**
+     * The checks of what moves and what stays, on made-up readings: what goes
+     * away and comes back is not forgotten by either, and finding nothing for
+     * a moment is neither.
+     */
     @Test
     fun aMovementThatComesBackIsNotForgotten() {
+        val home = mapOf("part" to 0)
+        val away = mapOf("part" to 1)
+        val nothing = emptyMap<String, Int>()
         var acted = 0L
         val act = { acted = System.currentTimeMillis() }
-        /** Reads "away" from [from] to [to] ms after the act, and "home" before and after that. */
-        fun away(from: Long, to: Long): () -> String {
+        /** Reads home, and from each time in [then], in ms after the act, what stands beside it. */
+        fun reads(vararg then: Pair<Long, Map<String, Int>>): () -> Map<String, Int> {
             acted = 0
-            return { if (acted > 0 && System.currentTimeMillis() - acted in from until to) "away" else "home" }
+            return { then.lastOrNull { acted > 0 && System.currentTimeMillis() - acted >= it.first }?.second ?: home }
         }
-        fun said(check: () -> Unit) = try { check(); "nothing" } catch (e: AssertionError) { e.message.orEmpty() }
+        fun said(check: () -> Unit) = try { check(); "no failure" } catch (e: AssertionError) { e.message.orEmpty() }
         fun assertFails(why: String, says: String, check: () -> Unit) = said(check).let { assertTrue("$why: $it", it.contains(says)) }
-        assertEquals("what stays has stayed", "nothing", said { assertStays("a key", away(0, 0), act) })
-        assertFails("what comes back has not stayed", "away") { assertStays("a key", away(600, 1_100), act) }
-        assertFails("what goes late has not stayed", "away") { assertStays("a key", away(longest - 200, 60_000), act) }
-        assertEquals("what stays has not moved", null, movedTo(away(0, 0), act = act))
-        assertFails("what comes back has not moved", "came back") { movedTo(away(200, 700), act = act) }
-        assertEquals("what stays away has moved", "away", movedTo(away(200, 60_000), act = act))
+        val differs = "but was:<$away>"
+        val comesBack = "came back"
+        val gone = "nothing of the example"
+
+        assertEquals("stays", "no failure", said { assertStays("a key", reads(), act) })
+        assertEquals("stays, unread for a moment", "no failure", said { assertStays("a key", reads(200L to nothing, 500L to home), act) })
+        assertFails("stays, but comes back", differs) { assertStays("a key", reads(600L to away, 1_100L to home), act) }
+        assertFails("stays, but comes back after nothing", differs) { assertStays("a key", reads(200L to nothing, 500L to away, 1_000L to home), act) }
+        assertFails("stays, but goes late", differs) { assertStays("a key", reads(longest - 200 to away), act) }
+        assertFails("stays, but is gone", gone) { assertStays("a key", reads(200L to nothing), act) }
+
+        assertEquals("moves, but stays", null, movedTo(reads(), act = act))
+        assertEquals("moves, but stays, unread for a moment", null, movedTo(reads(200L to nothing, 500L to home), act = act))
+        assertEquals("moves", away, movedTo(reads(200L to away), act = act))
+        assertFails("moves, but comes back", comesBack) { movedTo(reads(200L to away, 700L to home), act = act) }
+        assertFails("moves, but comes back after nothing", comesBack) { movedTo(reads(200L to nothing, 500L to away, 1_000L to home), act = act) }
+        assertFails("moves, but is gone", gone) { movedTo(reads(200L to nothing), act = act) }
     }
 
     private fun goodScreen(slug: String) {
@@ -653,12 +675,12 @@ class I14ScrollingRegionsTest : TechniqueTest("I14") {
         // Clear of every edge as the example opens: its touch target is all there.
         assertEquals("an uncut Save button's node", TARGET, box(find(id(slug, "save-booking"))!!).height, 0.5)
         tabTo("Back")
-        val start = places(slug)
+        val start = fresh { places(slug) }
         for (part in PARTS) {
             tabTo(id(slug, "save-$part"))
             assertWhole("Tab", slug, "save-$part")
         }
-        assertNotEquals("Tab scrolled the box", start, places(slug))
+        assertNotEquals("Tab scrolled the box", start, fresh { places(slug) })
         tabTo(id(slug, "continue"))
         // A new launch, focus on the box's first button: the scroll keys.
         open(slug, keys = true)
