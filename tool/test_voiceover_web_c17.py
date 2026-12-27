@@ -309,6 +309,13 @@ for (const sc of __SCENARIOS__) {
 """
 
 
+def pairs(ones, others):
+    """Each of `ones` with its own of `others`: as many of the one as of the other (zip's `strict` needs Python 3.10)."""
+    ones, others = list(ones), list(others)
+    assert len(ones) == len(others), f"{len(ones)} and {len(others)}"
+    return list(zip(ones, others))
+
+
 def stop_of(phrase):
     """The kind of stop that `phrase` of a right walk is read on."""
     if phrase.startswith("heading level "):
@@ -1203,7 +1210,7 @@ def unlike(rows):
     code = (f"import {{ judgeAgain }} from {json.dumps(WALKS)};"
             f"console.log(JSON.stringify({json.dumps([[r[0], r[1], r[3]] for r in rows])}.map(([slug, key, shown]) => {{ const a = judgeAgain(slug, key, shown); return [a.status, a.shown]; }})));")
     out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True, timeout=60)
-    return [(row, again) for row, again in zip(rows, json.loads(out.stdout), strict=True) if [row[2], row[3]] != again]
+    return [(row, again) for row, again in pairs(rows, json.loads(out.stdout)) if [row[2], row[3]] != again]
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -1220,7 +1227,7 @@ class JudgedAgain(WalkCase):
         tried = [made_up(slug, rng) for slug in RIGHT for _ in range(cls.EACH)]
         clean = {slug: [x.replace("[attempt 1]", "[attempt 2]") for x in run(slug)["lines"]] for slug in RIGHT}
         cls.rows = []
-        for sc, got in zip(tried, run_all(tried), strict=True):
+        for sc, got in pairs(tried, run_all(tried)):
             printed = [x for x in got["lines"] if " [verdict " in x]
             text, _ = generate("C17", got["lines"] + clean[sc["slug"]], returncode=0, failed=[sc["slug"]])
             rows = recorded(text)
