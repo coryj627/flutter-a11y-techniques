@@ -38,6 +38,13 @@ MIXED = "Claude, Review complete, Cancel button"
 NOTE = "Claude, Review complete, Your run finished group To open the notifications menu, press Control-Option-N."
 
 
+def pairs(ones, others):
+    """Each of `ones` with its own of `others`: as many of the one as of the other (zip's `strict` needs Python 3.10)."""
+    ones, others = list(ones), list(others)
+    assert len(ones) == len(others), f"{len(ones)} and {len(others)}"
+    return list(zip(ones, others))
+
+
 def node(code, limit=300):
     """What node prints for `code`, in a process group of its own, which is
     stopped whole at the limit: a walk that hangs leaves nothing running. The
@@ -322,7 +329,7 @@ def every_row():
 class WalkCase(unittest.TestCase):
     def each(self, scenarios, check):
         """Runs `scenarios`, and `check(scenario, what it gave)` for each."""
-        for scenario, got in zip(scenarios, run_all(scenarios), strict=True):
+        for scenario, got in pairs(scenarios, run_all(scenarios)):
             with self.subTest(**scenario):
                 check(scenario, got)
 
@@ -755,7 +762,7 @@ class TheJudge(unittest.TestCase):
                             cases.append((slug, browser, {"row": r, "heard": heard, "late": late, "seen": {}, "closed": True, "ended": True},
                                           "right" if ok else "wrong"))
         got = call(WALKS, f"({json.dumps([c[:3] for c in cases])}).map(([slug, browser, r]) => w.rowVerdict(slug, browser, r).verdict)")
-        for case, verdict in zip(cases, got, strict=True):
+        for case, verdict in pairs(cases, got):
             with self.subTest(case=case):
                 self.assertEqual(verdict, case[3])
         self.assertEqual({v for *_, v in cases}, {"right", "wrong"})
@@ -1116,7 +1123,7 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
     def test_no_command_is_early_and_no_words_are_lost(self):
         for more, notes in (({}, 0), ({"slow": True}, 0), ({"noHelp": True}, 1)):
             scenarios = self.every_walk(**more)
-            for sc, got in zip(scenarios, self.walked(scenarios), strict=True):
+            for sc, got in pairs(scenarios, self.walked(scenarios)):
                 with self.subTest(**sc):
                     self.assertEqual(got["early"], [])
                     self.assertEqual(set(got["verdicts"]), {"right"})
@@ -1125,7 +1132,7 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
 
     def test_a_clock_that_ticks_between_two_looks_stops_no_walk(self):
         scenarios = self.every_walk(ticks=True)
-        for sc, got in zip(scenarios, self.walked(scenarios), strict=True):
+        for sc, got in pairs(scenarios, self.walked(scenarios)):
             with self.subTest(**sc):
                 self.assertEqual(set(got["verdicts"]), {"right"})
         # quiet(1, 1) then makes no read at all, as in the first recording.
@@ -1148,7 +1155,7 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
                 scenarios += [(last, "right" if role == role_of(sc["slug"], rows[-1]) else "wrong"),
                               ({**last, "skip": len(rows) + 2}, "right")]
         got = self.walked([sc for sc, _ in scenarios])
-        for (sc, verdict), one in zip(scenarios, got, strict=True):
+        for (sc, verdict), one in pairs(scenarios, got):
             with self.subTest(**sc):
                 self.assertEqual(one["early"], [])
                 self.assertEqual(one["verdicts"], [*["right"] * (len(one["verdicts"]) - 1), verdict])
@@ -1156,7 +1163,7 @@ class EachCommandWaitsUntilVoiceOverHasFinished(unittest.TestCase):
 
     def test_each_wait_left_out_is_caught(self):
         scenarios = [{**sc, "skip": n} for sc in self.every_walk(slow=True) for n in range(1, len(expected()[sc["slug"]]) + 2)]
-        for sc, got in zip(scenarios, self.walked(scenarios), strict=True):
+        for sc, got in pairs(scenarios, self.walked(scenarios)):
             with self.subTest(**sc):
                 self.assertIn(sc["skip"], got["early"])
                 if sc["skip"] >= 2:
