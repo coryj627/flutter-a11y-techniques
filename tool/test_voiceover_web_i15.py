@@ -56,6 +56,13 @@ MIXED = "Claude, Review complete, Orders button"
 SLUGS = ["good-navigation-bar", "bad-order-changes", "bad-no-current", "bad-no-bypass"]
 
 
+def pairs(ones, others):
+    """Each of `ones` with its own of `others`: as many of the one as of the other (zip's `strict` needs Python 3.10)."""
+    ones, others = list(ones), list(others)
+    assert len(ones) == len(others), f"{len(ones)} and {len(others)}"
+    return list(zip(ones, others))
+
+
 def node(script):
     code = f"import * as w from {json.dumps(WALKS)};\n" + script
     out = subprocess.run([NODE, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True, timeout=300)
@@ -567,7 +574,7 @@ class CommandsAndLateSpeech(unittest.TestCase):
                               [slug, row, [*heard, words], [other], "wrong"]]
         got = json.loads(node("console.log(JSON.stringify(%s.map(([s, r, h, l]) => w.lateVerdict(s, r, h, w.judge(s, r, h), l).verdict)));"
                               % json.dumps([c[:4] for c in cases])))
-        for case, verdict in zip(cases, got, strict=True):
+        for case, verdict in pairs(cases, got):
             with self.subTest(case=case):
                 self.assertEqual(verdict, case[4])
 
@@ -691,7 +698,7 @@ def again(rows, mode=None):
 
 def unlike(rows):
     """Those of the rows whose verdict and reason, judged again, are not the ones recorded."""
-    return [(one, got) for one, got in zip(rows, again(rows), strict=True) if [one["was"], one["reason"]] != [got["verdict"], got["reason"]]]
+    return [(one, got) for one, got in pairs(rows, again(rows)) if [one["was"], one["reason"]] != [got["verdict"], got["reason"]]]
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -716,7 +723,7 @@ class TheRecordings(unittest.TestCase):
             self.assertEqual({one["slug"] for one in rows}, set(SLUGS))
             for mode, verdict in ((None, "incomplete"), (BEFORE_READS_WERE_TIMED, "not measured")):
                 with self.subTest(name=name, mode=mode):
-                    got = {(one["slug"], one["row"], one["attempt"]): v["verdict"] for one, v in zip(rows, again(rows, mode), strict=True)}
+                    got = {(one["slug"], one["row"], one["attempt"]): v["verdict"] for one, v in pairs(rows, again(rows, mode))}
                     self.assertEqual({at: v for at, v in got.items() if v != "right"}, {("bad-no-current", "opened", "last"): verdict})
 
     def test_the_old_mode_is_asked_for_by_name_and_only_here(self):
@@ -760,7 +767,7 @@ class TheRecordings(unittest.TestCase):
             for slug in SLUGS:
                 for row, lists in EXPECTED[slug].items():
                     with self.subTest(name=name, slug=slug, row=row):
-                        self.assertEqual({json.dumps(p) for c, p in zip(cases, said, strict=True) if (c["slug"], c["row"]) == (slug, row)}, {json.dumps(one) for one in lists})
+                        self.assertEqual({json.dumps(p) for c, p in pairs(cases, said) if (c["slug"], c["row"]) == (slug, row)}, {json.dumps(one) for one in lists})
 
 
 # A stand-in for Playwright's page, which counts its calls.
@@ -1456,7 +1463,7 @@ class TheWalkItself(WalkCase):
         cases = [[slug, row, heard, before, unread] for slug in SLUGS for row in EXPECTED[slug]
                  for heard, before in (([], hint(slug, row)), ([], HINT), ([], ""), ([hint(slug, row)], HINT), ([hint(slug, row)], ""), ([NOTIFICATION], ""))
                  for unread in (None, 200, 1499, 1500)]
-        right = [c for c, verdict in zip(cases, judge_each(cases), strict=True) if verdict == "right"]
+        right = [c for c, verdict in pairs(cases, judge_each(cases)) if verdict == "right"]
         self.assertEqual({(c[0], c[1], len(c[2])) for c in right}, {("bad-no-current", "opened", 0)})
         self.assertEqual({(c[3] == "", c[4]) for c in right}, {(True, None), (True, 200), (True, 1499), (True, 1500), (False, 200), (False, 1499)})
 
