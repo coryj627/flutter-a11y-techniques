@@ -229,6 +229,9 @@ test.describe('each screen of the app, in reading order', () => {
   // that nobody listed, one with no name, and a plain element that says
   // something. The last is the control: a plain element that says nothing.
   test('control: whatever is put round the bar is a line, unless it says nothing', async ({ page }) => {
+    // As on a Mac, wherever this runs: on Linux the route is named too, and
+    // that is a line round all of these (PLATFORMS above).
+    await report(page, 'MacIntel');
     await openApp(page, 'good-navigation-bar');
     const lines = EXPECTED['good-navigation-bar'](0);
     const at = lines.indexOf('navigation');
