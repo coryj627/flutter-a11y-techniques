@@ -41,7 +41,7 @@ class RunTest(unittest.TestCase):
     def test_all_pass(self):
         code, output = self.run_on(test_good=GOOD, test_voiceover_web_x01=GOOD, test_evidence=GOOD)
         self.assertEqual(code, 0, output)
-        self.assertIn("Ran 9 of 9 tests", output)
+        self.assertIn("Started 9 of 9 tests", output)
         self.assertIn("3 skipped", output)
 
     def test_a_failure_fails_and_is_shown(self):
@@ -57,7 +57,34 @@ class RunTest(unittest.TestCase):
         early = "import os, unittest\nclass C(unittest.TestCase):\n    def test_no(self): os._exit(0)\n"
         code, output = self.run_on(test_good=GOOD, test_early=early)
         self.assertEqual(code, 1, output)
-        self.assertIn("Not every test ran.", output)
+        self.assertIn("Not run: test_early.C.test_no", output)
+
+    def test_a_skip_in_the_set_up_passes_and_is_counted(self):
+        # As GuidepupLogsOneRead (test_voiceover_web_f05) where web_tests/ is not installed.
+        skip = """
+            import unittest
+            {module}
+            class C(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls): {body}
+                def test_one(self): pass
+                def test_two(self): pass
+        """
+        in_class = skip.format(module="", body='raise unittest.SkipTest("not installed")')
+        in_module = skip.format(module='def setUpModule(): raise unittest.SkipTest("not installed")', body="pass")
+        for code in (in_class, in_module):
+            for name in ("test_plain", "test_voiceover_web_x01"):
+                with self.subTest(name, code=code):
+                    status, output = self.run_on(test_good=GOOD, **{name: code})
+                    self.assertEqual(status, 0, output)
+                    self.assertIn("Started 3 of 5 tests", output)
+                    self.assertIn("3 skipped", output)
+
+    def test_an_error_in_the_set_up_fails(self):
+        error = "import unittest\nclass C(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls): 1 / 0\n    def test_no(self): pass\n"
+        code, output = self.run_on(test_good=GOOD, test_error=error)
+        self.assertEqual(code, 1, output)
+        self.assertIn("ZeroDivisionError", output)
 
     def test_a_module_that_does_not_load_fails(self):
         code, output = self.run_on(test_good=GOOD, test_broken="import no_such_module\n")
@@ -73,13 +100,11 @@ class EveryTestIsRunTest(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             classes = python_tests.found(HERE)
         one, rest = python_tests.parts(classes)
-        names = [name for part, _ in one + rest for name in part]
-        self.assertEqual(len(names), len(set(names)))
-        ran = []
-        for name in names:
-            ran += [name] if name.count(".") == 2 else [f"{name}.{test}" for test in classes[name]]
-        self.assertEqual(sorted(ran), sorted(f"{name}.{test}" for name, tests in classes.items() for test in tests))
-        self.assertEqual(sum(count for _, count in one + rest), len(ran))
+        every = [f"{name}.{test}" for name, tests in classes.items() for test in tests]
+        self.assertEqual(sorted(test for _, tests in one + rest for test in tests), sorted(every))
+        for names, tests in one + rest:
+            for test in tests:
+                self.assertTrue(any(f"{test}.".startswith(f"{name}.") for name in names), test)
         self.assertEqual({name.split(".")[0] for name in one[0][0]}, set(python_tests.ONE_LANE))
 
 
