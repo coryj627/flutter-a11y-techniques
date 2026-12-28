@@ -41,7 +41,8 @@ NOTE = "Claude, Review complete, Your run finished group To open the notificatio
 def pairs(ones, others):
     """Each of `ones` with its own of `others`: as many of the one as of the other (zip's `strict` needs Python 3.10)."""
     ones, others = list(ones), list(others)
-    assert len(ones) == len(others), f"{len(ones)} and {len(others)}"
+    if len(ones) != len(others):
+        raise ValueError(f"{len(ones)} and {len(others)}")
     return list(zip(ones, others))
 
 
