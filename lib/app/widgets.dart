@@ -11,6 +11,68 @@ const appName = 'Flutter A11Y Techniques';
 const repoBlobUrl =
     'https://github.com/coryj627/flutter-a11y-techniques/blob/main/';
 
+/// Gives [node] the keyboard's focus as Flutter's default callback does, then,
+/// on a [PageScaffold], scrolls until it is in view. The default scrolls only
+/// towards the end for Tab and only towards the start for Shift+Tab, so on a
+/// page scrolled away from focus the next control gets focus out of sight.
+///
+/// The start last, so that a control taller than the view shows its start.
+/// The pair twice, because a box on the page scrolls before the page does, and
+/// can push the control past the end of the page's view.
+///
+/// For the group in the page's body and the one round the app's Navigator. A
+/// press of Tab goes by the group nearest to focus, so in a group of an
+/// example's own it does what Flutter does by default. That is wanted: the
+/// example shows what Flutter does with its group.
+///
+/// Like the default, it also scrolls a view whose physics keep people from
+/// scrolling it, such as [NeverScrollableScrollPhysics].
+void focusInView(
+  FocusNode node, {
+  ScrollPositionAlignmentPolicy? alignmentPolicy,
+  double? alignment,
+  Duration? duration,
+  Curve? curve,
+}) {
+  FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+    node,
+    alignmentPolicy: alignmentPolicy,
+    alignment: alignment,
+    duration: duration,
+    curve: curve,
+  );
+  // The group round the Navigator also holds the dialogs, sheets and pages
+  // that examples open themselves. Those keep Flutter's default: an example
+  // shows what its widgets do by themselves.
+  if (node.context!.findAncestorWidgetOfExactType<PageScaffold>() == null) {
+    return;
+  }
+  // A tab's panel or a slide that is on its way must not be pulled back, so
+  // while one moves this stops at the default. The page's own view, the
+  // outermost, may move: Page Down animates it.
+  var view = Scrollable.maybeOf(node.context!);
+  while (view != null) {
+    final outer = Scrollable.maybeOf(view.context);
+    if (outer != null && view.position.isScrollingNotifier.value) {
+      return;
+    }
+    view = outer;
+  }
+  for (final edge in const [
+    ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+    ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+  ]) {
+    Scrollable.ensureVisible(
+      node.context!,
+      alignmentPolicy: edge,
+      duration: duration ?? Duration.zero,
+      curve: curve ?? Curves.ease,
+    );
+  }
+}
+
 /// A screen with a title that is exposed as the page title (WCAG 2.4.2) and
 /// a scrolling body that reflows within a readable width.
 class PageScaffold extends StatelessWidget {
@@ -71,6 +133,9 @@ class PageScaffold extends StatelessWidget {
               // them (docs/flutter-limitations.md, FL-422). A group is
               // placed by its own rectangle, which is the view's.
               child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: focusInView,
+                ),
                 child: SingleChildScrollView(
                   primary: primary,
                   padding: const EdgeInsets.symmetric(vertical: 16),

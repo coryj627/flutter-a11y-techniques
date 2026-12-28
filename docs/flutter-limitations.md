@@ -13328,7 +13328,7 @@ yet), **Fixed in x.y** (verified on that version).
   (`docs/evidence/probes/i14/web7.txt`), on the Android emulator and in the
   iOS simulator with the default put back in I14's examples
   (`docs/evidence/probes/i14/default_policy_phones.txt`), and on this app's
-  own page layout in a widget test as macOS
+  own page layout, before it had the callback, in a widget test as macOS
   (`docs/evidence/probes/i14/page_tab_after_scroll.txt`). Found by I14's
   Android test at 320 by 640, which did not find focus on the next button.
   Framework source read: `widgets/focus_traversal.dart`,
@@ -13378,9 +13378,16 @@ yet), **Fixed in x.y** (verified on that version).
   scrolled box from outside, and on the page's group alone it does not
   help between two controls in the box (I14's widget tests "FL-826").
 - In this app: I14's two examples have it on their own groups, where it
-  also scrolls the page round the box.
-  `PageScaffold`, the page round every example, does not, so focus that
-  comes into a scrolled box from outside is not covered here.
+  also scrolls the page round the box. The app has one like it (`focusInView`
+  in `lib/app/widgets.dart`) on the group in the body of `PageScaffold`, the
+  page round every example, and on a group round its `Navigator`, for focus
+  that comes from the app bar or goes round. It keeps Flutter's default in
+  three cases: between controls in a group that an example has of its own;
+  on the dialogs and screens that examples open, which are not on a
+  `PageScaffold`; and while a view inside the page is moving, because the
+  pair pulled back a tab's panel or a slide on its way. Asserted by
+  `test/app/page_scaffold_tab_test.dart`. Tab about 20 ms after a Page Down,
+  while the page itself is moving, still ends out of sight.
 - Not run: other browsers; a wheel on the phones, where the box was
   scrolled with the keys and the row with taps on its track; the arrow
   keys, which move focus by direction and use the same callback.

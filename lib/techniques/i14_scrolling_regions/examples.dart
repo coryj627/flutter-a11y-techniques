@@ -143,7 +143,7 @@ ButtonStyle ringed(ColorScheme colors, {BorderSide? side}) => ButtonStyle(
 ///
 /// For `requestFocusCallback` of a [FocusTraversalGroup]'s policy: on the
 /// group round the page, and on every group inside it. The page round these
-/// examples is the app's own and does not have it.
+/// examples is the app's own, and has one like it.
 void focusInView(
   FocusNode node, {
   ScrollPositionAlignmentPolicy? alignmentPolicy,
