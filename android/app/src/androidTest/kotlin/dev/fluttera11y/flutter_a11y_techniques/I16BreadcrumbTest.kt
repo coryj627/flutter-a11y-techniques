@@ -20,6 +20,8 @@ import org.junit.runner.RunWith
 private val PAGES = listOf("Home", "Garden", "Watering cans")
 private val PAGE_TEXTS = listOf("Everything for a small garden.", "Tools, pots and seeds.", "Three cans are in stock.")
 
+private const val LIST = "android.widget.ListView"
+
 private val i16Titles = linkedMapOf(
     "good-material" to "Trail of text buttons",
     "good-cupertino" to "Trail of Cupertino buttons",
@@ -46,10 +48,14 @@ class I16BreadcrumbTest : TechniqueTest("I16") {
     private fun label(n: AccessibilityNodeInfo) =
         n.name().ifEmpty { n.text?.toString().orEmpty() }.replace("\n", " ")
 
-    /** The nodes with a name, in the tree's order: class, name, and whether it is selected, a heading or clickable. */
-    private fun screen(): List<String> = everywhere().filter { label(it).isNotEmpty() }.map {
+    /**
+     * The nodes with a name, and each list, which has none, in the tree's
+     * order: class, name if any, and whether it is selected, a heading or
+     * clickable.
+     */
+    private fun screen(): List<String> = everywhere().filter { label(it).isNotEmpty() || it.type() == LIST }.map {
         listOfNotNull(
-            it.type().substringAfterLast('.'), label(it),
+            it.type().substringAfterLast('.'), label(it).ifEmpty { null },
             "selected".takeIf { _ -> it.isSelected }, "heading".takeIf { _ -> it.isHeading },
             "clickable".takeIf { _ -> it.isClickable },
         ).joinToString(" | ")
@@ -99,7 +105,7 @@ class I16BreadcrumbTest : TechniqueTest("I16") {
         // Separators are not in the tree. The top page has no trail.
         val trail = if (i == 0) emptyList() else
             // The defect of bad-no-landmark: the name is nowhere.
-            (if (slug == "bad-no-landmark") emptyList() else listOf("View | Breadcrumb")) +
+            (if (slug == "bad-no-landmark") emptyList() else listOf("View | Breadcrumb")) + "ListView" +
                 PAGES.take(i).map { "Button | $it | clickable" } + current
         return listOf("Button | Back | clickable", "View | ${PAGES[i]} | heading") + trail + "View | ${PAGE_TEXTS[i]}"
     }
