@@ -1,0 +1,126 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_test.dart.txt): the
+// semantics nodes of every fixture, its Tab stops, what the arrow and page
+// keys do to it, and what the buttons do.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String nodes(WidgetTester t) {
+  final out = StringBuffer();
+  void visit(SemanticsNode n, int depth) {
+    final d = n.getSemanticsData();
+    final actions = [
+      for (final a in SemanticsAction.values)
+        if (d.hasAction(a)) a.name,
+    ];
+    final flags = d.flagsCollection.toStrings();
+    final r = n.rect;
+    final scroll = d.scrollPosition == null
+        ? ''
+        : ' scroll=${d.scrollPosition!.round()}/${d.scrollExtentMax?.toStringAsFixed(0)} children=${d.scrollChildCount} index=${d.scrollIndex}';
+    out.writeln(
+      '${'  ' * depth}"${d.label.replaceAll('\n', '\\n')}" ${r.width.round()}x${r.height.round()} $flags $actions$scroll${d.identifier.isEmpty ? '' : ' id=${d.identifier}'}',
+    );
+    if (n.mergeAllDescendantsIntoThisNode) return;
+    for (final c in n.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      visit(c, depth + 1);
+    }
+  }
+
+  visit(
+    t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+    0,
+  );
+  return out.toString();
+}
+
+String line(WidgetTester t, String id, String name) =>
+    t.widget<Text>(find.textContaining('$id $name:')).data!;
+String state(WidgetTester t, String id) =>
+    '${line(t, id, 'focus')} | ${line(t, id, 'pixels')} | ${line(t, id, 'log')}';
+
+void main() {
+  const only = String.fromEnvironment('only');
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys.where(
+      (k) => only.isEmpty || only.split(',').contains(k),
+    )) {
+      testWidgets('$id ${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(MaterialApp(home: FixtureScreen(id: id)));
+        await tester.pumpAndSettle();
+        debugPrint('==== $id ${fixtures[id]!.$1} ${platform.name}');
+        if (platform == TargetPlatform.android) debugPrint(nodes(tester));
+        final stops = <String>[];
+        for (var i = 0; i < 8; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          stops.add(line(tester, id, 'focus').split(': ').last);
+        }
+        debugPrint('$id ${platform.name} Tab stops: ${stops.join(' > ')}');
+        for (var i = 0; i < 12; i++) {
+          if (RegExp('save0|focus: _?FocusNode|InkWell')
+              .hasMatch(line(tester, id, 'focus')))
+            break;
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+        }
+        debugPrint('$id ${platform.name} on: ${state(tester, id)}');
+        for (final key in [
+          LogicalKeyboardKey.enter,
+          LogicalKeyboardKey.arrowRight,
+          LogicalKeyboardKey.pageDown,
+        ]) {
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          debugPrint(
+            '$id ${platform.name} ${key.keyLabel}: ${state(tester, id)}',
+          );
+        }
+        final save = find.byKey(ValueKey('$id-save0'));
+        if (save.evaluate().isNotEmpty) {
+          final had = line(tester, id, 'log');
+          final box = tester.renderObject<RenderBox>(save);
+          await tester.tapAt(box.localToGlobal(box.size.center(Offset.zero)));
+          await tester.pumpAndSettle();
+          debugPrint(
+            '$id ${platform.name} a tap on Save 0 at ${box.localToGlobal(box.size.center(Offset.zero))}: $had -> ${line(tester, id, 'log')}',
+          );
+        }
+        for (final (name, times) in [('next', 6), ('previous', 6)]) {
+          final b = find.byKey(ValueKey('$id-$name'));
+          if (b.evaluate().isEmpty) continue;
+          for (var i = 0; i < times; i++) {
+            await tester.tap(b);
+            await tester.pumpAndSettle();
+            debugPrint(
+              '$id ${platform.name} $name ${i + 1}: ${state(tester, id)}',
+            );
+            if (i == 1) {
+              final on = <String>[];
+              for (var n = 0; n < 6; n++) {
+                await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+                await tester.pumpAndSettle();
+                on.add(line(tester, id, 'focus').split(': ').last);
+              }
+              debugPrint(
+                '$id ${platform.name} after $name 2, Tab: ${on.join(' > ')}; ${line(tester, id, 'pixels')}',
+              );
+            }
+          }
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

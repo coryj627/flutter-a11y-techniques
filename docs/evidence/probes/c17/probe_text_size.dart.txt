@@ -1,0 +1,89 @@
+// C17 probe (throwaway; kept as docs/evidence/probes/c17/probe_text_size.dart.txt).
+//
+// The app as it is, opened on one C17 example. Three seconds after the start
+// it shows the five slides one after the other and logs, for each, one line
+// from the render tree, prefixed "C17SIZE":
+//
+//   C17SIZE screen <w>x<h> s14=<..> s176=<..>
+//     what the platform's text scaler makes of 14 and of 176
+//   C17SIZE slide <n> view=<h> text=<needs>/<has> scrolls=<h> <FITS|CUT>
+//     the height of the carousel's view; the height that the slide's text
+//     needs at its width and the height it was given; how far the slide's
+//     own scroll view goes, or "no". Of the paragraphs in a slide the one
+//     that lacks most is shown. CUT: it has less than it needs, or ends
+//     below the view, and nothing scrolls it there.
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+import 'app/app.dart';
+import 'catalog/registry.dart';
+import 'techniques/all_techniques.dart';
+
+void main() {
+  runApp(
+    A11yTechniquesApp(
+      registry: TechniqueRegistry(allTechniques),
+      platform: currentAppPlatform(),
+    ),
+  );
+  Future<void>.delayed(const Duration(seconds: 3), _measure);
+}
+
+List<Element> _under(Element root, bool Function(Widget) test) {
+  final found = <Element>[];
+  void visit(Element e) {
+    if (test(e.widget)) found.add(e);
+    e.visitChildren(visit);
+  }
+
+  root.visitChildren(visit);
+  return found;
+}
+
+Rect _rect(RenderBox box) => box.localToGlobal(Offset.zero) & box.size;
+
+Future<void> _measure() async {
+  final view = _under(
+    WidgetsBinding.instance.rootElement!,
+    (w) => w is PageView || w is CarouselView,
+  ).single;
+  final scaler = MediaQuery.textScalerOf(view);
+  final screen = MediaQuery.sizeOf(view);
+  debugPrint(
+    'C17SIZE screen ${screen.width.toStringAsFixed(0)}x${screen.height.toStringAsFixed(0)} '
+    's14=${scaler.scale(14).toStringAsFixed(1)} s176=${scaler.scale(176).toStringAsFixed(1)}',
+  );
+  for (var n = 0; n < 5; n++) {
+    final box = _rect(view.renderObject! as RenderBox);
+    switch (view.widget) {
+      case PageView(:final controller):
+        controller!.jumpToPage(n);
+      case CarouselView(:final controller):
+        controller!.jumpTo(n * box.width);
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final inner = _under(view, (w) => w is Scrollable)
+        .map((e) => (e as StatefulElement).state as ScrollableState)
+        .where((s) => s.position.axis == Axis.vertical)
+        .where((s) => _rect(s.context.findRenderObject()! as RenderBox).overlaps(box.deflate(1)))
+        .map((s) => s.position.maxScrollExtent)
+        .firstOrNull;
+    final texts = [
+      for (final e in _under(view, (w) => w is RichText))
+        if (e.renderObject! case final RenderParagraph p when _rect(p).overlaps(box.deflate(1)))
+          (
+            needs: p.getMaxIntrinsicHeight(p.size.width),
+            has: p.size.height,
+            below: _rect(p).top + p.getMaxIntrinsicHeight(p.size.width) - box.bottom - (inner ?? 0),
+          ),
+    ]..sort((a, b) => (b.needs - b.has).compareTo(a.needs - a.has));
+    final worst = texts.first;
+    final cut = texts.any((t) => t.needs > t.has || t.below > 0);
+    debugPrint(
+      'C17SIZE slide ${n + 1} view=${box.height.toStringAsFixed(1)} '
+      'text=${worst.needs.toStringAsFixed(1)}/${worst.has.toStringAsFixed(1)} '
+      'scrolls=${inner?.toStringAsFixed(1) ?? 'no'} ${cut ? 'CUT' : 'FITS'}',
+    );
+  }
+  debugPrint('C17SIZE end');
+}

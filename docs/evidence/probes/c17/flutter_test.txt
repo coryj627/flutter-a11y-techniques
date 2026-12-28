@@ -1,0 +1,1228 @@
+00:00 +0: c01 android
+==== c01 CarouselView default, slides of text android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c01 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c01" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c01-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [isFocusable] [tap, focus]
+          "After c01" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c01-after
+          "c01 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c01-focus
+          "c01 pixels: 0.0" 368x20 [] [] id=c01-pixels
+          "c01 log: " 368x20 [] [] id=c01-log
+
+c01 android Tab stops: c01-before > FocusNode > FocusNode > c01-after > c01-before > FocusNode > FocusNode > c01-after
+c01 android on: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+c01 android Enter: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+c01 android Arrow Right: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+c01 android Page Down: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+00:00 +1: c02 android
+==== c02 CarouselView default, a Save button in each slide android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c02 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c02" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c02-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [isFocusable] [tap, focus]
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c02-save0
+          "After c02" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c02-after
+          "c02 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c02-focus
+          "c02 pixels: 0.0" 368x20 [] [] id=c02-pixels
+          "c02 log: " 368x20 [] [] id=c02-log
+
+c02 android Tab stops: c02-before > FocusNode > c02-after > c02-save1 > FocusNode > c02-save0 > c02-before > FocusNode
+c02 android on: c02 focus: FocusNode | c02 pixels: 0.0 | c02 log: 
+c02 android Enter: c02 focus: FocusNode | c02 pixels: 0.0 | c02 log: 
+c02 android Arrow Right: c02 focus: c02-save1 | c02 pixels: 0.0 | c02 log: 
+c02 android Page Down: c02 focus: c02-save1 | c02 pixels: 0.0 | c02 log: 
+c02 android a tap on Save 0 at Offset(168.5, 148.0): c02 log:  -> c02 log: 
+00:00 +2: c03 android
+==== c03 CarouselView enableSplash: false, Save android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c03 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c03" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c03-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c03-save0
+          "After c03" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c03-after
+          "c03 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c03-focus
+          "c03 pixels: 0.0" 368x20 [] [] id=c03-pixels
+          "c03 log: " 368x20 [] [] id=c03-log
+
+c03 android Tab stops: c03-before > c03-after > c03-save1 > c03-save0 > c03-before > c03-after > c03-save1 > c03-save0
+c03 android on: c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+c03 android Enter: c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: save 0
+c03 android Arrow Right: c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: save 0
+c03 android Page Down: c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: save 0
+c03 android a tap on Save 0 at Offset(168.5, 148.0): c03 log: save 0 -> c03 log: save 0, save 0
+00:00 +3: c04 android
+==== c04 CarouselView enableSplash: false with onTap android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c04 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c04" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c04-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] [tap]
+          "After c04" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c04-after
+          "c04 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c04-focus
+          "c04 pixels: 0.0" 368x20 [] [] id=c04-pixels
+          "c04 log: " 368x20 [] [] id=c04-log
+
+c04 android Tab stops: c04-before > c04-after > c04-before > c04-after > c04-before > c04-after > c04-before > c04-after
+c04 android on: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: 
+c04 android Enter: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: after
+c04 android Arrow Right: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: after
+c04 android Page Down: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: after
+00:00 +4: c05 android
+==== c05 Control: a sideways ListView of ListTiles with onTap android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c05 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c05" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c05-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/1132 children=5 index=0
+              "Soup" 300x120 [isButton, hasEnabledState, isEnabled, isFocusable, hasSelectedState] [tap, focus]
+              "Omelette" 68x120 [isButton, hasEnabledState, isEnabled, isFocusable, hasSelectedState] [tap, focus]
+              "Chilli" 18x120 [isButton, hasEnabledState, isEnabled, isHidden, isFocusable, hasSelectedState] [tap, focus]
+          "After c05" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c05-after
+          "c05 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c05-focus
+          "c05 pixels: 0.0" 368x20 [] [] id=c05-pixels
+          "c05 log: " 368x20 [] [] id=c05-log
+
+c05 android Tab stops: c05-before > FocusNode > FocusNode > FocusNode > FocusNode > FocusNode > c05-after > c05-before
+c05 android on: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: 
+c05 android Enter: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: tap 2
+c05 android Arrow Right: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: tap 2
+c05 android Page Down: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: tap 2
+00:01 +5: c06 android
+==== c06 PageView default, Save android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c06 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c06" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c06-before
+          "" 368x120 [] []
+            "" 368x120 [] [scrollLeft] scroll=0/1472 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c06-save0
+          "After c06" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c06-after
+          "c06 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c06-focus
+          "c06 pixels: 0.0" 368x20 [] [] id=c06-pixels
+          "c06 log: " 368x20 [] [] id=c06-log
+
+c06 android Tab stops: c06-before > c06-save0 > c06-after > c06-before > c06-save0 > c06-after > c06-before > c06-save0
+c06 android on: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+c06 android Enter: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+c06 android Arrow Right: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+c06 android Page Down: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+c06 android a tap on Save 0 at Offset(164.5, 144.0): c06 log: save 0 -> c06 log: save 0, save 0
+00:01 +6: c07 android
+==== c07 PageView allowImplicitScrolling, Save android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c07 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c07" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c07-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/1472 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c07-save0
+              "Omelette" 368x120 [isHidden] []
+                "Save Omelette" 207x48 [isButton, hasEnabledState, isEnabled, isHidden, isFocusable] [tap, focus] id=c07-save1
+          "After c07" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c07-after
+          "c07 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c07-focus
+          "c07 pixels: 0.0" 368x20 [] [] id=c07-pixels
+          "c07 log: " 368x20 [] [] id=c07-log
+
+c07 android Tab stops: c07-before > c07-save0 > c07-save1 > c07-save2 > c07-save3 > c07-save4 > c07-after > c07-before
+c07 android on: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4
+c07 android Enter: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4, before
+c07 android Arrow Right: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4, before
+c07 android Page Down: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4, before
+00:01 +7: c08 android
+==== c08 Control: a Column holding every slide android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c08 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x468 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c08" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-before
+          "Soup" 57x20 [] []
+          "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-save0
+          "Omelette" 114x20 [] []
+          "Save Omelette" 207x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-save1
+          "Chilli" 86x20 [] []
+          "Save Chilli" 179x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-save2
+          "Pasta" 71x20 [] []
+          "Save Pasta" 165x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-save3
+          "Crumble" 100x20 [] []
+          "Save Crumble" 193x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-save4
+          "After c08" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c08-after
+          "c08 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c08-focus
+          "c08 pixels: 0.0" 368x20 [] [] id=c08-pixels
+          "c08 log: " 368x20 [] [] id=c08-log
+
+c08 android Tab stops: c08-before > c08-save0 > c08-save1 > c08-save2 > c08-save3 > c08-save4 > c08-after > c08-before
+c08 android on: c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+c08 android Enter: c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: save 0
+c08 android Arrow Right: c08 focus: c08-save1 | c08 pixels: 0.0 | c08 log: save 0
+c08 android Page Down: c08 focus: c08-save1 | c08 pixels: 0.0 | c08 log: save 0
+c08 android a tap on Save 0 at Offset(164.5, 144.0): c08 log: save 0 -> c08 log: save 0, save 0
+00:01 +8: c09 android
+==== c09 TabPageSelector and TabPageSelectorIndicator android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c09 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x268 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c09" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c09-before
+          "Tab 2 of 5" 100x20 [] []
+          "After c09" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c09-after
+          "c09 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c09-focus
+          "c09 pixels: 0.0" 368x20 [] [] id=c09-pixels
+          "c09 log: " 368x20 [] [] id=c09-log
+
+c09 android Tab stops: c09-before > c09-after > c09-before > c09-after > c09-before > c09-after > c09-before > c09-after
+c09 android on: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: 
+c09 android Enter: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: after
+c09 android Arrow Right: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: after
+c09 android Page Down: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: after
+00:01 +9: c10 android
+==== c10 Control: a sideways SingleChildScrollView of the slides, no snapping android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c10 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c10" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c10-before
+          "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/1132 children=null index=null
+            "Soup" 57x20 [] []
+            "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c10-save0
+            "Omelette" 60x20 [] []
+            "Save Omelette" 68x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c10-save1
+            "Chilli" 86x20 [isHidden] []
+            "Save Chilli" 179x48 [isButton, hasEnabledState, isEnabled, isHidden, isFocusable] [tap, focus] id=c10-save2
+            "Pasta" 71x20 [isHidden] []
+            "Save Pasta" 165x48 [isButton, hasEnabledState, isEnabled, isHidden, isFocusable] [tap, focus] id=c10-save3
+            "Crumble" 100x20 [isHidden] []
+            "Save Crumble" 193x48 [isButton, hasEnabledState, isEnabled, isHidden, isFocusable] [tap, focus] id=c10-save4
+          "After c10" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c10-after
+          "c10 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c10-focus
+          "c10 pixels: 0.0" 368x20 [] [] id=c10-pixels
+          "c10 log: " 368x20 [] [] id=c10-log
+
+c10 android Tab stops: c10-before > c10-save0 > c10-save1 > c10-save2 > c10-save3 > c10-save4 > c10-after > c10-before
+c10 android on: c10 focus: c10-save0 | c10 pixels: 1025.2 | c10 log: 
+c10 android Enter: c10 focus: c10-save0 | c10 pixels: 1025.2 | c10 log: save 0
+c10 android Arrow Right: c10 focus: c10-save1 | c10 pixels: 1025.2 | c10 log: save 0
+c10 android Page Down: c10 focus: c10-save1 | c10 pixels: 1025.2 | c10 log: save 0
+c10 android a tap on Save 0 at Offset(-860.7, 180.0): c10 log: save 0 -> c10 log: save 0
+00:01 +10: c11 android
+==== c11 CarouselView infinite, animateToItem by the buttons android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c11 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c11" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c11-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c11-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c11-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c11-live
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollRight, scrollToOffset] scroll=1840/Infinity children=null index=5
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c11-save0
+          "After c11" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c11-after
+          "c11 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c11-focus
+          "c11 pixels: 0.0" 368x20 [] [] id=c11-pixels
+          "c11 log: " 368x20 [] [] id=c11-log
+
+c11 android Tab stops: c11-before > c11-previous > c11-next > c11-after > c11-save1 > c11-save0 > c11-before > c11-previous
+c11 android on: c11 focus: c11-save0 | c11 pixels: 1840.0 | c11 log: 
+c11 android Enter: c11 focus: c11-save0 | c11 pixels: 1840.0 | c11 log: save 0
+c11 android Arrow Right: c11 focus: c11-save1 | c11 pixels: 1840.0 | c11 log: save 0
+c11 android Page Down: c11 focus: c11-save1 | c11 pixels: 1840.0 | c11 log: save 0
+c11 android a tap on Save 0 at Offset(168.5, 216.0): c11 log: save 0 -> c11 log: save 0, save 0
+c11 android next 1: c11 focus: c11-save1 | c11 pixels: 2208.0 | c11 log: save 0, save 0, index 1
+c11 android next 2: c11 focus: c11-after | c11 pixels: 2576.0 | c11 log: save 0, save 0, index 1, index 2
+c11 android after next 2, Tab: c11-save3 > c11-save2 > c11-before > c11-previous > c11-next > c11-after; c11 pixels: 2576.0
+c11 android next 3: c11 focus: c11-after | c11 pixels: 2944.0 | c11 log: save 0, save 0, index 1, index 2, index 3
+c11 android next 4: c11 focus: c11-after | c11 pixels: 3312.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4
+c11 android next 5: c11 focus: c11-after | c11 pixels: 3680.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0
+c11 android next 6: c11 focus: c11-after | c11 pixels: 4048.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1
+c11 android previous 1: c11 focus: c11-after | c11 pixels: 5520.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0
+c11 android previous 2: c11 focus: c11-after | c11 pixels: 6992.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4
+c11 android after previous 2, Tab: c11-save0 > c11-save4 > c11-before > c11-previous > c11-next > c11-after; c11 pixels: 6992.0
+c11 android previous 3: c11 focus: c11-after | c11 pixels: 8464.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3
+c11 android previous 4: c11 focus: c11-after | c11 pixels: 9936.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3, index 0, index 1, index 2
+c11 android previous 5: c11 focus: c11-after | c11 pixels: 11408.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3, index 0, index 1, index 2, index 4, index 0, index 1
+c11 android previous 6: c11 focus: c11-after | c11 pixels: 12880.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3, index 0, index 1, index 2, index 4, index 0, index 1, index 3, index 4, index 0
+00:01 +11: c12 android
+==== c12 CarouselView, live text set from onIndexChanged, 5 to 1 by animateToItem android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c12 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c12" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c12-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c12-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c12-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c12-live
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c12-save0
+          "After c12" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c12-after
+          "c12 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c12-focus
+          "c12 pixels: 0.0" 368x20 [] [] id=c12-pixels
+          "c12 log: " 368x20 [] [] id=c12-log
+
+c12 android Tab stops: c12-before > c12-previous > c12-next > c12-after > c12-save1 > c12-save0 > c12-before > c12-previous
+c12 android on: c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log: 
+c12 android Enter: c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log: save 0
+c12 android Arrow Right: c12 focus: c12-save1 | c12 pixels: 0.0 | c12 log: save 0
+c12 android Page Down: c12 focus: c12-save1 | c12 pixels: 0.0 | c12 log: save 0
+c12 android a tap on Save 0 at Offset(168.5, 216.0): c12 log: save 0 -> c12 log: save 0, save 0
+c12 android next 1: c12 focus: c12-save1 | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1
+c12 android next 2: c12 focus: c12-after | c12 pixels: 736.0 | c12 log: save 0, save 0, index 1, index 2
+c12 android after next 2, Tab: c12-save3 > c12-save2 > c12-before > c12-previous > c12-next > c12-after; c12 pixels: 736.0
+c12 android next 3: c12 focus: c12-after | c12 pixels: 1104.0 | c12 log: save 0, save 0, index 1, index 2, index 3
+c12 android next 4: c12 focus: c12-after | c12 pixels: 1472.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4
+c12 android next 5: c12 focus: c12-after | c12 pixels: 0.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0
+c12 android next 6: c12 focus: c12-after | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1
+c12 android previous 1: c12 focus: c12-after | c12 pixels: 0.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0
+c12 android previous 2: c12 focus: c12-after | c12 pixels: 736.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2
+c12 android after previous 2, Tab: c12-save3 > c12-save2 > c12-before > c12-previous > c12-next > c12-after; c12 pixels: 736.0
+c12 android previous 3: c12 focus: c12-after | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 1
+c12 android previous 4: c12 focus: c12-after | c12 pixels: 0.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 1, index 0
+c12 android previous 5: c12 focus: c12-after | c12 pixels: 736.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 1, index 0, index 1, index 2
+c12 android previous 6: c12 focus: c12-after | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 1, index 0, index 1, index 2, index 1
+00:02 +12: c13 android
+==== c13 PageView, live text set from onPageChanged, 5 to 1 by animateToPage android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c13 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c13" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c13-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c13-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c13-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c13-live
+          "" 368x120 [] []
+            "" 368x120 [] [scrollLeft] scroll=0/1472 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c13-save0
+          "After c13" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c13-after
+          "c13 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c13-focus
+          "c13 pixels: 0.0" 368x20 [] [] id=c13-pixels
+          "c13 log: " 368x20 [] [] id=c13-log
+
+c13 android Tab stops: c13-before > c13-previous > c13-next > c13-save0 > c13-after > c13-before > c13-previous > c13-next
+c13 android on: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: 
+c13 android Enter: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: save 0
+c13 android Arrow Right: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: save 0
+c13 android Page Down: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: save 0
+c13 android a tap on Save 0 at Offset(164.5, 212.0): c13 log: save 0 -> c13 log: save 0, save 0
+c13 android next 1: c13 focus: c13-next | c13 pixels: 368.0 | c13 log: save 0, save 0, page 1
+c13 android next 2: c13 focus: c13-next | c13 pixels: 736.0 | c13 log: save 0, save 0, page 1, page 2
+c13 android after next 2, Tab: c13-save2 > c13-after > c13-before > c13-previous > c13-next > c13-save2; c13 pixels: 736.0
+c13 android next 3: c13 focus: c13-next | c13 pixels: 1104.0 | c13 log: save 0, save 0, page 1, page 2, page 3
+c13 android next 4: c13 focus: c13-next | c13 pixels: 1472.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4
+c13 android next 5: c13 focus: c13-next | c13 pixels: 0.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0
+c13 android next 6: c13 focus: c13-next | c13 pixels: 368.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1
+c13 android previous 1: c13 focus: c13-next | c13 pixels: 0.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0
+c13 android previous 2: c13 focus: c13-next | c13 pixels: 1472.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4
+c13 android after previous 2, Tab: c13-save4 > c13-after > c13-before > c13-previous > c13-next > c13-save4; c13 pixels: 1472.0
+c13 android previous 3: c13 focus: c13-next | c13 pixels: 1104.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3
+c13 android previous 4: c13 focus: c13-next | c13 pixels: 736.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3, page 2
+c13 android previous 5: c13 focus: c13-next | c13 pixels: 368.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3, page 2, page 1
+c13 android previous 6: c13 focus: c13-next | c13 pixels: 0.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3, page 2, page 1, page 0
+00:02 +13: c14 android
+==== c14 c03, no snapping android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c14 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c14" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c14-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c14-save0
+          "After c14" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c14-after
+          "c14 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c14-focus
+          "c14 pixels: 0.0" 368x20 [] [] id=c14-pixels
+          "c14 log: " 368x20 [] [] id=c14-log
+
+c14 android Tab stops: c14-before > c14-after > c14-save1 > c14-save0 > c14-before > c14-after > c14-save1 > c14-save0
+c14 android on: c14 focus: c14-save0 | c14 pixels: 4.0 | c14 log: 
+c14 android Enter: c14 focus: c14-save0 | c14 pixels: 4.0 | c14 log: save 0
+c14 android Arrow Right: c14 focus: c14-save1 | c14 pixels: 4.0 | c14 log: save 0
+c14 android Page Down: c14 focus: c14-save1 | c14 pixels: 4.0 | c14 log: save 0
+c14 android a tap on Save 0 at Offset(168.5, 148.0): c14 log: save 0 -> c14 log: save 0, save 0
+00:02 +14: c15 android
+==== c15 Slide named by Semantics(label:) round the scroll view, title a heading android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c15 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x388 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c15" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c15-before
+          "" 368x160 [] []
+            "" 368x160 [] [scrollLeft] scroll=0/1472 children=null index=0
+              "" 368x160 [] []
+                "Soup" 368x160 [] []
+                  "" 368x160 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+                    "Soup" 57x20 [] []
+                    "Ready in 30 minutes." 285x20 [] []
+                    "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus]
+          "After c15" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c15-after
+          "c15 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c15-focus
+          "c15 pixels: 0.0" 368x20 [] [] id=c15-pixels
+          "c15 log: " 368x20 [] [] id=c15-log
+
+c15 android Tab stops: c15-before > FocusNode > c15-after > c15-before > FocusNode > c15-after > c15-before > FocusNode
+c15 android on: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: 
+c15 android Enter: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: save 0
+c15 android Arrow Right: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: save 0
+c15 android Page Down: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: save 0
+00:02 +15: c16 android
+==== c16 Control: a live text beside a button that scrolls nothing android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c16 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x296 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c16" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c16-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c16-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c16-next
+          "Slide 1 of 5" 171x20 [isLiveRegion] [] id=c16-live
+          "After c16" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c16-after
+          "c16 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c16-focus
+          "c16 pixels: 0.0" 368x20 [] [] id=c16-pixels
+          "c16 log: " 368x20 [] [] id=c16-log
+
+c16 android Tab stops: c16-before > c16-previous > c16-next > c16-after > c16-before > c16-previous > c16-next > c16-after
+c16 android on: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: 
+c16 android Enter: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android Arrow Right: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android Page Down: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android next 1: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android next 2: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android after next 2, Tab: c16-before > c16-previous > c16-next > c16-after > c16-before > c16-previous; c16 pixels: 0.0
+c16 android next 3: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 android next 4: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 android next 5: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 android next 6: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 android previous 1: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 android previous 2: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 android after previous 2, Tab: c16-next > c16-after > c16-before > c16-previous > c16-next > c16-after; c16 pixels: 0.0
+c16 android previous 3: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android previous 4: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android previous 5: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 android previous 6: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+00:02 +16: c17 android
+==== c17 CarouselView.builder with onTap and enableSplash android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c17 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c17" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] []
+          "After c17" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-after
+          "c17 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c17-focus
+          "c17 pixels: 0.0" 368x20 [] [] id=c17-pixels
+          "c17 log: " 368x20 [] [] id=c17-log
+
+c17 android Tab stops: c17-before > c17-after > c17-before > c17-after > c17-before > c17-after > c17-before > c17-after
+c17 android on: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: 
+c17 android Enter: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: after
+c17 android Arrow Right: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: after
+c17 android Page Down: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: after
+00:02 +17: c18 android
+==== c18 CarouselView(itemExtent: infinity) enableSplash: false, Save android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c18 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c18" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c18-before
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/1472 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c18-save0
+          "After c18" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c18-after
+          "c18 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c18-focus
+          "c18 pixels: 0.0" 368x20 [] [] id=c18-pixels
+          "c18 log: " 368x20 [] [] id=c18-log
+
+c18 android Tab stops: c18-before > c18-save0 > c18-after > c18-before > c18-save0 > c18-after > c18-before > c18-save0
+c18 android on: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+c18 android Enter: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: save 0
+c18 android Arrow Right: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: save 0
+c18 android Page Down: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: save 0
+c18 android a tap on Save 0 at Offset(168.5, 148.0): c18 log: save 0 -> c18 log: save 0, save 0
+00:03 +18: c19 android
+==== c19 c03 with ExcludeFocus round every slide but the one shown, and buttons android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c19 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c19" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c19-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c19-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c19-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c19-live
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c19-save0
+          "After c19" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c19-after
+          "c19 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c19-focus
+          "c19 pixels: 0.0" 368x20 [] [] id=c19-pixels
+          "c19 log: " 368x20 [] [] id=c19-log
+
+c19 android Tab stops: c19-before > c19-previous > c19-next > c19-save0 > c19-after > c19-before > c19-previous > c19-next
+c19 android on: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: 
+c19 android Enter: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: save 0
+c19 android Arrow Right: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: save 0
+c19 android Page Down: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: save 0
+c19 android a tap on Save 0 at Offset(168.5, 216.0): c19 log: save 0 -> c19 log: save 0, save 0
+c19 android next 1: c19 focus: c19-next | c19 pixels: 368.0 | c19 log: save 0, save 0, index 1
+c19 android next 2: c19 focus: c19-next | c19 pixels: 736.0 | c19 log: save 0, save 0, index 1, index 2
+c19 android after next 2, Tab: c19-save2 > c19-after > c19-before > c19-previous > c19-next > c19-save2; c19 pixels: 736.0
+c19 android next 3: c19 focus: c19-next | c19 pixels: 1104.0 | c19 log: save 0, save 0, index 1, index 2, index 3
+c19 android next 4: c19 focus: c19-next | c19 pixels: 1472.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4
+c19 android next 5: c19 focus: c19-next | c19 pixels: 0.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0
+c19 android next 6: c19 focus: c19-next | c19 pixels: 368.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1
+c19 android previous 1: c19 focus: c19-next | c19 pixels: 0.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0
+c19 android previous 2: c19 focus: c19-next | c19 pixels: 736.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2
+c19 android after previous 2, Tab: c19-after > c19-before > c19-previous > c19-next > c19-after > c19-before; c19 pixels: 736.0
+c19 android previous 3: c19 focus: c19-before | c19 pixels: 1104.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 3
+c19 android previous 4: c19 focus: c19-before | c19 pixels: 736.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 2
+c19 android previous 5: c19 focus: c19-before | c19 pixels: 368.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 2, index 1
+c19 android previous 6: c19 focus: c19-before | c19 pixels: 0.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 1, index 2, index 3, index 2, index 1, index 0
+00:03 +19: c20 android
+==== c20 c03 with buttons, moved by jumpTo android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c20 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c20" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c20-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c20-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c20-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c20-live
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/552 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c20-save0
+          "After c20" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c20-after
+          "c20 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c20-focus
+          "c20 pixels: 0.0" 368x20 [] [] id=c20-pixels
+          "c20 log: " 368x20 [] [] id=c20-log
+
+c20 android Tab stops: c20-before > c20-previous > c20-next > c20-after > c20-save1 > c20-save0 > c20-before > c20-previous
+c20 android on: c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log: 
+c20 android Enter: c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log: save 0
+c20 android Arrow Right: c20 focus: c20-save1 | c20 pixels: 0.0 | c20 log: save 0
+c20 android Page Down: c20 focus: c20-save1 | c20 pixels: 0.0 | c20 log: save 0
+c20 android a tap on Save 0 at Offset(168.5, 216.0): c20 log: save 0 -> c20 log: save 0, save 0
+c20 android next 1: c20 focus: c20-save1 | c20 pixels: 368.0 | c20 log: save 0, save 0, index 1
+c20 android next 2: c20 focus: c20-after | c20 pixels: 736.0 | c20 log: save 0, save 0, index 1, index 2
+c20 android after next 2, Tab: c20-save3 > c20-save2 > c20-before > c20-previous > c20-next > c20-after; c20 pixels: 736.0
+c20 android next 3: c20 focus: c20-after | c20 pixels: 1104.0 | c20 log: save 0, save 0, index 1, index 2, index 3
+c20 android next 4: c20 focus: c20-after | c20 pixels: 1472.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4
+c20 android next 5: c20 focus: c20-after | c20 pixels: 0.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0
+c20 android next 6: c20 focus: c20-after | c20 pixels: 368.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1
+c20 android previous 1: c20 focus: c20-after | c20 pixels: 0.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0
+c20 android previous 2: c20 focus: c20-after | c20 pixels: 1472.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4
+c20 android after previous 2, Tab: c20-before > c20-previous > c20-next > c20-save4 > c20-after > c20-before; c20 pixels: 1472.0
+c20 android previous 3: c20 focus: c20-before | c20 pixels: 1104.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3
+c20 android previous 4: c20 focus: c20-before | c20 pixels: 736.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2
+c20 android previous 5: c20 focus: c20-before | c20 pixels: 368.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1
+c20 android previous 6: c20 focus: c20-before | c20 pixels: 0.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1, index 0
+00:03 +20: c21 android
+==== c21 c18 with buttons, moved by animateToItem android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c21 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c21" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c21-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c21-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c21-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c21-live
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/1472 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c21-save0
+          "After c21" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c21-after
+          "c21 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c21-focus
+          "c21 pixels: 0.0" 368x20 [] [] id=c21-pixels
+          "c21 log: " 368x20 [] [] id=c21-log
+
+c21 android Tab stops: c21-before > c21-previous > c21-next > c21-save0 > c21-after > c21-before > c21-previous > c21-next
+c21 android on: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: 
+c21 android Enter: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: save 0
+c21 android Arrow Right: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: save 0
+c21 android Page Down: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: save 0
+c21 android a tap on Save 0 at Offset(168.5, 216.0): c21 log: save 0 -> c21 log: save 0, save 0
+c21 android next 1: c21 focus: c21-next | c21 pixels: 368.0 | c21 log: save 0, save 0, index 1
+c21 android next 2: c21 focus: c21-next | c21 pixels: 736.0 | c21 log: save 0, save 0, index 1, index 2
+c21 android after next 2, Tab: c21-save2 > c21-after > c21-before > c21-previous > c21-next > c21-save2; c21 pixels: 736.0
+c21 android next 3: c21 focus: c21-next | c21 pixels: 1104.0 | c21 log: save 0, save 0, index 1, index 2, index 3
+c21 android next 4: c21 focus: c21-next | c21 pixels: 1472.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4
+c21 android next 5: c21 focus: c21-next | c21 pixels: 0.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0
+c21 android next 6: c21 focus: c21-next | c21 pixels: 368.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1
+c21 android previous 1: c21 focus: c21-next | c21 pixels: 0.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0
+c21 android previous 2: c21 focus: c21-next | c21 pixels: 1472.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4
+c21 android after previous 2, Tab: c21-save4 > c21-after > c21-before > c21-previous > c21-next > c21-save4; c21 pixels: 1472.0
+c21 android previous 3: c21 focus: c21-next | c21 pixels: 1104.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3
+c21 android previous 4: c21 focus: c21-next | c21 pixels: 736.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2
+c21 android previous 5: c21 focus: c21-next | c21 pixels: 368.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1
+c21 android previous 6: c21 focus: c21-next | c21 pixels: 0.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1, index 0
+00:03 +21: c22 android
+==== c22 c18 with buttons, moved by jumpTo android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c22 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x416 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c22" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c22-before
+          "Previous" 161x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c22-previous
+          "Next" 104x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c22-next
+          "Slide 1 of 5" 368x20 [isLiveRegion] [] id=c22-live
+          "" 368x120 [] []
+            "" 368x120 [hasImplicitScrolling] [scrollLeft, scrollToOffset] scroll=0/1472 children=null index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c22-save0
+          "After c22" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c22-after
+          "c22 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c22-focus
+          "c22 pixels: 0.0" 368x20 [] [] id=c22-pixels
+          "c22 log: " 368x20 [] [] id=c22-log
+
+c22 android Tab stops: c22-before > c22-previous > c22-next > c22-save0 > c22-after > c22-before > c22-previous > c22-next
+c22 android on: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: 
+c22 android Enter: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: save 0
+c22 android Arrow Right: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: save 0
+c22 android Page Down: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: save 0
+c22 android a tap on Save 0 at Offset(168.5, 216.0): c22 log: save 0 -> c22 log: save 0, save 0
+c22 android next 1: c22 focus: c22-next | c22 pixels: 368.0 | c22 log: save 0, save 0, index 1
+c22 android next 2: c22 focus: c22-next | c22 pixels: 736.0 | c22 log: save 0, save 0, index 1, index 2
+c22 android after next 2, Tab: c22-save2 > c22-after > c22-before > c22-previous > c22-next > c22-save2; c22 pixels: 736.0
+c22 android next 3: c22 focus: c22-next | c22 pixels: 1104.0 | c22 log: save 0, save 0, index 1, index 2, index 3
+c22 android next 4: c22 focus: c22-next | c22 pixels: 1472.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4
+c22 android next 5: c22 focus: c22-next | c22 pixels: 0.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0
+c22 android next 6: c22 focus: c22-next | c22 pixels: 368.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1
+c22 android previous 1: c22 focus: c22-next | c22 pixels: 0.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0
+c22 android previous 2: c22 focus: c22-next | c22 pixels: 1472.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4
+c22 android after previous 2, Tab: c22-save4 > c22-after > c22-before > c22-previous > c22-next > c22-save4; c22 pixels: 1472.0
+c22 android previous 3: c22 focus: c22-next | c22 pixels: 1104.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3
+c22 android previous 4: c22 focus: c22-next | c22 pixels: 736.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2
+c22 android previous 5: c22 focus: c22-next | c22 pixels: 368.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1
+c22 android previous 6: c22 focus: c22-next | c22 pixels: 0.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1, index 0
+00:04 +22: c23 android
+==== c23 Control for the count: a sideways ListView with PageScrollPhysics android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "c23 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x348 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before c23" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c23-before
+          "" 368x120 [] []
+            "" 368x120 [] [scrollLeft] scroll=0/1472 children=5 index=0
+              "Soup" 368x120 [] []
+                "Save Soup" 151x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c23-save0
+              "Omelette" 250x120 [isHidden] []
+                "Save Omelette" 120x48 [isButton, hasEnabledState, isEnabled, isHidden, isFocusable] [tap, focus] id=c23-save1
+          "After c23" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c23-after
+          "c23 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=c23-focus
+          "c23 pixels: 0.0" 368x20 [] [] id=c23-pixels
+          "c23 log: " 368x20 [] [] id=c23-log
+
+c23 android Tab stops: c23-before > c23-save0 > c23-save1 > c23-save2 > c23-save3 > c23-save4 > c23-after > c23-before
+c23 android on: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: 
+c23 android Enter: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: before
+c23 android Arrow Right: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: before
+c23 android Page Down: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: before
+00:04 +23: e01 android
+==== e01 good-material android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "e01 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x596 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before e01" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e01-before
+          "Recipes of the week" 368x340 [] [] id=c17-good-material-carousel
+            "Previous slide" 245x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-good-material-previous
+            "Next slide" 189x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-good-material-next
+            "Slide 1 of 5" 171x20 [isLiveRegion] [] id=c17-good-material-position
+            "" 368x176 [] []
+              "" 368x176 [hasImplicitScrolling] [scrollLeft, scrollRight, scrollToOffset] scroll=1840/Infinity children=null index=5
+                "" 368x176 [] []
+                  "" 360x168 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+                    "Lentil soup" 328x132 [] []
+                      "Red lentils and cumin. Ready in 30 minutes." 328x40 [] []
+                      "Save Lentil soup" 80x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-good-material-save
+          "Saved: none" 368x20 [isLiveRegion] [] id=c17-good-material-saved
+          "After e01" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e01-after
+          "e01 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=e01-focus
+          "e01 pixels: 0.0" 368x20 [] [] id=e01-pixels
+          "e01 log: " 368x20 [] [] id=e01-log
+
+e01 android Tab stops: e01-before > c17-good-material-previous > c17-good-material-next > c17-good-material-save > e01-after > e01-before > c17-good-material-previous > c17-good-material-next
+e01 android on: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: 
+e01 android Enter: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after
+e01 android Arrow Right: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after
+e01 android Page Down: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after
+00:04 +24: e02 android
+==== e02 good-widgets android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "e02 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x596 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before e02" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e02-before
+          "Recipes of the week" 368x340 [] [] id=c17-good-widgets-carousel
+            "Previous slide" 245x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-good-widgets-previous
+            "Next slide" 189x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-good-widgets-next
+            "Slide 1 of 5" 171x20 [isLiveRegion] [] id=c17-good-widgets-position
+            "" 368x176 [] []
+              "" 368x176 [] [scrollLeft] scroll=0/1472 children=null index=0
+                "" 368x176 [] []
+                  "" 368x176 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+                    "Lentil soup" 336x132 [] []
+                      "Red lentils and cumin. Ready in 30 minutes." 336x40 [] []
+                      "Save Lentil soup" 80x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-good-widgets-save
+          "Saved: none" 368x20 [isLiveRegion] [] id=c17-good-widgets-saved
+          "After e02" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e02-after
+          "e02 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=e02-focus
+          "e02 pixels: 0.0" 368x20 [] [] id=e02-pixels
+          "e02 log: " 368x20 [] [] id=e02-log
+
+e02 android Tab stops: e02-before > c17-good-widgets-previous > c17-good-widgets-next > c17-good-widgets-save > e02-after > e02-before > c17-good-widgets-previous > c17-good-widgets-next
+e02 android on: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: 
+e02 android Enter: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: after
+e02 android Arrow Right: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: after
+e02 android Page Down: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: after
+00:04 +25: e03 android
+==== e03 bad-no-stop android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "e03 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x596 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before e03" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e03-before
+          "Recipes of the week" 368x340 [] [] id=c17-bad-no-stop-carousel
+            "Previous slide" 245x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-no-stop-previous
+            "Next slide" 189x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-no-stop-next
+            "Slide 1 of 5" 171x20 [] [] id=c17-bad-no-stop-position
+            "" 368x176 [] []
+              "" 368x176 [] [scrollLeft] scroll=0/1472 children=null index=0
+                "" 368x176 [] []
+                  "" 368x176 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+                    "Lentil soup" 336x132 [] []
+                      "Red lentils and cumin. Ready in 30 minutes." 336x40 [] []
+                      "Save Lentil soup" 80x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-no-stop-save
+          "Saved: none" 368x20 [isLiveRegion] [] id=c17-bad-no-stop-saved
+          "After e03" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e03-after
+          "e03 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=e03-focus
+          "e03 pixels: 0.0" 368x20 [] [] id=e03-pixels
+          "e03 log: " 368x20 [] [] id=e03-log
+
+e03 android Tab stops: e03-before > c17-bad-no-stop-previous > c17-bad-no-stop-next > c17-bad-no-stop-save > e03-after > e03-before > c17-bad-no-stop-previous > c17-bad-no-stop-next
+e03 android on: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: 
+e03 android Enter: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: after
+e03 android Arrow Right: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: after
+e03 android Page Down: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: after
+00:04 +26: e04 android
+==== e04 bad-swipe-only android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "e04 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x492 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before e04" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e04-before
+          "Recipes of the week" 368x236 [] [] id=c17-bad-swipe-only-carousel
+            "Slide 1 of 5" 171x20 [isLiveRegion] [] id=c17-bad-swipe-only-position
+            "" 368x176 [] []
+              "" 368x176 [] [scrollLeft] scroll=0/1472 children=null index=0
+                "" 368x176 [] []
+                  "" 368x176 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+                    "Lentil soup" 336x132 [] []
+                      "Red lentils and cumin. Ready in 30 minutes." 336x40 [] []
+                      "Save Lentil soup" 80x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-swipe-only-save
+          "Saved: none" 368x20 [isLiveRegion] [] id=c17-bad-swipe-only-saved
+          "After e04" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e04-after
+          "e04 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=e04-focus
+          "e04 pixels: 0.0" 368x20 [] [] id=e04-pixels
+          "e04 log: " 368x20 [] [] id=e04-log
+
+e04 android Tab stops: e04-before > c17-bad-swipe-only-save > e04-after > e04-before > c17-bad-swipe-only-save > e04-after > e04-before > c17-bad-swipe-only-save
+e04 android on: e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log: 
+e04 android Enter: e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log: 
+e04 android Arrow Right: e04 focus: e04-after | e04 pixels: 0.0 | e04 log: 
+e04 android Page Down: e04 focus: e04-after | e04 pixels: 0.0 | e04 log: 
+00:04 +27: e05 android
+==== e05 bad-dots-only android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "e05 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x596 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before e05" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e05-before
+          "Recipes of the week" 368x340 [] [] id=c17-bad-dots-only-carousel
+            "Previous slide" 245x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-dots-only-previous
+            "Next slide" 189x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-dots-only-next
+            "" 368x176 [] []
+              "" 368x176 [] [scrollLeft] scroll=0/1472 children=null index=0
+                "" 368x176 [] []
+                  "" 368x176 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+                    "Lentil soup" 336x132 [] []
+                      "Red lentils and cumin. Ready in 30 minutes." 336x40 [] []
+                      "Save Lentil soup" 80x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-dots-only-save
+          "Saved: none" 368x20 [isLiveRegion] [] id=c17-bad-dots-only-saved
+          "After e05" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e05-after
+          "e05 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=e05-focus
+          "e05 pixels: 0.0" 368x20 [] [] id=e05-pixels
+          "e05 log: " 368x20 [] [] id=e05-log
+
+e05 android Tab stops: e05-before > c17-bad-dots-only-previous > c17-bad-dots-only-next > c17-bad-dots-only-save > e05-after > e05-before > c17-bad-dots-only-previous > c17-bad-dots-only-next
+e05 android on: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: 
+e05 android Enter: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: after
+e05 android Arrow Right: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: after
+e05 android Page Down: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: after
+00:04 +28: e06 android
+==== e06 bad-tappable-slides android
+"" 400x900 [] []
+  "" 400x900 [] []
+    "" 400x900 [] []
+      "" 400x900 [scopesRoute] []
+        "" 400x56 [] []
+          "e06 probe" 198x28 [isHeader, namesRoute] []
+        "" 400x568 [hasImplicitScrolling] [] scroll=0/0 children=null index=null
+          "Before e06" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e06-before
+          "Recipes of the week" 368x340 [] [] id=c17-bad-tappable-slides-carousel
+            "Previous slide" 245x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-tappable-slides-previous
+            "Next slide" 189x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=c17-bad-tappable-slides-next
+            "Slide 1 of 5" 171x20 [isLiveRegion] [] id=c17-bad-tappable-slides-position
+            "" 368x176 [] []
+              "" 368x176 [hasImplicitScrolling] [scrollLeft, scrollRight, scrollToOffset] scroll=1840/Infinity children=null index=5
+                "Lentil soup\nRed lentils and cumin. Ready in 30 minutes." 368x176 [isFocusable] [tap, focus]
+          "After e06" 368x48 [isButton, hasEnabledState, isEnabled, isFocusable] [tap, focus] id=e06-after
+          "e06 focus: _ModalScopeState<dynamic> Focus Scope" 368x60 [] [] id=e06-focus
+          "e06 pixels: 0.0" 368x20 [] [] id=e06-pixels
+          "e06 log: " 368x20 [] [] id=e06-log
+
+e06 android Tab stops: e06-before > c17-bad-tappable-slides-previous > c17-bad-tappable-slides-next > FocusNode > FocusNode > e06-after > e06-before > c17-bad-tappable-slides-previous
+e06 android on: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+e06 android Enter: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+e06 android Arrow Right: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+e06 android Page Down: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+00:04 +29: c01 iOS
+==== c01 CarouselView default, slides of text iOS
+c01 iOS Tab stops: c01-before > FocusNode > FocusNode > c01-after > c01-before > FocusNode > FocusNode > c01-after
+c01 iOS on: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+c01 iOS Enter: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+c01 iOS Arrow Right: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+c01 iOS Page Down: c01 focus: FocusNode | c01 pixels: 0.0 | c01 log: 
+00:04 +30: c02 iOS
+==== c02 CarouselView default, a Save button in each slide iOS
+c02 iOS Tab stops: c02-before > FocusNode > c02-after > c02-save1 > FocusNode > c02-save0 > c02-before > FocusNode
+c02 iOS on: c02 focus: FocusNode | c02 pixels: 0.0 | c02 log: 
+c02 iOS Enter: c02 focus: FocusNode | c02 pixels: 0.0 | c02 log: 
+c02 iOS Arrow Right: c02 focus: c02-save1 | c02 pixels: 0.0 | c02 log: 
+c02 iOS Page Down: c02 focus: c02-save1 | c02 pixels: 0.0 | c02 log: 
+c02 iOS a tap on Save 0 at Offset(168.5, 148.0): c02 log:  -> c02 log: 
+00:04 +31: c03 iOS
+==== c03 CarouselView enableSplash: false, Save iOS
+c03 iOS Tab stops: c03-before > c03-after > c03-save1 > c03-save0 > c03-before > c03-after > c03-save1 > c03-save0
+c03 iOS on: c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: 
+c03 iOS Enter: c03 focus: c03-save0 | c03 pixels: 0.0 | c03 log: save 0
+c03 iOS Arrow Right: c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: save 0
+c03 iOS Page Down: c03 focus: c03-save1 | c03 pixels: 0.0 | c03 log: save 0
+c03 iOS a tap on Save 0 at Offset(168.5, 148.0): c03 log: save 0 -> c03 log: save 0, save 0
+00:04 +32: c04 iOS
+==== c04 CarouselView enableSplash: false with onTap iOS
+c04 iOS Tab stops: c04-before > c04-after > c04-before > c04-after > c04-before > c04-after > c04-before > c04-after
+c04 iOS on: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: 
+c04 iOS Enter: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: after
+c04 iOS Arrow Right: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: after
+c04 iOS Page Down: c04 focus: c04-after | c04 pixels: 0.0 | c04 log: after
+00:04 +33: c05 iOS
+==== c05 Control: a sideways ListView of ListTiles with onTap iOS
+c05 iOS Tab stops: c05-before > FocusNode > FocusNode > FocusNode > FocusNode > FocusNode > c05-after > c05-before
+c05 iOS on: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: 
+c05 iOS Enter: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: tap 2
+c05 iOS Arrow Right: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: tap 2
+c05 iOS Page Down: c05 focus: FocusNode | c05 pixels: 1132.0 | c05 log: tap 2
+00:04 +34: c06 iOS
+==== c06 PageView default, Save iOS
+c06 iOS Tab stops: c06-before > c06-save0 > c06-after > c06-before > c06-save0 > c06-after > c06-before > c06-save0
+c06 iOS on: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: 
+c06 iOS Enter: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+c06 iOS Arrow Right: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+c06 iOS Page Down: c06 focus: c06-save0 | c06 pixels: 0.0 | c06 log: save 0
+c06 iOS a tap on Save 0 at Offset(164.5, 144.0): c06 log: save 0 -> c06 log: save 0, save 0
+00:05 +35: c07 iOS
+==== c07 PageView allowImplicitScrolling, Save iOS
+c07 iOS Tab stops: c07-before > c07-save0 > c07-save1 > c07-save2 > c07-save3 > c07-save4 > c07-after > c07-before
+c07 iOS on: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4
+c07 iOS Enter: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4, before
+c07 iOS Arrow Right: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4, before
+c07 iOS Page Down: c07 focus: c07-before | c07 pixels: 1472.0 | c07 log: page 1, page 2, page 3, page 4, before
+00:05 +36: c08 iOS
+==== c08 Control: a Column holding every slide iOS
+c08 iOS Tab stops: c08-before > c08-save0 > c08-save1 > c08-save2 > c08-save3 > c08-save4 > c08-after > c08-before
+c08 iOS on: c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: 
+c08 iOS Enter: c08 focus: c08-save0 | c08 pixels: 0.0 | c08 log: save 0
+c08 iOS Arrow Right: c08 focus: c08-save1 | c08 pixels: 0.0 | c08 log: save 0
+c08 iOS Page Down: c08 focus: c08-save1 | c08 pixels: 0.0 | c08 log: save 0
+c08 iOS a tap on Save 0 at Offset(164.5, 144.0): c08 log: save 0 -> c08 log: save 0, save 0
+00:05 +37: c09 iOS
+==== c09 TabPageSelector and TabPageSelectorIndicator iOS
+c09 iOS Tab stops: c09-before > c09-after > c09-before > c09-after > c09-before > c09-after > c09-before > c09-after
+c09 iOS on: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: 
+c09 iOS Enter: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: after
+c09 iOS Arrow Right: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: after
+c09 iOS Page Down: c09 focus: c09-after | c09 pixels: 0.0 | c09 log: after
+00:05 +38: c10 iOS
+==== c10 Control: a sideways SingleChildScrollView of the slides, no snapping iOS
+c10 iOS Tab stops: c10-before > c10-save0 > c10-save1 > c10-save2 > c10-save3 > c10-save4 > c10-after > c10-before
+c10 iOS on: c10 focus: c10-save0 | c10 pixels: 1025.2 | c10 log: 
+c10 iOS Enter: c10 focus: c10-save0 | c10 pixels: 1025.2 | c10 log: save 0
+c10 iOS Arrow Right: c10 focus: c10-save1 | c10 pixels: 1025.2 | c10 log: save 0
+c10 iOS Page Down: c10 focus: c10-save1 | c10 pixels: 1025.2 | c10 log: save 0
+c10 iOS a tap on Save 0 at Offset(-860.7, 180.0): c10 log: save 0 -> c10 log: save 0
+00:05 +39: c11 iOS
+==== c11 CarouselView infinite, animateToItem by the buttons iOS
+c11 iOS Tab stops: c11-before > c11-previous > c11-next > c11-after > c11-save1 > c11-save0 > c11-before > c11-previous
+c11 iOS on: c11 focus: c11-save0 | c11 pixels: 1840.0 | c11 log: 
+c11 iOS Enter: c11 focus: c11-save0 | c11 pixels: 1840.0 | c11 log: save 0
+c11 iOS Arrow Right: c11 focus: c11-save1 | c11 pixels: 1840.0 | c11 log: save 0
+c11 iOS Page Down: c11 focus: c11-save1 | c11 pixels: 1840.0 | c11 log: save 0
+c11 iOS a tap on Save 0 at Offset(168.5, 216.0): c11 log: save 0 -> c11 log: save 0, save 0
+c11 iOS next 1: c11 focus: c11-save1 | c11 pixels: 2208.0 | c11 log: save 0, save 0, index 1
+c11 iOS next 2: c11 focus: c11-after | c11 pixels: 2576.0 | c11 log: save 0, save 0, index 1, index 2
+c11 iOS after next 2, Tab: c11-save3 > c11-save2 > c11-before > c11-previous > c11-next > c11-after; c11 pixels: 2576.0
+c11 iOS next 3: c11 focus: c11-after | c11 pixels: 2944.0 | c11 log: save 0, save 0, index 1, index 2, index 3
+c11 iOS next 4: c11 focus: c11-after | c11 pixels: 3312.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4
+c11 iOS next 5: c11 focus: c11-after | c11 pixels: 3680.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0
+c11 iOS next 6: c11 focus: c11-after | c11 pixels: 4048.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1
+c11 iOS previous 1: c11 focus: c11-after | c11 pixels: 5520.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0
+c11 iOS previous 2: c11 focus: c11-after | c11 pixels: 6992.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4
+c11 iOS after previous 2, Tab: c11-save0 > c11-save4 > c11-before > c11-previous > c11-next > c11-after; c11 pixels: 6992.0
+c11 iOS previous 3: c11 focus: c11-after | c11 pixels: 8464.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3
+c11 iOS previous 4: c11 focus: c11-after | c11 pixels: 9936.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3, index 0, index 1, index 2
+c11 iOS previous 5: c11 focus: c11-after | c11 pixels: 11408.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3, index 0, index 1, index 2, index 4, index 0, index 1
+c11 iOS previous 6: c11 focus: c11-after | c11 pixels: 12880.0 | c11 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 3, index 4, index 0, index 2, index 3, index 4, index 1, index 2, index 3, index 0, index 1, index 2, index 4, index 0, index 1, index 3, index 4, index 0
+00:05 +40: c12 iOS
+==== c12 CarouselView, live text set from onIndexChanged, 5 to 1 by animateToItem iOS
+c12 iOS Tab stops: c12-before > c12-previous > c12-next > c12-after > c12-save1 > c12-save0 > c12-before > c12-previous
+c12 iOS on: c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log: 
+c12 iOS Enter: c12 focus: c12-save0 | c12 pixels: 0.0 | c12 log: save 0
+c12 iOS Arrow Right: c12 focus: c12-save1 | c12 pixels: 0.0 | c12 log: save 0
+c12 iOS Page Down: c12 focus: c12-save1 | c12 pixels: 0.0 | c12 log: save 0
+c12 iOS a tap on Save 0 at Offset(168.5, 216.0): c12 log: save 0 -> c12 log: save 0, save 0
+c12 iOS next 1: c12 focus: c12-save1 | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1
+c12 iOS next 2: c12 focus: c12-after | c12 pixels: 736.0 | c12 log: save 0, save 0, index 1, index 2
+c12 iOS after next 2, Tab: c12-save3 > c12-save2 > c12-before > c12-previous > c12-next > c12-after; c12 pixels: 736.0
+c12 iOS next 3: c12 focus: c12-after | c12 pixels: 1104.0 | c12 log: save 0, save 0, index 1, index 2, index 3
+c12 iOS next 4: c12 focus: c12-after | c12 pixels: 1472.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4
+c12 iOS next 5: c12 focus: c12-after | c12 pixels: 0.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0
+c12 iOS next 6: c12 focus: c12-after | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1
+c12 iOS previous 1: c12 focus: c12-after | c12 pixels: 0.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0
+c12 iOS previous 2: c12 focus: c12-after | c12 pixels: 1472.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4
+c12 iOS after previous 2, Tab: c12-before > c12-previous > c12-next > c12-save4 > c12-after > c12-before; c12 pixels: 1472.0
+c12 iOS previous 3: c12 focus: c12-before | c12 pixels: 1104.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3
+c12 iOS previous 4: c12 focus: c12-before | c12 pixels: 736.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2
+c12 iOS previous 5: c12 focus: c12-before | c12 pixels: 368.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1
+c12 iOS previous 6: c12 focus: c12-before | c12 pixels: 0.0 | c12 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1, index 0
+00:05 +41: c13 iOS
+==== c13 PageView, live text set from onPageChanged, 5 to 1 by animateToPage iOS
+c13 iOS Tab stops: c13-before > c13-previous > c13-next > c13-save0 > c13-after > c13-before > c13-previous > c13-next
+c13 iOS on: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: 
+c13 iOS Enter: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: save 0
+c13 iOS Arrow Right: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: save 0
+c13 iOS Page Down: c13 focus: c13-save0 | c13 pixels: 0.0 | c13 log: save 0
+c13 iOS a tap on Save 0 at Offset(164.5, 212.0): c13 log: save 0 -> c13 log: save 0, save 0
+c13 iOS next 1: c13 focus: c13-next | c13 pixels: 368.0 | c13 log: save 0, save 0, page 1
+c13 iOS next 2: c13 focus: c13-next | c13 pixels: 736.0 | c13 log: save 0, save 0, page 1, page 2
+c13 iOS after next 2, Tab: c13-save2 > c13-after > c13-before > c13-previous > c13-next > c13-save2; c13 pixels: 736.0
+c13 iOS next 3: c13 focus: c13-next | c13 pixels: 1104.0 | c13 log: save 0, save 0, page 1, page 2, page 3
+c13 iOS next 4: c13 focus: c13-next | c13 pixels: 1472.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4
+c13 iOS next 5: c13 focus: c13-next | c13 pixels: 0.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0
+c13 iOS next 6: c13 focus: c13-next | c13 pixels: 368.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1
+c13 iOS previous 1: c13 focus: c13-next | c13 pixels: 0.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0
+c13 iOS previous 2: c13 focus: c13-next | c13 pixels: 1472.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4
+c13 iOS after previous 2, Tab: c13-save4 > c13-after > c13-before > c13-previous > c13-next > c13-save4; c13 pixels: 1472.0
+c13 iOS previous 3: c13 focus: c13-next | c13 pixels: 1104.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3
+c13 iOS previous 4: c13 focus: c13-next | c13 pixels: 736.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3, page 2
+c13 iOS previous 5: c13 focus: c13-next | c13 pixels: 368.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3, page 2, page 1
+c13 iOS previous 6: c13 focus: c13-next | c13 pixels: 0.0 | c13 log: save 0, save 0, page 1, page 2, page 3, page 4, page 2, page 0, page 1, page 0, page 2, page 4, page 3, page 2, page 1, page 0
+00:05 +42: c14 iOS
+==== c14 c03, no snapping iOS
+c14 iOS Tab stops: c14-before > c14-after > c14-save1 > c14-save0 > c14-before > c14-after > c14-save1 > c14-save0
+c14 iOS on: c14 focus: c14-save0 | c14 pixels: 4.0 | c14 log: 
+c14 iOS Enter: c14 focus: c14-save0 | c14 pixels: 4.0 | c14 log: save 0
+c14 iOS Arrow Right: c14 focus: c14-save1 | c14 pixels: 4.0 | c14 log: save 0
+c14 iOS Page Down: c14 focus: c14-save1 | c14 pixels: 4.0 | c14 log: save 0
+c14 iOS a tap on Save 0 at Offset(168.5, 148.0): c14 log: save 0 -> c14 log: save 0, save 0
+00:05 +43: c15 iOS
+==== c15 Slide named by Semantics(label:) round the scroll view, title a heading iOS
+c15 iOS Tab stops: c15-before > FocusNode > c15-after > c15-before > FocusNode > c15-after > c15-before > FocusNode
+c15 iOS on: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: 
+c15 iOS Enter: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: save 0
+c15 iOS Arrow Right: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: save 0
+c15 iOS Page Down: c15 focus: FocusNode | c15 pixels: 0.0 | c15 log: save 0
+00:05 +44: c16 iOS
+==== c16 Control: a live text beside a button that scrolls nothing iOS
+c16 iOS Tab stops: c16-before > c16-previous > c16-next > c16-after > c16-before > c16-previous > c16-next > c16-after
+c16 iOS on: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: 
+c16 iOS Enter: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS Arrow Right: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS Page Down: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS next 1: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS next 2: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS after next 2, Tab: c16-before > c16-previous > c16-next > c16-after > c16-before > c16-previous; c16 pixels: 0.0
+c16 iOS next 3: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 iOS next 4: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 iOS next 5: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 iOS next 6: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 iOS previous 1: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 iOS previous 2: c16 focus: c16-previous | c16 pixels: 0.0 | c16 log: after
+c16 iOS after previous 2, Tab: c16-next > c16-after > c16-before > c16-previous > c16-next > c16-after; c16 pixels: 0.0
+c16 iOS previous 3: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS previous 4: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS previous 5: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+c16 iOS previous 6: c16 focus: c16-after | c16 pixels: 0.0 | c16 log: after
+00:06 +45: c17 iOS
+==== c17 CarouselView.builder with onTap and enableSplash iOS
+c17 iOS Tab stops: c17-before > c17-after > c17-before > c17-after > c17-before > c17-after > c17-before > c17-after
+c17 iOS on: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: 
+c17 iOS Enter: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: after
+c17 iOS Arrow Right: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: after
+c17 iOS Page Down: c17 focus: c17-after | c17 pixels: 0.0 | c17 log: after
+00:06 +46: c18 iOS
+==== c18 CarouselView(itemExtent: infinity) enableSplash: false, Save iOS
+c18 iOS Tab stops: c18-before > c18-save0 > c18-after > c18-before > c18-save0 > c18-after > c18-before > c18-save0
+c18 iOS on: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: 
+c18 iOS Enter: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: save 0
+c18 iOS Arrow Right: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: save 0
+c18 iOS Page Down: c18 focus: c18-save0 | c18 pixels: 0.0 | c18 log: save 0
+c18 iOS a tap on Save 0 at Offset(168.5, 148.0): c18 log: save 0 -> c18 log: save 0, save 0
+00:06 +47: c19 iOS
+==== c19 c03 with ExcludeFocus round every slide but the one shown, and buttons iOS
+c19 iOS Tab stops: c19-before > c19-previous > c19-next > c19-save0 > c19-after > c19-before > c19-previous > c19-next
+c19 iOS on: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: 
+c19 iOS Enter: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: save 0
+c19 iOS Arrow Right: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: save 0
+c19 iOS Page Down: c19 focus: c19-save0 | c19 pixels: 0.0 | c19 log: save 0
+c19 iOS a tap on Save 0 at Offset(168.5, 216.0): c19 log: save 0 -> c19 log: save 0, save 0
+c19 iOS next 1: c19 focus: c19-next | c19 pixels: 368.0 | c19 log: save 0, save 0, index 1
+c19 iOS next 2: c19 focus: c19-next | c19 pixels: 736.0 | c19 log: save 0, save 0, index 1, index 2
+c19 iOS after next 2, Tab: c19-save2 > c19-after > c19-before > c19-previous > c19-next > c19-save2; c19 pixels: 736.0
+c19 iOS next 3: c19 focus: c19-next | c19 pixels: 1104.0 | c19 log: save 0, save 0, index 1, index 2, index 3
+c19 iOS next 4: c19 focus: c19-next | c19 pixels: 1472.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4
+c19 iOS next 5: c19 focus: c19-next | c19 pixels: 0.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0
+c19 iOS next 6: c19 focus: c19-next | c19 pixels: 368.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1
+c19 iOS previous 1: c19 focus: c19-next | c19 pixels: 0.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0
+c19 iOS previous 2: c19 focus: c19-next | c19 pixels: 1472.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4
+c19 iOS after previous 2, Tab: c19-save4 > c19-after > c19-before > c19-previous > c19-next > c19-save4; c19 pixels: 1472.0
+c19 iOS previous 3: c19 focus: c19-next | c19 pixels: 1104.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3
+c19 iOS previous 4: c19 focus: c19-next | c19 pixels: 736.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2
+c19 iOS previous 5: c19 focus: c19-next | c19 pixels: 368.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1
+c19 iOS previous 6: c19 focus: c19-next | c19 pixels: 0.0 | c19 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1, index 0
+00:06 +48: c20 iOS
+==== c20 c03 with buttons, moved by jumpTo iOS
+c20 iOS Tab stops: c20-before > c20-previous > c20-next > c20-after > c20-save1 > c20-save0 > c20-before > c20-previous
+c20 iOS on: c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log: 
+c20 iOS Enter: c20 focus: c20-save0 | c20 pixels: 0.0 | c20 log: save 0
+c20 iOS Arrow Right: c20 focus: c20-save1 | c20 pixels: 0.0 | c20 log: save 0
+c20 iOS Page Down: c20 focus: c20-save1 | c20 pixels: 0.0 | c20 log: save 0
+c20 iOS a tap on Save 0 at Offset(168.5, 216.0): c20 log: save 0 -> c20 log: save 0, save 0
+c20 iOS next 1: c20 focus: c20-save1 | c20 pixels: 368.0 | c20 log: save 0, save 0, index 1
+c20 iOS next 2: c20 focus: c20-after | c20 pixels: 736.0 | c20 log: save 0, save 0, index 1, index 2
+c20 iOS after next 2, Tab: c20-save3 > c20-save2 > c20-before > c20-previous > c20-next > c20-after; c20 pixels: 736.0
+c20 iOS next 3: c20 focus: c20-after | c20 pixels: 1104.0 | c20 log: save 0, save 0, index 1, index 2, index 3
+c20 iOS next 4: c20 focus: c20-after | c20 pixels: 1472.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4
+c20 iOS next 5: c20 focus: c20-after | c20 pixels: 0.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0
+c20 iOS next 6: c20 focus: c20-after | c20 pixels: 368.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1
+c20 iOS previous 1: c20 focus: c20-after | c20 pixels: 0.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0
+c20 iOS previous 2: c20 focus: c20-after | c20 pixels: 1472.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4
+c20 iOS after previous 2, Tab: c20-before > c20-previous > c20-next > c20-save4 > c20-after > c20-before; c20 pixels: 1472.0
+c20 iOS previous 3: c20 focus: c20-before | c20 pixels: 1104.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3
+c20 iOS previous 4: c20 focus: c20-before | c20 pixels: 736.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2
+c20 iOS previous 5: c20 focus: c20-before | c20 pixels: 368.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1
+c20 iOS previous 6: c20 focus: c20-before | c20 pixels: 0.0 | c20 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1, index 0
+00:06 +49: c21 iOS
+==== c21 c18 with buttons, moved by animateToItem iOS
+c21 iOS Tab stops: c21-before > c21-previous > c21-next > c21-save0 > c21-after > c21-before > c21-previous > c21-next
+c21 iOS on: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: 
+c21 iOS Enter: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: save 0
+c21 iOS Arrow Right: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: save 0
+c21 iOS Page Down: c21 focus: c21-save0 | c21 pixels: 0.0 | c21 log: save 0
+c21 iOS a tap on Save 0 at Offset(168.5, 216.0): c21 log: save 0 -> c21 log: save 0, save 0
+c21 iOS next 1: c21 focus: c21-next | c21 pixels: 368.0 | c21 log: save 0, save 0, index 1
+c21 iOS next 2: c21 focus: c21-next | c21 pixels: 736.0 | c21 log: save 0, save 0, index 1, index 2
+c21 iOS after next 2, Tab: c21-save2 > c21-after > c21-before > c21-previous > c21-next > c21-save2; c21 pixels: 736.0
+c21 iOS next 3: c21 focus: c21-next | c21 pixels: 1104.0 | c21 log: save 0, save 0, index 1, index 2, index 3
+c21 iOS next 4: c21 focus: c21-next | c21 pixels: 1472.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4
+c21 iOS next 5: c21 focus: c21-next | c21 pixels: 0.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0
+c21 iOS next 6: c21 focus: c21-next | c21 pixels: 368.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1
+c21 iOS previous 1: c21 focus: c21-next | c21 pixels: 0.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0
+c21 iOS previous 2: c21 focus: c21-next | c21 pixels: 1472.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4
+c21 iOS after previous 2, Tab: c21-save4 > c21-after > c21-before > c21-previous > c21-next > c21-save4; c21 pixels: 1472.0
+c21 iOS previous 3: c21 focus: c21-next | c21 pixels: 1104.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3
+c21 iOS previous 4: c21 focus: c21-next | c21 pixels: 736.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2
+c21 iOS previous 5: c21 focus: c21-next | c21 pixels: 368.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1
+c21 iOS previous 6: c21 focus: c21-next | c21 pixels: 0.0 | c21 log: save 0, save 0, index 1, index 2, index 3, index 4, index 1, index 0, index 1, index 0, index 2, index 3, index 4, index 3, index 2, index 1, index 0
+00:06 +50: c22 iOS
+==== c22 c18 with buttons, moved by jumpTo iOS
+c22 iOS Tab stops: c22-before > c22-previous > c22-next > c22-save0 > c22-after > c22-before > c22-previous > c22-next
+c22 iOS on: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: 
+c22 iOS Enter: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: save 0
+c22 iOS Arrow Right: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: save 0
+c22 iOS Page Down: c22 focus: c22-save0 | c22 pixels: 0.0 | c22 log: save 0
+c22 iOS a tap on Save 0 at Offset(168.5, 216.0): c22 log: save 0 -> c22 log: save 0, save 0
+c22 iOS next 1: c22 focus: c22-next | c22 pixels: 368.0 | c22 log: save 0, save 0, index 1
+c22 iOS next 2: c22 focus: c22-next | c22 pixels: 736.0 | c22 log: save 0, save 0, index 1, index 2
+c22 iOS after next 2, Tab: c22-save2 > c22-after > c22-before > c22-previous > c22-next > c22-save2; c22 pixels: 736.0
+c22 iOS next 3: c22 focus: c22-next | c22 pixels: 1104.0 | c22 log: save 0, save 0, index 1, index 2, index 3
+c22 iOS next 4: c22 focus: c22-next | c22 pixels: 1472.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4
+c22 iOS next 5: c22 focus: c22-next | c22 pixels: 0.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0
+c22 iOS next 6: c22 focus: c22-next | c22 pixels: 368.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1
+c22 iOS previous 1: c22 focus: c22-next | c22 pixels: 0.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0
+c22 iOS previous 2: c22 focus: c22-next | c22 pixels: 1472.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4
+c22 iOS after previous 2, Tab: c22-save4 > c22-after > c22-before > c22-previous > c22-next > c22-save4; c22 pixels: 1472.0
+c22 iOS previous 3: c22 focus: c22-next | c22 pixels: 1104.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3
+c22 iOS previous 4: c22 focus: c22-next | c22 pixels: 736.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2
+c22 iOS previous 5: c22 focus: c22-next | c22 pixels: 368.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1
+c22 iOS previous 6: c22 focus: c22-next | c22 pixels: 0.0 | c22 log: save 0, save 0, index 1, index 2, index 3, index 4, index 0, index 1, index 0, index 4, index 3, index 2, index 1, index 0
+00:06 +51: c23 iOS
+==== c23 Control for the count: a sideways ListView with PageScrollPhysics iOS
+c23 iOS Tab stops: c23-before > c23-save0 > c23-save1 > c23-save2 > c23-save3 > c23-save4 > c23-after > c23-before
+c23 iOS on: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: 
+c23 iOS Enter: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: before
+c23 iOS Arrow Right: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: before
+c23 iOS Page Down: c23 focus: c23-before | c23 pixels: 1472.0 | c23 log: before
+00:07 +52: e01 iOS
+==== e01 good-material iOS
+e01 iOS Tab stops: e01-before > c17-good-material-previous > c17-good-material-next > c17-good-material-save > e01-after > e01-before > c17-good-material-previous > c17-good-material-next
+e01 iOS on: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: 
+e01 iOS Enter: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after
+e01 iOS Arrow Right: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after
+e01 iOS Page Down: e01 focus: e01-after | e01 pixels: 0.0 | e01 log: after
+00:07 +53: e02 iOS
+==== e02 good-widgets iOS
+e02 iOS Tab stops: e02-before > c17-good-widgets-previous > c17-good-widgets-next > c17-good-widgets-save > e02-after > e02-before > c17-good-widgets-previous > c17-good-widgets-next
+e02 iOS on: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: 
+e02 iOS Enter: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: after
+e02 iOS Arrow Right: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: after
+e02 iOS Page Down: e02 focus: e02-after | e02 pixels: 0.0 | e02 log: after
+00:07 +54: e03 iOS
+==== e03 bad-no-stop iOS
+e03 iOS Tab stops: e03-before > c17-bad-no-stop-previous > c17-bad-no-stop-next > c17-bad-no-stop-save > e03-after > e03-before > c17-bad-no-stop-previous > c17-bad-no-stop-next
+e03 iOS on: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: 
+e03 iOS Enter: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: after
+e03 iOS Arrow Right: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: after
+e03 iOS Page Down: e03 focus: e03-after | e03 pixels: 736.0 | e03 log: after
+00:07 +55: e04 iOS
+==== e04 bad-swipe-only iOS
+e04 iOS Tab stops: e04-before > c17-bad-swipe-only-save > e04-after > e04-before > c17-bad-swipe-only-save > e04-after > e04-before > c17-bad-swipe-only-save
+e04 iOS on: e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log: 
+e04 iOS Enter: e04 focus: c17-bad-swipe-only-save | e04 pixels: 0.0 | e04 log: 
+e04 iOS Arrow Right: e04 focus: e04-after | e04 pixels: 0.0 | e04 log: 
+e04 iOS Page Down: e04 focus: e04-after | e04 pixels: 0.0 | e04 log: 
+00:07 +56: e05 iOS
+==== e05 bad-dots-only iOS
+e05 iOS Tab stops: e05-before > c17-bad-dots-only-previous > c17-bad-dots-only-next > c17-bad-dots-only-save > e05-after > e05-before > c17-bad-dots-only-previous > c17-bad-dots-only-next
+e05 iOS on: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: 
+e05 iOS Enter: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: after
+e05 iOS Arrow Right: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: after
+e05 iOS Page Down: e05 focus: e05-after | e05 pixels: 0.0 | e05 log: after
+00:07 +57: e06 iOS
+==== e06 bad-tappable-slides iOS
+e06 iOS Tab stops: e06-before > c17-bad-tappable-slides-previous > c17-bad-tappable-slides-next > FocusNode > FocusNode > e06-after > e06-before > c17-bad-tappable-slides-previous
+e06 iOS on: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+e06 iOS Enter: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+e06 iOS Arrow Right: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+e06 iOS Page Down: e06 focus: FocusNode | e06 pixels: 1840.0 | e06 log: 
+00:07 +58: All tests passed!

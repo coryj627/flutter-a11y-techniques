@@ -1,0 +1,81 @@
+// C17 probe on the web, second part (kept as
+// docs/evidence/probes/c17/c17_probe_keys.spec.js.txt): at 200% and
+// 300% text in a 320 by 640 window, where the page scrolls and no slide has
+// anything to scroll, and at 400%, where the third slide has, what Page Down, Page Up, End, Home and the arrows do with focus on
+// the button before the carousel, on Next and on the slide's Save. Prints
+// how far the page and the slide have moved; asserts nothing.
+import { test } from '@playwright/test';
+
+const say = (s) => console.log(`C17PROBE ${s}`);
+// Every element that scrolls: how far it is scrolled, of how far it can.
+const scrolled = (page) =>
+  page.evaluate(() => {
+    const all = [...document.querySelectorAll('flt-semantics')].filter((e) => /scroll|auto/.test(getComputedStyle(e).overflowY + getComputedStyle(e).overflowX));
+    return all.map((e, i) => `${i === 0 ? 'page' : e.querySelector('[role="group"][aria-label]') && getComputedStyle(e).overflowY.match(/scroll|auto/) ? 'slide' : 'view'} y ${Math.round(e.scrollTop)} of ${e.scrollHeight - e.clientHeight} x ${Math.round(e.scrollLeft)} of ${e.scrollWidth - e.clientWidth}`).join(', ');
+  });
+const top = (page, e) => page.evaluate((e) => { const n = document.querySelector(`[flt-semantics-identifier$="${e}"]`); return n ? Math.round(n.getBoundingClientRect().y) : null; }, e);
+const active = (page) => page.evaluate(() => document.activeElement?.getAttribute('flt-semantics-identifier') ?? document.activeElement?.tagName);
+
+for (const px of [32, 48]) for (const id of ['e01', 'e02', 'e06']) {
+  for (const target of ['-before', '-next', '-save']) {
+    if (id === 'e06' && target === '-save') continue;
+    test(`${id} ${target} ${px}px`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.addInitScript((px) => {
+        document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${px}px`; });
+      }, px);
+      const lines = [];
+      for (const key of ['PageDown', 'PageUp', 'End', 'Home', 'ArrowDown', 'ArrowUp', 'ArrowRight']) {
+        await page.goto('about:blank');
+        await page.goto(`/#/${id}`);
+        await page.locator(`[flt-semantics-identifier="${id}-log"]`).waitFor();
+        await page.waitForTimeout(700);
+        let on = false;
+        for (let i = 0; i < 12 && !on; i++) {
+          await page.keyboard.press('Tab');
+          await page.waitForTimeout(150);
+          on = ((await active(page)) ?? '').endsWith(target);
+        }
+        await page.waitForTimeout(400);
+        const read = async () => `[${await scrolled(page)}] next at ${await top(page, '-next')} save at ${await top(page, '-save')} pos ${await page.evaluate(() => document.querySelector('[flt-semantics-identifier$="-position"]')?.textContent)}`;
+        const before = await read();
+        await page.keyboard.press(key);
+        await page.waitForTimeout(700);
+        lines.push(`${px / 16 * 100}% ${id} on ${target}${on ? '' : ' (NOT REACHED)'} ${key}: ${before} -> ${await read()} active ${await active(page)}`);
+      }
+      say(lines.join('\nC17PROBE '));
+    });
+  }
+}
+
+// A slide's text fits its box in this browser's font up to 300%. At 400%
+// the third slide's does not: Next twice, then Tab to its Save, which
+// scrolls the slide to it, then each key.
+for (const id of ['e01', 'e02']) {
+  test(`${id} a slide that scrolls`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '64px'; });
+    });
+    const lines = [];
+    for (const key of ['PageUp', 'ArrowUp', 'PageDown', 'End', 'Home']) {
+      await page.goto('about:blank');
+      await page.goto(`/#/${id}`);
+      await page.locator(`[flt-semantics-identifier="${id}-log"]`).waitFor();
+      await page.waitForTimeout(700);
+      for (const [target, then] of [['-next', 'Enter'], ['-next', 'Enter'], ['-save', key]]) {
+        for (let i = 0; i < 12 && !((await active(page)) ?? '').endsWith(target); i++) {
+          await page.keyboard.press('Tab');
+          await page.waitForTimeout(150);
+        }
+        await page.waitForTimeout(500);
+        const read = async () => `page's Next at ${await top(page, '-next')}, Save at ${await top(page, '-save')}, scrollers ${await scrolled(page)}`;
+        const before = target === '-save' ? await read() : '';
+        await page.keyboard.press(then);
+        await page.waitForTimeout(900);
+        if (target === '-save') lines.push(`400% ${id} slide 3 on ${await active(page)} ${key}: ${before} -> ${await read()}`);
+      }
+    }
+    say(lines.join('\nC17PROBE '));
+  });
+}

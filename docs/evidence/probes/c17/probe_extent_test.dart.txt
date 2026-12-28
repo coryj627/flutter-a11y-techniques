@@ -1,0 +1,108 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_extent_test.dart.txt):
+// what was said of CarouselView(itemExtent: double.infinity) and of the
+// unseen Tab stop (FL-864), with frames of 16 ms and a finger that moves.
+// At each width: slide by slide to 5 by four swipes of 12 moves, by
+// animateToItem and by jumpTo. Every step that does not show one slide alone
+// is printed with how far the view is from that slide, in pixels.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const frame = Duration(milliseconds: 16);
+
+void main() {
+  for (final kind in ['itemExtent infinity', 'weighted [1]', 'PageView']) {
+    late CarouselController carousel;
+    late PageController pages;
+    Future<void> open(WidgetTester tester, double width, {bool buttons = false}) async {
+      carousel = CarouselController();
+      pages = PageController();
+      addTearDown(carousel.dispose);
+      addTearDown(pages.dispose);
+      final children = [
+        for (var i = 1; i <= 5; i++)
+          buttons
+              ? Align(alignment: Alignment.topLeft, child: TextButton(onPressed: () {}, child: Text('$i')))
+              : Text('$i'),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: Material(
+            child: Center(
+              child: SizedBox(
+                width: width,
+                height: 200,
+                child: switch (kind) {
+                  'PageView' => PageView(controller: pages, children: children),
+                  'weighted [1]' => CarouselView.weighted(controller: carousel, flexWeights: const [1], itemSnapping: true, enableSplash: false, children: children),
+                  _ => CarouselView(controller: carousel, itemExtent: double.infinity, itemSnapping: true, enableSplash: false, children: children),
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets(kind, (tester) async {
+      final handle = tester.ensureSemantics();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1400, 800);
+      addTearDown(tester.view.reset);
+      String seen() => [
+        for (var i = 1; i <= 5; i++)
+          if (find.semantics.byLabel('$i').evaluate().isNotEmpty) '$i',
+      ].join('+');
+      double pixels() => tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+      final wrong = {'swipe': <String>[], 'animate': <String>[], 'jump': <String>[]};
+      var tried = 0;
+      for (final ratio in [1.0, 3.0, 2.625, 2.75]) {
+        for (var px = (280 * ratio).ceil(); px <= 460 * ratio; px += 3) {
+          final width = px / ratio;
+          tried++;
+          for (final way in wrong.keys) {
+            await open(tester, width);
+            for (var i = 1; i <= 4; i++) {
+              if (way == 'swipe') {
+                await tester.timedDrag(find.byType(Scrollable), Offset(-0.6 * width, 0), const Duration(milliseconds: 200));
+              } else if (kind == 'PageView') {
+                way == 'jump' ? pages.jumpToPage(i) : pages.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.ease);
+              } else {
+                way == 'jump' ? carousel.jumpTo(i * width) : carousel.animateToItem(i);
+              }
+              await tester.pumpAndSettle(frame);
+              if (seen() != '${i + 1}') {
+                wrong[way]!.add('${width.toStringAsFixed(2)}: ${seen()} for ${i + 1}, ${(pixels() - i * width).toStringAsExponential(1)} off');
+              }
+            }
+          }
+        }
+      }
+      for (final MapEntry(key: way, value: list) in wrong.entries) {
+        debugPrint('$kind, $way: ${list.length} wrong steps of ${tried * 4}${list.isEmpty ? '' : ': ${list.take(6).join('; ')}'}');
+      }
+      // FL-864: the stops of Tab, still and with the clock at 16 ms.
+      for (final width in [368.0, 379.4, 1080 / 2.625]) {
+        await open(tester, width, buttons: true);
+        await tester.pumpAndSettle(frame);
+        final stops = <String>[];
+        for (var i = 0; i < 3; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle(frame);
+          final context = FocusManager.instance.primaryFocus!.context!;
+          String? text;
+          void visit(Element e) {
+            if (e.widget case final Text t) text = t.data;
+            e.visitChildren(visit);
+          }
+
+          (context as Element).visitChildren(visit);
+          stops.add('$text');
+        }
+        debugPrint('$kind, Tab at ${width.toStringAsFixed(1)}: ${stops.join(', ')}; in the tree ${seen()}');
+      }
+      handle.dispose();
+    });
+  }
+}
