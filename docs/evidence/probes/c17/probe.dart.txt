@@ -1,0 +1,498 @@
+// C17 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c17/probe.dart.txt): what CarouselView, PageView and
+// TabPageSelector expose, what a key and a screen reader's scroll do to
+// them, and what is said when a button changes the slide. One fixture per
+// route, `/c01` to `/c17` and the examples as first drafted, `/e01` to
+// `/e06`; `/` lists them.
+//
+// Each fixture has a button "Before", the view, a button "After", then lines
+// the tests read: "cNN focus: …" (what has Flutter's keyboard focus),
+// "cNN pixels: …" (the view's scroll position), "cNN log: …" (every tap,
+// save and index callback, in order).
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+import 'catalog/test_id.dart';
+import 'techniques/c17_carousel/examples.dart' hide recipes;
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const names = ['Soup', 'Omelette', 'Chilli', 'Pasta', 'Crumble'];
+
+typedef Build = Widget Function(_FixtureState s);
+
+// ignore_for_file: library_private_types_in_public_api
+final Map<String, (String, Build)> fixtures = {
+  'c01': ('CarouselView default, slides of text', (s) => s.carousel()),
+  'c02': (
+    'CarouselView default, a Save button in each slide',
+    (s) => s.carousel(save: true),
+  ),
+  'c03': (
+    'CarouselView enableSplash: false, Save',
+    (s) => s.carousel(save: true, splash: false),
+  ),
+  'c04': (
+    'CarouselView enableSplash: false with onTap',
+    (s) => s.carousel(splash: false, tap: true),
+  ),
+  'c05': (
+    'Control: a sideways ListView of ListTiles with onTap',
+    (s) => s.tiles(),
+  ),
+  'c06': ('PageView default, Save', (s) => s.pages()),
+  'c07': (
+    'PageView allowImplicitScrolling, Save',
+    (s) => s.pages(implicit: true),
+  ),
+  'c08': ('Control: a Column holding every slide', (s) => s.column()),
+  'c09': ('TabPageSelector and TabPageSelectorIndicator', (s) => const Dots()),
+  'c10': (
+    'Control: a sideways SingleChildScrollView of the slides, no snapping',
+    (s) => s.sideways(),
+  ),
+  'c11': (
+    'CarouselView infinite, animateToItem by the buttons',
+    (s) => s.carousel(save: true, splash: false, infinite: true, moves: true),
+  ),
+  'c12': (
+    'CarouselView, live text set from onIndexChanged, 5 to 1 by animateToItem',
+    (s) => s.carousel(save: true, splash: false, moves: true, live: 'index'),
+  ),
+  'c13': (
+    'PageView, live text set from onPageChanged, 5 to 1 by animateToPage',
+    (s) => s.pages(moves: true),
+  ),
+  'c14': (
+    'c03, no snapping',
+    (s) => s.carousel(save: true, splash: false, snap: false),
+  ),
+  'c15': (
+    'Slide named by Semantics(label:) round the scroll view, title a heading',
+    (s) => s.labelled(),
+  ),
+  'c16': (
+    'Control: a live text beside a button that scrolls nothing',
+    (s) => s.liveOnly(),
+  ),
+  'c17': (
+    'CarouselView.builder with onTap and enableSplash',
+    (s) => s.builder(),
+  ),
+  'c18': (
+    'CarouselView(itemExtent: infinity) enableSplash: false, Save',
+    (s) => s.carousel(save: true, splash: false, extent: true),
+  ),
+  'c19': (
+    'c03 with ExcludeFocus round every slide but the one shown, and buttons',
+    (s) => s.carousel(save: true, splash: false, moves: true, exclude: true),
+  ),
+  'c20': (
+    'c03 with buttons, moved by jumpTo',
+    (s) => s.carousel(save: true, splash: false, moves: true, jump: true),
+  ),
+  'c21': (
+    'c18 with buttons, moved by animateToItem',
+    (s) => s.carousel(save: true, splash: false, extent: true, moves: true),
+  ),
+  'c22': (
+    'c18 with buttons, moved by jumpTo',
+    (s) => s.carousel(
+      save: true,
+      splash: false,
+      extent: true,
+      moves: true,
+      jump: true,
+    ),
+  ),
+  'c23': (
+    'Control for the count: a sideways ListView with PageScrollPhysics',
+    (s) => s.paged(),
+  ),
+  'e01': ('good-material', (s) => const GoodMaterial()),
+  'e02': ('good-widgets', (s) => const GoodWidgets()),
+  'e03': ('bad-no-stop', (s) => const BadNoStop()),
+  'e04': ('bad-swipe-only', (s) => const BadSwipeOnly()),
+  'e05': ('bad-dots-only', (s) => const BadDotsOnly()),
+  'e06': ('bad-tappable-slides', (s) => const BadTappableSlides()),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.indigo),
+    onGenerateRoute: (settings) {
+      final name = (settings.name ?? '/').replaceFirst('/', '');
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => fixtures.containsKey(name)
+            ? FixtureScreen(id: name)
+            : Scaffold(
+                appBar: AppBar(title: const Text('C17 probe home')),
+                body: ListView(
+                  children: [
+                    for (final e in fixtures.entries)
+                      ListTile(title: Text('${e.key} ${e.value.$1}')),
+                  ],
+                ),
+              ),
+      );
+    },
+  );
+}
+
+class Dots extends StatefulWidget {
+  const Dots({super.key});
+
+  @override
+  State<Dots> createState() => _DotsState();
+}
+
+class _DotsState extends State<Dots> with SingleTickerProviderStateMixin {
+  late final _tabs = TabController(length: 5, initialIndex: 1, vsync: this);
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      TabPageSelector(controller: _tabs),
+      Row(
+        children: [
+          for (var i = 0; i < 5; i++)
+            TabPageSelectorIndicator(
+              backgroundColor: i == 1 ? Colors.indigo : Colors.transparent,
+              borderColor: Colors.indigo,
+              size: 12,
+            ),
+        ],
+      ),
+    ],
+  );
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<FixtureScreen> {
+  final _carousel = CarouselController();
+  final _page = PageController();
+  final _plain = ScrollController();
+  final log = <String>[];
+  int shown = 0;
+  String focus = '-';
+  double pixels = 0;
+
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    _carousel.dispose();
+    _page.dispose();
+    _plain.dispose();
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    final testId = node?.context?.findAncestorWidgetOfExactType<TestId>();
+    final label = testId?.id ?? node?.debugLabel ?? '${node.runtimeType}';
+    if (label == focus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => focus = label);
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
+  void add(String what) => setState(() => log.add(what));
+
+  // A Wrap, which reports no overflow while CarouselView squeezes a slide.
+  Widget slide(int i, {bool save = false}) => Wrap(
+    children: [
+      Padding(padding: const EdgeInsets.all(8), child: Text(names[i])),
+      if (save)
+        TestId(
+          '$id-save$i',
+          child: TextButton(
+            onPressed: () => add('save $i'),
+            child: Text('Save ${names[i]}'),
+          ),
+        ),
+    ],
+  );
+
+  List<Widget> slides({bool save = false}) => [
+    for (var i = 0; i < names.length; i++) slide(i, save: save),
+  ];
+
+  Widget _moves(void Function(int) go) => Row(
+    children: [
+      TestId(
+        '$id-previous',
+        child: OutlinedButton(
+          onPressed: () => go((shown - 1) % names.length),
+          child: const Text('Previous'),
+        ),
+      ),
+      TestId(
+        '$id-next',
+        child: OutlinedButton(
+          onPressed: () => go((shown + 1) % names.length),
+          child: const Text('Next'),
+        ),
+      ),
+    ],
+  );
+
+  Widget _live() => Semantics(
+    identifier: '$id-live',
+    container: true,
+    liveRegion: true,
+    child: Text('Slide ${shown + 1} of ${names.length}'),
+  );
+
+  Widget carousel({
+    bool save = false,
+    bool splash = true,
+    bool tap = false,
+    bool infinite = false,
+    bool moves = false,
+    bool snap = true,
+    String? live,
+    bool extent = false,
+    bool exclude = false,
+    bool jump = false,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (moves)
+        _moves((i) {
+          if (live == null) setState(() => shown = i);
+          if (jump) {
+            _carousel.jumpTo(i * _carousel.position.viewportDimension);
+          } else {
+            _carousel.animateToItem(i);
+          }
+        }),
+      if (moves) _live(),
+      SizedBox(
+        height: 120,
+        child: extent
+            ? CarouselView(
+                controller: _carousel,
+                itemExtent: double.infinity,
+                itemSnapping: snap,
+                enableSplash: splash,
+                onIndexChanged: (i) => log.add('index $i'),
+                children: slides(save: save),
+              )
+            : CarouselView.weighted(
+                controller: _carousel,
+                flexWeights: const [1],
+                itemSnapping: snap,
+                enableSplash: splash,
+                infinite: infinite,
+                onTap: tap ? (i) => add('tap $i') : null,
+                onIndexChanged: (i) {
+                  log.add('index $i');
+                  if (live == 'index') setState(() => shown = i);
+                },
+                children: [
+                  for (final (i, s) in slides(save: save).indexed)
+                    exclude ? ExcludeFocus(excluding: i != shown, child: s) : s,
+                ],
+              ),
+      ),
+    ],
+  );
+
+  Widget builder() => SizedBox(
+    height: 120,
+    child: CarouselView.weightedBuilder(
+      controller: _carousel,
+      flexWeights: const [1],
+      onTap: (i) => add('tap $i'),
+      itemCount: names.length,
+      itemBuilder: (_, i) => slide(i),
+    ),
+  );
+
+  Widget pages({bool implicit = false, bool moves = false}) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (moves)
+        _moves(
+          (i) => _page.animateToPage(
+            i,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.ease,
+          ),
+        ),
+      if (moves) _live(),
+      SizedBox(
+        height: 120,
+        child: PageView(
+          controller: _page,
+          allowImplicitScrolling: implicit,
+          onPageChanged: (i) {
+            log.add('page $i');
+            setState(() => shown = i);
+          },
+          children: slides(save: true),
+        ),
+      ),
+    ],
+  );
+
+  Widget tiles() => SizedBox(
+    height: 120,
+    child: ListView(
+      controller: _plain,
+      scrollDirection: Axis.horizontal,
+      children: [
+        for (var i = 0; i < names.length; i++)
+          SizedBox(
+            width: 300,
+            child: ListTile(title: Text(names[i]), onTap: () => add('tap $i')),
+          ),
+      ],
+    ),
+  );
+
+  Widget column() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: slides(save: true),
+  );
+
+  Widget sideways() => SizedBox(
+    height: 120,
+    child: SingleChildScrollView(
+      controller: _plain,
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final s in slides(save: true)) SizedBox(width: 300, child: s),
+        ],
+      ),
+    ),
+  );
+
+  Widget paged() => SizedBox(
+    height: 120,
+    child: LayoutBuilder(
+      builder: (_, box) => ListView(
+        controller: _plain,
+        scrollDirection: Axis.horizontal,
+        physics: const PageScrollPhysics(),
+        itemExtent: box.maxWidth,
+        children: slides(save: true),
+      ),
+    ),
+  );
+
+  Widget labelled() => SizedBox(
+    height: 160,
+    child: PageView(
+      controller: _page,
+      children: [
+        for (var i = 0; i < names.length; i++)
+          Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: names[i],
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  Semantics(headingLevel: 3, child: Text(names[i])),
+                  const Text('Ready in 30 minutes.'),
+                  TextButton(
+                    onPressed: () => add('save $i'),
+                    child: Text('Save ${names[i]}'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget liveOnly() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [_moves((i) => setState(() => shown = i)), _live()],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('$id probe')),
+      body: SingleChildScrollView(
+        primary: true,
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TestId(
+              '$id-before',
+              child: TextButton(
+                onPressed: () => add('before'),
+                child: Text('Before $id'),
+              ),
+            ),
+            NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                if (n.depth == 0 && n is ScrollEndNotification) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) setState(() => pixels = n.metrics.pixels);
+                  });
+                  WidgetsBinding.instance.scheduleFrame();
+                }
+                return false;
+              },
+              child: fixtures[id]!.$2(this),
+            ),
+            TestId(
+              '$id-after',
+              child: TextButton(
+                onPressed: () => add('after'),
+                child: Text('After $id'),
+              ),
+            ),
+            for (final (name, text) in [
+              ('focus', focus),
+              ('pixels', pixels.toStringAsFixed(1)),
+              ('log', log.join(', ')),
+            ])
+              Semantics(
+                identifier: '$id-$name',
+                container: true,
+                child: Text('$id $name: $text'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

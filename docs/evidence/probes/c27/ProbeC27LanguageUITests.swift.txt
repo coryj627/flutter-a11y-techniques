@@ -1,0 +1,56 @@
+// C27 probe, the language of VoiceOver's role words (throwaway, not
+// committed; kept as docs/evidence/probes/c27/ProbeC27LanguageUITests.swift.txt).
+// p05 has no locale override and a button, "Switch"; p19 is under
+// Localizations.override(locale: Locale('ar')). Run by ios_language.sh.txt.
+import XCTest
+
+final class ProbeC27LanguageUITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func log(_ s: String) { print("C27LANG \(s)") }
+
+  func show(_ id: String, fresh: Bool) {
+    if fresh { app.terminate() }
+    app.open(URL(string: "fluttera11y:///\(id)")!)
+    XCTAssertTrue(app.descendants(matching: .any)["\(id)-taps"].waitForExistence(timeout: 30), "\(id) did not open")
+    sleep(1)
+  }
+
+  func walk(_ id: String, _ when: String) throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    try vo.enable()
+    // Off again however the walk ends (added after the run).
+    defer { try? vo.disable() }
+    var heard: [String] = []
+    for _ in 0..<16 {
+      let s: String
+      do { s = try vo.moveForward().utterance } catch { s = "(error \((error as NSError).code))" }
+      heard.append(s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " "))
+      if heard.last!.hasPrefix("\(id) taps") { break }
+    }
+    log("\(id) \(when): \(heard.joined(separator: " / "))")
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+
+  /// Only the plain fixture, in its own launch.
+  func testPlain() throws {
+    show("p05", fresh: true)
+    try walk("p05", "in a launch that opened no Arabic fixture")
+  }
+
+  /// The Arabic fixture, then the plain one twice. The first was meant to be
+  /// in the same launch, as a control, but XCUIApplication.open(url) launches
+  /// the app each time: both are new launches after the Arabic one, and the
+  /// first one's log words are wrong.
+  func testPlainAfterArabic() throws {
+    show("p19", fresh: true)
+    show("p05", fresh: false)
+    try walk("p05", "in the launch that opened p19 first")
+    show("p05", fresh: true)
+    try walk("p05", "in the launch after the one that opened p19")
+  }
+}

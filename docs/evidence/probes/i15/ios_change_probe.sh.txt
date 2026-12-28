@@ -1,0 +1,26 @@
+#!/bin/sh
+# I15's third iOS probe on the element that is gone, under
+# tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/i15/ios_change_probe.sh.txt). Run from the worktree
+# root. Changes no simulator setting; the test turns VoiceOver on and off
+# through XCUIVoiceOverService. The app is left as the probe's build: the
+# evidence runs build it again.
+# Native.swift is built before it (build_native_ios.sh.txt), and is put on
+# the simulator and taken off again here.
+free() { [ "$(df -g / | awk 'NR==2 {print $4}')" -ge 11 ] || { echo 'under 11 GB free'; exit 1; }; }
+free
+OUT=docs/evidence/probes/i15/ios_change.txt
+fvm flutter build ios --simulator --debug -t lib/probe.dart || exit 1
+free
+cd ios || exit 1
+FLUTTER_TARGET=lib/probe.dart xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner \
+  -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath ../build/ios_uitest > ../build/i15_logs/ios_change_build.log 2>&1 || exit 1
+free
+xcrun simctl install booted ../build/i15_logs/native/I15Native.app || exit 1
+trap 'xcrun simctl uninstall booted dev.fluttera11y.i15native' EXIT
+xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+  -destination "platform=iOS Simulator,name=iPhone 17" \
+  -only-testing:"RunnerUITests/ProbeI15BackUITests" \
+  -derivedDataPath ../build/ios_uitest 2>&1 | grep -E "I15BACK|error:|passed|failed|skipped" | grep -vE "Test Suite|IDELaunch" > "../$OUT"
+xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
+exit 0

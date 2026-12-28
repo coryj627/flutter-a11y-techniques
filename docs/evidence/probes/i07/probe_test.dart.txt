@@ -1,0 +1,84 @@
+// I07 probe in widget tests (throwaway; kept as
+// docs/evidence/probes/i07/probe_test.dart.txt): the merged semantics of
+// each fixture, then the increase action, the decrease action, and the keys.
+// ignore_for_file: avoid_print
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/examples.dart';
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('$platform $id', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(MaterialApp(home: FixtureScreen(id: id)));
+        await tester.pumpAndSettle();
+        SemanticsNode node() => nodeById('$id-control').evaluate().single;
+        String line(String s) =>
+            tester.widget<Text>(find.textContaining('$id $s:')).data!;
+        String say() {
+          final d = node().getSemanticsData();
+          return 'label="${d.label.replaceAll('\n', '\\n')}" value="${d.value}" '
+              'up="${d.increasedValue}" down="${d.decreasedValue}" '
+              'slider=${d.flagsCollection.isSlider} '
+              'inc=${d.hasAction(SemanticsAction.increase)} '
+              'dec=${d.hasAction(SemanticsAction.decrease)} '
+              'focusable=${d.flagsCollection.isFocused}';
+        }
+
+        final p = platform.name;
+        print('I07PROBE $p $id start: ${say()}');
+        for (final a in [
+          SemanticsAction.increase,
+          SemanticsAction.decrease,
+          SemanticsAction.decrease,
+        ]) {
+          if (!node().getSemanticsData().hasAction(a)) {
+            print('I07PROBE $p $id ${a.name}: no such action');
+            continue;
+          }
+          node().owner!.performAction(node().id, a);
+          await tester.pumpAndSettle();
+          print(
+            'I07PROBE $p $id ${a.name}: ${say()} | ${line('value')} | ${line('changes')}',
+          );
+        }
+        for (final (k, n) in [
+          (LogicalKeyboardKey.tab, 'Tab'),
+          (LogicalKeyboardKey.tab, 'Tab'),
+          (LogicalKeyboardKey.arrowRight, 'Right'),
+          (LogicalKeyboardKey.arrowLeft, 'Left'),
+          (LogicalKeyboardKey.space, 'Space'),
+          (LogicalKeyboardKey.tab, 'Tab'),
+          (LogicalKeyboardKey.space, 'Space'),
+          (LogicalKeyboardKey.space, 'Space'),
+        ]) {
+          await tester.sendKeyEvent(k);
+          await tester.pumpAndSettle();
+          final f = FocusManager.instance.primaryFocus;
+          String at = 'none';
+          f?.context?.visitChildElements((e) {
+            void visit(Element e) {
+              if (e.widget is Text && at == 'none')
+                at = (e.widget as Text).data!;
+              e.visitChildren(visit);
+            }
+
+            visit(e);
+          });
+          print(
+            'I07PROBE $p $id key $n: focus on "$at" | ${line('value')} | ${line('changes')}',
+          );
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

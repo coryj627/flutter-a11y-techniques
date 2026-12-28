@@ -1,0 +1,85 @@
+// I15 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/i15/ProbeI15UITests.swift.txt): the element tree, the
+// keys and a VoiceOver walk of fixtures of lib/probe.dart.
+import XCTest
+
+final class ProbeI15UITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func log(_ s: String) { print("I15PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+  func el(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
+  func line(_ id: String) -> String { el(id).exists ? el(id).label : "(no \(id))" }
+
+  func open(_ id: String) {
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if el("\(id)-focus").waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func testTree() {
+    for id in (1...15).map({ String(format: "p%02d", $0) }) {
+      open(id)
+      for e in app.descendants(matching: .any).allElementsBoundByIndex {
+        if e.label.isEmpty && e.identifier.isEmpty { continue }
+        log("\(id) EL type=\(e.elementType.rawValue) label=\(e.label.debugDescription) id=\(e.identifier) selected=\(e.isSelected) frame=\(e.frame)")
+      }
+    }
+  }
+
+  func testKeys() {
+    let tab = XCUIKeyboardKey.tab.rawValue, right = XCUIKeyboardKey.rightArrow.rawValue, left = XCUIKeyboardKey.leftArrow.rawValue
+    let names = [tab: "Tab", right: "Right", left: "Left", " ": "Space", "\n": "Enter"]
+    for id in ["p01", "p02", "p04", "p13", "p15"] {
+      open(id)
+      var out: [String] = []
+      for k in [tab, tab, tab, tab, right, right, left, "\n", tab, " ", tab] {
+        app.typeKey(k, modifierFlags: [])
+        usleep(800_000)
+        out.append("\(names[k]!) -> \(line("\(id)-focus")), \(line("\(id)-text"))")
+      }
+      log("\(id) KEYS \(out.joined(separator: " ; "))")
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String) -> String { s.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    func current() -> String { norm((try? vo.currentSpeech().utterance) ?? "(none)") }
+    defer { try? vo.disable() }
+    for id in ["p01", "p02", "p03", "p04", "p05", "p06", "p07", "p13", "p14", "p15", "p17", "p19", "p26"] {
+      open(id)
+      let orders = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Orders'")).firstMatch
+      let frame = orders.frame
+      try vo.enable()
+      sleep(2)
+      log("VO \(id) lands: \(current())")
+      for i in 1...12 { log("VO \(id) fwd \(i): \(norm((try? vo.moveForward().utterance) ?? "(none)"))") }
+      // The second destination: the cursor on it, a double tap at its place,
+      // every utterance for five seconds, then one move on.
+      let at = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+      at.tap()
+      sleep(2)
+      log("VO \(id) on second: \(current())")
+      at.doubleTap()
+      var last = ""
+      let end = Date().addingTimeInterval(5)
+      while Date() < end {
+        let s = current()
+        if s != last { log("VO \(id) after double tap: \(s)"); last = s }
+        usleep(100_000)
+      }
+      log("VO \(id) text: \(line("\(id)-text"))")
+      log("VO \(id) fwd after: \(norm((try? vo.moveForward().utterance) ?? "(none)"))")
+      log("VO \(id) back after: \(norm((try? vo.moveBackward().utterance) ?? "(none)"))")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

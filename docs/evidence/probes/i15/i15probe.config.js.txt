@@ -1,0 +1,15 @@
+// Throwaway I15 probe config; not committed as code (kept as
+// docs/evidence/probes/i15/i15probe.config.js.txt).
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const { app: port } = ports();
+export default defineConfig({
+  testDir: '.',
+  testMatch: /i15_probe\.spec\.js$/,
+  reporter: 'list',
+  workers: 3,
+  timeout: 120_000,
+  use: { baseURL: `http://127.0.0.1:${port}`, browserName: 'chromium' },
+  webServer: webServer('build/web_probe', port),
+});

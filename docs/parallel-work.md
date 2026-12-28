@@ -43,7 +43,8 @@ waits and is told who it is waiting for.
 **No lock needed**, run these freely and at the same time as anyone else:
 
 - editing, `dart format`, `fvm flutter analyze`, `fvm flutter test`
-- `python3 -m unittest discover -s tool -p 'test_*.py'`
+- `python3 tool/python_tests.py` (every `tool/test_*.py`, several at once;
+  `--jobs 4` leaves room for other work)
 - `fvm dart run tool/doc_code.dart` and `fvm dart run tool/technique_list.dart`
 - `fvm flutter build web`, and in `web_tests/`: `npx playwright test`, with
   or without spec names, and `npx playwright test -c widgetbook.config.js`.

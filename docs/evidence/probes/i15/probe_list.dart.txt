@@ -1,0 +1,179 @@
+// I15 probe, second round (throwaway, never committed as code; kept as
+// docs/evidence/probes/i15/probe_list.dart.txt): the list role round a
+// navigation bar's destinations. Each fixture is a route of its own, /q01 to
+// /q12: a page with a level 1 heading, a button and a count, and three
+// destinations.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() => runApp(
+  MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final id = fixtures.containsKey(name) ? name : 'q01';
+      return MaterialPageRoute<void>(
+        settings: s,
+        builder: (_) => _Page(id: id, key: ValueKey(id)),
+      );
+    },
+  ),
+);
+
+enum Nav { bar, oldBar, rail, drawer, buttons, items }
+
+/// The destinations; whether a container with the list role is round them,
+/// and its name; and whether that is in the good example's navigation
+/// landmark, a node of its own.
+typedef Fixture = ({Nav nav, bool list, String? name, bool landmark});
+
+const Map<String, Fixture> fixtures = {
+  'q01': (nav: Nav.bar, list: true, name: null, landmark: true),
+  'q02': (nav: Nav.bar, list: true, name: null, landmark: false),
+  // The good example as it is.
+  'q03': (nav: Nav.bar, list: false, name: null, landmark: true),
+  'q04': (nav: Nav.bar, list: true, name: 'Main', landmark: false),
+  // Positive controls: a list TalkBack is known to announce (C07's q05 and
+  // q06), here with a name and without one.
+  'q05': (nav: Nav.items, list: true, name: 'Main', landmark: false),
+  'q06': (nav: Nav.buttons, list: true, name: null, landmark: true),
+  // The other widgets of section 4.1.
+  'q07': (nav: Nav.oldBar, list: true, name: null, landmark: true),
+  'q08': (nav: Nav.oldBar, list: false, name: null, landmark: true),
+  'q09': (nav: Nav.rail, list: true, name: null, landmark: true),
+  'q10': (nav: Nav.drawer, list: true, name: null, landmark: true),
+  'q11': (nav: Nav.oldBar, list: true, name: null, landmark: false),
+  // A drawer is a list of its own (p11).
+  'q12': (nav: Nav.drawer, list: false, name: null, landmark: true),
+};
+
+const names = ['Home', 'Orders', 'Account'];
+const icons = [
+  Icons.home_outlined,
+  Icons.receipt_long_outlined,
+  Icons.person_outlined,
+];
+
+class _Page extends StatefulWidget {
+  const _Page({super.key, required this.id});
+  final String id;
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  int index = 0;
+  void open(int i) => setState(() => index = i);
+
+  Widget _nav(Nav nav) => switch (nav) {
+    Nav.bar => NavigationBar(
+      selectedIndex: index,
+      onDestinationSelected: open,
+      destinations: [
+        for (var i = 0; i < 3; i++)
+          NavigationDestination(icon: Icon(icons[i]), label: names[i]),
+      ],
+    ),
+    Nav.oldBar => BottomNavigationBar(
+      currentIndex: index,
+      onTap: open,
+      items: [
+        for (var i = 0; i < 3; i++)
+          BottomNavigationBarItem(icon: Icon(icons[i]), label: names[i]),
+      ],
+    ),
+    Nav.rail => NavigationRail(
+      selectedIndex: index,
+      onDestinationSelected: open,
+      labelType: NavigationRailLabelType.all,
+      destinations: [
+        for (var i = 0; i < 3; i++)
+          NavigationRailDestination(
+            icon: Icon(icons[i]),
+            label: Text(names[i]),
+          ),
+      ],
+    ),
+    Nav.drawer => SizedBox(
+      width: 200,
+      child: NavigationDrawer(
+        selectedIndex: index,
+        onDestinationSelected: open,
+        children: [
+          for (var i = 0; i < 3; i++)
+            NavigationDrawerDestination(
+              icon: Icon(icons[i]),
+              label: Text(names[i]),
+            ),
+        ],
+      ),
+    ),
+    Nav.buttons || Nav.items => SafeArea(
+      child: Row(
+        children: [
+          for (var i = 0; i < 3; i++)
+            Expanded(
+              child: Semantics(
+                role: nav == Nav.items ? SemanticsRole.listItem : null,
+                explicitChildNodes: nav == Nav.items,
+                child: TextButton(
+                  onPressed: () => open(i),
+                  child: Text(names[i]),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final f = fixtures[widget.id]!;
+    var nav = _nav(f.nav);
+    if (f.list) {
+      nav = Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.list,
+        label: f.name,
+        child: nav,
+      );
+    }
+    if (f.landmark) {
+      nav = Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.navigation,
+        child: nav,
+      );
+    }
+    final side = f.nav == Nav.rail || f.nav == Nav.drawer;
+    final page = SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            identifier: '${widget.id}-text',
+            child: Text('${names[index]} screen text.'),
+          ),
+          TextButton(onPressed: () {}, child: const Text('Page button')),
+        ],
+      ),
+    );
+    return Scaffold(
+      appBar: AppBar(
+        title: Semantics(headingLevel: 1, child: Text('${names[index]} title')),
+      ),
+      bottomNavigationBar: side ? null : nav,
+      body: side
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                nav,
+                Expanded(child: page),
+              ],
+            )
+          : page,
+    );
+  }
+}

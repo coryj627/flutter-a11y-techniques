@@ -1,0 +1,24 @@
+== before: Physical size: 1080x2424 Physical density: 420 ; scales 1.0 1.0 null 
+== during: Physical size: 1080x2424 Override size: 320x640 Physical density: 420 Override density: 160 ; scales 0.0 0.0 0.0 
+> Task :gradle:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :url_launcher_android:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preDebugAndroidTestBuild SKIPPED
+Starting 10 tests on Pixel_10a(AVD) - 17
+> Task :app:connectedDebugAndroidTest
+dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest > talkBackWalk[Pixel_10a(AVD) - 17] [33mSKIPPED [0m
+BUILD SUCCESSFUL in 3m 19s
+  <testsuite name="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" tests="10" failures="0" errors="0" skipped="1" time="185.578" timestamp="2026-12-25T14:46:22" hostname="localhost">
+    <testcase name="badDotsOnly_nothingSaysWhichSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="7.69" />
+    <testcase name="badTappableSlides_theSlideHasAClickActionThatDoesNothing" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="11.919" />
+    <testcase name="aSwipeChangesTheSlide_toTheLast" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="55.964" />
+    <testcase name="tabReachesTheButtonsAndTheShownSlide_andEnterKeepsFocus" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="19.376" />
+    <testcase name="badSwipeOnly_noButtonAndNoKeyChangesTheSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="6.838" />
+    <testcase name="aScreenReadersScrollChangesTheSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="15.787" />
+    <testcase name="theCarouselIsNamed_andHoldsTheButtonsThePositionAndOneNamedSlide" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="8.625" />
+    <testcase name="theButtonsGoThroughTheSlidesAndRound_andBack" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="27.298" />
+    <testcase name="badNoStop_theSlideChangesWithFocusOnAButton" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="32.046" />
+    <testcase name="talkBackWalk" classname="dev.fluttera11y.flutter_a11y_techniques.C17CarouselTest" time="0.035">
+      <skipped />
+== after: Physical size: 1080x2424 Physical density: 420 ; scales 1.0 1.0 null 
+== everything is as before

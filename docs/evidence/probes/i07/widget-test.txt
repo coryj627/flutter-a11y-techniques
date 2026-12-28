@@ -1,0 +1,355 @@
+Resolving dependencies...
+Downloading packages...
+  cupertino_icons 1.0.9 (2.0.0 available)
+  markdown 7.3.1 (7.4.0 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.3 (1.19.0 available)
+  test_api 0.7.12 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.4.0 (2.4.4 available)
+Got dependencies!
+8 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading <worktree>/test/i07_probe_test.dart
+00:00 +0: TargetPlatform.android p01
+I07PROBE android p01 start: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE p01 value: 2.0
+I07PROBE android p01 increase: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.none | p01 value: 2.00 | p01 changes: 1
+I07PROBE p01 value: 1.0
+I07PROBE android p01 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.none | p01 value: 1.00 | p01 changes: 2
+I07PROBE p01 value: 0.0
+I07PROBE android p01 decrease: label="Text size" value="Small" up="Medium" down="Small" slider=true inc=true dec=true focusable=Tristate.none | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Tab: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Tab: focus on "Larger" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Right: focus on "Larger" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Left: focus on "After p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Space: focus on "After p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Tab: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Space: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE android p01 key Space: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+00:00 +1: TargetPlatform.android p02
+I07PROBE android p02 start: label="Text size" value="33%" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE p02 value: 2.0
+I07PROBE android p02 increase: label="Text size" value="67%" up="100%" down="33%" slider=true inc=true dec=true focusable=Tristate.none | p02 value: 2.00 | p02 changes: 1
+I07PROBE p02 value: 1.0
+I07PROBE android p02 decrease: label="Text size" value="33%" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p02 value: 1.00 | p02 changes: 2
+I07PROBE p02 value: 0.0
+I07PROBE android p02 decrease: label="Text size" value="0%" up="33%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Tab: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Tab: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Right: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Left: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Space: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Tab: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Space: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE android p02 key Space: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+00:00 +2: TargetPlatform.android p03
+I07PROBE android p03 start: label="Text size" value="Medium" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE p03 value: 2.0
+I07PROBE android p03 increase: label="Text size" value="Large" up="100%" down="33%" slider=true inc=true dec=true focusable=Tristate.none | p03 value: 2.00 | p03 changes: 1
+I07PROBE p03 value: 1.0
+I07PROBE android p03 decrease: label="Text size" value="Medium" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p03 value: 1.00 | p03 changes: 2
+I07PROBE p03 value: 0.0
+I07PROBE android p03 decrease: label="Text size" value="Small" up="33%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Tab: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Tab: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Right: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Left: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Space: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Tab: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Space: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE android p03 key Space: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+00:00 +3: TargetPlatform.android p04
+I07PROBE android p04 start: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE p04 value: 2.0
+I07PROBE android p04 increase: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p04 value: 2.00 | p04 changes: 1
+I07PROBE p04 value: 1.0
+I07PROBE android p04 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse | p04 value: 1.00 | p04 changes: 2
+I07PROBE p04 value: 0.0
+I07PROBE android p04 decrease: label="Text size" value="Small" up="Medium" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse | p04 value: 0.00 | p04 changes: 3
+I07PROBE android p04 key Tab: focus on "Before p04" | p04 value: 0.00 | p04 changes: 3
+I07PROBE android p04 key Tab: focus on "none" | p04 value: 0.00 | p04 changes: 3
+I07PROBE p04 value: 1.0
+I07PROBE android p04 key Right: focus on "none" | p04 value: 1.00 | p04 changes: 4
+I07PROBE p04 value: 0.0
+I07PROBE android p04 key Left: focus on "none" | p04 value: 0.00 | p04 changes: 5
+I07PROBE android p04 key Space: focus on "none" | p04 value: 0.00 | p04 changes: 5
+I07PROBE android p04 key Tab: focus on "After p04" | p04 value: 0.00 | p04 changes: 5
+I07PROBE android p04 key Space: focus on "After p04" | p04 value: 0.00 | p04 changes: 5
+I07PROBE android p04 key Space: focus on "After p04" | p04 value: 0.00 | p04 changes: 5
+00:00 +4: TargetPlatform.android p05
+I07PROBE android p05 start: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE android p05 increase: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 decrease: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 decrease: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Tab: focus on "Before p05" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Tab: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Right: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Left: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Space: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Tab: focus on "After p05" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Space: focus on "After p05" | p05 value: 1.00 | p05 changes: 0
+I07PROBE android p05 key Space: focus on "After p05" | p05 value: 1.00 | p05 changes: 0
+00:00 +5: TargetPlatform.android p06
+I07PROBE android p06 start: label="Text size" value="1.00" up="1.15" down="0.85" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE android p06 increase: label="Text size" value="1.00" up="1.15" down="0.85" slider=true inc=true dec=true focusable=Tristate.isFalse | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 decrease: label="Text size" value="1.00" up="1.15" down="0.85" slider=true inc=true dec=true focusable=Tristate.isFalse | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 decrease: label="Text size" value="1.00" up="1.15" down="0.85" slider=true inc=true dec=true focusable=Tristate.isFalse | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Tab: focus on "Before p06" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Tab: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Right: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Left: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Space: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Tab: focus on "After p06" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Space: focus on "After p06" | p06 value: 1.00 | p06 changes: 0
+I07PROBE android p06 key Space: focus on "After p06" | p06 value: 1.00 | p06 changes: 0
+00:00 +6: TargetPlatform.android p07
+I07PROBE android p07 start: label="Text size" value="Medium" up="" down="" slider=false inc=false dec=false focusable=Tristate.none
+I07PROBE android p07 increase: no such action
+I07PROBE android p07 decrease: no such action
+I07PROBE android p07 decrease: no such action
+I07PROBE android p07 key Tab: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Tab: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Right: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Left: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Space: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Tab: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Space: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE android p07 key Space: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+00:00 +7: TargetPlatform.android p08
+I07PROBE android p08 start: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE android p08 increase: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.isFalse | p08 value: 3.00 | p08 changes: 0
+I07PROBE p08 value: 2.0
+I07PROBE android p08 decrease: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p08 value: 2.00 | p08 changes: 1
+I07PROBE p08 value: 1.0
+I07PROBE android p08 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse | p08 value: 1.00 | p08 changes: 2
+I07PROBE android p08 key Tab: focus on "Before p08" | p08 value: 1.00 | p08 changes: 2
+I07PROBE android p08 key Tab: focus on "none" | p08 value: 1.00 | p08 changes: 2
+I07PROBE p08 value: 2.0
+I07PROBE android p08 key Right: focus on "none" | p08 value: 2.00 | p08 changes: 3
+I07PROBE p08 value: 1.0
+I07PROBE android p08 key Left: focus on "none" | p08 value: 1.00 | p08 changes: 4
+I07PROBE android p08 key Space: focus on "none" | p08 value: 1.00 | p08 changes: 4
+I07PROBE android p08 key Tab: focus on "After p08" | p08 value: 1.00 | p08 changes: 4
+I07PROBE android p08 key Space: focus on "After p08" | p08 value: 1.00 | p08 changes: 4
+I07PROBE android p08 key Space: focus on "After p08" | p08 value: 1.00 | p08 changes: 4
+00:00 +8: TargetPlatform.android p09
+I07PROBE android p09 start: label="Text size" value="Extra large" up="" down="Large" slider=false inc=false dec=true focusable=Tristate.none
+I07PROBE android p09 increase: no such action
+I07PROBE p09 value: 2.0
+I07PROBE android p09 decrease: label="Text size" value="Large" up="Extra large" down="Medium" slider=false inc=true dec=true focusable=Tristate.none | p09 value: 2.00 | p09 changes: 1
+I07PROBE p09 value: 1.0
+I07PROBE android p09 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=false inc=true dec=true focusable=Tristate.none | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Tab: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Tab: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Right: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Left: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Space: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Tab: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Space: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE android p09 key Space: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+00:00 +9: TargetPlatform.android p10
+I07PROBE android p10 start: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE android p10 increase: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.none | p10 value: 3.00 | p10 changes: 0
+I07PROBE p10 value: 2.0
+I07PROBE android p10 decrease: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.none | p10 value: 2.00 | p10 changes: 1
+I07PROBE p10 value: 1.0
+I07PROBE android p10 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.none | p10 value: 1.00 | p10 changes: 2
+I07PROBE android p10 key Tab: focus on "Before p10" | p10 value: 1.00 | p10 changes: 2
+I07PROBE android p10 key Tab: focus on "Smaller" | p10 value: 1.00 | p10 changes: 2
+I07PROBE android p10 key Right: focus on "Larger" | p10 value: 1.00 | p10 changes: 2
+I07PROBE android p10 key Left: focus on "Smaller" | p10 value: 1.00 | p10 changes: 2
+I07PROBE p10 value: 0.0
+I07PROBE android p10 key Space: focus on "Larger" | p10 value: 0.00 | p10 changes: 3
+I07PROBE android p10 key Tab: focus on "After p10" | p10 value: 0.00 | p10 changes: 3
+I07PROBE android p10 key Space: focus on "After p10" | p10 value: 0.00 | p10 changes: 3
+I07PROBE android p10 key Space: focus on "After p10" | p10 value: 0.00 | p10 changes: 3
+00:00 +10: TargetPlatform.android p11
+I07PROBE android p11 start: label="Price" value="20 dollars" up="36 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE p11 value: 35.5
+I07PROBE android p11 increase: label="Price" value="36 dollars" up="51 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse | p11 value: 35.50 | p11 changes: 1
+I07PROBE p11 value: 20.0
+I07PROBE android p11 decrease: label="Price" value="20 dollars" up="36 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse | p11 value: 20.00 | p11 changes: 2
+I07PROBE android p11 decrease: label="Price" value="20 dollars" up="36 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse | p11 value: 20.00 | p11 changes: 2
+I07PROBE android p11 key Tab: focus on "Before p11" | p11 value: 20.00 | p11 changes: 2
+I07PROBE android p11 key Tab: focus on "none" | p11 value: 20.00 | p11 changes: 2
+I07PROBE p11 value: 35.5
+I07PROBE android p11 key Right: focus on "none" | p11 value: 35.50 | p11 changes: 3
+I07PROBE p11 value: 20.0
+I07PROBE android p11 key Left: focus on "none" | p11 value: 20.00 | p11 changes: 4
+I07PROBE android p11 key Space: focus on "none" | p11 value: 20.00 | p11 changes: 4
+I07PROBE android p11 key Tab: focus on "After p11" | p11 value: 20.00 | p11 changes: 4
+I07PROBE android p11 key Space: focus on "After p11" | p11 value: 20.00 | p11 changes: 4
+I07PROBE android p11 key Space: focus on "After p11" | p11 value: 20.00 | p11 changes: 4
+00:00 +11: TargetPlatform.iOS p01
+I07PROBE iOS p01 start: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE p01 value: 2.0
+I07PROBE iOS p01 increase: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.none | p01 value: 2.00 | p01 changes: 1
+I07PROBE p01 value: 1.0
+I07PROBE iOS p01 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.none | p01 value: 1.00 | p01 changes: 2
+I07PROBE p01 value: 0.0
+I07PROBE iOS p01 decrease: label="Text size" value="Small" up="Medium" down="Small" slider=true inc=true dec=true focusable=Tristate.none | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Tab: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Tab: focus on "Larger" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Right: focus on "Larger" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Left: focus on "After p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Space: focus on "After p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Tab: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Space: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+I07PROBE iOS p01 key Space: focus on "Before p01" | p01 value: 0.00 | p01 changes: 3
+00:00 +12: TargetPlatform.iOS p02
+I07PROBE iOS p02 start: label="Text size" value="33%" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE p02 value: 2.0
+I07PROBE iOS p02 increase: label="Text size" value="67%" up="100%" down="33%" slider=true inc=true dec=true focusable=Tristate.none | p02 value: 2.00 | p02 changes: 1
+I07PROBE p02 value: 1.0
+I07PROBE iOS p02 decrease: label="Text size" value="33%" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p02 value: 1.00 | p02 changes: 2
+I07PROBE p02 value: 0.0
+I07PROBE iOS p02 decrease: label="Text size" value="0%" up="33%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Tab: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Tab: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Right: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Left: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Space: focus on "After p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Tab: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Space: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+I07PROBE iOS p02 key Space: focus on "Before p02" | p02 value: 0.00 | p02 changes: 3
+00:00 +13: TargetPlatform.iOS p03
+I07PROBE iOS p03 start: label="Text size" value="Medium" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE p03 value: 2.0
+I07PROBE iOS p03 increase: label="Text size" value="Large" up="100%" down="33%" slider=true inc=true dec=true focusable=Tristate.none | p03 value: 2.00 | p03 changes: 1
+I07PROBE p03 value: 1.0
+I07PROBE iOS p03 decrease: label="Text size" value="Medium" up="67%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p03 value: 1.00 | p03 changes: 2
+I07PROBE p03 value: 0.0
+I07PROBE iOS p03 decrease: label="Text size" value="Small" up="33%" down="0%" slider=true inc=true dec=true focusable=Tristate.none | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Tab: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Tab: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Right: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Left: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Space: focus on "After p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Tab: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Space: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+I07PROBE iOS p03 key Space: focus on "Before p03" | p03 value: 0.00 | p03 changes: 3
+00:00 +14: TargetPlatform.iOS p04
+I07PROBE iOS p04 start: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE p04 value: 2.0
+I07PROBE iOS p04 increase: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p04 value: 2.00 | p04 changes: 1
+I07PROBE p04 value: 1.0
+I07PROBE iOS p04 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse | p04 value: 1.00 | p04 changes: 2
+I07PROBE p04 value: 0.0
+I07PROBE iOS p04 decrease: label="Text size" value="Small" up="Medium" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse | p04 value: 0.00 | p04 changes: 3
+I07PROBE iOS p04 key Tab: focus on "Before p04" | p04 value: 0.00 | p04 changes: 3
+I07PROBE iOS p04 key Tab: focus on "none" | p04 value: 0.00 | p04 changes: 3
+I07PROBE p04 value: 1.0
+I07PROBE iOS p04 key Right: focus on "none" | p04 value: 1.00 | p04 changes: 4
+I07PROBE p04 value: 0.0
+I07PROBE iOS p04 key Left: focus on "none" | p04 value: 0.00 | p04 changes: 5
+I07PROBE iOS p04 key Space: focus on "none" | p04 value: 0.00 | p04 changes: 5
+I07PROBE iOS p04 key Tab: focus on "After p04" | p04 value: 0.00 | p04 changes: 5
+I07PROBE iOS p04 key Space: focus on "After p04" | p04 value: 0.00 | p04 changes: 5
+I07PROBE iOS p04 key Space: focus on "After p04" | p04 value: 0.00 | p04 changes: 5
+00:00 +15: TargetPlatform.iOS p05
+I07PROBE iOS p05 start: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE iOS p05 increase: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 decrease: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 decrease: label="Text size" value="Medium" up="Medium" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Tab: focus on "Before p05" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Tab: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Right: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Left: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Space: focus on "none" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Tab: focus on "After p05" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Space: focus on "After p05" | p05 value: 1.00 | p05 changes: 0
+I07PROBE iOS p05 key Space: focus on "After p05" | p05 value: 1.00 | p05 changes: 0
+00:00 +16: TargetPlatform.iOS p06
+I07PROBE iOS p06 start: label="Text size" value="1.00" up="1.30" down="0.70" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE iOS p06 increase: label="Text size" value="1.00" up="1.30" down="0.70" slider=true inc=true dec=true focusable=Tristate.isFalse | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 decrease: label="Text size" value="1.00" up="1.30" down="0.70" slider=true inc=true dec=true focusable=Tristate.isFalse | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 decrease: label="Text size" value="1.00" up="1.30" down="0.70" slider=true inc=true dec=true focusable=Tristate.isFalse | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Tab: focus on "Before p06" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Tab: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Right: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Left: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Space: focus on "none" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Tab: focus on "After p06" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Space: focus on "After p06" | p06 value: 1.00 | p06 changes: 0
+I07PROBE iOS p06 key Space: focus on "After p06" | p06 value: 1.00 | p06 changes: 0
+00:00 +17: TargetPlatform.iOS p07
+I07PROBE iOS p07 start: label="Text size" value="Medium" up="" down="" slider=false inc=false dec=false focusable=Tristate.none
+I07PROBE iOS p07 increase: no such action
+I07PROBE iOS p07 decrease: no such action
+I07PROBE iOS p07 decrease: no such action
+I07PROBE iOS p07 key Tab: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Tab: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Right: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Left: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Space: focus on "After p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Tab: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Space: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+I07PROBE iOS p07 key Space: focus on "Before p07" | p07 value: 1.00 | p07 changes: 0
+00:01 +18: TargetPlatform.iOS p08
+I07PROBE iOS p08 start: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE iOS p08 increase: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.isFalse | p08 value: 3.00 | p08 changes: 0
+I07PROBE p08 value: 2.0
+I07PROBE iOS p08 decrease: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.isFalse | p08 value: 2.00 | p08 changes: 1
+I07PROBE p08 value: 1.0
+I07PROBE iOS p08 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.isFalse | p08 value: 1.00 | p08 changes: 2
+I07PROBE iOS p08 key Tab: focus on "Before p08" | p08 value: 1.00 | p08 changes: 2
+I07PROBE iOS p08 key Tab: focus on "none" | p08 value: 1.00 | p08 changes: 2
+I07PROBE p08 value: 2.0
+I07PROBE iOS p08 key Right: focus on "none" | p08 value: 2.00 | p08 changes: 3
+I07PROBE p08 value: 1.0
+I07PROBE iOS p08 key Left: focus on "none" | p08 value: 1.00 | p08 changes: 4
+I07PROBE iOS p08 key Space: focus on "none" | p08 value: 1.00 | p08 changes: 4
+I07PROBE iOS p08 key Tab: focus on "After p08" | p08 value: 1.00 | p08 changes: 4
+I07PROBE iOS p08 key Space: focus on "After p08" | p08 value: 1.00 | p08 changes: 4
+I07PROBE iOS p08 key Space: focus on "After p08" | p08 value: 1.00 | p08 changes: 4
+00:01 +19: TargetPlatform.iOS p09
+I07PROBE iOS p09 start: label="Text size" value="Extra large" up="" down="Large" slider=false inc=false dec=true focusable=Tristate.none
+I07PROBE iOS p09 increase: no such action
+I07PROBE p09 value: 2.0
+I07PROBE iOS p09 decrease: label="Text size" value="Large" up="Extra large" down="Medium" slider=false inc=true dec=true focusable=Tristate.none | p09 value: 2.00 | p09 changes: 1
+I07PROBE p09 value: 1.0
+I07PROBE iOS p09 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=false inc=true dec=true focusable=Tristate.none | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Tab: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Tab: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Right: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Left: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Space: focus on "After p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Tab: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Space: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+I07PROBE iOS p09 key Space: focus on "Before p09" | p09 value: 1.00 | p09 changes: 2
+00:01 +20: TargetPlatform.iOS p10
+I07PROBE iOS p10 start: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.none
+I07PROBE iOS p10 increase: label="Text size" value="Extra large" up="Extra large" down="Large" slider=true inc=true dec=true focusable=Tristate.none | p10 value: 3.00 | p10 changes: 0
+I07PROBE p10 value: 2.0
+I07PROBE iOS p10 decrease: label="Text size" value="Large" up="Extra large" down="Medium" slider=true inc=true dec=true focusable=Tristate.none | p10 value: 2.00 | p10 changes: 1
+I07PROBE p10 value: 1.0
+I07PROBE iOS p10 decrease: label="Text size" value="Medium" up="Large" down="Small" slider=true inc=true dec=true focusable=Tristate.none | p10 value: 1.00 | p10 changes: 2
+I07PROBE iOS p10 key Tab: focus on "Before p10" | p10 value: 1.00 | p10 changes: 2
+I07PROBE iOS p10 key Tab: focus on "Smaller" | p10 value: 1.00 | p10 changes: 2
+I07PROBE iOS p10 key Right: focus on "Larger" | p10 value: 1.00 | p10 changes: 2
+I07PROBE iOS p10 key Left: focus on "Smaller" | p10 value: 1.00 | p10 changes: 2
+I07PROBE p10 value: 0.0
+I07PROBE iOS p10 key Space: focus on "Larger" | p10 value: 0.00 | p10 changes: 3
+I07PROBE iOS p10 key Tab: focus on "After p10" | p10 value: 0.00 | p10 changes: 3
+I07PROBE iOS p10 key Space: focus on "After p10" | p10 value: 0.00 | p10 changes: 3
+I07PROBE iOS p10 key Space: focus on "After p10" | p10 value: 0.00 | p10 changes: 3
+00:01 +21: TargetPlatform.iOS p11
+I07PROBE iOS p11 start: label="Price" value="20 dollars" up="51 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse
+I07PROBE p11 value: 51.0
+I07PROBE iOS p11 increase: label="Price" value="51 dollars" up="82 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse | p11 value: 51.00 | p11 changes: 1
+I07PROBE p11 value: 20.0
+I07PROBE iOS p11 decrease: label="Price" value="20 dollars" up="51 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse | p11 value: 20.00 | p11 changes: 2
+I07PROBE iOS p11 decrease: label="Price" value="20 dollars" up="51 dollars" down="20 dollars" slider=true inc=true dec=true focusable=Tristate.isFalse | p11 value: 20.00 | p11 changes: 2
+I07PROBE iOS p11 key Tab: focus on "Before p11" | p11 value: 20.00 | p11 changes: 2
+I07PROBE iOS p11 key Tab: focus on "none" | p11 value: 20.00 | p11 changes: 2
+I07PROBE p11 value: 51.0
+I07PROBE iOS p11 key Right: focus on "none" | p11 value: 51.00 | p11 changes: 3
+I07PROBE p11 value: 20.0
+I07PROBE iOS p11 key Left: focus on "none" | p11 value: 20.00 | p11 changes: 4
+I07PROBE iOS p11 key Space: focus on "none" | p11 value: 20.00 | p11 changes: 4
+I07PROBE iOS p11 key Tab: focus on "After p11" | p11 value: 20.00 | p11 changes: 4
+I07PROBE iOS p11 key Space: focus on "After p11" | p11 value: 20.00 | p11 changes: 4
+I07PROBE iOS p11 key Space: focus on "After p11" | p11 value: 20.00 | p11 changes: 4
+00:01 +22: All tests passed!

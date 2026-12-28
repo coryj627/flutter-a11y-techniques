@@ -1,0 +1,75 @@
+    iPhone 17 (A4589D3E-017C-41A0-8C0C-7886F4765C94) (Booted) 
+== testTree
+I07PROBE p01 type=1 label="Text size" value=Optional(Medium) frame=(16.0, 198.0, 370.0, 84.0)
+I07PROBE p02 type=1 label="Text size" value=Optional(33%) frame=(16.0, 198.0, 370.0, 84.0)
+I07PROBE p03 type=1 label="Text size" value=Optional(Medium) frame=(16.0, 198.0, 370.0, 84.0)
+I07PROBE p04 type=1 label="Text size" value=Optional(Medium) frame=(16.0, 198.0, 370.0, 88.0)
+I07PROBE p05 type=1 label="Text size" value=Optional(Medium) frame=(16.0, 198.0, 370.0, 88.0)
+I07PROBE p06 type=1 label="Text size" value=Optional(1.00) frame=(16.0, 198.0, 370.0, 88.0)
+I07PROBE p07 type=48 label="Text size" value=Optional(Medium) frame=(16.0, 198.0, 176.0, 84.0)
+I07PROBE p08 type=1 label="Text size" value=Optional(Extra large) frame=(16.0, 198.0, 370.0, 88.0)
+I07PROBE p09 type=1 label="Text size" value=Optional(Extra large) frame=(16.0, 198.0, 370.0, 180.0)
+I07PROBE p10 type=1 label="Text size" value=Optional(Extra large) frame=(16.0, 198.0, 370.0, 84.0)
+I07PROBE p11 type=1 label="Price" value=Optional(20 dollars) frame=(16.0, 198.0, 370.0, 88.0)
+Test Case '-[RunnerUITests.ProbeI07UITests testTree]' passed (74.650 seconds).
+== testKeys
+I07PROBE p01 Tab x2, Right: p01 value: 1.00, p01 changes: 0; Space: p01 value: 2.00, p01 changes: 1
+I07PROBE p01 Tab x3, Right: p01 value: 1.00, p01 changes: 0; Space: p01 value: 2.00, p01 changes: 1
+I07PROBE p01 Tab x4, Right: p01 value: 1.00, p01 changes: 0; Space: p01 value: 2.00, p01 changes: 1
+I07PROBE p04 Tab x2, Right: p04 value: 1.00, p04 changes: 0; Space: p04 value: 1.00, p04 changes: 0
+I07PROBE p04 Tab x3, Right: p04 value: 2.00, p04 changes: 1; Space: p04 value: 2.00, p04 changes: 1
+I07PROBE p04 Tab x4, Right: p04 value: 1.00, p04 changes: 0; Space: p04 value: 1.00, p04 changes: 0
+I07PROBE p05 Tab x2, Right: p05 value: 1.00, p05 changes: 0; Space: p05 value: 1.00, p05 changes: 0
+I07PROBE p05 Tab x3, Right: p05 value: 1.00, p05 changes: 0; Space: p05 value: 1.00, p05 changes: 0
+I07PROBE p05 Tab x4, Right: p05 value: 1.00, p05 changes: 0; Space: p05 value: 1.00, p05 changes: 0
+I07PROBE p07 Tab x2, Right: p07 value: 1.00, p07 changes: 0; Space: p07 value: 1.00, p07 changes: 0
+I07PROBE p07 Tab x3, Right: p07 value: 1.00, p07 changes: 0; Space: p07 value: 1.00, p07 changes: 0
+I07PROBE p07 Tab x4, Right: p07 value: 1.00, p07 changes: 0; Space: p07 value: 1.00, p07 changes: 0
+Test Case '-[RunnerUITests.ProbeI07UITests testKeys]' passed (141.432 seconds).
+== testVoiceOver
+I07PROBE VO p01 on: Text size Medium adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p01 up1: 1 ms "Large" | p01 value: 2.00, p01 changes: 1
+I07PROBE VO p01 down1: 0 ms "Medium" | p01 value: 1.00, p01 changes: 2
+I07PROBE VO p01 up2: 1 ms "Large" | p01 value: 2.00, p01 changes: 3
+I07PROBE VO p01 down2: 1 ms "Medium" | p01 value: 1.00, p01 changes: 4
+I07PROBE VO p01 up3: 0 ms "Large" | p01 value: 2.00, p01 changes: 5
+I07PROBE VO p01 down3: 0 ms "Medium" | p01 value: 1.00, p01 changes: 6
+I07PROBE VO p02 on: Text size 33% adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p02 up1: 0 ms "67%" | p02 value: 2.00, p02 changes: 1
+I07PROBE VO p02 down1: 0 ms "33%" | p02 value: 1.00, p02 changes: 2
+I07PROBE VO p03 on: Text size Medium adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p03 up1: 0 ms "Large" | p03 value: 2.00, p03 changes: 1
+I07PROBE VO p03 down1: 2 ms "Medium" | p03 value: 1.00, p03 changes: 2
+I07PROBE VO p03 up2: 0 ms "Large" | p03 value: 2.00, p03 changes: 3
+I07PROBE VO p03 down2: 0 ms "Medium" | p03 value: 1.00, p03 changes: 4
+I07PROBE VO p03 up3: 0 ms "Large" | p03 value: 2.00, p03 changes: 5
+I07PROBE VO p03 down3: 0 ms "Medium" | p03 value: 1.00, p03 changes: 6
+I07PROBE VO p04 on: Text size Medium adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p04 up1: 0 ms "Large" | p04 value: 2.00, p04 changes: 1
+I07PROBE VO p04 down1: 0 ms "Medium" | p04 value: 1.00, p04 changes: 2
+I07PROBE VO p05 on: Text size Medium adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p05 up1: 0 ms "Medium" | p05 value: 1.00, p05 changes: 0
+I07PROBE VO p05 down1: 0 ms "Medium" | p05 value: 1.00, p05 changes: 0
+I07PROBE VO p06 on: Text size 1.00 adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p06 up1: 0 ms "1.00" | p06 value: 1.00, p06 changes: 0
+I07PROBE VO p06 down1: 0 ms "1.00" | p06 value: 1.00, p06 changes: 0
+I07PROBE VO p06 up2: 0 ms "1.00" | p06 value: 1.00, p06 changes: 0
+I07PROBE VO p06 down2: 0 ms "1.00" | p06 value: 1.00, p06 changes: 0
+I07PROBE VO p06 up3: 0 ms "1.00" | p06 value: 1.00, p06 changes: 0
+I07PROBE VO p06 down3: 0 ms "1.00" | p06 value: 1.00, p06 changes: 0
+I07PROBE VO p07 on: Text size Medium
+I07PROBE VO p07 up1: 0 ms "Text size Medium" | p07 value: 1.00, p07 changes: 0
+I07PROBE VO p07 down1: 0 ms "T Tango" | p07 value: 1.00, p07 changes: 0
+I07PROBE VO p08 on: Text size Extra large adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p08 up1: 0 ms "Extra large" | p08 value: 3.00, p08 changes: 0
+I07PROBE VO p08 down1: 0 ms "Large" | p08 value: 2.00, p08 changes: 1
+I07PROBE VO p09 on: Text size Extra large adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p09 up1: 0 ms "Extra large" | p09 value: 3.00, p09 changes: 0
+I07PROBE VO p09 down1: 1 ms "Large" | p09 value: 2.00, p09 changes: 1
+I07PROBE VO p10 on: Text size Extra large adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p10 up1: 0 ms "Extra large" | p10 value: 3.00, p10 changes: 0
+I07PROBE VO p10 down1: 0 ms "Large" | p10 value: 2.00, p10 changes: 1
+I07PROBE VO p11 on: Price 20 dollars adjustable Swipe up or down with one finger to adjust the value.
+I07PROBE VO p11 up1: 0 ms "51 dollars" | p11 value: 51.00, p11 changes: 1
+I07PROBE VO p11 down1: 0 ms "20 dollars" | p11 value: 20.00, p11 changes: 2
+Test Case '-[RunnerUITests.ProbeI07UITests testVoiceOver]' passed (576.077 seconds).

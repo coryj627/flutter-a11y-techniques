@@ -1,0 +1,59 @@
+// I16 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/i16/ProbeI16UITests.swift.txt): the element tree and a
+// VoiceOver walk of fixtures of lib/probe.dart.
+import XCTest
+
+final class ProbeI16UITests: XCTestCase {
+  let app = XCUIApplication()
+
+  func log(_ s: String) { print("I16PROBE \(s.replacingOccurrences(of: "\n", with: "\\n"))") }
+
+  func open(_ id: String) {
+    let title = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "\(id) ")).firstMatch
+    for _ in 1...3 {
+      app.terminate()
+      app.open(URL(string: "fluttera11y:///\(id)")!)
+      if title.waitForExistence(timeout: 30) { sleep(1); return }
+    }
+    XCTFail("\(id) did not open")
+  }
+
+  func testTree() {
+    for id in (1...21).map({ String(format: "p%02d", $0) }) {
+      open(id)
+      guard let root = try? app.snapshot() else { log("\(id): no snapshot"); continue }
+      func walk(_ s: XCUIElementSnapshot, _ depth: Int) {
+        let pad = String(repeating: "  ", count: depth)
+        log("\(id) \(pad)type=\(s.elementType.rawValue) label=\(s.label.debugDescription) selected=\(s.isSelected) \(s.frame)")
+        for c in s.children { walk(c, depth + 1) }
+      }
+      walk(root, 0)
+    }
+  }
+
+  func testVoiceOver() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func norm(_ s: String?) -> String { (s ?? "(none)").split(whereSeparator: { $0.isWhitespace }).joined(separator: " ") }
+    for id in (1...21).map({ String(format: "p%02d", $0) }) where id != "p16" && id != "p19" {
+      open(id)
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      // The fixture is the first route: there is no Back. To the top, however far.
+      for _ in 0..<12 { _ = try? vo.moveBackward() }
+      var last = "", heard: [String] = []
+      for _ in 0..<16 {
+        let s = norm(try? vo.moveForward().utterance)
+        if s == last { break }
+        heard.append(s)
+        last = s
+      }
+      log("VO \(id) | \(heard.joined(separator: " / "))")
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

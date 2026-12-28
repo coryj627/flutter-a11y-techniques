@@ -1,0 +1,95 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_frames_test.dart.txt):
+// is the wrong end of CarouselView.weighted(flexWeights: [1]) (FL-865) seen
+// at a real frame rate, or only in pumpAndSettle's frames of 100 ms? From
+// slide 1: animateToItem(4), five swipes, jumpTo four widths, and four steps
+// of one slide by animateToItem; and animateToItem(4) with one late frame of
+// 50 or 100 ms among frames of 16. Frames of 8 to 100 ms, 12 widths.
+// PageView is the control.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const widths = [288.0, 328.0, 343.0, 358.0, 361.0, 370.0, 379.4, 1080 / 2.625 - 32, 380.0, 1080 / 2.625, 768.0, 1248.0];
+
+void main() {
+  for (final frame in [8, 16, 20, 25, 33, 50, 100]) {
+    testWidgets('frames of $frame ms', (tester) async {
+      final handle = tester.ensureSemantics();
+      final step = Duration(milliseconds: frame);
+      final carousel = CarouselController();
+      final pages = PageController();
+      addTearDown(carousel.dispose);
+      addTearDown(pages.dispose);
+      List<Widget> slides() => [for (var i = 1; i <= 5; i++) Text('$i')];
+      Widget view(String kind) => kind == 'page'
+          ? PageView(controller: pages, children: slides())
+          : CarouselView.weighted(controller: carousel, flexWeights: const [1], itemSnapping: true, enableSplash: false, children: slides());
+      Future<void> open(String kind, double width) => tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          home: Center(child: SizedBox(width: width, height: 200, child: view(kind))),
+        ),
+      );
+      String seen() => [
+        for (var i = 1; i <= 5; i++)
+          if (find.semantics.byLabel('$i').evaluate().isNotEmpty) '$i',
+      ].join('+');
+      Future<void> settle() => tester.pumpAndSettle(step);
+      ScrollPosition position() => tester.state<ScrollableState>(find.byType(Scrollable)).position;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1400, 800);
+      addTearDown(tester.view.reset);
+      for (final kind in ['weighted', 'page']) {
+        final animated = <String>[], swiped = <String>[], jumped = <String>[], stepped = <String>[], late = <String>[];
+        for (final width in widths) {
+          await open(kind, width);
+          if (kind == 'page') {
+            pages.animateToPage(4, duration: const Duration(milliseconds: 300), curve: Curves.ease);
+          } else {
+            carousel.animateToItem(4);
+          }
+          await settle();
+          animated.add(seen());
+          await open(kind, width);
+          for (var i = 0; i < 5; i++) {
+            await tester.timedDrag(find.byType(Scrollable), Offset(-0.6 * width, 0), const Duration(milliseconds: 200), frequency: 1000 / frame);
+            await settle();
+          }
+          swiped.add(seen());
+          await open(kind, width);
+          position().jumpTo(4 * position().viewportDimension);
+          await settle();
+          jumped.add(seen());
+          void go(int i) => kind == 'page'
+              ? pages.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.ease)
+              : carousel.animateToItem(i);
+          await open(kind, width);
+          final steps = <String>[];
+          for (var i = 1; i <= 4; i++) {
+            go(i);
+            await settle();
+            steps.add(seen());
+          }
+          stepped.add(steps.join(','));
+          if (frame == 16) {
+            for (final ms in [50, 100]) {
+              final ends = <String>[];
+              for (final before in [1, 4, 8, 12]) {
+                await open(kind, width);
+                go(4);
+                for (var i = 0; i < before; i++) {
+                  await tester.pump(step);
+                }
+                await tester.pump(Duration(milliseconds: ms));
+                await settle();
+                ends.add(seen());
+              }
+              late.add('$ms:${ends.join(',')}');
+            }
+          }
+        }
+        debugPrint('$frame ms $kind: animate to 5 ${animated.join(' ')} | five swipes ${swiped.join(' ')} | jump to 5 ${jumped.join(' ')} | steps ${stepped.join(' ')} | one late frame after 1, 4, 8, 12 ${late.join(' ')}');
+      }
+      handle.dispose();
+    });
+  }
+}

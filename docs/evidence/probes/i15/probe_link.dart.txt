@@ -1,0 +1,139 @@
+// I15 probe, second round (throwaway, never committed as code; kept as
+// docs/evidence/probes/i15/probe_link.dart.txt): a link flag and a URL given
+// by hand inside a destination of Flutter's own navigation widgets, for the
+// web. Each fixture is a route of its own, /l01 to /l07.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() => runApp(
+  MaterialApp(
+    onGenerateRoute: (s) {
+      final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      final id = fixtures.containsKey(name) ? name : 'l01';
+      return MaterialPageRoute<void>(
+        settings: s,
+        builder: (_) => _Page(id: id, key: ValueKey(id)),
+      );
+    },
+  ),
+);
+
+enum Nav { bar, oldBar, rail, drawer }
+
+const fixtures = <String, (Nav, bool)>{
+  'l01': (Nav.rail, true),
+  'l02': (Nav.drawer, true),
+  'l03': (Nav.oldBar, true),
+  'l04': (Nav.bar, true),
+  // The same without the link.
+  'l05': (Nav.rail, false),
+  'l06': (Nav.drawer, false),
+  'l07': (Nav.oldBar, false),
+};
+
+const names = ['Home', 'Orders', 'Account'];
+const icons = [
+  Icons.home_outlined,
+  Icons.receipt_long_outlined,
+  Icons.person_outlined,
+];
+
+class _Page extends StatefulWidget {
+  const _Page({super.key, required this.id});
+  final String id;
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  int index = 0;
+  int opened = 0;
+  void open(int i) => setState(() {
+    index = i;
+    opened++;
+  });
+
+  Widget link(int i, Widget child) => fixtures[widget.id]!.$2
+      ? Semantics(
+          link: true,
+          linkUrl: Uri.parse('/${names[i].toLowerCase()}'),
+          child: child,
+        )
+      : child;
+
+  Widget _nav(Nav nav) => switch (nav) {
+    Nav.bar => NavigationBar(
+      selectedIndex: index,
+      onDestinationSelected: open,
+      destinations: [
+        for (var i = 0; i < 3; i++)
+          NavigationDestination(icon: link(i, Icon(icons[i])), label: names[i]),
+      ],
+    ),
+    Nav.oldBar => BottomNavigationBar(
+      currentIndex: index,
+      onTap: open,
+      items: [
+        for (var i = 0; i < 3; i++)
+          BottomNavigationBarItem(
+            icon: link(i, Icon(icons[i])),
+            label: names[i],
+          ),
+      ],
+    ),
+    Nav.rail => NavigationRail(
+      selectedIndex: index,
+      onDestinationSelected: open,
+      labelType: NavigationRailLabelType.all,
+      destinations: [
+        for (var i = 0; i < 3; i++)
+          NavigationRailDestination(
+            icon: Icon(icons[i]),
+            label: link(i, Text(names[i])),
+          ),
+      ],
+    ),
+    Nav.drawer => SizedBox(
+      width: 220,
+      child: NavigationDrawer(
+        selectedIndex: index,
+        onDestinationSelected: open,
+        children: [
+          for (var i = 0; i < 3; i++)
+            NavigationDrawerDestination(
+              icon: Icon(icons[i]),
+              label: link(i, Text(names[i])),
+            ),
+        ],
+      ),
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final f = fixtures[widget.id]!;
+    final nav = Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.navigation,
+      child: _nav(f.$1),
+    );
+    final side = f.$1 == Nav.rail || f.$1 == Nav.drawer;
+    final page = Text('Showing ${names[index]}, opened $opened');
+    return Scaffold(
+      appBar: AppBar(
+        title: Semantics(headingLevel: 1, child: Text(names[index])),
+      ),
+      bottomNavigationBar: side ? null : nav,
+      body: side
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                nav,
+                Expanded(child: page),
+              ],
+            )
+          : page,
+    );
+  }
+}

@@ -1,0 +1,17 @@
+// Throwaway: serves the I14 probe build (build/web_probe). Kept as
+// docs/evidence/probes/i14/i14probe.config.js.txt.
+import { defineConfig } from '@playwright/test';
+import { webServer } from './support/ports.js';
+
+const port = Number(process.env.I14_PORT ?? 29814);
+
+export default defineConfig({
+  testDir: '.',
+  testMatch: /i14_probe\.spec\.js$/,
+  reporter: 'list',
+  workers: 1,
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }, { name: 'webkit', use: { browserName: 'webkit' } }],
+  timeout: 600_000,
+  use: { baseURL: `http://127.0.0.1:${port}`, viewport: { width: 360, height: 740 } },
+  webServer: webServer('build/web_probe', port),
+});

@@ -16,8 +16,10 @@ import 'c12_tooltip/c12_tooltip.dart';
 import 'c13_snackbar/c13_snackbar.dart';
 import 'c14_menu_button/c14_menu_button.dart';
 import 'c16_toolbar/c16_toolbar.dart';
+import 'c17_carousel/c17_carousel.dart';
 import 'c18_card/c18_card.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
+import 'c27_charts/c27_charts.dart';
 import 'f01_text_fields/f01_text_fields.dart';
 import 'f02_input_instructions/f02_input_instructions.dart';
 import 'f03_keyboard_types/f03_keyboard_types.dart';
@@ -40,9 +42,13 @@ import 'i01_focusable_controls/i01_focusable_controls.dart';
 import 'i02_focus_order/i02_focus_order.dart';
 import 'i03_focus_management/i03_focus_management.dart';
 import 'i04_keyboard_actions/i04_keyboard_actions.dart';
+import 'i07_adjustable/i07_adjustable.dart';
 import 'i08_dismiss_and_escape/i08_dismiss_and_escape.dart';
 import 'i12_announcements/i12_announcements.dart';
 import 'i13_drag_and_drop_alternatives/i13_drag_and_drop_alternatives.dart';
+import 'i14_scrolling_regions/i14_scrolling_regions.dart';
+import 'i15_navigation_structure/i15_navigation_structure.dart';
+import 'i16_breadcrumb/i16_breadcrumb.dart';
 import 's01_accessible_names/s01_accessible_names.dart';
 import 's02_informative_images/s02_informative_images.dart';
 import 's03_decorative_images/s03_decorative_images.dart';
@@ -89,8 +95,10 @@ final List<Technique> allTechniques = [
   c13Snackbar,
   c14MenuButton,
   c16Toolbar,
+  c17Carousel,
   c18Card,
   c26ProgressIndicator,
+  c27Charts,
   f01TextFields,
   f02InputInstructions,
   f03KeyboardTypes,
@@ -113,9 +121,13 @@ final List<Technique> allTechniques = [
   i02FocusOrder,
   i03FocusManagement,
   i04KeyboardActions,
+  i07Adjustable,
   i08DismissAndEscape,
   i12Announcements,
   i13DragAndDropAlternatives,
+  i14ScrollingRegions,
+  i15NavigationStructure,
+  i16Breadcrumb,
   s01AccessibleNames,
   s02InformativeImages,
   s03DecorativeImages,
