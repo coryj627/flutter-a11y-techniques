@@ -103,6 +103,7 @@ example is added without a decision.
 | [I04 Keyboard actions and shortcuts](#i04-keyboard-actions-and-shortcuts) | 3 | 3 | 0 | 0 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
+| [I15 Navigation structure](#i15-navigation-structure) | 1 | 0 | 0 | 1 |
 | [I16 Breadcrumb](#i16-breadcrumb) | 2 | 0 | 0 | 2 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
 | [S02 Informative images](#s02-informative-images) | 4 | 0 | 0 | 4 |
@@ -131,7 +132,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 212 | 56 | 15 | 141 |
+| All | 213 | 56 | 15 | 142 |
 
 ## C01 Button
 
@@ -554,6 +555,14 @@ Nothing flagged.
 | `good-announce` | Nothing is built: `SemanticsService.sendAnnouncement` where `MediaQuery.supportsAnnounceOf` is true, and a live region otherwise, as the `SemanticsService` documentation says | `SemanticsService.sendAnnouncement` | Not supported on Android ([FL-018](flutter-limitations.md#fl-018)), handled as the documentation says | R1, R2, R4: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, iOS, Android Compose | not custom |
 | `good-snackbar` | Nothing: `ScaffoldMessenger.showSnackBar` | `SnackBar` | none | R1, R2: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert | not custom |
 
+## I15 Navigation structure
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-navigation-bar` | Nothing: `NavigationBar` in `Scaffold.bottomNavigationBar`, inside `Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.navigation)`; `Semantics(headingLevel: 1)` on the title; `FocusTraversalGroup` round the page. The landmark is a role on a container, not on a control | `NavigationBar` | none filled; its gaps are limitations ([FL-830](flutter-limitations.md#fl-830), [FL-831](flutter-limitations.md#fl-831), and C07's FL-850 and FL-852) | R1, R2, R6, R7; R3, R4 and R5 in part: WCAG G61, H69 and ARIA11, Compose NavigationBar Layouts, MDN nav, ARIA26, iOS Navigation | not custom |
+
 ## I16 Breadcrumb
 
 Nothing flagged.
@@ -796,10 +805,11 @@ behaviour.
 Nothing flagged. Each good example is a framework widget at its defaults,
 or with a documented parameter of its own: each `Text` reads the text
 scaler from `MediaQuery`, as its documentation says it does. Nothing with
-a role, a state, focus, keys, or an announcement is built. The workaround
-[FL-550](flutter-limitations.md#fl-550) records for a bar's title (a `Text`
-given the page's own scaler, read past the bar's clamp) was measured in the
-probe and is not built as an example; built, it would be custom.
+a role, a state, focus, keys, or an announcement is built. The way past a
+bar's cap that [FL-550](flutter-limitations.md#fl-550) records (a title's
+`Text` given the page's own scaler, or a navigation bar's font sizes computed
+from it, read past the bar's clamp) was measured in the probe and the widget
+tests and is not built as an example; built, it would be custom.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |

@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/app/screens.dart';
 import 'package:flutter_a11y_techniques/techniques/v05_text_scaling/v05_text_scaling.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -930,8 +932,10 @@ void main() {
     // fl550_widget_log.txt has 312% too). A title, middle or content that
     // is a Text given the page's own scaler, read outside the bar, is drawn
     // at 200%, whole and inside the bar; the bars' own parameters change
-    // nothing; the navigation bars' labels are Strings, and only their
-    // long-press tooltips are drawn at 200%.
+    // nothing at a size that does not follow the text size. The navigation
+    // bars' labels are Strings, but their font size is a parameter: one
+    // computed from the page's own scaler lifts them too, measured last, in
+    // Roboto. Their long-press tooltips are drawn at 200% by themselves.
     testWidgets('FL-550: what lifts a bar\'s cap at 200%, and what does not', (
       tester,
     ) async {
@@ -1124,6 +1128,217 @@ void main() {
         );
         expect(_cut(tip), isFalse, reason: _state(tip));
         await tester.pumpAndSettle(const Duration(seconds: 3));
+      }
+
+      // The navigation bars' labels at font sizes computed from the page's
+      // scaler. In Roboto, since the widget tests' font is about twice as
+      // wide; under a name of its own, so that no other test draws it.
+      await tester.runAsync(() async {
+        final file = File(
+          '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+          'material_fonts/Roboto-Regular.ttf',
+        );
+        final bytes = ByteData.sublistView(file.readAsBytesSync());
+        await (FontLoader('V05Roboto')..addFont(Future.value(bytes))).load();
+      });
+      const names = ['Home', 'Orders', 'Account'];
+      BottomNavigationBar bottom(
+        int current, {
+        double selected = 14,
+        double unselected = 12,
+        TextStyle? style,
+      }) => BottomNavigationBar(
+        currentIndex: current,
+        selectedFontSize: selected,
+        unselectedFontSize: unselected,
+        selectedLabelStyle: style,
+        unselectedLabelStyle: style,
+        items: [
+          for (final name in names)
+            BottomNavigationBarItem(icon: const Icon(Icons.inbox), label: name),
+        ],
+      );
+      NavigationBar bar(int current, {double? height, double? size}) =>
+          NavigationBar(
+            selectedIndex: current,
+            height: height,
+            labelTextStyle: size == null
+                ? null
+                : WidgetStatePropertyAll(TextStyle(fontSize: size)),
+            destinations: [
+              for (final name in names)
+                NavigationDestination(
+                  icon: const Icon(Icons.inbox),
+                  label: name,
+                ),
+            ],
+          );
+      // The font size that the bar's clamp, which still scales it by up to
+      // 1.3, draws at the page's 12.
+      double past(TextScaler s) =>
+          12 * s.scale(12) / s.clamp(maxScaleFactor: 1.3).scale(12);
+      const visible = TextStyle(overflow: TextOverflow.visible);
+      final ways = <String, Widget Function(TextScaler, int)>{
+        'bottom, default': (s, i) => bottom(i),
+        'bottom, scaled': (s, i) =>
+            bottom(i, selected: s.scale(14), unselected: s.scale(12)),
+        'bottom, scaled and visible': (s, i) => bottom(
+          i,
+          selected: s.scale(14),
+          unselected: s.scale(12),
+          style: visible,
+        ),
+        'bar, default': (s, i) => bar(i),
+        'bar, scaled': (s, i) => bar(i, size: past(s)),
+        'bar, scaled and higher': (s, i) =>
+            bar(i, size: past(s), height: 80 + 3 * (s.scale(12) - 12)),
+      };
+      // What is seen of each: the sizes its labels are drawn at, the
+      // selected one's first; the bar's height; the labels that are cut;
+      // those on two lines; those not inside the bar.
+      Future<String> labels(String way, double width, double scale) async {
+        tester.view.physicalSize = Size(width, 914);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final sizes = <String>{};
+        final heights = <String>{};
+        final cut = <String>{};
+        final broken = <String>{};
+        final outside = <String>{};
+        for (var current = 0; current < names.length; current++) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(fontFamily: 'V05Roboto'),
+              home: Builder(
+                builder: (page) => Scaffold(
+                  bottomNavigationBar: ways[way]!(
+                    MediaQuery.textScalerOf(page),
+                    current,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: way);
+          final box = tester.renderObject<RenderBox>(
+            find.byWidgetPredicate(
+              (w) => w is BottomNavigationBar || w is NavigationBar,
+            ),
+          );
+          final edge = (box.localToGlobal(Offset.zero) & box.size).inflate(0.5);
+          heights.add(box.size.height.toStringAsFixed(0));
+          for (final name in [
+            names[current],
+            ...names.where((n) => n != names[current]),
+          ]) {
+            final p = tester.renderObject<RenderParagraph>(
+              find
+                  .descendant(
+                    of: find.text(name),
+                    matching: find.byType(RichText),
+                  )
+                  .first,
+            );
+            expect(p.text.style!.fontFamily, 'V05Roboto', reason: way);
+            final size = p.text.style!.fontSize! * _seenScale(p);
+            sizes.add(size.toStringAsFixed(1));
+            if (_cut(p)) cut.add(name);
+            final letters = TextSelection(
+              baseOffset: 0,
+              extentOffset: name.length,
+            );
+            final lines = p.getBoxesForSelection(letters).map((b) => b.top);
+            if (lines.toSet().length > 1) broken.add(name);
+            final r = _rectOf(p);
+            if (!edge.contains(r.topLeft) || !edge.contains(r.bottomRight)) {
+              outside.add(name);
+            }
+          }
+        }
+        String of(Set<String> some) =>
+            some.isEmpty ? 'none' : names.where(some.contains).join(' ');
+        return '${sizes.join(' and ')}, bar ${heights.join(' and ')}, '
+            'cut ${of(cut)}, broken ${of(broken)}, outside ${of(outside)}';
+      }
+
+      const whole = 'cut none, broken none, outside none';
+      const both = [320.0, 411.0];
+      for (final (way, scale, widths, expected) in [
+        // The controls: at the default sizes nothing grows past the cap.
+        ('bottom, default', 1.0, both, '14.0 and 12.0, bar 58, $whole'),
+        ('bottom, default', 2.0, both, '14.0 and 12.0, bar 58, $whole'),
+        ('bottom, default', 3.12, both, '14.0 and 12.0, bar 58, $whole'),
+        ('bar, default', 1.0, both, '12.0, bar 80, $whole'),
+        ('bar, default', 2.0, both, '15.6, bar 80, $whole'),
+        ('bar, default', 3.12, both, '15.6, bar 80, $whole'),
+        // At 200%: whole, in both bars, at both widths.
+        ('bottom, scaled', 1.0, both, '14.0 and 12.0, bar 58, $whole'),
+        ('bottom, scaled', 2.0, both, '28.0 and 24.0, bar 92, $whole'),
+        ('bar, scaled', 1.0, both, '12.0, bar 80, $whole'),
+        ('bar, scaled', 2.0, both, '24.0, bar 80, $whole'),
+        ('bar, scaled and higher', 2.0, both, '24.0, bar 116, $whole'),
+        // At 312% each needs one more parameter, and long words break.
+        (
+          'bottom, scaled',
+          3.12,
+          [320.0],
+          '43.7 and 37.4, bar 130, cut Home Orders Account, broken none, '
+              'outside none',
+        ),
+        (
+          'bottom, scaled',
+          3.12,
+          [411.0],
+          '43.7 and 37.4, bar 130, cut Account, broken none, outside none',
+        ),
+        (
+          'bottom, scaled and visible',
+          3.12,
+          [320.0],
+          '43.7 and 37.4, bar 192, cut none, broken Home Orders Account, '
+              'outside none',
+        ),
+        (
+          'bottom, scaled and visible',
+          3.12,
+          [411.0],
+          '43.7 and 37.4, bar 192, cut none, broken Account, outside none',
+        ),
+        (
+          'bar, scaled',
+          3.12,
+          [320.0],
+          '37.4, bar 80, cut Orders Account, broken Orders Account, '
+              'outside Home Orders Account',
+        ),
+        (
+          'bar, scaled',
+          3.12,
+          [411.0],
+          '37.4, bar 80, cut Account, broken Account, '
+              'outside Home Orders Account',
+        ),
+        (
+          'bar, scaled and higher',
+          3.12,
+          [320.0],
+          '37.4, bar 156, cut none, broken Orders Account, outside none',
+        ),
+        (
+          'bar, scaled and higher',
+          3.12,
+          [411.0],
+          '37.4, bar 156, cut none, broken Account, outside none',
+        ),
+      ]) {
+        for (final width in widths) {
+          expect(
+            await labels(way, width, scale),
+            expected,
+            reason: '$way, $width wide at $scale',
+          );
+        }
       }
     });
 

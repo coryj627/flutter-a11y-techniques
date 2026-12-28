@@ -1,0 +1,73 @@
+// Throwaway I15 web probe; not committed as code (kept as
+// docs/evidence/probes/i15/i15_probe.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('I15WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return 'body';
+    return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\n/g, '\\n').slice(0, 40)}"`;
+  });
+const line = (page, part) =>
+  page.evaluate((s) => [...document.querySelectorAll('flt-semantics')].map((e) => [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim()).find((t) => t.includes(s)) ?? '?', part);
+const state = async (page) => `${await active(page)} | ${await line(page, 'Focus:')} | ${await line(page, 'screen text.')} | title "${await page.title()}"`;
+
+async function open(page, p) {
+  await page.goto('about:blank');
+  await page.goto(p.includes('html') ? `/${p}` : `/#/${p}`);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+  await page.waitForTimeout(800);
+}
+const dump = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('flt-semantics, flt-semantics-container h1, flt-semantics-container h2')].map((e) => {
+      const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|flt-semantics-identifier)/.test(x.name)).map((x) => `${x.name}=${x.value.replace(/\n/g, '\\n')}`).join(' ');
+      const text = [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim();
+      return a || text ? `<${e.tagName.toLowerCase()} ${a}>${text ? ` text=${text.replace(/\n/g, '\\n')}` : ''}` : null;
+    }).filter(Boolean));
+// What a screen reader's heading and landmark lists are built from:
+// Chromium's own accessibility tree.
+async function outline(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  return nodes.filter((n) => !n.ignored && /^(heading|navigation|main|banner|region|complementary|contentinfo|tablist|tabpanel|group|list)$/.test(n.role?.value ?? ''))
+    .map((n) => `${n.role.value} "${(n.name?.value ?? '').replace(/\n/g, '\\n')}"`).join(', ') || 'none';
+}
+
+const ids = ['nav_control.html', 'tabs_control.html', ...['01', '02', '03', '04', '05', '06', '07', '08', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '26'].map((i) => `p${i}`)];
+for (const p of ids) {
+  test(p, async ({ page }) => {
+    await open(page, p);
+    if (!p.includes('html')) for (const e of await dump(page)) log(p, 'EL', e);
+    log(p, 'ARIA\n' + (await page.locator('body').ariaSnapshot()));
+    log(p, 'OUTLINE', await outline(page));
+    const seq = async (name, keys) => {
+      await open(page, p);
+      const out = [];
+      for (const k of keys) {
+        await page.keyboard.press(k);
+        await page.waitForTimeout(500);
+        out.push(`${k} -> ${await state(page)}`);
+      }
+      log(p, name, '\n   ' + out.join('\n   '));
+    };
+    await seq('KEYS tab', ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']);
+    if (p.includes('html')) return;
+    // From the second destination: the arrow keys, Home and End, then Enter
+    // on it, and Space on the third: where focus stays and what changes.
+    await open(page, p);
+    const dest = (n) => page.getByRole(/p0[123]|p1[6789]|p2[012]/.test(p) ? 'tab' : 'button', { name: new RegExp(`^${n}(?! button)`) });
+    await dest('Orders').focus();
+    await page.waitForTimeout(300);
+    const out = [`start -> ${await state(page)}`];
+    for (const k of ['ArrowRight', 'ArrowLeft', 'Home', 'End', 'Enter', 'Tab', 'Space', 'Tab']) {
+      await page.keyboard.press(k);
+      await page.waitForTimeout(700);
+      out.push(`${k} -> ${await state(page)}`);
+    }
+    log(p, 'KEYS choose', '\n   ' + out.join('\n   '));
+    log(p, 'AFTER', (await dump(page)).filter((e) => /role=(tab|button)|aria-current|h1/.test(e)).join('\n      '));
+  });
+}

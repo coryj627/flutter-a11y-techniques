@@ -245,7 +245,9 @@ In the widget tests at 2.0 and 3.12: `AppBar(toolbarHeight: 112)` and
 `MediaQuery` can reach their labels, which are `String`s; their long-press
 tooltips (`NavigationDestination`'s the label by default, a
 `BottomNavigationBarItem`'s when `tooltip` is given) are drawn at 2.00 and
-3.12, whole.
+3.12, whole. (Only the default font sizes, 12 and 14, were passed here.
+Sizes computed from the page's scaler do lift the labels: the V05 widget
+test, 2026-12-25, FL-550.)
 
 ## The V05 Android suite
 
