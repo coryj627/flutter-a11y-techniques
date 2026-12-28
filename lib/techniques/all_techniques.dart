@@ -43,6 +43,7 @@ import 'i04_keyboard_actions/i04_keyboard_actions.dart';
 import 'i08_dismiss_and_escape/i08_dismiss_and_escape.dart';
 import 'i12_announcements/i12_announcements.dart';
 import 'i14_scrolling_regions/i14_scrolling_regions.dart';
+import 'i16_breadcrumb/i16_breadcrumb.dart';
 import 's01_accessible_names/s01_accessible_names.dart';
 import 's02_informative_images/s02_informative_images.dart';
 import 's03_decorative_images/s03_decorative_images.dart';
@@ -116,6 +117,7 @@ final List<Technique> allTechniques = [
   i08DismissAndEscape,
   i12Announcements,
   i14ScrollingRegions,
+  i16Breadcrumb,
   s01AccessibleNames,
   s02InformativeImages,
   s03DecorativeImages,

@@ -1,0 +1,217 @@
+// I16 probe, round 2 (throwaway, never committed as code; kept as
+// docs/evidence/probes/i16/probe_links.dart.txt). What in the SDK could make a
+// crumb a link on the web. /q01 to /q12: one control each; /dest is where it
+// goes. Started at /r/...: a trail of links in an app whose pages follow the
+// address (Router), /r/home, /r/garden, /r/cans.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(
+    Uri.base.fragment.startsWith('/r/')
+        ? const RouterProbe()
+        : const LinksProbe(),
+  );
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+int opened = 0;
+final dest = Uri.parse('#/dest');
+
+class LinksProbe extends StatelessWidget {
+  const LinksProbe({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => name == 'dest'
+          ? Scaffold(
+              appBar: AppBar(title: const Text('Destination')),
+              body: Text('App opened it: $opened'),
+            )
+          : Screen(id: name),
+    );
+  }
+}
+
+class Screen extends StatefulWidget {
+  const Screen({super.key, required this.id});
+  final String id;
+  @override
+  State<Screen> createState() => _ScreenState();
+}
+
+class _ScreenState extends State<Screen> {
+  int _n = 0;
+  final _focus = FocusNode();
+  late final _tap = TapGestureRecognizer()..onTap = press;
+  void press() => setState(() => _n++);
+  void go() {
+    opened++;
+    Navigator.of(context).pushNamed('/dest');
+  }
+
+  Widget link(Widget child) =>
+      Semantics(link: true, linkUrl: dest, child: child);
+
+  @override
+  Widget build(BuildContext context) {
+    const text = Text('Garden');
+    final f = switch (widget.id) {
+      // The handler does nothing of its own: it only counts.
+      'q01' => (
+        'CupertinoButton',
+        link(CupertinoButton(onPressed: press, child: text)),
+      ),
+      'q02' => (
+        'CupertinoButton that opens',
+        link(CupertinoButton(onPressed: go, child: text)),
+      ),
+      'q03' => (
+        'TextButton merged',
+        MergeSemantics(
+          child: link(
+            TextButton(isSemanticButton: null, onPressed: press, child: text),
+          ),
+        ),
+      ),
+      'q04' => ('InkWell', link(InkWell(onTap: press, child: text))),
+      'q05' => ('ListTile', link(ListTile(onTap: press, title: text))),
+      'q06' => (
+        'CupertinoListTile',
+        link(CupertinoListTile(onTap: press, title: text)),
+      ),
+      'q07' => (
+        'GestureDetector',
+        link(GestureDetector(onTap: press, child: text)),
+      ),
+      'q08' => ('Text alone', link(text)),
+      'q09' => ('Focus and Text', link(Focus(focusNode: _focus, child: text))),
+      'q10' => (
+        'FocusableActionDetector',
+        link(
+          FocusableActionDetector(
+            child: GestureDetector(onTap: press, child: text),
+          ),
+        ),
+      ),
+      'q11' => (
+        'TextSpan with a recognizer',
+        Text.rich(TextSpan(text: 'Garden', recognizer: _tap)),
+      ),
+      'q12' => (
+        'IconButton, no address',
+        Semantics(
+          link: true,
+          child: IconButton(
+            onPressed: press,
+            icon: const Icon(Icons.home),
+            tooltip: 'Garden',
+          ),
+        ),
+      ),
+      _ => ('start', const SizedBox()),
+    };
+    return Scaffold(
+      appBar: AppBar(
+        title: Semantics(headingLevel: 1, child: Text('${widget.id} ${f.$1}')),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Before'),
+          f.$2,
+          const Text('After'),
+          Text('Pressed: $_n'),
+        ],
+      ),
+    );
+  }
+}
+
+// --- An app whose pages follow the address. ---
+
+const names = ['home', 'garden', 'cans'];
+
+class RouterProbe extends StatefulWidget {
+  const RouterProbe({super.key});
+  @override
+  State<RouterProbe> createState() => _RouterProbeState();
+}
+
+class _RouterProbeState extends State<RouterProbe> {
+  final _delegate = TrailDelegate();
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    routerDelegate: _delegate,
+    routeInformationParser: TrailParser(),
+  );
+}
+
+class TrailParser extends RouteInformationParser<int> {
+  @override
+  Future<int> parseRouteInformation(RouteInformation i) async {
+    final at = names.indexOf(i.uri.pathSegments.lastOrNull ?? '');
+    return at < 0 ? 2 : at;
+  }
+
+  @override
+  RouteInformation restoreRouteInformation(int c) =>
+      RouteInformation(uri: Uri.parse('/r/${names[c]}'));
+}
+
+class TrailDelegate extends RouterDelegate<int>
+    with ChangeNotifier, PopNavigatorRouterDelegateMixin<int> {
+  @override
+  final navigatorKey = GlobalKey<NavigatorState>();
+  int depth = 2;
+  @override
+  int get currentConfiguration => depth;
+  @override
+  Future<void> setNewRoutePath(int c) async {
+    depth = c;
+    notifyListeners();
+  }
+
+  @override
+  Widget build(BuildContext context) => Navigator(
+    key: navigatorKey,
+    onDidRemovePage: (page) {
+      final at = names.indexOf((page.key! as ValueKey<String>).value);
+      if (at == depth && at > 0) {
+        depth = at - 1;
+        notifyListeners();
+      }
+    },
+    pages: [
+      for (var i = 0; i <= depth; i++)
+        MaterialPage<void>(
+          key: ValueKey(names[i]),
+          child: Scaffold(
+            appBar: AppBar(title: Text('Page ${names[i]}')),
+            body: Row(
+              children: [
+                for (var j = 0; j < i; j++)
+                  Semantics(
+                    link: true,
+                    linkUrl: Uri.parse('#/r/${names[j]}'),
+                    child: CupertinoButton(
+                      onPressed: () {},
+                      child: Text('Crumb ${names[j]}'),
+                    ),
+                  ),
+                Text('Pages under this one: $i'),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+}
