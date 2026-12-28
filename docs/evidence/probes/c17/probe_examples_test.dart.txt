@@ -1,0 +1,132 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_examples_test.dart.txt):
+// the examples: every slide shown by Next, by a swipe and by the semantics
+// scroll action, at phone widths, with the text that says which slide it is;
+// and 200% text at 320 by 640.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/techniques/c17_carousel/examples.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final (slug, widget) in [
+    ('good-material', const GoodMaterial()),
+    ('good-widgets', const GoodWidgets()),
+    ('bad-swipe-only', const BadSwipeOnly()),
+    ('bad-tappable-slides', const BadTappableSlides()),
+  ]) {
+    testWidgets(slug, (tester) async {
+      final handle = tester.ensureSemantics();
+      addTearDown(tester.view.reset);
+      String now() {
+        final said = tester.widget<Text>(find.textContaining('Slide ')).data!;
+        final seen = [
+          for (final (i, (name, _)) in recipes.indexed)
+            if (find.semantics
+                .byPredicate((n) => n.label.startsWith(name))
+                .evaluate()
+                .isNotEmpty)
+              '${i + 1}',
+        ].join('+');
+        return said == 'Slide $seen of 5' ? seen : 'WRONG "$said" shows $seen';
+      }
+
+      for (final (width, ratio) in [
+        (320.0, 1.0),
+        (333.3, 1.0),
+        (360.0, 3.0),
+        (384.0, 2.0),
+        (393.0, 2.75),
+        (1080 / 2.625 - 40, 2.625),
+        (1080 / 2.625 - 32, 2.625),
+        (1080 / 2.625, 2.625),
+        (402.0, 3.0),
+        (412.0, 2.625),
+        (1344 / 3, 3.0),
+        (1280.0, 1.0),
+      ]) {
+        tester.view.devicePixelRatio = ratio;
+        tester.view.physicalSize = Size(width * ratio, 900 * ratio);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(key: UniqueKey(), child: widget),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final next = find.text('Next slide');
+        final out = <String>[now()];
+        if (next.evaluate().isNotEmpty) {
+          for (var i = 0; i < 5; i++) {
+            await tester.tap(next);
+            await tester.pumpAndSettle();
+            out.add(now());
+          }
+        }
+        out.add('| swipe');
+        for (final dx in [-0.6, -0.6, -0.6, -0.6, 0.6, 0.6]) {
+          await tester.dragFrom(
+            Offset(width / 2, slug == 'bad-swipe-only' ? 130 : 260),
+            Offset(dx * width, 0),
+          );
+          await tester.pumpAndSettle();
+          out.add(now());
+        }
+        out.add('| scroll action');
+        for (final action in [
+          SemanticsAction.scrollLeft,
+          SemanticsAction.scrollLeft,
+          SemanticsAction.scrollRight,
+          SemanticsAction.scrollRight,
+        ]) {
+          final node = find.semantics.byPredicate(
+            (n) => n.getSemanticsData().hasAction(action),
+          );
+          if (node.evaluate().isEmpty) {
+            out.add('no ${action.name}');
+            continue;
+          }
+          tester.binding.performSemanticsAction(
+            SemanticsActionEvent(
+              type: action,
+              nodeId: node.evaluate().first.id,
+              viewId: tester.view.viewId,
+            ),
+          );
+          await tester.pumpAndSettle();
+          out.add(now());
+        }
+        debugPrint('$slug ${width.toStringAsFixed(1)}: ${out.join(' ')}');
+      }
+      for (final scale in [1.0, 2.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        tester.view.devicePixelRatio = 1;
+        for (final width in [320.0, 402.0]) {
+          tester.view.physicalSize = Size(width, 640);
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  key: UniqueKey(),
+                  padding: const EdgeInsets.all(16),
+                  child: widget,
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final inner = tester
+              .stateList<ScrollableState>(find.byType(Scrollable))
+              .where((s) => s.axisDirection == AxisDirection.down)
+              .last
+              .position;
+          debugPrint(
+            '$slug ${width.round()} wide, text $scale: slide height ${inner.viewportDimension.round()}, scrolls ${inner.maxScrollExtent.round()}',
+          );
+        }
+      }
+      handle.dispose();
+    });
+  }
+}

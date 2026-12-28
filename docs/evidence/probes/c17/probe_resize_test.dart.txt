@@ -1,0 +1,55 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_resize_test.dart.txt):
+// what each view shows after its width changes with slide 3 shown, and what
+// is in the Tab order and in the tree then.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String line(WidgetTester t, String id, String name) =>
+    t.widget<Text>(find.textContaining('$id $name:')).data!;
+
+void main() {
+  for (final id in ['c13', 'c19', 'c20', 'c21', 'c22']) {
+    testWidgets('$id resized', (tester) async {
+      final handle = tester.ensureSemantics();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 900);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(home: FixtureScreen(id: id)));
+      await tester.pumpAndSettle();
+      Future<void> next() async {
+        await tester.tap(find.byKey(ValueKey('$id-next')));
+        await tester.pumpAndSettle();
+      }
+
+      String seen() => [
+        for (final n in names)
+          if (find.text(n).evaluate().isNotEmpty)
+            '$n ${tester.getRect(find.text(n)).left.round()} '
+                '${find.semantics.byLabel(n).evaluate().isEmpty ? 'not in tree' : 'in tree'}',
+      ].join(', ');
+      await next();
+      await next();
+      debugPrint('$id 400 wide: ${seen()}; ${line(tester, id, 'log')}');
+      for (final width in [700.0, 333.3, 411.4]) {
+        tester.view.physicalSize = Size(width, 900);
+        await tester.pumpAndSettle();
+        final on = <String>[];
+        for (var n = 0; n < 5; n++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          on.add(line(tester, id, 'focus').split(': ').last);
+        }
+        debugPrint('$id $width wide: ${seen()}; Tab ${on.join(' > ')}');
+      }
+      for (var i = 0; i < 5; i++) {
+        await next();
+        debugPrint(
+          '$id 411.4 wide, next ${i + 1}: ${seen()}; ${tester.widget<Text>(find.textContaining('Slide ')).data}',
+        );
+      }
+      handle.dispose();
+    });
+  }
+}
