@@ -169,9 +169,9 @@ scrollable (its axis and its room to scroll).
   cases are gone, the case of another cell's value is tested on the
   expected list and not in the replay, and in the replay the table's
   walk, which has no buttons, judges wrong in both browsers; every other
-  walk is complete. The recording of 2026-12-25
-  (`docs/evidence/V06/voiceover-web.md`) read "Scroll left button" and
-  "Scroll right button" after "end of table" in both browsers.
+  walk is complete. The committed recording, of
+  2026-12-28 (`docs/evidence/V06/voiceover-web.md`), read "Scroll left
+  button" and "Scroll right button" after "end of table" in both browsers.
 - **The first web recording of the presses** (2026-12-25, 11:00 to 11:08,
   made by the principal at cfa5678c; kept as
   `web-voiceover-buttons-first-recording.md`): FAIL, 1 failed and 17
