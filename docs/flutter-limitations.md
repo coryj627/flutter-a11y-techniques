@@ -317,6 +317,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-791](#fl-791) | A toolbar is not one Tab stop: no parameter makes a group of controls one stop with the arrow keys between them, and on the web the arrow keys scroll unless the app maps them | Web | Confirmed |
 | [FL-792](#fl-792) | An `AppBar`'s actions, and any group of controls with no focus scope of its own, let the arrow keys leave at their ends: `DirectionalFocusIntent` goes to the nearest control in the screen's scope, not only in the group | All | Confirmed |
 | **FL-800 to FL-899** | Wave 8, navigation and complex components | | |
+| [FL-840](#fl-840) | Flutter has no breadcrumb widget, and no widget sets the navigation role or the list roles | All | Confirmed |
 | [FL-850](#fl-850) | On Android and iOS a `TabBar`'s tab has no role, and neither the bar nor a `TabBarView`'s panel has one; a `NavigationBar`'s destination is a button | Android, iOS | Confirmed |
 | [FL-851](#fl-851) | On the web a `TabBar`'s and a `NavigationBar`'s tab list has no name, and no parameter gives it one | Web | Confirmed |
 | [FL-852](#fl-852) | Each tab of a `TabBar` and each destination of a `NavigationBar` is a Tab stop of its own; on the web the arrow keys, Home and End do not move between them | All | Confirmed |
@@ -753,6 +754,29 @@ yet), **Fixed in x.y** (verified on that version).
   browser and `launchUrl` per click; off the web it adds no semantics at
   all, so its builder's `TextButton` is a button on Android and iOS (C03
   probe fixture p12).
+- Measured again in I16 (`docs/evidence/probes/i16/web.txt`), with a
+  `TextButton` that pushes the same route, merged into a link with an address
+  in the app (p12 with `isSemanticButton: null`, p15 with the default; both
+  the same) or inside one, not merged (p14, the same again):
+  - A mouse click ends where it began, on the fixture's own page.
+  - A DOM click with no pointer events opens the page, and the address bar
+    keeps the old address; one Back leaves the page on screen.
+  - Enter and Space each open the page once, by the app; the browser does
+    not follow the link.
+  - With no address (p13) all four open the page once, by the app, from an
+    `<a>` with no `href`. It is not a link to a browser: Chromium's tree
+    does not give it an address, and there is nothing to open in a new tab.
+  - The control is C03's `MaterialLink` (p16): a click, a DOM click and Enter
+    are each followed once, by the browser, and Space does nothing.
+- Measured in I16 for other widgets too, with an `onPressed` or `onTap` that
+  opens nothing (`docs/evidence/probes/i16/web-links.txt`, q01 to q10). Round
+  a `CupertinoButton` a click, a DOM click and Enter each follow the link
+  once, and Space opens nothing. Round a `TextButton`, an `InkWell` or a
+  `ListTile` a click follows it once and Enter does not follow it. The rest
+  are in I16's spec, section 4.1. Not covered: any screen reader, how focus
+  looks, Android and iOS, and the Widgetbook.
+  In an app whose pages follow the address (`MaterialApp.router`) a link to a
+  page already in the history opened no second copy of it.
 - Upstream issue: not searched yet.
 
 ## FL-014
@@ -943,6 +967,33 @@ yet), **Fixed in x.y** (verified on that version).
 - Effect: landmark navigation exists only on web. On mobile a labelled
   landmark adds a stop that says nothing about what it is.
 - Workaround: none found yet. To be worked out in S07.
+- The navigation landmark round a breadcrumb trail, measured in I16
+  (`docs/evidence/probes/i16/`) and asserted by I16's widget tests ("the
+  trail") and `web_tests/i16_breadcrumb.spec.js` ("the landmark"). On the
+  web `Semantics(role: SemanticsRole.navigation, label: 'Breadcrumb')`
+  round a list of buttons is `role="navigation"` with that name, and no Tab
+  stop (p01). VoiceOver in Chromium says "Breadcrumb navigation" before the
+  list and "end of Breadcrumb navigation" after it (2026-12-25,
+  `docs/evidence/I16/voiceover-web.md`). The label with no role is a
+  `role="group"` (p09), the role with no label a landmark with no name (p08).
+  - A page can have this landmark and another, such as a main navigation
+    bar's. Flutter's debug check then asks for a label on each: "navigation
+    landmark role should have a unique label" (I16's widget tests, "a second
+    navigation landmark on a screen"). A release build shows both, the one
+    with no name included (p22).
+  - Android 17, TalkBack (`docs/evidence/probes/i16/android-talkback.md`,
+    `android-tree.txt`): nothing says that the trail is a landmark. The role
+    adds nothing to the tree or to the speech: with it and no name (p08) the
+    stops and the words are those of a trail with neither (p07), and with the
+    name and no role (p09) those of the full trail (p01). The name is a stop
+    of its own ([FL-320](#fl-320)).
+  - iOS 27.2, VoiceOver (`docs/evidence/probes/i16/ios.txt`): the same.
+    Nothing says that the trail is a landmark, p08 is read as p07, and p09 as
+    p01.
+  - iOS has a type for it: UIKit's `UIAccessibilityContainerType` has
+    `landmark` and `list` (`UIAccessibilityConstants.h`, iOS 27.2 SDK, read).
+    Flutter's engine sets no container type ([FL-310](#fl-310)). What
+    VoiceOver says for a native one was not measured.
 - Upstream issue: not searched yet.
 
 ## FL-020
@@ -3454,6 +3505,19 @@ yet), **Fixed in x.y** (verified on that version).
   item that is not chosen says so only through a `Semantics` value, "Not
   selected", as the iOS source does for its own list (and see
   [FL-651](#fl-651) for clearing that value).
+- On text, which I16 measured for the current page of a breadcrumb trail
+  (`docs/evidence/probes/i16/web.txt`): `Semantics(selected: true)` round the
+  text is `aria-current="true"` on the text (p03), on its list item when it
+  is merged into that (p04), and on a button (p06). ARIA has the value
+  `"page"` for this place, and no property of `Semantics` gives it: the
+  engine writes only true and false. WCAG technique G65's first example and
+  MDN's breadcrumb recipe set `aria-current="page"` on a current page that is
+  plain text. The APG makes it optional there and G65's test does not ask for
+  it, so I16's examples leave it out, and no requirement is unmet. TalkBack says "selected. / Watering cans" for the
+  text (p03, p04), a word for a choice, not for a place
+  (`docs/evidence/probes/i16/android-talkback.md`). VoiceOver on iOS says
+  "selected Watering cans" (`ios.txt` there). What it says
+  on the web was not recorded.
 - Also in C07 (2026-12-24): the open tab of a `CupertinoTabBar`, which has
   no role, is `role="button"` with `aria-current`
   (`web_tests/c07_tabs.spec.js`). A `TabBar`'s tab has the tab role and
@@ -3589,12 +3653,51 @@ yet), **Fixed in x.y** (verified on that version).
     `href`, while a click does both.
 - Why it matters: the iOS reference repository's Links page says to remove
   the button trait from a link because VoiceOver otherwise says "Button,
-  Link". In Flutter the trait cannot be removed from these widgets.
+  Link". In a `CupertinoButton` the trait cannot be removed. In a
+  `TextButton` it can, by a documented parameter, which does not make it a
+  link that works:
+- `TextButton.isSemanticButton`, default true, read in
+  `material/button_style_button.dart`: with null the node has no button
+  flag. `CupertinoButton` has no such parameter. Measured in the I16 probe
+  (`docs/evidence/probes/i16/`, p10 to p16) and on the SDK alone in I16's
+  widget tests ("the SDK alone"). It is a measurement: no example is built
+  so, since a role given to a button by hand is a custom solution.
+  - Alone, on the web, it is `role="button"` all the same (p11): the engine
+    gives that role to any node that can be tapped ([FL-006](#fl-006)).
+  - With `MergeSemantics` and `Semantics(link: true, linkUrl:)` round it, it
+    is one node, a link and no button in the framework's tree, and one
+    `<a href>` on the web (p12). The web gives the same `<a href>` with the
+    button flag kept (p15), so there the parameter changes nothing.
+  - What opens then is wrong on the web, with the parameter or without
+    ([FL-013](#fl-013)). So `isSemanticButton` does not replace C03's
+    workaround below.
+  - Android, TalkBack (`docs/evidence/probes/i16/android-talkback.md`): alone
+    (p11), or merged with a link that has an address (p12), "Garden /
+    Double-tap to activate", with no "Button": an `android.view.View`. With
+    the button flag kept (p15), or a link with no address (p13,
+    [FL-032](#fl-032)), "Garden / Button / Double-tap to activate".
+  - iOS, VoiceOver (`docs/evidence/probes/i16/ios.txt`): alone (p11)
+    "Garden", static text with no role; merged with a link (p12, p13) "Garden
+    Link"; with the button flag kept (p15) "Garden Button Link". Not merged
+    (p14) it is "Garden", and the link round it is not read.
 - Workaround, in the SDK: build the link from a widget that is not a
   button: `InkWell` (C03 `good-material`), `CupertinoListTile` with
   keyboard focus added (`good-cupertino`), or a `GestureDetector` with
   `FocusableActionDetector` (`good-custom`), each inside
   `Semantics(link: true, linkUrl:)`.
+- On the web alone a `CupertinoButton` can be the link (I16's probe,
+  `docs/evidence/probes/i16/web-links.txt`, q01): inside `Semantics(link:
+  true, linkUrl:)`, with an `onPressed` that does nothing there, it is one
+  `<a href>`, and a click, a DOM click and Enter each follow it once,
+  Command-click opens a tab and Space opens nothing. It needs none of C03's
+  key bindings, because the button leaves Enter alone
+  ([FL-002](#fl-002)): if that is fixed, Enter will stop following the link.
+  With a `TextButton`, an `InkWell` or a `ListTile` (q03 to q05) Enter runs
+  the empty handler and the link is not followed. Not covered: any screen
+  reader, how focus looks, Android and iOS, and the Widgetbook.
+- Also met by I16 Breadcrumb, whose crumbs should be links and are buttons:
+  the reason for its limitation on the web. VoiceOver in Chromium says "Home
+  button 1 of 3" (2026-12-25, `docs/evidence/I16/voiceover-web.md`).
 - Upstream issue: not searched yet (D25).
 
 ## FL-240
@@ -5828,11 +5931,18 @@ yet), **Fixed in x.y** (verified on that version).
   and its place twice.
 - WCAG: none claimed. The item's name, its role, and its place are
   conveyed; the extra words are noise, not a missing relationship.
-- Workaround: none tried with a recording. A list item that holds a
-  node of its own does hold an element in the page (the probe's p26, a
-  `MergeSemantics` row inside the item, is a list item holding a text
-  element, `web.txt`); whether VoiceOver reads that without "empty group"
-  was not recorded.
+- Workaround, recorded in Chromium only: `explicitChildNodes: true` on the
+  list item, which I16 Breadcrumb uses for its current page, the last item of
+  a list whose other two hold buttons. The text is then an element inside the
+  `listitem`, which has no `aria-label` (`docs/evidence/probes/i16/web.txt`,
+  p01; the merged one is p02), asserted by `web_tests/i16_breadcrumb.spec.js`
+  ("the current page"). VoiceOver said "Watering cans 3 of 3", then "You are
+  currently on a selectable list item.", and no "group", in the three examples
+  that have the text (2026-12-25, `docs/evidence/I16/voiceover-web.md`). Not
+  recorded: WebKit, a list of texts alone, and S08's examples made this way.
+  The S08 probe's p26, a `MergeSemantics` row inside the item, is a list item
+  holding a text element too (`web.txt`); what VoiceOver says of it was not
+  recorded.
 - Upstream issue: not searched yet (D25).
 
 ## FL-320
@@ -5926,6 +6036,15 @@ yet), **Fixed in x.y** (verified on that version).
     Button", as Flutter's do. So iOS has a named group that VoiceOver
     speaks on the way in, and Flutter does not reach it: no parameter of
     `Semantics` sets a container type.
+  - A landmark's name is the same (I16, 2026-12-24,
+    `docs/evidence/probes/i16/`): `Semantics(role: navigation, label:
+    'Breadcrumb')` round a trail is one more stop on Android, on which
+    TalkBack says "Breadcrumb" and nothing else (p01), and no stop without
+    the name (p08). The same with no role (p09). VoiceOver on
+    iOS does the same: "Breadcrumb" as a stop of its own (p01, p09), and no
+    stop without the name (p08). I16 keeps the name: it is the only thing
+    there that says what the crumbs are. This is the reason for I16's
+    limitation on iOS.
 - Effect: on Android and iOS a group's controls are read only by their own
   names, where a native group's first control is read with the group's
   name (TalkBack: "In Kitchen light"; VoiceOver: "Kitchen light On
@@ -12234,6 +12353,37 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-800 to FL-899: Wave 8, navigation and complex components. Entries in this range go below, in id order. -->
+
+## FL-840
+
+**Flutter has no breadcrumb widget, and no widget sets the navigation role or the list roles.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. Framework source read
+  (`packages/flutter/lib`): the word "breadcrumb" is nowhere in it, and
+  `SemanticsRole.navigation`, `list` and `listItem` are named only in the
+  semantics layer that defines and checks them
+  (`src/semantics/semantics.dart`), in no widget. What an app has to add is
+  asserted by I16's widget tests ("the trail") and
+  `web_tests/i16_breadcrumb.spec.js`.
+- WCAG: none by itself. An app that lays out crumbs in a `Row` or a `Wrap`
+  and adds nothing gives a screen reader buttons and a text, and nothing that
+  says they are a trail: 1.3.1 Info and Relationships (I16
+  `bad-no-landmark`).
+- What is asked: the APG's Breadcrumb pattern and WCAG technique G65 have a
+  navigation landmark with a label, a list in it, and links.
+- What happens: Material and Cupertino have parts and no whole. The buttons,
+  the separators and the line wrapping are widgets; the landmark, its name,
+  the list and its items are `Semantics` that each app has to know of.
+- Workaround, in the SDK, for all but the links: `Semantics(role:
+  SemanticsRole.navigation, label: 'Breadcrumb', container: true,
+  explicitChildNodes: true)` round `Semantics(role: SemanticsRole.list)`
+  round a `Wrap` whose children are each `Semantics(role:
+  SemanticsRole.listItem, explicitChildNodes: true)` (I16 `good-material` and
+  `good-cupertino`). These are documented properties, used as their
+  documentation says. On Android and iOS the roles do less
+  ([FL-019](#fl-019), [FL-310](#fl-310), [FL-311](#fl-311)). For the links
+  see [FL-221](#fl-221).
+- Upstream issue: not searched yet (D25).
 
 ## FL-850
 

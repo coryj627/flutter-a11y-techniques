@@ -1,0 +1,95 @@
+# Chromium on macOS, release build of probe_links.dart.txt, i16_links.spec.js.txt, 2026-12-24.
+# 'click how: before -> after -> back'. After Space, Command-click and any act that opened nothing, 'back' leaves the probe: its address is empty.
+# The router lines are from a second build: in the first the links lost the query that chose the router app.
+I16LINK q01 ELEMENT <a id="flt-semantic-node-5" tabindex="0" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q01 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q01 click : #/q01 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q01 | history 6 | Pressed: 1
+I16LINK q01 DOM click : #/q01 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q01 | history 9 | Pressed: 1
+I16LINK q01 Enter Tab 1: #/q01 | history 12 | Pressed: 0 -> #/dest | history 13 | App opened it: 0 -> back: #/q01 | history 12 | Pressed: 1
+I16LINK q01 Space Tab 1: #/q01 | history 15 | Pressed: 0 -> #/q01 | history 15 | Pressed: 1 -> back:  | history 15 | 
+I16LINK q01 Command-click tabs 2: #/q01 | history 15 | Pressed: 0 -> #/q01 | history 15 | Pressed: 1 -> back:  | history 15 | 
+I16LINK q02 ELEMENT <a id="flt-semantic-node-5" tabindex="0" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q02 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q02 click : #/q02 | history 6 | Pressed: 0 -> #/q02 | history 6 | Pressed: 0 -> back:  | history 6 | 
+I16LINK q02 DOM click : #/q02 | history 6 | Pressed: 0 -> #/q02 | history 7 | App opened it: 1 -> back: #/dest | history 6 | App opened it: 1
+I16LINK q02 Enter Tab 1: #/q02 | history 9 | Pressed: 0 -> #/q02 | history 9 | Pressed: 0 -> back:  | history 9 | 
+I16LINK q02 Space Tab 1: #/q02 | history 9 | Pressed: 0 -> #/dest | history 9 | App opened it: 1 -> back: #/q02 | history 9 | Pressed: 0
+I16LINK q02 Command-click tabs 2: #/q02 | history 12 | Pressed: 0 -> #/dest | history 12 | App opened it: 1 -> back: #/q02 | history 12 | Pressed: 0
+I16LINK q03 ELEMENT <a id="flt-semantic-node-5" tabindex="0" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q03 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q03 click : #/q03 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q03 | history 6 | Pressed: 1
+I16LINK q03 DOM click : #/q03 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q03 | history 9 | Pressed: 1
+I16LINK q03 Enter Tab 1: #/q03 | history 12 | Pressed: 0 -> #/q03 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q03 Space Tab 1: #/q03 | history 12 | Pressed: 0 -> #/q03 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q03 Command-click tabs 2: #/q03 | history 12 | Pressed: 0 -> #/q03 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q04 ELEMENT <a id="flt-semantic-node-5" tabindex="0" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q04 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q04 click : #/q04 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q04 | history 6 | Pressed: 1
+I16LINK q04 DOM click : #/q04 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q04 | history 9 | Pressed: 1
+I16LINK q04 Enter Tab 1: #/q04 | history 12 | Pressed: 0 -> #/q04 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q04 Space Tab 1: #/q04 | history 12 | Pressed: 0 -> #/q04 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q04 Command-click tabs 2: #/q04 | history 12 | Pressed: 0 -> #/q04 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q05 ELEMENT <a id="flt-semantic-node-5" tabindex="0" aria-current="false" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q05 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q05 click : #/q05 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q05 | history 6 | Pressed: 1
+I16LINK q05 DOM click : #/q05 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q05 | history 9 | Pressed: 1
+I16LINK q05 Enter Tab 1: #/q05 | history 12 | Pressed: 0 -> #/q05 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q05 Space Tab 1: #/q05 | history 12 | Pressed: 0 -> #/q05 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q05 Command-click tabs 2: #/q05 | history 12 | Pressed: 0 -> #/q05 | history 12 | Pressed: 1 -> back:  | history 12 | 
+I16LINK q06 ELEMENT <a id="flt-semantic-node-5" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q06 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q06 click : #/q06 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q06 | history 6 | Pressed: 1
+I16LINK q06 DOM click : #/q06 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q06 | history 9 | Pressed: 1
+I16LINK q06 Enter Tab 1: #/q06 | history 12 | Pressed: 0 -> #/dest | history 13 | App opened it: 0 -> back: #/q06 | history 12 | Pressed: 1
+I16LINK q06 Space Tab 1: #/q06 | history 15 | Pressed: 0 -> #/q06 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q06 Command-click tabs 2: #/q06 | history 15 | Pressed: 0 -> #/q06 | history 15 | Pressed: 1 -> back:  | history 15 | 
+I16LINK q07 ELEMENT <a id="flt-semantic-node-5" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q07 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q07 click : #/q07 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q07 | history 6 | Pressed: 1
+I16LINK q07 DOM click : #/q07 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q07 | history 9 | Pressed: 1
+I16LINK q07 Enter Tab 1: #/q07 | history 12 | Pressed: 0 -> #/dest | history 13 | App opened it: 0 -> back: #/q07 | history 12 | Pressed: 1
+I16LINK q07 Space Tab 1: #/q07 | history 15 | Pressed: 0 -> #/q07 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q07 Command-click tabs 2: #/q07 | history 15 | Pressed: 0 -> #/q07 | history 15 | Pressed: 1 -> back:  | history 15 | 
+I16LINK q08 ELEMENT <a id="flt-semantic-node-5" href="#/dest">Garden</a>
+I16LINK q08 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q08 click : #/q08 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q08 | history 6 | Pressed: 0
+I16LINK q08 DOM click : #/q08 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q08 | history 9 | Pressed: 0
+I16LINK q08 Enter Tab 1: #/q08 | history 12 | Pressed: 0 -> #/dest | history 13 | App opened it: 0 -> back: #/q08 | history 12 | Pressed: 0
+I16LINK q08 Space Tab 1: #/q08 | history 15 | Pressed: 0 -> #/q08 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q08 Command-click tabs 2: #/q08 | history 15 | Pressed: 0 -> #/q08 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q09 ELEMENT <a id="flt-semantic-node-5" tabindex="0" href="#/dest">Garden</a>
+I16LINK q09 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q09 click : #/q09 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q09 | history 6 | Pressed: 0
+I16LINK q09 DOM click : #/q09 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q09 | history 9 | Pressed: 0
+I16LINK q09 Enter Tab 1: #/q09 | history 12 | Pressed: 0 -> #/dest | history 13 | App opened it: 0 -> back: #/q09 | history 12 | Pressed: 0
+I16LINK q09 Space Tab 1: #/q09 | history 15 | Pressed: 0 -> #/q09 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q09 Command-click tabs 2: #/q09 | history 15 | Pressed: 0 -> #/q09 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q10 ELEMENT <a id="flt-semantic-node-5" tabindex="0" flt-tappable="" href="#/dest">Garden</a>
+I16LINK q10 AX link focusable=true url=http://127.0.0.1:22850/#/dest
+I16LINK q10 click : #/q10 | history 6 | Pressed: 0 -> #/dest | history 7 | App opened it: 0 -> back: #/q10 | history 6 | Pressed: 1
+I16LINK q10 DOM click : #/q10 | history 9 | Pressed: 0 -> #/dest | history 10 | App opened it: 0 -> back: #/q10 | history 9 | Pressed: 1
+I16LINK q10 Enter Tab 1: #/q10 | history 12 | Pressed: 0 -> #/dest | history 13 | App opened it: 0 -> back: #/q10 | history 12 | Pressed: 1
+I16LINK q10 Space Tab 1: #/q10 | history 15 | Pressed: 0 -> #/q10 | history 15 | Pressed: 0 -> back:  | history 15 | 
+I16LINK q10 Command-click tabs 2: #/q10 | history 15 | Pressed: 0 -> #/q10 | history 15 | Pressed: 1 -> back:  | history 15 | 
+I16LINK q11 ELEMENT <a id="flt-semantic-node-6" flt-tappable="">Garden</a>
+I16LINK q11 AX link 
+I16LINK q11 click : #/q11 | history 6 | Pressed: 0 -> #/q11 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q11 DOM click : #/q11 | history 6 | Pressed: 0 -> #/q11 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q11 Enter Tab 0: #/q11 | history 6 | Pressed: 0 -> #/q11 | history 6 | Pressed: 0 -> back:  | history 6 | 
+I16LINK q11 Space Tab 0: #/q11 | history 6 | Pressed: 0 -> #/q11 | history 6 | Pressed: 0 -> back:  | history 6 | 
+I16LINK q11 Command-click tabs 1: #/q11 | history 6 | Pressed: 0 -> #/q11 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q12 ELEMENT <flt-semantics id="flt-semantic-node-6" role="button" tabindex="0" flt-tappable="">Garden</flt-semantics>
+I16LINK q12 AX button focusable=true
+I16LINK q12 click : #/q12 | history 6 | Pressed: 0 -> #/q12 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q12 DOM click : #/q12 | history 6 | Pressed: 0 -> #/q12 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q12 Enter Tab 1: #/q12 | history 6 | Pressed: 0 -> #/q12 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q12 Space Tab 1: #/q12 | history 6 | Pressed: 0 -> #/q12 | history 6 | Pressed: 1 -> back:  | history 6 | 
+I16LINK q12 Command-click tabs 1: #/q12 | history 6 | Pressed: 0 -> #/q12 | history 6 | Pressed: 1 -> back:  | history 6 | 
+# 13 passed (6.0m), the router test of this build not used
+I16LINK router click : #/r/cans | history 2 | Page cans, Pages under this one: 2 -> #/r/home | history 3 | Page home, Pages under this one: 0 -> back: #/r/cans | history 3 | Page cans, Pages under this one: 2
+I16LINK router DOM click : #/r/cans | history 4 | Page cans, Pages under this one: 2 -> #/r/home | history 5 | Page home, Pages under this one: 0 -> back: #/r/cans | history 5 | Page cans, Pages under this one: 2
+I16LINK router Enter Tab 2: #/r/cans | history 6 | Page cans, Pages under this one: 2 -> #/r/home | history 7 | Page home, Pages under this one: 0 -> back: #/r/cans | history 7 | Page cans, Pages under this one: 2
+I16LINK router Space Tab 2: #/r/cans | history 8 | Page cans, Pages under this one: 2 -> #/r/cans | history 8 | Page cans, Pages under this one: 2 -> back:  | history 8 | 
+I16LINK router Command-click tabs 2: #/r/cans | history 8 | Page cans, Pages under this one: 2 -> #/r/cans | history 8 | Page cans, Pages under this one: 2 -> back:  | history 8 | 
+I16LINK router garden #/r/garden | history 9 | Page garden, Pages under this one: 1
+  1 passed (30.0s)
