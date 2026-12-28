@@ -83,8 +83,7 @@ const PARAGRAPH = 'Delivery is free on orders over 20 pounds. Orders placed by n
 // column, the first cell of a row with the row's place, and "end of table"
 // at the table's bounds. Then the two buttons under it, added on 2026-12-24,
 // at the end of the screen, each its name and its role. All as the committed
-// recording (2026-12-25, docs/evidence/V06/voiceover-web.md) read it in both
-// browsers.
+// recording (docs/evidence/V06/voiceover-web.md) read it in both browsers.
 const TABLE = [
   'table 4 columns, 3 rows',
   'Item column 1 of 4', 'Qty column 2 of 4', 'Price column 3 of 4', 'Total column 4 of 4',
@@ -118,7 +117,7 @@ const RAIL = ['Home Tab 1 of 3 current item button', 'Search Tab 2 of 3 button',
 // end of the screen, in order, one entry for each element its cursor stops
 // on. Each text its words, a tab its name, state and role, a button its name
 // and role. All of it was heard, in both browsers, in the committed
-// recording (2026-12-25, docs/evidence/V06/voiceover-web.md). Each bad
+// recording (docs/evidence/V06/voiceover-web.md). Each bad
 // example reads as its good counterpart, but for the rail's destinations: a
 // layout is not spoken.
 export const EXPECTED_STOPS = {

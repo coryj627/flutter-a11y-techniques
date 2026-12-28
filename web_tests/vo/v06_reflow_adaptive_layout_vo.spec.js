@@ -33,7 +33,7 @@
 // What is judged is the words and the stops. A layout is not spoken, so no
 // V06 defect is heard: the expected lists say each bad example reads as its
 // good counterpart, but for the rail's destinations (buttons before the
-// page, where the bar's are tabs after it). The recording of 2026-12-25
+// page, where the bar's are tabs after it). The committed recording
 // (docs/evidence/V06/voiceover-web.md) read all of them. The walks are made
 // at the viewport this spec sets, 320 by 640 CSS pixels, read in the page
 // before each walk.
