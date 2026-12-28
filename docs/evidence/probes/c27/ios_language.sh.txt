@@ -1,0 +1,35 @@
+#!/bin/sh
+# C27 probe on iOS: what sets the language of VoiceOver's role words, and
+# whether it outlives a launch. Under tool/with_devices.py from the worktree
+# root, after building as ios_probe.sh.txt says. Reads the simulator's
+# language settings and changes none. Kept as
+# docs/evidence/probes/c27/ios_language.sh.txt.
+APP=dev.fluttera11y.flutterA11yTechniques
+OUT=build/c27_logs/ios_language.out
+: > "$OUT"
+say() { echo "$1" | tee -a "$OUT"; }
+run() {
+  (cd ios && xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+    -destination "platform=iOS Simulator,name=iPhone 17" \
+    -only-testing:"RunnerUITests/ProbeC27LanguageUITests/$1" \
+    -derivedDataPath ../build/ios_uitest 2>&1) | grep -E "C27LANG|error:|Test Case.*(passed|failed|skipped)" | tee -a "$OUT"
+}
+LANGS=$(xcrun simctl spawn booted defaults read -g AppleLanguages 2>&1 | tr -d '\n ')
+LOC=$(xcrun simctl spawn booted defaults read -g AppleLocale 2>&1 | tr -d '\n')
+say "== 1 settings: AppleLanguages $LANGS AppleLocale $LOC"
+case "$LANGS$LOC" in *'"ar'*|*'(ar'*|ar*|*')ar'*) say "STOP: the simulator is in Arabic"; exit 3;; esac
+say "== 2 uninstalled and installed again, the plain fixture only"
+xcrun simctl terminate booted $APP 2>/dev/null
+xcrun simctl uninstall booted $APP
+run testPlain
+if ! grep -q "Switch Button" "$OUT"; then say "STOP: the role word is not English"; exit 4; fi
+say "== 3 the Arabic fixture first"
+run testPlainAfterArabic
+say "== 4 the plain fixture only, once more, nothing installed again by this script"
+run testPlain
+say "== 5 uninstalled and installed again, the plain fixture only"
+xcrun simctl terminate booted $APP 2>/dev/null
+xcrun simctl uninstall booted $APP
+run testPlain
+xcrun simctl terminate booted $APP 2>/dev/null
+exit 0

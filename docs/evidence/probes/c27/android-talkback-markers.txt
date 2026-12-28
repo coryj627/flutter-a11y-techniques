@@ -1,0 +1,42 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p01 has 4 nodes with text
+c27-p01-0 is "20 orders, below target, Q1" android.view.View
+c27-p01-1 is "35 orders, below target, Q2" android.view.View
+c27-p01-2 is "50 orders, on target, Q3" android.view.View
+c27-p01-3 is "80 orders, on target, Q4" android.view.View
+p02 has 4 nodes with text
+c27-p02-0 is "Q1, 20 orders, below target" android.view.View
+c27-p02-1 is "Q2, 35 orders, below target" android.view.View
+c27-p02-2 is "Q3, 50 orders, on target" android.view.View
+c27-p02-3 is "Q4, 80 orders, on target" android.view.View
+p03 has 4 nodes with text
+c27-p03-0 is "Q1, 20 orders, below target" android.view.View
+c27-p03-1 is "Q2, 35 orders, below target" android.view.View
+c27-p03-2 is "Q3, 50 orders, on target" android.view.View
+c27-p03-3 is "Q4, 80 orders, on target" android.view.View
+p04 has 4 nodes with text
+c27-p04-0 is "20 orders, below target, Q1" android.view.View
+c27-p04-1 is "35 orders, below target, Q2" android.view.View
+c27-p04-2 is "50 orders, on target, Q3" android.view.View
+c27-p04-3 is "80 orders, on target, Q4" android.view.View
+p12 has 5 nodes with text
+c27-p12-0 is "Orders by quarter" android.view.View
+c27-p12-1 is "20 orders, below target, Q1" android.view.View
+c27-p12-2 is "35 orders, below target, Q2" android.view.View
+c27-p12-3 is "50 orders, on target, Q3" android.view.View
+c27-p12-4 is "80 orders, on target, Q4" android.view.View
+p13 has 5 nodes with text
+c27-p13-0 is "Orders by quarter" android.widget.ImageView
+c27-p13-1 is "20 orders, below target, Q1" android.view.View
+c27-p13-2 is "35 orders, below target, Q2" android.view.View
+c27-p13-3 is "50 orders, on target, Q3" android.view.View
+c27-p13-4 is "80 orders, on target, Q4" android.view.View
+p14 has 1 nodes with text
+c27-p14-0 is "Bar chart: orders rose every quarter" android.widget.ImageView
+p15 has 0 nodes with text
+p16 has 0 nodes with text
+p25 has 4 nodes with text
+c27-p25-0 is "this year 20, last year 60 orders, Q1" android.view.View
+c27-p25-1 is "this year 35, last year 25 orders, Q2" android.view.View
+c27-p25-2 is "this year 50, last year 45 orders, Q3" android.view.View
+c27-p25-3 is "this year 80, last year 30 orders, Q4" android.view.View

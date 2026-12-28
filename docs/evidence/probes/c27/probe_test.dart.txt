@@ -1,0 +1,71 @@
+// C27 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c27/probe_test.dart.txt): each fixture of
+// lib/probe.dart under flutter test (as Android): its nodes in traversal
+// order, and for the fixtures with a button, the nodes and a hash of the
+// chart's pixels before and after a press.
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) => debugPrint('C27PROBE $s');
+
+List<String> nodes(WidgetTester tester, String id) {
+  final all = <SemanticsData>[];
+  void visit(SemanticsNode n) {
+    if (!n.isMergedIntoParent) all.add(n.getSemanticsData());
+    n
+        .debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder)
+        .forEach(visit);
+  }
+
+  visit(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  final a = all.indexWhere((n) => n.label == 'Before $id');
+  final b = all.indexWhere((n) => n.identifier == '$id-taps');
+  return [
+    for (final n in all.sublist(a + 1, b))
+      'label="${n.label}" value="${n.value}" image=${n.flagsCollection.isImage} '
+          'actions=${n.actions} custom=${n.customSemanticsActionIds} rect=${n.rect.size}',
+  ];
+}
+
+Future<int> pixels(WidgetTester tester) async {
+  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+  final r = tester.getRect(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is Bars));
+  final ui.Image image = await layer.toImage(
+    Rect.fromLTRB(r.left * 3, r.top * 3, r.right * 3, r.bottom * 3),
+  );
+  final bytes = await tester.runAsync(() => image.toByteData());
+  image.dispose();
+  return Object.hashAll(bytes!.buffer.asUint8List());
+}
+
+void main() {
+  for (final id in fixtures.keys) {
+    testWidgets('probe $id', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(home: FixtureScreen(ids: [id])),
+      );
+      await tester.pumpAndSettle();
+      log('==== $id ${fixtures[id]!.$1}');
+      for (final l in nodes(tester, id)) {
+        log('$id $l');
+      }
+      if (find.text('Switch').evaluate().isNotEmpty) {
+        final before = await pixels(tester);
+        await tester.tap(find.text('Switch'));
+        await tester.pumpAndSettle();
+        final after = await pixels(tester);
+        log('$id after a press (chart pixels changed: ${before != after})');
+        for (final l in nodes(tester, id)) {
+          log('$id after $l');
+        }
+      }
+      handle.dispose();
+    });
+  }
+}
