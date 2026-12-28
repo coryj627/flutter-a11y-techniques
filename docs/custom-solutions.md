@@ -103,6 +103,7 @@ example is added without a decision.
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
 | [I15 Navigation structure](#i15-navigation-structure) | 1 | 0 | 0 | 1 |
+| [I16 Breadcrumb](#i16-breadcrumb) | 2 | 0 | 0 | 2 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
 | [S02 Informative images](#s02-informative-images) | 4 | 0 | 0 | 4 |
 | [S03 Decorative images](#s03-decorative-images) | 5 | 0 | 0 | 5 |
@@ -130,7 +131,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 209 | 56 | 15 | 138 |
+| All | 211 | 56 | 15 | 140 |
 
 ## C01 Button
 
@@ -548,6 +549,15 @@ Nothing flagged.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-navigation-bar` | Nothing: `NavigationBar` in `Scaffold.bottomNavigationBar`, inside `Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.navigation)`; `Semantics(headingLevel: 1)` on the title; `FocusTraversalGroup` round the page. The landmark is a role on a container, not on a control | `NavigationBar` | none filled; its gaps are limitations ([FL-830](flutter-limitations.md#fl-830), [FL-831](flutter-limitations.md#fl-831), and C07's FL-850 and FL-852) | R1, R2, R6, R7; R3, R4 and R5 in part: WCAG G61, H69 and ARIA11, Compose NavigationBar Layouts, MDN nav, ARIA26, iOS Navigation | not custom |
+
+## I16 Breadcrumb
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `TextButton`, `Text` and `Icon` in a `Wrap`; the landmark and its name given with `Semantics(role: SemanticsRole.navigation, label:)` and the list with `SemanticsRole.list` and `listItem`, as their documentation says. The buttons keep their own role | none ([FL-840](flutter-limitations.md#fl-840)) | A focus tint too faint to see, filled with the button's own `style` ([FL-430](flutter-limitations.md#fl-430)). That the crumbs are no links ([FL-221](flutter-limitations.md#fl-221)) is left as it is | R1, R2, R4, R5, R6: APG Breadcrumb, G65, MDN nav, MDN ol, 2.1.1 | not custom |
+| `good-cupertino` | Nothing: the same with `CupertinoButton` | none ([FL-840](flutter-limitations.md#fl-840)) | A default focus ring too faint on a light page, filled with `focusColor` ([FL-431](flutter-limitations.md#fl-431)). Enter on the web ([FL-002](flutter-limitations.md#fl-002)) is left as it is too | R1, R2, R4, R5 (on the web with Space only), R6: APG Breadcrumb, G65, MDN nav, MDN ol, 2.1.1 | not custom |
 
 ## S01 Accessible names
 

@@ -14,7 +14,7 @@ screen is [C07](C07-tabs.md); the screen's title, and what is said when a
 screen opens, is [S06](S06-screen-titles.md); headings are
 [S05](S05-headings.md); choosing a bar or a rail by the window's width is
 [V06](V06-reflow-adaptive-layout.md); the other landmarks are S07; a
-breadcrumb is I16.
+breadcrumb is [I16](I16-breadcrumb.md).
 
 ## 1. Rule
 
@@ -543,7 +543,7 @@ being said.
   committed test (the principal's condition).
 - The web status rests on a requirement that both bars fail, links in a
   `nav`, and not on `NavigationBar`'s own gaps (the principal, 2026-12-24).
-  I16 stands on the same ground.
+  [I16](I16-breadcrumb.md) stands on the same ground.
 - The Android status rests on two of R3's requests, list semantics and a
   label with no limit on its height, since no bar of the SDK meets both at
   its defaults (the principal, 2026-12-25). Font sizes computed from the
