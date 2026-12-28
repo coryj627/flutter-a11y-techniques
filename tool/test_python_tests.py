@@ -27,7 +27,9 @@ class RunTest(unittest.TestCase):
         """(exit code, output) of the tool on a folder of `modules`, in a process of its own."""
         with tempfile.TemporaryDirectory() as folder:
             for name, code in modules.items():
-                with open(os.path.join(folder, name + ".py"), "w") as file:
+                path = os.path.join(folder, *name.split("__in__")) + ".py"
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w") as file:
                     file.write(textwrap.dedent(code))
             done = subprocess.run(
                 [sys.executable, "-c", f"import sys, python_tests; sys.exit(python_tests.main({folder!r}, 2))"],
@@ -81,7 +83,13 @@ class RunTest(unittest.TestCase):
                     self.assertIn("3 skipped", output)
 
     def test_an_error_in_the_set_up_fails(self):
-        error = "import unittest\nclass C(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls): 1 / 0\n    def test_no(self): pass\n"
+        error = """
+            import unittest
+            class C(unittest.TestCase):
+                @classmethod
+                def setUpClass(cls): 1 / 0
+                def test_no(self): pass
+        """
         code, output = self.run_on(test_good=GOOD, test_error=error)
         self.assertEqual(code, 1, output)
         self.assertIn("ZeroDivisionError", output)
@@ -91,23 +99,38 @@ class RunTest(unittest.TestCase):
         self.assertNotEqual(code, 0, output)
         self.assertIn("no_such_module", output)
 
-    def test_a_module_with_load_tests_is_refused(self):
+    def test_load_tests_is_refused_in_a_module_and_in_a_package(self):
         # The test made by load_tests fails; one made from its name would pass.
-        code, output = self.run_on(
-            test_good=GOOD,
-            test_made="""
-                import unittest
-                class C(unittest.TestCase):
-                    wrong = False
-                    def test_it(self): self.assertFalse(self.wrong)
-                def load_tests(loader, tests, pattern):
-                    made = C("test_it")
-                    made.wrong = True
-                    return unittest.TestSuite([made])
-            """,
-        )
-        self.assertNotEqual(code, 0, output)
-        self.assertIn("test_made has load_tests", output)
+        case = """
+            import unittest
+            class C(unittest.TestCase):
+                wrong = False
+                def test_it(self): self.assertFalse(self.wrong)
+        """
+        hook = """
+            def load_tests(loader, tests, pattern):
+                made = C("test_it")
+                made.wrong = True
+                return unittest.TestSuite([made])
+        """
+        folders = {
+            "test_made": {"test_made": case + hook},
+            "package": {
+                "package__in____init__": "from package.test_made import C, unittest\n" + textwrap.dedent(hook),
+                "package__in__test_made": case,
+            },
+            "package.test_made": {"package__in____init__": "", "package__in__test_made": case + hook},
+        }
+        for name, modules in folders.items():
+            with self.subTest(name):
+                code, output = self.run_on(test_good=GOOD, **modules)
+                self.assertNotEqual(code, 0, output)
+                self.assertIn(f"{name} has load_tests", output)
+
+    def test_a_module_in_a_package_runs(self):
+        code, output = self.run_on(test_good=GOOD, package__in____init__="", package__in__test_more=GOOD)
+        self.assertEqual(code, 0, output)
+        self.assertIn("Started 6 of 6 tests", output)
 
     def test_no_tests_fails(self):
         self.assertEqual(self.run_on(other="x = 1\n")[0], 1)

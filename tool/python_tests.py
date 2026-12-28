@@ -35,6 +35,17 @@ ONE_LANE = ("test_device_lock", "test_evidence", "test_evidence_common", "test_t
 EACH_TEST = "test_voiceover_web_"
 
 
+class Loader(unittest.TestLoader):
+    """Discovery hands every module and package it visits to loadTestsFromModule."""
+
+    def loadTestsFromModule(self, module, *args, **kwargs):
+        if hasattr(module, "load_tests"):
+            # The tests it makes can differ from those of the same names, and
+            # each process here makes its tests from their names.
+            raise ValueError(f"{module.__name__} has load_tests, which python_tests.py cannot run")
+        return super().loadTestsFromModule(module, *args, **kwargs)
+
+
 def found(folder):
     """The tests in `folder`, as {"module.Class": [test names]}."""
     classes = {}
@@ -51,12 +62,7 @@ def found(folder):
 
     if folder not in sys.path:
         sys.path.insert(0, folder)
-    add(unittest.TestLoader().discover(folder, pattern="test_*.py", top_level_dir=folder))
-    for file in sorted(os.listdir(folder)):
-        module = file[: -len(".py")]
-        if file.startswith("test_") and file.endswith(".py") and hasattr(sys.modules.get(module), "load_tests"):
-            # Its tests may be made with arguments, and are run here by name.
-            raise ValueError(f"{module} has load_tests, which python_tests.py cannot run")
+    add(Loader().discover(folder, pattern="test_*.py", top_level_dir=folder))
     return classes
 
 
@@ -129,9 +135,7 @@ def run(folder, names, tests):
             with open(report) as file:
                 said = json.load(file)
     # "module.Class.test" is left out by a skip of "module.Class" or "module".
-    left_out = [
-        test for test in tests if {test.rsplit(".", 1)[0], test.split(".")[0]} & set(said["left_out"])
-    ]
+    left_out = [test for test in tests if any(test.startswith(f"{name}.") for name in said["left_out"])]
     missing = sorted(set(tests) - set(said["started"]) - set(left_out))
     once = len(said["started"]) == len(set(said["started"])) and set(said["started"]) <= set(tests)
     return Result(
