@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><title>APG tabs, manual activation, plain HTML (control)</title>
+<style>[role=tab]{padding:12px}[hidden]{display:none}</style>
+<button id="before">Before</button>
+<div role="tablist" aria-label="Project Fern">
+<button role="tab" id="t0" aria-selected="true" aria-controls="p0">Overview</button>
+<button role="tab" id="t1" aria-selected="false" aria-controls="p1" tabindex="-1">Activity</button>
+<button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Files</button>
+</div>
+<div role="tabpanel" id="p0" aria-labelledby="t0" tabindex="0"><h3>Overview heading</h3><p>Overview first text.</p><button>Overview button</button></div>
+<div role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0" hidden><h3>Activity heading</h3><p>Activity first text.</p><button>Activity button</button></div>
+<div role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" hidden><h3>Files heading</h3><p>Files first text.</p><button>Files button</button></div>
+<button id="after">After</button><p id="value">Showing: Overview</p>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')];
+const open=(i)=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1;document.getElementById('p'+j).hidden=j!==i});document.getElementById('value').textContent='Showing: '+tabs[i].textContent};
+tabs.forEach((t,i)=>{t.onclick=()=>open(i);t.onkeydown=(e)=>{const k={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key];if(k===undefined)return;e.preventDefault();tabs[k].focus()}});
+</script></html>

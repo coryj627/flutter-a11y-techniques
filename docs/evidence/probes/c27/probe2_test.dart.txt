@@ -1,0 +1,98 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Counts the calls of [semanticsBuilder]'s callback.
+var calls = 0;
+
+class Counting extends Bars {
+  Counting({required super.data, super.repaint});
+  @override
+  SemanticsBuilderCallback? get semanticsBuilder {
+    final f = super.semanticsBuilder!;
+    return (s) {
+      calls++;
+      return f(s);
+    };
+  }
+}
+
+String q1(WidgetTester tester) {
+  String? v;
+  void visit(SemanticsNode n) {
+    if (n.label == 'Q1') v = n.value;
+    n.visitChildren((c) {
+      visit(c);
+      return true;
+    });
+  }
+
+  visit(tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  return v ?? '(none)';
+}
+
+void main() {
+  for (final (name, sibling) in <(String, Widget Function(ValueNotifier<List<int>>))>[
+    ('nothing else changes', (d) => const Text('fixed')),
+    (
+      'text before the chart changes, same size',
+      (d) => ValueListenableBuilder(
+        valueListenable: d,
+        builder: (_, v, _) => Text(v == rising ? 'Orders in 2025' : 'Orders in 2024'),
+      ),
+    ),
+    (
+      'text before the chart changes size, tight width',
+      (d) => ValueListenableBuilder(
+        valueListenable: d,
+        builder: (_, v, _) => Text(v == rising ? 'a' : 'a\nb'),
+      ),
+    ),
+    (
+      'text in a RepaintBoundary of its own container',
+      (d) => Semantics(
+        container: true,
+        child: ValueListenableBuilder(
+          valueListenable: d,
+          builder: (_, v, _) => Text(v == rising ? 'Orders in 2025' : 'Orders in 2024'),
+        ),
+      ),
+    ),
+    (
+      'text in a fixed SizedBox',
+      (d) => SizedBox(
+        width: 200,
+        height: 30,
+        child: ValueListenableBuilder(
+          valueListenable: d,
+          builder: (_, v, _) => Text(v == rising ? 'Orders in 2025' : 'Orders in 2024'),
+        ),
+      ),
+    ),
+  ]) {
+    for (final wrap in ['none', 'container', 'boundary']) {
+      testWidgets('$name; chart in $wrap', (tester) async {
+        final handle = tester.ensureSemantics();
+        final d = ValueNotifier(rising);
+        final painter = Counting(data: () => d.value, repaint: d);
+        Widget chart = CustomPaint(size: const Size(280, 100), painter: painter);
+        if (wrap == 'container') chart = Semantics(container: true, child: chart);
+        if (wrap == 'boundary') chart = RepaintBoundary(child: chart);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: Column(children: [sibling(d), chart, const Text('after')])),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final c0 = calls;
+        final before = q1(tester);
+        d.value = other;
+        await tester.pumpAndSettle();
+        debugPrint('C27PROBE2 $name; chart in $wrap: Q1 "$before" -> "${q1(tester)}"; builder calls ${calls - c0}');
+        handle.dispose();
+      });
+    }
+  }
+}

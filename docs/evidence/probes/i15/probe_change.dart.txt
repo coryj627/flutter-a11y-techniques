@@ -1,0 +1,84 @@
+// I15 probe of how the page is changed (throwaway, never committed as code;
+// kept as docs/evidence/probes/i15/probe_change.dart.txt). Each fixture is a
+// route, /a to /f: an app on Home whose bar opens Orders.
+import 'package:flutter/material.dart';
+
+import 'techniques/i15_navigation_structure/examples.dart';
+
+void main() => runApp(
+  MaterialApp(
+    onGenerateRoute: (s) {
+      final id = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+      return MaterialPageRoute<void>(
+        settings: s,
+        builder: (_) =>
+            id.isEmpty ? const Scaffold(body: Text('Probe start')) : App(id),
+      );
+    },
+  ),
+);
+
+class App extends StatefulWidget {
+  const App(this.id, {super.key, this.at = 0});
+  final String id;
+  final int at;
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  late int index = widget.at;
+
+  void open(int i) {
+    if (widget.id == 'd') {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => App(widget.id, at: i)),
+      );
+    } else {
+      setState(() => index = i);
+    }
+  }
+
+  Widget page(int i, {Key? key}) => SingleChildScrollView(
+    key: key,
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(destinations[i].text),
+        OutlinedButton(onPressed: () {}, child: Text(destinations[i].action)),
+        const Text('Activations: 0'),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => switch (widget.id) {
+    // The examples: a new page, its nodes new.
+    'a' => GoodNavigationBar.screen(context, index, open),
+    'e' => BadNoBypass.screen(context, index, open),
+    _ => Scaffold(
+      appBar: titleBar(index),
+      body: switch (widget.id) {
+        // The same widgets with other text: the nodes are kept.
+        'b' => page(index),
+        // Every page there, one shown.
+        'c' => IndexedStack(
+          index: index,
+          children: [for (var i = 0; i < 3; i++) page(i)],
+        ),
+        // d: a route for each destination. f: as a, without the examples'
+        // landmark and FocusTraversalGroup.
+        _ => page(index, key: ValueKey(index)),
+      },
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: open,
+        destinations: [
+          for (final d in destinations)
+            NavigationDestination(icon: Icon(d.icon), label: d.name),
+        ],
+      ),
+    ),
+  };
+}

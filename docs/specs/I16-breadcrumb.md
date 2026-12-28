@@ -11,11 +11,9 @@ its order, and which page is the current one.
 Related techniques own the parts: a link by itself is
 [C03](C03-stand-alone-link.md); a list is [S08](S08-list-semantics.md);
 separators read aloud are [S12](S12-hiding-content.md); the page's
-title is [S06](S06-screen-titles.md); the app's main destinations are I15;
-the other landmarks are S07.
-
-I15 is built at the same time and is not on `main` yet. Its limitation entry
-FL-831 is named here by number, without a link.
+title is [S06](S06-screen-titles.md); the app's main destinations are
+[I15](I15-navigation-structure.md), whose widgets give no links either
+([FL-831](../flutter-limitations.md#fl-831)); the other landmarks are S07.
 
 ## 1. Rule
 
