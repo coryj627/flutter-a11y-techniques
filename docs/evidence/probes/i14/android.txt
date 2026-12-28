@@ -1,0 +1,472 @@
+== device: Android 17, Physical size: 1080x2424 , Physical density: 420 
+Success
+Success
+== keyMatrix (own size)
+OK (1 test)
+I14PROBE /a1 opened || S /a1 f=route up=none prim=1 key=none/0 | V0=0/705
+I14PROBE /a1 after 0 Tab || S /a1 f=route up=none prim=1 key=none/0 | V0=0/705
+I14PROBE /a1 after 0 Tab: PAGEDOWN || S /a1 f=route up=none prim=1 key=PageDown/1 | V0=617/705
+I14PROBE /a1 after 0 Tab: PAGEUP || S /a1 f=route up=none prim=1 key=PageUp/2 | V0=0/705
+I14PROBE /a1 after 0 Tab: LEFTCTRL+DOWN || S /a1 f=route up=none prim=1 key=Ctrl+ArrowDown/4 | V0=50/705
+I14PROBE /a1 after 0 Tab: LEFTCTRL+UP || S /a1 f=route up=none prim=1 key=Ctrl+ArrowUp/6 | V0=0/705
+I14PROBE /a1 after 0 Tab: END || S /a1 f=route up=none prim=1 key=End/7 | V0=0/705
+I14PROBE /a1 after 0 Tab: HOME || S /a1 f=route up=none prim=1 key=Home/8 | V0=0/705
+I14PROBE /a1 after 0 Tab: DOWN || S /a1 f=Back up=none prim=1 key=ArrowDown/9 | V0=0/705
+I14PROBE /a1 opened || S /a1 f=route up=none prim=1 key=none/0 | V0=0/705
+I14PROBE /a1 after 1 Tab || S /a1 f=Back up=none prim=1 key=Tab/1 | V0=0/705
+I14PROBE /a1 after 1 Tab: PAGEDOWN || S /a1 f=Back up=none prim=1 key=PageDown/2 | V0=617/705
+I14PROBE /a1 after 1 Tab: PAGEUP || S /a1 f=Back up=none prim=1 key=PageUp/3 | V0=0/705
+I14PROBE /a1 after 1 Tab: LEFTCTRL+DOWN || S /a1 f=Back up=none prim=1 key=Ctrl+ArrowDown/5 | V0=50/705
+I14PROBE /a1 after 1 Tab: LEFTCTRL+UP || S /a1 f=Back up=none prim=1 key=Ctrl+ArrowUp/7 | V0=0/705
+I14PROBE /a1 after 1 Tab: END || S /a1 f=Back up=none prim=1 key=End/8 | V0=0/705
+I14PROBE /a1 after 1 Tab: HOME || S /a1 f=Back up=none prim=1 key=Home/9 | V0=0/705
+I14PROBE /a1 after 1 Tab: DOWN || S /a1 f=Back up=none prim=1 key=ArrowDown/10 | V0=0/705
+I14PROBE /a2 opened || S /a2 f=route up=none prim=1 key=none/0 | V0=0/705
+I14PROBE /a2 after 0 Tab || S /a2 f=route up=none prim=1 key=none/0 | V0=0/705
+I14PROBE /a2 after 0 Tab: PAGEDOWN || S /a2 f=route up=none prim=1 key=PageDown/1 | V0=617/705
+I14PROBE /a2 after 0 Tab: PAGEUP || S /a2 f=route up=none prim=1 key=PageUp/2 | V0=0/705
+I14PROBE /a2 after 0 Tab: LEFTCTRL+DOWN || S /a2 f=route up=none prim=1 key=Ctrl+ArrowDown/4 | V0=50/705
+I14PROBE /a2 after 0 Tab: LEFTCTRL+UP || S /a2 f=route up=none prim=1 key=Ctrl+ArrowUp/6 | V0=0/705
+I14PROBE /a2 after 0 Tab: END || S /a2 f=route up=none prim=1 key=End/7 | V0=0/705
+I14PROBE /a2 after 0 Tab: HOME || S /a2 f=route up=none prim=1 key=Home/8 | V0=0/705
+I14PROBE /a2 after 0 Tab: DOWN || S /a2 f=Back up=none prim=1 key=ArrowDown/9 | V0=0/705
+I14PROBE /a2 opened || S /a2 f=route up=none prim=1 key=none/0 | V0=0/705
+I14PROBE /a2 after 1 Tab || S /a2 f=Back up=none prim=1 key=Tab/1 | V0=0/705
+I14PROBE /a2 after 1 Tab: PAGEDOWN || S /a2 f=Back up=none prim=1 key=PageDown/2 | V0=617/705
+I14PROBE /a2 after 1 Tab: PAGEUP || S /a2 f=Back up=none prim=1 key=PageUp/3 | V0=0/705
+I14PROBE /a2 after 1 Tab: LEFTCTRL+DOWN || S /a2 f=Back up=none prim=1 key=Ctrl+ArrowDown/5 | V0=50/705
+I14PROBE /a2 after 1 Tab: LEFTCTRL+UP || S /a2 f=Back up=none prim=1 key=Ctrl+ArrowUp/7 | V0=0/705
+I14PROBE /a2 after 1 Tab: END || S /a2 f=Back up=none prim=1 key=End/8 | V0=0/705
+I14PROBE /a2 after 1 Tab: HOME || S /a2 f=Back up=none prim=1 key=Home/9 | V0=0/705
+I14PROBE /a2 after 1 Tab: DOWN || S /a2 f=Back up=none prim=1 key=ArrowDown/10 | V0=0/705
+I14PROBE /a3 opened || S /a3 f=route up=none prim=0 key=none/0 | V0=0/705
+I14PROBE /a3 after 0 Tab || S /a3 f=route up=none prim=0 key=none/0 | V0=0/705
+I14PROBE /a3 after 0 Tab: PAGEDOWN || S /a3 f=route up=none prim=0 key=PageDown/1 | V0=0/705
+I14PROBE /a3 after 0 Tab: PAGEUP || S /a3 f=route up=none prim=0 key=PageUp/2 | V0=0/705
+I14PROBE /a3 after 0 Tab: LEFTCTRL+DOWN || S /a3 f=route up=none prim=0 key=Ctrl+ArrowDown/4 | V0=0/705
+I14PROBE /a3 after 0 Tab: LEFTCTRL+UP || S /a3 f=route up=none prim=0 key=Ctrl+ArrowUp/6 | V0=0/705
+I14PROBE /a3 after 0 Tab: END || S /a3 f=route up=none prim=0 key=End/7 | V0=0/705
+I14PROBE /a3 after 0 Tab: HOME || S /a3 f=route up=none prim=0 key=Home/8 | V0=0/705
+I14PROBE /a3 after 0 Tab: DOWN || S /a3 f=Back up=none prim=0 key=ArrowDown/9 | V0=0/705
+I14PROBE /a3 opened || S /a3 f=route up=none prim=0 key=none/0 | V0=0/705
+I14PROBE /a3 after 1 Tab || S /a3 f=Back up=none prim=0 key=Tab/1 | V0=0/705
+I14PROBE /a3 after 1 Tab: PAGEDOWN || S /a3 f=Back up=none prim=0 key=PageDown/2 | V0=0/705
+I14PROBE /a3 after 1 Tab: PAGEUP || S /a3 f=Back up=none prim=0 key=PageUp/3 | V0=0/705
+I14PROBE /a3 after 1 Tab: LEFTCTRL+DOWN || S /a3 f=Back up=none prim=0 key=Ctrl+ArrowDown/5 | V0=0/705
+I14PROBE /a3 after 1 Tab: LEFTCTRL+UP || S /a3 f=Back up=none prim=0 key=Ctrl+ArrowUp/7 | V0=0/705
+I14PROBE /a3 after 1 Tab: END || S /a3 f=Back up=none prim=0 key=End/8 | V0=0/705
+I14PROBE /a3 after 1 Tab: HOME || S /a3 f=Back up=none prim=0 key=Home/9 | V0=0/705
+I14PROBE /a3 after 1 Tab: DOWN || S /a3 f=Back up=none prim=0 key=ArrowDown/10 | V0=0/705
+I14PROBE /a4 opened || S /a4 f=route up=none prim=1 key=none/0 | V0=0/717
+I14PROBE /a4 after 0 Tab || S /a4 f=route up=none prim=1 key=none/0 | V0=0/717
+I14PROBE /a4 after 0 Tab: PAGEDOWN || S /a4 f=route up=none prim=1 key=PageDown/1 | V0=608/717
+I14PROBE /a4 after 0 Tab: PAGEUP || S /a4 f=route up=none prim=1 key=PageUp/2 | V0=0/717
+I14PROBE /a4 after 0 Tab: LEFTCTRL+DOWN || S /a4 f=route up=none prim=1 key=Ctrl+ArrowDown/4 | V0=50/717
+I14PROBE /a4 after 0 Tab: LEFTCTRL+UP || S /a4 f=route up=none prim=1 key=Ctrl+ArrowUp/6 | V0=0/717
+I14PROBE /a4 after 0 Tab: END || S /a4 f=route up=none prim=1 key=End/7 | V0=0/717
+I14PROBE /a4 after 0 Tab: HOME || S /a4 f=route up=none prim=1 key=Home/8 | V0=0/717
+I14PROBE /a4 after 0 Tab: DOWN || S /a4 f=Focus up=none prim=1 key=ArrowDown/9 | V0=0/717
+I14PROBE /a4 opened || S /a4 f=route up=none prim=1 key=none/0 | V0=0/717
+I14PROBE /a4 after 1 Tab || S /a4 f=Focus up=none prim=1 key=Tab/1 | V0=0/717
+I14PROBE /a4 after 1 Tab: PAGEDOWN || S /a4 f=Focus up=none prim=1 key=PageDown/2 | V0=608/717
+I14PROBE /a4 after 1 Tab: PAGEUP || S /a4 f=Focus up=none prim=1 key=PageUp/3 | V0=0/717
+I14PROBE /a4 after 1 Tab: LEFTCTRL+DOWN || S /a4 f=Focus up=none prim=1 key=Ctrl+ArrowDown/5 | V0=50/717
+I14PROBE /a4 after 1 Tab: LEFTCTRL+UP || S /a4 f=Focus up=none prim=1 key=Ctrl+ArrowUp/7 | V0=0/717
+I14PROBE /a4 after 1 Tab: END || S /a4 f=Focus up=none prim=1 key=End/8 | V0=0/717
+I14PROBE /a4 after 1 Tab: HOME || S /a4 f=Focus up=none prim=1 key=Home/9 | V0=0/717
+I14PROBE /a4 after 1 Tab: DOWN || S /a4 f=Focus up=none prim=1 key=ArrowDown/10 | V0=0/717
+I14PROBE /a6 opened || S /a6 f=route up=none prim=0 key=none/0 | V0=0/717
+I14PROBE /a6 after 0 Tab || S /a6 f=route up=none prim=0 key=none/0 | V0=0/717
+I14PROBE /a6 after 0 Tab: PAGEDOWN || S /a6 f=route up=none prim=0 key=PageDown/1 | V0=0/717
+I14PROBE /a6 after 0 Tab: PAGEUP || S /a6 f=route up=none prim=0 key=PageUp/2 | V0=0/717
+I14PROBE /a6 after 0 Tab: LEFTCTRL+DOWN || S /a6 f=route up=none prim=0 key=Ctrl+ArrowDown/4 | V0=0/717
+I14PROBE /a6 after 0 Tab: LEFTCTRL+UP || S /a6 f=route up=none prim=0 key=Ctrl+ArrowUp/6 | V0=0/717
+I14PROBE /a6 after 0 Tab: END || S /a6 f=route up=none prim=0 key=End/7 | V0=0/717
+I14PROBE /a6 after 0 Tab: HOME || S /a6 f=route up=none prim=0 key=Home/8 | V0=0/717
+I14PROBE /a6 after 0 Tab: DOWN || S /a6 f=Focus up=none prim=0 key=ArrowDown/9 | V0=0/717
+I14PROBE /a6 opened || S /a6 f=route up=none prim=0 key=none/0 | V0=0/717
+I14PROBE /a6 after 1 Tab || S /a6 f=Focus up=none prim=0 key=Tab/1 | V0=0/717
+I14PROBE /a6 after 1 Tab: PAGEDOWN || S /a6 f=Focus up=none prim=0 key=PageDown/2 | V0=0/717
+I14PROBE /a6 after 1 Tab: PAGEUP || S /a6 f=Focus up=none prim=0 key=PageUp/3 | V0=0/717
+I14PROBE /a6 after 1 Tab: LEFTCTRL+DOWN || S /a6 f=Focus up=none prim=0 key=Ctrl+ArrowDown/5 | V0=0/717
+I14PROBE /a6 after 1 Tab: LEFTCTRL+UP || S /a6 f=Focus up=none prim=0 key=Ctrl+ArrowUp/7 | V0=0/717
+I14PROBE /a6 after 1 Tab: END || S /a6 f=Focus up=none prim=0 key=End/8 | V0=0/717
+I14PROBE /a6 after 1 Tab: HOME || S /a6 f=Focus up=none prim=0 key=Home/9 | V0=0/717
+I14PROBE /a6 after 1 Tab: DOWN || S /a6 f=Focus up=none prim=0 key=ArrowDown/10 | V0=0/717
+I14PROBE /b1 opened || S /b1 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b1 after 0 Tab || S /b1 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b1 after 0 Tab: PAGEDOWN || S /b1 f=route up=none prim=1 key=PageDown/1 | V0=405/405 V1=0/674
+I14PROBE /b1 after 0 Tab: PAGEUP || S /b1 f=route up=none prim=1 key=PageUp/2 | V0=0/405 V1=0/674
+I14PROBE /b1 after 0 Tab: LEFTCTRL+DOWN || S /b1 f=route up=none prim=1 key=Ctrl+ArrowDown/4 | V0=50/405 V1=0/674
+I14PROBE /b1 after 0 Tab: LEFTCTRL+UP || S /b1 f=route up=none prim=1 key=Ctrl+ArrowUp/6 | V0=0/405 V1=0/674
+I14PROBE /b1 after 0 Tab: END || S /b1 f=route up=none prim=1 key=End/7 | V0=0/405 V1=0/674
+I14PROBE /b1 after 0 Tab: HOME || S /b1 f=route up=none prim=1 key=Home/8 | V0=0/405 V1=0/674
+I14PROBE /b1 after 0 Tab: DOWN || S /b1 f=Back up=none prim=1 key=ArrowDown/9 | V0=0/405 V1=0/674
+I14PROBE /b1 opened || S /b1 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b1 after 1 Tab || S /b1 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE /b1 after 1 Tab: PAGEDOWN || S /b1 f=Back up=none prim=1 key=PageDown/2 | V0=405/405 V1=0/674
+I14PROBE /b1 after 1 Tab: PAGEUP || S /b1 f=Back up=none prim=1 key=PageUp/3 | V0=0/405 V1=0/674
+I14PROBE /b1 after 1 Tab: LEFTCTRL+DOWN || S /b1 f=Back up=none prim=1 key=Ctrl+ArrowDown/5 | V0=50/405 V1=0/674
+I14PROBE /b1 after 1 Tab: LEFTCTRL+UP || S /b1 f=Back up=none prim=1 key=Ctrl+ArrowUp/7 | V0=0/405 V1=0/674
+I14PROBE /b1 after 1 Tab: END || S /b1 f=Back up=none prim=1 key=End/8 | V0=0/405 V1=0/674
+I14PROBE /b1 after 1 Tab: HOME || S /b1 f=Back up=none prim=1 key=Home/9 | V0=0/405 V1=0/674
+I14PROBE /b1 after 1 Tab: DOWN || S /b1 f=i14-b1-before up=V prim=null key=ArrowDown/10 | V0=0/405 V1=0/674
+I14PROBE /b1 opened || S /b1 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b1 after 2 Tab || S /b1 f=i14-b1-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/674
+I14PROBE /b1 after 2 Tab: PAGEDOWN || S /b1 f=i14-b1-before up=V prim=null key=PageDown/3 | V0=405/405 V1=0/674
+I14PROBE /b1 after 2 Tab: PAGEUP || S /b1 f=i14-b1-before up=V prim=null key=PageUp/4 | V0=0/405 V1=0/674
+I14PROBE /b1 after 2 Tab: LEFTCTRL+DOWN || S /b1 f=i14-b1-before up=V prim=null key=Ctrl+ArrowDown/6 | V0=50/405 V1=0/674
+I14PROBE /b1 after 2 Tab: LEFTCTRL+UP || S /b1 f=i14-b1-before up=V prim=null key=Ctrl+ArrowUp/8 | V0=0/405 V1=0/674
+I14PROBE /b1 after 2 Tab: END || S /b1 f=i14-b1-before up=V prim=null key=End/9 | V0=0/405 V1=0/674
+I14PROBE /b1 after 2 Tab: HOME || S /b1 f=i14-b1-before up=V prim=null key=Home/10 | V0=0/405 V1=0/674
+I14PROBE /b1 after 2 Tab: DOWN || S /b1 f=i14-b1-after up=V prim=null key=ArrowDown/11 | V0=0/405 V1=0/674
+I14PROBE /b1 opened || S /b1 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b1 after 3 Tab || S /b1 f=i14-b1-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE /b1 after 3 Tab: PAGEDOWN || S /b1 f=i14-b1-after up=V prim=null key=PageDown/4 | V0=405/405 V1=0/674
+I14PROBE /b1 after 3 Tab: PAGEUP || S /b1 f=i14-b1-after up=V prim=null key=PageUp/5 | V0=0/405 V1=0/674
+I14PROBE /b1 after 3 Tab: LEFTCTRL+DOWN || S /b1 f=i14-b1-after up=V prim=null key=Ctrl+ArrowDown/7 | V0=50/405 V1=0/674
+I14PROBE /b1 after 3 Tab: LEFTCTRL+UP || S /b1 f=i14-b1-after up=V prim=null key=Ctrl+ArrowUp/9 | V0=0/405 V1=0/674
+I14PROBE /b1 after 3 Tab: END || S /b1 f=i14-b1-after up=V prim=null key=End/10 | V0=0/405 V1=0/674
+I14PROBE /b1 after 3 Tab: HOME || S /b1 f=i14-b1-after up=V prim=null key=Home/11 | V0=0/405 V1=0/674
+I14PROBE /b1 after 3 Tab: DOWN || S /b1 f=i14-b1-after up=V prim=null key=ArrowDown/12 | V0=0/405 V1=0/674
+I14PROBE /b2 opened || S /b2 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 1 Tab || S /b2 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: PAGEDOWN || S /b2 f=Back up=none prim=1 key=PageDown/2 | V0=405/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: PAGEUP || S /b2 f=Back up=none prim=1 key=PageUp/3 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: LEFTCTRL+DOWN || S /b2 f=Back up=none prim=1 key=Ctrl+ArrowDown/5 | V0=50/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: LEFTCTRL+UP || S /b2 f=Back up=none prim=1 key=Ctrl+ArrowUp/7 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: END || S /b2 f=Back up=none prim=1 key=End/8 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: HOME || S /b2 f=Back up=none prim=1 key=Home/9 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 1 Tab: DOWN || S /b2 f=i14-b2-before up=V prim=null key=ArrowDown/10 | V0=0/405 V1=0/1058
+I14PROBE /b2 opened || S /b2 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 3 Tab || S /b2 f=i14-b2-in1 up=V prim=null key=Tab/3 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 3 Tab: PAGEDOWN || S /b2 f=i14-b2-in1 up=V prim=null key=PageDown/4 | V0=0/405 V1=126/1058
+I14PROBE /b2 after 3 Tab: PAGEUP || S /b2 f=i14-b2-in1 up=V prim=null key=PageUp/5 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 3 Tab: LEFTCTRL+DOWN || S /b2 f=i14-b2-in1 up=V prim=null key=Ctrl+ArrowDown/7 | V0=0/405 V1=50/1058
+I14PROBE /b2 after 3 Tab: LEFTCTRL+UP || S /b2 f=i14-b2-in1 up=V prim=null key=Ctrl+ArrowUp/9 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 3 Tab: END || S /b2 f=i14-b2-in1 up=V prim=null key=End/10 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 3 Tab: HOME || S /b2 f=i14-b2-in1 up=V prim=null key=Home/11 | V0=0/405 V1=0/1058
+I14PROBE /b2 after 3 Tab: DOWN || S /b2 f=i14-b2-in2 up=V prim=null key=ArrowDown/12 | V0=0/405 V1=142/1058
+I14PROBE /b3 opened || S /b3 f=route up=none prim=1 key=none/0 | H1=0/242 V0=0/261
+I14PROBE /b3 after 1 Tab || S /b3 f=Back up=none prim=1 key=Tab/1 | H1=0/242 V0=0/261
+I14PROBE /b3 after 1 Tab: PAGEDOWN || S /b3 f=Back up=none prim=1 key=PageDown/2 | H1=0/242 V0=261/261
+I14PROBE /b3 after 1 Tab: PAGEUP || S /b3 f=Back up=none prim=1 key=PageUp/3 | H1=0/242 V0=0/261
+I14PROBE /b3 after 1 Tab: LEFTCTRL+RIGHT || S /b3 f=Back up=none prim=1 key=Ctrl+ArrowRight/5 | H1=0/242 V0=0/261
+I14PROBE /b3 after 1 Tab: LEFTCTRL+RIGHT || S /b3 f=Back up=none prim=1 key=Ctrl+ArrowRight/7 | H1=0/242 V0=0/261
+I14PROBE /b3 after 1 Tab: LEFTCTRL+LEFT || S /b3 f=Back up=none prim=1 key=Ctrl+ArrowLeft/9 | H1=0/242 V0=0/261
+I14PROBE /b3 after 1 Tab: LEFTCTRL+DOWN || S /b3 f=Back up=none prim=1 key=Ctrl+ArrowDown/11 | H1=0/242 V0=50/261
+I14PROBE /b3 after 1 Tab: RIGHT || S /b3 f=i14-b3-before up=V prim=null key=ArrowRight/12 | H1=0/242 V0=50/261
+I14PROBE /b3 opened || S /b3 f=route up=none prim=1 key=none/0 | H1=0/242 V0=0/261
+I14PROBE /b3 after 3 Tab || S /b3 f=i14-b3-in1 up=H prim=null key=Tab/3 | H1=0/242 V0=0/261
+I14PROBE /b3 after 3 Tab: PAGEDOWN || S /b3 f=i14-b3-in1 up=H prim=null key=PageDown/4 | H1=0/242 V0=0/261
+I14PROBE /b3 after 3 Tab: PAGEUP || S /b3 f=i14-b3-in1 up=H prim=null key=PageUp/5 | H1=0/242 V0=0/261
+I14PROBE /b3 after 3 Tab: LEFTCTRL+RIGHT || S /b3 f=i14-b3-in1 up=H prim=null key=Ctrl+ArrowRight/7 | H1=50/242 V0=0/261
+I14PROBE /b3 after 3 Tab: LEFTCTRL+RIGHT || S /b3 f=i14-b3-in1 up=H prim=null key=Ctrl+ArrowRight/9 | H1=100/242 V0=0/261
+I14PROBE /b3 after 3 Tab: LEFTCTRL+LEFT || S /b3 f=i14-b3-in1 up=H prim=null key=Ctrl+ArrowLeft/11 | H1=50/242 V0=0/261
+I14PROBE /b3 after 3 Tab: LEFTCTRL+DOWN || S /b3 f=i14-b3-in1 up=H prim=null key=Ctrl+ArrowDown/13 | H1=50/242 V0=0/261
+I14PROBE /b3 after 3 Tab: RIGHT || S /b3 f=i14-b3-in2 up=H prim=null key=ArrowRight/14 | H1=50/242 V0=0/261
+I14PROBE /b4 opened || S /b4 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b4 after 1 Tab || S /b4 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE /b4 after 1 Tab: PAGEDOWN || S /b4 f=Back up=none prim=1 key=PageDown/2 | V0=405/405 V1=0/674
+I14PROBE /b4 after 1 Tab: PAGEUP || S /b4 f=Back up=none prim=1 key=PageUp/3 | V0=0/405 V1=0/674
+I14PROBE /b4 after 1 Tab: LEFTCTRL+DOWN || S /b4 f=Back up=none prim=1 key=Ctrl+ArrowDown/5 | V0=50/405 V1=0/674
+I14PROBE /b4 after 1 Tab: LEFTCTRL+UP || S /b4 f=Back up=none prim=1 key=Ctrl+ArrowUp/7 | V0=0/405 V1=0/674
+I14PROBE /b4 after 1 Tab: END || S /b4 f=Back up=none prim=1 key=End/8 | V0=0/405 V1=0/674
+I14PROBE /b4 after 1 Tab: HOME || S /b4 f=Back up=none prim=1 key=Home/9 | V0=0/405 V1=0/674
+I14PROBE /b4 after 1 Tab: DOWN || S /b4 f=i14-b4-before up=V prim=null key=ArrowDown/10 | V0=0/405 V1=0/674
+I14PROBE /b4 opened || S /b4 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b4 after 3 Tab || S /b4 f=i14-b4-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE /b4 after 3 Tab: PAGEDOWN || S /b4 f=i14-b4-after up=V prim=null key=PageDown/4 | V0=405/405 V1=0/674
+I14PROBE /b4 after 3 Tab: PAGEUP || S /b4 f=i14-b4-after up=V prim=null key=PageUp/5 | V0=0/405 V1=0/674
+I14PROBE /b4 after 3 Tab: LEFTCTRL+DOWN || S /b4 f=i14-b4-after up=V prim=null key=Ctrl+ArrowDown/7 | V0=50/405 V1=0/674
+I14PROBE /b4 after 3 Tab: LEFTCTRL+UP || S /b4 f=i14-b4-after up=V prim=null key=Ctrl+ArrowUp/9 | V0=0/405 V1=0/674
+I14PROBE /b4 after 3 Tab: END || S /b4 f=i14-b4-after up=V prim=null key=End/10 | V0=0/405 V1=0/674
+I14PROBE /b4 after 3 Tab: HOME || S /b4 f=i14-b4-after up=V prim=null key=Home/11 | V0=0/405 V1=0/674
+I14PROBE /b4 after 3 Tab: DOWN || S /b4 f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=ArrowDown/12 | V0=0/405 V1=674/674
+I14PROBE /b8 opened || S /b8 f=route up=none prim=1 key=none/0 | V0=0/405 V1=0/674
+I14PROBE /b8 after 3 Tab || S /b8 f=i14-b8-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE /b8 after 3 Tab: PAGEDOWN || S /b8 f=i14-b8-after up=V prim=null key=PageDown/4 | V0=405/405 V1=0/674
+I14PROBE /b8 after 3 Tab: PAGEUP || S /b8 f=i14-b8-after up=V prim=null key=PageUp/5 | V0=0/405 V1=0/674
+I14PROBE /b8 after 3 Tab: LEFTCTRL+DOWN || S /b8 f=i14-b8-after up=V prim=null key=Ctrl+ArrowDown/7 | V0=50/405 V1=0/674
+I14PROBE /b8 after 3 Tab: LEFTCTRL+UP || S /b8 f=i14-b8-after up=V prim=null key=Ctrl+ArrowUp/9 | V0=0/405 V1=0/674
+I14PROBE /b8 after 3 Tab: END || S /b8 f=i14-b8-after up=V prim=null key=End/10 | V0=0/405 V1=0/674
+I14PROBE /b8 after 3 Tab: HOME || S /b8 f=i14-b8-after up=V prim=null key=Home/11 | V0=0/405 V1=0/674
+I14PROBE /b8 after 3 Tab: DOWN || S /b8 f=Focus(hand-built) up=V prim=null key=ArrowDown/12 | V0=0/405 V1=674/674
+== tabOrder (own size)
+OK (1 test)
+I14PROBE a1 Tab 1 || S /a1 f=Back up=none prim=1 key=Tab/1 | V0=0/705
+I14PROBE a1 Tab 2 || S /a1 f=Back up=none prim=1 key=Tab/2 | V0=0/705
+I14PROBE a1 Tab 3 || S /a1 f=Back up=none prim=1 key=Tab/3 | V0=0/705
+I14PROBE a1 Tab 4 || S /a1 f=Back up=none prim=1 key=Tab/4 | V0=0/705
+I14PROBE a1 Tab 5 || S /a1 f=Back up=none prim=1 key=Tab/5 | V0=0/705
+I14PROBE a1 Tab 6 || S /a1 f=Back up=none prim=1 key=Tab/6 | V0=0/705
+I14PROBE a1 Tab 7 || S /a1 f=Back up=none prim=1 key=Tab/7 | V0=0/705
+I14PROBE a2 Tab 1 || S /a2 f=Back up=none prim=1 key=Tab/1 | V0=0/705
+I14PROBE a2 Tab 2 || S /a2 f=Back up=none prim=1 key=Tab/2 | V0=0/705
+I14PROBE a2 Tab 3 || S /a2 f=Back up=none prim=1 key=Tab/3 | V0=0/705
+I14PROBE a2 Tab 4 || S /a2 f=Back up=none prim=1 key=Tab/4 | V0=0/705
+I14PROBE a2 Tab 5 || S /a2 f=Back up=none prim=1 key=Tab/5 | V0=0/705
+I14PROBE a2 Tab 6 || S /a2 f=Back up=none prim=1 key=Tab/6 | V0=0/705
+I14PROBE a2 Tab 7 || S /a2 f=Back up=none prim=1 key=Tab/7 | V0=0/705
+I14PROBE b1 Tab 1 || S /b1 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 2 || S /b1 f=i14-b1-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 3 || S /b1 f=i14-b1-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 4 || S /b1 f=Back up=none prim=1 key=Tab/4 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 5 || S /b1 f=i14-b1-before up=V prim=null key=Tab/5 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 6 || S /b1 f=i14-b1-after up=V prim=null key=Tab/6 | V0=0/405 V1=0/674
+I14PROBE b1 Tab 7 || S /b1 f=Back up=none prim=1 key=Tab/7 | V0=0/405 V1=0/674
+I14PROBE b2 Tab 1 || S /b2 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/1058
+I14PROBE b2 Tab 2 || S /b2 f=i14-b2-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/1058
+I14PROBE b2 Tab 3 || S /b2 f=i14-b2-in1 up=V prim=null key=Tab/3 | V0=0/405 V1=0/1058
+I14PROBE b2 Tab 4 || S /b2 f=i14-b2-after up=V prim=null key=Tab/4 | V0=0/405 V1=0/1058
+I14PROBE b2 Tab 5 || S /b2 f=i14-b2-in2 up=V prim=null key=Tab/5 | V0=0/405 V1=142/1058
+I14PROBE b2 Tab 6 || S /b2 f=i14-b2-after up=V prim=null key=Tab/6 | V0=0/405 V1=142/1058
+I14PROBE b2 Tab 7 || S /b2 f=i14-b2-in3 up=V prim=null key=Tab/7 | V0=0/405 V1=294/1058
+I14PROBE b2 Tab 8 || S /b2 f=i14-b2-after up=V prim=null key=Tab/8 | V0=0/405 V1=294/1058
+I14PROBE b2 Tab 9 || S /b2 f=i14-b2-in4 up=V prim=null key=Tab/9 | V0=0/405 V1=446/1058
+I14PROBE b2 Tab 10 || S /b2 f=i14-b2-after up=V prim=null key=Tab/10 | V0=0/405 V1=446/1058
+I14PROBE b2 Tab 11 || S /b2 f=i14-b2-in5 up=V prim=null key=Tab/11 | V0=0/405 V1=598/1058
+I14PROBE b2 Tab 12 || S /b2 f=i14-b2-after up=V prim=null key=Tab/12 | V0=0/405 V1=598/1058
+I14PROBE b4 Tab 1 || S /b4 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE b4 Tab 2 || S /b4 f=i14-b4-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/674
+I14PROBE b4 Tab 3 || S /b4 f=i14-b4-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE b4 Tab 4 || S /b4 f=_FocusWithExternalFocusNode(SelectableRegion) up=V prim=null key=Tab/4 | V0=0/405 V1=674/674
+I14PROBE b4 Tab 5 || S /b4 f=i14-b4-after up=V prim=null key=Tab/5 | V0=0/405 V1=674/674
+I14PROBE b4 Tab 6 || S /b4 f=Back up=none prim=1 key=Tab/6 | V0=0/405 V1=674/674
+I14PROBE b4 Tab 7 || S /b4 f=i14-b4-before up=V prim=null key=Tab/7 | V0=0/405 V1=674/674
+I14PROBE b5 Tab 1 || S /b5 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/1474
+I14PROBE b5 Tab 2 || S /b5 f=i14-b5-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/1474
+I14PROBE b5 Tab 3 || S /b5 f=i14-b5-in0 up=V prim=null key=Tab/3 | V0=0/405 V1=0/1474
+I14PROBE b5 Tab 4 || S /b5 f=i14-b5-after up=V prim=null key=Tab/4 | V0=0/405 V1=0/1474
+I14PROBE b5 Tab 5 || S /b5 f=Back up=none prim=1 key=Tab/5 | V0=0/405 V1=0/1474
+I14PROBE b5 Tab 6 || S /b5 f=i14-b5-before up=V prim=null key=Tab/6 | V0=0/405 V1=0/1474
+I14PROBE b5 Tab 7 || S /b5 f=i14-b5-in0 up=V prim=null key=Tab/7 | V0=0/405 V1=0/1474
+I14PROBE b5n Tab 1 || S /b5n f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/1458
+I14PROBE b5n Tab 2 || S /b5n f=i14-b5n-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/1458
+I14PROBE b5n Tab 3 || S /b5n f=i14-b5n-in0 up=V prim=null key=Tab/3 | V0=0/405 V1=0/1458
+I14PROBE b5n Tab 4 || S /b5n f=i14-b5n-after up=V prim=null key=Tab/4 | V0=0/405 V1=0/1458
+I14PROBE b5n Tab 5 || S /b5n f=i14-b5n-in20 up=V prim=null key=Tab/5 | V0=0/405 V1=694/1458
+I14PROBE b5n Tab 6 || S /b5n f=i14-b5n-after up=V prim=null key=Tab/6 | V0=0/405 V1=694/1458
+I14PROBE b5n Tab 7 || S /b5n f=Back up=none prim=1 key=Tab/7 | V0=0/405 V1=694/1458
+I14PROBE b6 Tab 1 || S /b6 f=Back up=none prim=1 key=Tab/1 | H1=0/0 V0=0/365
+I14PROBE b6 Tab 2 || S /b6 f=i14-b6-before up=V prim=null key=Tab/2 | H1=0/0 V0=0/365
+I14PROBE b6 Tab 3 || S /b6 f=i14-b6-after up=V prim=null key=Tab/3 | H1=0/0 V0=0/365
+I14PROBE b6 Tab 4 || S /b6 f=Back up=none prim=1 key=Tab/4 | H1=0/0 V0=0/365
+I14PROBE b6 Tab 5 || S /b6 f=i14-b6-before up=V prim=null key=Tab/5 | H1=0/0 V0=0/365
+I14PROBE b6 Tab 6 || S /b6 f=i14-b6-after up=V prim=null key=Tab/6 | H1=0/0 V0=0/365
+I14PROBE b6 Tab 7 || S /b6 f=Back up=none prim=1 key=Tab/7 | H1=0/0 V0=0/365
+I14PROBE b8 Tab 1 || S /b8 f=Back up=none prim=1 key=Tab/1 | V0=0/405 V1=0/674
+I14PROBE b8 Tab 2 || S /b8 f=i14-b8-before up=V prim=null key=Tab/2 | V0=0/405 V1=0/674
+I14PROBE b8 Tab 3 || S /b8 f=i14-b8-after up=V prim=null key=Tab/3 | V0=0/405 V1=0/674
+I14PROBE b8 Tab 4 || S /b8 f=Focus(hand-built) up=V prim=null key=Tab/4 | V0=0/405 V1=674/674
+I14PROBE b8 Tab 5 || S /b8 f=i14-b8-after up=V prim=null key=Tab/5 | V0=0/405 V1=674/674
+I14PROBE b8 Tab 6 || S /b8 f=Back up=none prim=1 key=Tab/6 | V0=0/405 V1=674/674
+I14PROBE b8 Tab 7 || S /b8 f=i14-b8-before up=V prim=null key=Tab/7 | V0=0/405 V1=674/674
+== nativeKeys (own size)
+OK (1 test)
+I14PROBE native opened || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 1 || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 2 || focus=ScrollView isBox=true page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 3 || focus=HorizontalScrollView:n2 isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 4 || focus=HorizontalScrollView:n3 isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 5 || focus=Button:n-after isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 6 || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native Tab 7 || focus=ScrollView isBox=true page=0 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_PAGEDOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_END || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 1 Tab: KEY_HOME || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 2 Tab || focus=ScrollView isBox=true page=0 box=0 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_PAGEDOWN || focus=ScrollView isBox=true page=0 box=420 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_DOWN || focus=ScrollView isBox=true page=0 box=630 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_DOWN || focus=ScrollView isBox=true page=0 box=840 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_RIGHT || focus=ScrollView isBox=true page=0 box=840 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_RIGHT || focus=ScrollView isBox=true page=0 box=840 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_END || focus=ScrollView isBox=true page=0 box=1532 n2=0 n3=0
+I14PROBE native after 2 Tab: KEY_HOME || focus=ScrollView isBox=true page=0 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab || focus=HorizontalScrollView:n2 isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_PAGEDOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_END || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 3 Tab: KEY_HOME || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab || focus=HorizontalScrollView:n3 isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_PAGEDOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_END || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 4 Tab: KEY_HOME || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab || focus=Button:n-after isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_PAGEDOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_DOWN || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_RIGHT || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_END || focus=Button:n-after isBox=false page=839 box=0 n2=0 n3=0
+I14PROBE native after 5 Tab: KEY_HOME || focus=Button:n-before isBox=false page=0 box=0 n2=0 n3=0
+== actions (own size)
+OK (1 test)
+I14PROBE d1 start: android.widget.ScrollView scrollable=true focusable=true label="" Rect(0, 399 - 1080, 2361) actions=[forward] children=[d1-before, (android.widget.HorizontalScrollView no name), d1-after, d1-page part 1. The fictional ]
+I14PROBE d1 start: android.widget.HorizontalScrollView scrollable=true focusable=true label="" Rect(0, 567 - 1080, 803) actions=[forward] children=[d1 Card 1, d1 Card 2, d1 Card 3]
+I14PROBE d1 forward 1 returned true; now [forward, backward] || S /d1 f=route up=none prim=1 key=none/0 | H1=329/789 V0=0/303
+I14PROBE d1 forward 2 returned true; now [forward, backward] || S /d1 f=route up=none prim=1 key=none/0 | H1=658/789 V0=0/303
+I14PROBE d1 forward 3 returned true; now [backward] || S /d1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/303
+I14PROBE d1 forward 4 returned false; now [backward] || S /d1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/303
+I14PROBE d1 backward 1 returned true; now [forward, backward] || S /d1 f=route up=none prim=1 key=none/0 | H1=459/789 V0=0/303
+I14PROBE d1 backward 2 returned true; now [forward, backward] || S /d1 f=route up=none prim=1 key=none/0 | H1=130/789 V0=0/303
+I14PROBE d1 backward 3 returned true; now [forward] || S /d1 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/303
+I14PROBE d1 backward 4 returned false; now [forward] || S /d1 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/303
+I14PROBE d2 start: android.widget.ScrollView scrollable=true focusable=true label="" Rect(0, 399 - 1080, 2361) actions=[forward] children=[d2-before, (android.widget.HorizontalScrollView no name), d2-after, d2-page part 1. The fictional ]
+I14PROBE d2 start: android.widget.HorizontalScrollView scrollable=true focusable=true label="" Rect(0, 567 - 1080, 803) actions=[backward] children=[d2 Card 3, d2 Card 2, d2 Card 1]
+I14PROBE d2 forward 1 returned false; now [backward] || S /d2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/303
+I14PROBE d2 backward 1 returned true; now [forward, backward] || S /d2 f=route up=none prim=1 key=none/0 | H1=329/789 V0=0/303
+I14PROBE d2 backward 2 returned true; now [forward, backward] || S /d2 f=route up=none prim=1 key=none/0 | H1=658/789 V0=0/303
+I14PROBE d2 backward 3 returned true; now [forward] || S /d2 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/303
+I14PROBE d2 backward 4 returned false; now [forward] || S /d2 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/303
+I14PROBE b1: android.widget.ScrollView scrollable=true focusable=true label="" Rect(0, 399 - 1080, 2361) actions=[forward] children=[b1-before, (android.widget.ScrollView no name), b1-after, b1-page part 1. The fictional ]
+I14PROBE b1: android.widget.ScrollView scrollable=true focusable=true label="" Rect(45, 612 - 1035, 1026) actions=[forward] children=[b1 part 1. The fictional Larks, b1 part 2. The fictional Larks]
+I14PROBE n2 start: android.widget.ScrollView scrollable=true focusable=true label="" Rect(0, 0 - 1080, 2424) actions=[forward, down] children=[(android.widget.LinearLayout no name)]
+I14PROBE n2 start: android.widget.ScrollView scrollable=true focusable=true label="" Rect(42, 283 - 1038, 703) actions=[forward, down] children=[(android.widget.LinearLayout no name)]
+I14PROBE n2 start: android.widget.HorizontalScrollView scrollable=true focusable=true label="" Rect(42, 703 - 1038, 939) actions=[forward, right] children=[(android.widget.LinearLayout no name)]
+I14PROBE n2 start: android.widget.HorizontalScrollView scrollable=true focusable=true label="" Rect(42, 939 - 1038, 1175) actions=[forward, right] children=[(android.widget.LinearLayout no name)]
+I14PROBE n2 forward 1 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=996 n3=0
+I14PROBE n2 forward 2 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=1992 n3=0
+I14PROBE n2 forward 3 returned true; now [backward, left] || focus=ScrollView isBox=false page=0 box=0 n2=2154 n3=0
+I14PROBE n2 forward 4 returned false; now [backward, left] || focus=ScrollView isBox=false page=0 box=0 n2=2154 n3=0
+I14PROBE n2 backward 1 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=1158 n3=0
+I14PROBE n2 backward 2 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=162 n3=0
+I14PROBE n2 backward 3 returned true; now [forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE n2 backward 4 returned false; now [forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE n3 start: android.widget.ScrollView scrollable=true focusable=true label="" Rect(0, 0 - 1080, 2424) actions=[forward, down] children=[(android.widget.LinearLayout no name)]
+I14PROBE n3 start: android.widget.ScrollView scrollable=true focusable=true label="" Rect(42, 283 - 1038, 703) actions=[forward, down] children=[(android.widget.LinearLayout no name)]
+I14PROBE n3 start: android.widget.HorizontalScrollView scrollable=true focusable=true label="" Rect(42, 703 - 1038, 939) actions=[forward, right] children=[(android.widget.LinearLayout no name)]
+I14PROBE n3 start: android.widget.HorizontalScrollView scrollable=true focusable=true label="" Rect(42, 939 - 1038, 1175) actions=[forward, right] children=[(android.widget.LinearLayout no name)]
+I14PROBE n3 forward 1 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=996
+I14PROBE n3 forward 2 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=1992
+I14PROBE n3 forward 3 returned true; now [backward, left] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=2154
+I14PROBE n3 forward 4 returned false; now [backward, left] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=2154
+I14PROBE n3 backward 1 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=1158
+I14PROBE n3 backward 2 returned true; now [backward, left, forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=162
+I14PROBE n3 backward 3 returned true; now [forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=0
+I14PROBE n3 backward 4 returned false; now [forward, right] || focus=ScrollView isBox=false page=0 box=0 n2=0 n3=0
+== trackTap (own size)
+OK (1 test)
+I14PROBE t1 tap right end, 10dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=329/789 V0=0/319
+I14PROBE t1 tap right end, 10dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=658/789 V0=0/319
+I14PROBE t1 tap right end, 10dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t1 tap right end, 10dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t1 tap right end, 13dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t1 tap right end, 13dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t1 tap right end, 13dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t1 tap right end, 13dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t1 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t1 tap left end || S /t1 f=route up=none prim=1 key=none/0 | H1=459/789 V0=0/319
+I14PROBE t2 tap right end, 10dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 10dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 10dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 10dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 13dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 13dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 13dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap right end, 13dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t2 tap left end || S /t2 f=route up=none prim=1 key=none/0 | H1=0/789 V0=0/319
+I14PROBE t3 tap right end, 10dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=329/789 V0=0/319
+I14PROBE t3 tap right end, 10dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=658/789 V0=0/319
+I14PROBE t3 tap right end, 10dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t3 tap right end, 10dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t3 tap right end, 13dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t3 tap right end, 13dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t3 tap right end, 13dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t3 tap right end, 13dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t3 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t3 tap left end || S /t3 f=route up=none prim=1 key=none/0 | H1=459/789 V0=0/319
+I14PROBE t4 tap right end, 10dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=329/789 V0=0/319
+I14PROBE t4 tap right end, 10dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=658/789 V0=0/319
+I14PROBE t4 tap right end, 10dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t4 tap right end, 10dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t4 tap right end, 13dp under the view, 1 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t4 tap right end, 13dp under the view, 2 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t4 tap right end, 13dp under the view, 3 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t4 tap right end, 13dp under the view, 4 || view=Rect(0, 567 - 1080, 803) S /t4 f=route up=none prim=1 key=none/0 | H1=789/789 V0=0/319
+I14PROBE t4 tap left end || S /t4 f=route up=none prim=1 key=none/0 | H1=459/789 V0=0/319
+== table (320 by 640, 160 dpi)
+OK (1 test)
+I14PROBE /b6 opened || S /b6 f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab || S /b6 f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab: PAGEDOWN || S /b6 f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab: PAGEUP || S /b6 f=route up=none prim=1 key=PageUp/1 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab: LEFTCTRL+RIGHT || S /b6 f=route up=none prim=1 key=Ctrl+ArrowRight/3 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab: LEFTCTRL+RIGHT || S /b6 f=route up=none prim=1 key=Ctrl+ArrowRight/5 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab: LEFTCTRL+LEFT || S /b6 f=route up=none prim=1 key=Ctrl+ArrowLeft/7 | H1=0/58 V0=0/808
+I14PROBE /b6 after 0 Tab: LEFTCTRL+DOWN || S /b6 f=route up=none prim=1 key=Ctrl+ArrowDown/9 | H1=0/58 V0=50/808
+I14PROBE /b6 after 0 Tab: RIGHT || S /b6 f=i14-b6-before up=V prim=null key=ArrowRight/10 | H1=0/58 V0=50/808
+I14PROBE /b6 opened || S /b6 f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/808
+I14PROBE /b6 after 1 Tab || S /b6 f=Back up=none prim=1 key=Tab/1 | H1=0/58 V0=0/808
+I14PROBE /b6 after 1 Tab: PAGEDOWN || S /b6 f=Back up=none prim=1 key=PageDown/2 | H1=0/58 V0=371/808
+I14PROBE /b6 after 1 Tab: PAGEUP || S /b6 f=Back up=none prim=1 key=PageUp/3 | H1=0/58 V0=0/808
+I14PROBE /b6 after 1 Tab: LEFTCTRL+RIGHT || S /b6 f=Back up=none prim=1 key=Ctrl+ArrowRight/5 | H1=0/58 V0=0/808
+I14PROBE /b6 after 1 Tab: LEFTCTRL+RIGHT || S /b6 f=Back up=none prim=1 key=Ctrl+ArrowRight/7 | H1=0/58 V0=0/808
+I14PROBE /b6 after 1 Tab: LEFTCTRL+LEFT || S /b6 f=Back up=none prim=1 key=Ctrl+ArrowLeft/9 | H1=0/58 V0=0/808
+I14PROBE /b6 after 1 Tab: LEFTCTRL+DOWN || S /b6 f=Back up=none prim=1 key=Ctrl+ArrowDown/11 | H1=0/58 V0=50/808
+I14PROBE /b6 after 1 Tab: RIGHT || S /b6 f=i14-b6-before up=V prim=null key=ArrowRight/12 | H1=0/58 V0=50/808
+I14PROBE /b6 opened || S /b6 f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/808
+I14PROBE /b6 after 2 Tab || S /b6 f=i14-b6-before up=V prim=null key=Tab/2 | H1=0/58 V0=0/808
+I14PROBE /b6 after 2 Tab: PAGEDOWN || S /b6 f=i14-b6-before up=V prim=null key=PageDown/3 | H1=0/58 V0=371/808
+I14PROBE /b6 after 2 Tab: PAGEUP || S /b6 f=i14-b6-before up=V prim=null key=PageUp/4 | H1=0/58 V0=0/808
+I14PROBE /b6 after 2 Tab: LEFTCTRL+RIGHT || S /b6 f=i14-b6-before up=V prim=null key=Ctrl+ArrowRight/6 | H1=0/58 V0=0/808
+I14PROBE /b6 after 2 Tab: LEFTCTRL+RIGHT || S /b6 f=i14-b6-before up=V prim=null key=Ctrl+ArrowRight/8 | H1=0/58 V0=0/808
+I14PROBE /b6 after 2 Tab: LEFTCTRL+LEFT || S /b6 f=i14-b6-before up=V prim=null key=Ctrl+ArrowLeft/10 | H1=0/58 V0=0/808
+I14PROBE /b6 after 2 Tab: LEFTCTRL+DOWN || S /b6 f=i14-b6-before up=V prim=null key=Ctrl+ArrowDown/12 | H1=0/58 V0=50/808
+I14PROBE /b6 after 2 Tab: RIGHT || S /b6 f=i14-b6-before up=V prim=null key=ArrowRight/13 | H1=0/58 V0=50/808
+I14PROBE /b6 opened || S /b6 f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/808
+I14PROBE /b6 after 3 Tab || S /b6 f=i14-b6-after up=V prim=null key=Tab/3 | H1=0/58 V0=0/808
+I14PROBE /b6 after 3 Tab: PAGEDOWN || S /b6 f=i14-b6-after up=V prim=null key=PageDown/4 | H1=0/58 V0=371/808
+I14PROBE /b6 after 3 Tab: PAGEUP || S /b6 f=i14-b6-after up=V prim=null key=PageUp/5 | H1=0/58 V0=0/808
+I14PROBE /b6 after 3 Tab: LEFTCTRL+RIGHT || S /b6 f=i14-b6-after up=V prim=null key=Ctrl+ArrowRight/7 | H1=0/58 V0=0/808
+I14PROBE /b6 after 3 Tab: LEFTCTRL+RIGHT || S /b6 f=i14-b6-after up=V prim=null key=Ctrl+ArrowRight/9 | H1=0/58 V0=0/808
+I14PROBE /b6 after 3 Tab: LEFTCTRL+LEFT || S /b6 f=i14-b6-after up=V prim=null key=Ctrl+ArrowLeft/11 | H1=0/58 V0=0/808
+I14PROBE /b6 after 3 Tab: LEFTCTRL+DOWN || S /b6 f=i14-b6-after up=V prim=null key=Ctrl+ArrowDown/13 | H1=0/58 V0=50/808
+I14PROBE /b6 after 3 Tab: RIGHT || S /b6 f=i14-b6-after up=V prim=null key=ArrowRight/14 | H1=0/58 V0=50/808
+I14PROBE /t/V06/good-scrolling-table opened || S /t/V06/good-scrolling-table f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab || S /t/V06/good-scrolling-table f=route up=none prim=1 key=none/0 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: PAGEDOWN || S /t/V06/good-scrolling-table f=route up=none prim=1 key=PageDown/1 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: PAGEUP || S /t/V06/good-scrolling-table f=route up=none prim=1 key=PageUp/2 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=route up=none prim=1 key=Ctrl+ArrowRight/4 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=route up=none prim=1 key=Ctrl+ArrowRight/6 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: LEFTCTRL+LEFT || S /t/V06/good-scrolling-table f=route up=none prim=1 key=Ctrl+ArrowLeft/8 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: LEFTCTRL+DOWN || S /t/V06/good-scrolling-table f=route up=none prim=1 key=Ctrl+ArrowDown/10 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 0 Tab: RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=ArrowRight/11 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table opened || (no status)
+I14PROBE /t/V06/good-scrolling-table after 1 Tab || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Tab/1 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: PAGEDOWN || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=PageDown/2 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: PAGEUP || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=PageUp/3 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowRight/5 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowRight/7 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: LEFTCTRL+LEFT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowLeft/9 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: LEFTCTRL+DOWN || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowDown/11 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 1 Tab: RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=ArrowRight/12 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table opened || (no status)
+I14PROBE /t/V06/good-scrolling-table after 2 Tab || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Tab/2 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: PAGEDOWN || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=PageDown/3 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: PAGEUP || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=PageUp/4 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowRight/6 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowRight/8 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: LEFTCTRL+LEFT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowLeft/10 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: LEFTCTRL+DOWN || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowDown/12 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 2 Tab: RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=ArrowRight/13 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table opened || (no status)
+I14PROBE /t/V06/good-scrolling-table after 3 Tab || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Tab/3 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: PAGEDOWN || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=PageDown/4 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: PAGEUP || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=PageUp/5 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowRight/7 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: LEFTCTRL+RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowRight/9 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: LEFTCTRL+LEFT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowLeft/11 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: LEFTCTRL+DOWN || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=Ctrl+ArrowDown/13 | H1=0/58 V0=0/0
+I14PROBE /t/V06/good-scrolling-table after 3 Tab: RIGHT || S /t/V06/good-scrolling-table f=Back up=none prim=1 key=ArrowRight/14 | H1=0/58 V0=0/0
+== restored: Physical size: 1080x2424  Physical density: 420 

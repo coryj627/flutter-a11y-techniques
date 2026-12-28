@@ -1,0 +1,16 @@
+#!/bin/sh
+# I15's second iOS probe, under tool/with_devices.py (throwaway; kept as
+# docs/evidence/probes/i15/ios_back_probe.sh.txt). Run from the worktree
+# root. Changes no simulator setting; the test turns VoiceOver on and off
+# through XCUIVoiceOverService.
+OUT=docs/evidence/probes/i15/ios_back_swipe.txt
+fvm flutter build ios --simulator --debug || exit 1
+cd ios || exit 1
+xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner \
+  -destination "platform=iOS Simulator,name=iPhone 17" -derivedDataPath ../build/ios_uitest > ../build/i15_logs/ios_back_build.log 2>&1 || exit 1
+xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+  -destination "platform=iOS Simulator,name=iPhone 17" \
+  -only-testing:"RunnerUITests/ProbeI15BackUITests" \
+  -derivedDataPath ../build/ios_uitest 2>&1 | grep -E "I15BACK|error:|passed|failed|skipped" | grep -vE "Test Suite|IDELaunch" > "../$OUT"
+xcrun simctl terminate booted dev.fluttera11y.flutterA11yTechniques 2>/dev/null
+exit 0

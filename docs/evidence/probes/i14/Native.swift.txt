@@ -1,0 +1,53 @@
+// Throwaway native control for the I14 probe (kept as
+// docs/evidence/probes/i14/NativeScroll.swift.txt). "box": one page (a
+// UIScrollView) with "before", a UIScrollView 160 points high round eight
+// labels, "after", and more text. "page": the same labels with no box.
+import UIKit
+
+func label(_ t: String) -> UILabel {
+  let l = UILabel(); l.text = t; l.numberOfLines = 0; l.font = .preferredFont(forTextStyle: .body); return l
+}
+func para(_ id: String, _ i: Int) -> UILabel {
+  label("\(id) part \(i). The fictional Larkspur Ferry carries cars and people between two islands. Boats leave on the hour. Tickets are sold at the pier until ten minutes before a boat leaves.")
+}
+func scroller(_ views: [UIView]) -> UIScrollView {
+  let s = UIStackView(arrangedSubviews: views); s.axis = .vertical; s.spacing = 12
+  s.translatesAutoresizingMaskIntoConstraints = false
+  let v = UIScrollView(); v.addSubview(s)
+  NSLayoutConstraint.activate([
+    s.topAnchor.constraint(equalTo: v.contentLayoutGuide.topAnchor), s.bottomAnchor.constraint(equalTo: v.contentLayoutGuide.bottomAnchor),
+    s.leadingAnchor.constraint(equalTo: v.contentLayoutGuide.leadingAnchor), s.trailingAnchor.constraint(equalTo: v.contentLayoutGuide.trailingAnchor),
+    s.widthAnchor.constraint(equalTo: v.frameLayoutGuide.widthAnchor)])
+  return v
+}
+final class Screen: UIViewController {
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    let inner = (1...8).map { para("n1", $0) }
+    var middle: [UIView] = inner
+    if ProcessInfo.processInfo.arguments.contains("box") {
+      let box = scroller(inner); box.layer.borderWidth = 1
+      box.heightAnchor.constraint(equalToConstant: 160).isActive = true
+      middle = [box]
+    }
+    let page = scroller([label("before")] + middle + [label("after")] + (1...8).map { para("page", $0) })
+    page.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(page)
+    NSLayoutConstraint.activate([
+      page.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor), page.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+      page.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16), page.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16)])
+  }
+}
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+  func application(_ a: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    let c = UISceneConfiguration(name: nil, sessionRole: s.role); c.delegateClass = SceneDelegate.self; return c
+  }
+}
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    guard let scene = scene as? UIWindowScene else { return }
+    let w = UIWindow(windowScene: scene); w.rootViewController = Screen(); w.makeKeyAndVisible(); window = w
+  }
+}

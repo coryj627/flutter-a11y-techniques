@@ -1,0 +1,7 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+q01 click: true
+q02 click: true
+q03 click: true
+q04 click: true
+q05 click: true
+q06 click: true

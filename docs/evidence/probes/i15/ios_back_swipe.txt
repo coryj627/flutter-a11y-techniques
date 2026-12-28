@@ -1,0 +1,380 @@
+I15BACK 1 == good-navigation-bar: as the test
+I15BACK 1 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 1 on: Orders Tab 2 of 3 Button
+I15BACK 1 opened: Orders Tab 2 of 3 Button
+I15BACK 1 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 1 back 1: Home Tab 1 of 3 Button
+I15BACK 1 back 2: Activations: 0
+I15BACK 1 back 3: Activations: 0
+I15BACK 1 back 4: Activations: 0
+I15BACK 1 back 5: Activations: 0
+I15BACK 1 back 6: Activations: 0
+I15BACK 1 back 7: Activations: 0
+I15BACK 1 back 8: Activations: 0
+I15BACK 1 back 9: Activations: 0
+I15BACK 1 back 10: Activations: 0
+I15BACK 1 forward 1: Three orders in the last 30 days.
+I15BACK 1 forward 2: Reorder tea Button
+I15BACK 1 forward 3: Activations: 0
+I15BACK 1 forward 4: Home Tab 1 of 3 Button
+I15BACK 1 forward 5: selected Orders Tab 2 of 3 Button
+I15BACK 1 forward 6: Account Tab 3 of 3 Button
+I15BACK 1 forward 7: Account Tab 3 of 3 Button
+I15BACK 1 forward 8: Account Tab 3 of 3 Button
+I15BACK 1 forward 9: Account Tab 3 of 3 Button
+I15BACK 1 forward 10: Account Tab 3 of 3 Button
+I15BACK 1 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 1 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 1 back again, after the tree was read 3: Activations: 0
+I15BACK 1 back again, after the tree was read 4: Reorder tea Button
+I15BACK 1 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 1 back again, after the tree was read 6: Orders Heading
+I15BACK 1 back again, after the tree was read 7: Back Button
+I15BACK 1 back again, after the tree was read 8: Back Button
+I15BACK 1 back again, after the tree was read 9: Back Button
+I15BACK 1 back again, after the tree was read 10: Back Button
+I15BACK 2 == good-navigation-bar: as the test, again
+I15BACK 2 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 2 on: Orders Tab 2 of 3 Button
+I15BACK 2 opened: Orders Tab 2 of 3 Button
+I15BACK 2 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 2 back 1: Home Tab 1 of 3 Button
+I15BACK 2 back 2: Activations: 0
+I15BACK 2 back 3: Activations: 0
+I15BACK 2 back 4: Activations: 0
+I15BACK 2 back 5: Activations: 0
+I15BACK 2 back 6: Activations: 0
+I15BACK 2 back 7: Activations: 0
+I15BACK 2 back 8: Activations: 0
+I15BACK 2 back 9: Activations: 0
+I15BACK 2 back 10: Activations: 0
+I15BACK 2 forward 1: Three orders in the last 30 days.
+I15BACK 2 forward 2: Reorder tea Button
+I15BACK 2 forward 3: Activations: 0
+I15BACK 2 forward 4: Home Tab 1 of 3 Button
+I15BACK 2 forward 5: selected Orders Tab 2 of 3 Button
+I15BACK 2 forward 6: Account Tab 3 of 3 Button
+I15BACK 2 forward 7: Account Tab 3 of 3 Button
+I15BACK 2 forward 8: Account Tab 3 of 3 Button
+I15BACK 2 forward 9: Account Tab 3 of 3 Button
+I15BACK 2 forward 10: Account Tab 3 of 3 Button
+I15BACK 2 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 2 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 2 back again, after the tree was read 3: Activations: 0
+I15BACK 2 back again, after the tree was read 4: Reorder tea Button
+I15BACK 2 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 2 back again, after the tree was read 6: Orders Heading
+I15BACK 2 back again, after the tree was read 7: Back Button
+I15BACK 2 back again, after the tree was read 8: Back Button
+I15BACK 2 back again, after the tree was read 9: Back Button
+I15BACK 2 back again, after the tree was read 10: Back Button
+I15BACK 3 == good-navigation-bar: a tap first
+I15BACK 3 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 3 on: Orders Tab 2 of 3 Button
+I15BACK 3 opened: Orders Tab 2 of 3 Button
+I15BACK 3 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 3 back 1: Home Tab 1 of 3 Button
+I15BACK 3 back 2: Activations: 0
+I15BACK 3 back 3: Reorder tea Button
+I15BACK 3 back 4: Three orders in the last 30 days.
+I15BACK 3 back 5: Orders Heading
+I15BACK 3 back 6: Back Button
+I15BACK 3 back 7: Back Button
+I15BACK 3 back 8: Back Button
+I15BACK 3 back 9: Back Button
+I15BACK 3 back 10: Back Button
+I15BACK 3 forward 1: Orders Heading
+I15BACK 3 forward 2: Three orders in the last 30 days.
+I15BACK 3 forward 3: Reorder tea Button
+I15BACK 3 forward 4: Activations: 0
+I15BACK 3 forward 5: Home Tab 1 of 3 Button
+I15BACK 3 forward 6: selected Orders Tab 2 of 3 Button
+I15BACK 3 forward 7: Account Tab 3 of 3 Button
+I15BACK 3 forward 8: Account Tab 3 of 3 Button
+I15BACK 3 forward 9: Account Tab 3 of 3 Button
+I15BACK 3 forward 10: Account Tab 3 of 3 Button
+I15BACK 3 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 3 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 3 back again, after the tree was read 3: Activations: 0
+I15BACK 3 back again, after the tree was read 4: Reorder tea Button
+I15BACK 3 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 3 back again, after the tree was read 6: Orders Heading
+I15BACK 3 back again, after the tree was read 7: Back Button
+I15BACK 3 back again, after the tree was read 8: Back Button
+I15BACK 3 back again, after the tree was read 9: Back Button
+I15BACK 3 back again, after the tree was read 10: Back Button
+I15BACK 4 == good-navigation-bar: no move on and back
+I15BACK 4 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 4 on: Orders Tab 2 of 3 Button
+I15BACK 4 opened: Orders Tab 2 of 3 Button
+I15BACK 4 back 1: Home Tab 1 of 3 Button
+I15BACK 4 back 2: Activations: 0
+I15BACK 4 back 3: Activations: 0
+I15BACK 4 back 4: Activations: 0
+I15BACK 4 back 5: Activations: 0
+I15BACK 4 back 6: Activations: 0
+I15BACK 4 back 7: Activations: 0
+I15BACK 4 back 8: Activations: 0
+I15BACK 4 back 9: Activations: 0
+I15BACK 4 back 10: Activations: 0
+I15BACK 4 forward 1: Three orders in the last 30 days.
+I15BACK 4 forward 2: Reorder tea Button
+I15BACK 4 forward 3: Activations: 0
+I15BACK 4 forward 4: Home Tab 1 of 3 Button
+I15BACK 4 forward 5: selected Orders Tab 2 of 3 Button
+I15BACK 4 forward 6: Account Tab 3 of 3 Button
+I15BACK 4 forward 7: Account Tab 3 of 3 Button
+I15BACK 4 forward 8: Account Tab 3 of 3 Button
+I15BACK 4 forward 9: Account Tab 3 of 3 Button
+I15BACK 4 forward 10: Account Tab 3 of 3 Button
+I15BACK 4 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 4 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 4 back again, after the tree was read 3: Activations: 0
+I15BACK 4 back again, after the tree was read 4: Reorder tea Button
+I15BACK 4 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 4 back again, after the tree was read 6: Orders Heading
+I15BACK 4 back again, after the tree was read 7: Back Button
+I15BACK 4 back again, after the tree was read 8: Back Button
+I15BACK 4 back again, after the tree was read 9: Back Button
+I15BACK 4 back again, after the tree was read 10: Back Button
+I15BACK 5 == good-navigation-bar: no polling
+I15BACK 5 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 5 on: Orders Tab 2 of 3 Button
+I15BACK 5 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 5 back 1: Home Tab 1 of 3 Button
+I15BACK 5 back 2: Activations: 0
+I15BACK 5 back 3: Activations: 0
+I15BACK 5 back 4: Activations: 0
+I15BACK 5 back 5: Activations: 0
+I15BACK 5 back 6: Activations: 0
+I15BACK 5 back 7: Activations: 0
+I15BACK 5 back 8: Activations: 0
+I15BACK 5 back 9: Activations: 0
+I15BACK 5 back 10: Activations: 0
+I15BACK 5 forward 1: Three orders in the last 30 days.
+I15BACK 5 forward 2: Reorder tea Button
+I15BACK 5 forward 3: Activations: 0
+I15BACK 5 forward 4: Home Tab 1 of 3 Button
+I15BACK 5 forward 5: selected Orders Tab 2 of 3 Button
+I15BACK 5 forward 6: Account Tab 3 of 3 Button
+I15BACK 5 forward 7: Account Tab 3 of 3 Button
+I15BACK 5 forward 8: Account Tab 3 of 3 Button
+I15BACK 5 forward 9: Account Tab 3 of 3 Button
+I15BACK 5 forward 10: Account Tab 3 of 3 Button
+I15BACK 5 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 5 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 5 back again, after the tree was read 3: Activations: 0
+I15BACK 5 back again, after the tree was read 4: Reorder tea Button
+I15BACK 5 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 5 back again, after the tree was read 6: Orders Heading
+I15BACK 5 back again, after the tree was read 7: Back Button
+I15BACK 5 back again, after the tree was read 8: Back Button
+I15BACK 5 back again, after the tree was read 9: Back Button
+I15BACK 5 back again, after the tree was read 10: Back Button
+I15BACK 6 == good-navigation-bar: 20 seconds
+I15BACK 6 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 6 on: Orders Tab 2 of 3 Button
+I15BACK 6 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 6 back 1: Home Tab 1 of 3 Button
+I15BACK 6 back 2: Activations: 0
+I15BACK 6 back 3: Activations: 0
+I15BACK 6 back 4: Activations: 0
+I15BACK 6 back 5: Activations: 0
+I15BACK 6 back 6: Activations: 0
+I15BACK 6 back 7: Activations: 0
+I15BACK 6 back 8: Activations: 0
+I15BACK 6 back 9: Activations: 0
+I15BACK 6 back 10: Activations: 0
+I15BACK 6 forward 1: Three orders in the last 30 days.
+I15BACK 6 forward 2: Reorder tea Button
+I15BACK 6 forward 3: Activations: 0
+I15BACK 6 forward 4: Home Tab 1 of 3 Button
+I15BACK 6 forward 5: selected Orders Tab 2 of 3 Button
+I15BACK 6 forward 6: Account Tab 3 of 3 Button
+I15BACK 6 forward 7: Account Tab 3 of 3 Button
+I15BACK 6 forward 8: Account Tab 3 of 3 Button
+I15BACK 6 forward 9: Account Tab 3 of 3 Button
+I15BACK 6 forward 10: Account Tab 3 of 3 Button
+I15BACK 6 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 6 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 6 back again, after the tree was read 3: Activations: 0
+I15BACK 6 back again, after the tree was read 4: Reorder tea Button
+I15BACK 6 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 6 back again, after the tree was read 6: Orders Heading
+I15BACK 6 back again, after the tree was read 7: Back Button
+I15BACK 6 back again, after the tree was read 8: Back Button
+I15BACK 6 back again, after the tree was read 9: Back Button
+I15BACK 6 back again, after the tree was read 10: Back Button
+I15BACK 7 == good-navigation-bar: neither polling nor move on and back
+I15BACK 7 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button
+I15BACK 7 on: Orders Tab 2 of 3 Button
+I15BACK 7 back 1: Home Tab 1 of 3 Button
+I15BACK 7 back 2: Activations: 0
+I15BACK 7 back 3: Activations: 0
+I15BACK 7 back 4: Activations: 0
+I15BACK 7 back 5: Activations: 0
+I15BACK 7 back 6: Activations: 0
+I15BACK 7 back 7: Activations: 0
+I15BACK 7 back 8: Activations: 0
+I15BACK 7 back 9: Activations: 0
+I15BACK 7 back 10: Activations: 0
+I15BACK 7 forward 1: Three orders in the last 30 days.
+I15BACK 7 forward 2: Reorder tea Button
+I15BACK 7 forward 3: Activations: 0
+I15BACK 7 forward 4: Home Tab 1 of 3 Button
+I15BACK 7 forward 5: selected Orders Tab 2 of 3 Button
+I15BACK 7 forward 6: Account Tab 3 of 3 Button
+I15BACK 7 forward 7: Account Tab 3 of 3 Button
+I15BACK 7 forward 8: Account Tab 3 of 3 Button
+I15BACK 7 forward 9: Account Tab 3 of 3 Button
+I15BACK 7 forward 10: Account Tab 3 of 3 Button
+I15BACK 7 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 7 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 7 back again, after the tree was read 3: Activations: 0
+I15BACK 7 back again, after the tree was read 4: Reorder tea Button
+I15BACK 7 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 7 back again, after the tree was read 6: Orders Heading
+I15BACK 7 back again, after the tree was read 7: Back Button
+I15BACK 7 back again, after the tree was read 8: Back Button
+I15BACK 7 back again, after the tree was read 9: Back Button
+I15BACK 7 back again, after the tree was read 10: Back Button
+I15BACK 8 == good-navigation-bar: the title never read before
+I15BACK 8 on: Orders Tab 2 of 3 Button
+I15BACK 8 opened: Orders Tab 2 of 3 Button
+I15BACK 8 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 8 back 1: Home Tab 1 of 3 Button
+I15BACK 8 back 2: Activations: 0
+I15BACK 8 back 3: Reorder tea Button
+I15BACK 8 back 4: Three orders in the last 30 days.
+I15BACK 8 back 5: Orders Heading
+I15BACK 8 back 6: Back Button
+I15BACK 8 back 7: Back Button
+I15BACK 8 back 8: Back Button
+I15BACK 8 back 9: Back Button
+I15BACK 8 back 10: Back Button
+I15BACK 8 forward 1: Orders Heading
+I15BACK 8 forward 2: Three orders in the last 30 days.
+I15BACK 8 forward 3: Reorder tea Button
+I15BACK 8 forward 4: Activations: 0
+I15BACK 8 forward 5: Home Tab 1 of 3 Button
+I15BACK 8 forward 6: selected Orders Tab 2 of 3 Button
+I15BACK 8 forward 7: Account Tab 3 of 3 Button
+I15BACK 8 forward 8: Account Tab 3 of 3 Button
+I15BACK 8 forward 9: Account Tab 3 of 3 Button
+I15BACK 8 forward 10: Account Tab 3 of 3 Button
+I15BACK 8 back again, after the tree was read 1: selected Orders Tab 2 of 3 Button
+I15BACK 8 back again, after the tree was read 2: Home Tab 1 of 3 Button
+I15BACK 8 back again, after the tree was read 3: Activations: 0
+I15BACK 8 back again, after the tree was read 4: Reorder tea Button
+I15BACK 8 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 8 back again, after the tree was read 6: Orders Heading
+I15BACK 8 back again, after the tree was read 7: Back Button
+I15BACK 8 back again, after the tree was read 8: Back Button
+I15BACK 8 back again, after the tree was read 9: Back Button
+I15BACK 8 back again, after the tree was read 10: Back Button
+I15BACK 9 == bad-no-current: as the test
+I15BACK 9 home: Home Heading / Two parcels are on their way. / Track parcels Button / Activations: 0 / Home Button / Orders Button / Account Button
+I15BACK 9 on: Orders Button
+I15BACK 9 opened: Orders Button
+I15BACK 9 on and back: Account Button / Orders Button
+I15BACK 9 back 1: Home Button
+I15BACK 9 back 2: Activations: 0
+I15BACK 9 back 3: Activations: 0
+I15BACK 9 back 4: Activations: 0
+I15BACK 9 back 5: Activations: 0
+I15BACK 9 back 6: Activations: 0
+I15BACK 9 back 7: Activations: 0
+I15BACK 9 back 8: Activations: 0
+I15BACK 9 back 9: Activations: 0
+I15BACK 9 back 10: Activations: 0
+I15BACK 9 forward 1: Three orders in the last 30 days.
+I15BACK 9 forward 2: Reorder tea Button
+I15BACK 9 forward 3: Activations: 0
+I15BACK 9 forward 4: Home Button
+I15BACK 9 forward 5: Orders Button
+I15BACK 9 forward 6: Account Button
+I15BACK 9 forward 7: Account Button
+I15BACK 9 forward 8: Account Button
+I15BACK 9 forward 9: Account Button
+I15BACK 9 forward 10: Account Button
+I15BACK 9 back again, after the tree was read 1: Orders Button
+I15BACK 9 back again, after the tree was read 2: Home Button
+I15BACK 9 back again, after the tree was read 3: Activations: 0
+I15BACK 9 back again, after the tree was read 4: Reorder tea Button
+I15BACK 9 back again, after the tree was read 5: Three orders in the last 30 days.
+I15BACK 9 back again, after the tree was read 6: Orders Heading
+I15BACK 9 back again, after the tree was read 7: Back Button
+I15BACK 9 back again, after the tree was read 8: Back Button
+I15BACK 9 back again, after the tree was read 9: Back Button
+I15BACK 9 back again, after the tree was read 10: Back Button
+I15BACK 10 == bad-no-bypass: as the test
+I15BACK 10 home: selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button / Home / Two parcels are on their way. / Track parcels Button / Activations: 0
+I15BACK 10 on: Orders Tab 2 of 3 Button
+I15BACK 10 opened: Orders Tab 2 of 3 Button
+I15BACK 10 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 10 back 1: Home Tab 1 of 3 Button
+I15BACK 10 back 2: Back Button
+I15BACK 10 back 3: Back Button
+I15BACK 10 back 4: Back Button
+I15BACK 10 back 5: Back Button
+I15BACK 10 back 6: Back Button
+I15BACK 10 back 7: Back Button
+I15BACK 10 back 8: Back Button
+I15BACK 10 back 9: Back Button
+I15BACK 10 back 10: Back Button
+I15BACK 10 forward 1: Home Tab 1 of 3 Button
+I15BACK 10 forward 2: selected Orders Tab 2 of 3 Button
+I15BACK 10 forward 3: Account Tab 3 of 3 Button
+I15BACK 10 forward 4: Home
+I15BACK 10 forward 5: Home Tab 1 of 3 Button
+I15BACK 10 forward 6: selected Orders Tab 2 of 3 Button
+I15BACK 10 forward 7: Account Tab 3 of 3 Button
+I15BACK 10 forward 8: Orders
+I15BACK 10 forward 9: Three orders in the last 30 days.
+I15BACK 10 forward 10: Reorder tea Button
+I15BACK 10 back again, after the tree was read 1: Three orders in the last 30 days.
+I15BACK 10 back again, after the tree was read 2: Orders
+I15BACK 10 back again, after the tree was read 3: Account Tab 3 of 3 Button
+I15BACK 10 back again, after the tree was read 4: selected Orders Tab 2 of 3 Button
+I15BACK 10 back again, after the tree was read 5: Home Tab 1 of 3 Button
+I15BACK 10 back again, after the tree was read 6: Back Button
+I15BACK 10 back again, after the tree was read 7: Back Button
+I15BACK 10 back again, after the tree was read 8: Back Button
+I15BACK 10 back again, after the tree was read 9: Back Button
+I15BACK 10 back again, after the tree was read 10: Back Button
+I15BACK 11 == bad-no-bypass: a tap first
+I15BACK 11 home: selected Home Tab 1 of 3 Button / Orders Tab 2 of 3 Button / Account Tab 3 of 3 Button / Home / Two parcels are on their way. / Track parcels Button / Activations: 0
+I15BACK 11 on: Orders Tab 2 of 3 Button
+I15BACK 11 opened: Orders Tab 2 of 3 Button
+I15BACK 11 on and back: Account Tab 3 of 3 Button / selected Orders Tab 2 of 3 Button
+I15BACK 11 back 1: Home Tab 1 of 3 Button
+I15BACK 11 back 2: Back Button
+I15BACK 11 back 3: Back Button
+I15BACK 11 back 4: Back Button
+I15BACK 11 back 5: Back Button
+I15BACK 11 back 6: Back Button
+I15BACK 11 back 7: Back Button
+I15BACK 11 back 8: Back Button
+I15BACK 11 back 9: Back Button
+I15BACK 11 back 10: Back Button
+I15BACK 11 forward 1: Home Tab 1 of 3 Button
+I15BACK 11 forward 2: selected Orders Tab 2 of 3 Button
+I15BACK 11 forward 3: Account Tab 3 of 3 Button
+I15BACK 11 forward 4: Orders
+I15BACK 11 forward 5: Three orders in the last 30 days.
+I15BACK 11 forward 6: Reorder tea Button
+I15BACK 11 forward 7: Activations: 0
+I15BACK 11 forward 8: Activations: 0
+I15BACK 11 forward 9: Activations: 0
+I15BACK 11 forward 10: Activations: 0
+I15BACK 11 back again, after the tree was read 1: Reorder tea Button
+I15BACK 11 back again, after the tree was read 2: Three orders in the last 30 days.
+I15BACK 11 back again, after the tree was read 3: Orders
+I15BACK 11 back again, after the tree was read 4: Account Tab 3 of 3 Button
+I15BACK 11 back again, after the tree was read 5: selected Orders Tab 2 of 3 Button
+I15BACK 11 back again, after the tree was read 6: Home Tab 1 of 3 Button
+I15BACK 11 back again, after the tree was read 7: Back Button
+I15BACK 11 back again, after the tree was read 8: Back Button
+I15BACK 11 back again, after the tree was read 9: Back Button
+I15BACK 11 back again, after the tree was read 10: Back Button
+Test Case '-[RunnerUITests.ProbeI15BackUITests testBack]' passed (907.898 seconds).

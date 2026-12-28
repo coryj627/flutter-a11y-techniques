@@ -35,7 +35,7 @@ moves by itself, or something before the slides stops it.
   ([FL-861](../flutter-limitations.md#fl-861)): a text does. A `PageView`
   has no keys ([FL-463](../flutter-limitations.md#fl-463)): the buttons do
   it. From a slide's button Page Down is used up by the slide's own scroll
-  view (I14's FL-821). A live text is also said when the screen opens
+  view ([FL-821](../flutter-limitations.md#fl-821)). A live text is also said when the screen opens
   ([FL-010](../flutter-limitations.md#fl-010)). A `TextButton` shows focus
   with a faint tint ([FL-430](../flutter-limitations.md#fl-430)): Save has an
   outline. An animated change of page does not follow the request for less
@@ -58,7 +58,7 @@ moves by itself, or something before the slides stops it.
   own ([FL-320](../flutter-limitations.md#fl-320)). What the iOS document
   asks for (R1, R3, R11) is counted on iOS.
 - **iOS**: in `good-material` VoiceOver makes one stop that says nothing,
-  before the slide (C07's FL-855). It costs one swipe, the slide is read
+  before the slide ([FL-855](../flutter-limitations.md#fl-855)). It costs one swipe, the slide is read
   whole after it, and no status rests on it. `PageView` has no such stop.
 
 The owner confirmed these statuses on 2026-12-25. The iOS status rests on
@@ -156,7 +156,7 @@ settled there:
   50 ms too (FL-865). `jumpTo` and swipes were
   right with every frame length tried. The first runs had frames of 100 ms
   and a swipe made in one step, and said more than is so.
-- On iOS the silent stop of FL-855 is in a plain sideways scroll view and in
+- On iOS the silent stop of [FL-855](../flutter-limitations.md#fl-855) is in a plain sideways scroll view and in
   every `CarouselView` tried, and not in `PageView`. After Next, VoiceOver
   went on from the button into the whole new slide in both passes of six
   launches of each good example.
@@ -306,5 +306,5 @@ picked by name; a carousel that shows parts of two slides at once.
 Known and not covered: at 320 by 640 and 200% text, focus can go to a
 control out of view (2.4.7), first of all with Shift+Tab from the app bar's
 Back button to Save. It is Flutter's default for every page that scrolls,
-found by I14, and is open
+found by I14, and is open: [FL-826](../flutter-limitations.md#fl-826)
 (`docs/evidence/probes/c17/flutter_focus_view.txt`).

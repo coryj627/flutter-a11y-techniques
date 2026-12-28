@@ -1,0 +1,118 @@
+Chromium on macOS, 2026-12-25, Flutter 3.47.5
+l01 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l01 EL <h1 > text=Home
+l01 EL <flt-semantics role=navigation>
+l01 EL <a tabindex=0 aria-current=true flt-tappable= href=/home> text=Home\nTab 1 of 3
+l01 EL <a tabindex=0 aria-current=false flt-tappable= href=/orders> text=Orders\nTab 2 of 3
+l01 EL <a tabindex=0 aria-current=false flt-tappable= href=/account> text=Account\nTab 3 of 3
+l01 EL <flt-semantics > text=Showing Home, opened 0
+l01 CHROMIUM navigation "" ; button "Back" focusable=true; link "Home Tab 1 of 3" focusable=true url=/home; link "Orders Tab 2 of 3" focusable=true url=/orders; link "Account Tab 3 of 3" focusable=true url=/account
+l01 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l01 | same document
+l01 TAB 2 focus <a role=null> "Home\nTab 1 of 3" | Showing Home, opened 0 | address /#/l01 | same document
+l01 TAB 3 focus <a role=null> "Orders\nTab 2 of 3" | Showing Home, opened 0 | address /#/l01 | same document
+l01 TAB 4 focus <a role=null> "Account\nTab 3 of 3" | Showing Home, opened 0 | address /#/l01 | same document
+l01 Enter focus <a role=null> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l01 | same document
+l01 Space focus <a role=null> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l01 | same document
+l01 mouse click focus body | (no page) | address /orders | NEW DOCUMENT
+l01 click(), as a screen reader makes focus body | (no page) | address /orders | NEW DOCUMENT
+l02 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l02 EL <h1 > text=Home
+l02 EL <flt-semantics role=navigation>
+l02 EL <flt-semantics aria-label=>
+l02 EL <flt-semantics role=group>
+l02 EL <a tabindex=0 aria-current=true flt-tappable= href=/home> text=Home\nTab 1 of 3
+l02 EL <a tabindex=0 aria-current=false flt-tappable= href=/orders> text=Orders\nTab 2 of 3
+l02 EL <a tabindex=0 aria-current=false flt-tappable= href=/account> text=Account\nTab 3 of 3
+l02 EL <flt-semantics > text=Showing Home, opened 0
+l02 CHROMIUM navigation "" ; button "Back" focusable=true; link "Home Tab 1 of 3" focusable=true url=/home; link "Orders Tab 2 of 3" focusable=true url=/orders; link "Account Tab 3 of 3" focusable=true url=/account
+l02 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l02 | same document
+l02 TAB 2 focus <a role=null> "Home\nTab 1 of 3" | Showing Home, opened 0 | address /#/l02 | same document
+l02 TAB 3 focus <a role=null> "Orders\nTab 2 of 3" | Showing Home, opened 0 | address /#/l02 | same document
+l02 TAB 4 focus <a role=null> "Account\nTab 3 of 3" | Showing Home, opened 0 | address /#/l02 | same document
+l02 Enter focus <a role=null> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l02 | same document
+l02 Space focus <a role=null> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l02 | same document
+l02 mouse click focus body | (no page) | address /orders | NEW DOCUMENT
+l02 click(), as a screen reader makes focus body | (no page) | address /orders | NEW DOCUMENT
+l03 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l03 EL <h1 > text=Home
+l03 EL <flt-semantics > text=Showing Home, opened 0
+l03 EL <flt-semantics role=navigation>
+l03 EL <a tabindex=0 aria-current=true flt-tappable= href=/home> text=Home\nTab 1 of 3
+l03 EL <a tabindex=0 aria-current=false flt-tappable= href=/orders> text=Orders\nTab 2 of 3
+l03 EL <a tabindex=0 aria-current=false flt-tappable= href=/account> text=Account\nTab 3 of 3
+l03 CHROMIUM navigation "" ; button "Back" focusable=true; link "Home Tab 1 of 3" focusable=true url=/home; link "Orders Tab 2 of 3" focusable=true url=/orders; link "Account Tab 3 of 3" focusable=true url=/account
+l03 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l03 | same document
+l03 TAB 2 focus <a role=null> "Home\nTab 1 of 3" | Showing Home, opened 0 | address /#/l03 | same document
+l03 TAB 3 focus <a role=null> "Orders\nTab 2 of 3" | Showing Home, opened 0 | address /#/l03 | same document
+l03 TAB 4 focus <a role=null> "Account\nTab 3 of 3" | Showing Home, opened 0 | address /#/l03 | same document
+l03 Enter focus <a role=null> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l03 | same document
+l03 Space focus <a role=null> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l03 | same document
+l03 mouse click focus body | (no page) | address /orders | NEW DOCUMENT
+l03 click(), as a screen reader makes focus body | (no page) | address /orders | NEW DOCUMENT
+l04 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l04 EL <h1 > text=Home
+l04 EL <flt-semantics > text=Showing Home, opened 0
+l04 EL <flt-semantics role=navigation>
+l04 EL <flt-semantics role=tablist>
+l04 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true flt-tappable=>
+l04 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false flt-tappable=>
+l04 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false flt-tappable=>
+l04 CHROMIUM navigation "" ; button "Back" focusable=true; tablist "" ; tab "Home" focusable=true selected=true; tab "Orders" focusable=true selected=false; tab "Account" focusable=true selected=false
+l04 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l04 | same document
+l04 TAB 2 focus <flt-semantics role=tab> "Home" | Showing Home, opened 0 | address /#/l04 | same document
+l04 TAB 3 focus <flt-semantics role=tab> "Orders" | Showing Home, opened 0 | address /#/l04 | same document
+l04 TAB 4 focus <flt-semantics role=tab> "Account" | Showing Home, opened 0 | address /#/l04 | same document
+l04 Enter focus <flt-semantics role=tab> "Orders" | Showing Orders, opened 1 | address /#/l04 | same document
+l04 Space focus <flt-semantics role=tab> "Orders" | Showing Orders, opened 1 | address /#/l04 | same document
+l04 mouse click focus <flt-semantics role=tab> "Orders" | Showing Orders, opened 1 | address /#/l04 | same document
+l04 click(), as a screen reader makes focus <flt-semantics role=tab> "Orders" | Showing Orders, opened 1 | address /#/l04 | same document
+l05 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l05 EL <h1 > text=Home
+l05 EL <flt-semantics role=navigation>
+l05 EL <flt-semantics role=button tabindex=0 aria-current=true flt-tappable=> text=Home\nTab 1 of 3
+l05 EL <flt-semantics role=button tabindex=0 aria-current=false flt-tappable=> text=Orders\nTab 2 of 3
+l05 EL <flt-semantics role=button tabindex=0 aria-current=false flt-tappable=> text=Account\nTab 3 of 3
+l05 EL <flt-semantics > text=Showing Home, opened 0
+l05 CHROMIUM navigation "" ; button "Back" focusable=true; button "Home Tab 1 of 3" focusable=true; button "Orders Tab 2 of 3" focusable=true; button "Account Tab 3 of 3" focusable=true
+l05 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l05 | same document
+l05 TAB 2 focus <flt-semantics role=button> "Home\nTab 1 of 3" | Showing Home, opened 0 | address /#/l05 | same document
+l05 TAB 3 focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Home, opened 0 | address /#/l05 | same document
+l05 TAB 4 focus <flt-semantics role=button> "Account\nTab 3 of 3" | Showing Home, opened 0 | address /#/l05 | same document
+l05 Enter focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l05 | same document
+l05 Space focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l05 | same document
+l05 mouse click focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l05 | same document
+l05 click(), as a screen reader makes focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l05 | same document
+l06 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l06 EL <h1 > text=Home
+l06 EL <flt-semantics role=navigation>
+l06 EL <flt-semantics aria-label=>
+l06 EL <flt-semantics role=group>
+l06 EL <flt-semantics role=button tabindex=0 aria-current=true flt-tappable=> text=Home\nTab 1 of 3
+l06 EL <flt-semantics role=button tabindex=0 aria-current=false flt-tappable=> text=Orders\nTab 2 of 3
+l06 EL <flt-semantics role=button tabindex=0 aria-current=false flt-tappable=> text=Account\nTab 3 of 3
+l06 EL <flt-semantics > text=Showing Home, opened 0
+l06 CHROMIUM navigation "" ; button "Back" focusable=true; button "Home Tab 1 of 3" focusable=true; button "Orders Tab 2 of 3" focusable=true; button "Account Tab 3 of 3" focusable=true
+l06 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l06 | same document
+l06 TAB 2 focus <flt-semantics role=button> "Home\nTab 1 of 3" | Showing Home, opened 0 | address /#/l06 | same document
+l06 TAB 3 focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Home, opened 0 | address /#/l06 | same document
+l06 TAB 4 focus <flt-semantics role=button> "Account\nTab 3 of 3" | Showing Home, opened 0 | address /#/l06 | same document
+l06 Enter focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l06 | same document
+l06 Space focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l06 | same document
+l06 mouse click focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l06 | same document
+l06 click(), as a screen reader makes focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l06 | same document
+l07 EL <flt-semantics role=button tabindex=0 flt-tappable=> text=Back
+l07 EL <h1 > text=Home
+l07 EL <flt-semantics > text=Showing Home, opened 0
+l07 EL <flt-semantics role=navigation>
+l07 EL <flt-semantics role=button tabindex=0 aria-current=true flt-tappable=> text=Home\nTab 1 of 3
+l07 EL <flt-semantics role=button tabindex=0 aria-current=false flt-tappable=> text=Orders\nTab 2 of 3
+l07 EL <flt-semantics role=button tabindex=0 aria-current=false flt-tappable=> text=Account\nTab 3 of 3
+l07 CHROMIUM navigation "" ; button "Back" focusable=true; button "Home Tab 1 of 3" focusable=true; button "Orders Tab 2 of 3" focusable=true; button "Account Tab 3 of 3" focusable=true
+l07 TAB 1 focus <flt-semantics role=button> "Back" | Showing Home, opened 0 | address /#/l07 | same document
+l07 TAB 2 focus <flt-semantics role=button> "Home\nTab 1 of 3" | Showing Home, opened 0 | address /#/l07 | same document
+l07 TAB 3 focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Home, opened 0 | address /#/l07 | same document
+l07 TAB 4 focus <flt-semantics role=button> "Account\nTab 3 of 3" | Showing Home, opened 0 | address /#/l07 | same document
+l07 Enter focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l07 | same document
+l07 Space focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l07 | same document
+l07 mouse click focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l07 | same document
+l07 click(), as a screen reader makes focus <flt-semantics role=button> "Orders\nTab 2 of 3" | Showing Orders, opened 1 | address /#/l07 | same document

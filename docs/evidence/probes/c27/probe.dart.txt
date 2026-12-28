@@ -1,0 +1,471 @@
+// C27 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c27/probe.dart.txt): what a chart drawn with
+// `CustomPaint` gives assistive technology through
+// `CustomPainter.semanticsBuilder`, and what each candidate defect does.
+// One fixture per route, `/p01` to `/p25`; `/` lists them all.
+//
+// Each fixture sits between a "Before pNN" text and a "pNN taps: N" text
+// (identifier `pNN-taps`) that counts the presses of the fixture's button.
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => FixtureScreen(
+            // Any other route, `/` included, is empty: `/` lies under each
+            // fixture, and with all of them on it p19's and p20's locale
+            // override was in every launch (README.md, "Role words").
+            ids: fixtures.containsKey(name) ? [name] : const [],
+          ),
+        );
+      },
+    );
+  }
+}
+
+const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+const rising = [20, 35, 50, 80];
+const falling = [80, 50, 35, 20];
+const other = [60, 25, 45, 30];
+
+/// How a point is exposed.
+enum Form {
+  labelValue, // label "Q1", value "20 orders, below target"
+  oneLabel, // label "Q1, 20 orders, below target"
+  attributed, // attributedLabel only
+  attributedValue, // label, attributedValue only
+  twoSeries, // label "Q1", value "this year 20, last year 15 orders"
+  customAction, // label, value and a custom semantics action
+  none, // no semanticsBuilder
+}
+
+String words(int v) => '$v orders, ${v < 40 ? 'below target' : 'on target'}';
+
+/// Bars. [data] is read at paint time and at semantics time, so with a
+/// [repaint] listenable the picture can change under one painter.
+class Bars extends CustomPainter {
+  Bars({
+    required this.data,
+    this.form = Form.labelValue,
+    this.markers = false,
+    this.sortKeys = false,
+    this.ids = '',
+    this.direction = TextDirection.ltr,
+    super.repaint,
+  });
+
+  final List<int> Function() data;
+  final Form form;
+
+  /// Node rects only as big as a marker at the value's height.
+  final bool markers;
+  final bool sortKeys;
+  final String ids;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final values = data();
+    final w = size.width / values.length;
+    final paint = Paint()..color = const Color(0xFF3F51B5);
+    for (var i = 0; i < values.length; i++) {
+      final h = size.height * values[i] / 100;
+      canvas.drawRect(
+        Rect.fromLTWH(i * w + 6, size.height - h, w - 12, h),
+        paint,
+      );
+    }
+  }
+
+  @override
+  SemanticsBuilderCallback? get semanticsBuilder {
+    if (form == Form.none) return null;
+    return (size) {
+      final values = data();
+      final w = size.width / values.length;
+      return [
+        for (var i = 0; i < values.length; i++)
+          CustomPainterSemantics(
+            key: ValueKey<int>(i),
+            rect: markers
+                ? Rect.fromCenter(
+                    center: Offset(
+                      (i + 0.5) * w,
+                      size.height * (1 - values[i] / 100),
+                    ),
+                    width: 12,
+                    height: 12,
+                  )
+                : Rect.fromLTWH(i * w, 0, w, size.height),
+            properties: SemanticsProperties(
+              identifier: ids.isEmpty ? null : '$ids-$i',
+              sortKey: sortKeys ? OrdinalSortKey(i.toDouble()) : null,
+              label: switch (form) {
+                Form.labelValue ||
+                Form.twoSeries ||
+                Form.attributedValue ||
+                Form.customAction => quarters[i],
+                Form.oneLabel => '${quarters[i]}, ${words(values[i])}',
+                _ => null,
+              },
+              value: form == Form.labelValue || form == Form.customAction
+                  ? words(values[i])
+                  : form == Form.twoSeries
+                  ? 'this year ${values[i]}, last year ${other[i]} orders'
+                  : null,
+              attributedLabel: form == Form.attributed
+                  ? AttributedString('${quarters[i]}, ${words(values[i])}')
+                  : null,
+              attributedValue: form == Form.attributedValue
+                  ? AttributedString(words(values[i]))
+                  : null,
+              customSemanticsActions: form == Form.customAction
+                  ? {const CustomSemanticsAction(label: 'Details'): () {}}
+                  : null,
+              textDirection: direction,
+            ),
+          ),
+      ];
+    };
+  }
+
+  @override
+  bool shouldRepaint(Bars old) => true;
+
+  @override
+  bool shouldRebuildSemantics(Bars old) => true;
+}
+
+Widget bars(
+  List<int> data, {
+  Form form = Form.labelValue,
+  bool markers = false,
+  bool sortKeys = false,
+  String ids = '',
+  TextDirection direction = TextDirection.ltr,
+}) => CustomPaint(
+  size: const Size(280, 100),
+  painter: Bars(
+    data: () => data,
+    form: form,
+    markers: markers,
+    sortKeys: sortKeys,
+    ids: ids,
+    direction: direction,
+  ),
+);
+
+/// A chart whose painter is kept, and repainted by a listenable. With
+/// [title] a text beside it changes in the same frame; with [longer] that
+/// text also changes its size.
+class Repainted extends StatefulWidget {
+  const Repainted({
+    super.key,
+    required this.onTap,
+    this.title = false,
+    this.longer = false,
+    this.container = false,
+  });
+
+  final VoidCallback onTap;
+  final bool title;
+  final bool longer;
+
+  /// Whether the chart is in a node of its own.
+  final bool container;
+
+  @override
+  State<Repainted> createState() => _RepaintedState();
+}
+
+class _RepaintedState extends State<Repainted> {
+  final _data = ValueNotifier<List<int>>(rising);
+  late final _painter = Bars(data: () => _data.value, repaint: _data);
+
+  @override
+  void dispose() {
+    _data.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.title)
+          ValueListenableBuilder(
+            valueListenable: _data,
+            builder: (context, v, _) => Text(
+              v == rising
+                  ? 'Orders in 2025'
+                  : widget.longer
+                  ? 'Orders in 2024, the year before, which is a text that '
+                        'takes two lines or more on a phone and pushes the '
+                        'chart down'
+                  : 'Orders in 2024',
+            ),
+          ),
+        if (widget.container)
+          Semantics(
+            container: true,
+            child: CustomPaint(size: const Size(280, 100), painter: _painter),
+          )
+        else
+          CustomPaint(size: const Size(280, 100), painter: _painter),
+        TextButton(
+          onPressed: () {
+            _data.value = _data.value == rising ? other : rising;
+            widget.onTap();
+          },
+          child: const Text('Switch'),
+        ),
+      ],
+    );
+  }
+}
+
+/// The control: the same data through setState and a new painter.
+class Rebuilt extends StatefulWidget {
+  const Rebuilt({super.key, required this.onTap, this.container = false});
+
+  final VoidCallback onTap;
+  final bool container;
+
+  @override
+  State<Rebuilt> createState() => _RebuiltState();
+}
+
+class _RebuiltState extends State<Rebuilt> {
+  var _data = rising;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.container)
+          Semantics(container: true, child: bars(_data))
+        else
+          bars(_data),
+        TextButton(
+          onPressed: () {
+            setState(() => _data = _data == rising ? other : rising);
+            widget.onTap();
+          },
+          child: const Text('Switch'),
+        ),
+      ],
+    );
+  }
+}
+
+typedef Build = Widget Function(VoidCallback tap);
+
+final Map<String, (String, Build)> fixtures = {
+  'p01': ('Points: label and value', (t) => bars(rising)),
+  'p02': ('Points: one label', (t) => bars(rising, form: Form.oneLabel)),
+  'p03': (
+    'Control: Text with the same words',
+    (t) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < 4; i++) Text('${quarters[i]}, ${words(rising[i])}'),
+      ],
+    ),
+  ),
+  'p04': (
+    'Control: Semantics(label:, value:) widgets in a row',
+    (t) => Row(
+      children: [
+        for (var i = 0; i < 4; i++)
+          Semantics(
+            label: quarters[i],
+            value: words(rising[i]),
+            child: Container(width: 60, height: 60, color: Colors.indigo),
+          ),
+      ],
+    ),
+  ),
+  'p05': ('repaint: listenable, one painter kept', (t) => Repainted(onTap: t)),
+  'p06': (
+    'p05 with a text beside it that changes in the same frame',
+    (t) => Repainted(onTap: t, title: true),
+  ),
+  'p07': (
+    'p06 where the text also grows',
+    (t) => Repainted(onTap: t, title: true, longer: true),
+  ),
+  'p08': ('Control: setState and a new painter', (t) => Rebuilt(onTap: t)),
+  'p09': ('Marker-sized nodes, rising', (t) => bars(rising, markers: true)),
+  'p10': ('Marker-sized nodes, falling', (t) => bars(falling, markers: true)),
+  'p11': ('Full-height nodes, falling', (t) => bars(falling)),
+  'p12': (
+    'Points in Semantics(container: true, label:)',
+    (t) => Semantics(
+      container: true,
+      label: 'Orders by quarter',
+      child: bars(rising),
+    ),
+  ),
+  'p13': (
+    'Points in Semantics(container: true, image: true, label:)',
+    (t) => Semantics(
+      container: true,
+      image: true,
+      label: 'Orders by quarter',
+      child: bars(rising),
+    ),
+  ),
+  'p14': (
+    'Control: S02 good-chart: image and label, no points',
+    (t) => Semantics(
+      image: true,
+      label: 'Bar chart: orders rose every quarter',
+      child: bars(rising, form: Form.none),
+    ),
+  ),
+  'p15': ('No semanticsBuilder', (t) => bars(rising, form: Form.none)),
+  'p16': (
+    'Points: attributedLabel only',
+    (t) => bars(rising, form: Form.attributed),
+  ),
+  'p17': (
+    'Points: label, and attributedValue only',
+    (t) => bars(rising, form: Form.attributedValue),
+  ),
+  'p18': (
+    'Control: Semantics(attributedLabel:) widget',
+    (t) => Semantics(
+      attributedLabel: AttributedString('Q1, ${words(20)}'),
+      child: Container(width: 60, height: 60, color: Colors.indigo),
+    ),
+  ),
+  'p19': (
+    'Points in a right-to-left locale',
+    (t) => Localizations.override(
+      context: navigator!,
+      locale: const Locale('ar'),
+      delegates: const [_RtlDelegate()],
+      child: bars(rising),
+    ),
+  ),
+  'p20': (
+    'p19 with a sortKey on each point',
+    (t) => Localizations.override(
+      context: navigator!,
+      locale: const Locale('ar'),
+      delegates: const [_RtlDelegate()],
+      child: bars(rising, sortKeys: true),
+    ),
+  ),
+  'p21': (
+    'Marker-sized nodes, rising, with a sortKey on each',
+    (t) => bars(rising, markers: true, sortKeys: true),
+  ),
+  'p22': (
+    'Points with a custom semantics action',
+    (t) => bars(rising, form: Form.customAction),
+  ),
+  'p23': (
+    'p06 with the chart in Semantics(container: true)',
+    (t) => Repainted(onTap: t, title: true, container: true),
+  ),
+  'p24': (
+    'Control for p23: setState and a new painter, in the same container',
+    (t) => Rebuilt(onTap: t, container: true),
+  ),
+  'p25': (
+    'Two series in one point',
+    (t) => bars(rising, form: Form.twoSeries, ids: 'p25-point'),
+  ),
+};
+
+BuildContext? navigator;
+
+/// Right-to-left widgets localizations, as flutter_localizations gives an
+/// Arabic locale.
+class _RtlDelegate extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _RtlDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) async =>
+      const _RtlLocalizations();
+
+  @override
+  bool shouldReload(_RtlDelegate old) => false;
+}
+
+class _RtlLocalizations extends DefaultWidgetsLocalizations {
+  const _RtlLocalizations();
+
+  @override
+  TextDirection get textDirection => ui.TextDirection.rtl;
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.ids});
+
+  final List<String> ids;
+
+  @override
+  State<FixtureScreen> createState() => _FixtureScreenState();
+}
+
+class _FixtureScreenState extends State<FixtureScreen> {
+  final taps = <String, int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.ids.length == 1 ? widget.ids.single : 'C27 probe'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            for (final id in widget.ids) ...[
+              Text('Before $id'),
+              Builder(
+                builder: (context) {
+                  navigator = context;
+                  return fixtures[id]!.$2(() {
+                    // Not in the same frame's build as the chart: only the
+                    // count's own text changes.
+                    setState(() => taps[id] = (taps[id] ?? 0) + 1);
+                  });
+                },
+              ),
+              Semantics(
+                identifier: '$id-taps',
+                child: Text('$id taps: ${taps[id] ?? 0}'),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

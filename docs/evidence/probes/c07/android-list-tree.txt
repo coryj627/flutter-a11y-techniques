@@ -1,0 +1,126 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+==== q01
+android.widget.FrameLayout id=- name="" 
+  android.widget.LinearLayout id=- name="" 
+    android.widget.FrameLayout id=android:id/content name="" 
+      android.widget.FrameLayout id=- name="" 
+        android.view.View id= name="" 
+          android.view.View id= name="" 
+            android.view.View id= name="" 
+              android.view.View id= name="" 
+                android.view.View id= name="" 
+                  android.widget.Button id= name="Back" clickable
+                  android.view.View id= name="q01" 
+                android.view.View id= name="Before" 
+                android.widget.ListView id= name="Project Fern" 
+                  android.view.View id= name="" 
+                    android.view.View id= name="Overview\nTab 1 of 3" clickable selected
+                    android.view.View id= name="Activity\nTab 2 of 3" clickable
+                    android.view.View id= name="Files\nTab 3 of 3" clickable
+                android.view.View id= name="After" 
+                android.view.View id=q01-value name="Showing: Overview" 
+==== q02
+android.widget.FrameLayout id=- name="" 
+  android.widget.LinearLayout id=- name="" 
+    android.widget.FrameLayout id=android:id/content name="" 
+      android.widget.FrameLayout id=- name="" 
+        android.view.View id= name="" 
+          android.view.View id= name="" 
+            android.view.View id= name="" 
+              android.view.View id= name="" 
+                android.view.View id= name="" 
+                  android.widget.Button id= name="Back" clickable
+                  android.view.View id= name="q02" 
+                android.view.View id= name="Before" 
+                android.widget.ListView id= name="Project Fern" 
+                  android.view.View id= name="" 
+                    android.view.View id= name="" 
+                      android.view.View id= name="Overview\nTab 1 of 3" clickable selected
+                      android.view.View id= name="Activity\nTab 2 of 3" clickable
+                      android.view.View id= name="Files\nTab 3 of 3" clickable
+                android.view.View id= name="After" 
+                android.view.View id=q02-value name="Showing: Overview" 
+==== q03
+android.widget.FrameLayout id=- name="" 
+  android.widget.LinearLayout id=- name="" 
+    android.widget.FrameLayout id=android:id/content name="" 
+      android.widget.FrameLayout id=- name="" 
+        android.view.View id= name="" 
+          android.view.View id= name="" 
+            android.view.View id= name="" 
+              android.view.View id= name="" 
+                android.view.View id= name="" 
+                  android.widget.Button id= name="Back" clickable
+                  android.view.View id= name="q03" 
+                android.view.View id= name="Before" 
+                android.widget.ListView id= name="Project Fern" 
+                  android.widget.HorizontalScrollView id= name="" scrollable
+                    android.view.View id= name="" 
+                      android.view.View id= name="Overview\nTab 1 of 5" clickable selected
+                      android.view.View id= name="Activity\nTab 2 of 5" clickable
+                      android.view.View id= name="Files\nTab 3 of 5" clickable
+                      android.view.View id= name="Messages\nTab 4 of 5" clickable
+                      android.view.View id= name="People\nTab 5 of 5" clickable
+                android.view.View id= name="After" 
+                android.view.View id=q03-value name="Showing: Overview" 
+==== q04
+android.widget.FrameLayout id=- name="" 
+  android.widget.LinearLayout id=- name="" 
+    android.widget.FrameLayout id=android:id/content name="" 
+      android.widget.FrameLayout id=- name="" 
+        android.view.View id= name="" 
+          android.view.View id= name="" 
+            android.view.View id= name="" 
+              android.view.View id= name="" 
+                android.view.View id= name="" 
+                  android.widget.Button id= name="Back" clickable
+                  android.view.View id= name="q04" 
+                android.view.View id= name="Before" 
+                android.view.View id= name="Project Fern" 
+                  android.view.View id= name="" 
+                    android.view.View id= name="Overview\nTab 1 of 3" clickable selected
+                    android.view.View id= name="Activity\nTab 2 of 3" clickable
+                    android.view.View id= name="Files\nTab 3 of 3" clickable
+                android.view.View id= name="After" 
+                android.view.View id=q04-value name="Showing: Overview" 
+==== q05
+android.widget.FrameLayout id=- name="" 
+  android.widget.LinearLayout id=- name="" 
+    android.widget.FrameLayout id=android:id/content name="" 
+      android.widget.FrameLayout id=- name="" 
+        android.view.View id= name="" 
+          android.view.View id= name="" 
+            android.view.View id= name="" 
+              android.view.View id= name="" 
+                android.view.View id= name="" 
+                  android.widget.Button id= name="Back" clickable
+                  android.view.View id= name="q05" 
+                android.view.View id= name="Before" 
+                android.widget.ListView id= name="Project Fern" 
+                  android.view.View id= name="" 
+                    android.widget.Button id= name="Overview" clickable
+                  android.view.View id= name="" 
+                    android.widget.Button id= name="Activity" clickable
+                  android.view.View id= name="" 
+                    android.widget.Button id= name="Files" clickable
+                android.view.View id= name="After" 
+                android.view.View id=q05-value name="Showing: Overview" 
+==== q06
+android.widget.FrameLayout id=- name="" 
+  android.widget.LinearLayout id=- name="" 
+    android.widget.FrameLayout id=android:id/content name="" 
+      android.widget.FrameLayout id=- name="" 
+        android.view.View id= name="" 
+          android.view.View id= name="" 
+            android.view.View id= name="" 
+              android.view.View id= name="" 
+                android.view.View id= name="" 
+                  android.widget.Button id= name="Back" clickable
+                  android.view.View id= name="q06" 
+                android.view.View id= name="Before" 
+                android.widget.ListView id= name="Project Fern" 
+                  android.widget.Button id= name="Overview" clickable
+                  android.widget.Button id= name="Activity" clickable
+                  android.widget.Button id= name="Files" clickable
+                android.view.View id= name="After" 
+                android.view.View id=q06-value name="Showing: Overview" 

@@ -1,0 +1,102 @@
+import XCTest
+
+// Throwaway probe (I15), the third on this question: does a person's own
+// swipe meet the element that is gone, or only XCUIVoiceOverService's moves,
+// does plain UIKit do the same (Native.swift), and does another way to change
+// the page avoid it? Fixtures of lib/probe.dart. The first two runs open
+// nothing: they show that the moves, and the swipes, move the cursor on a
+// page that has not changed. Swipes and taps are sent through SpringBoard, so that
+// XCUITest does not read the app's tree, which clears the fault (the second
+// probe). Kept as docs/evidence/probes/i15/.
+final class ProbeI15BackUITests: XCTestCase {
+  let flutter = XCUIApplication()
+  let native = XCUIApplication(bundleIdentifier: "dev.fluttera11y.i15native")
+  let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+  private func log(_ s: String) { print("I15BACK \(s)") }
+
+  /// How the cursor is moved.
+  enum Hand: String { case service, swipes }
+
+  func testBack() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func said(_ f: () throws -> String) -> String {
+      do { return VoiceOverWalk.normalized(try f()) } catch let e as NSError { return "(\(e.domain) \(e.code))" }
+    }
+    func current() -> String { said { try vo.currentSpeech().utterance } }
+    func move(_ hand: Hand, _ on: Bool) -> String {
+      switch hand {
+      case .service:
+        return on ? said { try vo.moveForward().utterance } : said { try vo.moveBackward().utterance }
+      case .swipes:
+        if on { board.swipeRight(velocity: .fast) } else { board.swipeLeft(velocity: .fast) }
+        usleep(1_200_000)
+        return current()
+      }
+    }
+    // (fixture, how the cursor comes to Orders, how it moves after, whether
+    // Orders is opened)
+    let runs: [(String, Hand, Hand, Bool)] = [
+      ("a", .service, .service, false), ("a", .swipes, .swipes, false),
+      ("a", .service, .service, true), ("a", .swipes, .swipes, true), ("a", .swipes, .swipes, true),
+      ("a", .service, .swipes, true), ("a", .swipes, .service, true),
+      ("native views", .service, .service, true), ("native views", .swipes, .swipes, true),
+      ("native silent", .service, .service, true), ("native silent", .swipes, .swipes, true),
+      ("native texts", .service, .service, true), ("native texts", .swipes, .swipes, true),
+      ("native tabbar", .service, .service, true), ("native tabbar", .swipes, .swipes, true),
+      ("e", .service, .service, true), ("e", .swipes, .swipes, true),
+      ("b", .service, .service, true), ("b", .swipes, .swipes, true),
+      ("c", .service, .service, true), ("c", .swipes, .swipes, true),
+      ("d", .service, .service, true), ("d", .swipes, .swipes, true),
+    ]
+    for (n, (id, come, go, opens)) in runs.enumerated() {
+      let r = "\(n + 1) \(id)"
+      log("\(r) == to Orders by \(come.rawValue), after by \(go.rawValue)\(opens ? "" : "; Orders not opened")")
+      flutter.terminate()
+      native.terminate()
+      let app = id.hasPrefix("native") ? native : flutter
+      if id.hasPrefix("native") {
+        native.launchArguments = [String(id.dropFirst(7))]
+        native.launch()
+      } else {
+        flutter.open(URL(string: "fluttera11y:///\(id)")!)
+      }
+      let orders = app.descendants(matching: .button)
+        .matching(NSPredicate(format: "label BEGINSWITH 'Orders'")).firstMatch
+      guard orders.waitForExistence(timeout: 30) else { XCTFail("\(r) did not open"); continue }
+      sleep(1)
+      let f = orders.frame
+      let at = board.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.midX, dy: f.midY))
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      var home = [current()]
+      for _ in 0..<12 {
+        let s = move(come, true)
+        home.append(s)
+        if s.hasPrefix("Account") { break }
+      }
+      home.append(move(come, false))
+      log("\(r) home: \(home.joined(separator: " / "))")
+      if opens {
+        at.doubleTap()
+        sleep(4)
+        log("\(r) opened: \(current())")
+      }
+      var back: [String] = [], on: [String] = []
+      for _ in 0..<8 { back.append(move(go, false)) }
+      log("\(r) back: \(back.joined(separator: " / "))")
+      for _ in 0..<12 { on.append(move(go, true)) }
+      log("\(r) forward: \(on.joined(separator: " / "))")
+      let opened = app.descendants(matching: .any)
+        .matching(NSPredicate(format: "label == 'Three orders in the last 30 days.'")).firstMatch.exists
+      log("\(r) Orders was open: \(opened)")
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

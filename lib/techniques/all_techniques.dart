@@ -7,6 +7,7 @@ import 'c03_stand_alone_link/c03_stand_alone_link.dart';
 import 'c04_links_inline_with_text/c04_links_inline_with_text.dart';
 import 'c05_accordion/c05_accordion.dart';
 import 'c06_disclosure/c06_disclosure.dart';
+import 'c07_tabs/c07_tabs.dart';
 import 'c08_modal_dialog/c08_modal_dialog.dart';
 import 'c09_alert_dialog/c09_alert_dialog.dart';
 import 'c10_bottom_sheet/c10_bottom_sheet.dart';
@@ -18,6 +19,7 @@ import 'c16_toolbar/c16_toolbar.dart';
 import 'c17_carousel/c17_carousel.dart';
 import 'c18_card/c18_card.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
+import 'c27_charts/c27_charts.dart';
 import 'f01_text_fields/f01_text_fields.dart';
 import 'f02_input_instructions/f02_input_instructions.dart';
 import 'f03_keyboard_types/f03_keyboard_types.dart';
@@ -42,6 +44,9 @@ import 'i03_focus_management/i03_focus_management.dart';
 import 'i04_keyboard_actions/i04_keyboard_actions.dart';
 import 'i08_dismiss_and_escape/i08_dismiss_and_escape.dart';
 import 'i12_announcements/i12_announcements.dart';
+import 'i14_scrolling_regions/i14_scrolling_regions.dart';
+import 'i15_navigation_structure/i15_navigation_structure.dart';
+import 'i16_breadcrumb/i16_breadcrumb.dart';
 import 's01_accessible_names/s01_accessible_names.dart';
 import 's02_informative_images/s02_informative_images.dart';
 import 's03_decorative_images/s03_decorative_images.dart';
@@ -79,6 +84,7 @@ final List<Technique> allTechniques = [
   c04LinksInlineWithText,
   c05Accordion,
   c06Disclosure,
+  c07Tabs,
   c08ModalDialog,
   c09AlertDialog,
   c10BottomSheet,
@@ -90,6 +96,7 @@ final List<Technique> allTechniques = [
   c17Carousel,
   c18Card,
   c26ProgressIndicator,
+  c27Charts,
   f01TextFields,
   f02InputInstructions,
   f03KeyboardTypes,
@@ -114,6 +121,9 @@ final List<Technique> allTechniques = [
   i04KeyboardActions,
   i08DismissAndEscape,
   i12Announcements,
+  i14ScrollingRegions,
+  i15NavigationStructure,
+  i16Breadcrumb,
   s01AccessibleNames,
   s02InformativeImages,
   s03DecorativeImages,

@@ -1,0 +1,24 @@
+// The probe's own config: one worker, Chromium, no retry, two servers. C27's
+// page comes from this worktree's build/web; I07's from the build/web that
+// PROBE_I07_BUILD names, which is only read.
+import './voiceover_run_guard.js';
+import { defineConfig, devices } from '@playwright/test';
+import { screenReaderConfig } from '@guidepup/playwright';
+import { ports, webServer } from '../support/ports.js';
+
+if (!process.env.PROBE_I07_BUILD) throw new Error('PROBE_I07_BUILD: the build/web that has I07');
+const { app, widgetbook } = ports();
+process.env.PROBE_I07 = `http://127.0.0.1:${widgetbook}`;
+
+export default defineConfig({
+  ...screenReaderConfig,
+  testDir: '.',
+  testMatch: /c27_phrase_probe_vo\.spec\.js$/,
+  reporter: 'list',
+  timeout: 3 * 60 * 1000,
+  retries: 0,
+  outputDir: '../../build/c27_logs/phrase_probe/playwright',
+  use: { ...devices['Desktop Chrome'], baseURL: `http://127.0.0.1:${app}`, headless: false },
+  projects: [{ name: 'chromium' }],
+  webServer: [webServer('build/web', app), webServer(process.env.PROBE_I07_BUILD, widgetbook)],
+});
