@@ -1,0 +1,405 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-24 20:15:29.187  8521  8521 I flutter : I13PROBE d10 focus: Root Focus Scope
+12-24 20:15:29.195  8521  8521 I flutter : I13PROBE d10 focus: _ModalScopeState<dynamic> Focus Scope
+==== d10
+d10                       "Before d10" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+d10                             "Lake loop" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,436] [64,"Move down","Move to the end"]
+d10                             "Mill path" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,436][1059,583] [64,"Move down","Move to the end","Move to the start","Move up"]
+d10                             "Fern walk" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,583][1059,730] [64,"Move down","Move to the end","Move to the start","Move up"]
+d10                             "Ridge way" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,730][1059,877] [64,"Move to the start","Move up"]
+d10                       "After d10" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,877][1059,1003] [64,16]
+d10                       "Nothing moved yet" android.view.View id=d10-status checkable=false checked=false clickable=false enabled=true [21,1003][1059,1056] [64]
+d10                       "d10 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=d10-order checkable=false checked=false clickable=false enabled=true [21,1056][1059,1108] [64]
+d10                       "d10 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=d10-focus checkable=false checked=false clickable=false enabled=true [21,1108][1059,1161] [64]
+d10                       "d10 presses: " android.view.View id=d10-presses checkable=false checked=false clickable=false enabled=true [21,1161][1059,1213] [64]
+12-24 20:15:34.117  8521  8521 I flutter : I13PROBE d14 focus: Root Focus Scope
+12-24 20:15:34.127  8521  8521 I flutter : I13PROBE d14 focus: _ModalScopeState<dynamic> Focus Scope
+==== d14
+d14                       "Before d14" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+d14                             "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,457] [64,"Move down","Move to the end"]
+d14                               "Lake loop" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,457] [64]
+d14                                 "Move Lake loop up" android.widget.Button id=d14-lake-up checkable=false checked=false clickable=true enabled=true [733,310][859,436] [64,16]
+d14                                 "Move Lake loop down" android.widget.Button id=d14-lake-down checkable=false checked=false clickable=true enabled=true [859,310][985,436] [64,16]
+d14                             "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,457][1059,625] [64,"Move to the start","Move up","Move down","Move to the end"]
+d14                               "Mill path" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,457][1059,625] [64]
+d14                                 "Move Mill path up" android.widget.Button id=d14-mill-up checkable=false checked=false clickable=true enabled=true [733,478][859,604] [64,16]
+d14                                 "Move Mill path down" android.widget.Button id=d14-mill-down checkable=false checked=false clickable=true enabled=true [859,478][985,604] [64,16]
+d14                             "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,625][1059,793] [64,"Move to the start","Move up","Move down","Move to the end"]
+d14                               "Fern walk" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,625][1059,793] [64]
+d14                                 "Move Fern walk up" android.widget.Button id=d14-fern-up checkable=false checked=false clickable=true enabled=true [733,646][859,772] [64,16]
+d14                                 "Move Fern walk down" android.widget.Button id=d14-fern-down checkable=false checked=false clickable=true enabled=true [859,646][985,772] [64,16]
+d14                             "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,793][1059,961] [64,"Move to the start","Move up"]
+d14                               "Ridge way" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,793][1059,961] [64]
+d14                                 "Move Ridge way up" android.widget.Button id=d14-ridge-up checkable=false checked=false clickable=true enabled=true [733,814][859,940] [64,16]
+d14                                 "Move Ridge way down" android.widget.Button id=d14-ridge-down checkable=false checked=false clickable=true enabled=true [859,814][985,940] [64,16]
+d14                       "After d14" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,961][1059,1087] [64,16]
+d14                       "Nothing moved yet" android.view.View id=d14-status checkable=false checked=false clickable=false enabled=true [21,1087][1059,1140] [64]
+d14                       "d14 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=d14-order checkable=false checked=false clickable=false enabled=true [21,1140][1059,1192] [64]
+d14                       "d14 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=d14-focus checkable=false checked=false clickable=false enabled=true [21,1192][1059,1245] [64]
+d14                       "d14 presses: " android.view.View id=d14-presses checkable=false checked=false clickable=false enabled=true [21,1245][1059,1297] [64]
+12-24 20:15:39.056  8521  8521 I flutter : I13PROBE d19 focus: Root Focus Scope
+12-24 20:15:39.065  8521  8521 I flutter : I13PROBE d19 focus: _ModalScopeState<dynamic> Focus Scope
+==== d19
+d19                       "Before d19" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+d19                               "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,436] [64,"Move down","Move to the end"]
+d19                                 "Lake loop" android.widget.RadioButton id= checkable=true checked=true clickable=true enabled=true [21,289][1059,436] [64,16]
+d19                               "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,436][1059,583] [64,"Move down","Move to the end","Move to the start","Move up"]
+d19                                 "Mill path" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,436][1059,583] [64,16]
+d19                               "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,583][1059,730] [64,"Move down","Move to the end","Move to the start","Move up"]
+d19                                 "Fern walk" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,583][1059,730] [64,16]
+d19                               "" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,730][1059,877] [64,"Move to the start","Move up"]
+d19                                 "Ridge way" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,730][1059,877] [64,16]
+d19                       "Move up" android.widget.Button id=d19-up checkable=false checked=false clickable=false enabled=false [310,877][516,1003] [64]
+d19                       "Move down" android.widget.Button id=d19-down checkable=false checked=false clickable=true enabled=true [516,877][770,1003] [64,16]
+d19                       "After d19" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1003][1059,1129] [64,16]
+d19                       "Nothing moved yet" android.view.View id=d19-status checkable=false checked=false clickable=false enabled=true [21,1129][1059,1182] [64]
+d19                       "d19 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=d19-order checkable=false checked=false clickable=false enabled=true [21,1182][1059,1234] [64]
+d19                       "d19 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=d19-focus checkable=false checked=false clickable=false enabled=true [21,1234][1059,1287] [64]
+d19                       "d19 presses: " android.view.View id=d19-presses checkable=false checked=false clickable=false enabled=true [21,1287][1059,1339] [64]
+12-24 20:15:43.826  8521  8521 I flutter : I13PROBE d20 focus: Root Focus Scope
+12-24 20:15:43.836  8521  8521 I flutter : I13PROBE d20 focus: _ModalScopeState<dynamic> Focus Scope
+==== d20
+d20                       "Before d20" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+d20                               "Lake loop" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,436] [64,"Move down","Move to the end"]
+d20                               "Mill path" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,436][1059,583] [64,"Move down","Move to the end","Move to the start","Move up"]
+d20                               "Fern walk" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,583][1059,730] [64,"Move down","Move to the end","Move to the start","Move up"]
+d20                               "Ridge way" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,730][1059,877] [64,"Move to the start","Move up"]
+d20                       "Move up" android.widget.Button id=d20-up checkable=false checked=false clickable=false enabled=false [310,877][516,1003] [64]
+d20                       "Move down" android.widget.Button id=d20-down checkable=false checked=false clickable=true enabled=true [516,877][770,1003] [64,16]
+d20                       "After d20" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1003][1059,1129] [64,16]
+d20                       "Nothing moved yet" android.view.View id=d20-status checkable=false checked=false clickable=false enabled=true [21,1129][1059,1182] [64]
+d20                       "d20 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=d20-order checkable=false checked=false clickable=false enabled=true [21,1182][1059,1234] [64]
+d20                       "d20 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=d20-focus checkable=false checked=false clickable=false enabled=true [21,1234][1059,1287] [64]
+d20                       "d20 presses: " android.view.View id=d20-presses checkable=false checked=false clickable=false enabled=true [21,1287][1059,1339] [64]
+12-24 20:15:48.591  8521  8521 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:15:48.599  8521  8521 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+==== e01
+e01                       "Before e01" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+e01                     "Put the trails in the order you will walk them. Choose a trail and use the buttons, or drag it by its handle." android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,1297] [64]
+e01                       "Trail to move" android.widget.RadioGroup id= checkable=false checked=false clickable=false enabled=true [21,415][1059,972] [64]
+e01                               "Lake loop" android.widget.RadioButton id= checkable=true checked=true clickable=true enabled=true [21,468][1059,594] [64,16,"Move down","Move to the end"]
+e01                               "Mill path" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,594][1059,720] [64,16,"Move down","Move to the end","Move to the start","Move up"]
+e01                               "Fern walk" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,720][1059,846] [64,16,"Move down","Move to the end","Move to the start","Move up"]
+e01                               "Ridge way" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,846][1059,972] [64,16,"Move to the start","Move up"]
+e01                       "Move Lake loop up" android.widget.Button id=i13-good-material-up checkable=false checked=false clickable=false enabled=false [21,972][397,1098] [64]
+e01                       "Move Lake loop down" android.widget.Button id=i13-good-material-down checkable=false checked=false clickable=true enabled=true [21,1098][446,1224] [64,16]
+e01                       "Nothing moved yet" android.view.View id=i13-good-material-status checkable=false checked=false clickable=false enabled=true [21,1245][339,1297] [64]
+e01                       "After e01" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1297][1059,1423] [64,16]
+e01                       "Nothing moved yet" android.view.View id=e01-status checkable=false checked=false clickable=false enabled=true [21,1423][1059,1476] [64]
+e01                       "e01 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=e01-order checkable=false checked=false clickable=false enabled=true [21,1476][1059,1528] [64]
+e01                       "e01 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=e01-focus checkable=false checked=false clickable=false enabled=true [21,1528][1059,1581] [64]
+e01                       "e01 presses: " android.view.View id=e01-presses checkable=false checked=false clickable=false enabled=true [21,1581][1059,1633] [64]
+12-24 20:15:53.401  8521  8521 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:15:53.410  8521  8521 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+==== e02
+e02                       "Before e02" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+e02                     "Put the trails in the order you will walk them. Choose a trail and use the buttons, or drag it by its handle." android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,1318] [64]
+e02                       "Trail to move" android.widget.RadioGroup id= checkable=false checked=false clickable=false enabled=true [21,415][1059,972] [64]
+e02                               "Lake loop" android.widget.RadioButton id= checkable=true checked=true clickable=true enabled=true [21,468][1059,594] [64,16,"Move down","Move to the end"]
+e02                               "Mill path" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,594][1059,720] [64,16,"Move down","Move to the end","Move to the start","Move up"]
+e02                               "Fern walk" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,720][1059,846] [64,16,"Move down","Move to the end","Move to the start","Move up"]
+e02                               "Ridge way" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [21,846][1059,972] [64,16,"Move to the start","Move up"]
+e02                       "Move Lake loop up" android.widget.Button id=i13-good-cupertino-up checkable=false checked=false clickable=true enabled=true [21,972][481,1108] [64,16]
+e02                       "Move Lake loop down" android.widget.Button id=i13-good-cupertino-down checkable=false checked=false clickable=true enabled=true [21,1108][538,1245] [64,16]
+e02                       "Nothing moved yet" android.view.View id=i13-good-cupertino-status checkable=false checked=false clickable=false enabled=true [21,1266][339,1318] [64]
+e02                       "After e02" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1318][1059,1444] [64,16]
+e02                       "Nothing moved yet" android.view.View id=e02-status checkable=false checked=false clickable=false enabled=true [21,1444][1059,1497] [64]
+e02                       "e02 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=e02-order checkable=false checked=false clickable=false enabled=true [21,1497][1059,1549] [64]
+e02                       "e02 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=e02-focus checkable=false checked=false clickable=false enabled=true [21,1549][1059,1602] [64]
+e02                       "e02 presses: " android.view.View id=e02-presses checkable=false checked=false clickable=false enabled=true [21,1602][1059,1654] [64]
+12-24 20:15:58.202  8521  8521 I flutter : I13PROBE e03 focus: Root Focus Scope
+12-24 20:15:58.208  8521  8521 I flutter : I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+==== e03
+e03                       "Before e03" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+e03                     "Plan your Saturday. Choose a trail and use the button, or drag it to the other list by its handle." android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,1497] [64]
+e03                       "Trail to move" android.widget.RadioGroup id= checkable=false checked=false clickable=false enabled=true [21,415][1059,1297] [64]
+e03                         "Ideas" android.view.View id= checkable=false checked=false clickable=false enabled=true [45,491][137,544] [64]
+e03                         "Lake loop" android.widget.RadioButton id= checkable=true checked=true clickable=true enabled=true [45,544][1035,691] [64,16]
+e03                         "Mill path" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [45,691][1035,838] [64,16]
+e03                         "Fern walk" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [45,838][1035,985] [64,16]
+e03                         "Saturday" android.view.View id= checkable=false checked=false clickable=false enabled=true [45,1053][194,1105] [64]
+e03                         "Ridge way" android.widget.RadioButton id= checkable=true checked=false clickable=true enabled=true [45,1105][1035,1252] [64,16]
+e03                       "Move Lake loop to Saturday" android.widget.Button id=i13-good-widgets-move checkable=false checked=false clickable=true enabled=true [21,1297][546,1423] [64,16]
+e03                       "Nothing moved yet" android.view.View id=i13-good-widgets-status checkable=false checked=false clickable=false enabled=true [21,1444][339,1497] [64]
+e03                       "After e03" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1497][1059,1623] [64,16]
+e03                       "Nothing moved yet" android.view.View id=e03-status checkable=false checked=false clickable=false enabled=true [21,1623][1059,1675] [64]
+e03                       "e03 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=e03-order checkable=false checked=false clickable=false enabled=true [21,1675][1059,1728] [64]
+e03                       "e03 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=e03-focus checkable=false checked=false clickable=false enabled=true [21,1728][1059,1780] [64]
+e03                       "e03 presses: " android.view.View id=e03-presses checkable=false checked=false clickable=false enabled=true [21,1780][1059,1833] [64]
+12-24 20:16:03.057  8521  8521 I flutter : I13PROBE e04 focus: Root Focus Scope
+12-24 20:16:03.065  8521  8521 I flutter : I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+==== e04
+e04                       "Before e04" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+e04                     "Put the trails in the order you will walk them. Drag a trail to move it." android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,1077] [64]
+e04                             "Lake loop" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,415][1059,562] [64,"Move down","Move to the end"]
+e04                             "Mill path" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,562][1059,709] [64,"Move down","Move to the end","Move to the start","Move up"]
+e04                             "Fern walk" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,709][1059,856] [64,"Move down","Move to the end","Move to the start","Move up"]
+e04                             "Ridge way" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,856][1059,1003] [64,"Move to the start","Move up"]
+e04                       "Nothing moved yet" android.view.View id=i13-bad-actions-only-status checkable=false checked=false clickable=false enabled=true [21,1024][339,1077] [64]
+e04                       "After e04" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1077][1059,1203] [64,16]
+e04                       "Nothing moved yet" android.view.View id=e04-status checkable=false checked=false clickable=false enabled=true [21,1203][1059,1255] [64]
+e04                       "e04 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=e04-order checkable=false checked=false clickable=false enabled=true [21,1255][1059,1308] [64]
+e04                       "e04 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=e04-focus checkable=false checked=false clickable=false enabled=true [21,1308][1059,1360] [64]
+e04                       "e04 presses: " android.view.View id=e04-presses checkable=false checked=false clickable=false enabled=true [21,1360][1059,1413] [64]
+12-24 20:16:07.642  8521  8521 I flutter : I13PROBE e05 focus: Root Focus Scope
+12-24 20:16:07.650  8521  8521 I flutter : I13PROBE e05 focus: _ModalScopeState<dynamic> Focus Scope
+==== e05
+e05                       "Before e05" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+e05                     "Plan your Saturday. Drag a trail to the other list by its handle.\nLake loop\nMill path\nFern walk\nRidge way" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,1182] [64]
+e05                       "Ideas" android.view.View id= checkable=false checked=false clickable=false enabled=true [45,386][137,439] [64]
+e05                       "Saturday" android.view.View id= checkable=false checked=false clickable=false enabled=true [45,885][194,937] [64]
+e05                       "Nothing moved yet" android.view.View id=i13-bad-drag-only-status checkable=false checked=false clickable=false enabled=true [21,1129][339,1182] [64]
+e05                       "After e05" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,1182][1059,1308] [64,16]
+e05                       "Nothing moved yet" android.view.View id=e05-status checkable=false checked=false clickable=false enabled=true [21,1308][1059,1360] [64]
+e05                       "e05 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=e05-order checkable=false checked=false clickable=false enabled=true [21,1360][1059,1413] [64]
+e05                       "e05 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=e05-focus checkable=false checked=false clickable=false enabled=true [21,1413][1059,1465] [64]
+e05                       "e05 presses: " android.view.View id=e05-presses checkable=false checked=false clickable=false enabled=true [21,1465][1059,1518] [64]
+12-24 20:16:12.498  8521  8521 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:16:12.507  8521  8521 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+==== e06
+e06                       "Before e06" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,163][1059,289] [64,16]
+e06                     "Put the trails in the order you will walk them. Use the buttons, or drag a trail by its handle." android.view.View id= checkable=false checked=false clickable=false enabled=true [21,289][1059,993] [64]
+e06                             "Lake loop" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,415][1059,541] [64,"Move down","Move to the end"]
+e06                               "Move Lake loop up" android.widget.Button id=i13-bad-focus-lost-lake-up checkable=false checked=false clickable=true enabled=true [807,415][933,541] [64,16]
+e06                               "Move Lake loop down" android.widget.Button id=i13-bad-focus-lost-lake-down checkable=false checked=false clickable=true enabled=true [933,415][1059,541] [64,16]
+e06                             "Mill path" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,541][1059,667] [64,"Move to the start","Move up","Move down","Move to the end"]
+e06                               "Move Mill path up" android.widget.Button id=i13-bad-focus-lost-mill-up checkable=false checked=false clickable=true enabled=true [807,541][933,667] [64,16]
+e06                               "Move Mill path down" android.widget.Button id=i13-bad-focus-lost-mill-down checkable=false checked=false clickable=true enabled=true [933,541][1059,667] [64,16]
+e06                             "Fern walk" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,667][1059,793] [64,"Move to the start","Move up","Move down","Move to the end"]
+e06                               "Move Fern walk up" android.widget.Button id=i13-bad-focus-lost-fern-up checkable=false checked=false clickable=true enabled=true [807,667][933,793] [64,16]
+e06                               "Move Fern walk down" android.widget.Button id=i13-bad-focus-lost-fern-down checkable=false checked=false clickable=true enabled=true [933,667][1059,793] [64,16]
+e06                             "Ridge way" android.view.View id= checkable=false checked=false clickable=false enabled=true [21,793][1059,919] [64,"Move to the start","Move up"]
+e06                               "Move Ridge way up" android.widget.Button id=i13-bad-focus-lost-ridge-up checkable=false checked=false clickable=true enabled=true [807,793][933,919] [64,16]
+e06                               "Move Ridge way down" android.widget.Button id=i13-bad-focus-lost-ridge-down checkable=false checked=false clickable=true enabled=true [933,793][1059,919] [64,16]
+e06                       "Nothing moved yet" android.view.View id=i13-bad-focus-lost-status checkable=false checked=false clickable=false enabled=true [21,940][339,993] [64]
+e06                       "After e06" android.widget.Button id= checkable=false checked=false clickable=true enabled=true [21,993][1059,1119] [64,16]
+e06                       "Nothing moved yet" android.view.View id=e06-status checkable=false checked=false clickable=false enabled=true [21,1119][1059,1171] [64]
+e06                       "e06 order: Lake loop, Mill path, Fern walk, Ridge way" android.view.View id=e06-order checkable=false checked=false clickable=false enabled=true [21,1171][1059,1224] [64]
+e06                       "e06 focus: _ModalScopeState<dynamic> Focus Scope" android.view.View id=e06-focus checkable=false checked=false clickable=false enabled=true [21,1224][1059,1276] [64]
+e06                       "e06 presses: " android.view.View id=e06-presses checkable=false checked=false clickable=false enabled=true [21,1276][1059,1329] [64]
+12-24 20:16:21.848  9132  9132 I flutter : I13PROBE d10 focus: Root Focus Scope
+12-24 20:16:21.857  9132  9132 I flutter : I13PROBE d10 focus: _ModalScopeState<dynamic> Focus Scope
+d10 Lake loop "Move down" returned true: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Lake loop is now 2 of 4" focus=none (d10 focus: _ModalScopeState<dynamic> Focus Scope)
+d10 Lake loop "Move to the end" returned true: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Lake loop is now 4 of 4" focus=none (d10 focus: _ModalScopeState<dynamic> Focus Scope)
+d10 Lake loop "Move up" returned true: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Lake loop is now 3 of 4" focus=none (d10 focus: _ModalScopeState<dynamic> Focus Scope)
+d10 Lake loop "Move to the start" returned true: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Lake loop is now 1 of 4" focus=none (d10 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:16:32.310  9132  9132 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:16:32.314  9132  9132 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 Lake loop "Move down" returned true: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+e01 Lake loop "Move to the end" returned true: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+e01 Lake loop "Move up" returned true: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+e01 Lake loop "Move to the start" returned true: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:16:42.366  9132  9132 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:16:42.371  9132  9132 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+e02 Lake loop "Move down" returned true: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+e02 Lake loop "Move to the end" returned true: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+e02 Lake loop "Move up" returned true: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+e02 Lake loop "Move to the start" returned true: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:16:52.041  9132  9132 I flutter : I13PROBE e04 focus: Root Focus Scope
+12-24 20:16:52.045  9132  9132 I flutter : I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+e04 Lake loop "Move down" returned true: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e04 focus: _ModalScopeState<dynamic> Focus Scope)
+e04 Lake loop "Move to the end" returned true: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e04 focus: _ModalScopeState<dynamic> Focus Scope)
+e04 Lake loop "Move up" returned true: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=none (e04 focus: _ModalScopeState<dynamic> Focus Scope)
+e04 Lake loop "Move to the start" returned true: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e04 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:02.428  9132  9132 I flutter : I13PROBE d12 focus: Root Focus Scope
+12-24 20:17:02.436  9132  9132 I flutter : I13PROBE d12 focus: _ModalScopeState<dynamic> Focus Scope
+d12 Mill path action 16908345 listed=false returned false: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d12 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:08.779  9132  9132 I flutter : I13PROBE d12 focus: Root Focus Scope
+12-24 20:17:08.784  9132  9132 I flutter : I13PROBE d12 focus: _ModalScopeState<dynamic> Focus Scope
+d12 Mill path action 16908347 listed=null returned null: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d12 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:12.376  9132  9132 I flutter : I13PROBE d12 focus: Root Focus Scope
+12-24 20:17:12.380  9132  9132 I flutter : I13PROBE d12 focus: _ModalScopeState<dynamic> Focus Scope
+d12 Mill path action 4096 listed=null returned null: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d12 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:16.050  9132  9132 I flutter : I13PROBE d12 focus: Root Focus Scope
+12-24 20:17:16.057  9132  9132 I flutter : I13PROBE d12 focus: _ModalScopeState<dynamic> Focus Scope
+d12 Mill path action 8192 listed=null returned null: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d12 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:19.757  9132  9132 I flutter : I13PROBE d13 focus: Root Focus Scope
+12-24 20:17:19.766  9132  9132 I flutter : I13PROBE d13 focus: _ModalScopeState<dynamic> Focus Scope
+d13 Mill path action 16908345 listed=false returned false: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d13 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:26.560  9132  9132 I flutter : I13PROBE d13 focus: Root Focus Scope
+12-24 20:17:26.567  9132  9132 I flutter : I13PROBE d13 focus: _ModalScopeState<dynamic> Focus Scope
+d13 Mill path action 16908347 listed=false returned false: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d13 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:33.453  9132  9132 I flutter : I13PROBE d13 focus: Root Focus Scope
+12-24 20:17:33.463  9132  9132 I flutter : I13PROBE d13 focus: _ModalScopeState<dynamic> Focus Scope
+d13 Mill path action 4096 listed=false returned false: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d13 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:40.269  9132  9132 I flutter : I13PROBE d13 focus: Root Focus Scope
+12-24 20:17:40.277  9132  9132 I flutter : I13PROBE d13 focus: _ModalScopeState<dynamic> Focus Scope
+d13 Mill path action 8192 listed=null returned null: order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=none (d13 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:17:48.562 10082 10082 I flutter : I13PROBE d01 focus: Root Focus Scope
+12-24 20:17:48.570 10082 10082 I flutter : I13PROBE d01 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:17:53.710 10082 10082 I flutter : I13PROBE d01 focus: FocusNode
+12-24 20:17:54.653 10082 10082 I flutter : I13PROBE d01 focus: d01-lake-up
+12-24 20:17:55.669 10082 10082 I flutter : I13PROBE d01 focus: d01-lake-down
+12-24 20:17:56.686 10082 10082 I flutter : I13PROBE d01 focus: d01-mill-up
+12-24 20:17:57.644 10082 10082 I flutter : I13PROBE d01 focus: d01-mill-down
+12-24 20:17:58.610 10082 10082 I flutter : I13PROBE d01 focus: d01-fern-up
+d01 tab to "Move Fern walk up": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Fern walk up (d01 focus: d01-fern-up)
+d01 "Move Fern walk up" Enter 1: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Fern walk is now 2 of 4" focus=Move Fern walk up (d01 focus: d01-fern-up)
+d01 "Move Fern walk up" Enter 2: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Fern walk is now 1 of 4" focus=Move Fern walk up (d01 focus: d01-fern-up)
+d01 "Move Fern walk up" Enter 3: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Fern walk is already first" focus=Move Fern walk up (d01 focus: d01-fern-up)
+d01 "Move Fern walk up" Enter 4: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Fern walk is already first" focus=Move Fern walk up (d01 focus: d01-fern-up)
+12-24 20:18:03.609 10082 10082 I flutter : I13PROBE d01 focus: Root Focus Scope
+12-24 20:18:03.611 10082 10082 I flutter : I13PROBE d01 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:18:04.870 10082 10082 I flutter : I13PROBE d01 focus: FocusNode
+12-24 20:18:05.793 10082 10082 I flutter : I13PROBE d01 focus: d01-lake-up
+12-24 20:18:06.708 10082 10082 I flutter : I13PROBE d01 focus: d01-lake-down
+d01 tab to "Move Lake loop down": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (d01 focus: d01-lake-down)
+d01 "Move Lake loop down" Enter 1: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Lake loop is now 2 of 4" focus=Move Lake loop down (d01 focus: d01-lake-down)
+d01 "Move Lake loop down" Enter 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Lake loop is now 3 of 4" focus=Move Lake loop down (d01 focus: d01-lake-down)
+d01 "Move Lake loop down" Enter 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Lake loop is now 4 of 4" focus=Move Lake loop down (d01 focus: d01-lake-down)
+d01 "Move Lake loop down" Enter 4: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Lake loop is already last" focus=Move Lake loop down (d01 focus: d01-lake-down)
+12-24 20:18:11.580 10082 10082 I flutter : I13PROBE d02 focus: Root Focus Scope
+12-24 20:18:11.582 10082 10082 I flutter : I13PROBE d02 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:18:14.378 10082 10082 I flutter : I13PROBE d02 focus: FocusNode
+12-24 20:18:15.298 10082 10082 I flutter : I13PROBE d02 focus: d02-lake-down
+12-24 20:18:16.295 10082 10082 I flutter : I13PROBE d02 focus: d02-mill-up
+12-24 20:18:17.317 10082 10082 I flutter : I13PROBE d02 focus: d02-mill-down
+12-24 20:18:18.261 10082 10082 I flutter : I13PROBE d02 focus: d02-fern-up
+d02 tab to "Move Fern walk up": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Fern walk up (d02 focus: d02-fern-up)
+d02 "Move Fern walk up" Enter 1: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Fern walk is now 2 of 4" focus=Move Fern walk up (d02 focus: d02-fern-up)
+12-24 20:18:20.221 10082 10082 I flutter : I13PROBE d02 focus: d02-mill-down
+d02 "Move Fern walk up" Enter 2: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Fern walk is now 1 of 4" focus=Move Mill path down (d02 focus: d02-mill-down)
+12-24 20:18:21.131 10082 10082 I flutter : I13PROBE d02 focus: d02-mill-up
+d02 "Move Fern walk up" Enter 3: order=[Fern walk, Lake loop, Ridge way, Mill path] status="Mill path is now 4 of 4" focus=Move Mill path up (d02 focus: d02-mill-up)
+d02 "Move Fern walk up" Enter 4: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Mill path is now 3 of 4" focus=Move Mill path up (d02 focus: d02-mill-up)
+12-24 20:18:23.241 10082 10082 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:18:23.244 10082 10082 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:18:26.046 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+12-24 20:18:26.966 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-up
+12-24 20:18:27.932 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+12-24 20:18:28.989 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-up
+12-24 20:18:29.980 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-down
+12-24 20:18:31.098 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-fern-up
+e06 tab to "Move Fern walk up": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Fern walk up (e06 focus: i13-bad-focus-lost-fern-up)
+12-24 20:18:32.183 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+e06 "Move Fern walk up" Enter 1: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e06 focus: i13-bad-focus-lost-lake-down)
+12-24 20:18:33.080 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+e06 "Move Fern walk up" Enter 2: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+e06 "Move Fern walk up" Enter 3: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+e06 "Move Fern walk up" Enter 4: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+12-24 20:18:36.084 10082 10082 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:18:36.088 10082 10082 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:18:37.337 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+12-24 20:18:38.261 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-up
+12-24 20:18:39.175 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+e06 tab to "Move Lake loop down": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e06 focus: i13-bad-focus-lost-lake-down)
+12-24 20:18:40.140 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+e06 "Move Lake loop down" Enter 1: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+e06 "Move Lake loop down" Enter 2: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+e06 "Move Lake loop down" Enter 3: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+e06 "Move Lake loop down" Enter 4: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+12-24 20:18:44.007 10082 10082 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:18:44.009 10082 10082 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:18:45.287 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+12-24 20:18:46.208 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-up
+12-24 20:18:47.123 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+12-24 20:18:48.046 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-up
+12-24 20:18:49.003 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-down
+12-24 20:18:50.091 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-fern-up
+12-24 20:18:51.194 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-fern-down
+12-24 20:18:52.137 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-ridge-up
+e06 tab to "Move Ridge way up": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Ridge way up (e06 focus: i13-bad-focus-lost-ridge-up)
+12-24 20:18:53.292 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-down
+e06 "Move Ridge way up" Enter 1: order=[Lake loop, Mill path, Ridge way, Fern walk] status="Nothing moved yet" focus=Move Mill path down (e06 focus: i13-bad-focus-lost-mill-down)
+12-24 20:18:54.083 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+e06 "Move Ridge way up" Enter 2: order=[Lake loop, Ridge way, Mill path, Fern walk] status="Nothing moved yet" focus=Move Lake loop down (e06 focus: i13-bad-focus-lost-lake-down)
+12-24 20:18:54.997 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+e06 "Move Ridge way up" Enter 3: order=[Ridge way, Lake loop, Mill path, Fern walk] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+e06 "Move Ridge way up" Enter 4: order=[Ridge way, Lake loop, Mill path, Fern walk] status="Nothing moved yet" focus=Before e06 (e06 focus: FocusNode)
+12-24 20:18:57.066 10082 10082 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:18:57.069 10082 10082 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:18:59.831 10082 10082 I flutter : I13PROBE e01 focus: FocusNode
+12-24 20:19:01.719 10082 10082 I flutter : I13PROBE e01 focus: i13-good-material-down
+e01 tab to "Move Lake loop down": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e01 focus: i13-good-material-down)
+e01 "Move Lake loop down" Enter 1: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e01 focus: i13-good-material-down)
+e01 "Move Lake loop down" Enter 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e01 focus: i13-good-material-down)
+12-24 20:19:04.610 10082 10082 I flutter : I13PROBE e01 focus: FocusNode
+e01 "Move Lake loop down" Enter 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=Lake loop (e01 focus: FocusNode)
+e01 "Move Lake loop down" Enter 4: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=Lake loop (e01 focus: FocusNode)
+12-24 20:19:06.688 10082 10082 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:19:06.690 10082 10082 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:19:09.464 10082 10082 I flutter : I13PROBE e02 focus: FocusNode
+12-24 20:19:11.481 10082 10082 I flutter : I13PROBE e02 focus: i13-good-cupertino-down
+e02 tab to "Move Lake loop down": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e02 focus: i13-good-cupertino-down)
+e02 "Move Lake loop down" Enter 1: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e02 focus: i13-good-cupertino-down)
+e02 "Move Lake loop down" Enter 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=Move Lake loop down (e02 focus: i13-good-cupertino-down)
+12-24 20:19:14.487 10082 10082 I flutter : I13PROBE e02 focus: FocusNode
+e02 "Move Lake loop down" Enter 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=Before e02 (e02 focus: FocusNode)
+e02 "Move Lake loop down" Enter 4: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=Before e02 (e02 focus: FocusNode)
+12-24 20:19:16.606 10082 10082 I flutter : I13PROBE e03 focus: Root Focus Scope
+12-24 20:19:16.608 10082 10082 I flutter : I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:19:19.396 10082 10082 I flutter : I13PROBE e03 focus: FocusNode
+12-24 20:19:21.264 10082 10082 I flutter : I13PROBE e03 focus: i13-good-widgets-move
+e03 tab to "Move Lake loop to Saturday": true; order=[Lake loop, Mill path, Fern walk, Ridge way] status="Nothing moved yet" focus=Move Lake loop to Saturday (e03 focus: i13-good-widgets-move)
+e03 "Move Lake loop to Saturday" Enter 1: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=Move Lake loop to Ideas (e03 focus: i13-good-widgets-move)
+e03 "Move Lake loop to Saturday" Enter 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=Move Lake loop to Saturday (e03 focus: i13-good-widgets-move)
+e03 "Move Lake loop to Saturday" Enter 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=Move Lake loop to Ideas (e03 focus: i13-good-widgets-move)
+e03 "Move Lake loop to Saturday" Enter 4: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=Move Lake loop to Saturday (e03 focus: i13-good-widgets-move)
+12-24 20:19:26.323 10082 10082 I flutter : I13PROBE d08 focus: Root Focus Scope
+12-24 20:19:26.325 10082 10082 I flutter : I13PROBE d08 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:19:29.062 10082 10082 I flutter : I13PROBE d08 focus: FocusNode
+12-24 20:19:29.974 10082 10082 I flutter : I13PROBE d08 focus: d08-lake
+d08 tab to "Move Lake loop to Saturday": true; order=[] status="Nothing moved yet" focus=Move Lake loop to Saturday (d08 focus: d08-lake)
+d08 "Move Lake loop to Saturday" Enter 1: order=[] status="Lake loop is now in Saturday" focus=Move Lake loop to Ideas (d08 focus: d08-lake)
+d08 "Move Lake loop to Saturday" Enter 2: order=[] status="Lake loop is now in Ideas" focus=Move Lake loop to Saturday (d08 focus: d08-lake)
+d08 "Move Lake loop to Saturday" Enter 3: order=[] status="Lake loop is now in Saturday" focus=Move Lake loop to Ideas (d08 focus: d08-lake)
+d08 "Move Lake loop to Saturday" Enter 4: order=[] status="Lake loop is now in Ideas" focus=Move Lake loop to Saturday (d08 focus: d08-lake)
+12-24 20:19:34.929 10082 10082 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:19:34.931 10082 10082 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:19:37.692 10082 10082 I flutter : I13PROBE e01 focus: FocusNode
+12-24 20:19:39.550 10082 10082 I flutter : I13PROBE e01 focus: i13-good-material-down
+12-24 20:19:40.501 10082 10082 I flutter : I13PROBE e01 focus: FocusNode
+12-24 20:19:43.468 10082 10082 I flutter : I13PROBE e01 focus: i13-good-material-down
+12-24 20:19:44.421 10082 10082 I flutter : I13PROBE e01 focus: FocusNode
+12-24 20:19:47.281 10082 10082 I flutter : I13PROBE e01 focus: i13-good-material-down
+12-24 20:19:48.277 10082 10082 I flutter : I13PROBE e01 focus: FocusNode
+e01 Tab stops: Before e01 -> Lake loop -> Move Lake loop down -> After e01 -> Before e01 -> Lake loop -> Move Lake loop down -> After e01 -> Before e01 -> Lake loop -> Move Lake loop down -> After e01 -> Before e01 -> Lake loop
+12-24 20:19:52.265 10082 10082 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:19:52.272 10082 10082 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:19:56.010 10082 10082 I flutter : I13PROBE e02 focus: FocusNode
+12-24 20:19:58.035 10082 10082 I flutter : I13PROBE e02 focus: i13-good-cupertino-down
+12-24 20:19:59.058 10082 10082 I flutter : I13PROBE e02 focus: FocusNode
+12-24 20:20:02.082 10082 10082 I flutter : I13PROBE e02 focus: i13-good-cupertino-down
+12-24 20:20:03.066 10082 10082 I flutter : I13PROBE e02 focus: FocusNode
+12-24 20:20:06.080 10082 10082 I flutter : I13PROBE e02 focus: i13-good-cupertino-down
+12-24 20:20:07.072 10082 10082 I flutter : I13PROBE e02 focus: FocusNode
+e02 Tab stops: Before e02 -> Lake loop -> Move Lake loop down -> After e02 -> Before e02 -> Lake loop -> Move Lake loop down -> After e02 -> Before e02 -> Lake loop -> Move Lake loop down -> After e02 -> Before e02 -> Lake loop
+12-24 20:20:10.983 10082 10082 I flutter : I13PROBE e03 focus: Root Focus Scope
+12-24 20:20:10.990 10082 10082 I flutter : I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:20:14.987 10082 10082 I flutter : I13PROBE e03 focus: FocusNode
+12-24 20:20:16.959 10082 10082 I flutter : I13PROBE e03 focus: i13-good-widgets-move
+12-24 20:20:17.917 10082 10082 I flutter : I13PROBE e03 focus: FocusNode
+12-24 20:20:20.821 10082 10082 I flutter : I13PROBE e03 focus: i13-good-widgets-move
+12-24 20:20:21.847 10082 10082 I flutter : I13PROBE e03 focus: FocusNode
+12-24 20:20:24.901 10082 10082 I flutter : I13PROBE e03 focus: i13-good-widgets-move
+12-24 20:20:25.856 10082 10082 I flutter : I13PROBE e03 focus: FocusNode
+e03 Tab stops: Before e03 -> Lake loop -> Move Lake loop to Saturday -> After e03 -> Before e03 -> Lake loop -> Move Lake loop to Saturday -> After e03 -> Before e03 -> Lake loop -> Move Lake loop to Saturday -> After e03 -> Before e03 -> Lake loop
+12-24 20:20:29.865 10082 10082 I flutter : I13PROBE e04 focus: Root Focus Scope
+12-24 20:20:29.873 10082 10082 I flutter : I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:20:33.574 10082 10082 I flutter : I13PROBE e04 focus: FocusNode
+e04 Tab stops: Before e04 -> After e04 -> Before e04 -> After e04 -> Before e04 -> After e04 -> Before e04 -> After e04 -> Before e04 -> After e04 -> Before e04 -> After e04 -> Before e04 -> After e04
+12-24 20:20:48.561 10082 10082 I flutter : I13PROBE e05 focus: Root Focus Scope
+12-24 20:20:48.570 10082 10082 I flutter : I13PROBE e05 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:20:52.315 10082 10082 I flutter : I13PROBE e05 focus: FocusNode
+e05 Tab stops: Before e05 -> After e05 -> Before e05 -> After e05 -> Before e05 -> After e05 -> Before e05 -> After e05 -> Before e05 -> After e05 -> Before e05 -> After e05 -> Before e05 -> After e05
+12-24 20:21:06.934 10082 10082 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:21:06.943 10082 10082 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+12-24 20:21:10.747 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+12-24 20:21:11.700 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-up
+12-24 20:21:12.655 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+12-24 20:21:13.643 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-up
+12-24 20:21:14.592 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-down
+12-24 20:21:15.619 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-fern-up
+12-24 20:21:16.617 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-fern-down
+12-24 20:21:17.628 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-ridge-up
+12-24 20:21:18.613 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-ridge-down
+12-24 20:21:19.565 10082 10082 I flutter : I13PROBE e06 focus: FocusNode
+12-24 20:21:21.566 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-up
+12-24 20:21:22.521 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-lake-down
+12-24 20:21:23.489 10082 10082 I flutter : I13PROBE e06 focus: i13-bad-focus-lost-mill-up
+e06 Tab stops: Before e06 -> Move Lake loop up -> Move Lake loop down -> Move Mill path up -> Move Mill path down -> Move Fern walk up -> Move Fern walk down -> Move Ridge way up -> Move Ridge way down -> After e06 -> Before e06 -> Move Lake loop up -> Move Lake loop down -> Move Mill path up
+12-24 20:21:30.115 13527 13527 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:21:30.123 13527 13527 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+e01 swipe from the handle: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:21:41.121 13527 13527 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:21:41.127 13527 13527 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope

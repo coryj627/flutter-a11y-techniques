@@ -1,0 +1,168 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-24 20:23:15.381 15288 15288 I flutter : I13PROBE d19 focus: Root Focus Scope
+12-24 20:23:15.384 15288 15288 I flutter : I13PROBE d19 focus: _ModalScopeState<dynamic> Focus Scope
+TB d19-row-Lake: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-row-Mill: TalkBack's focus on "Mill path" android.widget.RadioButton [21,436][1059,583]
+TB d19-outer: TalkBack's focus on "" android.view.View [21,436][1059,583]
+TB d19-first: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-altright1: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-altright2: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-altright3: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-swipe1: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-swipe2: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+TB d19-swipe3: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,289][1059,436]
+12-24 20:24:09.382 15288 15288 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:24:09.389 15288 15288 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+TB e01-row-Lake: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-row-Mill: TalkBack's focus on "Mill path" android.widget.RadioButton [21,594][1059,720]
+TB e01-first: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-altright1: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-altright2: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-altright3: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-swipe1: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-swipe2: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-swipe3: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+12-24 20:24:57.501 15288 15288 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:24:57.509 15288 15288 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+TB e02-row-Lake: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-row-Mill: TalkBack's focus on "Mill path" android.widget.RadioButton [21,594][1059,720]
+TB e02-first: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-altright1: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-altright2: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-altright3: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-swipe1: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-swipe2: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-swipe3: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+12-24 20:25:46.594 15288 15288 I flutter : I13PROBE e03 focus: Root Focus Scope
+12-24 20:25:46.602 15288 15288 I flutter : I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+TB e03-row-Lake: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-row-Mill: TalkBack's focus on "Mill path" android.widget.RadioButton [45,691][1035,838]
+TB e03-first: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-altright1: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-altright2: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-altright3: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-swipe1: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-swipe2: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+TB e03-swipe3: TalkBack's focus on "Lake loop" android.widget.RadioButton [45,544][1035,691]
+12-24 20:26:34.936 15288 15288 I flutter : I13PROBE e04 focus: Root Focus Scope
+12-24 20:26:34.944 15288 15288 I flutter : I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+TB e04-row-Lake: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-row-Mill: TalkBack's focus on "Mill path" android.view.View [21,562][1059,709]
+TB e04-first: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-altright1: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-altright2: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-altright3: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-swipe1: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-swipe2: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+TB e04-swipe3: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+12-24 20:27:23.239 15288 15288 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:27:23.247 15288 15288 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+TB e06-row-Lake: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-row-Mill: TalkBack's focus on "Mill path" android.view.View [21,541][1059,667]
+TB e06-first: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-altright1: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-altright2: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-altright3: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-swipe1: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-swipe2: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+TB e06-swipe3: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,541]
+12-24 20:28:11.490 15288 15288 I flutter : I13PROBE e04 focus: Root Focus Scope
+12-24 20:28:11.498 15288 15288 I flutter : I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+TB e04-action-Lake-on: TalkBack's focus on "Lake loop" android.view.View [21,415][1059,562]
+e04-action-Lake returned true
+TB e04-action-Lake-move: TalkBack's focus on "Before e04" android.widget.Button [21,163][1059,289]
+TB e04-action-Lake: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e04 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:28:34.361 15288 15288 I flutter : I13PROBE e04 focus: Root Focus Scope
+12-24 20:28:34.363 15288 15288 I flutter : I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+TB e04-action-Mill-on: TalkBack's focus on "Mill path" android.view.View [21,562][1059,709]
+e04-action-Mill returned true
+TB e04-action-Mill-move: TalkBack's focus on "Before e04" android.widget.Button [21,163][1059,289]
+TB e04-action-Mill: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Nothing moved yet" focus=none (e04 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:28:54.899 15288 15288 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:28:54.902 15288 15288 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+TB e01-action-Lake-on: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e01-action-Lake-click: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+e01-action-Lake returned true
+TB e01-action-Lake-move: TalkBack's focus on "Before e01" android.widget.Button [21,163][1059,289]
+TB e01-action-Lake: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:29:22.953 15288 15288 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:29:22.955 15288 15288 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+TB e01-action-Mill-on: TalkBack's focus on "Mill path" android.widget.RadioButton [21,594][1059,720]
+TB e01-action-Mill-click: TalkBack's focus on "Mill path" android.widget.RadioButton [21,594][1059,720]
+e01-action-Mill returned true
+TB e01-action-Mill-move: TalkBack's focus on "Before e01" android.widget.Button [21,163][1059,289]
+TB e01-action-Mill: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:29:49.484 15288 15288 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:29:49.488 15288 15288 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+TB e02-action-Lake-on: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+TB e02-action-Lake-click: TalkBack's focus on "Lake loop" android.widget.RadioButton [21,468][1059,594]
+e02-action-Lake returned true
+TB e02-action-Lake-move: TalkBack's focus on "Before e02" android.widget.Button [21,163][1059,289]
+TB e02-action-Lake: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:30:17.551 15288 15288 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:30:17.554 15288 15288 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+TB e02-action-Mill-on: TalkBack's focus on "Mill path" android.widget.RadioButton [21,594][1059,720]
+TB e02-action-Mill-click: TalkBack's focus on "Mill path" android.widget.RadioButton [21,594][1059,720]
+e02-action-Mill returned true
+TB e02-action-Mill-move: TalkBack's focus on "Before e02" android.widget.Button [21,163][1059,289]
+TB e02-action-Mill: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:30:44.090 15288 15288 I flutter : I13PROBE e01 focus: Root Focus Scope
+12-24 20:30:44.092 15288 15288 I flutter : I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+TB e01-button-on: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1098][446,1224]
+e01 click returned true
+TB e01-button-click1: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1098][446,1224]
+TB e01 click 1: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+e01 click returned true
+TB e01-button-click2: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1098][446,1224]
+TB e01 click 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+e01 click returned true
+TB e01-button-click3: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1098][446,1224]
+TB e01 click 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e01 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:31:18.172 15288 15288 I flutter : I13PROBE e02 focus: Root Focus Scope
+12-24 20:31:18.176 15288 15288 I flutter : I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+TB e02-button-on: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1108][538,1245]
+e02 click returned true
+TB e02-button-click1: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1108][538,1245]
+TB e02 click 1: order=[Mill path, Lake loop, Fern walk, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+e02 click returned true
+TB e02-button-click2: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1108][538,1245]
+TB e02 click 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+e02 click returned true
+TB e02-button-click3: TalkBack's focus on "Move Lake loop down" android.widget.Button [21,1108][538,1245]
+TB e02 click 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e02 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:31:52.283 15288 15288 I flutter : I13PROBE e03 focus: Root Focus Scope
+12-24 20:31:52.287 15288 15288 I flutter : I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+TB e03-button-on: TalkBack's focus on "Move Lake loop to Saturday" android.widget.Button [21,1297][546,1423]
+e03 click returned true
+TB e03-button-click1: TalkBack's focus on "Move Lake loop to Ideas" android.widget.Button [21,1297][489,1423]
+TB e03 click 1: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e03 focus: _ModalScopeState<dynamic> Focus Scope)
+e03 click returned true
+TB e03-button-click2: TalkBack's focus on "Move Lake loop to Saturday" android.widget.Button [21,1297][546,1423]
+TB e03 click 2: order=[Mill path, Fern walk, Lake loop, Ridge way] status="Nothing moved yet" focus=none (e03 focus: _ModalScopeState<dynamic> Focus Scope)
+e03 click returned true
+TB e03-button-click3: TalkBack's focus on "Move Lake loop to Ideas" android.widget.Button [21,1297][489,1423]
+TB e03 click 3: order=[Mill path, Fern walk, Ridge way, Lake loop] status="Nothing moved yet" focus=none (e03 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:32:26.357 15288 15288 I flutter : I13PROBE e06 focus: Root Focus Scope
+12-24 20:32:26.359 15288 15288 I flutter : I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+TB e06-button-on: TalkBack's focus on "Move Fern walk up" android.widget.Button [807,667][933,793]
+e06 click returned true
+TB e06-button-click1: TalkBack's focus on "Before e06" android.widget.Button [21,163][1059,289]
+TB e06 click 1: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Nothing moved yet" focus=none (e06 focus: _ModalScopeState<dynamic> Focus Scope)
+e06 click returned true
+TB e06-button-click2: TalkBack's focus on "Before e06" android.widget.Button [21,163][1059,289]
+TB e06 click 2: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Nothing moved yet" focus=none (e06 focus: _ModalScopeState<dynamic> Focus Scope)
+e06 click returned true
+TB e06-button-click3: TalkBack's focus on "Before e06" android.widget.Button [21,163][1059,289]
+TB e06 click 3: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Nothing moved yet" focus=none (e06 focus: _ModalScopeState<dynamic> Focus Scope)
+12-24 20:33:00.427 15288 15288 I flutter : I13PROBE d01 focus: Root Focus Scope
+12-24 20:33:00.430 15288 15288 I flutter : I13PROBE d01 focus: _ModalScopeState<dynamic> Focus Scope
+TB d01-button-on: TalkBack's focus on "Move Fern walk up" android.widget.Button [744,594][870,720]
+d01 click returned true
+TB d01-button-click1: TalkBack's focus on "Move Fern walk up" android.widget.Button [744,447][870,573]
+TB d01 click 1: order=[Lake loop, Fern walk, Mill path, Ridge way] status="Fern walk is now 2 of 4" focus=none (d01 focus: _ModalScopeState<dynamic> Focus Scope)
+d01 click returned true
+TB d01-button-click2: TalkBack's focus on "Move Fern walk up" android.widget.Button [744,300][870,426]
+TB d01 click 2: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Fern walk is now 1 of 4" focus=none (d01 focus: _ModalScopeState<dynamic> Focus Scope)
+d01 click returned true
+TB d01-button-click3: TalkBack's focus on "Move Fern walk up" android.widget.Button [744,300][870,426]
+TB d01 click 3: order=[Fern walk, Lake loop, Mill path, Ridge way] status="Fern walk is already first" focus=none (d01 focus: _ModalScopeState<dynamic> Focus Scope)

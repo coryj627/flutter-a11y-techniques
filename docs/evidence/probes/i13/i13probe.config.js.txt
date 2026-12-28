@@ -1,0 +1,14 @@
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const port = ports().app;
+export default defineConfig({
+  testDir: '.',
+  testMatch: /i13_probe\.spec\.js$/,
+  reporter: 'list',
+  workers: 4,
+  fullyParallel: true,
+  timeout: 240_000,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  webServer: webServer('build/i13_probe_web', port),
+});

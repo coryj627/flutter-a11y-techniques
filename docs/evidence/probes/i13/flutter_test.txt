@@ -1,0 +1,225 @@
+==== d01 android
+d01 android before: d01 focus: d01-fern-up
+d01 android Enter 1: d01 focus: d01-fern-up; d01 order: Lake loop, Fern walk, Mill path, Ridge way
+d01 android Enter 2: d01 focus: d01-fern-up; d01 order: Fern walk, Lake loop, Mill path, Ridge way
+d01 android Enter 3: d01 focus: d01-fern-up; d01 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d02 android
+d02 android before: d02 focus: d02-fern-up
+d02 android Enter 1: d02 focus: d02-fern-up; d02 order: Lake loop, Fern walk, Mill path, Ridge way
+d02 android Enter 2: d02 focus: d02-mill-down; d02 order: Fern walk, Lake loop, Mill path, Ridge way
+d02 android Enter 3: d02 focus: d02-mill-up; d02 order: Fern walk, Lake loop, Ridge way, Mill path
+==== d03 android
+d03 android before: d03 focus: d03-fern-up
+d03 android Enter 1: d03 focus: d03-lake-down; d03 order: Lake loop, Fern walk, Mill path, Ridge way
+d03 android Enter 2: d03 focus: FocusNode; d03 order: Fern walk, Lake loop, Mill path, Ridge way
+d03 android Enter 3: d03 focus: FocusNode; d03 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d04 android
+d04 android before: d04 focus: d04-fern-up
+d04 android Enter 1: d04 focus: d04-fern-up; d04 order: Lake loop, Fern walk, Mill path, Ridge way
+d04 android Enter 2: d04 focus: d04-fern-up; d04 order: Fern walk, Lake loop, Mill path, Ridge way
+d04 android Enter 3: d04 focus: d04-fern-up; d04 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d05 android
+d05 android before: d05 focus: d05-fern-up
+d05 android Enter 1: d05 focus: d05-fern-up; d05 order: Lake loop, Fern walk, Mill path, Ridge way
+d05 android Enter 2: d05 focus: d05-mill-down; d05 order: Fern walk, Lake loop, Mill path, Ridge way
+d05 android Enter 3: d05 focus: d05-mill-up; d05 order: Fern walk, Lake loop, Ridge way, Mill path
+==== d06 android
+d06 android before: d06 focus: d06-fern-up
+d06 android Enter 1: d06 focus: d06-fern-up; d06 order: Lake loop, Fern walk, Mill path, Ridge way
+d06 android Enter 2: d06 focus: d06-fern-up; d06 order: Fern walk, Lake loop, Mill path, Ridge way
+d06 android Enter 3: d06 focus: d06-fern-up; d06 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d07 android
+d07 android before: d07 focus: d07-down
+d07 android Enter 1: d07 focus: d07-down; d07 order: Mill path, Lake loop, Fern walk, Ridge way
+d07 android Enter 2: d07 focus: d07-down; d07 order: Mill path, Fern walk, Lake loop, Ridge way
+d07 android Enter 3: d07 focus: d07-down; d07 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d08 android
+d08 android before: d08 focus: d08-lake
+d08 android Enter 1: d08 focus: d08-lake; d08 order: Mill path, Fern walk | Ridge way, Lake loop
+d08 android Enter 2: d08 focus: d08-lake; d08 order: Mill path, Fern walk, Lake loop | Ridge way
+d08 android Enter 3: d08 focus: d08-lake; d08 order: Mill path, Fern walk | Ridge way, Lake loop
+==== d09 android
+d09 android before: d09 focus: d09-lake
+d09 android Enter 1: d09 focus: FocusNode; d09 order: Mill path, Fern walk | Ridge way, Lake loop
+d09 android Enter 2: d09 focus: FocusNode; d09 order: Mill path, Fern walk | Ridge way, Lake loop
+d09 android Enter 3: d09 focus: FocusNode; d09 order: Mill path, Fern walk | Ridge way, Lake loop
+==== d10 android
+==== d11 android
+d11 android before: d11 focus: d11-fern-up
+d11 android Enter 1: d11 focus: d11-fern-up; d11 order: Lake loop, Fern walk, Mill path, Ridge way
+d11 android Enter 2: d11 focus: d11-fern-up; d11 order: Fern walk, Lake loop, Mill path, Ridge way
+d11 android Enter 3: d11 focus: d11-fern-up; d11 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d12 android
+==== d13 android
+==== d14 android
+d14 android before: d14 focus: d14-fern-up
+d14 android Enter 1: d14 focus: d14-fern-up; d14 order: Lake loop, Fern walk, Mill path, Ridge way
+d14 android Enter 2: d14 focus: d14-fern-up; d14 order: Fern walk, Lake loop, Mill path, Ridge way
+d14 android Enter 3: d14 focus: d14-fern-up; d14 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d15 android
+d15 android before: d15 focus: d15-fern-up
+d15 android Enter 1: d15 focus: d15-lake-down; d15 order: Lake loop, Fern walk, Mill path, Ridge way
+d15 android Enter 2: d15 focus: FocusNode; d15 order: Fern walk, Lake loop, Mill path, Ridge way
+d15 android Enter 3: d15 focus: FocusNode; d15 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d16 android
+==== d17 android
+d17 android before: d17 focus: d17-fern-up
+d17 android Enter 1: d17 focus: d17-fern-up; d17 order: Lake loop, Fern walk, Mill path, Ridge way
+d17 android Enter 2: d17 focus: d17-fern-up; d17 order: Fern walk, Lake loop, Mill path, Ridge way
+d17 android Enter 3: d17 focus: d17-fern-up; d17 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d18 android
+d18 android before: d18 focus: d18-fern-up
+d18 android Enter 1: d18 focus: d18-fern-up; d18 order: Lake loop, Fern walk, Mill path, Ridge way
+d18 android Enter 2: d18 focus: d18-fern-up; d18 order: Fern walk, Lake loop, Mill path, Ridge way
+d18 android Enter 3: d18 focus: d18-fern-up; d18 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d19 android
+d19 android before: d19 focus: d19-down
+d19 android Enter 1: d19 focus: d19-down; d19 order: Mill path, Lake loop, Fern walk, Ridge way
+d19 android Enter 2: d19 focus: d19-down; d19 order: Mill path, Fern walk, Lake loop, Ridge way
+d19 android Enter 3: d19 focus: FocusNode; d19 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d20 android
+d20 android before: d20 focus: d20-down
+d20 android Enter 1: d20 focus: d20-down; d20 order: Mill path, Lake loop, Fern walk, Ridge way
+d20 android Enter 2: d20 focus: d20-down; d20 order: Mill path, Fern walk, Lake loop, Ridge way
+d20 android Enter 3: d20 focus: FocusNode; d20 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d21 android
+d21 android before: d21 focus: d21-down
+d21 android Enter 1: d21 focus: d21-down; d21 order: Mill path, Lake loop, Fern walk, Ridge way
+d21 android Enter 2: d21 focus: d21-down; d21 order: Mill path, Fern walk, Lake loop, Ridge way
+d21 android Enter 3: d21 focus: FocusNode; d21 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d22 android
+d22 android before: d22 focus: d22-move
+d22 android Enter 1: d22 focus: d22-move; d22 order: Mill path, Fern walk | Ridge way, Lake loop
+d22 android Enter 2: d22 focus: d22-move; d22 order: Mill path, Fern walk, Lake loop | Ridge way
+d22 android Enter 3: d22 focus: d22-move; d22 order: Mill path, Fern walk | Ridge way, Lake loop
+I13PROBE e01 focus: Root Focus Scope
+I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+==== e01 android
+I13PROBE e02 focus: Root Focus Scope
+I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+==== e02 android
+I13PROBE e03 focus: Root Focus Scope
+I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+==== e03 android
+I13PROBE e04 focus: Root Focus Scope
+I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+==== e04 android
+I13PROBE e05 focus: Root Focus Scope
+I13PROBE e05 focus: _ModalScopeState<dynamic> Focus Scope
+==== e05 android
+I13PROBE e06 focus: Root Focus Scope
+I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+==== e06 android
+==== d01 iOS
+d01 iOS before: d01 focus: d01-fern-up
+d01 iOS Enter 1: d01 focus: d01-fern-up; d01 order: Lake loop, Fern walk, Mill path, Ridge way
+d01 iOS Enter 2: d01 focus: d01-fern-up; d01 order: Fern walk, Lake loop, Mill path, Ridge way
+d01 iOS Enter 3: d01 focus: d01-fern-up; d01 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d02 iOS
+d02 iOS before: d02 focus: d02-fern-up
+d02 iOS Enter 1: d02 focus: d02-fern-up; d02 order: Lake loop, Fern walk, Mill path, Ridge way
+d02 iOS Enter 2: d02 focus: d02-mill-down; d02 order: Fern walk, Lake loop, Mill path, Ridge way
+d02 iOS Enter 3: d02 focus: d02-mill-up; d02 order: Fern walk, Lake loop, Ridge way, Mill path
+==== d03 iOS
+d03 iOS before: d03 focus: d03-fern-up
+d03 iOS Enter 1: d03 focus: d03-lake-down; d03 order: Lake loop, Fern walk, Mill path, Ridge way
+d03 iOS Enter 2: d03 focus: FocusNode; d03 order: Fern walk, Lake loop, Mill path, Ridge way
+d03 iOS Enter 3: d03 focus: FocusNode; d03 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d04 iOS
+d04 iOS before: d04 focus: d04-fern-up
+d04 iOS Enter 1: d04 focus: d04-fern-up; d04 order: Lake loop, Fern walk, Mill path, Ridge way
+d04 iOS Enter 2: d04 focus: d04-fern-up; d04 order: Fern walk, Lake loop, Mill path, Ridge way
+d04 iOS Enter 3: d04 focus: d04-fern-up; d04 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d05 iOS
+d05 iOS before: d05 focus: d05-fern-up
+d05 iOS Enter 1: d05 focus: d05-fern-up; d05 order: Lake loop, Fern walk, Mill path, Ridge way
+d05 iOS Enter 2: d05 focus: d05-mill-down; d05 order: Fern walk, Lake loop, Mill path, Ridge way
+d05 iOS Enter 3: d05 focus: d05-mill-up; d05 order: Fern walk, Lake loop, Ridge way, Mill path
+==== d06 iOS
+d06 iOS before: d06 focus: d06-fern-up
+d06 iOS Enter 1: d06 focus: d06-fern-up; d06 order: Lake loop, Fern walk, Mill path, Ridge way
+d06 iOS Enter 2: d06 focus: d06-fern-up; d06 order: Fern walk, Lake loop, Mill path, Ridge way
+d06 iOS Enter 3: d06 focus: d06-fern-up; d06 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d07 iOS
+d07 iOS before: d07 focus: d07-down
+d07 iOS Enter 1: d07 focus: d07-down; d07 order: Mill path, Lake loop, Fern walk, Ridge way
+d07 iOS Enter 2: d07 focus: d07-down; d07 order: Mill path, Fern walk, Lake loop, Ridge way
+d07 iOS Enter 3: d07 focus: d07-down; d07 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d08 iOS
+d08 iOS before: d08 focus: d08-lake
+d08 iOS Enter 1: d08 focus: d08-lake; d08 order: Mill path, Fern walk | Ridge way, Lake loop
+d08 iOS Enter 2: d08 focus: d08-lake; d08 order: Mill path, Fern walk, Lake loop | Ridge way
+d08 iOS Enter 3: d08 focus: d08-lake; d08 order: Mill path, Fern walk | Ridge way, Lake loop
+==== d09 iOS
+d09 iOS before: d09 focus: d09-lake
+d09 iOS Enter 1: d09 focus: FocusNode; d09 order: Mill path, Fern walk | Ridge way, Lake loop
+d09 iOS Enter 2: d09 focus: FocusNode; d09 order: Mill path, Fern walk | Ridge way, Lake loop
+d09 iOS Enter 3: d09 focus: FocusNode; d09 order: Mill path, Fern walk | Ridge way, Lake loop
+==== d10 iOS
+==== d11 iOS
+d11 iOS before: d11 focus: d11-fern-up
+d11 iOS Enter 1: d11 focus: d11-fern-up; d11 order: Lake loop, Fern walk, Mill path, Ridge way
+d11 iOS Enter 2: d11 focus: d11-fern-up; d11 order: Fern walk, Lake loop, Mill path, Ridge way
+d11 iOS Enter 3: d11 focus: d11-fern-up; d11 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d12 iOS
+==== d13 iOS
+==== d14 iOS
+d14 iOS before: d14 focus: d14-fern-up
+d14 iOS Enter 1: d14 focus: d14-fern-up; d14 order: Lake loop, Fern walk, Mill path, Ridge way
+d14 iOS Enter 2: d14 focus: d14-fern-up; d14 order: Fern walk, Lake loop, Mill path, Ridge way
+d14 iOS Enter 3: d14 focus: d14-fern-up; d14 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d15 iOS
+d15 iOS before: d15 focus: d15-fern-up
+d15 iOS Enter 1: d15 focus: d15-lake-down; d15 order: Lake loop, Fern walk, Mill path, Ridge way
+d15 iOS Enter 2: d15 focus: FocusNode; d15 order: Fern walk, Lake loop, Mill path, Ridge way
+d15 iOS Enter 3: d15 focus: FocusNode; d15 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d16 iOS
+==== d17 iOS
+d17 iOS before: d17 focus: d17-fern-up
+d17 iOS Enter 1: d17 focus: d17-fern-up; d17 order: Lake loop, Fern walk, Mill path, Ridge way
+d17 iOS Enter 2: d17 focus: d17-fern-up; d17 order: Fern walk, Lake loop, Mill path, Ridge way
+d17 iOS Enter 3: d17 focus: d17-fern-up; d17 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d18 iOS
+d18 iOS before: d18 focus: d18-fern-up
+d18 iOS Enter 1: d18 focus: d18-fern-up; d18 order: Lake loop, Fern walk, Mill path, Ridge way
+d18 iOS Enter 2: d18 focus: d18-fern-up; d18 order: Fern walk, Lake loop, Mill path, Ridge way
+d18 iOS Enter 3: d18 focus: d18-fern-up; d18 order: Fern walk, Lake loop, Mill path, Ridge way
+==== d19 iOS
+d19 iOS before: d19 focus: d19-down
+d19 iOS Enter 1: d19 focus: d19-down; d19 order: Mill path, Lake loop, Fern walk, Ridge way
+d19 iOS Enter 2: d19 focus: d19-down; d19 order: Mill path, Fern walk, Lake loop, Ridge way
+d19 iOS Enter 3: d19 focus: FocusNode; d19 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d20 iOS
+d20 iOS before: d20 focus: d20-down
+d20 iOS Enter 1: d20 focus: d20-down; d20 order: Mill path, Lake loop, Fern walk, Ridge way
+d20 iOS Enter 2: d20 focus: d20-down; d20 order: Mill path, Fern walk, Lake loop, Ridge way
+d20 iOS Enter 3: d20 focus: FocusNode; d20 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d21 iOS
+d21 iOS before: d21 focus: d21-down
+d21 iOS Enter 1: d21 focus: d21-down; d21 order: Mill path, Lake loop, Fern walk, Ridge way
+d21 iOS Enter 2: d21 focus: d21-down; d21 order: Mill path, Fern walk, Lake loop, Ridge way
+d21 iOS Enter 3: d21 focus: FocusNode; d21 order: Mill path, Fern walk, Ridge way, Lake loop
+==== d22 iOS
+d22 iOS before: d22 focus: d22-move
+d22 iOS Enter 1: d22 focus: d22-move; d22 order: Mill path, Fern walk | Ridge way, Lake loop
+d22 iOS Enter 2: d22 focus: d22-move; d22 order: Mill path, Fern walk, Lake loop | Ridge way
+d22 iOS Enter 3: d22 focus: d22-move; d22 order: Mill path, Fern walk | Ridge way, Lake loop
+I13PROBE e01 focus: Root Focus Scope
+I13PROBE e01 focus: _ModalScopeState<dynamic> Focus Scope
+==== e01 iOS
+I13PROBE e02 focus: Root Focus Scope
+I13PROBE e02 focus: _ModalScopeState<dynamic> Focus Scope
+==== e02 iOS
+I13PROBE e03 focus: Root Focus Scope
+I13PROBE e03 focus: _ModalScopeState<dynamic> Focus Scope
+==== e03 iOS
+I13PROBE e04 focus: Root Focus Scope
+I13PROBE e04 focus: _ModalScopeState<dynamic> Focus Scope
+==== e04 iOS
+I13PROBE e05 focus: Root Focus Scope
+I13PROBE e05 focus: _ModalScopeState<dynamic> Focus Scope
+==== e05 iOS
+I13PROBE e06 focus: Root Focus Scope
+I13PROBE e06 focus: _ModalScopeState<dynamic> Focus Scope
+==== e06 iOS
+00:02 +52 -4: Some tests failed.

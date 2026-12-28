@@ -1,0 +1,259 @@
+// I13 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i13/ProbeI13Test.kt.txt). Runs against lib/probe.dart.
+// tree: the nodes of the rows. actions: the list's own custom actions, and
+// Dismissible's scroll actions. keys: where keyboard focus is after a
+// button that moves its row, and what a second Enter moves. drag: the drag,
+// with a control that must do nothing. talkBack: what TalkBack says and
+// where its focus is after an action.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeI13Test : TechniqueTest("I13") {
+    private val tag = "I13PROBE"
+    private val trails = listOf("Lake loop", "Mill path", "Fern walk", "Ridge way")
+
+    private fun say(s: String) = Log.i(tag, s.replace("\n", "\\n"))
+
+    private fun launch(id: String) {
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$id"))
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$id-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_500)
+    }
+
+    private fun collect(n: AccessibilityNodeInfo?, depth: Int, out: MutableList<Pair<Int, AccessibilityNodeInfo>>) {
+        if (n == null) return
+        out.add(depth to n)
+        for (i in 0 until n.childCount) collect(n.getChild(i), depth + 1, out)
+    }
+
+    private fun nodes(): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, 0, out)
+        return out
+    }
+
+    private fun label(n: AccessibilityNodeInfo) = n.name().ifEmpty { n.text?.toString().orEmpty() }
+        .ifEmpty { n.tooltipText?.toString().orEmpty() }
+
+    private fun top(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }
+
+    private fun row(trail: String) = nodes().map { it.second }.firstOrNull { label(it) == trail }
+
+    private fun order() = trails.mapNotNull { t -> row(t)?.let { t to top(it).top } }.sortedBy { it.second }
+        .joinToString(", ") { it.first }
+
+    private fun line(id: String, suffix: String) =
+        nodes().map { it.second }.lastOrNull { it.viewIdResourceName?.endsWith(suffix) == true }?.let { label(it) } ?: "?"
+
+    private fun focused(): String = nodes().map { it.second }
+        .filter { it.isFocused && (label(it).isNotEmpty()) }.joinToString("+") { label(it) }.ifEmpty { "none" }
+
+    private fun a11yFocused(): String = nodes().map { it.second }.firstOrNull { it.isAccessibilityFocused }
+        ?.let { "\"${label(it)}\" ${it.type()} ${top(it).toShortString()}" } ?: "none"
+
+    private fun state(id: String) =
+        "order=[${order()}] status=\"${line(id, "-status")}\" focus=${focused()} (${line(id, "-focus")})"
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val actions = n.actionList.joinToString(",") { a -> if (a.label != null) "\"${a.label}\"" else a.id.toString() }
+        return "\"${label(n)}\" ${n.type()} id=${n.viewIdResourceName ?: "-"} checkable=${n.isCheckable} " +
+            "checked=${n.isChecked} clickable=${n.isClickable} enabled=${n.isEnabled} ${top(n).toShortString()} [$actions]"
+    }
+
+    @Test
+    fun tree() {
+        for (id in listOf("d10", "d14", "d19", "d20", "e01", "e02", "e03", "e04", "e05", "e06")) {
+            launch(id)
+            say("==== $id")
+            for ((d, n) in nodes()) if (label(n).isNotEmpty() || n.actionList.any { it.label != null }) {
+                say("$id ${"  ".repeat(d)}${describe(n)}")
+            }
+        }
+    }
+
+    private fun custom(n: AccessibilityNodeInfo?, name: String): Boolean {
+        val a = n?.actionList?.firstOrNull { it.label?.toString() == name } ?: return false
+        return n.performAction(a.id)
+    }
+
+    @Test
+    fun actions() {
+        for (id in listOf("d10", "e01", "e02", "e04")) {
+            launch(id)
+            for (name in listOf("Move down", "Move to the end", "Move up", "Move to the start")) {
+                val ok = custom(row("Lake loop"), name)
+                Thread.sleep(1_500)
+                say("$id Lake loop \"$name\" returned $ok: ${state(id)}")
+            }
+        }
+        for (id in listOf("d12", "d13")) {
+            for (a in listOf(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT,
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT,
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD,
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)) {
+                launch(id)
+                val n = row("Mill path")
+                val had = n?.actionList?.contains(a)
+                val ok = n?.performAction(a.id)
+                Thread.sleep(2_000)
+                say("$id Mill path action ${a.id} listed=$had returned $ok: ${state(id)}")
+            }
+        }
+    }
+
+    private fun key(name: String) {
+        device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(900)
+    }
+
+    private fun tabTo(id: String, name: String): Boolean {
+        for (i in 0 until 16) {
+            if (focused() == name) return true
+            key("TAB")
+        }
+        return focused() == name
+    }
+
+    @Test
+    fun keys() {
+        for ((id, names) in listOf(
+            "d01" to listOf("Move Fern walk up", "Move Lake loop down"),
+            "d02" to listOf("Move Fern walk up"),
+            "e06" to listOf("Move Fern walk up", "Move Lake loop down", "Move Ridge way up"),
+            "e01" to listOf("Move Lake loop down"),
+            "e02" to listOf("Move Lake loop down"),
+            "e03" to listOf("Move Lake loop to Saturday"),
+            "d08" to listOf("Move Lake loop to Saturday"),
+        )) for (name in names) {
+            launch(id)
+            say("$id tab to \"$name\": ${tabTo(id, name)}; ${state(id)}")
+            for (n in 1..4) {
+                key("ENTER")
+                say("$id \"$name\" Enter $n: ${state(id)}")
+            }
+        }
+        for (id in listOf("e01", "e02", "e03", "e04", "e05", "e06")) {
+            launch(id)
+            val stops = mutableListOf<String>()
+            for (i in 0 until 14) { key("TAB"); stops.add(focused()) }
+            say("$id Tab stops: ${stops.joinToString(" -> ")}")
+        }
+    }
+
+    @Test
+    fun drag() {
+        fun go(id: String, what: String, trail: String, x: (Rect) -> Int, rows: Double, long: Boolean) {
+            launch(id)
+            val r = top(row(trail)!!)
+            val h = (r.height() * rows).toInt()
+            if (long) device.drag(x(r), r.centerY(), x(r), r.centerY() + h, 60)
+            else device.swipe(x(r), r.centerY(), x(r), r.centerY() + h, 60)
+            Thread.sleep(2_000)
+            say("$id $what: ${state(id)}")
+        }
+        val w = device.displayWidth
+        for (id in listOf("e01", "e02", "e06")) {
+            val handle: (Rect) -> Int = if (id == "e06") { r -> r.left + 60 } else { r -> r.right - 60 }
+            go(id, "swipe from the handle", "Lake loop", handle, 1.3, false)
+            go(id, "control: swipe from the middle of the row", "Lake loop", { w / 2 }, 1.3, false)
+            go(id, "control: long press and drag from the middle of the row", "Lake loop", { w / 2 }, 1.3, true)
+        }
+        go("e04", "long press and drag", "Lake loop", { w / 2 }, 1.3, true)
+        go("e04", "control: swipe", "Lake loop", { w / 2 }, 1.3, false)
+        for (id in listOf("e03", "e05")) {
+            for (from in listOf("handle", "control: title")) {
+                launch(id)
+                val r = top(row("Lake loop")!!)
+                val t = top(row("Ridge way")!!)
+                val x = if (from == "handle") w - 110 else r.left + r.width() / 2
+                device.swipe(x, r.centerY(), x, t.centerY(), 60)
+                Thread.sleep(2_000)
+                say("$id drag from the $from to Saturday: ${state(id)}")
+            }
+        }
+    }
+
+    private fun step(marker: String, millis: Long = 6_000, action: () -> Unit) {
+        Log.i(talkBackTag, "FOCUS i13-$marker")
+        action()
+        Thread.sleep(millis)
+        say("TB $marker: TalkBack's focus on ${a11yFocused()}")
+    }
+
+    private fun find(what: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
+        val end = System.currentTimeMillis() + 8_000
+        while (System.currentTimeMillis() < end) {
+            nodes().map { it.second }.firstOrNull(what)?.let { return it }
+            Thread.sleep(250)
+        }
+        throw AssertionError("not found")
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        // The rows, and an unnamed node that holds the actions.
+        for (id in listOf("d19", "e01", "e02", "e03", "e04", "e06")) {
+            launch(id)
+            Thread.sleep(7_000)
+            for (t in listOf("Lake loop", "Mill path")) {
+                step("$id-row-${t.take(4)}") { talkBackFocus(t) { find { label(it) == t } } }
+            }
+            if (id == "d19") step("d19-outer") {
+                try {
+                    talkBackFocus("outer") {
+                        find { label(it).isEmpty() && it.actionList.any { a -> a.label == "Move up" } }
+                    }
+                } catch (e: AssertionError) { say("TB d19 outer: focus refused") }
+            }
+            // Next item, by TalkBack's keyboard shortcut and by a swipe.
+            step("$id-first") { talkBackFocus("Lake loop") { find { label(it) == "Lake loop" } } }
+            for (n in 1..3) step("$id-altright$n", 3_000) { device.executeShellCommand("input keycombination 57 22") }
+            for (n in 1..3) step("$id-swipe$n", 3_000) { device.executeShellCommand("input swipe 300 1300 800 1300 80") }
+            Log.i(talkBackTag, "END $id")
+        }
+        // A list's own action on the row that has TalkBack's focus. Control:
+        // the same node's click action, which moves nothing.
+        for (id in listOf("e04", "e01", "e02")) for (t in listOf("Lake loop", "Mill path")) {
+            launch(id)
+            Thread.sleep(7_000)
+            val s = "$id-action-${t.take(4)}"
+            step("$s-on") { talkBackFocus(t) { find { label(it) == t } } }
+            if (id != "e04") step("$s-click") { find { label(it) == t }.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+            step("$s-move") { say("$s returned ${custom(find { label(it) == t }, "Move down")}") }
+            say("TB $s: ${state(id)}")
+            Log.i(talkBackTag, "END $s")
+        }
+        // The click action, as a double tap does, on a move button.
+        for ((id, name) in listOf("e01" to "Move Lake loop down", "e02" to "Move Lake loop down",
+            "e03" to "Move Lake loop to Saturday", "e06" to "Move Fern walk up", "d01" to "Move Fern walk up")) {
+            launch(id)
+            Thread.sleep(7_000)
+            step("$id-button-on") { talkBackFocus(name) { find { label(it) == name } } }
+            for (n in 1..3) {
+                step("$id-button-click$n") {
+                    say("$id click returned " + find { label(it).startsWith(name.substringBefore(" to ")) }
+                        .performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                }
+                say("TB $id click $n: ${state(id)}")
+            }
+            Log.i(talkBackTag, "END $id-button")
+        }
+    }
+}

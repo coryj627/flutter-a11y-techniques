@@ -1,0 +1,101 @@
+
+Running 1 test using 1 worker
+
+I13PROBE d10 aria
+- group:
+  - button "Before d10"
+  - group: Lake loop Mill path Fern walk Ridge way
+  - button "After d10"
+  - text: "Nothing moved yet d10 order: Lake loop, Mill path, Fern walk, Ridge way d10 focus: minified:io d10 presses:"
+I13PROBE d10 Tab stops: button:Before d10 -> button:After d10 -> BODY:
+  
+  
+
+
+flutter typography measurementB -> FLUTTER-VIEW:Before d10Lake loopMill pathFern walkRid -> button:Before d10 -> button:After d10 -> BODY:
+  
+  
+
+
+flutter typography measurementB -> FLUTTER-VIEW:Before d10Lake loopMill pathFern walkRid -> button:Before d10
+I13PROBE d19 aria
+- group:
+  - button "Before d19"
+  - radiogroup:
+    - group:
+      - radio "Lake loop" [checked]
+      - radio "Mill path"
+      - radio "Fern walk"
+      - radio "Ridge way"
+  - button "Move up" [disabled]
+  - button "Move down"
+  - button "After d19"
+  - text: "Nothing moved yet d19 order: Lake loop, Mill path, Fern walk, Ridge way d19 focus: minified:io d19 presses:"
+I13PROBE d19 Tab stops: button:Before d19 -> radio:Lake loop -> button:Move down -> button:After d19 -> BODY:
+  
+  
+
+
+flutter typography measurementB -> FLUTTER-VIEW:Before d19Move upMove downAfter d19Nothi -> button:Before d19 -> radio:Lake loop -> button:Move down
+I13PROBE d20 aria
+- group:
+  - button "Before d20"
+  - radiogroup:
+    - group:
+      - group "Lake loop":
+        - radio [checked]
+      - group "Mill path":
+        - radio
+      - group "Fern walk":
+        - radio
+      - group "Ridge way":
+        - radio
+  - button "Move up" [disabled]
+  - button "Move down"
+  - button "After d20"
+  - text: "Nothing moved yet d20 order: Lake loop, Mill path, Fern walk, Ridge way d20 focus: minified:io d20 presses:"
+I13PROBE d20 Tab stops: button:Before d20 -> radio: -> button:Move down -> button:After d20 -> BODY:
+  
+  
+
+
+flutter typography measurementB -> FLUTTER-VIEW:Before d20Move upMove downAfter d20Nothi -> button:Before d20 -> radio: -> button:Move down
+I13PROBE d21 aria
+- group:
+  - button "Before d21"
+  - radiogroup:
+    - group:
+      - radio "Lake loop" [checked]
+      - radio "Mill path"
+      - radio "Fern walk"
+      - radio "Ridge way"
+  - button "Move up"
+  - button "Move down"
+  - button "After d21"
+  - text: "Nothing moved yet d21 order: Lake loop, Mill path, Fern walk, Ridge way d21 focus: minified:io d21 presses:"
+I13PROBE d21 Tab stops: button:Before d21 -> radio:Lake loop -> button:Move down -> button:After d21 -> BODY:
+  
+  
+
+
+flutter typography measurementB -> FLUTTER-VIEW:Before d21Move upMove downAfter d21Nothi -> button:Before d21 -> radio:Lake loop -> button:Move down
+I13PROBE d22 aria
+- group:
+  - button "Before d22"
+  - radiogroup "Ideas Saturday":
+    - radio "Lake loop" [checked]
+    - radio "Mill path"
+    - radio "Fern walk"
+    - radio "Ridge way"
+  - button "Move Lake loop to Saturday"
+  - button "After d22"
+  - text: "Nothing moved yet d22 order: Lake loop, Mill path, Fern walk | Ridge way d22 focus: minified:io d22 presses:"
+I13PROBE d22 Tab stops: button:Before d22 -> radio:Lake loop -> button:Move Lake loop to Saturday -> button:After d22 -> BODY:
+  
+  
+
+
+flutter typography measurementB -> FLUTTER-VIEW:Before d22Move Lake loop to SaturdayAfte -> button:Before d22 -> radio:Lake loop -> button:Move Lake loop to Saturday
+  ✓  1 i13_probe.spec.js:140:1 › rows in the page (11.9s)
+
+  1 passed (12.3s)

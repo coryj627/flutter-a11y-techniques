@@ -1,0 +1,75 @@
+// I13 probe (kept as docs/evidence/probes/i13/probe_test.dart.txt): the
+// semantics nodes of a row and its buttons before and after a move, and
+// where Flutter's keyboard focus goes.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+String nodes(WidgetTester t) {
+  final out = StringBuffer();
+  void visit(SemanticsNode n, int depth) {
+    final d = n.getSemanticsData();
+    final actions = [
+      for (final a in SemanticsAction.values)
+        if (a != SemanticsAction.customAction && d.hasAction(a)) a.name,
+      for (final id in d.customSemanticsActionIds ?? const <int>[])
+        '"${CustomSemanticsAction.getAction(id)?.label}"',
+    ];
+    final flags = d.flagsCollection.toStrings();
+    final r = n.rect;
+    if (d.label.isNotEmpty || d.tooltip.isNotEmpty || actions.isNotEmpty) {
+      out.writeln(
+        '${'  ' * depth}#${n.id} "${d.label}"${d.tooltip.isEmpty ? '' : ' tooltip="${d.tooltip}"'} ${r.width.round()}x${r.height.round()} $flags $actions',
+      );
+    }
+    if (n.mergeAllDescendantsIntoThisNode) return;
+    n.debugListChildrenInOrder(DebugSemanticsDumpOrder.traversalOrder).forEach((c) => visit(c, depth + 1));
+  }
+  visit(t.binding.pipelineOwner.semanticsOwner?.rootSemanticsNode ?? t.binding.rootPipelineOwner.semanticsOwner!.rootSemanticsNode!, 0);
+  return out.toString();
+}
+
+String text(WidgetTester t, String id) =>
+    t.widget<Text>(find.textContaining('$id focus:')).data!;
+String orderOf(WidgetTester t, String id) =>
+    t.widget<Text>(find.textContaining('$id order:')).data!;
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('$id ${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(MaterialApp(home: FixtureScreen(id: id)));
+        await tester.pumpAndSettle();
+        debugPrint('==== $id ${platform.name}\n${nodes(tester)}');
+        final button = {
+          'd07': 'down', 'd19': 'down', 'd20': 'down', 'd21': 'down', 'd22': 'move',
+          'd08': 'lake', 'd09': 'lake',
+        }[id] ?? 'fern-up';
+        final target = find.byKey(ValueKey('$id-$button'));
+        if (target.evaluate().isNotEmpty) {
+          for (var i = 0; i < 16 && !text(tester, id).endsWith('$id-$button'); i++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await tester.pumpAndSettle();
+          }
+          debugPrint('$id ${platform.name} before: ${text(tester, id)}');
+          for (var n = 1; n <= 3; n++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+            await tester.pumpAndSettle();
+            debugPrint('$id ${platform.name} Enter $n: ${text(tester, id)}; ${orderOf(tester, id)}');
+            if (n == 1) debugPrint('after one move\n${nodes(tester)}');
+          }
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

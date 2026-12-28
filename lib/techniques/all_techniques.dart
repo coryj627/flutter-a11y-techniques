@@ -45,6 +45,7 @@ import 'i04_keyboard_actions/i04_keyboard_actions.dart';
 import 'i07_adjustable/i07_adjustable.dart';
 import 'i08_dismiss_and_escape/i08_dismiss_and_escape.dart';
 import 'i12_announcements/i12_announcements.dart';
+import 'i13_drag_and_drop_alternatives/i13_drag_and_drop_alternatives.dart';
 import 'i14_scrolling_regions/i14_scrolling_regions.dart';
 import 'i15_navigation_structure/i15_navigation_structure.dart';
 import 'i16_breadcrumb/i16_breadcrumb.dart';
@@ -123,6 +124,7 @@ final List<Technique> allTechniques = [
   i07Adjustable,
   i08DismissAndEscape,
   i12Announcements,
+  i13DragAndDropAlternatives,
   i14ScrollingRegions,
   i15NavigationStructure,
   i16Breadcrumb,
