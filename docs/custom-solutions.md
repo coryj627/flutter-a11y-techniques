@@ -873,7 +873,7 @@ border, not a control.
 | --- | --- | --- | --- | --- | --- |
 | `good-wrap` | Nothing: the tags in a `Wrap(spacing:, runSpacing:)` | `Wrap` | none | R1, R2: Understanding 1.4.10, iOS: Responsive Layouts | not custom |
 | `good-expanded` | Nothing: the line in `Expanded` beside the icon in a `Row` | `Row`, `Expanded` | none | R1, R4: Understanding 1.4.10, iOS: Responsive Layouts, Android View: Text Resizing and Reflow | not custom |
-| `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)` | `DataTable`, `SingleChildScrollView` | none | R1, R2: Understanding 1.4.10 (its exception for data tables) | not custom |
+| `good-scrolling-table` | Nothing: a `DataTable` in a `SingleChildScrollView(scrollDirection: Axis.horizontal)`, and two `TextButton`s that move its `ScrollController` | `DataTable`, `SingleChildScrollView`, `ScrollController`, `TextButton` | No scroll view takes keyboard focus ([FL-820](flutter-limitations.md#fl-820)): the buttons call the documented `ScrollController.jumpTo`; a faint focus tint on a `TextButton` ([FL-430](flutter-limitations.md#fl-430)), filled with its `style` | R1, R2: Understanding 1.4.10 (its exception for data tables); R7: WCAG 2.1.1 | not custom |
 | `good-navigation-by-width` | Nothing: a `LayoutBuilder` chooses a `NavigationBar` below 600 logical pixels and a `NavigationRail` from 600 | `LayoutBuilder`, `NavigationBar`, `NavigationRail` | none | R1, R3: Android Compose: Adaptive Layouts, Flutter docs: Adaptive and responsive design | not custom |
 | `good-text-spacing` | Nothing: a `Text` with no fixed height | `Text` | none | R5, R6: Understanding 1.4.12, Android View: Text Resizing and Reflow | not custom |
 

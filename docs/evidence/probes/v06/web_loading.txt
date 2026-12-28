@@ -1,0 +1,32 @@
+== chromium fast goto
+22 ""
+221 "- button \"Enable accessibility\""
+514 EXPECTED
+== chromium fast reload
+14 ""
+103 "- button \"Enable accessibility\""
+222 EXPECTED
+== chromium slow goto
+423 ""
+1431 "- button \"Enable accessibility\""
+2525 EXPECTED
+== chromium slow reload
+427 ""
+1326 "- button \"Enable accessibility\""
+2295 EXPECTED
+== webkit fast goto
+95 ""
+260 "- button \"Enable accessibility\""
+472 EXPECTED
+== webkit fast reload
+56 ""
+93 "- button \"Enable accessibility\""
+214 EXPECTED
+== webkit slow goto
+430 ""
+1412 "- button \"Enable accessibility\""
+2372 EXPECTED
+== webkit slow reload
+424 ""
+1337 "- button \"Enable accessibility\""
+2199 EXPECTED
