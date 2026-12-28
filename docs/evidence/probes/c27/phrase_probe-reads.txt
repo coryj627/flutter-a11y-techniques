@@ -1,0 +1,2778 @@
+the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:14 up 26 days, 16:30, 1 user, load averages: 4.25 5.62 6.28; bare osascript 40, 39, 40, 39, 40 ms
+
+
+C27 session 1, focus on Back: before the walk
+  sent 2026-12-25T16:14:28.079Z, returned after 3 ms, next command at 5930
+  listener: words 150-1440, words 1491-1596, words 1648-1744, words 1795-1886, empty 3125-3218, help 3560-3661
+  handed to the walk: nothing
+  its reads: 31, 0 more failed; 96 ms in the middle, slowest 1290 ms, begin of one to end of the next at most 1446 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+      -2 DOM focusout FLT-SEMANTICS
+      -2 DOM focusin FLUTTER-VIEW
+    read -1-99 (empty)
+    COMMAND focus on Back, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin FLT-SEMANTICS
+    read 150-1440 (other speech, 20 characters)
+    read 1491-1596 (other speech, 147 characters)
+    read 1648-1744 "Back Back"
+    read 1795-1886 "Back"
+    read 1936-2029 =
+    read 2081-2174 =
+    read 2226-2332 =
+    read 2383-2476 =
+    read 2527-2631 =
+    read 2682-2776 =
+    read 2828-2920 =
+    read 2971-3073 =
+    read 3125-3218 (empty)
+    read 3268-3365 =
+    read 3416-3511 =
+    read 3560-3661 "You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3713-3803 =
+    read 3855-3953 =
+    read 4004-4096 =
+    read 4148-4242 =
+    read 4293-4401 =
+    read 4452-4546 =
+    read 4598-4700 =
+    read 4752-4847 =
+    read 4899-5007 =
+    read 5059-5155 =
+    read 5205-5299 =
+    read 5350-5455 =
+    read 5506-5612 =
+    read 5663-5769 =
+    read 5821-5929 =
+
+C27 session 1, next to title: words heard
+  sent 2026-12-25T16:14:34.009Z, returned after 93 ms, next command at 3440
+  listener: words 52-143, help 2899-2991
+  handed to the walk: words 143, help 2991
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 111 ms, begin of one to end of the next at most 267 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2959--2857 "Back"
+    read -2805--2712 (empty)
+    read -2662--2565 =
+    read -2514--2419 =
+    read -2370--2269 "You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -2217--2127 =
+    read -2075--1977 =
+    read -1926--1834 =
+    read -1782--1688 =
+    read -1637--1529 =
+    read -1478--1384 =
+    read -1332--1230 =
+    read -1178--1083 =
+    read -1031--923 =
+    read -871--775 =
+    read -725--631 =
+    read -580--475 =
+    read -424--318 =
+    read -267--161 =
+    read -109--1 =
+    COMMAND next to title, returned at 93
+    read 52-143 "heading level 1 Two lines told apart by shape"
+      handed on 143, row title: "heading level 1 Two lines told apart by shape"
+    read 194-291 =
+    read 343-438 =
+    read 489-582 =
+    read 633-735 =
+    read 786-879 =
+    read 930-1035 =
+    read 1086-1197 =
+    read 1247-1351 =
+    read 1402-1508 =
+    read 1559-1654 =
+    read 1705-1802 =
+    read 1853-1944 =
+    read 1995-2088 =
+    read 2139-2235 =
+    read 2286-2395 =
+    read 2447-2542 =
+    read 2593-2700 =
+    read 2752-2847 =
+    read 2899-2991 "You are currently on a heading level 1, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 2991, row title: "You are currently on a heading level 1, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3042-3141 =
+    read 3193-3289 =
+    read 3341-3440 =
+
+C27 session 1, next to about: words heard
+  sent 2026-12-25T16:14:37.449Z, returned after 97 ms, next command at 3403
+  listener: words 52-141, help 3018-3116
+  handed to the walk: words 141, help 3116
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 108 ms, begin of one to end of the next at most 261 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2951--2858 "heading level 1 Two lines told apart by shape"
+    read -2807--2705 =
+    read -2654--2561 =
+    read -2510--2405 =
+    read -2354--2243 =
+    read -2193--2089 =
+    read -2038--1932 =
+    read -1881--1786 =
+    read -1735--1638 =
+    read -1587--1496 =
+    read -1445--1352 =
+    read -1301--1205 =
+    read -1154--1045 =
+    read -993--898 =
+    read -847--740 =
+    read -688--593 =
+    read -541--449 "You are currently on a heading level 1, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -398--299 =
+    read -247--151 =
+    read -99-0 =
+    COMMAND next to about, returned at 97
+    read 52-141 "Good example for Charts. Widgets layer."
+      handed on 141, row about: "Good example for Charts. Widgets layer."
+    read 193-286 =
+    read 337-442 =
+    read 493-584 =
+    read 636-738 =
+    read 790-883 =
+    read 934-1024 =
+    read 1076-1176 =
+    read 1227-1320 =
+    read 1371-1479 =
+    read 1531-1632 =
+    read 1684-1789 =
+    read 1840-1933 =
+    read 1985-2078 =
+    read 2129-2225 =
+    read 2276-2372 =
+    read 2423-2519 =
+    read 2571-2675 =
+    read 2725-2820 =
+    read 2871-2967 =
+    read 3018-3116 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3116, row about: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3166-3263 =
+    read 3314-3403 =
+
+C27 session 1, next to example: words heard
+  sent 2026-12-25T16:14:40.852Z, returned after 103 ms, next command at 3395
+  listener: words 51-142, help 2257-2361
+  handed to the walk: words 142, help 2361
+  its reads: 23, 0 more failed; 93 ms in the middle, slowest 113 ms, begin of one to end of the next at most 270 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2910--2819 =
+    read -2767--2665 =
+    read -2613--2520 =
+    read -2469--2379 =
+    read -2327--2227 =
+    read -2176--2083 =
+    read -2032--1924 =
+    read -1872--1771 =
+    read -1719--1614 =
+    read -1563--1470 =
+    read -1418--1325 =
+    read -1274--1178 =
+    read -1127--1031 =
+    read -980--884 =
+    read -832--728 =
+    read -678--583 =
+    read -532--436 =
+    read -385--287 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -237--140 =
+    read -89-0 =
+    COMMAND next to example, returned at 103
+    read 51-142 "heading level 2 Example"
+      handed on 142, row example: "heading level 2 Example"
+    read 193-287 =
+    read 339-429 =
+    read 481-587 =
+    read 639-727 =
+    read 779-872 =
+    read 924-1037 =
+    read 1089-1194 =
+    read 1245-1342 =
+    read 1393-1485 =
+    read 1536-1627 =
+    read 1679-1775 =
+    read 1826-1918 =
+    read 1970-2061 =
+    read 2111-2206 =
+    read 2257-2361 "You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 2361, row example: "You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 2413-2508 =
+    read 2559-2652 =
+    read 2704-2793 =
+    read 2845-2938 =
+    read 2990-3080 =
+    read 3132-3245 =
+    read 3295-3395 =
+
+C27 session 1, next to chart: words heard
+  sent 2026-12-25T16:14:44.247Z, returned after 88 ms, next command at 3628
+  listener: words 52-147, help 2407-2530
+  handed to the walk: words 147, help 2530
+  its reads: 24, 0 more failed; 95 ms in the middle, slowest 138 ms, begin of one to end of the next at most 293 ms
+  fast reader: help 3614-3621; 2 reads, 0 failed, at most 7 ms apart
+    read -2914--2808 =
+    read -2756--2668 =
+    read -2616--2523 =
+    read -2471--2358 =
+    read -2306--2201 =
+    read -2150--2053 =
+    read -2002--1910 =
+    read -1859--1768 =
+    read -1716--1620 =
+    read -1569--1477 =
+    read -1425--1334 =
+    read -1284--1189 =
+    read -1138--1034 "You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -982--887 =
+    read -836--743 =
+    read -691--602 =
+    read -550--457 =
+    read -405--315 =
+    read -263--150 =
+    read -100-0 =
+    COMMAND next to chart, returned at 88
+    read 52-147 "Orders, this year and last year"
+      handed on 147, row chart: "Orders, this year and last year"
+    read 199-305 =
+    read 356-449 =
+    read 500-595 =
+    read 646-743 =
+    read 794-888 =
+    read 940-1045 =
+    read 1096-1188 =
+    read 1240-1335 =
+    read 1386-1478 =
+    read 1530-1623 =
+    read 1674-1767 =
+    read 1819-1914 =
+    read 1965-2060 =
+    read 2111-2207 =
+    read 2257-2355 =
+    read 2407-2530 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 2530, row chart: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 2581-2686 =
+    read 2736-2828 =
+    read 2879-2990 =
+    read 3040-3134 =
+    read 3186-3283 =
+      3284 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:14 up 26 days, 16:30, 1 user, load averages: 4.11 5.50 6.22; bare osascript 36, 40, 42, 39, 39 ms
+    read 3335-3439 =
+    read 3490-3628 =
+      fast 3614 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+
+C27 session 1, next to q1: words heard
+  sent 2026-12-25T16:14:47.875Z, returned after 98 ms, next command at 3399
+  listener: words 51-134
+  handed to the walk: words 134
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 109 ms, begin of one to end of the next at most 264 ms
+  fast reader: words 127-3398; 491 reads, 0 failed, at most 62 ms apart
+    read -2982--2885 "Orders, this year and last year"
+    read -2834--2740 =
+    read -2688--2583 =
+    read -2532--2440 =
+    read -2388--2293 =
+    read -2242--2150 =
+    read -2098--2005 =
+    read -1954--1861 =
+    read -1809--1714 =
+    read -1663--1568 =
+    read -1517--1421 =
+    read -1371--1273 =
+    read -1221--1098 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -1047--942 =
+    read -892--800 =
+    read -749--638 =
+    read -588--494 =
+    read -442--345 =
+      -344 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:14 up 26 days, 16:30, 1 user, load averages: 4.11 5.50 6.22; bare osascript 36, 40, 42, 39, 39 ms
+    read -293--189 =
+    read -138-0 =
+      fast -14 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    COMMAND next to q1, returned at 98
+    read 51-134 "Q1, this year 20, last year 45 orders"
+      fast 127 "Q1, this year 20, last year 45 orders"
+      handed on 134, row q1: "Q1, this year 20, last year 45 orders"
+    read 186-276 =
+    read 326-420 =
+    read 472-577 =
+    read 628-722 =
+    read 773-869 =
+    read 920-1003 =
+    read 1054-1160 =
+    read 1210-1305 =
+    read 1356-1460 =
+    read 1511-1605 =
+    read 1655-1750 =
+    read 1801-1890 =
+    read 1940-2031 =
+    read 2082-2187 =
+    read 2236-2340 =
+    read 2391-2498 =
+    read 2549-2655 =
+    read 2707-2813 =
+    read 2865-2957 =
+    read 3008-3117 =
+    read 3167-3259 =
+    read 3310-3399 =
+
+C27 session 1, present, fast reader: next to q2: words heard
+  sent 2026-12-25T16:14:51.274Z, returned after 95 ms, next command at 4143
+  listener: words 51-142, help 3579-3692
+  handed to the walk: words 142, late help 3692
+  its reads: 28, 0 more failed; 95 ms in the middle, slowest 113 ms, begin of one to end of the next at most 267 ms
+  fast reader: words 120-3600, help 3608-3789, help 4063-4137; 571 reads, 0 failed, at most 274 ms apart
+    read -2927--2822 =
+    read -2771--2677 =
+    read -2626--2530 =
+    read -2479--2396 =
+    read -2345--2239 =
+    read -2189--2094 =
+    read -2043--1939 =
+    read -1888--1794 =
+    read -1744--1649 =
+    read -1598--1509 =
+    read -1459--1368 =
+    read -1317--1212 =
+    read -1163--1059 =
+    read -1008--901 =
+    read -850--744 =
+    read -692--586 =
+    read -534--442 =
+    read -391--282 =
+    read -232--140 =
+    read -89-0 =
+    COMMAND present, fast reader: next to q2, returned at 95
+    read 51-142 "Q2, this year 35, last year 15 orders"
+      fast 120 "Q2, this year 35, last year 15 orders"
+      handed on 142, row q2: "Q2, this year 35, last year 15 orders"
+    read 193-298 =
+    read 349-455 =
+    read 506-608 =
+    read 659-753 =
+    read 804-896 =
+    read 946-1039 =
+    read 1089-1185 =
+    read 1236-1331 =
+    read 1383-1473 =
+    read 1523-1614 =
+    read 1664-1763 =
+    read 1815-1907 =
+    read 1958-2050 =
+    read 2100-2204 =
+    read 2254-2356 =
+    read 2407-2494 =
+    read 2545-2650 =
+    read 2701-2793 =
+    read 2844-2948 =
+    read 2999-3089 =
+    read 3139-3232 =
+    read 3283-3378 =
+    read 3428-3528 =
+    read 3579-3692 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3608 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3692, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3692 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3743-3846 =
+      3791 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:14 up 26 days, 16:30, 1 user, load averages: 3.94 5.44 6.19; bare osascript 36, 36, 36, 34, 37 ms
+    read 3897-3992 =
+    read 4042-4143 =
+      fast 4063 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:14:55.417Z, returned after 94 ms, next command at 3814
+  listener: words 51-141, help 3568-3674
+  handed to the walk: words 141, late help 3674
+  its reads: 26, 0 more failed; 95 ms in the middle, slowest 110 ms, begin of one to end of the next at most 261 ms
+  fast reader: words 117-3591, help 3598-3810; 541 reads, 0 failed, at most 122 ms apart
+    read -2907--2812 =
+    read -2760--2670 =
+    read -2620--2529 =
+    read -2479--2380 =
+    read -2328--2236 =
+    read -2185--2093 =
+    read -2043--1939 =
+    read -1889--1787 =
+    read -1736--1649 =
+    read -1598--1493 =
+    read -1442--1350 =
+    read -1299--1195 =
+    read -1144--1054 =
+    read -1004--911 =
+    read -860--765 =
+    read -715--615 =
+    read -564--451 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast -535 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -451 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -400--297 =
+      -352 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:14 up 26 days, 16:30, 1 user, load averages: 3.94 5.44 6.19; bare osascript 36, 36, 36, 34, 37 ms
+    read -246--151 =
+    read -101-0 =
+      fast -80 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    COMMAND back to q1, returned at 94
+    read 51-141 "Q1, this year 20, last year 45 orders"
+      fast 117 "Q1, this year 20, last year 45 orders"
+      handed on 141, row q1: "Q1, this year 20, last year 45 orders"
+    read 192-285 =
+    read 336-432 =
+    read 483-573 =
+    read 624-725 =
+    read 775-865 =
+    read 916-1021 =
+    read 1072-1177 =
+    read 1227-1322 =
+    read 1372-1468 =
+    read 1519-1611 =
+    read 1661-1760 =
+    read 1811-1903 =
+    read 1953-2045 =
+    read 2096-2185 =
+    read 2236-2334 =
+    read 2386-2485 =
+    read 2536-2635 =
+    read 2685-2795 =
+    read 2846-2935 =
+    read 2985-3085 =
+    read 3136-3228 =
+    read 3279-3373 =
+    read 3423-3517 =
+    read 3568-3674 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3598 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3674, late, row q1: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3724-3814 =
+
+C27 session 1, held, fast reader: next to q2: words heard
+  sent 2026-12-25T16:14:59.231Z, returned after 89 ms, next command at 4112
+  listener: words 51-145, empty 1932-2035, help 3566-3661
+  handed to the walk: words 145, late help 3661
+  its reads: 28, 0 more failed; 95 ms in the middle, slowest 105 ms, begin of one to end of the next at most 260 ms
+  fast reader: words 119-1951, empty 1959-3620, help 3627-3757; 553 reads, 0 failed, at most 15 ms apart
+    read -2898--2793 =
+    read -2742--2637 =
+    read -2587--2492 =
+    read -2442--2346 =
+    read -2295--2203 =
+    read -2153--2054 =
+    read -2003--1911 =
+    read -1861--1769 =
+    read -1718--1629 =
+    read -1578--1480 =
+    read -1428--1329 =
+    read -1278--1179 =
+    read -1129--1019 =
+    read -968--879 =
+    read -829--729 =
+    read -678--586 =
+    read -535--441 =
+    read -391--297 =
+    read -246--140 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast -216 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -90-0 =
+    COMMAND held, fast reader: next to q2, returned at 89
+    read 51-145 "Q2, this year 35, last year 15 orders"
+      fast 119 "Q2, this year 35, last year 15 orders"
+      handed on 145, row q2: "Q2, this year 35, last year 15 orders"
+    read 196-289 =
+    read 340-440 =
+    read 490-595 =
+    read 646-736 =
+    read 787-879 =
+    read 930-1022 =
+    read 1072-1163 =
+    read 1214-1302 =
+    read 1352-1443 =
+    read 1493-1593 =
+    read 1644-1735 =
+    read 1786-1882 =
+    read 1932-2035 (empty)
+      fast 1959 (empty)
+    read 2085-2177 =
+    read 2229-2320 =
+    read 2370-2474 =
+    read 2524-2616 =
+    read 2668-2770 =
+    read 2821-2911 =
+    read 2961-3066 =
+    read 3117-3221 =
+    read 3271-3372 =
+    read 3422-3516 =
+    read 3566-3661 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3627 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3661, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3661 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3712-3812 =
+      3765 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:15 up 26 days, 16:30, 1 user, load averages: 3.65 5.33 6.14; bare osascript 38, 43, 36, 37, 35 ms
+    read 3862-3962 =
+    read 4013-4112 =
+
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:15:03.343Z, returned after 89 ms, next command at 3410
+  listener: words 51-141
+  handed to the walk: words 141
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 109 ms, begin of one to end of the next at most 269 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2898--2810 =
+    read -2760--2669 =
+    read -2619--2519 =
+    read -2468--2377 =
+    read -2326--2230 =
+    read -2180--2077 (empty)
+      fast -2153 (empty)
+    read -2027--1935 =
+    read -1883--1792 =
+    read -1742--1638 =
+    read -1588--1496 =
+    read -1444--1342 =
+    read -1291--1201 =
+    read -1151--1046 =
+    read -995--891 =
+    read -841--740 =
+    read -690--596 =
+    read -546--451 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast -485 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -451 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -400--300 =
+      -347 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:15 up 26 days, 16:30, 1 user, load averages: 3.65 5.33 6.14; bare osascript 38, 43, 36, 37, 35 ms
+    read -250--150 =
+    read -99-0 =
+    COMMAND back to q1, returned at 89
+    read 51-141 "Q1, this year 20, last year 45 orders"
+      handed on 141, row q1: "Q1, this year 20, last year 45 orders"
+    read 192-292 =
+    read 343-439 =
+    read 490-576 =
+    read 627-725 =
+    read 777-866 =
+    read 918-1012 =
+    read 1063-1156 =
+    read 1207-1315 =
+    read 1365-1470 =
+    read 1521-1630 =
+    read 1681-1790 =
+    read 1841-1948 =
+    read 2000-2099 =
+    read 2150-2245 =
+    read 2297-2388 =
+    read 2440-2532 =
+    read 2583-2679 =
+    read 2729-2825 =
+    read 2876-2982 =
+    read 3033-3125 =
+    read 3177-3270 =
+    read 3321-3410 =
+
+C27 session 1, present, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:15:06.753Z, returned after 89 ms, next command at 4140
+  listener: words 51-137, help 3615-3706
+  handed to the walk: words 137, late help 3706
+  its reads: 28, 0 more failed; 96 ms in the middle, slowest 108 ms, begin of one to end of the next at most 265 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2920--2834 =
+    read -2783--2685 =
+    read -2633--2544 =
+    read -2492--2398 =
+    read -2347--2254 =
+    read -2203--2095 =
+    read -2045--1940 =
+    read -1889--1780 =
+    read -1729--1620 =
+    read -1569--1462 =
+    read -1410--1311 =
+    read -1260--1165 =
+    read -1113--1022 =
+    read -970--878 =
+    read -827--731 =
+    read -681--585 =
+    read -534--428 =
+    read -377--285 =
+    read -233--140 =
+    read -89-0 =
+    COMMAND present, no fast reader: next to q2, returned at 89
+    read 51-137 "Q2, this year 35, last year 15 orders"
+      handed on 137, row q2: "Q2, this year 35, last year 15 orders"
+    read 188-283 =
+    read 333-441 =
+    read 493-597 =
+    read 647-740 =
+    read 791-893 =
+    read 944-1039 =
+    read 1090-1185 =
+    read 1235-1327 =
+    read 1377-1479 =
+    read 1530-1637 =
+    read 1689-1789 =
+    read 1840-1937 =
+    read 1986-2075 =
+    read 2127-2217 =
+    read 2268-2364 =
+    read 2415-2504 =
+    read 2556-2664 =
+    read 2716-2804 =
+    read 2855-2943 =
+    read 2995-3091 =
+    read 3143-3249 =
+    read 3301-3408 =
+    read 3459-3563 =
+    read 3615-3706 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3706, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3707 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3758-3843 =
+      3800 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:15 up 26 days, 16:30, 1 user, load averages: 3.44 5.26 6.11; bare osascript 36, 36, 35, 33, 35 ms
+    read 3893-3982 =
+    read 4034-4140 =
+
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:15:10.893Z, returned after 93 ms, next command at 3853
+  listener: words 51-140, help 3611-3708
+  handed to the walk: words 140, late help 3708
+  its reads: 26, 0 more failed; 95 ms in the middle, slowest 109 ms, begin of one to end of the next at most 263 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2905--2813 =
+    read -2763--2661 =
+    read -2610--2503 =
+    read -2451--2351 =
+    read -2300--2203 =
+    read -2154--2065 =
+    read -2013--1923 =
+    read -1872--1776 =
+    read -1725--1636 =
+    read -1584--1476 =
+    read -1424--1336 =
+    read -1285--1197 =
+    read -1145--1049 =
+    read -997--891 =
+    read -839--732 =
+    read -681--577 =
+    read -525--434 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -433 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -382--297 =
+      -340 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:15 up 26 days, 16:30, 1 user, load averages: 3.44 5.26 6.11; bare osascript 36, 36, 35, 33, 35 ms
+    read -247--158 =
+    read -106-0 =
+    COMMAND back to q1, returned at 93
+    read 51-140 "Q1, this year 20, last year 45 orders"
+      handed on 140, row q1: "Q1, this year 20, last year 45 orders"
+    read 190-299 =
+    read 350-444 =
+    read 495-593 =
+    read 644-750 =
+    read 802-897 =
+    read 948-1042 =
+    read 1093-1184 =
+    read 1234-1341 =
+    read 1393-1496 =
+    read 1548-1648 =
+    read 1699-1796 =
+    read 1847-1952 =
+    read 2003-2096 =
+    read 2147-2252 =
+    read 2304-2410 =
+    read 2462-2566 =
+    read 2617-2703 =
+    read 2754-2841 =
+    read 2892-2984 =
+    read 3035-3128 =
+    read 3180-3271 =
+    read 3322-3416 =
+    read 3468-3560 =
+    read 3611-3708 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3708, late, row q1: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3759-3853 =
+
+C27 session 1, held, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:15:14.746Z, returned after 110 ms, next command at 4084
+  listener: words 51-139, help 3546-3658
+  handed to the walk: words 139, late help 3658
+  its reads: 28, 0 more failed; 94 ms in the middle, slowest 112 ms, begin of one to end of the next at most 260 ms
+  fast reader: help 4037-4077; 7 reads, 0 failed, at most 8 ms apart
+    read -2905--2811 =
+    read -2760--2669 =
+    read -2619--2512 =
+    read -2460--2357 =
+    read -2305--2205 =
+    read -2154--2057 =
+    read -2006--1901 =
+    read -1850--1757 =
+    read -1706--1601 =
+    read -1549--1443 =
+    read -1391--1287 =
+    read -1236--1150 =
+    read -1099--1012 =
+    read -961--869 =
+    read -818--725 =
+    read -673--582 =
+    read -531--437 =
+    read -385--293 =
+    read -242--145 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -94-0 =
+    COMMAND held, no fast reader: next to q2, returned at 110
+    read 51-139 "Q2, this year 35, last year 15 orders"
+      handed on 139, row q2: "Q2, this year 35, last year 15 orders"
+    read 190-284 =
+    read 335-429 =
+    read 480-570 =
+    read 621-715 =
+    read 766-859 =
+    read 910-1001 =
+    read 1052-1147 =
+    read 1198-1288 =
+    read 1340-1432 =
+    read 1484-1579 =
+    read 1631-1724 =
+    read 1775-1880 =
+    read 1932-2024 =
+    read 2075-2169 =
+    read 2219-2314 =
+    read 2365-2461 =
+    read 2511-2610 =
+    read 2662-2761 =
+    read 2813-2907 =
+    read 2959-3055 =
+    read 3105-3199 =
+    read 3251-3347 =
+    read 3398-3495 =
+    read 3546-3658 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3658, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3658 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3710-3801 =
+      3751 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:15 up 26 days, 16:30, 1 user, load averages: 3.76 5.26 6.10; bare osascript 39, 36, 39, 37, 37 ms
+    read 3851-3942 =
+    read 3994-4084 =
+      fast 4037 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+
+C27 session 1, back to q1: words heard
+  sent 2026-12-25T16:15:18.830Z, returned after 105 ms, next command at 3360
+  listener: words 51-144
+  handed to the walk: words 144
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 102 ms, begin of one to end of the next at most 249 ms
+  fast reader: words 127-3355; 470 reads, 0 failed, at most 133 ms apart
+    read -2886--2796 =
+    read -2744--2652 =
+    read -2600--2505 =
+    read -2453--2360 =
+    read -2309--2204 =
+    read -2152--2060 =
+    read -2009--1915 =
+    read -1865--1770 =
+    read -1719--1623 =
+    read -1573--1474 =
+    read -1422--1323 =
+    read -1271--1177 =
+    read -1125--1029 =
+    read -979--885 =
+    read -833--737 =
+    read -686--589 =
+    read -538--426 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -426 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -374--283 =
+      -333 the Mac: total = 21504.00M used = 20717.31M free = 786.69M (encrypted); 11:15 up 26 days, 16:30, 1 user, load averages: 3.76 5.26 6.10; bare osascript 39, 36, 39, 37, 37 ms
+    read -233--142 =
+    read -90-0 =
+      fast -47 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    COMMAND back to q1, returned at 105
+    read 51-144 "Q1, this year 20, last year 45 orders"
+      fast 127 "Q1, this year 20, last year 45 orders"
+      handed on 144, row q1: "Q1, this year 20, last year 45 orders"
+    read 195-291 =
+    read 341-442 =
+    read 493-590 =
+    read 641-741 =
+    read 791-885 =
+    read 936-1028 =
+    read 1079-1174 =
+    read 1226-1319 =
+    read 1369-1461 =
+    read 1513-1604 =
+    read 1655-1757 =
+    read 1808-1904 =
+    read 1955-2050 =
+    read 2101-2198 =
+    read 2248-2342 =
+    read 2393-2487 =
+    read 2539-2631 =
+    read 2682-2778 =
+    read 2829-2924 =
+    read 2974-3067 =
+    read 3117-3214 =
+    read 3265-3360 =
+
+C27 session 1, present, fast reader: next to q2: words heard
+  sent 2026-12-25T16:15:22.190Z, returned after 100 ms
+  listener: words 52-140, help 3556-3648
+  handed to the walk: words 140, late help 3648
+  its reads: 27, 0 more failed; 93 ms in the middle, slowest 107 ms, begin of one to end of the next at most 255 ms
+  fast reader: words 122-3609, help 3616-3742; 552 reads, 0 failed, at most 8 ms apart
+    read -2867--2770 =
+    read -2719--2619 =
+    read -2569--2475 =
+    read -2424--2332 =
+    read -2281--2186 =
+    read -2134--2041 =
+    read -1991--1899 =
+    read -1847--1756 =
+    read -1705--1603 =
+    read -1552--1456 =
+    read -1405--1310 =
+    read -1259--1162 =
+    read -1112--1018 =
+    read -967--873 =
+    read -821--729 =
+    read -678--582 =
+    read -531--436 =
+    read -386--293 =
+    read -243--146 =
+    read -95-0 =
+    COMMAND present, fast reader: next to q2, returned at 100
+    read 52-140 "Q2, this year 35, last year 15 orders"
+      fast 122 "Q2, this year 35, last year 15 orders"
+      handed on 140, row q2: "Q2, this year 35, last year 15 orders"
+    read 191-284 =
+    read 334-441 =
+    read 491-589 =
+    read 640-731 =
+    read 783-873 =
+    read 923-1018 =
+    read 1069-1169 =
+    read 1220-1318 =
+    read 1368-1475 =
+    read 1526-1622 =
+    read 1673-1773 =
+    read 1824-1922 =
+    read 1973-2064 =
+    read 2115-2205 =
+    read 2256-2349 =
+    read 2399-2493 =
+    read 2543-2633 =
+    read 2684-2777 =
+    read 2828-2931 =
+    read 2982-3078 =
+    read 3128-3217 =
+    read 3268-3361 =
+    read 3412-3505 =
+    read 3556-3648 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3616 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3648, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3649 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3700-3791 =
+    read 3842-3936 =
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:15 up 26 days, 16:31, 1 user, load averages: 3.49 5.16 6.06; bare osascript 43, 40, 41, 38, 41 ms
+
+
+I07 try 1, present, fast reader, click: before the walk
+  sent 2026-12-25T16:15:30.986Z, returned after 7 ms, next command at 2812
+  listener: words 7-133, words 385-480
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 96 ms in the middle, slowest 126 ms, begin of one to end of the next at most 473 ms
+  fast reader: words 126-126, words 271-2807; 366 reads, 0 failed, at most 145 ms apart
+    COMMAND click, returned at 7
+    read 7-133 (other speech, 20 characters)
+      7 DOM focusout FLT-SEMANTICS
+      7 DOM focusin FLUTTER-VIEW
+      fast 126 (other speech, 20 characters)
+      fast 271 (other speech, 162 characters)
+    read 385-480 (other speech, 162 characters)
+    read 730-824 =
+    read 1074-1180 =
+    read 1430-1527 =
+    read 1778-1873 =
+    read 2124-2220 =
+    read 2471-2568 =
+    read 2569-2665 =
+    read 2716-2812 =
+
+I07 try 1, present, fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:15:33.798Z, returned after 6 ms
+  listener: empty 52-149, help 2684-2802
+  handed to the walk: help 2802
+  its reads: 37, 0 more failed; 96 ms in the middle, slowest 118 ms, begin of one to end of the next at most 264 ms
+  fast reader: empty 74-74, words 81-81, empty 99-2717, help 2723-5534; 806 reads, 0 failed, at most 21 ms apart
+    COMMAND click, returned at -2805
+    read -2805--2679 (other speech, 20 characters)
+      -2805 DOM focusout FLT-SEMANTICS
+      -2805 DOM focusin FLUTTER-VIEW
+      fast -2686 (other speech, 20 characters)
+      fast -2541 (other speech, 162 characters)
+    read -2427--2332 (other speech, 162 characters)
+    read -2082--1988 =
+    read -1738--1632 =
+    read -1382--1285 =
+    read -1034--939 =
+    read -688--592 =
+    read -341--244 =
+    read -243--147 =
+    read -96-0 =
+    COMMAND focus on the slider, returned at 6
+      4 DOM focusout FLUTTER-VIEW
+      5 DOM focusin INPUT i07-bad-next-value-size
+    read 52-149 (empty)
+      fast 74 (empty)
+      fast 81 "Medium slider Text size group"
+      91 DOM focusout INPUT i07-bad-next-value-size
+      fast 99 (empty)
+    read 199-292 =
+    read 342-438 =
+    read 489-583 =
+    read 635-728 =
+    read 779-882 =
+    read 932-1026 =
+    read 1078-1169 =
+    read 1220-1315 =
+    read 1366-1475 =
+    read 1526-1619 =
+    read 1670-1767 =
+    read 1818-1905 =
+    read 1957-2048 =
+    read 2098-2195 =
+    read 2245-2341 =
+    read 2393-2487 =
+    read 2538-2634 =
+    read 2684-2802 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      fast 2723 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2802, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2852-2946 =
+    read 2997-3094 =
+    read 3144-3245 =
+    read 3295-3395 =
+    read 3446-3540 =
+    read 3591-3683 =
+    read 3734-3826 =
+    read 3877-3974 =
+    read 4024-4121 =
+    read 4172-4267 =
+    read 4317-4412 =
+    read 4462-4557 =
+    read 4607-4703 =
+    read 4755-4851 =
+    read 4902-4998 =
+    read 5048-5146 =
+    read 5196-5295 =
+    read 5345-5443 =
+      5443 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:15 up 26 days, 16:31, 1 user, load averages: 4.81 5.35 6.11; bare osascript 37, 35, 35, 37, 36 ms
+
+
+I07 try 2, held, fast reader, click: before the walk
+  sent 2026-12-25T16:15:44.161Z, returned after 10 ms, next command at 8310
+  listener: empty 10-125, words 376-1455, words 1706-1799, empty 3091-3184
+  handed to the walk: nothing
+  its reads: 34, 0 more failed; 96 ms in the middle, slowest 1079 ms, begin of one to end of the next at most 1445 ms
+  fast reader: empty 129-183, words 1453-1463, words 1599-3140, empty 3168-8304; 988 reads, 0 failed, at most 1270 ms apart
+    COMMAND click, returned at 10
+      4 DOM focusout FLT-SEMANTICS
+      4 DOM focusin FLUTTER-VIEW
+    read 10-125 (empty)
+      fast 129 (empty)
+    read 376-1455 (other speech, 20 characters)
+      fast 1453 (other speech, 20 characters)
+      fast 1599 (other speech, 162 characters)
+    read 1706-1799 (other speech, 162 characters)
+    read 2050-2147 =
+    read 2397-2496 =
+    read 2746-2839 =
+    read 3091-3184 (empty)
+      fast 3168 (empty)
+    read 3434-3526 =
+    read 3776-3870 =
+    read 4120-4214 =
+    read 4464-4563 =
+    read 4813-4911 =
+    read 5162-5258 =
+    read 5309-5407 =
+    read 5457-5553 =
+    read 5603-5699 =
+    read 5749-5845 =
+    read 5895-5993 =
+    read 6044-6136 =
+    read 6188-6281 =
+    read 6332-6426 =
+    read 6476-6563 =
+    read 6614-6727 =
+    read 6777-6889 =
+    read 6940-7036 =
+    read 7087-7185 =
+    read 7236-7350 =
+    read 7401-7496 =
+    read 7547-7644 =
+    read 7695-7786 =
+    read 7837-7927 =
+    read 7978-8075 =
+    read 8075-8169 =
+    read 8220-8310 =
+
+I07 try 2, held, fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:15:52.471Z, returned after 3 ms
+  listener: words 52-151, help 2719-2831
+  handed to the walk: words 151, help 2831
+  its reads: 36, 0 more failed; 96 ms in the middle, slowest 134 ms, begin of one to end of the next at most 280 ms
+  fast reader: words 72-2721, help 2728-5419; 787 reads, 0 failed, at most 15 ms apart
+    read -2853--2757 =
+    read -2707--2611 =
+    read -2561--2465 =
+    read -2415--2317 =
+    read -2266--2174 =
+    read -2122--2029 =
+    read -1978--1884 =
+    read -1834--1747 =
+    read -1696--1583 =
+    read -1533--1421 =
+    read -1370--1274 =
+    read -1223--1125 =
+    read -1074--960 =
+    read -909--814 =
+    read -763--666 =
+    read -615--524 =
+    read -473--383 =
+    read -332--235 =
+    read -235--141 =
+    read -90-0 =
+    COMMAND focus on the slider, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 52-151 "Medium slider Text size group"
+      fast 72 "Medium slider Text size group"
+      84 DOM focusout INPUT i07-bad-next-value-size
+      handed on 151, row start: "Medium slider Text size group"
+    read 201-293 =
+    read 345-436 =
+    read 486-580 =
+    read 631-724 =
+    read 774-863 =
+    read 914-998 =
+    read 1049-1150 =
+    read 1200-1308 =
+    read 1359-1455 =
+    read 1506-1598 =
+    read 1648-1746 =
+    read 1797-1893 =
+    read 1943-2077 =
+    read 2127-2223 =
+    read 2273-2365 =
+    read 2416-2526 =
+    read 2577-2667 =
+    read 2719-2831 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      fast 2728 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2831, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2881-2979 =
+    read 3030-3137 =
+    read 3187-3283 =
+    read 3334-3429 =
+    read 3480-3586 =
+    read 3636-3733 =
+    read 3783-3874 =
+    read 3926-4018 =
+    read 4069-4157 =
+    read 4208-4303 =
+    read 4354-4452 =
+    read 4503-4595 =
+    read 4646-4743 =
+    read 4793-4887 =
+    read 4939-5037 =
+    read 5088-5180 =
+    read 5230-5325 =
+      5325 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:31, 1 user, load averages: 4.03 5.13 6.01; bare osascript 41, 40, 40, 39, 40 ms
+
+
+I07 try 3, present, no fast reader, click: before the walk
+  sent 2026-12-25T16:16:02.778Z, returned after 5 ms, next command at 2840
+  listener: words 5-153, words 405-498
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 98 ms in the middle, slowest 148 ms, begin of one to end of the next at most 493 ms
+  no fast reader
+    COMMAND click, returned at 5
+      4 DOM focusout FLT-SEMANTICS
+      4 DOM focusin FLUTTER-VIEW
+    read 5-153 (other speech, 20 characters)
+    read 405-498 (other speech, 162 characters)
+    read 749-846 =
+    read 1098-1193 =
+    read 1445-1548 =
+    read 1799-1904 =
+    read 2154-2249 =
+    read 2500-2599 =
+    read 2599-2692 =
+    read 2742-2840 =
+
+I07 try 3, present, no fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:16:05.618Z, returned after 3 ms
+  listener: empty 51-160, help 2711-2803
+  handed to the walk: help 2803
+  its reads: 37, 0 more failed; 95 ms in the middle, slowest 109 ms, begin of one to end of the next at most 260 ms
+  no fast reader
+    COMMAND click, returned at -2835
+      -2836 DOM focusout FLT-SEMANTICS
+      -2836 DOM focusin FLUTTER-VIEW
+    read -2835--2687 (other speech, 20 characters)
+    read -2435--2342 (other speech, 162 characters)
+    read -2091--1994 =
+    read -1742--1647 =
+    read -1395--1292 =
+    read -1041--936 =
+    read -686--591 =
+    read -340--241 =
+    read -241--148 =
+    read -98-0 =
+    COMMAND focus on the slider, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 51-160 (empty)
+      89 DOM focusout INPUT i07-bad-next-value-size
+    read 212-305 =
+    read 356-454 =
+    read 506-604 =
+    read 656-752 =
+    read 803-897 =
+    read 949-1043 =
+    read 1094-1186 =
+    read 1237-1331 =
+    read 1383-1478 =
+    read 1528-1623 =
+    read 1675-1770 =
+    read 1822-1918 =
+    read 1970-2069 =
+    read 2120-2217 =
+    read 2269-2367 =
+    read 2418-2514 =
+    read 2565-2659 =
+    read 2711-2803 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2803, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2854-2948 =
+    read 3000-3097 =
+    read 3148-3245 =
+    read 3296-3389 =
+    read 3440-3537 =
+    read 3589-3689 =
+    read 3740-3840 =
+    read 3891-3993 =
+    read 4044-4151 =
+    read 4203-4295 =
+    read 4346-4444 =
+    read 4495-4587 =
+    read 4638-4732 =
+    read 4783-4876 =
+    read 4928-5018 =
+    read 5069-5163 =
+    read 5215-5307 =
+    read 5357-5461 =
+      5461 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:31, 1 user, load averages: 4.25 5.14 6.00; bare osascript 38, 35, 36, 34, 37 ms
+
+
+I07 try 4, held, no fast reader, click: before the walk
+  sent 2026-12-25T16:16:16.018Z, returned after 6 ms, next command at 8266
+  listener: words 6-113, words 364-461, empty 3037-3137, help 8012-8123
+  handed to the walk: nothing
+  its reads: 47, 0 more failed; 97 ms in the middle, slowest 111 ms, begin of one to end of the next at most 455 ms
+  no fast reader
+    COMMAND click, returned at 6
+      5 DOM focusout FLT-SEMANTICS
+      5 DOM focusin FLUTTER-VIEW
+    read 6-113 (other speech, 20 characters)
+    read 364-461 (other speech, 162 characters)
+    read 712-809 =
+    read 1060-1150 =
+    read 1401-1488 =
+    read 1739-1843 =
+    read 2094-2192 =
+    read 2443-2539 =
+    read 2591-2683 =
+    read 2734-2832 =
+    read 2883-2985 =
+    read 3037-3137 (empty)
+    read 3188-3285 =
+    read 3336-3431 =
+    read 3483-3577 =
+    read 3628-3723 =
+    read 3773-3880 =
+    read 3931-4031 =
+    read 4082-4179 =
+    read 4230-4327 =
+    read 4378-4473 =
+    read 4524-4619 =
+    read 4669-4765 =
+    read 4816-4920 =
+    read 4971-5073 =
+    read 5124-5221 =
+    read 5272-5372 =
+    read 5424-5521 =
+    read 5572-5666 =
+    read 5718-5812 =
+    read 5864-5967 =
+    read 6018-6111 =
+    read 6162-6256 =
+    read 6307-6404 =
+    read 6454-6547 =
+    read 6599-6694 =
+    read 6746-6842 =
+    read 6893-6994 =
+    read 7045-7134 =
+    read 7185-7280 =
+    read 7332-7429 =
+    read 7480-7580 =
+    read 7631-7724 =
+    read 7774-7863 =
+    read 7914-8011 =
+    read 8012-8123 "You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 8174-8266 =
+
+I07 try 4, held, no fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:16:24.284Z, returned after 3 ms
+  listener: words 52-151, help 2660-2765
+  handed to the walk: words 151, help 2765
+  its reads: 37, 0 more failed; 93 ms in the middle, slowest 105 ms, begin of one to end of the next at most 254 ms
+  no fast reader
+    read -2994--2894 (empty)
+    read -2842--2745 =
+    read -2694--2600 =
+    read -2548--2454 =
+    read -2402--2299 =
+    read -2248--2155 =
+    read -2104--2010 =
+    read -1959--1862 =
+    read -1812--1719 =
+    read -1667--1572 =
+    read -1520--1424 =
+    read -1373--1272 =
+    read -1221--1132 =
+    read -1081--986 =
+    read -934--837 =
+    read -786--686 =
+    read -635--542 =
+    read -492--403 =
+    read -352--255 =
+    read -254--143 "You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -92-0 =
+    COMMAND focus on the slider, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 52-151 "Medium slider Text size group"
+      72 DOM focusout INPUT i07-bad-next-value-size
+      handed on 151, row start: "Medium slider Text size group"
+    read 203-300 =
+    read 351-449 =
+    read 501-596 =
+    read 648-747 =
+    read 799-893 =
+    read 945-1035 =
+    read 1086-1177 =
+    read 1228-1321 =
+    read 1373-1463 =
+    read 1514-1604 =
+    read 1655-1758 =
+    read 1809-1909 =
+    read 1960-2050 =
+    read 2102-2191 =
+    read 2242-2330 =
+    read 2380-2469 =
+    read 2520-2610 =
+    read 2660-2765 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2765, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2816-2913 =
+    read 2964-3056 =
+    read 3107-3196 =
+    read 3247-3337 =
+    read 3389-3477 =
+    read 3528-3616 =
+    read 3668-3756 =
+    read 3808-3902 =
+    read 3954-4047 =
+    read 4098-4186 =
+    read 4238-4334 =
+    read 4386-4482 =
+    read 4533-4631 =
+    read 4682-4783 =
+    read 4834-4932 =
+    read 4983-5079 =
+    read 5130-5233 =
+    read 5285-5373 =
+      5373 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:32, 1 user, load averages: 4.61 5.15 5.99; bare osascript 38, 37, 37, 38, 38 ms
+
+
+I07 try 5, present, fast reader, click: before the walk
+  sent 2026-12-25T16:16:34.622Z, returned after 7 ms, next command at 2848
+  listener: words 7-174, words 425-518
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 96 ms in the middle, slowest 167 ms, begin of one to end of the next at most 511 ms
+  fast reader: words 173-179, words 243-2846; 371 reads, 0 failed, at most 64 ms apart
+    COMMAND click, returned at 7
+    read 7-174 (other speech, 20 characters)
+      7 DOM focusout FLT-SEMANTICS
+      7 DOM focusin FLUTTER-VIEW
+      fast 173 (other speech, 20 characters)
+      fast 243 (other speech, 162 characters)
+    read 425-518 (other speech, 162 characters)
+    read 769-865 =
+    read 1115-1216 =
+    read 1467-1563 =
+    read 1814-1911 =
+    read 2162-2260 =
+    read 2510-2606 =
+    read 2606-2702 =
+    read 2753-2848 =
+
+I07 try 5, present, fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:16:37.470Z, returned after 3 ms
+  listener: empty 52-155, help 2720-2815
+  handed to the walk: help 2815
+  its reads: 36, 0 more failed; 95 ms in the middle, slowest 107 ms, begin of one to end of the next at most 254 ms
+  fast reader: empty 71-2721, help 2727-5357; 767 reads, 0 failed, at most 20 ms apart
+    COMMAND click, returned at -2841
+    read -2841--2674 (other speech, 20 characters)
+      -2841 DOM focusout FLT-SEMANTICS
+      -2841 DOM focusin FLUTTER-VIEW
+      fast -2675 (other speech, 20 characters)
+      fast -2605 (other speech, 162 characters)
+    read -2423--2330 (other speech, 162 characters)
+    read -2079--1983 =
+    read -1733--1632 =
+    read -1381--1285 =
+    read -1034--937 =
+    read -686--588 =
+    read -338--242 =
+    read -242--146 =
+    read -95-0 =
+    COMMAND focus on the slider, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 52-155 (empty)
+      fast 71 (empty)
+      86 DOM focusout INPUT i07-bad-next-value-size
+    read 205-302 =
+    read 354-447 =
+    read 498-605 =
+    read 656-752 =
+    read 802-901 =
+    read 952-1052 =
+    read 1103-1196 =
+    read 1246-1347 =
+    read 1398-1494 =
+    read 1546-1639 =
+    read 1690-1785 =
+    read 1836-1935 =
+    read 1985-2081 =
+    read 2131-2229 =
+    read 2279-2373 =
+    read 2423-2523 =
+    read 2574-2670 =
+    read 2720-2815 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      fast 2727 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2815, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2866-2965 =
+    read 3016-3107 =
+    read 3157-3249 =
+    read 3300-3391 =
+    read 3441-3546 =
+    read 3597-3687 =
+    read 3737-3822 =
+    read 3873-3965 =
+    read 4016-4111 =
+    read 4161-4248 =
+    read 4299-4399 =
+    read 4449-4545 =
+    read 4596-4691 =
+    read 4742-4836 =
+    read 4886-4981 =
+    read 5031-5121 =
+    read 5171-5266 =
+      5266 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:16 up 26 days, 16:32, 1 user, load averages: 4.94 5.21 5.99; bare osascript 40, 39, 39, 39, 39 ms
+
+
+I07 try 6, held, fast reader, click: before the walk
+  sent 2026-12-25T16:16:47.686Z, returned after 18 ms, next command at 8284
+  listener: empty 18-119, words 369-1453, words 1704-1800, empty 3080-3169
+  handed to the walk: nothing
+  its reads: 34, 0 more failed; 96 ms in the middle, slowest 1084 ms, begin of one to end of the next at most 1435 ms
+  fast reader: empty 110-184, words 1452-1462, words 1533-3098, empty 3121-8281; 998 reads, 0 failed, at most 1268 ms apart
+    COMMAND click, returned at 18
+      17 DOM focusout FLT-SEMANTICS
+    read 18-119 (empty)
+      18 DOM focusin FLUTTER-VIEW
+      fast 110 (empty)
+    read 369-1453 (other speech, 20 characters)
+      fast 1452 (other speech, 20 characters)
+      fast 1533 (other speech, 162 characters)
+    read 1704-1800 (other speech, 162 characters)
+    read 2050-2147 =
+    read 2398-2491 =
+    read 2742-2829 =
+    read 3080-3169 (empty)
+      fast 3121 (empty)
+    read 3420-3513 =
+    read 3763-3860 =
+    read 4111-4209 =
+    read 4459-4552 =
+    read 4803-4899 =
+    read 5149-5244 =
+    read 5294-5391 =
+    read 5441-5544 =
+    read 5595-5705 =
+    read 5757-5860 =
+    read 5911-6008 =
+    read 6058-6156 =
+    read 6208-6309 =
+    read 6360-6454 =
+    read 6505-6593 =
+    read 6644-6732 =
+    read 6782-6873 =
+    read 6923-7022 =
+    read 7073-7167 =
+    read 7218-7312 =
+    read 7362-7452 =
+    read 7504-7599 =
+    read 7649-7741 =
+    read 7791-7889 =
+    read 7939-8045 =
+    read 8045-8136 =
+    read 8187-8284 =
+
+I07 try 6, held, fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:16:55.970Z, returned after 3 ms
+  listener: words 50-150, help 2694-2811
+  handed to the walk: words 150, help 2811
+  its reads: 36, 0 more failed; 96 ms in the middle, slowest 117 ms, begin of one to end of the next at most 263 ms
+  fast reader: words 59-2691, help 2699-5362; 777 reads, 0 failed, at most 16 ms apart
+    read -2990--2893 (empty)
+    read -2843--2740 =
+    read -2689--2579 =
+    read -2527--2424 =
+    read -2373--2276 =
+    read -2226--2128 =
+    read -2076--1975 =
+    read -1924--1830 =
+    read -1779--1691 =
+    read -1640--1552 =
+    read -1502--1411 =
+    read -1361--1262 =
+    read -1211--1117 =
+    read -1066--972 =
+    read -922--832 =
+    read -780--685 =
+    read -635--543 =
+    read -493--395 =
+    read -345--239 =
+    read -239--148 =
+    read -97-0 =
+    COMMAND focus on the slider, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 50-150 "Medium slider Text size group"
+      fast 59 "Medium slider Text size group"
+      69 DOM focusout INPUT i07-bad-next-value-size
+      handed on 150, row start: "Medium slider Text size group"
+    read 200-306 =
+    read 357-456 =
+    read 507-605 =
+    read 655-748 =
+    read 799-888 =
+    read 938-1027 =
+    read 1079-1184 =
+    read 1234-1331 =
+    read 1381-1475 =
+    read 1525-1615 =
+    read 1666-1756 =
+    read 1807-1900 =
+    read 1952-2046 =
+    read 2097-2194 =
+    read 2245-2343 =
+    read 2394-2498 =
+    read 2548-2644 =
+    read 2694-2811 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      fast 2699 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2811, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2863-2953 =
+    read 3004-3100 =
+    read 3151-3246 =
+    read 3297-3389 =
+    read 3439-3538 =
+    read 3589-3685 =
+    read 3735-3826 =
+    read 3876-3965 =
+    read 4016-4104 =
+    read 4154-4255 =
+    read 4306-4396 =
+    read 4446-4547 =
+    read 4598-4686 =
+    read 4737-4828 =
+    read 4878-4977 =
+    read 5027-5131 =
+    read 5181-5278 =
+      5278 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:17 up 26 days, 16:32, 1 user, load averages: 4.65 5.13 5.95; bare osascript 39, 37, 37, 37, 36 ms
+
+
+I07 try 7, present, no fast reader, click: before the walk
+  sent 2026-12-25T16:17:06.154Z, returned after 7 ms, next command at 2417
+  listener: words 7-103
+  handed to the walk: nothing
+  its reads: 9, 0 more failed; 95 ms in the middle, slowest 98 ms, begin of one to end of the next at most 444 ms
+  no fast reader
+    COMMAND click, returned at 7
+      6 DOM focusout FLT-SEMANTICS
+      6 DOM focusin FLUTTER-VIEW
+    read 7-103 (other speech, 162 characters)
+    read 354-449 =
+    read 699-793 =
+    read 1044-1137 =
+    read 1388-1480 =
+    read 1732-1830 =
+    read 2080-2176 =
+    read 2176-2272 =
+    read 2322-2417 =
+
+I07 try 7, present, no fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:17:08.571Z, returned after 4 ms
+  listener: words 52-150, empty 648-745, help 2689-2787
+  handed to the walk: words 150, help 2787
+  its reads: 37, 0 more failed; 95 ms in the middle, slowest 102 ms, begin of one to end of the next at most 253 ms
+  no fast reader
+    COMMAND click, returned at -2410
+      -2411 DOM focusout FLT-SEMANTICS
+      -2411 DOM focusin FLUTTER-VIEW
+    read -2410--2314 (other speech, 162 characters)
+    read -2063--1968 =
+    read -1718--1624 =
+    read -1373--1280 =
+    read -1029--937 =
+    read -685--587 =
+    read -337--241 =
+    read -241--145 =
+    read -95-0 =
+    COMMAND focus on the slider, returned at 4
+      3 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 52-150 "Medium slider Text size group"
+      86 DOM focusout INPUT i07-bad-next-value-size
+      handed on 150, row start: "Medium slider Text size group"
+    read 200-294 =
+    read 344-445 =
+    read 495-597 =
+    read 648-745 (empty)
+    read 796-896 =
+    read 947-1045 =
+    read 1096-1191 =
+    read 1242-1334 =
+    read 1385-1477 =
+    read 1528-1620 =
+    read 1672-1764 =
+    read 1816-1911 =
+    read 1963-2062 =
+    read 2113-2208 =
+    read 2259-2352 =
+    read 2404-2495 =
+    read 2546-2639 =
+    read 2689-2787 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2787, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2838-2927 =
+    read 2979-3071 =
+    read 3122-3217 =
+    read 3268-3368 =
+    read 3419-3517 =
+    read 3569-3669 =
+    read 3719-3816 =
+    read 3867-3962 =
+    read 4014-4106 =
+    read 4157-4249 =
+    read 4301-4395 =
+    read 4446-4541 =
+    read 4592-4684 =
+    read 4736-4834 =
+    read 4885-4984 =
+    read 5035-5130 =
+    read 5181-5273 =
+    read 5325-5416 =
+      5416 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20709.31M free = 794.69M (encrypted); 11:17 up 26 days, 16:32, 1 user, load averages: 4.97 5.17 5.95; bare osascript 36, 36, 34, 38, 39 ms
+
+
+I07 try 8, held, no fast reader, click: before the walk
+  sent 2026-12-25T16:17:18.896Z, returned after 5 ms, next command at 8377
+  listener: words 5-144, words 396-489, empty 3179-3273, help 8142-8235
+  handed to the walk: nothing
+  its reads: 48, 0 more failed; 94 ms in the middle, slowest 139 ms, begin of one to end of the next at most 484 ms
+  no fast reader
+    COMMAND click, returned at 5
+      4 DOM focusout FLT-SEMANTICS
+      4 DOM focusin FLUTTER-VIEW
+    read 5-144 (other speech, 20 characters)
+    read 396-489 (other speech, 162 characters)
+    read 740-830 =
+    read 1082-1175 =
+    read 1426-1517 =
+    read 1768-1866 =
+    read 2117-2211 =
+    read 2462-2557 =
+    read 2609-2692 =
+    read 2743-2838 =
+    read 2890-2983 =
+    read 3034-3128 =
+    read 3179-3273 (empty)
+    read 3324-3417 =
+    read 3468-3558 =
+    read 3609-3701 =
+    read 3753-3842 =
+    read 3894-3986 =
+    read 4038-4132 =
+    read 4183-4274 =
+    read 4326-4421 =
+    read 4473-4566 =
+    read 4617-4707 =
+    read 4759-4852 =
+    read 4903-5004 =
+    read 5056-5154 =
+    read 5205-5305 =
+    read 5356-5450 =
+    read 5502-5594 =
+    read 5646-5736 =
+    read 5787-5878 =
+    read 5929-6019 =
+    read 6070-6180 =
+    read 6231-6335 =
+    read 6385-6513 =
+    read 6565-6666 =
+    read 6717-6813 =
+    read 6863-6956 =
+    read 7007-7088 =
+    read 7140-7236 =
+    read 7287-7387 =
+    read 7439-7540 =
+    read 7591-7683 =
+    read 7734-7836 =
+    read 7888-7995 =
+    read 8046-8142 =
+    read 8142-8235 "You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 8286-8377 =
+
+I07 try 8, held, no fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:17:27.273Z, returned after 3 ms
+  listener: words 51-144, help 2680-2807
+  handed to the walk: words 144, help 2807
+  its reads: 37, 0 more failed; 93 ms in the middle, slowest 127 ms, begin of one to end of the next at most 274 ms
+  no fast reader
+    read -2875--2783 =
+    read -2731--2641 =
+    read -2590--2499 =
+    read -2448--2358 =
+    read -2307--2197 =
+    read -2146--2042 =
+    read -1992--1864 =
+    read -1812--1711 =
+    read -1660--1564 =
+    read -1514--1421 =
+    read -1370--1289 =
+    read -1237--1141 =
+    read -1090--990 =
+    read -938--837 =
+    read -786--694 =
+    read -643--541 =
+    read -489--382 =
+    read -331--235 =
+    read -235--142 "You are currently on a group, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -91-0 =
+    COMMAND focus on the slider, returned at 3
+      2 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 51-144 "Medium slider Text size group"
+      67 DOM focusout INPUT i07-bad-next-value-size
+      handed on 144, row start: "Medium slider Text size group"
+    read 196-290 =
+    read 341-441 =
+    read 492-585 =
+    read 637-737 =
+    read 788-882 =
+    read 932-1030 =
+    read 1082-1178 =
+    read 1228-1321 =
+    read 1373-1468 =
+    read 1519-1612 =
+    read 1663-1754 =
+    read 1806-1898 =
+    read 1949-2045 =
+    read 2096-2196 =
+    read 2248-2343 =
+    read 2395-2485 =
+    read 2536-2629 =
+    read 2680-2807 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2807, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2858-2954 =
+    read 3006-3098 =
+    read 3149-3245 =
+    read 3296-3396 =
+    read 3448-3548 =
+    read 3599-3699 =
+    read 3750-3843 =
+    read 3895-3989 =
+    read 4040-4133 =
+    read 4184-4268 =
+    read 4319-4402 =
+    read 4454-4545 =
+    read 4597-4683 =
+    read 4734-4818 =
+    read 4870-4953 =
+    read 5004-5097 =
+    read 5149-5241 =
+    read 5293-5385 =
+      5385 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:17 up 26 days, 16:33, 1 user, load averages: 5.38 5.26 5.96; bare osascript 40, 39, 38, 37, 38 ms
+
+
+I07 try 9, present, fast reader, click: before the walk
+  sent 2026-12-25T16:17:37.637Z, returned after 17 ms, next command at 2794
+  listener: words 17-118, words 369-471
+  handed to the walk: nothing
+  its reads: 10, 0 more failed; 97 ms in the middle, slowest 105 ms, begin of one to end of the next at most 454 ms
+  fast reader: words 112-251, words 258-379, words 385-2791; 375 reads, 0 failed, at most 65 ms apart
+    COMMAND click, returned at 17
+      16 DOM focusout FLT-SEMANTICS
+      16 DOM focusin FLUTTER-VIEW
+    read 17-118 (other speech, 155 characters)
+      fast 112 (other speech, 155 characters)
+      fast 258 "Back Back Slider that says a percentage after each step on Android"
+    read 369-471 "Back"
+      fast 385 "Back"
+    read 721-823 =
+    read 1073-1164 =
+    read 1414-1509 =
+    read 1760-1854 =
+    read 2106-2199 =
+    read 2450-2541 =
+    read 2541-2646 =
+    read 2697-2794 =
+
+I07 try 9, present, fast reader, focus on the slider: WORDS LOST, only help
+  sent 2026-12-25T16:17:40.431Z, returned after 4 ms
+  listener: empty 52-155, help 2708-2810
+  handed to the walk: help 2810
+  its reads: 37, 0 more failed; 94 ms in the middle, slowest 109 ms, begin of one to end of the next at most 268 ms
+  fast reader: empty 53-2702, help 2709-5518; 790 reads, 0 failed, at most 19 ms apart
+    COMMAND click, returned at -2777
+      -2778 DOM focusout FLT-SEMANTICS
+      -2778 DOM focusin FLUTTER-VIEW
+    read -2777--2676 (other speech, 155 characters)
+      fast -2682 (other speech, 155 characters)
+      fast -2536 "Back Back Slider that says a percentage after each step on Android"
+    read -2425--2323 "Back"
+      fast -2409 "Back"
+    read -2073--1971 =
+    read -1721--1630 =
+    read -1380--1285 =
+    read -1034--940 =
+    read -688--595 =
+    read -344--253 =
+    read -253--148 =
+    read -97-0 =
+    COMMAND focus on the slider, returned at 4
+      3 DOM focusout FLUTTER-VIEW
+      3 DOM focusin INPUT i07-bad-next-value-size
+    read 52-155 (empty)
+      fast 53 (empty)
+      61 DOM focusout INPUT i07-bad-next-value-size
+    read 206-302 =
+    read 352-445 =
+    read 496-589 =
+    read 640-731 =
+    read 782-878 =
+    read 928-1027 =
+    read 1078-1187 =
+    read 1238-1346 =
+    read 1396-1492 =
+    read 1543-1634 =
+    read 1685-1775 =
+    read 1826-1919 =
+    read 1969-2059 =
+    read 2110-2202 =
+    read 2253-2348 =
+    read 2399-2508 =
+    read 2559-2657 =
+    read 2708-2810 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      fast 2709 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2810, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2861-2952 =
+    read 3002-3096 =
+    read 3146-3253 =
+    read 3303-3396 =
+    read 3447-3545 =
+    read 3594-3687 =
+    read 3737-3830 =
+    read 3880-3976 =
+    read 4028-4120 =
+    read 4171-4264 =
+    read 4315-4409 =
+    read 4460-4555 =
+    read 4606-4699 =
+    read 4750-4847 =
+    read 4898-4990 =
+    read 5041-5135 =
+    read 5186-5281 =
+    read 5332-5426 =
+      5426 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:17 up 26 days, 16:33, 1 user, load averages: 4.94 5.17 5.92; bare osascript 38, 37, 38, 37, 36 ms
+
+
+I07 try 10, held, fast reader, click: before the walk
+  sent 2026-12-25T16:17:52.138Z, returned after 17 ms, next command at 4170
+  listener: words 17-118, words 369-461, help 1759-1863
+  handed to the walk: nothing
+  its reads: 14, 0 more failed; 94 ms in the middle, slowest 110 ms, begin of one to end of the next at most 455 ms
+  fast reader: words 121-267, words 274-1755, empty 1778-1778, help 1786-4165; 580 reads, 0 failed, at most 57 ms apart
+    COMMAND click, returned at 17
+      16 DOM focusout FLT-SEMANTICS
+      16 DOM focusin FLUTTER-VIEW
+    read 17-118 "Back button Back Slider that says a percentage after each step on Android group"
+      fast 121 "Back button Back Slider that says a percentage after each step on Android group"
+      fast 274 "Back Back"
+    read 369-461 "Back Back"
+    read 711-821 =
+    read 1072-1166 =
+    read 1417-1508 =
+    read 1759-1863 "You are currently on a button. To click this button, press Control-Option-Space."
+      fast 1778 (empty)
+      fast 1786 "You are currently on a button. To click this button, press Control-Option-Space."
+    read 2112-2202 =
+    read 2453-2542 =
+    read 2792-2888 =
+    read 3139-3236 =
+    read 3487-3594 =
+    read 3843-3936 =
+    read 3936-4026 =
+    read 4077-4170 =
+
+I07 try 10, held, fast reader, focus on the slider: words heard
+  sent 2026-12-25T16:17:56.308Z, returned after 4 ms
+  listener: words 52-149, help 2658-2754
+  handed to the walk: words 149, help 2754
+  its reads: 37, 0 more failed; 93 ms in the middle, slowest 107 ms, begin of one to end of the next at most 250 ms
+  fast reader: empty 55-55, words 63-2692, help 2699-5426; 774 reads, 0 failed, at most 19 ms apart
+    read -2753--2662 "Back Back"
+    read -2411--2307 "You are currently on a button. To click this button, press Control-Option-Space."
+      fast -2392 (empty)
+      fast -2384 "You are currently on a button. To click this button, press Control-Option-Space."
+    read -2058--1968 =
+    read -1717--1628 =
+    read -1378--1282 =
+    read -1031--934 =
+    read -683--576 =
+    read -327--234 =
+    read -234--144 =
+    read -93-0 =
+    COMMAND focus on the slider, returned at 4
+      3 DOM focusout FLUTTER-VIEW
+      4 DOM focusin INPUT i07-bad-next-value-size
+    read 52-149 "Medium slider Text size group"
+      fast 55 (empty)
+      fast 63 "Medium slider Text size group"
+      67 DOM focusout INPUT i07-bad-next-value-size
+      handed on 149, row start: "Medium slider Text size group"
+    read 200-292 =
+    read 342-436 =
+    read 486-580 =
+    read 631-724 =
+    read 775-868 =
+    read 919-1012 =
+    read 1063-1158 =
+    read 1209-1304 =
+    read 1355-1447 =
+    read 1498-1592 =
+    read 1643-1737 =
+    read 1788-1881 =
+    read 1932-2021 =
+    read 2072-2164 =
+    read 2215-2322 =
+    read 2374-2463 =
+    read 2514-2607 =
+    read 2658-2754 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      fast 2699 "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+      handed on 2754, row start: "You are currently on a slider. To start interacting with the slider, press Control-Option-Shift-Down Arrow."
+    read 2805-2900 =
+    read 2951-3044 =
+    read 3095-3188 =
+    read 3239-3331 =
+    read 3382-3479 =
+    read 3530-3624 =
+    read 3674-3766 =
+    read 3817-3912 =
+    read 3963-4053 =
+    read 4104-4194 =
+    read 4244-4335 =
+    read 4386-4487 =
+    read 4538-4630 =
+    read 4680-4770 =
+    read 4821-4911 =
+    read 4962-5051 =
+    read 5102-5191 =
+    read 5242-5334 =
+      5334 VoiceOver's cursor is on "Medium slider"
+
+the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:33, 1 user, load averages: 4.64 5.09 5.88; bare osascript 33, 34, 35, 35, 34 ms
+
+
+C27 session 2, focus on Back: before the walk
+  sent 2026-12-25T16:18:06.512Z, returned after 13 ms, next command at 5886
+  listener: empty 0-98, words 150-1448, words 1498-1596, words 1648-1742, words 1794-1896, empty 3105-3196, help 3536-3662
+  handed to the walk: nothing
+  its reads: 32, 0 more failed; 95 ms in the middle, slowest 1298 ms, begin of one to end of the next at most 1448 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+      -2 DOM focusout FLT-SEMANTICS
+      -1 DOM focusin FLUTTER-VIEW
+    COMMAND focus on Back, returned at 13
+    read 0-98 (empty)
+      12 DOM focusout FLUTTER-VIEW
+      13 DOM focusin FLT-SEMANTICS
+    read 150-1448 (other speech, 20 characters)
+    read 1498-1596 (other speech, 147 characters)
+    read 1648-1742 "Back Back"
+    read 1794-1896 "Back"
+    read 1947-2035 =
+    read 2087-2180 =
+    read 2231-2328 =
+    read 2379-2476 =
+    read 2527-2621 =
+    read 2673-2765 =
+    read 2817-2910 =
+    read 2960-3053 =
+    read 3105-3196 (empty)
+    read 3247-3337 =
+    read 3388-3484 =
+    read 3536-3662 "You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3714-3814 =
+    read 3865-3956 =
+    read 4008-4099 =
+    read 4151-4255 =
+    read 4307-4405 =
+    read 4456-4551 =
+    read 4602-4697 =
+    read 4748-4851 =
+    read 4902-4999 =
+    read 5051-5146 =
+    read 5198-5293 =
+    read 5345-5438 =
+    read 5488-5583 =
+    read 5635-5741 =
+    read 5793-5886 =
+
+C27 session 2, next to title: words heard
+  sent 2026-12-25T16:18:12.398Z, returned after 99 ms, next command at 3397
+  listener: words 52-136, help 2998-3106
+  handed to the walk: words 136, help 3106
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 114 ms, begin of one to end of the next at most 264 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2926--2833 =
+    read -2781--2690 (empty)
+    read -2639--2549 =
+    read -2498--2402 =
+    read -2350--2224 "You are currently on a button, inside of web content. To click this button, press Control-Option-Space. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -2172--2072 =
+    read -2021--1930 =
+    read -1878--1787 =
+    read -1735--1631 =
+    read -1579--1481 =
+    read -1430--1335 =
+    read -1284--1189 =
+    read -1138--1035 =
+    read -984--887 =
+    read -835--740 =
+    read -688--593 =
+    read -541--448 =
+    read -398--303 =
+    read -251--145 =
+    read -93-0 =
+    COMMAND next to title, returned at 99
+    read 52-136 "heading level 1 Two lines told apart by shape"
+      handed on 136, row title: "heading level 1 Two lines told apart by shape"
+    read 187-286 =
+    read 338-438 =
+    read 490-584 =
+    read 635-734 =
+    read 786-884 =
+    read 934-1033 =
+    read 1084-1198 =
+    read 1250-1345 =
+    read 1397-1485 =
+    read 1536-1629 =
+    read 1681-1777 =
+    read 1827-1920 =
+    read 1971-2065 =
+    read 2116-2211 =
+    read 2261-2356 =
+    read 2408-2496 =
+    read 2548-2643 =
+    read 2693-2799 =
+    read 2850-2946 =
+    read 2998-3106 "You are currently on a heading level 1, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3106, row title: "You are currently on a heading level 1, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3157-3251 =
+    read 3302-3397 =
+
+C27 session 2, next to about: words heard
+  sent 2026-12-25T16:18:15.795Z, returned after 93 ms, next command at 3374
+  listener: words 52-139, help 3124-3225
+  handed to the walk: words 139, help 3225
+  its reads: 23, 0 more failed; 95 ms in the middle, slowest 104 ms, begin of one to end of the next at most 258 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2907--2813 =
+    read -2762--2663 =
+    read -2611--2513 =
+    read -2463--2364 =
+    read -2313--2199 =
+    read -2147--2052 =
+    read -2000--1912 =
+    read -1861--1768 =
+    read -1716--1620 =
+    read -1570--1477 =
+    read -1426--1332 =
+    read -1281--1186 =
+    read -1136--1041 =
+    read -989--901 =
+    read -849--754 =
+    read -704--598 =
+    read -547--451 =
+    read -399--291 "You are currently on a heading level 1, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -240--146 =
+    read -95-0 =
+    COMMAND next to about, returned at 93
+    read 52-139 "Good example for Charts. Widgets layer."
+      handed on 139, row about: "Good example for Charts. Widgets layer."
+    read 191-283 =
+    read 334-425 =
+    read 477-571 =
+    read 623-717 =
+    read 769-861 =
+    read 911-1001 =
+    read 1053-1144 =
+    read 1196-1293 =
+    read 1345-1440 =
+    read 1492-1587 =
+    read 1637-1732 =
+    read 1782-1880 =
+    read 1930-2028 =
+    read 2080-2181 =
+    read 2232-2331 =
+    read 2383-2475 =
+    read 2527-2615 =
+    read 2665-2765 =
+    read 2815-2919 =
+    read 2971-3073 =
+    read 3124-3225 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3225, row about: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3276-3374 =
+
+C27 session 2, next to example: words heard
+  sent 2026-12-25T16:18:19.169Z, returned after 100 ms, next command at 3440
+  listener: words 51-142, help 2296-2396
+  handed to the walk: words 142, help 2396
+  its reads: 23, 0 more failed; 98 ms in the middle, slowest 103 ms, begin of one to end of the next at most 255 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2897--2803 =
+    read -2751--2657 =
+    read -2605--2513 =
+    read -2463--2373 =
+    read -2321--2230 =
+    read -2178--2081 =
+    read -2029--1934 =
+    read -1882--1787 =
+    read -1737--1642 =
+    read -1592--1494 =
+    read -1444--1346 =
+    read -1294--1193 =
+    read -1142--1043 =
+    read -991--899 =
+    read -847--759 =
+    read -709--609 =
+    read -559--455 =
+    read -403--301 =
+    read -250--149 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -98-0 =
+    COMMAND next to example, returned at 100
+    read 51-142 "heading level 2 Example"
+      handed on 142, row example: "heading level 2 Example"
+    read 194-292 =
+    read 343-445 =
+    read 497-598 =
+    read 648-746 =
+    read 797-900 =
+    read 952-1051 =
+    read 1102-1200 =
+    read 1252-1347 =
+    read 1399-1500 =
+    read 1550-1648 =
+    read 1700-1798 =
+    read 1848-1947 =
+    read 1999-2100 =
+    read 2151-2244 =
+    read 2296-2396 "You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 2396, row example: "You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 2448-2542 =
+    read 2592-2689 =
+    read 2740-2838 =
+    read 2890-2986 =
+    read 3038-3136 =
+    read 3188-3290 =
+    read 3341-3440 =
+
+C27 session 2, next to chart: words heard
+  sent 2026-12-25T16:18:22.609Z, returned after 101 ms, next command at 3612
+  listener: words 52-149, help 2456-2548
+  handed to the walk: words 149, help 2548
+  its reads: 24, 0 more failed; 98 ms in the middle, slowest 128 ms, begin of one to end of the next at most 271 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2943--2842 =
+    read -2792--2694 =
+    read -2643--2540 =
+    read -2488--2389 =
+    read -2338--2240 =
+    read -2188--2093 =
+    read -2041--1940 =
+    read -1890--1792 =
+    read -1740--1642 =
+    read -1592--1493 =
+    read -1441--1340 =
+    read -1289--1196 =
+    read -1144--1044 "You are currently on a heading level 2, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -992--898 =
+    read -848--751 =
+    read -700--602 =
+    read -550--454 =
+    read -402--304 =
+    read -252--150 =
+    read -99-0 =
+    COMMAND next to chart, returned at 101
+    read 52-149 "Orders, this year and last year"
+      handed on 149, row chart: "Orders, this year and last year"
+    read 201-298 =
+    read 349-462 =
+    read 513-616 =
+    read 666-762 =
+    read 812-908 =
+    read 960-1058 =
+    read 1110-1206 =
+    read 1258-1356 =
+    read 1407-1506 =
+    read 1558-1654 =
+    read 1705-1806 =
+    read 1858-1953 =
+    read 2004-2107 =
+    read 2158-2256 =
+    read 2307-2406 =
+    read 2456-2548 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 2548, row chart: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 2600-2695 =
+    read 2746-2844 =
+    read 2895-2991 =
+    read 3041-3140 =
+    read 3191-3290 =
+      3291 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.37 4.99 5.82; bare osascript 39, 38, 36, 37, 36 ms
+    read 3341-3433 =
+    read 3484-3612 =
+
+C27 session 2, next to q1: words heard
+  sent 2026-12-25T16:18:26.221Z, returned after 93 ms, next command at 3860
+  listener: words 53-139, help 3618-3714
+  handed to the walk: words 139, late help 3714
+  its reads: 26, 0 more failed; 98 ms in the middle, slowest 102 ms, begin of one to end of the next at most 254 ms
+  fast reader: help 10-117, words 124-3601, help 3608-3858; 526 reads, 0 failed, at most 136 ms apart
+    read -2946--2850 =
+    read -2800--2704 =
+    read -2652--2554 =
+    read -2502--2406 =
+    read -2354--2256 =
+    read -2205--2106 =
+    read -2054--1958 =
+    read -1907--1806 =
+    read -1754--1659 =
+    read -1608--1505 =
+    read -1454--1356 =
+    read -1305--1206 =
+    read -1156--1064 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -1012--917 =
+    read -866--768 =
+    read -717--621 =
+    read -571--472 =
+    read -421--322 =
+      -321 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.37 4.99 5.82; bare osascript 39, 38, 36, 37, 36 ms
+    read -271--179 =
+    read -128-0 =
+    COMMAND next to q1, returned at 93
+      fast 10 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 53-139 "Q1, this year 20, last year 45 orders"
+      fast 124 "Q1, this year 20, last year 45 orders"
+      handed on 139, row q1: "Q1, this year 20, last year 45 orders"
+    read 190-285 =
+    read 336-434 =
+    read 485-583 =
+    read 634-732 =
+    read 783-885 =
+    read 936-1037 =
+    read 1086-1186 =
+    read 1237-1337 =
+    read 1388-1481 =
+    read 1532-1628 =
+    read 1679-1777 =
+    read 1828-1926 =
+    read 1976-2075 =
+    read 2127-2229 =
+    read 2278-2378 =
+    read 2429-2527 =
+    read 2577-2672 =
+    read 2723-2820 =
+    read 2870-2971 =
+    read 3022-3119 =
+    read 3170-3268 =
+    read 3319-3418 =
+    read 3469-3568 =
+      fast 3608 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3618-3714 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3714, late, row q1: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3765-3860 =
+
+C27 session 2, held, fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:30.081Z, returned after 98 ms, next command at 4171
+  listener: words 51-143, help 3641-3731
+  handed to the walk: words 143, late help 3731
+  its reads: 28, 0 more failed; 97 ms in the middle, slowest 117 ms, begin of one to end of the next at most 267 ms
+  fast reader: words 125-3629, help 3635-3830, help 4120-4168; 554 reads, 0 failed, at most 290 ms apart
+    read -2924--2823 =
+    read -2774--2674 =
+    read -2623--2523 =
+    read -2472--2379 =
+    read -2328--2232 =
+    read -2181--2083 =
+    read -2032--1934 =
+    read -1884--1785 =
+    read -1733--1631 =
+    read -1582--1482 =
+    read -1431--1333 =
+    read -1283--1188 =
+    read -1137--1040 =
+    read -990--889 =
+    read -838--741 =
+    read -690--592 =
+    read -541--442 =
+    read -391--292 =
+      fast -252 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -242--146 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -95-0 =
+    COMMAND held, fast reader: next to q2, returned at 98
+    read 51-143 "Q2, this year 35, last year 15 orders"
+      fast 125 "Q2, this year 35, last year 15 orders"
+      handed on 143, row q2: "Q2, this year 35, last year 15 orders"
+    read 193-288 =
+    read 339-438 =
+    read 489-606 =
+    read 655-753 =
+    read 804-911 =
+    read 962-1056 =
+    read 1106-1200 =
+    read 1251-1342 =
+    read 1393-1490 =
+    read 1540-1646 =
+    read 1697-1795 =
+    read 1846-1948 =
+    read 1999-2096 =
+    read 2147-2257 =
+    read 2307-2400 =
+    read 2451-2548 =
+    read 2599-2699 =
+    read 2749-2845 =
+    read 2896-2995 =
+    read 3046-3146 =
+    read 3197-3295 =
+    read 3346-3443 =
+    read 3494-3590 =
+      fast 3635 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3641-3731 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3731, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3731 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3782-3881 =
+      3832 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.32 4.96 5.80; bare osascript 40, 36, 36, 37, 37 ms
+    read 3932-4027 =
+    read 4079-4171 =
+      fast 4120 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:34.252Z, returned after 98 ms, next command at 3396
+  listener: words 52-144
+  handed to the walk: words 144
+  its reads: 23, 0 more failed; 96 ms in the middle, slowest 108 ms, begin of one to end of the next at most 254 ms
+  fast reader: words 122-3395; 465 reads, 0 failed, at most 134 ms apart
+    read -2920--2829 =
+    read -2778--2681 =
+    read -2631--2525 =
+    read -2474--2376 =
+    read -2325--2223 =
+    read -2172--2075 =
+    read -2024--1914 =
+    read -1864--1771 =
+    read -1720--1623 =
+    read -1572--1472 =
+    read -1422--1326 =
+    read -1275--1176 =
+    read -1125--1025 =
+    read -974--876 =
+    read -825--728 =
+    read -677--581 =
+      fast -536 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -530--440 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -440 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -389--290 =
+      -339 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.32 4.96 5.80; bare osascript 40, 36, 36, 37, 37 ms
+    read -239--144 =
+    read -92-0 =
+      fast -51 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    COMMAND back to q1, returned at 98
+    read 52-144 "Q1, this year 20, last year 45 orders"
+      fast 122 "Q1, this year 20, last year 45 orders"
+      handed on 144, row q1: "Q1, this year 20, last year 45 orders"
+    read 195-294 =
+    read 344-442 =
+    read 493-588 =
+    read 638-735 =
+    read 786-881 =
+    read 932-1026 =
+    read 1076-1179 =
+    read 1229-1326 =
+    read 1376-1475 =
+    read 1525-1619 =
+    read 1670-1767 =
+    read 1818-1912 =
+    read 1963-2063 =
+    read 2114-2210 =
+    read 2260-2357 =
+    read 2407-2503 =
+    read 2554-2649 =
+    read 2700-2796 =
+    read 2847-2943 =
+    read 2994-3090 =
+    read 3142-3238 =
+    read 3288-3396 =
+
+C27 session 2, present, fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:37.648Z, returned after 96 ms, next command at 4155
+  listener: words 51-141, empty 1996-2091, help 3615-3716
+  handed to the walk: words 141, late help 3716
+  its reads: 28, 0 more failed; 97 ms in the middle, slowest 111 ms, begin of one to end of the next at most 262 ms
+  fast reader: words 120-2029, empty 2045-3609, help 3616-3813; 537 reads, 0 failed, at most 20 ms apart
+    read -2903--2808 =
+    read -2758--2661 =
+    read -2610--2515 =
+    read -2464--2370 =
+    read -2320--2217 =
+    read -2167--2070 =
+    read -2020--1921 =
+    read -1871--1777 =
+    read -1726--1629 =
+    read -1578--1484 =
+    read -1433--1333 =
+    read -1282--1186 =
+    read -1136--1039 =
+    read -989--893 =
+    read -842--747 =
+    read -696--600 =
+    read -549--453 =
+    read -402--306 =
+    read -254--158 =
+    read -108-0 =
+    COMMAND present, fast reader: next to q2, returned at 96
+    read 51-141 "Q2, this year 35, last year 15 orders"
+      fast 120 "Q2, this year 35, last year 15 orders"
+      handed on 141, row q2: "Q2, this year 35, last year 15 orders"
+    read 192-286 =
+    read 337-428 =
+    read 479-578 =
+    read 630-741 =
+    read 791-889 =
+    read 939-1036 =
+    read 1088-1199 =
+    read 1250-1347 =
+    read 1397-1494 =
+    read 1546-1644 =
+    read 1695-1793 =
+    read 1843-1945 =
+    read 1996-2091 (empty)
+      fast 2045 (empty)
+    read 2141-2237 =
+    read 2288-2393 =
+    read 2444-2543 =
+    read 2594-2690 =
+    read 2741-2834 =
+    read 2885-2980 =
+    read 3030-3127 =
+    read 3179-3276 =
+    read 3327-3424 =
+    read 3474-3566 =
+    read 3615-3716 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3616 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3716, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3716 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3767-3863 =
+      3818 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.21 4.92 5.79; bare osascript 37, 35, 36, 35, 37 ms
+    read 3914-4013 =
+    read 4064-4155 =
+
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:41.803Z, returned after 107 ms, next command at 3755
+  listener: words 53-141, help 3503-3606
+  handed to the walk: words 141, late help 3606
+  its reads: 25, 0 more failed; 98 ms in the middle, slowest 112 ms, begin of one to end of the next at most 261 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2905--2808 =
+    read -2758--2661 =
+    read -2609--2511 =
+    read -2460--2362 =
+    read -2312--2210 =
+    read -2159--2064 (empty)
+      fast -2110 (empty)
+    read -2014--1918 =
+    read -1867--1762 =
+    read -1711--1612 =
+    read -1561--1465 =
+    read -1414--1321 =
+    read -1270--1175 =
+    read -1125--1028 =
+    read -976--879 =
+    read -828--731 =
+    read -681--589 =
+    read -540--439 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast -539 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -439 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -388--292 =
+      -337 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.21 4.92 5.79; bare osascript 37, 35, 36, 35, 37 ms
+    read -241--142 =
+    read -91-0 =
+    COMMAND back to q1, returned at 107
+    read 53-141 "Q1, this year 20, last year 45 orders"
+      handed on 141, row q1: "Q1, this year 20, last year 45 orders"
+    read 194-288 =
+    read 340-438 =
+    read 489-586 =
+    read 637-737 =
+    read 789-888 =
+    read 939-1038 =
+    read 1090-1192 =
+    read 1243-1345 =
+    read 1397-1497 =
+    read 1549-1646 =
+    read 1698-1796 =
+    read 1848-1946 =
+    read 1997-2094 =
+    read 2145-2244 =
+    read 2295-2393 =
+    read 2445-2543 =
+    read 2594-2689 =
+    read 2741-2853 =
+    read 2904-3002 =
+    read 3052-3150 =
+    read 3201-3304 =
+    read 3356-3452 =
+    read 3503-3606 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3606, late, row q1: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3657-3755 =
+
+C27 session 2, held, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:45.558Z, returned after 106 ms, next command at 4080
+  listener: words 53-144, help 3554-3647
+  handed to the walk: words 144, late help 3647
+  its reads: 28, 0 more failed; 95 ms in the middle, slowest 100 ms, begin of one to end of the next at most 248 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2966--2867 "Q1, this year 20, last year 45 orders"
+    read -2816--2717 =
+    read -2665--2563 =
+    read -2512--2410 =
+    read -2358--2258 =
+    read -2206--2109 =
+    read -2057--1959 =
+    read -1907--1809 =
+    read -1758--1661 =
+    read -1610--1511 =
+    read -1460--1362 =
+    read -1310--1212 =
+    read -1161--1066 =
+    read -1014--902 =
+    read -851--753 =
+    read -703--605 =
+    read -554--451 =
+    read -399--303 =
+    read -252--149 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -98-0 =
+    COMMAND held, no fast reader: next to q2, returned at 106
+    read 53-144 "Q2, this year 35, last year 15 orders"
+      handed on 144, row q2: "Q2, this year 35, last year 15 orders"
+    read 195-286 =
+    read 336-431 =
+    read 481-579 =
+    read 630-724 =
+    read 775-875 =
+    read 926-1023 =
+    read 1074-1166 =
+    read 1218-1313 =
+    read 1364-1456 =
+    read 1507-1598 =
+    read 1649-1746 =
+    read 1798-1894 =
+    read 1946-2041 =
+    read 2093-2189 =
+    read 2240-2338 =
+    read 2388-2481 =
+    read 2533-2629 =
+    read 2680-2772 =
+    read 2823-2918 =
+    read 2969-3063 =
+    read 3114-3207 =
+    read 3258-3352 =
+    read 3404-3502 =
+    read 3554-3647 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3647, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3647 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3699-3787 =
+      3747 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.40 4.94 5.78; bare osascript 35, 35, 36, 34, 37 ms
+    read 3838-3933 =
+    read 3983-4080 =
+
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:49.638Z, returned after 95 ms, next command at 3352
+  listener: words 52-140
+  handed to the walk: words 140
+  its reads: 23, 0 more failed; 94 ms in the middle, slowest 101 ms, begin of one to end of the next at most 248 ms
+  fast reader: nothing new; 0 reads, 0 failed, at most 0 ms apart
+    read -2862--2767 =
+    read -2716--2624 =
+    read -2573--2482 =
+    read -2431--2334 =
+    read -2282--2186 =
+    read -2134--2039 =
+    read -1987--1891 =
+    read -1840--1742 =
+    read -1692--1599 =
+    read -1547--1451 =
+    read -1400--1308 =
+    read -1257--1162 =
+    read -1111--1017 =
+    read -966--873 =
+    read -822--728 =
+    read -676--578 =
+    read -526--433 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -433 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -381--293 =
+      -333 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.40 4.94 5.78; bare osascript 35, 35, 36, 34, 37 ms
+    read -242--147 =
+    read -97-0 =
+    COMMAND back to q1, returned at 95
+    read 52-140 "Q1, this year 20, last year 45 orders"
+      handed on 140, row q1: "Q1, this year 20, last year 45 orders"
+    read 191-284 =
+    read 336-433 =
+    read 484-579 =
+    read 629-723 =
+    read 775-868 =
+    read 919-1013 =
+    read 1065-1162 =
+    read 1213-1308 =
+    read 1359-1452 =
+    read 1504-1600 =
+    read 1651-1743 =
+    read 1795-1890 =
+    read 1942-2034 =
+    read 2085-2178 =
+    read 2230-2325 =
+    read 2376-2468 =
+    read 2520-2621 =
+    read 2673-2768 =
+    read 2820-2915 =
+    read 2967-3060 =
+    read 3111-3207 =
+    read 3259-3352 =
+
+C27 session 2, present, no fast reader: next to q2: words heard
+  sent 2026-12-25T16:18:52.990Z, returned after 96 ms, next command at 4066
+  listener: words 52-140, help 3535-3633
+  handed to the walk: words 140, late help 3633
+  its reads: 28, 0 more failed; 93 ms in the middle, slowest 109 ms, begin of one to end of the next at most 255 ms
+  fast reader: help 4019-4060; 7 reads, 0 failed, at most 7 ms apart
+    read -2868--2773 =
+    read -2723--2629 =
+    read -2577--2484 =
+    read -2433--2339 =
+    read -2287--2190 =
+    read -2139--2044 =
+    read -1993--1900 =
+    read -1848--1752 =
+    read -1701--1609 =
+    read -1557--1462 =
+    read -1410--1318 =
+    read -1267--1174 =
+    read -1122--1027 =
+    read -976--884 =
+    read -832--731 =
+    read -679--584 =
+    read -532--437 =
+    read -385--292 =
+    read -241--145 =
+    read -93-0 =
+    COMMAND present, no fast reader: next to q2, returned at 96
+    read 52-140 "Q2, this year 35, last year 15 orders"
+      handed on 140, row q2: "Q2, this year 35, last year 15 orders"
+    read 192-286 =
+    read 338-447 =
+    read 498-590 =
+    read 640-728 =
+    read 780-874 =
+    read 925-1017 =
+    read 1069-1160 =
+    read 1212-1310 =
+    read 1362-1460 =
+    read 1512-1606 =
+    read 1657-1751 =
+    read 1802-1894 =
+    read 1946-2049 =
+    read 2100-2184 =
+    read 2235-2337 =
+    read 2389-2482 =
+    read 2532-2624 =
+    read 2676-2767 =
+    read 2819-2905 =
+    read 2957-3051 =
+    read 3102-3195 =
+    read 3247-3341 =
+    read 3393-3484 =
+    read 3535-3633 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3633, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3633 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3685-3778 =
+      3730 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.13 4.88 5.75; bare osascript 41, 39, 39, 36, 36 ms
+    read 3830-3928 =
+    read 3980-4066 =
+      fast 4019 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+
+C27 session 2, back to q1: words heard
+  sent 2026-12-25T16:18:57.056Z, returned after 94 ms, next command at 3733
+  listener: words 51-131, help 3503-3593
+  handed to the walk: words 131, late help 3593
+  its reads: 26, 0 more failed; 92 ms in the middle, slowest 108 ms, begin of one to end of the next at most 257 ms
+  fast reader: words 119-3591, help 3598-3730; 523 reads, 0 failed, at most 58 ms apart
+    read -2997--2906 "Q2, this year 35, last year 15 orders"
+    read -2854--2756 =
+    read -2704--2606 =
+    read -2554--2460 =
+    read -2409--2315 =
+    read -2264--2172 =
+    read -2120--2017 =
+    read -1966--1882 =
+    read -1831--1729 =
+    read -1677--1584 =
+    read -1534--1442 =
+    read -1390--1299 =
+    read -1247--1161 =
+    read -1109--1015 =
+    read -964--871 =
+    read -819--725 =
+    read -673--582 =
+    read -531--433 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      -433 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read -381--288 =
+      -336 the Mac: total = 21504.00M used = 20701.31M free = 802.69M (encrypted); 11:18 up 26 days, 16:34, 1 user, load averages: 4.13 4.88 5.75; bare osascript 41, 39, 39, 36, 36 ms
+    read -236--138 =
+    read -86-0 =
+      fast -47 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    COMMAND back to q1, returned at 94
+    read 51-131 "Q1, this year 20, last year 45 orders"
+      fast 119 "Q1, this year 20, last year 45 orders"
+      handed on 131, row q1: "Q1, this year 20, last year 45 orders"
+    read 181-273 =
+    read 324-414 =
+    read 465-559 =
+    read 609-698 =
+    read 748-838 =
+    read 889-980 =
+    read 1031-1123 =
+    read 1175-1267 =
+    read 1317-1411 =
+    read 1462-1567 =
+    read 1618-1712 =
+    read 1763-1861 =
+    read 1912-2011 =
+    read 2061-2169 =
+    read 2220-2313 =
+    read 2363-2452 =
+    read 2502-2593 =
+    read 2644-2739 =
+    read 2790-2880 =
+    read 2931-3024 =
+    read 3074-3167 =
+    read 3218-3312 =
+    read 3363-3453 =
+    read 3503-3593 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3593, late, row q1: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3598 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read 3644-3733 =
+
+C27 session 2, held, fast reader: next to q2: words heard
+  sent 2026-12-25T16:19:00.789Z, returned after 93 ms
+  listener: words 51-138, help 3545-3641
+  handed to the walk: words 138, late help 3641
+  its reads: 27, 0 more failed; 94 ms in the middle, slowest 106 ms, begin of one to end of the next at most 255 ms
+  fast reader: words 119-3625, help 3632-3729; 530 reads, 0 failed, at most 12 ms apart
+    read -2985--2895 "Q1, this year 20, last year 45 orders"
+    read -2844--2753 =
+    read -2702--2610 =
+    read -2558--2466 =
+    read -2416--2322 =
+    read -2271--2166 =
+    read -2115--2021 =
+    read -1970--1872 =
+    read -1821--1722 =
+    read -1672--1564 =
+    read -1513--1420 =
+    read -1370--1281 =
+    read -1231--1140 =
+    read -1089--994 =
+    read -943--853 =
+    read -802--709 =
+    read -659--566 =
+    read -515--421 =
+    read -370--280 =
+    read -230--140 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast -135 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+    read -89-0 =
+    COMMAND held, fast reader: next to q2, returned at 93
+    read 51-138 "Q2, this year 35, last year 15 orders"
+      fast 119 "Q2, this year 35, last year 15 orders"
+      handed on 138, row q2: "Q2, this year 35, last year 15 orders"
+    read 189-278 =
+    read 329-421 =
+    read 472-568 =
+    read 619-711 =
+    read 761-855 =
+    read 905-1002 =
+    read 1054-1160 =
+    read 1212-1307 =
+    read 1357-1451 =
+    read 1502-1595 =
+    read 1646-1744 =
+    read 1794-1892 =
+    read 1944-2036 =
+    read 2086-2178 =
+    read 2228-2326 =
+    read 2377-2473 =
+    read 2524-2615 =
+    read 2666-2760 =
+    read 2811-2909 =
+    read 2960-3054 =
+    read 3104-3197 =
+    read 3247-3344 =
+    read 3394-3494 =
+    read 3545-3641 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      fast 3632 "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      handed on 3641, late, row q2: "You are currently on a selectable text, inside of web content. To exit this web area, press Control-Option-Shift-Up Arrow."
+      3642 VoiceOver's cursor is on "Q2, this year 35, last year 15 orders"
+    read 3693-3779 =
+    read 3831-3917 =
+

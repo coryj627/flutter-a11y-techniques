@@ -1,0 +1,52 @@
+// The probe without VoiceOver: headless Chromium, and a stand-in that gives
+// a stop's words, then its help, through a file the fast reader reads. With
+// LOSE=1 each stop's words stand for 30 ms only.
+import { writeFileSync } from 'node:fs';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { chromium } from '@playwright/test';
+import { ports } from '../support/ports.js';
+import { serve } from '../support/static_server.js';
+import { Recorder, c27Moves, fastScript, i07Start, pageWords, readTry } from './c27_phrase_probe.mjs';
+
+const file = `${await mkdtemp(`${tmpdir()}/c27probe`)}/said`;
+let timers = [];
+const say = (words, help) => {
+  timers.forEach(clearTimeout);
+  const at = (ms, text) => setTimeout(() => writeFileSync(file, text), ms);
+  timers = [at(process.env.LOSE ? 95 : 120, words), at(process.env.LOSE ? 125 : 120 + 70 * words.length, ''), at(1200 + 70 * words.length, help)];
+};
+writeFileSync(file, 'Secret message from Someone');
+const FAST = fastScript(`set gotText to (do shell script "cat ${file}")`, 'true');
+const TEXT = 'You are currently on a selectable text, inside of web content.';
+const { app, widgetbook } = ports();
+const servers = [await serve('../build/web', app), await serve(process.env.PROBE_I07_BUILD, widgetbook)];
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const common = { page, readPhrase: async () => { const p = await readFile(file, 'utf8'); await new Promise((r) => { setTimeout(r, 40); }); return p; },
+  wait: (ms) => page.waitForTimeout(ms), cursorText: async () => 'Q2' };
+const open = async (url, id) => {
+  await page.goto(url);
+  await page.locator(`[flt-semantics-identifier="${id}"]`).waitFor();
+  return new Recorder(await pageWords(page));
+};
+const out = [];
+for (const name of ['P+', 'H-']) {
+  const { held, watch } = readTry(name);
+  const rec = await open(`http://127.0.0.1:${widgetbook}/#/t/I07/bad-next-value`, 'i07-bad-next-value-count');
+  await page.exposeFunction(`said${name.charCodeAt(0)}`, () => say('Medium slider Text size group', 'You are currently on a slider.'));
+  await page.evaluate((fn) => document.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT') window[fn](); }, true), `said${name.charCodeAt(0)}`);
+  await i07Start({ ...common, rec, held, watch: watch && FAST });
+  out.push(...rec.commands.map((_, i) => rec.report(`I07 ${name}`, i)));
+}
+const stops = ['Back button', 'heading level 1 Two lines told apart by shape', 'Good example for Charts. Widgets layer.',
+  'heading level 2 Example', 'Orders, this year and last year', 'Q1, this year 20, last year 45 orders', 'Q2, this year 35, last year 15 orders'];
+let at = 0;
+const go = (by) => async () => { at += by; say(stops[at], TEXT); };
+const rec = await open(`http://127.0.0.1:${app}/#/t/C27/good-series-shapes`, 'c27-good-series-shapes-title');
+await c27Moves({ ...common, rec, tries: ['P+', 'H+', 'P-'].map(readTry), fast: FAST, next: go(1), previous: go(-1) });
+out.push(...rec.commands.map((_, i) => rec.report('C27 dry', i)));
+for (const { summary, detail } of out) console.log(process.env.DETAIL ? `${summary}\n${detail}\n` : summary);
+await browser.close();
+servers.forEach((s) => s.close());
+timers.forEach(clearTimeout);

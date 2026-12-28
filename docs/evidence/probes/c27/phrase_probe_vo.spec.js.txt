@@ -1,0 +1,65 @@
+// The probe of c27_phrase_probe.mjs with VoiceOver. It takes over this Mac's
+// screen and speech for about five minutes. Run it only as the README beside
+// the kept copy says.
+import { appendFile, mkdir } from 'node:fs/promises';
+import { voiceOverTest as test } from '@guidepup/playwright';
+import { expect } from '@playwright/test';
+import { activateBrowser, lastPhrase, runAppleScript } from './vo_helpers.js';
+import {
+  C27_SESSIONS, I07_TRIES, OUT, Recorder, c27Moves, fastScript, i07Start, macState, pageWords, readTry,
+} from './c27_phrase_probe.mjs';
+
+const SENT = { capture: false };
+const FAST = fastScript('tell application "VoiceOver"\nset gotText to content of last phrase\nend tell',
+  'application "VoiceOver" is running');
+const cursorText = () => runAppleScript('tell application "VoiceOver" to get text under cursor of vo cursor').catch(() => '');
+const RUN = `${OUT}${process.env.PROBE_RUN ?? 'run'}`;
+
+async function open(page, browserName, url, id) {
+  await page.goto(url, { waitUntil: 'load' });
+  await expect(page.locator(`[flt-semantics-identifier="${id}"]`)).toBeVisible();
+  await page.waitForTimeout(600);
+  const rec = new Recorder(await pageWords(page));
+  const mac = await macState();
+  console.log(mac);
+  await keep([{ summary: mac, detail: '' }]);
+  await activateBrowser(browserName);
+  await page.bringToFront();
+  return rec;
+}
+
+async function keep(reports) {
+  await mkdir(OUT, { recursive: true });
+  for (const { summary, detail } of reports) {
+    if (detail) console.log(summary);
+    await appendFile(`${RUN}-summary.txt`, `${summary}\n`);
+    await appendFile(`${RUN}-reads.txt`, `${summary}\n${detail}\n\n`);
+  }
+}
+
+const c27 = (n) => test(`C27 q1 to q2, session ${n + 1}`, async ({ page, voiceOver, browserName }) => {
+  const rec = await open(page, browserName, '/#/t/C27/good-series-shapes', 'c27-good-series-shapes-title');
+  try {
+    await c27Moves({
+      page, rec, readPhrase: lastPhrase, wait: (ms) => page.waitForTimeout(ms), cursorText, fast: FAST,
+      tries: C27_SESSIONS[n].map(readTry), next: () => voiceOver.next(SENT), previous: () => voiceOver.previous(SENT),
+    });
+  } finally {
+    // Every stop, the ones before the tries too.
+    await keep(rec.commands.map((_, i) => rec.report(`C27 session ${n + 1}`, i)));
+  }
+});
+
+c27(0);
+I07_TRIES.forEach((name, i) => test(`I07 start, try ${i + 1}, ${name}`, async ({ page, voiceOver, browserName }) => {
+  expect(voiceOver).toBeTruthy(); // the fixture has started it
+  const { held, watch } = readTry(name);
+  const rec = await open(page, browserName, `${process.env.PROBE_I07}/#/t/I07/bad-next-value`, 'i07-bad-next-value-count');
+  try {
+    await i07Start({ page, rec, held, watch: watch && FAST, readPhrase: lastPhrase, wait: (ms) => page.waitForTimeout(ms), cursorText });
+  } finally {
+    const title = `I07 try ${i + 1}, ${held ? 'held' : 'present'}, ${watch ? 'fast reader' : 'no fast reader'}`;
+    await keep(rec.commands.map((_, n) => rec.report(title, n)));
+  }
+}));
+c27(1);

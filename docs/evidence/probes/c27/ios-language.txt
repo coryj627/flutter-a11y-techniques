@@ -1,0 +1,22 @@
+# First run: the probe's / route built all twenty-five fixtures, p19 and p20 included, under the one opened
+== 1 settings: AppleLanguages ("en-US") AppleLocale en_US
+== 2 uninstalled and installed again, the plain fixture only
+C27LANG p05 in a launch that opened no Arabic fixture: p05 / Before p05 / Q1 20 orders, below target / Q2 35 orders, below target / Q3 50 orders, on target / Q4 80 orders, on target / Switch زر / p05 taps: 0
+Test Case '-[RunnerUITests.ProbeC27LanguageUITests testPlain]' passed (17.298 seconds).
+STOP: the role word is not English
+
+# Second run: / empty (probe.dart.txt as it is now). XCUIApplication.open(url) launches the app, so "in the launch that opened p19 first" was a new launch too
+== 1 settings: AppleLanguages ("en-US") AppleLocale en_US
+== 2 uninstalled and installed again, the plain fixture only
+C27LANG p05 in a launch that opened no Arabic fixture: p05 / Before p05 / Q1 20 orders, below target / Q2 35 orders, below target / Q3 50 orders, on target / Q4 80 orders, on target / Switch Button / p05 taps: 0
+Test Case '-[RunnerUITests.ProbeC27LanguageUITests testPlain]' passed (17.750 seconds).
+== 3 the Arabic fixture first
+C27LANG p05 in the launch that opened p19 first: p05 / Before p05 / Q1 20 orders, below target / Q2 35 orders, below target / Q3 50 orders, on target / Q4 80 orders, on target / Switch Button / p05 taps: 0
+C27LANG p05 in the launch after the one that opened p19: p05 / Before p05 / Q1 20 orders, below target / Q2 35 orders, below target / Q3 50 orders, on target / Q4 80 orders, on target / Switch Button / p05 taps: 0
+Test Case '-[RunnerUITests.ProbeC27LanguageUITests testPlainAfterArabic]' passed (39.857 seconds).
+== 4 the plain fixture only, once more, nothing installed again by this script
+C27LANG p05 in a launch that opened no Arabic fixture: p05 / Before p05 / Q1 20 orders, below target / Q2 35 orders, below target / Q3 50 orders, on target / Q4 80 orders, on target / Switch Button / p05 taps: 0
+Test Case '-[RunnerUITests.ProbeC27LanguageUITests testPlain]' passed (17.041 seconds).
+== 5 uninstalled and installed again, the plain fixture only
+C27LANG p05 in a launch that opened no Arabic fixture: p05 / Before p05 / Q1 20 orders, below target / Q2 35 orders, below target / Q3 50 orders, on target / Q4 80 orders, on target / Switch Button / p05 taps: 0
+Test Case '-[RunnerUITests.ProbeC27LanguageUITests testPlain]' passed (17.074 seconds).
