@@ -52,6 +52,11 @@ def found(folder):
     if folder not in sys.path:
         sys.path.insert(0, folder)
     add(unittest.TestLoader().discover(folder, pattern="test_*.py", top_level_dir=folder))
+    for file in sorted(os.listdir(folder)):
+        module = file[: -len(".py")]
+        if file.startswith("test_") and file.endswith(".py") and hasattr(sys.modules.get(module), "load_tests"):
+            # Its tests may be made with arguments, and are run here by name.
+            raise ValueError(f"{module} has load_tests, which python_tests.py cannot run")
     return classes
 
 

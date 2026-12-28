@@ -91,6 +91,24 @@ class RunTest(unittest.TestCase):
         self.assertNotEqual(code, 0, output)
         self.assertIn("no_such_module", output)
 
+    def test_a_module_with_load_tests_is_refused(self):
+        # The test made by load_tests fails; one made from its name would pass.
+        code, output = self.run_on(
+            test_good=GOOD,
+            test_made="""
+                import unittest
+                class C(unittest.TestCase):
+                    wrong = False
+                    def test_it(self): self.assertFalse(self.wrong)
+                def load_tests(loader, tests, pattern):
+                    made = C("test_it")
+                    made.wrong = True
+                    return unittest.TestSuite([made])
+            """,
+        )
+        self.assertNotEqual(code, 0, output)
+        self.assertIn("test_made has load_tests", output)
+
     def test_no_tests_fails(self):
         self.assertEqual(self.run_on(other="x = 1\n")[0], 1)
 
