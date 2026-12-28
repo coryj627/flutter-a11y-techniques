@@ -183,17 +183,17 @@ has the node, count, and TalkBack helpers. Things learned:
   its shard's classes. A last Gradle run asks the test runner for any test
   outside all the classes, of every shard, and fails if there is one. A
   new technique's test class needs no entry anywhere.
-- The classes are split into four shards, four `android-shard` jobs
+- The classes are split into five shards, five `android-shard` jobs
   with an emulator each, because one job no longer fitted in 90 minutes:
   with 46 classes a run with no failure took 87 (run 47450710055). Shard
-  n of 4 takes every fourth class in name order, from the nth (`SHARD=n
-  SHARDS=4 bash ../tool/ci_android_tests.sh --list`, from `android/`,
+  n of 5 takes every fifth class in name order, from the nth (`SHARD=n
+  SHARDS=5 bash ../tool/ci_android_tests.sh --list`, from `android/`,
   prints a shard's classes). Each shard stops its tests after 60 minutes;
   run with no shards, the script allows 90. When a shard comes near its
   60 minutes, add a shard: with 67 classes one of three was stopped at the
-  limit with no class failing. The number of shards is set
-  once, in the `android-plan` job. The check named `android` passes only
-  when every shard passed: `tool/ci_android_gate.py` reads the run
+  limit with no class failing, and with 75 one of four. The number of shards
+  is set once, in the `android-plan` job. The check named `android` passes
+  only when every shard passed: `tool/ci_android_gate.py` reads the run
   attempt's jobs from the API and requires each shard job there once,
   finished and passed.
 
