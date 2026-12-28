@@ -1,0 +1,56 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+12-24 13:13:14.627 28921 28921 I flutter : I07PROBE p01 value: 2.0
+p01 up1 performed=true kept=true "Large, Text size"; p01 value: 2.00, p01 changes: 1
+12-24 13:13:18.635 28921 28921 I flutter : I07PROBE p01 value: 1.0
+p01 down1 performed=true kept=true "Medium, Text size"; p01 value: 1.00, p01 changes: 2
+12-24 13:13:22.644 28921 28921 I flutter : I07PROBE p01 value: 2.0
+p01 up2 performed=true kept=true "Large, Text size"; p01 value: 2.00, p01 changes: 3
+12-24 13:13:26.651 28921 28921 I flutter : I07PROBE p01 value: 1.0
+p01 down2 performed=true kept=true "Medium, Text size"; p01 value: 1.00, p01 changes: 4
+12-24 13:13:30.655 28921 28921 I flutter : I07PROBE p01 value: 2.0
+p01 up3 performed=true kept=true "Large, Text size"; p01 value: 2.00, p01 changes: 5
+12-24 13:13:34.665 28921 28921 I flutter : I07PROBE p01 value: 1.0
+p01 down3 performed=true kept=true "Medium, Text size"; p01 value: 1.00, p01 changes: 6
+12-24 13:13:52.181 28921 28921 I flutter : I07PROBE p02 value: 2.0
+p02 up1 performed=true kept=true "67%, Text size"; p02 value: 2.00, p02 changes: 1
+12-24 13:13:56.191 28921 28921 I flutter : I07PROBE p02 value: 1.0
+p02 down1 performed=true kept=true "33%, Text size"; p02 value: 1.00, p02 changes: 2
+12-24 13:14:13.679 28921 28921 I flutter : I07PROBE p03 value: 2.0
+p03 up1 performed=true kept=true "Large, Text size"; p03 value: 2.00, p03 changes: 1
+12-24 13:14:17.685 28921 28921 I flutter : I07PROBE p03 value: 1.0
+p03 down1 performed=true kept=true "Medium, Text size"; p03 value: 1.00, p03 changes: 2
+12-24 13:14:21.689 28921 28921 I flutter : I07PROBE p03 value: 2.0
+p03 up2 performed=true kept=true "Large, Text size"; p03 value: 2.00, p03 changes: 3
+12-24 13:14:25.694 28921 28921 I flutter : I07PROBE p03 value: 1.0
+p03 down2 performed=true kept=true "Medium, Text size"; p03 value: 1.00, p03 changes: 4
+12-24 13:14:29.700 28921 28921 I flutter : I07PROBE p03 value: 2.0
+p03 up3 performed=true kept=true "Large, Text size"; p03 value: 2.00, p03 changes: 5
+12-24 13:14:33.706 28921 28921 I flutter : I07PROBE p03 value: 1.0
+p03 down3 performed=true kept=true "Medium, Text size"; p03 value: 1.00, p03 changes: 6
+12-24 13:14:51.231 28921 28921 I flutter : I07PROBE p04 value: 2.0
+p04 up1 performed=true kept=true "Large, Text size"; p04 value: 2.00, p04 changes: 1
+12-24 13:14:55.237 28921 28921 I flutter : I07PROBE p04 value: 1.0
+p04 down1 performed=true kept=true "Medium, Text size"; p04 value: 1.00, p04 changes: 2
+p05 up1 performed=true kept=true "Medium, Text size"; p05 value: 1.00, p05 changes: 0
+p05 down1 performed=true kept=true "Medium, Text size"; p05 value: 1.00, p05 changes: 0
+p06 up1 performed=true kept=true "1.00, Text size"; p06 value: 1.00, p06 changes: 0
+p06 down1 performed=true kept=true "1.00, Text size"; p06 value: 1.00, p06 changes: 0
+p06 up2 performed=true kept=true "1.00, Text size"; p06 value: 1.00, p06 changes: 0
+p06 down2 performed=true kept=true "1.00, Text size"; p06 value: 1.00, p06 changes: 0
+p06 up3 performed=true kept=true "1.00, Text size"; p06 value: 1.00, p06 changes: 0
+p06 down3 performed=true kept=true "1.00, Text size"; p06 value: 1.00, p06 changes: 0
+p07 up1 performed=false kept=true "Medium, Text size"; p07 value: 1.00, p07 changes: 0
+p07 down1 performed=false kept=true "Medium, Text size"; p07 value: 1.00, p07 changes: 0
+p08 up1 performed=true kept=true "Extra large, Text size"; p08 value: 3.00, p08 changes: 0
+12-24 13:16:37.404 28921 28921 I flutter : I07PROBE p08 value: 2.0
+p08 down1 performed=true kept=true "Large, Text size"; p08 value: 2.00, p08 changes: 1
+p09 up1 performed=false kept=true "Extra large, Text size"; p09 value: 3.00, p09 changes: 0
+12-24 13:16:58.907 28921 28921 I flutter : I07PROBE p09 value: 2.0
+p09 down1 performed=true kept=true "Large, Text size"; p09 value: 2.00, p09 changes: 1
+p10 up1 performed=true kept=true "Extra large, Text size"; p10 value: 3.00, p10 changes: 0
+12-24 13:17:20.468 28921 28921 I flutter : I07PROBE p10 value: 2.0
+p10 down1 performed=true kept=true "Large, Text size"; p10 value: 2.00, p10 changes: 1
+12-24 13:17:37.642 28921 28921 I flutter : I07PROBE p11 value: 35.5
+p11 up1 performed=true kept=true "36 dollars, Price"; p11 value: 35.50, p11 changes: 1
+12-24 13:17:41.653 28921 28921 I flutter : I07PROBE p11 value: 20.0
+p11 down1 performed=true kept=true "20 dollars, Price"; p11 value: 20.00, p11 changes: 2
