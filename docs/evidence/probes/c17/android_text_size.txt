@@ -1,0 +1,118 @@
+C17: does a slide's text fit at Android's font size 200%
+(android_text_size.sh.txt, probe_text_size.dart.txt says what a line holds)
+== sdk_gphone16k_arm64, Android 17
+== before: font_scale and screen 1.0 Physical size: 1080x2424 Physical density: 420 
+== the old height, screen whole, font_scale 1.0: bad-tappable-slides
+   screen 411x923 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=48.0/136.0 scrolls=no FITS
+   slide 2 view=176.0 text=48.0/136.0 scrolls=no FITS
+   slide 3 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 4 view=176.0 text=48.0/136.0 scrolls=no FITS
+   slide 5 view=176.0 text=48.0/136.0 scrolls=no FITS
+== the old height, screen whole, font_scale 1.0: good-widgets
+   screen 411x923 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 2 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 3 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 4 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 5 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+== the old height, screen whole, font_scale 2.0: bad-tappable-slides
+   screen 411x923 s14=26.0 s176=176.0
+   slide 1 view=176.0 text=118.0/136.0 scrolls=no FITS
+   slide 2 view=176.0 text=118.0/136.0 scrolls=no FITS
+   slide 3 view=176.0 text=155.0/136.0 scrolls=no CUT
+   slide 4 view=176.0 text=118.0/136.0 scrolls=no FITS
+   slide 5 view=176.0 text=118.0/136.0 scrolls=no FITS
+== the old height, screen whole, font_scale 2.0: good-widgets
+   screen 411x923 s14=26.0 s176=176.0
+   slide 1 view=176.0 text=44.0/44.0 scrolls=38.0 FITS
+   slide 2 view=176.0 text=44.0/44.0 scrolls=38.0 FITS
+   slide 3 view=176.0 text=44.0/44.0 scrolls=38.0 FITS
+   slide 4 view=176.0 text=44.0/44.0 scrolls=38.0 FITS
+   slide 5 view=176.0 text=44.0/44.0 scrolls=38.0 FITS
+== the old height, screen 320x640, font_scale 1.0: bad-tappable-slides
+   screen 320x640 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 2 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 3 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 4 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 5 view=176.0 text=68.0/136.0 scrolls=no FITS
+== the old height, screen 320x640, font_scale 1.0: good-widgets
+   screen 320x640 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 2 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 3 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 4 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 5 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+== the old height, screen 320x640, font_scale 2.0: bad-tappable-slides
+   screen 320x640 s14=26.0 s176=176.0
+   slide 1 view=176.0 text=155.0/136.0 scrolls=no CUT
+   slide 2 view=176.0 text=155.0/136.0 scrolls=no CUT
+   slide 3 view=176.0 text=155.0/136.0 scrolls=no CUT
+   slide 4 view=176.0 text=155.0/136.0 scrolls=no CUT
+   slide 5 view=176.0 text=155.0/136.0 scrolls=no CUT
+== the old height, screen 320x640, font_scale 2.0: good-widgets
+   screen 320x640 s14=26.0 s176=176.0
+   slide 1 view=176.0 text=44.0/44.0 scrolls=75.0 FITS
+   slide 2 view=176.0 text=44.0/44.0 scrolls=75.0 FITS
+   slide 3 view=176.0 text=44.0/44.0 scrolls=75.0 FITS
+   slide 4 view=176.0 text=44.0/44.0 scrolls=75.0 FITS
+   slide 5 view=176.0 text=44.0/44.0 scrolls=75.0 FITS
+== the new height, screen whole, font_scale 1.0: bad-tappable-slides
+   screen 411x923 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=48.0/136.0 scrolls=no FITS
+   slide 2 view=176.0 text=48.0/136.0 scrolls=no FITS
+   slide 3 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 4 view=176.0 text=48.0/136.0 scrolls=no FITS
+   slide 5 view=176.0 text=48.0/136.0 scrolls=no FITS
+== the new height, screen whole, font_scale 1.0: good-widgets
+   screen 411x923 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 2 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 3 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 4 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 5 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+== the new height, screen whole, font_scale 2.0: bad-tappable-slides
+   screen 411x923 s14=26.0 s176=176.0
+   slide 1 view=326.9 text=118.0/286.9 scrolls=no FITS
+   slide 2 view=326.9 text=118.0/286.9 scrolls=no FITS
+   slide 3 view=326.9 text=155.0/286.9 scrolls=no FITS
+   slide 4 view=326.9 text=118.0/286.9 scrolls=no FITS
+   slide 5 view=326.9 text=118.0/286.9 scrolls=no FITS
+== the new height, screen whole, font_scale 2.0: good-widgets
+   screen 411x923 s14=26.0 s176=176.0
+   slide 1 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 2 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 3 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 4 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 5 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+== the new height, screen 320x640, font_scale 1.0: bad-tappable-slides
+   screen 320x640 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 2 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 3 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 4 view=176.0 text=68.0/136.0 scrolls=no FITS
+   slide 5 view=176.0 text=68.0/136.0 scrolls=no FITS
+== the new height, screen 320x640, font_scale 1.0: good-widgets
+   screen 320x640 s14=14.0 s176=176.0
+   slide 1 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 2 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 3 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 4 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+   slide 5 view=176.0 text=28.0/28.0 scrolls=0.0 FITS
+== the new height, screen 320x640, font_scale 2.0: bad-tappable-slides
+   screen 320x640 s14=26.0 s176=176.0
+   slide 1 view=326.9 text=155.0/286.9 scrolls=no FITS
+   slide 2 view=326.9 text=155.0/286.9 scrolls=no FITS
+   slide 3 view=326.9 text=155.0/286.9 scrolls=no FITS
+   slide 4 view=326.9 text=155.0/286.9 scrolls=no FITS
+   slide 5 view=326.9 text=155.0/286.9 scrolls=no FITS
+== the new height, screen 320x640, font_scale 2.0: good-widgets
+   screen 320x640 s14=26.0 s176=176.0
+   slide 1 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 2 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 3 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 4 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+   slide 5 view=326.9 text=44.0/44.0 scrolls=0.0 FITS
+== after: font_scale and screen 1.0 Physical size: 1080x2424 Physical density: 420 
+== everything is as before

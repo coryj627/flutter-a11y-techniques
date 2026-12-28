@@ -9,7 +9,7 @@ its own in the same place on the screen. Left to others:
 | Left out | Owner |
 | --- | --- |
 | A row of segments that only sets a value | [F17 Segmented control](F17-segmented-control.md) |
-| An app's main destinations: `NavigationBar`, `NavigationRail`, a drawer. `NavigationBar`'s roles and keyboard were measured here beside `TabBar`'s, since they share the limitations FL-850 and FL-852; no example here uses it | I15 Navigation structure |
+| An app's main destinations: `NavigationBar`, `NavigationRail`, a drawer. `NavigationBar`'s roles and keyboard were measured here beside `TabBar`'s, since they share the limitations FL-850 and FL-852; no example here uses it | [I15 Navigation structure](I15-navigation-structure.md) |
 | Sections that open and close in place | [C05 Accordion](C05-accordion.md), [C06 Disclosure](C06-disclosure.md) |
 | A row of actions | [C16 Toolbar](C16-toolbar.md) |
 | Pages turned one at a time, and `TabPageSelector`'s dots | C17 |

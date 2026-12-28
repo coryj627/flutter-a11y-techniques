@@ -1,0 +1,14 @@
+#!/bin/sh
+# The real app's tests from build/ios_products_real, then the probe's from
+# build/ios_products_probe, if that is there.
+run() {
+  echo "== $2"
+  xcodebuild test-without-building -xctestrun "$1"/Runner_iphonesimulator27.2-arm64.xctestrun -destination "platform=iOS Simulator,name=iPhone 17" -only-testing:"RunnerUITests/$2" 2>&1 | grep --line-buffered -E "I14|error:|passed|failed|skipped" | grep --line-buffered -v "Test Suite"
+}
+for t in "$@"; do run build/ios_products_real "I14ScrollingRegionsUITests/$t"; done
+if [ -f build/ios_products_probe/ready ]; then
+  xcrun simctl install booted build/i14_native/I14Native.app
+  for t in testSkippedParts testTrackScan; do run build/ios_products_probe "I14ProbeUITests/$t"; done
+  xcrun simctl uninstall booted dev.fluttera11y.i14native
+fi
+exit 0

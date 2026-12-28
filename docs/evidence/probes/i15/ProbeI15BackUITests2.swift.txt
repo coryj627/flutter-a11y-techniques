@@ -1,0 +1,103 @@
+import XCTest
+
+// Throwaway probe (I15), the second of its kind: the title of the Orders
+// screen after Orders is opened, by how the cursor came to Orders. The
+// committed speech test's own path, with one thing changed at a time, and
+// every move printed. Kept as docs/evidence/probes/i15/.
+final class ProbeI15BackUITests: XCTestCase, TechniqueUITest {
+  static let technique = "I15"
+  let app = XCUIApplication()
+
+  private func log(_ s: String) { print("I15BACK \(s)") }
+
+  struct Run {
+    var name: String
+    var slug = "good-navigation-bar"
+    /// The Home page walked from Back to the end first, as the test does.
+    var walk = true
+    /// A tap on Orders before the double tap, as the first probe did.
+    var tap = false
+    /// Speech read every 0.15 s after the double tap, or only a wait.
+    var poll = true
+    /// One move forward and one back after that.
+    var around = true
+    var wait: UInt32 = 6
+  }
+
+  func testBack() throws {
+    #if compiler(>=6.4)
+    guard #available(iOS 27.0, *) else { throw XCTSkip("needs iOS 27") }
+    let vo = XCUIDevice.shared.voiceOverService
+    func said(_ f: () throws -> String) -> String {
+      do { return VoiceOverWalk.normalized(try f()) } catch let e as NSError { return "(\(e.domain) \(e.code))" }
+    }
+    func forward() -> String { said { try vo.moveForward().utterance } }
+    func back() -> String { said { try vo.moveBackward().utterance } }
+    let runs = [
+      Run(name: "as the test"),
+      Run(name: "as the test, again"),
+      Run(name: "a tap first", tap: true),
+      Run(name: "no move on and back", around: false),
+      Run(name: "no polling", poll: false),
+      Run(name: "20 seconds", poll: false, wait: 20),
+      Run(name: "neither polling nor move on and back", poll: false, around: false),
+      Run(name: "the title never read before", walk: false),
+      Run(name: "as the test", slug: "bad-no-current"),
+      Run(name: "as the test", slug: "bad-no-bypass"),
+      Run(name: "a tap first", slug: "bad-no-bypass", tap: true),
+    ]
+    for (n, run) in runs.enumerated() {
+      let id = "\(n + 1)"
+      log("\(id) == \(run.slug): \(run.name)")
+      open(run.slug, waitingFor: element("i15-\(run.slug)-open"), settle: 500_000)
+      element("i15-\(run.slug)-open").tap()
+      XCTAssertTrue(element(labelled: "Two parcels are on their way.").waitForExistence(timeout: 5))
+      usleep(700_000)
+      let frame = app.buttons[run.slug == "bad-no-current" ? "Orders" : "Orders\nTab 2 of 3"].frame
+      let at = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+      try vo.enable()
+      defer { try? vo.disable() }
+      sleep(2)
+      if run.walk {
+        for _ in 0..<12 { if back().hasSuffix("Back Button") { break } }
+        var stops: [String] = []
+        for _ in 0..<12 {
+          let s = forward()
+          if s == stops.last { break }
+          stops.append(s)
+        }
+        log("\(id) home: \(stops.joined(separator: " / "))")
+        for _ in 0..<12 { if back().hasPrefix("Orders") { break } }
+      } else {
+        // From the cursor's first place to Orders by touch, past nothing.
+        at.tap()
+        sleep(2)
+      }
+      if run.tap { at.tap(); sleep(2) }
+      log("\(id) on: \(said { try vo.currentSpeech().utterance })")
+      at.doubleTap()
+      if run.poll {
+        var heard: [String] = []
+        let start = Date()
+        while Date().timeIntervalSince(start) < Double(run.wait) {
+          let s = said { try vo.currentSpeech().utterance }
+          if s != heard.last { heard.append(s) }
+          usleep(150_000)
+        }
+        log("\(id) opened: \(heard.joined(separator: " / "))")
+      } else {
+        sleep(run.wait)
+      }
+      if run.around { log("\(id) on and back: \(forward()) / \(back())") }
+      for i in 1...10 { log("\(id) back \(i): \(back())") }
+      for i in 1...10 { log("\(id) forward \(i): \(forward())") }
+      // Read last: a look at the tree may itself refresh what VoiceOver has.
+      XCTAssertTrue(element(labelled: "Three orders in the last 30 days.").exists)
+      for i in 1...10 { log("\(id) back again, after the tree was read \(i): \(back())") }
+      try vo.disable()
+    }
+    #else
+    throw XCTSkip("needs Xcode 27")
+    #endif
+  }
+}

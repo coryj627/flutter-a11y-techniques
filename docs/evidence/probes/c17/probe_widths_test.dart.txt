@@ -1,0 +1,87 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_widths_test.dart.txt):
+// opened at each width, Next pressed five times and Previous five times:
+// is the slide shown the one asked for, and how far does the view say it
+// scrolls. Then, opened again, four swipes forward from slide 1: how far do
+// they get. The view is the screen's width less 32.
+import 'package:flutter/material.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final id in ['c13', 'c19', 'c20', 'c21', 'c22', 'c11']) {
+    testWidgets('$id widths', (tester) async {
+      final handle = tester.ensureSemantics();
+      addTearDown(tester.view.reset);
+      for (final (width, ratio) in [
+        (320.0, 1.0),
+        (360.0, 3.0),
+        (384.0, 2.0),
+        (390.0, 3.0),
+        (393.0, 3.0),
+        (1080 / 2.625, 2.625),
+        (402.0, 3.0),
+        (412.0, 2.625),
+        (1080 / 2.625 + 32, 2.625),
+        (1344 / 3, 3.0),
+        (800.0, 1.0),
+        (1280.0, 1.0),
+      ]) {
+        tester.view.devicePixelRatio = ratio;
+        tester.view.physicalSize = Size(width * ratio, 900 * ratio);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FixtureScreen(key: UniqueKey(), id: id),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final out = <String>[];
+        for (final (name, times) in [('next', 5), ('previous', 5)]) {
+          for (var i = 0; i < times; i++) {
+            await tester.tap(find.byKey(ValueKey('$id-$name')));
+            await tester.pumpAndSettle();
+            final said = tester
+                .widget<Text>(find.textContaining('Slide '))
+                .data!
+                .split(' ')[1];
+            final seen = [
+              for (final (n, s) in names.indexed)
+                if (find.semantics.byLabel(s).evaluate().isNotEmpty) '${n + 1}',
+            ].join('+');
+            final max = tester
+                .state<ScrollableState>(find.byType(Scrollable).at(1))
+                .position
+                .maxScrollExtent;
+            out.add(
+              seen == said
+                  ? said
+                  : 'WRONG said $said shows $seen (max ${max.toStringAsFixed(0)})',
+            );
+          }
+        }
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FixtureScreen(key: UniqueKey(), id: id),
+          ),
+        );
+        await tester.pumpAndSettle();
+        out.add('| swiped');
+        for (var i = 0; i < 4; i++) {
+          final view = tester.getRect(find.byType(Scrollable).at(1));
+          await tester.dragFrom(
+            view.center + const Offset(0, 40),
+            Offset(-0.6 * view.width, 0),
+          );
+          await tester.pumpAndSettle();
+          out.add(
+            [
+              for (final (n, s) in names.indexed)
+                if (find.semantics.byLabel(s).evaluate().isNotEmpty) '${n + 1}',
+            ].join('+'),
+          );
+        }
+        debugPrint('$id ${width.toStringAsFixed(1)}: ${out.join(', ')}');
+      }
+      handle.dispose();
+    });
+  }
+}

@@ -1,0 +1,1564 @@
+npm notice run npx
+npm notice run 'playwright' test -c i15probe.config.js
+
+Running 26 tests using 1 worker
+
+I15WEB nav_control.html ARIA
+- navigation:
+  - list:
+    - listitem:
+      - link "Home":
+        - /url: "#home"
+    - listitem:
+      - link "Orders":
+        - /url: "#orders"
+    - listitem:
+      - link "Account":
+        - /url: "#account"
+- main:
+  - heading "Home" [level=1]
+  - paragraph: Home screen text.
+  - button "Home button"
+I15WEB nav_control.html OUTLINE navigation "", main "", list "", heading "Home"
+I15WEB nav_control.html KEYS tab 
+   Tab -> a "Home" | ? | ? | title "Home"
+   Tab -> a "Orders" | ? | ? | title "Home"
+   Tab -> a "Account" | ? | ? | title "Home"
+   Tab -> button "Home button" | ? | ? | title "Home"
+   Tab -> body | ? | ? | title "Home"
+   Tab -> a "Home" | ? | ? | title "Home"
+   Tab -> a "Orders" | ? | ? | title "Home"
+   Shift+Tab -> a "Home" | ? | ? | title "Home"
+   Shift+Tab -> body | ? | ? | title "Home"
+  ✓   1 i15_probe.spec.js:41:3 › nav_control.html (9.4s)
+I15WEB tabs_control.html ARIA
+- button "Before"
+- tablist "Project Fern":
+  - tab "Overview" [selected]
+  - tab "Activity"
+  - tab "Files"
+- tabpanel "Overview":
+  - heading "Overview heading" [level=3]
+  - paragraph: Overview first text.
+  - button "Overview button"
+- button "After"
+- paragraph: "Showing: Overview"
+I15WEB tabs_control.html OUTLINE tablist "Project Fern", tabpanel "Overview", heading "Overview heading"
+I15WEB tabs_control.html KEYS tab 
+   Tab -> button "Before" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Tab -> tab "Overview" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Tab -> tabpanel "Overview headingOverview first text.Over" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Tab -> button "Overview button" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Tab -> button "After" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Tab -> body | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Tab -> button "Before" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Shift+Tab -> body | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+   Shift+Tab -> button "After" | ? | ? | title "APG tabs, manual activation, plain HTML (control)"
+  ✓   2 i15_probe.spec.js:41:3 › tabs_control.html (9.3s)
+I15WEB p01 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p01 EL <flt-semantics role=group>
+I15WEB p01 EL <flt-semantics flt-semantics-identifier=p01-text> text=Home screen text.
+I15WEB p01 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p01 EL <flt-semantics flt-semantics-identifier=p01-presses> text=Presses: 0
+I15WEB p01 EL <flt-semantics flt-semantics-identifier=p01-focus> text=Focus: scope
+I15WEB p01 EL <flt-semantics role=tablist>
+I15WEB p01 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p01 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p01 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p01 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+I15WEB p01 OUTLINE group "", tablist "", heading "Home"
+I15WEB p01 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p01 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p01 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+  ✓   3 i15_probe.spec.js:41:3 › p01 (17.8s)
+I15WEB p02 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p02 EL <flt-semantics role=group>
+I15WEB p02 EL <flt-semantics flt-semantics-identifier=p02-text> text=Home screen text.
+I15WEB p02 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p02 EL <flt-semantics flt-semantics-identifier=p02-presses> text=Presses: 0
+I15WEB p02 EL <flt-semantics flt-semantics-identifier=p02-focus> text=Focus: scope
+I15WEB p02 EL <flt-semantics role=navigation>
+I15WEB p02 EL <flt-semantics role=tablist>
+I15WEB p02 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p02 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p02 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p02 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- navigation:
+  - tablist:
+    - tab "Home" [selected]
+    - tab "Orders"
+    - tab "Account"
+I15WEB p02 OUTLINE group "", navigation "", heading "Home", tablist ""
+I15WEB p02 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p02 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p02 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+  ✓   4 i15_probe.spec.js:41:3 › p02 (17.8s)
+I15WEB p03 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p03 EL <flt-semantics role=group>
+I15WEB p03 EL <flt-semantics flt-semantics-identifier=p03-text> text=Home screen text.
+I15WEB p03 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p03 EL <flt-semantics flt-semantics-identifier=p03-presses> text=Presses: 0
+I15WEB p03 EL <flt-semantics flt-semantics-identifier=p03-focus> text=Focus: scope
+I15WEB p03 EL <flt-semantics role=navigation aria-label=Main>
+I15WEB p03 EL <flt-semantics role=tablist>
+I15WEB p03 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p03 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p03 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p03 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- navigation "Main":
+  - tablist:
+    - tab "Home" [selected]
+    - tab "Orders"
+    - tab "Account"
+I15WEB p03 OUTLINE group "", navigation "Main", heading "Home", tablist ""
+I15WEB p03 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p03 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p03 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+  ✓   5 i15_probe.spec.js:41:3 › p03 (17.8s)
+I15WEB p04 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p04 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p04 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p04 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p04 EL <flt-semantics role=group>
+I15WEB p04 EL <flt-semantics flt-semantics-identifier=p04-text> text=Home screen text.
+I15WEB p04 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p04 EL <flt-semantics flt-semantics-identifier=p04-presses> text=Presses: 0
+I15WEB p04 EL <flt-semantics flt-semantics-identifier=p04-focus> text=Focus: scope
+I15WEB p04 ARIA
+- button "Back"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p04 OUTLINE group "", heading "Home"
+I15WEB p04 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p04 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p04 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+  ✓   6 i15_probe.spec.js:41:3 › p04 (17.7s)
+I15WEB p05 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p05 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p05 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p05 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p05 EL <flt-semantics role=group>
+I15WEB p05 EL <flt-semantics flt-semantics-identifier=p05-text> text=Home screen text.
+I15WEB p05 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p05 EL <flt-semantics flt-semantics-identifier=p05-presses> text=Presses: 0
+I15WEB p05 EL <flt-semantics flt-semantics-identifier=p05-focus> text=Focus: scope
+I15WEB p05 ARIA
+- button "Back"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p05 OUTLINE group "", heading "Home"
+I15WEB p05 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p05 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p05 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+  ✓   7 i15_probe.spec.js:41:3 › p05 (17.7s)
+I15WEB p06 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p06 EL <flt-semantics role=navigation>
+I15WEB p06 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p06 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p06 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p06 EL <flt-semantics role=group>
+I15WEB p06 EL <flt-semantics flt-semantics-identifier=p06-text> text=Home screen text.
+I15WEB p06 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p06 EL <flt-semantics flt-semantics-identifier=p06-presses> text=Presses: 0
+I15WEB p06 EL <flt-semantics flt-semantics-identifier=p06-focus> text=Focus: scope
+I15WEB p06 ARIA
+- button "Back"
+- navigation:
+  - button "Home Tab 1 of 3"
+  - button "Orders Tab 2 of 3"
+  - button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p06 OUTLINE navigation "", group "", heading "Home"
+I15WEB p06 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p06 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p06 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+  ✓   8 i15_probe.spec.js:41:3 › p06 (17.6s)
+I15WEB p07 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p07 EL <flt-semantics role=navigation aria-label=Main>
+I15WEB p07 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p07 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p07 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p07 EL <flt-semantics role=group>
+I15WEB p07 EL <flt-semantics flt-semantics-identifier=p07-text> text=Home screen text.
+I15WEB p07 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p07 EL <flt-semantics flt-semantics-identifier=p07-presses> text=Presses: 0
+I15WEB p07 EL <flt-semantics flt-semantics-identifier=p07-focus> text=Focus: scope
+I15WEB p07 ARIA
+- button "Back"
+- navigation "Main":
+  - button "Home Tab 1 of 3"
+  - button "Orders Tab 2 of 3"
+  - button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p07 OUTLINE navigation "Main", group "", heading "Home"
+I15WEB p07 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p07 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p07 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+  ✓   9 i15_probe.spec.js:41:3 › p07 (17.6s)
+I15WEB p08 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p08 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p08 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p08 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p08 EL <flt-semantics role=group>
+I15WEB p08 EL <flt-semantics flt-semantics-identifier=p08-text> text=Home screen text.
+I15WEB p08 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p08 EL <flt-semantics flt-semantics-identifier=p08-presses> text=Presses: 0
+I15WEB p08 EL <flt-semantics flt-semantics-identifier=p08-focus> text=Focus: scope
+I15WEB p08 ARIA
+- button "Back"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p08 OUTLINE group "", heading "Home"
+I15WEB p08 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHome\nTab 1 of 3Orders\nTab 2 of 3Ac" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+I15WEB p08 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> button "Account\nTab 3 of 3" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Account button" | Focus: Account button | Account screen text. | title "Account"
+I15WEB p08 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Account button
+  ✓  10 i15_probe.spec.js:41:3 › p08 (17.6s)
+I15WEB p10 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p10 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p10 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p10 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p10 EL <flt-semantics role=group>
+I15WEB p10 EL <flt-semantics flt-semantics-identifier=p10-text> text=Home screen text.
+I15WEB p10 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p10 EL <flt-semantics flt-semantics-identifier=p10-presses> text=Presses: 0
+I15WEB p10 EL <flt-semantics flt-semantics-identifier=p10-focus> text=Focus: scope
+I15WEB p10 ARIA
+- button "Back"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p10 OUTLINE group "", heading "Home"
+I15WEB p10 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHome\nTab 1 of 3Orders\nTab 2 of 3Ac" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+I15WEB p10 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> button "Account\nTab 3 of 3" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Account button" | Focus: Account button | Account screen text. | title "Account"
+I15WEB p10 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Account button
+  ✓  11 i15_probe.spec.js:41:3 › p10 (17.6s)
+I15WEB p11 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p11 EL <flt-semantics aria-label=>
+I15WEB p11 EL <flt-semantics role=group>
+I15WEB p11 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p11 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p11 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p11 EL <flt-semantics role=group>
+I15WEB p11 EL <flt-semantics flt-semantics-identifier=p11-text> text=Home screen text.
+I15WEB p11 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p11 EL <flt-semantics flt-semantics-identifier=p11-presses> text=Presses: 0
+I15WEB p11 EL <flt-semantics flt-semantics-identifier=p11-focus> text=Focus: scope
+I15WEB p11 ARIA
+- button "Back"
+- group:
+  - button "Home Tab 1 of 3"
+  - button "Orders Tab 2 of 3"
+  - button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p11 OUTLINE group "", heading "Home", group ""
+I15WEB p11 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p11 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p11 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+  ✓  12 i15_probe.spec.js:41:3 › p11 (17.6s)
+I15WEB p12 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p12 EL <flt-semantics aria-label=>
+I15WEB p12 EL <flt-semantics role=group>
+I15WEB p12 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p12 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p12 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p12 EL <flt-semantics role=group>
+I15WEB p12 EL <flt-semantics flt-semantics-identifier=p12-text> text=Home screen text.
+I15WEB p12 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p12 EL <flt-semantics flt-semantics-identifier=p12-presses> text=Presses: 0
+I15WEB p12 EL <flt-semantics flt-semantics-identifier=p12-focus> text=Focus: scope
+I15WEB p12 ARIA
+- button "Back"
+- group:
+  - button "Home Tab 1 of 3"
+  - button "Orders Tab 2 of 3"
+  - button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p12 OUTLINE group "", heading "Home", group ""
+I15WEB p12 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p12 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p12 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+  ✓  13 i15_probe.spec.js:41:3 › p12 (17.6s)
+I15WEB p13 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p13 EL <flt-semantics role=group>
+I15WEB p13 EL <flt-semantics flt-semantics-identifier=p13-text> text=Home screen text.
+I15WEB p13 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p13 EL <flt-semantics flt-semantics-identifier=p13-presses> text=Presses: 0
+I15WEB p13 EL <flt-semantics flt-semantics-identifier=p13-focus> text=Focus: scope
+I15WEB p13 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p13 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p13 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p13 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+I15WEB p13 OUTLINE group "", heading "Home"
+I15WEB p13 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p13 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> button "Account\nTab 3 of 3" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p13 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Account\nTab 3 of 3
+  ✓  14 i15_probe.spec.js:41:3 › p13 (17.7s)
+I15WEB p14 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p14 EL <flt-semantics role=group>
+I15WEB p14 EL <flt-semantics flt-semantics-identifier=p14-text> text=Home screen text.
+I15WEB p14 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p14 EL <flt-semantics flt-semantics-identifier=p14-presses> text=Presses: 0
+I15WEB p14 EL <flt-semantics flt-semantics-identifier=p14-focus> text=Focus: scope
+I15WEB p14 EL <flt-semantics role=navigation>
+I15WEB p14 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p14 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p14 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p14 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- navigation:
+  - button "Home Tab 1 of 3"
+  - button "Orders Tab 2 of 3"
+  - button "Account Tab 3 of 3"
+I15WEB p14 OUTLINE group "", navigation "", heading "Home"
+I15WEB p14 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p14 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> button "Account\nTab 3 of 3" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p14 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Account\nTab 3 of 3
+  ✓  15 i15_probe.spec.js:41:3 › p14 (17.7s)
+I15WEB p15 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p15 EL <flt-semantics role=group>
+I15WEB p15 EL <flt-semantics flt-semantics-identifier=p15-text> text=Home screen text.
+I15WEB p15 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p15 EL <flt-semantics flt-semantics-identifier=p15-presses> text=Presses: 0
+I15WEB p15 EL <flt-semantics flt-semantics-identifier=p15-focus> text=Focus: scope
+I15WEB p15 EL <flt-semantics role=button tabindex=0> text=Home
+I15WEB p15 EL <flt-semantics role=button tabindex=0> text=Orders
+I15WEB p15 EL <flt-semantics role=button tabindex=0> text=Account
+I15WEB p15 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- button "Home"
+- button "Orders"
+- button "Account"
+I15WEB p15 OUTLINE group "", heading "Home"
+I15WEB p15 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Account" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p15 KEYS choose 
+   start -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> button "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p15 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=button tabindex=0> text=Home
+      <flt-semantics role=button tabindex=0> text=Orders
+      <flt-semantics role=button tabindex=0> text=Account
+  ✓  16 i15_probe.spec.js:41:3 › p15 (17.7s)
+I15WEB p16 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p16 EL <flt-semantics role=tablist>
+I15WEB p16 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p16 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p16 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p16 EL <flt-semantics role=group>
+I15WEB p16 EL <flt-semantics > text=Home
+I15WEB p16 EL <flt-semantics flt-semantics-identifier=p16-text> text=Home screen text.
+I15WEB p16 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p16 EL <flt-semantics flt-semantics-identifier=p16-presses> text=Presses: 0
+I15WEB p16 EL <flt-semantics flt-semantics-identifier=p16-focus> text=Focus: scope
+I15WEB p16 ARIA
+- button "Back"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+- group:
+  - text: Home Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p16 OUTLINE tablist "", group ""
+I15WEB p16 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+I15WEB p16 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Account button" | Focus: Account button | Account screen text. | title "Account"
+I15WEB p16 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+      <flt-semantics role=button tabindex=0> text=Account button
+  ✓  17 i15_probe.spec.js:41:3 › p16 (17.7s)
+I15WEB p17 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p17 EL <flt-semantics role=tablist>
+I15WEB p17 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p17 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p17 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p17 EL <flt-semantics role=group>
+I15WEB p17 EL <flt-semantics flt-semantics-identifier=p17-text> text=Home screen text.
+I15WEB p17 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p17 EL <flt-semantics flt-semantics-identifier=p17-presses> text=Presses: 0
+I15WEB p17 EL <flt-semantics flt-semantics-identifier=p17-focus> text=Focus: scope
+I15WEB p17 ARIA
+- button "Back"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p17 OUTLINE tablist "", group "", heading "Home"
+I15WEB p17 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+I15WEB p17 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Account button" | Focus: Account button | Account screen text. | title "Account"
+I15WEB p17 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+      <flt-semantics role=button tabindex=0> text=Account button
+  ✓  18 i15_probe.spec.js:41:3 › p17 (17.7s)
+I15WEB p18 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p18 EL <flt-semantics role=navigation>
+I15WEB p18 EL <flt-semantics role=tablist>
+I15WEB p18 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p18 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p18 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p18 EL <flt-semantics role=group>
+I15WEB p18 EL <flt-semantics > text=Home
+I15WEB p18 EL <flt-semantics flt-semantics-identifier=p18-text> text=Home screen text.
+I15WEB p18 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p18 EL <flt-semantics flt-semantics-identifier=p18-presses> text=Presses: 0
+I15WEB p18 EL <flt-semantics flt-semantics-identifier=p18-focus> text=Focus: scope
+I15WEB p18 ARIA
+- button "Back"
+- navigation:
+  - tablist:
+    - tab "Home" [selected]
+    - tab "Orders"
+    - tab "Account"
+- group:
+  - text: Home Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+I15WEB p18 OUTLINE navigation "", group "", tablist ""
+I15WEB p18 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+I15WEB p18 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Account button" | Focus: Account button | Account screen text. | title "Account"
+I15WEB p18 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+      <flt-semantics role=button tabindex=0> text=Account button
+  ✓  19 i15_probe.spec.js:41:3 › p18 (17.7s)
+I15WEB p19 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p19 EL <flt-semantics role=group>
+I15WEB p19 EL <flt-semantics flt-semantics-identifier=p19-text> text=Home screen text.
+I15WEB p19 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p19 EL <flt-semantics flt-semantics-identifier=p19-presses> text=Presses: 0
+I15WEB p19 EL <flt-semantics flt-semantics-identifier=p19-focus> text=Focus: scope
+I15WEB p19 EL <flt-semantics role=tablist>
+I15WEB p19 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p19 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p19 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p19 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+I15WEB p19 OUTLINE group "", tablist "", heading "Home"
+I15WEB p19 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p19 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Back" | Focus: scope | Orders screen text. | title "Orders"
+   Tab -> button "Back" | Focus: (no text) | Orders screen text. | title "Orders"
+   Space -> span "Probe start" | ? | ? | title "Orders"
+   Tab -> body | ? | ? | title "Orders"
+I15WEB p19 AFTER 
+  ✓  20 i15_probe.spec.js:41:3 › p19 (17.7s)
+I15WEB p20 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p20 EL <flt-semantics role=group>
+I15WEB p20 EL <flt-semantics flt-semantics-identifier=p20-text> text=Home screen text.
+I15WEB p20 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p20 EL <flt-semantics flt-semantics-identifier=p20-presses> text=Presses: 0
+I15WEB p20 EL <flt-semantics flt-semantics-identifier=p20-focus> text=Focus: scope
+I15WEB p20 EL <flt-semantics role=tablist>
+I15WEB p20 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p20 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p20 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p20 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+I15WEB p20 OUTLINE group "", tablist "", heading "Home"
+I15WEB p20 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> tab "Home" | Focus: Home | Home screen text. | title "Home"
+   Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> tab "Account" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p20 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Home" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Orders" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p20 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+  ✓  21 i15_probe.spec.js:41:3 › p20 (17.7s)
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p21 EL <flt-semantics role=group>
+I15WEB p21 EL <flt-semantics flt-semantics-identifier=p21-text> text=Home screen text.
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p21 EL <flt-semantics flt-semantics-identifier=p21-presses> text=Presses: 0
+I15WEB p21 EL <flt-semantics flt-semantics-identifier=p21-focus> text=Focus: scope
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 1
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 2
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 3
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 4
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 5
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 6
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 7
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 8
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 9
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 10
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 11
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 12
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 13
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 14
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 15
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 16
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 17
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 18
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 19
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 20
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 21
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 22
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 23
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 24
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 25
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 26
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 27
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 28
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 29
+I15WEB p21 EL <flt-semantics role=button tabindex=0> text=Row 30
+I15WEB p21 EL <flt-semantics role=tablist>
+I15WEB p21 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p21 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p21 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p21 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+  - button "Row 1"
+  - button "Row 2"
+  - button "Row 3"
+  - button "Row 4"
+  - button "Row 5"
+  - button "Row 6"
+  - button "Row 7"
+  - button "Row 8"
+  - button "Row 9"
+  - button "Row 10"
+  - button "Row 11"
+  - button "Row 12"
+  - button "Row 13"
+  - button "Row 14"
+  - button "Row 15"
+  - button "Row 16"
+  - button "Row 17"
+  - button "Row 18"
+  - button "Row 19"
+  - button "Row 20"
+  - button "Row 21"
+  - button "Row 22"
+  - button "Row 23"
+  - button "Row 24"
+  - button "Row 25"
+  - button "Row 26"
+  - button "Row 27"
+  - button "Row 28"
+  - button "Row 29"
+  - button "Row 30"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+I15WEB p21 OUTLINE group "", tablist "", heading "Home"
+I15WEB p21 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Row 1" | Focus: Row 1 | Home screen text. | title "Home"
+   Tab -> button "Row 2" | Focus: Row 2 | Home screen text. | title "Home"
+   Tab -> button "Row 3" | Focus: Row 3 | Home screen text. | title "Home"
+   Tab -> button "Row 4" | Focus: Row 4 | Home screen text. | title "Home"
+   Tab -> button "Row 5" | Focus: Row 5 | Home screen text. | title "Home"
+   Shift+Tab -> button "Row 4" | Focus: Row 4 | Home screen text. | title "Home"
+   Shift+Tab -> button "Row 3" | Focus: Row 3 | Home screen text. | title "Home"
+I15WEB p21 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Row 19" | Focus: Row 19 | Account screen text. | title "Account"
+I15WEB p21 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=button tabindex=0> text=Row 1
+      <flt-semantics role=button tabindex=0> text=Row 2
+      <flt-semantics role=button tabindex=0> text=Row 3
+      <flt-semantics role=button tabindex=0> text=Row 4
+      <flt-semantics role=button tabindex=0> text=Row 5
+      <flt-semantics role=button tabindex=0> text=Row 6
+      <flt-semantics role=button tabindex=0> text=Row 7
+      <flt-semantics role=button tabindex=0> text=Row 8
+      <flt-semantics role=button tabindex=0> text=Row 9
+      <flt-semantics role=button tabindex=0> text=Row 10
+      <flt-semantics role=button tabindex=0> text=Row 11
+      <flt-semantics role=button tabindex=0> text=Row 12
+      <flt-semantics role=button tabindex=0> text=Row 13
+      <flt-semantics role=button tabindex=0> text=Row 14
+      <flt-semantics role=button tabindex=0> text=Row 15
+      <flt-semantics role=button tabindex=0> text=Row 16
+      <flt-semantics role=button tabindex=0> text=Row 17
+      <flt-semantics role=button tabindex=0> text=Row 18
+      <flt-semantics role=button tabindex=0> text=Row 19
+      <flt-semantics role=button tabindex=0> text=Row 20
+      <flt-semantics role=button tabindex=0> text=Row 21
+      <flt-semantics role=button tabindex=0> text=Row 22
+      <flt-semantics role=button tabindex=0> text=Row 23
+      <flt-semantics role=button tabindex=0> text=Row 24
+      <flt-semantics role=button tabindex=0> text=Row 25
+      <flt-semantics role=button tabindex=0> text=Row 26
+      <flt-semantics role=button tabindex=0> text=Row 27
+      <flt-semantics role=button tabindex=0> text=Row 28
+      <flt-semantics role=button tabindex=0> text=Row 29
+      <flt-semantics role=button tabindex=0> text=Row 30
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+  ✓  22 i15_probe.spec.js:41:3 › p21 (17.8s)
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p22 EL <flt-semantics role=group>
+I15WEB p22 EL <flt-semantics flt-semantics-identifier=p22-text> text=Home screen text.
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p22 EL <flt-semantics flt-semantics-identifier=p22-presses> text=Presses: 0
+I15WEB p22 EL <flt-semantics flt-semantics-identifier=p22-focus> text=Focus: scope
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 1
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 2
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 3
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 4
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 5
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 6
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 7
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 8
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 9
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 10
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 11
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 12
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 13
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 14
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 15
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 16
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 17
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 18
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 19
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 20
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 21
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 22
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 23
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 24
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 25
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 26
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 27
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 28
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 29
+I15WEB p22 EL <flt-semantics role=button tabindex=0> text=Row 30
+I15WEB p22 EL <flt-semantics role=tablist>
+I15WEB p22 EL <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=true>
+I15WEB p22 EL <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+I15WEB p22 EL <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=false>
+I15WEB p22 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+  - button "Row 1"
+  - button "Row 2"
+  - button "Row 3"
+  - button "Row 4"
+  - button "Row 5"
+  - button "Row 6"
+  - button "Row 7"
+  - button "Row 8"
+  - button "Row 9"
+  - button "Row 10"
+  - button "Row 11"
+  - button "Row 12"
+  - button "Row 13"
+  - button "Row 14"
+  - button "Row 15"
+  - button "Row 16"
+  - button "Row 17"
+  - button "Row 18"
+  - button "Row 19"
+  - button "Row 20"
+  - button "Row 21"
+  - button "Row 22"
+  - button "Row 23"
+  - button "Row 24"
+  - button "Row 25"
+  - button "Row 26"
+  - button "Row 27"
+  - button "Row 28"
+  - button "Row 29"
+  - button "Row 30"
+- tablist:
+  - tab "Home" [selected]
+  - tab "Orders"
+  - tab "Account"
+I15WEB p22 OUTLINE group "", tablist "", heading "Home"
+I15WEB p22 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Row 1" | Focus: Row 1 | Home screen text. | title "Home"
+   Tab -> button "Row 2" | Focus: Row 2 | Home screen text. | title "Home"
+   Tab -> button "Row 3" | Focus: Row 3 | Home screen text. | title "Home"
+   Tab -> button "Row 4" | Focus: Row 4 | Home screen text. | title "Home"
+   Tab -> button "Row 5" | Focus: Row 5 | Home screen text. | title "Home"
+   Shift+Tab -> button "Row 4" | Focus: Row 4 | Home screen text. | title "Home"
+   Shift+Tab -> button "Row 3" | Focus: Row 3 | Home screen text. | title "Home"
+I15WEB p22 KEYS choose 
+   start -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Home -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   End -> tab "Orders" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> tab "Orders" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> tab "Account" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> tab "Account" | Focus: Account | Account screen text. | title "Account"
+   Tab -> body | Focus: none | Account screen text. | title "Account"
+I15WEB p22 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=button tabindex=0> text=Row 1
+      <flt-semantics role=button tabindex=0> text=Row 2
+      <flt-semantics role=button tabindex=0> text=Row 3
+      <flt-semantics role=button tabindex=0> text=Row 4
+      <flt-semantics role=button tabindex=0> text=Row 5
+      <flt-semantics role=button tabindex=0> text=Row 6
+      <flt-semantics role=button tabindex=0> text=Row 7
+      <flt-semantics role=button tabindex=0> text=Row 8
+      <flt-semantics role=button tabindex=0> text=Row 9
+      <flt-semantics role=button tabindex=0> text=Row 10
+      <flt-semantics role=button tabindex=0> text=Row 11
+      <flt-semantics role=button tabindex=0> text=Row 12
+      <flt-semantics role=button tabindex=0> text=Row 13
+      <flt-semantics role=button tabindex=0> text=Row 14
+      <flt-semantics role=button tabindex=0> text=Row 15
+      <flt-semantics role=button tabindex=0> text=Row 16
+      <flt-semantics role=button tabindex=0> text=Row 17
+      <flt-semantics role=button tabindex=0> text=Row 18
+      <flt-semantics role=button tabindex=0> text=Row 19
+      <flt-semantics role=button tabindex=0> text=Row 20
+      <flt-semantics role=button tabindex=0> text=Row 21
+      <flt-semantics role=button tabindex=0> text=Row 22
+      <flt-semantics role=button tabindex=0> text=Row 23
+      <flt-semantics role=button tabindex=0> text=Row 24
+      <flt-semantics role=button tabindex=0> text=Row 25
+      <flt-semantics role=button tabindex=0> text=Row 26
+      <flt-semantics role=button tabindex=0> text=Row 27
+      <flt-semantics role=button tabindex=0> text=Row 28
+      <flt-semantics role=button tabindex=0> text=Row 29
+      <flt-semantics role=button tabindex=0> text=Row 30
+      <flt-semantics role=tablist>
+      <flt-semantics role=tab tabindex=0 aria-label=Home aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Orders aria-selected=false>
+      <flt-semantics role=tab tabindex=0 aria-label=Account aria-selected=true>
+  ✓  23 i15_probe.spec.js:41:3 › p22 (17.8s)
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p23 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p23 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p23 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p23 EL <flt-semantics role=group>
+I15WEB p23 EL <flt-semantics flt-semantics-identifier=p23-text> text=Home screen text.
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p23 EL <flt-semantics flt-semantics-identifier=p23-presses> text=Presses: 0
+I15WEB p23 EL <flt-semantics flt-semantics-identifier=p23-focus> text=Focus: scope
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 1
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 2
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 3
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 4
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 5
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 6
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 7
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 8
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 9
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 10
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 11
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 12
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 13
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 14
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 15
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 16
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 17
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 18
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 19
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 20
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 21
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 22
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 23
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 24
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 25
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 26
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 27
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 28
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 29
+I15WEB p23 EL <flt-semantics role=button tabindex=0> text=Row 30
+I15WEB p23 ARIA
+- button "Back"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+  - button "Row 1"
+  - button "Row 2"
+  - button "Row 3"
+  - button "Row 4"
+  - button "Row 5"
+  - button "Row 6"
+  - button "Row 7"
+  - button "Row 8"
+  - button "Row 9"
+  - button "Row 10"
+  - button "Row 11"
+  - button "Row 12"
+  - button "Row 13"
+  - button "Row 14"
+  - button "Row 15"
+  - button "Row 16"
+  - button "Row 17"
+  - button "Row 18"
+  - button "Row 19"
+  - button "Row 20"
+  - button "Row 21"
+  - button "Row 22"
+  - button "Row 23"
+  - button "Row 24"
+  - button "Row 25"
+  - button "Row 26"
+  - button "Row 27"
+  - button "Row 28"
+  - button "Row 29"
+  - button "Row 30"
+I15WEB p23 OUTLINE group "", heading "Home"
+I15WEB p23 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Row 1" | Focus: Row 1 | Home screen text. | title "Home"
+   Tab -> button "Row 2" | Focus: Row 2 | Home screen text. | title "Home"
+   Shift+Tab -> button "Row 1" | Focus: Row 1 | Home screen text. | title "Home"
+   Shift+Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+I15WEB p23 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Space -> button "Orders button" | Focus: Orders button | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+I15WEB p23 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Orders button
+      <flt-semantics role=button tabindex=0> text=Row 1
+      <flt-semantics role=button tabindex=0> text=Row 2
+      <flt-semantics role=button tabindex=0> text=Row 3
+      <flt-semantics role=button tabindex=0> text=Row 4
+      <flt-semantics role=button tabindex=0> text=Row 5
+      <flt-semantics role=button tabindex=0> text=Row 6
+      <flt-semantics role=button tabindex=0> text=Row 7
+      <flt-semantics role=button tabindex=0> text=Row 8
+      <flt-semantics role=button tabindex=0> text=Row 9
+      <flt-semantics role=button tabindex=0> text=Row 10
+      <flt-semantics role=button tabindex=0> text=Row 11
+      <flt-semantics role=button tabindex=0> text=Row 12
+      <flt-semantics role=button tabindex=0> text=Row 13
+      <flt-semantics role=button tabindex=0> text=Row 14
+      <flt-semantics role=button tabindex=0> text=Row 15
+      <flt-semantics role=button tabindex=0> text=Row 16
+      <flt-semantics role=button tabindex=0> text=Row 17
+      <flt-semantics role=button tabindex=0> text=Row 18
+      <flt-semantics role=button tabindex=0> text=Row 19
+      <flt-semantics role=button tabindex=0> text=Row 20
+      <flt-semantics role=button tabindex=0> text=Row 21
+      <flt-semantics role=button tabindex=0> text=Row 22
+      <flt-semantics role=button tabindex=0> text=Row 23
+      <flt-semantics role=button tabindex=0> text=Row 24
+      <flt-semantics role=button tabindex=0> text=Row 25
+      <flt-semantics role=button tabindex=0> text=Row 26
+      <flt-semantics role=button tabindex=0> text=Row 27
+      <flt-semantics role=button tabindex=0> text=Row 28
+      <flt-semantics role=button tabindex=0> text=Row 29
+      <flt-semantics role=button tabindex=0> text=Row 30
+  ✓  24 i15_probe.spec.js:41:3 › p23 (17.7s)
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p24 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p24 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p24 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p24 EL <flt-semantics role=group>
+I15WEB p24 EL <flt-semantics flt-semantics-identifier=p24-text> text=Home screen text.
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p24 EL <flt-semantics flt-semantics-identifier=p24-presses> text=Presses: 0
+I15WEB p24 EL <flt-semantics flt-semantics-identifier=p24-focus> text=Focus: scope
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 1
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 2
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 3
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 4
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 5
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 6
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 7
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 8
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 9
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 10
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 11
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 12
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 13
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 14
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 15
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 16
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 17
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 18
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 19
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 20
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 21
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 22
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 23
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 24
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 25
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 26
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 27
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 28
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 29
+I15WEB p24 EL <flt-semantics role=button tabindex=0> text=Row 30
+I15WEB p24 ARIA
+- button "Back"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+- group:
+  - heading "Home" [level=1]
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+  - button "Row 1"
+  - button "Row 2"
+  - button "Row 3"
+  - button "Row 4"
+  - button "Row 5"
+  - button "Row 6"
+  - button "Row 7"
+  - button "Row 8"
+  - button "Row 9"
+  - button "Row 10"
+  - button "Row 11"
+  - button "Row 12"
+  - button "Row 13"
+  - button "Row 14"
+  - button "Row 15"
+  - button "Row 16"
+  - button "Row 17"
+  - button "Row 18"
+  - button "Row 19"
+  - button "Row 20"
+  - button "Row 21"
+  - button "Row 22"
+  - button "Row 23"
+  - button "Row 24"
+  - button "Row 25"
+  - button "Row 26"
+  - button "Row 27"
+  - button "Row 28"
+  - button "Row 29"
+  - button "Row 30"
+I15WEB p24 OUTLINE group "", heading "Home"
+I15WEB p24 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Row 1" | Focus: Row 1 | Home screen text. | title "Home"
+   Tab -> button "Row 2" | Focus: Row 2 | Home screen text. | title "Home"
+   Shift+Tab -> button "Row 1" | Focus: Row 1 | Home screen text. | title "Home"
+   Shift+Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+I15WEB p24 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Orders\nTab 2 of 3" | Focus: Orders | Orders screen text. | title "Orders"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Orders screen text. | title "Orders"
+   Space -> button "Account\nTab 3 of 3" | Focus: Account | Account screen text. | title "Account"
+   Tab -> button "Account button" | Focus: Account button | Account screen text. | title "Account"
+I15WEB p24 AFTER <flt-semantics role=button tabindex=0> text=Back
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Home\nTab 1 of 3
+      <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+      <flt-semantics role=button tabindex=0 aria-current=true> text=Account\nTab 3 of 3
+      <flt-semantics role=button tabindex=0> text=Account button
+      <flt-semantics role=button tabindex=0> text=Row 1
+      <flt-semantics role=button tabindex=0> text=Row 2
+      <flt-semantics role=button tabindex=0> text=Row 3
+      <flt-semantics role=button tabindex=0> text=Row 4
+      <flt-semantics role=button tabindex=0> text=Row 5
+      <flt-semantics role=button tabindex=0> text=Row 6
+      <flt-semantics role=button tabindex=0> text=Row 7
+      <flt-semantics role=button tabindex=0> text=Row 8
+      <flt-semantics role=button tabindex=0> text=Row 9
+      <flt-semantics role=button tabindex=0> text=Row 10
+      <flt-semantics role=button tabindex=0> text=Row 11
+      <flt-semantics role=button tabindex=0> text=Row 12
+      <flt-semantics role=button tabindex=0> text=Row 13
+      <flt-semantics role=button tabindex=0> text=Row 14
+      <flt-semantics role=button tabindex=0> text=Row 15
+      <flt-semantics role=button tabindex=0> text=Row 16
+      <flt-semantics role=button tabindex=0> text=Row 17
+      <flt-semantics role=button tabindex=0> text=Row 18
+      <flt-semantics role=button tabindex=0> text=Row 19
+      <flt-semantics role=button tabindex=0> text=Row 20
+      <flt-semantics role=button tabindex=0> text=Row 21
+      <flt-semantics role=button tabindex=0> text=Row 22
+      <flt-semantics role=button tabindex=0> text=Row 23
+      <flt-semantics role=button tabindex=0> text=Row 24
+      <flt-semantics role=button tabindex=0> text=Row 25
+      <flt-semantics role=button tabindex=0> text=Row 26
+      <flt-semantics role=button tabindex=0> text=Row 27
+      <flt-semantics role=button tabindex=0> text=Row 28
+      <flt-semantics role=button tabindex=0> text=Row 29
+      <flt-semantics role=button tabindex=0> text=Row 30
+  ✓  25 i15_probe.spec.js:41:3 › p24 (17.8s)
+I15WEB p26 EL <flt-semantics role=button tabindex=0> text=Back
+I15WEB p26 EL <flt-semantics role=group>
+I15WEB p26 EL <flt-semantics flt-semantics-identifier=p26-text> text=Home screen text.
+I15WEB p26 EL <flt-semantics role=button tabindex=0> text=Home button
+I15WEB p26 EL <flt-semantics flt-semantics-identifier=p26-presses> text=Presses: 0
+I15WEB p26 EL <flt-semantics flt-semantics-identifier=p26-focus> text=Focus: scope
+I15WEB p26 EL <flt-semantics role=button tabindex=0 aria-current=true> text=Home\nTab 1 of 3
+I15WEB p26 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Orders\nTab 2 of 3
+I15WEB p26 EL <flt-semantics role=button tabindex=0 aria-current=false> text=Account\nTab 3 of 3
+I15WEB p26 ARIA
+- button "Back"
+- heading "Home" [level=1]
+- group:
+  - text: Home screen text.
+  - button "Home button"
+  - text: "Presses: 0 Focus: scope"
+- button "Home Tab 1 of 3"
+- button "Orders Tab 2 of 3"
+- button "Account Tab 3 of 3"
+I15WEB p26 OUTLINE group "", heading "Home"
+I15WEB p26 KEYS tab 
+   Tab -> button "Back" | Focus: (no text) | Home screen text. | title "Home"
+   Tab -> button "Home button" | Focus: Home button | Home screen text. | title "Home"
+   Tab -> button "Home\nTab 1 of 3" | Focus: Home | Home screen text. | title "Home"
+   Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Tab -> body | Focus: none | Home screen text. | title "Home"
+   Tab -> flutter-view "BackHomeHome screen text.Home buttonPres" | Focus: scope | Home screen text. | title "Home"
+   Shift+Tab -> button "Account\nTab 3 of 3" | Focus: Account | Home screen text. | title "Home"
+   Shift+Tab -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+I15WEB p26 KEYS choose 
+   start -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowRight -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   ArrowLeft -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Home -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   End -> button "Orders\nTab 2 of 3" | Focus: Orders | Home screen text. | title "Home"
+   Enter -> button "Back" | Focus: scope | Orders screen text. | title "Orders"
+   Tab -> button "Back" | Focus: (no text) | Orders screen text. | title "Orders"
+   Space -> span "Probe start" | ? | ? | title "Orders"
+   Tab -> body | ? | ? | title "Orders"
+I15WEB p26 AFTER 
+  ✓  26 i15_probe.spec.js:41:3 › p26 (17.6s)
+
+  Slow test file: i15_probe.spec.js (7.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  26 passed (7.4m)

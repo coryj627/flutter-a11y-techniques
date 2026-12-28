@@ -1,0 +1,104 @@
+// Throwaway native control for the I15 probe (kept as
+// docs/evidence/probes/i15/Native.swift.txt): the good example's screen in
+// plain UIKit. A Back button, a title with the header trait, a page of a
+// text, a button and a count, and three destinations. By its launch
+// argument:
+//   texts    the page's views stay and get other texts
+//   views    the page's views are taken away and new ones put in, and a
+//            layout change is posted with no element, as Flutter does
+//   silent   as views, nothing posted
+//   tabbar   a UITabBarController: each destination its own view controller
+import UIKit
+
+let names = ["Home", "Orders", "Account"]
+let texts = ["Two parcels are on their way.", "Three orders in the last 30 days.", "Signed in as Sam Fern."]
+let actions = ["Track parcels", "Reorder tea", "Change address"]
+let mode = ProcessInfo.processInfo.arguments.dropFirst().first { ["texts", "views", "silent", "tabbar"].contains($0) } ?? "views"
+
+func label(_ t: String) -> UILabel { let l = UILabel(); l.text = t; return l }
+func button(_ t: String, _ f: @escaping () -> Void) -> UIButton {
+  UIButton(configuration: .plain(), primaryAction: UIAction(title: t) { _ in f() })
+}
+func heading(_ i: Int) -> UILabel { let l = label(names[i]); l.accessibilityTraits = .header; return l }
+func column(_ views: [UIView]) -> UIStackView {
+  let s = UIStackView(arrangedSubviews: views); s.axis = .vertical; s.alignment = .leading; s.spacing = 12
+  s.translatesAutoresizingMaskIntoConstraints = false; return s
+}
+
+/// The page of a destination, whole, for the tab bar controller.
+final class Page: UIViewController {
+  let i: Int
+  init(_ i: Int) {
+    self.i = i
+    super.init(nibName: nil, bundle: nil)
+    tabBarItem = UITabBarItem(title: names[i], image: UIImage(systemName: ["house", "bag", "person"][i]), tag: i)
+  }
+  required init?(coder: NSCoder) { nil }
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    let s = column([button("Back") {}, heading(i), label(texts[i]), button(actions[i]) {}, label("Activations: 0")])
+    view.addSubview(s)
+    NSLayoutConstraint.activate([
+      s.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+      s.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16)])
+  }
+}
+
+final class Screen: UIViewController {
+  var index = 0
+  var top = UIStackView()
+  var bar = UIStackView()
+  var buttons: [UIButton] = []
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    top = column([button("Back") {}, heading(0), label(texts[0]), button(actions[0]) {}, label("Activations: 0")])
+    buttons = (0..<3).map { i in button(names[i]) { [weak self] in self?.show(i) } }
+    for (i, b) in buttons.enumerated() { b.accessibilityLabel = "\(names[i])\nTab \(i + 1) of 3" }
+    buttons[0].isSelected = true
+    bar = UIStackView(arrangedSubviews: buttons); bar.distribution = .fillEqually
+    bar.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(top); view.addSubview(bar)
+    NSLayoutConstraint.activate([
+      top.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+      top.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+      bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+      bar.leadingAnchor.constraint(equalTo: view.leadingAnchor), bar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      bar.heightAnchor.constraint(equalToConstant: 80)])
+  }
+  func show(_ i: Int) {
+    index = i
+    for (n, b) in buttons.enumerated() { b.isSelected = n == i }
+    if mode == "texts" {
+      (top.arrangedSubviews[1] as? UILabel)?.text = names[i]
+      (top.arrangedSubviews[2] as? UILabel)?.text = texts[i]
+      (top.arrangedSubviews[3] as? UIButton)?.configuration?.title = actions[i]
+      return
+    }
+    // Only the title stays the same view, as Flutter's keeps its node.
+    (top.arrangedSubviews[1] as? UILabel)?.text = names[i]
+    for v in top.arrangedSubviews.dropFirst(2) { v.removeFromSuperview() }
+    for v in [label(texts[i]), button(actions[i]) {}, label("Activations: 0")] { top.addArrangedSubview(v) }
+    if mode == "views" { UIAccessibility.post(notification: .layoutChanged, argument: nil) }
+  }
+}
+
+@main final class AppDelegate: UIResponder, UIApplicationDelegate {
+  func application(_ a: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+    let c = UISceneConfiguration(name: nil, sessionRole: s.role); c.delegateClass = SceneDelegate.self; return c
+  }
+}
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    guard let scene = scene as? UIWindowScene else { return }
+    let w = UIWindow(windowScene: scene)
+    if mode == "tabbar" {
+      let t = UITabBarController(); t.viewControllers = (0..<3).map(Page.init); w.rootViewController = t
+    } else {
+      w.rootViewController = Screen()
+    }
+    w.makeKeyAndVisible(); window = w
+  }
+}

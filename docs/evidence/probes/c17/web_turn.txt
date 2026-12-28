@@ -1,0 +1,33 @@
+C17 bad-no-stop in Playwright's Chromium, 2026-12-25, c17_probe_turn.spec.js.txt.
+Milliseconds, then what the page held from then on. At 8 of 11 turns the new
+position was there about 11 ms before the new slide.
+
+0 {"position":"Slide 1 of 5","slide":"Lentil soup"}
+3851 {"position":"Slide 2 of 5","slide":"Lentil soup and Herb omelette"}
+4130 {"position":"Slide 2 of 5","slide":"Herb omelette"}
+7837 {"position":"Slide 3 of 5","slide":"Herb omelette"}
+7848 {"position":"Slide 3 of 5","slide":"Herb omelette and Bean chilli"}
+8129 {"position":"Slide 3 of 5","slide":"Bean chilli"}
+11836 {"position":"Slide 4 of 5","slide":"Bean chilli"}
+11847 {"position":"Slide 4 of 5","slide":"Bean chilli and Tomato pasta"}
+12145 {"position":"Slide 4 of 5","slide":"Tomato pasta"}
+15836 {"position":"Slide 5 of 5","slide":"Tomato pasta"}
+15848 {"position":"Slide 5 of 5","slide":"Tomato pasta and Apple crumble"}
+16145 {"position":"Slide 5 of 5","slide":"Apple crumble"}
+19839 {"position":"Slide 1 of 5","slide":"Lentil soup"}
+23837 {"position":"Slide 2 of 5","slide":"Lentil soup"}
+23848 {"position":"Slide 2 of 5","slide":"Lentil soup and Herb omelette"}
+24146 {"position":"Slide 2 of 5","slide":"Herb omelette"}
+27837 {"position":"Slide 3 of 5","slide":"Herb omelette"}
+27848 {"position":"Slide 3 of 5","slide":"Herb omelette and Bean chilli"}
+28129 {"position":"Slide 3 of 5","slide":"Bean chilli"}
+31837 {"position":"Slide 4 of 5","slide":"Bean chilli"}
+31848 {"position":"Slide 4 of 5","slide":"Bean chilli and Tomato pasta"}
+32129 {"position":"Slide 4 of 5","slide":"Tomato pasta"}
+35839 {"position":"Slide 5 of 5","slide":"Tomato pasta"}
+35847 {"position":"Slide 5 of 5","slide":"Tomato pasta and Apple crumble"}
+36133 {"position":"Slide 5 of 5","slide":"Apple crumble"}
+39838 {"position":"Slide 1 of 5","slide":"Lentil soup"}
+43837 {"position":"Slide 2 of 5","slide":"Lentil soup"}
+43847 {"position":"Slide 2 of 5","slide":"Lentil soup and Herb omelette"}
+44127 {"position":"Slide 2 of 5","slide":"Herb omelette"}

@@ -1,0 +1,67 @@
+// C17 probe (kept as docs/evidence/probes/c17/probe_slow_swipe_test.dart.txt):
+// at which widths does a swipe not get past slide 3 of
+// CarouselView.weighted(flexWeights: [1]) (FL-865), at 60 frames a second?
+// The finger moves 0.6 widths in 200 ms and is lifted at once ("quick"), or
+// rests 200 ms before it is lifted ("slow"). Four swipes from slide 1, in
+// every view from 280 to 460 wide in steps of three physical pixels at 3, 2.625 and 2.75.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final kind in ['weighted', 'infinite', 'page']) {
+    for (final quick in [true, false]) {
+      testWidgets('$kind ${quick ? 'quick' : 'slow'}', (tester) async {
+        final handle = tester.ensureSemantics();
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(1400, 800);
+        addTearDown(tester.view.reset);
+        const frame = Duration(milliseconds: 16);
+        var tried = 0;
+        final stuck = <String>[];
+        for (final ratio in [3.0, 2.625, 2.75]) {
+          for (var px = (280 * ratio).ceil(); px <= 460 * ratio; px += 3) {
+            final width = px / ratio;
+            tried++;
+            await tester.pumpWidget(
+              MaterialApp(
+                key: UniqueKey(),
+                home: Center(
+                  child: SizedBox(
+                    width: width,
+                    height: 200,
+                    child: kind == 'page'
+                        ? PageView(children: [for (var i = 1; i <= 5; i++) Text('$i')])
+                        : CarouselView.weighted(
+                            flexWeights: const [1],
+                            itemSnapping: true,
+                            enableSplash: false,
+                            infinite: kind == 'infinite',
+                            children: [for (var i = 1; i <= 5; i++) Text('$i')],
+                          ),
+                  ),
+                ),
+              ),
+            );
+            for (var s = 0; s < 4; s++) {
+              final finger = await tester.startGesture(tester.getCenter(find.byType(Scrollable)));
+              for (var i = 1; i <= 12; i++) {
+                await finger.moveBy(Offset(-0.05 * width, 0), timeStamp: frame * i);
+                await tester.pump(frame);
+              }
+              if (!quick) await tester.pump(const Duration(milliseconds: 200));
+              await finger.up(timeStamp: frame * 12 + (quick ? frame : const Duration(milliseconds: 200)));
+              await tester.pumpAndSettle(frame);
+            }
+            final seen = [
+              for (var i = 1; i <= 5; i++)
+                if (find.semantics.byLabel('$i').evaluate().isNotEmpty) '$i',
+            ].join('+');
+            if (seen != '5') stuck.add('${width.toStringAsFixed(2)}:$seen');
+          }
+        }
+        debugPrint('$kind ${quick ? 'quick' : 'slow'}: ${stuck.length} of $tried widths not on slide 5 after four swipes: ${stuck.join(' ')}');
+        handle.dispose();
+      });
+    }
+  }
+}

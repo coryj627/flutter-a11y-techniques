@@ -76,8 +76,10 @@ example is added without a decision.
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
 | [C14 Menu and menu button](#c14-menu-and-menu-button) | 3 | 0 | 0 | 3 |
 | [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
+| [C17 Carousel](#c17-carousel) | 2 | 0 | 0 | 2 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
 | [C26 Progress indicator](#c26-progress-indicator) | 1 | 0 | 0 | 1 |
+| [C27 Charts](#c27-charts) | 2 | 0 | 0 | 2 |
 | [F01 Text fields and labels](#f01-text-fields-and-labels) | 3 | 0 | 0 | 3 |
 | [F02 Input instructions](#f02-input-instructions) | 3 | 0 | 0 | 3 |
 | [F03 Keyboard types](#f03-keyboard-types) | 4 | 0 | 0 | 4 |
@@ -103,6 +105,9 @@ example is added without a decision.
 | [I07 Adjustable (increase / decrease)](#i07-adjustable-increase--decrease) | 2 | 0 | 0 | 2 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
+| [I14 Scrolling regions](#i14-scrolling-regions) | 4 | 0 | 0 | 4 |
+| [I15 Navigation structure](#i15-navigation-structure) | 1 | 0 | 0 | 1 |
+| [I16 Breadcrumb](#i16-breadcrumb) | 2 | 0 | 0 | 2 |
 | [S01 Accessible names](#s01-accessible-names) | 4 | 0 | 2 | 2 |
 | [S02 Informative images](#s02-informative-images) | 4 | 0 | 0 | 4 |
 | [S03 Decorative images](#s03-decorative-images) | 5 | 0 | 0 | 5 |
@@ -130,7 +135,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 210 | 56 | 15 | 139 |
+| All | 221 | 56 | 15 | 150 |
 
 ## C01 Button
 
@@ -277,6 +282,15 @@ Flagged: `good-widgets`.
 | `good-material` | Nothing: an `AppBar` with `primary: false`, `automaticallyImplyLeading: false` and `excludeHeaderSemantics: true`, its title the toolbar's visible label and its `actions` three `IconButton`s named by their `tooltip` | `AppBar` | none filled: the toolbar role ([FL-790](flutter-limitations.md#fl-790)), one Tab stop and the arrow keys on the web ([FL-791](flutter-limitations.md#fl-791)), and the large content viewer on iOS ([FL-025](flutter-limitations.md#fl-025)) are left as limitations | R1, R2, R3, R5: iOS: Toolbars, APG Toolbar, MDN toolbar role, Flutter's AppBar and IconButton documentation, 4.1.2, 2.1.1 | not custom |
 | `good-widgets` | A group of three `IconButton`s put together by hand: `Semantics(container: true, explicitChildNodes: true, label:)` for the group and its name, a `FocusScope` whose node stops the arrow keys at the ends and lets Tab leave (`directionalTraversalEdgeBehavior: stop`, `traversalEdgeBehavior: parentScope`), a `FocusTraversalGroup`, and `Shortcuts` that map the Left and Right arrow keys to `DirectionalFocusIntent` | None: Flutter has no toolbar widget for the body of a screen; `AppBar` is a screen's bar | The toolbar's name on the web, as a group ([FL-790](flutter-limitations.md#fl-790)); the arrow keys on the web, which scroll by default ([FL-791](flutter-limitations.md#fl-791)), and the arrow keys leaving at the ends ([FL-792](flutter-limitations.md#fl-792)); the role and one Tab stop are not filled | R1, R2, R3, R4: APG Toolbar, MDN toolbar role, Flutter's DirectionalFocusIntent and FocusTraversalGroup documentation, 4.1.2, 2.1.1 | custom |
 
+## C17 Carousel
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-widgets` | Nothing: a `PageView` moved by two `OutlinedButton`s through its `PageController`; `Semantics(container: true)` round the carousel and each slide, named by their visible titles; `Semantics(liveRegion: true)` on the visible "Slide 2 of 5"; a focus outline on the buttons through their own `style` | `PageView` | No keys ([FL-463](flutter-limitations.md#fl-463)), filled with the buttons; no count of the slides ([FL-861](flutter-limitations.md#fl-861)), filled with the text; a faint focus tint on Save ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style`; the role description ([FL-860](flutter-limitations.md#fl-860)) is left as a limitation | R1, R2, R6 to R12: iOS Carousels, APG Carousel, 2.5.1, 2.1.1, 4.1.2 | not custom |
+| `good-material` | Nothing: a `CarouselView.weighted` with `flexWeights`, `itemSnapping` and `enableSplash: false`, moved by its `CarouselController`'s `jumpTo`; `ExcludeFocus`, a documented exclusion, round the slides not shown; the rest, the focus outline too, as in `good-widgets` | `CarouselView` | As `good-widgets`, the focus tint ([FL-430](flutter-limitations.md#fl-430)) too, and a slide that is a control by default ([FL-862](flutter-limitations.md#fl-862)), an unseen Tab stop ([FL-864](flutter-limitations.md#fl-864)) and an `animateToItem` that can stop short ([FL-865](flutter-limitations.md#fl-865)), filled with that parameter, the exclusion and `jumpTo` | R1, R2, R6 to R12: as `good-widgets` | not custom |
+
 ## C18 Card
 
 Nothing flagged.
@@ -294,6 +308,18 @@ Nothing flagged.
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-linear` | Nothing: `LinearProgressIndicator(value:, semanticsLabel:)`, the visible words in `ExcludeSemantics`, and the status line in `Semantics(liveRegion: true)` | `LinearProgressIndicator`; `Semantics.liveRegion` | A change of the bar's value is not announced ([FL-254](flutter-limitations.md#fl-254)), filled with the documented live region | R1, R2, R4, R5: iOS Progress Indicators, MDN: progress, ARIA progressbar, Understanding 4.1.3, ARIA25 | not custom |
+
+## C27 Charts
+
+Nothing flagged. Flutter has no chart widget
+([FL-870](flutter-limitations.md#fl-870)), so each chart is drawn; the
+points are text, with no role, state, focus, key or action, given through
+the property Flutter documents for a painter's semantics.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-data-points` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each bar; a `TextButton` with a focus outline through its own `style` | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); a faint focus tint on a `TextButton` ([FL-430](flutter-limitations.md#fl-430)), filled with its `style` | R1 to R6: iOS Charts, Android Compose Text Alternatives, W3C G95, F13 and F20, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
+| `good-series-shapes` | The drawing. Its semantics are `CustomPainter.semanticsBuilder` as documented, one labelled node for each quarter | `CustomPaint` with `CustomPainter.semanticsBuilder` | No chart widget (FL-870); one painter's points are a flat list ([FL-873](flutter-limitations.md#fl-873)), so each names both series | R1, R2, R3, R5: iOS Charts, Android Compose Text Alternatives, W3C G111, MDN canvas, Flutter's CustomPainter.semanticsBuilder documentation | not custom |
 
 ## F01 Text fields and labels
 
@@ -550,6 +576,34 @@ Nothing flagged.
 | `good-announce` | Nothing is built: `SemanticsService.sendAnnouncement` where `MediaQuery.supportsAnnounceOf` is true, and a live region otherwise, as the `SemanticsService` documentation says | `SemanticsService.sendAnnouncement` | Not supported on Android ([FL-018](flutter-limitations.md#fl-018)), handled as the documentation says | R1, R2, R4: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert, iOS, Android Compose | not custom |
 | `good-snackbar` | Nothing: `ScaffoldMessenger.showSnackBar` | `SnackBar` | none | R1, R2: Android View UX Change Announcements, Android Compose UX Change Announcements, iOS Accessibility Notifications, APG Alert | not custom |
 
+## I14 Scrolling regions
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: a `SingleChildScrollView(primary: true)` as the body of a `Scaffold` | `SingleChildScrollView` | none filled: no scroll view takes focus ([FL-820](flutter-limitations.md#fl-820)), left as it is; `primary` sends the scroll keys to it from the rest of the screen ([FL-821](flutter-limitations.md#fl-821)) | R1: ACT 0ssw9k, iOS Scroll Views, Understanding 2.1.1 | not custom |
+| `good-cupertino` | Nothing: the same scroll view in a `CupertinoPageScaffold` | `SingleChildScrollView` | the same | R1: the same | not custom |
+| `good-controls-inside` | Nothing: a `SingleChildScrollView` in a `FocusTraversalGroup`, holding text and `TextButton`s given a focus outline through their own `style` | `SingleChildScrollView`, `TextButton` | Tab going out of the box and back as it scrolls ([FL-422](flutter-limitations.md#fl-422)), filled with `FocusTraversalGroup`; Tab leaving focus out of sight after the box was scrolled ([FL-826](flutter-limitations.md#fl-826)), filled with `requestFocusCallback`, a documented parameter of the group's own policy, which calls `Scrollable.ensureVisible`; a faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1: the same | not custom |
+| `good-sideways-cards` | Nothing: `OutlinedButton`s in a sideways `SingleChildScrollView` in a `RawScrollbar(thumbVisibility: true, trackVisibility: true, interactive: true)`, its colours and thickness set with its own parameters | `RawScrollbar`, the base of `Scrollbar` and `CupertinoScrollbar` | Both of those ignore a tap on the track on iOS ([FL-822](flutter-limitations.md#fl-822)), filled by using their base class; Tab leaving focus out of sight after the row was scrolled (FL-826), filled with the same `requestFocusCallback` | R1, R3, R4: ACT 0ssw9k, iOS Horizontal Scroll Views, Understanding 1.4.10 and 2.5.7 | not custom |
+
+## I15 Navigation structure
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-navigation-bar` | Nothing: `NavigationBar` in `Scaffold.bottomNavigationBar`, inside `Semantics(container: true, explicitChildNodes: true, role: SemanticsRole.navigation)`; `Semantics(headingLevel: 1)` on the title; `FocusTraversalGroup` round the page. The landmark is a role on a container, not on a control | `NavigationBar` | none filled; its gaps are limitations ([FL-830](flutter-limitations.md#fl-830), [FL-831](flutter-limitations.md#fl-831), and C07's FL-850 and FL-852) | R1, R2, R6, R7; R3, R4 and R5 in part: WCAG G61, H69 and ARIA11, Compose NavigationBar Layouts, MDN nav, ARIA26, iOS Navigation | not custom |
+
+## I16 Breadcrumb
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `TextButton`, `Text` and `Icon` in a `Wrap`; the landmark and its name given with `Semantics(role: SemanticsRole.navigation, label:)` and the list with `SemanticsRole.list` and `listItem`, as their documentation says. The buttons keep their own role | none ([FL-840](flutter-limitations.md#fl-840)) | A focus tint too faint to see, filled with the button's own `style` ([FL-430](flutter-limitations.md#fl-430)). That the crumbs are no links ([FL-221](flutter-limitations.md#fl-221)) is left as it is | R1, R2, R4, R5, R6: APG Breadcrumb, G65, MDN nav, MDN ol, 2.1.1 | not custom |
+| `good-cupertino` | Nothing: the same with `CupertinoButton` | none ([FL-840](flutter-limitations.md#fl-840)) | A default focus ring too faint on a light page, filled with `focusColor` ([FL-431](flutter-limitations.md#fl-431)). Enter on the web ([FL-002](flutter-limitations.md#fl-002)) is left as it is too | R1, R2, R4, R5 (on the web with Space only), R6: APG Breadcrumb, G65, MDN nav, MDN ol, 2.1.1 | not custom |
+
 ## S01 Accessible names
 
 Nothing flagged.
@@ -783,10 +837,11 @@ behaviour.
 Nothing flagged. Each good example is a framework widget at its defaults,
 or with a documented parameter of its own: each `Text` reads the text
 scaler from `MediaQuery`, as its documentation says it does. Nothing with
-a role, a state, focus, keys, or an announcement is built. The workaround
-[FL-550](flutter-limitations.md#fl-550) records for a bar's title (a `Text`
-given the page's own scaler, read past the bar's clamp) was measured in the
-probe and is not built as an example; built, it would be custom.
+a role, a state, focus, keys, or an announcement is built. The way past a
+bar's cap that [FL-550](flutter-limitations.md#fl-550) records (a title's
+`Text` given the page's own scaler, or a navigation bar's font sizes computed
+from it, read past the bar's clamp) was measured in the probe and the widget
+tests and is not built as an example; built, it would be custom.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
