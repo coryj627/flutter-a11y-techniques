@@ -1,0 +1,18 @@
+#!/bin/sh
+# I14 probe, round 5, on Android, under tool/with_devices.py, from the
+# worktree root (throwaway; kept as docs/evidence/probes/i14/): the text
+# widgets with hardware keys, then with TalkBack (android_talkback.py).
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+RUNNER=$PKG.test/androidx.test.runner.AndroidJUnitRunner
+echo "== device: Android $($ADB shell getprop ro.build.version.release | tr -d '\r'), $($ADB shell wm size | tr -d '\r' | tr '\n' ' '), $($ADB shell wm density | tr -d '\r' | tr '\n' ' ')"
+$ADB install -r -t build/i14_native/apk_probe/app-debug.apk | tail -1
+$ADB install -r -t build/i14_native/apk_probe/app-debug-androidTest.apk | tail -1
+$ADB logcat -G 4M
+$ADB logcat -c
+$ADB shell am instrument -w -e class "$PKG.ProbeI14Test#textWidgets" $RUNNER | grep -E "OK|FAIL|Error|Exception" | head -5
+$ADB logcat -d -s I14PROBE:I | grep I14PROBE | sed 's/^.*I14PROBE: /I14PROBE /'
+mkdir -p build/i14_logs/android5
+$ADB pull /sdcard/Android/data/$PKG/files/. build/i14_logs/android5 2>&1 | tail -1
+$ADB shell am force-stop $PKG
+SUFFIX=5 python3 build/i14_native/r5/android_talkback.py "$PWD" talkBackText

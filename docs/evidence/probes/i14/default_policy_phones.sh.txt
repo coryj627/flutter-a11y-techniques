@@ -1,0 +1,21 @@
+#!/bin/sh
+# The app with Flutter's default in place of focusInView, and the FL-826 tests
+# alone, on both phones. Run under the device lock from turn_r3.sh.
+ADB=$HOME/Library/Android/sdk/platform-tools/adb
+PKG=dev.fluttera11y.flutter_a11y_techniques
+echo "== built from: $(git diff --stat | tail -1)"; git diff -U0 | grep '^[-+] '
+fvm flutter build apk --debug --no-android-gradle-daemon --android-project-arg=kotlin.compiler.execution.strategy=in-process > build/i14_logs/mut_apk.log 2>&1 || { tail -5 build/i14_logs/mut_apk.log; exit 1; }
+(cd android && ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q app:assembleDebugAndroidTest) > build/i14_logs/mut_test_apk.log 2>&1 || { tail -5 build/i14_logs/mut_test_apk.log; exit 1; }
+$ADB install -r -t build/app/outputs/flutter-apk/app-debug.apk | tail -1
+$ADB install -r -t build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk | tail -1
+for t in tabInTheBoxShowsWhatItReachesAfterTheScrollKeys shiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys tabInTheRowShowsWhatItReachesAfterTheTrack shiftTabInTheRowShowsWhatItReachesAfterTheTrack; do
+  echo "== mutated android $t"
+  $ADB shell am instrument -w -e class "$PKG.I14ScrollingRegionsTest#$t" $PKG.test/androidx.test.runner.AndroidJUnitRunner | grep -E "OK|FAIL|Error|Exception|I14ScrollingRegionsTest.kt" | head -8
+done
+$ADB shell am force-stop $PKG
+echo "== mutated ios"
+set --; for t in testTabInTheBoxShowsWhatItReachesAfterTheScrollKeys testShiftTabInTheBoxShowsWhatItReachesAfterTheScrollKeys testTabInTheRowShowsWhatItReachesAfterTheTrack testShiftTabInTheRowShowsWhatItReachesAfterTheTrack; do set -- "$@" "-only-testing:RunnerUITests/I14ScrollingRegionsUITests/$t"; done
+fvm flutter build ios --simulator --debug > build/i14_logs/mut_ios.log 2>&1 || { tail -5 build/i14_logs/mut_ios.log; exit 1; }
+(cd ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug -destination "platform=iOS Simulator,name=iPhone 17" "$@" -derivedDataPath ../build/ios_uitest) > build/i14_logs/mut_xcode.log 2>&1
+grep -E "error:|Test Case.*(passed|failed)|Executed" build/i14_logs/mut_xcode.log
+exit 0

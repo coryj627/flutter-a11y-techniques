@@ -1,0 +1,278 @@
+# Part 1: focus put somewhere by script, then a key. The numbers are the scroll offset after each press.
+good-material | Back (the control) | ends on flt-semantics[button][tabindex=0] "Back" | scrolled 0 | no events
+good-material | Back (the control) | the picture is that with focus on Back: true
+good-material | Back (the control) | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+good-material | Back (the control) | PageDown | 441 441 | last part whole: true | then on flt-semantics[button][tabindex=0] "Back"
+good-material | Back (the control) | Space | 441 441 | last part whole: true | then on flt-semantics[button][tabindex=0] "Back"
+good-material | Back (the control) | End | 0 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+good-material | Back (the control) | Enter | 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+good-material | Back (the control) | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-material | Back (the control) | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-material | the scroller focused | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-material | the scroller focused | the picture is that with focus on Back: true
+good-material | the scroller focused | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused | PageDown | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused | Space | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused | End | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused | Enter | 0 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-material | the scroller focused | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-material | flutter-view focused | ends on flutter-view[tabindex=-1] | scrolled 0 | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+good-material | flutter-view focused | the picture is that with focus on Back: true
+good-material | flutter-view focused | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flutter-view[tabindex=-1]
+good-material | flutter-view focused | PageDown | 441 441 | last part whole: true | then on flutter-view[tabindex=-1]
+good-material | flutter-view focused | Space | 441 441 | last part whole: true | then on flutter-view[tabindex=-1]
+good-material | flutter-view focused | End | 0 0 | last part whole: false | then on flutter-view[tabindex=-1]
+good-material | flutter-view focused | Enter | 0 | last part whole: false | then on flutter-view[tabindex=-1]
+good-material | flutter-view focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-material | flutter-view focused | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-material | Back blurred | ends on body | scrolled 0 | focusout flt-semantics[button] (related null, active body)
+good-material | Back blurred | the picture is that with focus on Back: true
+good-material | Back blurred | ArrowDown | 0 0 | last part whole: false | then on body
+good-material | Back blurred | PageDown | 0 0 | last part whole: false | then on body
+good-material | Back blurred | Space | 0 0 | last part whole: false | then on body
+good-material | Back blurred | End | 0 0 | last part whole: false | then on body
+good-material | Back blurred | Enter | 0 | last part whole: false | then on body
+good-material | Back blurred | Tab | flt-semantics[group] SCROLLER > flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body
+good-material | Back blurred | Shift+Tab | flutter-view[tabindex=-1] > flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body
+good-material | the scroller focused, preventScroll | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-material | the scroller focused, preventScroll | the picture is that with focus on Back: true
+good-material | the scroller focused, preventScroll | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused, preventScroll | PageDown | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused, preventScroll | Space | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused, preventScroll | End | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused, preventScroll | Enter | 0 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-material | the scroller focused, preventScroll | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-material | the scroller focused, preventScroll | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-cupertino | Back (the control) | ends on flt-semantics[button][tabindex=0] "Back" | scrolled 0 | no events
+good-cupertino | Back (the control) | the picture is that with focus on Back: true
+good-cupertino | Back (the control) | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+good-cupertino | Back (the control) | PageDown | 448 448 | last part whole: true | then on flt-semantics[button][tabindex=0] "Back"
+good-cupertino | Back (the control) | Space | 448 448 | last part whole: true | then on flt-semantics[button][tabindex=0] "Back"
+good-cupertino | Back (the control) | End | 0 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+good-cupertino | Back (the control) | Enter | 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+good-cupertino | Back (the control) | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-cupertino | Back (the control) | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-cupertino | the scroller focused | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-cupertino | the scroller focused | the picture is that with focus on Back: true
+good-cupertino | the scroller focused | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused | PageDown | 448 448 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused | Space | 448 448 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused | End | 448 448 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused | Enter | 0 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-cupertino | the scroller focused | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-cupertino | the scroller focused, preventScroll | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-cupertino | the scroller focused, preventScroll | the picture is that with focus on Back: true
+good-cupertino | the scroller focused, preventScroll | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused, preventScroll | PageDown | 448 448 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused, preventScroll | Space | 448 448 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused, preventScroll | End | 448 448 | last part whole: true | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused, preventScroll | Enter | 0 | last part whole: false | then on flt-semantics[group] SCROLLER
+good-cupertino | the scroller focused, preventScroll | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-cupertino | the scroller focused, preventScroll | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-cupertino | flutter-view focused | ends on flutter-view[tabindex=-1] | scrolled 0 | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+good-cupertino | flutter-view focused | the picture is that with focus on Back: true
+good-cupertino | flutter-view focused | ArrowDown | 50 100 150 200 250 300 350 400 | last part whole: false | then on flutter-view[tabindex=-1]
+good-cupertino | flutter-view focused | PageDown | 448 448 | last part whole: true | then on flutter-view[tabindex=-1]
+good-cupertino | flutter-view focused | Space | 448 448 | last part whole: true | then on flutter-view[tabindex=-1]
+good-cupertino | flutter-view focused | End | 0 0 | last part whole: false | then on flutter-view[tabindex=-1]
+good-cupertino | flutter-view focused | Enter | 0 | last part whole: false | then on flutter-view[tabindex=-1]
+good-cupertino | flutter-view focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+good-cupertino | flutter-view focused | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+good-cupertino | Back blurred | ends on body | scrolled 0 | focusout flt-semantics[button] (related null, active body)
+good-cupertino | Back blurred | the picture is that with focus on Back: true
+good-cupertino | Back blurred | ArrowDown | 0 0 | last part whole: false | then on body
+good-cupertino | Back blurred | PageDown | 0 0 | last part whole: false | then on body
+good-cupertino | Back blurred | Space | 0 0 | last part whole: false | then on body
+good-cupertino | Back blurred | End | 0 0 | last part whole: false | then on body
+good-cupertino | Back blurred | Enter | 0 | last part whole: false | then on body
+good-cupertino | Back blurred | Tab | flt-semantics[group] SCROLLER > flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body
+good-cupertino | Back blurred | Shift+Tab | flutter-view[tabindex=-1] > flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body
+bad-own-controller | Back (the control) | ends on flt-semantics[button][tabindex=0] "Back" | scrolled 0 | no events
+bad-own-controller | Back (the control) | the picture is that with focus on Back: true
+bad-own-controller | Back (the control) | ArrowDown | 0 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+bad-own-controller | Back (the control) | PageDown | 0 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+bad-own-controller | Back (the control) | Space | 0 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+bad-own-controller | Back (the control) | End | 0 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+bad-own-controller | Back (the control) | Enter | 0 | last part whole: false | then on flt-semantics[button][tabindex=0] "Back"
+bad-own-controller | Back (the control) | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+bad-own-controller | Back (the control) | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+bad-own-controller | the scroller focused | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+bad-own-controller | the scroller focused | the picture is that with focus on Back: true
+bad-own-controller | the scroller focused | ArrowDown | 40 80 120 160 200 240 280 320 | last part whole: false | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused | PageDown | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused | Space | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused | End | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused | Enter | 0 | last part whole: false | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+bad-own-controller | the scroller focused | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+bad-own-controller | the scroller focused, preventScroll | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+bad-own-controller | the scroller focused, preventScroll | the picture is that with focus on Back: true
+bad-own-controller | the scroller focused, preventScroll | ArrowDown | 40 80 120 160 200 240 280 320 | last part whole: false | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused, preventScroll | PageDown | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused, preventScroll | Space | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused, preventScroll | End | 441 441 | last part whole: true | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused, preventScroll | Enter | 0 | last part whole: false | then on flt-semantics[group] SCROLLER
+bad-own-controller | the scroller focused, preventScroll | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+bad-own-controller | the scroller focused, preventScroll | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+bad-own-controller | flutter-view focused | ends on flutter-view[tabindex=-1] | scrolled 0 | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+bad-own-controller | flutter-view focused | the picture is that with focus on Back: true
+bad-own-controller | flutter-view focused | ArrowDown | 0 0 | last part whole: false | then on flutter-view[tabindex=-1]
+bad-own-controller | flutter-view focused | PageDown | 0 0 | last part whole: false | then on flutter-view[tabindex=-1]
+bad-own-controller | flutter-view focused | Space | 0 0 | last part whole: false | then on flutter-view[tabindex=-1]
+bad-own-controller | flutter-view focused | End | 0 0 | last part whole: false | then on flutter-view[tabindex=-1]
+bad-own-controller | flutter-view focused | Enter | 0 | last part whole: false | then on flutter-view[tabindex=-1]
+bad-own-controller | flutter-view focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body > flutter-view[tabindex=-1]
+bad-own-controller | flutter-view focused | Shift+Tab | flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Done"
+bad-own-controller | Back blurred | ends on body | scrolled 0 | focusout flt-semantics[button] (related null, active body)
+bad-own-controller | Back blurred | the picture is that with focus on Back: true
+bad-own-controller | Back blurred | ArrowDown | 0 0 | last part whole: false | then on body
+bad-own-controller | Back blurred | PageDown | 0 0 | last part whole: false | then on body
+bad-own-controller | Back blurred | Space | 0 0 | last part whole: false | then on body
+bad-own-controller | Back blurred | End | 0 0 | last part whole: false | then on body
+bad-own-controller | Back blurred | Enter | 0 | last part whole: false | then on body
+bad-own-controller | Back blurred | Tab | flt-semantics[group] SCROLLER > flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Done" > body
+bad-own-controller | Back blurred | Shift+Tab | flutter-view[tabindex=-1] > flt-semantics[button][tabindex=0] "Done" > flt-semantics[button][tabindex=0] "Back" > body
+bad-text-box | Back (the control) | ends on flt-semantics[button][tabindex=0] "Back" | scrolled 0 | no events
+bad-text-box | Back (the control) | the picture is that with focus on Back: true
+bad-text-box | Back (the control) | ArrowDown | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+bad-text-box | Back (the control) | PageDown | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+bad-text-box | Back (the control) | Space | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+bad-text-box | Back (the control) | End | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+bad-text-box | Back (the control) | Enter | 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+bad-text-box | Back (the control) | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Continue" > body > flutter-view[tabindex=-1]
+bad-text-box | Back (the control) | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Continue"
+bad-text-box | the scroller focused | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+bad-text-box | the scroller focused | the picture is that with focus on Back: true
+bad-text-box | the scroller focused | ArrowDown | 40 80 120 160 200 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused | PageDown | 210 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused | Space | 210 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused | End | 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused | Enter | 0 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Continue" > body > flutter-view[tabindex=-1]
+bad-text-box | the scroller focused | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Continue"
+bad-text-box | the scroller focused, preventScroll | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+bad-text-box | the scroller focused, preventScroll | the picture is that with focus on Back: true
+bad-text-box | the scroller focused, preventScroll | ArrowDown | 40 80 120 160 200 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused, preventScroll | PageDown | 210 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused, preventScroll | Space | 210 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused, preventScroll | End | 240 240 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused, preventScroll | Enter | 0 | last part whole: - | then on flt-semantics[group] SCROLLER
+bad-text-box | the scroller focused, preventScroll | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Continue" > body > flutter-view[tabindex=-1]
+bad-text-box | the scroller focused, preventScroll | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Continue"
+bad-text-box | flutter-view focused | ends on flutter-view[tabindex=-1] | scrolled 0 | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+bad-text-box | flutter-view focused | the picture is that with focus on Back: true
+bad-text-box | flutter-view focused | ArrowDown | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+bad-text-box | flutter-view focused | PageDown | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+bad-text-box | flutter-view focused | Space | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+bad-text-box | flutter-view focused | End | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+bad-text-box | flutter-view focused | Enter | 0 | last part whole: - | then on flutter-view[tabindex=-1]
+bad-text-box | flutter-view focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Continue" > body > flutter-view[tabindex=-1]
+bad-text-box | flutter-view focused | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Back" > body > flt-semantics[button][tabindex=0] "Continue"
+bad-text-box | Back blurred | ends on body | scrolled 0 | focusout flt-semantics[button] (related null, active body)
+bad-text-box | Back blurred | the picture is that with focus on Back: true
+bad-text-box | Back blurred | ArrowDown | 0 0 | last part whole: - | then on body
+bad-text-box | Back blurred | PageDown | 0 0 | last part whole: - | then on body
+bad-text-box | Back blurred | Space | 0 0 | last part whole: - | then on body
+bad-text-box | Back blurred | End | 0 0 | last part whole: - | then on body
+bad-text-box | Back blurred | Enter | 0 | last part whole: - | then on body
+bad-text-box | Back blurred | Tab | flt-semantics[group] SCROLLER > flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Continue" > body
+bad-text-box | Back blurred | Shift+Tab | flutter-view[tabindex=-1] > flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Back" > body
+good-controls-inside | Back (the control) | ends on flt-semantics[button][tabindex=0] "Back" | scrolled 0 | no events
+good-controls-inside | Back (the control) | the picture is that with focus on Back: true
+good-controls-inside | Back (the control) | ArrowDown | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+good-controls-inside | Back (the control) | PageDown | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+good-controls-inside | Back (the control) | Space | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+good-controls-inside | Back (the control) | End | 0 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+good-controls-inside | Back (the control) | Enter | 0 | last part whole: - | then on flt-semantics[button][tabindex=0] "Back"
+good-controls-inside | Back (the control) | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Save Booking" > flt-semantics[button][tabindex=0] "Save Boarding" > flt-semantics[button][tabindex=0] "Save Luggage"
+good-controls-inside | Back (the control) | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Save Refunds" > flt-semantics[button][tabindex=0] "Save Weather" > flt-semantics[button][tabindex=0] "Save Animals"
+good-controls-inside | the scroller focused | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-controls-inside | the scroller focused | the picture is that with focus on Back: true
+good-controls-inside | the scroller focused | ArrowDown | 40 80 120 160 200 240 280 320 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused | PageDown | 210 420 432 432 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused | Space | 210 420 432 432 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused | End | 432 432 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused | Enter | 0 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Save Booking" > flt-semantics[button][tabindex=0] "Save Boarding" > flt-semantics[button][tabindex=0] "Save Luggage"
+good-controls-inside | the scroller focused | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Save Refunds" > flt-semantics[button][tabindex=0] "Save Weather" > flt-semantics[button][tabindex=0] "Save Animals"
+good-controls-inside | the scroller focused, preventScroll | ends on flt-semantics[group] SCROLLER | scrolled 0 | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-controls-inside | the scroller focused, preventScroll | the picture is that with focus on Back: true
+good-controls-inside | the scroller focused, preventScroll | ArrowDown | 40 80 120 160 200 240 280 320 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused, preventScroll | PageDown | 210 420 432 432 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused, preventScroll | Space | 210 420 432 432 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused, preventScroll | End | 432 432 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused, preventScroll | Enter | 0 | last part whole: - | then on flt-semantics[group] SCROLLER
+good-controls-inside | the scroller focused, preventScroll | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Save Booking" > flt-semantics[button][tabindex=0] "Save Boarding" > flt-semantics[button][tabindex=0] "Save Luggage"
+good-controls-inside | the scroller focused, preventScroll | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Save Refunds" > flt-semantics[button][tabindex=0] "Save Weather" > flt-semantics[button][tabindex=0] "Save Animals"
+good-controls-inside | flutter-view focused | ends on flutter-view[tabindex=-1] | scrolled 0 | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+good-controls-inside | flutter-view focused | the picture is that with focus on Back: true
+good-controls-inside | flutter-view focused | ArrowDown | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+good-controls-inside | flutter-view focused | PageDown | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+good-controls-inside | flutter-view focused | Space | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+good-controls-inside | flutter-view focused | End | 0 0 | last part whole: - | then on flutter-view[tabindex=-1]
+good-controls-inside | flutter-view focused | Enter | 0 | last part whole: - | then on flutter-view[tabindex=-1]
+good-controls-inside | flutter-view focused | Tab | flt-semantics[button][tabindex=0] "Back" > flt-semantics[button][tabindex=0] "Save Booking" > flt-semantics[button][tabindex=0] "Save Boarding" > flt-semantics[button][tabindex=0] "Save Luggage"
+good-controls-inside | flutter-view focused | Shift+Tab | flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Save Refunds" > flt-semantics[button][tabindex=0] "Save Weather" > flt-semantics[button][tabindex=0] "Save Animals"
+good-controls-inside | Back blurred | ends on body | scrolled 0 | focusout flt-semantics[button] (related null, active body)
+good-controls-inside | Back blurred | the picture is that with focus on Back: true
+good-controls-inside | Back blurred | ArrowDown | 0 0 | last part whole: - | then on body
+good-controls-inside | Back blurred | PageDown | 0 0 | last part whole: - | then on body
+good-controls-inside | Back blurred | Space | 0 0 | last part whole: - | then on body
+good-controls-inside | Back blurred | End | 0 0 | last part whole: - | then on body
+good-controls-inside | Back blurred | Enter | 0 | last part whole: - | then on body
+good-controls-inside | Back blurred | Tab | flt-semantics[button][tabindex=0] "Save Booking" > flt-semantics[button][tabindex=0] "Save Boarding" > flt-semantics[button][tabindex=0] "Save Luggage" > flt-semantics[button][tabindex=0] "Save Animals"
+good-controls-inside | Back blurred | Shift+Tab | flutter-view[tabindex=-1] > flt-semantics[button][tabindex=0] "Continue" > flt-semantics[button][tabindex=0] "Save Refunds" > flt-semantics[button][tabindex=0] "Save Weather"
+
+# Part 2: the state for 1.25 s, and what Playwright's snapshot marks as active.
+good-material | Back | 0ms flt-semantics[button][tabindex=0] "Back" auto scroll > 250ms flt-semantics[button][tabindex=0] "Back" auto scroll > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+good-material | Back | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+good-material | scroller | 0ms flt-semantics[group] SCROLLER auto scroll > 250ms flt-semantics[group] SCROLLER auto scroll > 500ms flt-semantics[group] SCROLLER auto scroll > 750ms flt-semantics[group] SCROLLER auto scroll > 1000ms flt-semantics[group] SCROLLER auto scroll > 1250ms flt-semantics[group] SCROLLER auto scroll | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-material | scroller | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- group [active]:"]
+good-material | flutter-view | 0ms flutter-view[tabindex=-1] auto scroll > 250ms flutter-view[tabindex=-1] auto scroll > 500ms flutter-view[tabindex=-1] auto scroll > 750ms flutter-view[tabindex=-1] auto scroll > 1000ms flutter-view[tabindex=-1] auto scroll > 1250ms flutter-view[tabindex=-1] auto scroll | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+good-material | flutter-view | snapshot begins: ["- generic [active] [ref=e4]:","  - generic:"] active: ["- generic [active] [ref=e4]:"]
+good-material | body | 0ms body auto scroll > 250ms body auto scroll > 500ms body auto scroll > 750ms body auto scroll > 1000ms body auto scroll > 1250ms body auto scroll | focusout flt-semantics[button] (related null, active body)
+good-material | body | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: []
+good-material | scroller, then the pointer over the text | 0ms body hidden > 250ms body hidden > 500ms body auto scroll > 750ms body auto scroll > 1000ms body auto scroll > 1250ms body auto scroll | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group]) ; focusout flt-semantics[group] (related null, active body)
+good-material | scroller, then the pointer over the text | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: []
+good-material | the pointer over the text, then scroller | 0ms flt-semantics[button][tabindex=0] "Back" hidden > 250ms flt-semantics[button][tabindex=0] "Back" hidden > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+good-material | the pointer over the text, then scroller | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+good-material | the pointer over the text only | 0ms flt-semantics[button][tabindex=0] "Back" hidden > 250ms flt-semantics[button][tabindex=0] "Back" hidden > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+good-material | the pointer over the text only | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+bad-text-box | Back | 0ms flt-semantics[button][tabindex=0] "Back" auto scroll > 250ms flt-semantics[button][tabindex=0] "Back" auto scroll > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+bad-text-box | Back | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+bad-text-box | scroller | 0ms flt-semantics[group] SCROLLER auto scroll > 250ms flt-semantics[group] SCROLLER auto scroll > 500ms flt-semantics[group] SCROLLER auto scroll > 750ms flt-semantics[group] SCROLLER auto scroll > 1000ms flt-semantics[group] SCROLLER auto scroll > 1250ms flt-semantics[group] SCROLLER auto scroll | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+bad-text-box | scroller | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- group [active]:"]
+bad-text-box | flutter-view | 0ms flutter-view[tabindex=-1] auto scroll > 250ms flutter-view[tabindex=-1] auto scroll > 500ms flutter-view[tabindex=-1] auto scroll > 750ms flutter-view[tabindex=-1] auto scroll > 1000ms flutter-view[tabindex=-1] auto scroll > 1250ms flutter-view[tabindex=-1] auto scroll | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+bad-text-box | flutter-view | snapshot begins: ["- generic [active] [ref=e4]:","  - generic:"] active: ["- generic [active] [ref=e4]:"]
+bad-text-box | body | 0ms body auto scroll > 250ms body auto scroll > 500ms body auto scroll > 750ms body auto scroll > 1000ms body auto scroll > 1250ms body auto scroll | focusout flt-semantics[button] (related null, active body)
+bad-text-box | body | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: []
+bad-text-box | scroller, then the pointer over the text | 0ms body hidden > 250ms body hidden > 500ms body auto scroll > 750ms body auto scroll > 1000ms body auto scroll > 1250ms body auto scroll | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group]) ; focusout flt-semantics[group] (related null, active body)
+bad-text-box | scroller, then the pointer over the text | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: []
+bad-text-box | the pointer over the text only | 0ms flt-semantics[button][tabindex=0] "Back" hidden > 250ms flt-semantics[button][tabindex=0] "Back" hidden > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+bad-text-box | the pointer over the text only | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+good-controls-inside | Back | 0ms flt-semantics[button][tabindex=0] "Back" auto scroll > 250ms flt-semantics[button][tabindex=0] "Back" auto scroll > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+good-controls-inside | Back | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+good-controls-inside | scroller | 0ms flt-semantics[group] SCROLLER auto scroll > 250ms flt-semantics[group] SCROLLER auto scroll > 500ms flt-semantics[group] SCROLLER auto scroll > 750ms flt-semantics[group] SCROLLER auto scroll > 1000ms flt-semantics[group] SCROLLER auto scroll > 1250ms flt-semantics[group] SCROLLER auto scroll | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group])
+good-controls-inside | scroller | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- group [active]:"]
+good-controls-inside | flutter-view | 0ms flutter-view[tabindex=-1] auto scroll > 250ms flutter-view[tabindex=-1] auto scroll > 500ms flutter-view[tabindex=-1] auto scroll > 750ms flutter-view[tabindex=-1] auto scroll > 1000ms flutter-view[tabindex=-1] auto scroll > 1250ms flutter-view[tabindex=-1] auto scroll | focusout flt-semantics[button] (related flutter-view, active body) ; focusin flutter-view (related flt-semantics[button], active flutter-view)
+good-controls-inside | flutter-view | snapshot begins: ["- generic [active] [ref=e4]:","  - generic:"] active: ["- generic [active] [ref=e4]:"]
+good-controls-inside | body | 0ms body auto scroll > 250ms body auto scroll > 500ms body auto scroll > 750ms body auto scroll > 1000ms body auto scroll > 1250ms body auto scroll | focusout flt-semantics[button] (related null, active body)
+good-controls-inside | body | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: []
+good-controls-inside | scroller, then the pointer over the text | 0ms body hidden > 250ms body hidden > 500ms body auto scroll > 750ms body auto scroll > 1000ms body auto scroll > 1250ms body auto scroll | focusout flt-semantics[button] (related flt-semantics[group], active body) ; focusin flt-semantics[group] (related flt-semantics[button], active flt-semantics[group]) ; focusout flt-semantics[group] (related null, active body)
+good-controls-inside | scroller, then the pointer over the text | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: []
+good-controls-inside | the pointer over the text, then scroller | 0ms flt-semantics[button][tabindex=0] "Back" hidden > 250ms flt-semantics[button][tabindex=0] "Back" hidden > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+good-controls-inside | the pointer over the text, then scroller | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+good-controls-inside | the pointer over the text only | 0ms flt-semantics[button][tabindex=0] "Back" hidden > 250ms flt-semantics[button][tabindex=0] "Back" hidden > 500ms flt-semantics[button][tabindex=0] "Back" auto scroll > 750ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1000ms flt-semantics[button][tabindex=0] "Back" auto scroll > 1250ms flt-semantics[button][tabindex=0] "Back" auto scroll |
+good-controls-inside | the pointer over the text only | snapshot begins: ["- generic [ref=e4]:","  - generic:"] active: ["- button \"Back\" [active] [ref=e5]"]
+
+# Part 3: the keys from the page's body, and after one Tab or Shift+Tab.
+good-material | scroller, then the pointer over the text | body + ArrowDown: 0 last whole false, now on body || body + PageDown,PageDown,PageDown: 0 last whole false, now on body || body + Space,Space,Space: 0 last whole false, now on body || body + End,End: 0 last whole false, now on body || body + Tab,PageDown,PageDown,PageDown: 441 last whole true, now on flt-semantics[button][tabindex=0] "Done" || body + Shift+Tab,PageDown,PageDown,PageDown: 441 last whole true, now on flt-semantics[button][tabindex=0] "Back"
+good-cupertino | body | body + ArrowDown: 0 last whole false, now on body || body + PageDown,PageDown,PageDown: 0 last whole false, now on body || body + Space,Space,Space: 0 last whole false, now on body || body + End,End: 0 last whole false, now on body || body + Tab,PageDown,PageDown,PageDown: 448 last whole true, now on flt-semantics[group] SCROLLER || body + Shift+Tab,PageDown,PageDown,PageDown: 448 last whole true, now on flutter-view[tabindex=-1]
+good-cupertino | scroller, then the pointer over the text | body + ArrowDown: 0 last whole false, now on body || body + PageDown,PageDown,PageDown: 0 last whole false, now on body || body + Space,Space,Space: 0 last whole false, now on body || body + End,End: 0 last whole false, now on body || body + Tab,PageDown,PageDown,PageDown: 448 last whole true, now on flt-semantics[button][tabindex=0] "Done" || body + Shift+Tab,PageDown,PageDown,PageDown: 448 last whole true, now on flt-semantics[button][tabindex=0] "Back"
+
+# The error file (error-context.md) of a test that fails with focus on:
+flutter-view: - generic [active] [ref=e4]:
+the page's body: no line with [active]
+the scroller: - group [active]:

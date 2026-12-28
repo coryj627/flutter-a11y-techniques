@@ -1,0 +1,27 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+f1 next 1 on "f1 part 1. The fictional Larks" || 0/520
+f1 next 2 on "f1-after" || 0/520
+f1c next 1 on "f1c part 1. The fictional Lark" || 0/520
+f1c next 2 on "f1c-after" || 0/520
+f3 next 1 on "f3 part 1. The fictional Larks" || 0/624
+f3 next 2 on "f3-after" || 0/624
+f4 next 1 on "f4 part 1. The fictional Larks" || 0/520
+f4 next 2 on "f4-after" || 0/520
+b4g next 1 on "b4g part 1. The fictional Lark" || 0/674
+b4g next 2 on "b4g part 2. The fictional Lark" || 38/674
+b4g next 3 on "b4g part 3. The fictional Lark" || 164/674
+b4g next 4 on "b4g part 4. The fictional Lark" || 291/674
+b4g next 5 on "b4g part 5. The fictional Lark" || 350/674
+b4g next 6 on "b4g part 6. The fictional Lark" || 476/674
+b4g next 7 on "b4g part 7. The fictional Lark" || 603/674
+b4g next 8 on "b4g part 8. The fictional Lark" || 662/674
+b4g next 9 on "b4g-after" || 674/674
+b1 next 1 on "b1 part 1. The fictional Larks" || 0/674
+b1 next 2 on "b1 part 2. The fictional Larks" || 38/674
+b1 next 3 on "b1 part 3. The fictional Larks" || 164/674
+b1 next 4 on "b1 part 4. The fictional Larks" || 291/674
+b1 next 5 on "b1 part 5. The fictional Larks" || 350/674
+b1 next 6 on "b1 part 6. The fictional Larks" || 476/674
+b1 next 7 on "b1 part 7. The fictional Larks" || 603/674
+b1 next 8 on "b1 part 8. The fictional Larks" || 662/674
+b1 next 9 on "b1-after" || 674/674

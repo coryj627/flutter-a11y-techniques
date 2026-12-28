@@ -1,0 +1,279 @@
+// Throwaway: I14 probe on the web (Chromium, macOS). Kept as
+// docs/evidence/probes/i14/i14_probe.spec.js.txt; output in web.txt.
+import { test } from '@playwright/test';
+
+const say = (...a) => console.log('I14PROBE', ...a);
+
+async function open(page, route) {
+  await page.goto('about:blank');
+  await page.goto(`/#${route}`);
+  await page.locator('[flt-semantics-identifier="i14-status"]').waitFor({ state: 'attached' });
+  await page.waitForTimeout(1200);
+}
+
+const status = (page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('[flt-semantics-identifier="i14-status"]');
+    return (el?.getAttribute('aria-label') ?? el?.textContent ?? '(none)').trim();
+  });
+
+/** The browser's side: the active element, and every element scrolled. */
+const dom = (page) =>
+  page.evaluate(() => {
+    const a = document.activeElement;
+    const active = a
+      ? `${a.tagName.toLowerCase()}${a.getAttribute('role') ? `[role=${a.getAttribute('role')}]` : ''}` +
+        `${a.hasAttribute('tabindex') ? `[tabindex=${a.getAttribute('tabindex')}]` : ''}` +
+        ` "${(a.getAttribute('aria-label') ?? a.textContent ?? '').trim().slice(0, 24)}"` +
+        ` overflow=${getComputedStyle(a).overflowY}`
+      : 'null';
+    const s = [...document.querySelectorAll('flt-semantics, html, body')]
+      .filter((e) => e.scrollTop || e.scrollLeft)
+      .map((e) => `${e.tagName.toLowerCase()}#${e.id}:${Math.round(e.scrollLeft)},${Math.round(e.scrollTop)}`);
+    return `active=${active} domscroll=[${s.join(' ')}]`;
+  });
+
+async function snap(page, what) {
+  say(`${what} || ${await status(page)} || ${await dom(page)}`);
+}
+
+async function press(page, key) {
+  await page.keyboard.press(key);
+  await page.waitForTimeout(450);
+}
+
+const vertical = ['PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Space', 'Shift+Space', 'End', 'Home'];
+const sideways = ['PageDown', 'PageUp', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'End', 'Home'];
+
+/** Opens the fixture, Tabs `tabs` times, and presses each key there. */
+async function matrix(page, route, tabs, keys = vertical) {
+  await open(page, route);
+  await snap(page, `${route} opened`);
+  for (let i = 0; i < tabs; i++) await press(page, 'Tab');
+  await snap(page, `${route} after ${tabs} Tab`);
+  for (const k of keys) {
+    if (k.includes('Space') && tabs > 0) continue; // it would press the control
+    await press(page, k);
+    await snap(page, `${route} after ${tabs} Tab: ${k}`);
+  }
+}
+
+test('key matrix', async ({ page }) => {
+  for (const id of ['a1', 'a2', 'a3', 'a4', 'a6']) for (const tabs of [0, 1]) await matrix(page, `/${id}`, tabs);
+  for (const tabs of [0, 1, 2, 3]) await matrix(page, '/b1', tabs);
+  for (const tabs of [1, 3]) await matrix(page, '/b2', tabs);
+  for (const tabs of [1, 3]) await matrix(page, '/b3', tabs, sideways);
+  for (const tabs of [1, 3]) await matrix(page, '/b4', tabs);
+  for (const tabs of [3]) await matrix(page, '/b8', tabs);
+  for (const tabs of [0, 1, 2, 3]) await matrix(page, '/b6', tabs, sideways);
+});
+
+test('V06 table in the real app, 360 and 320 wide', async ({ page }) => {
+  for (const width of [360, 320]) {
+    await page.setViewportSize({ width, height: 740 });
+    say(`width ${width}`);
+    for (const tabs of [0, 1, 2]) await matrix(page, '/t/V06/good-scrolling-table', tabs, sideways);
+  }
+});
+
+test('tab order: every stop, past the last control', async ({ page }) => {
+  for (const id of ['a1', 'a2', 'b1', 'b2', 'b4', 'b5', 'b5n', 'b6', 'b8']) {
+    await open(page, `/${id}`);
+    for (let i = 1; i <= (id === 'b2' ? 12 : 7); i++) {
+      await press(page, 'Tab');
+      await snap(page, `${id} Tab ${i}`);
+    }
+  }
+});
+
+test('the last key at the end of a box', async ({ page }) => {
+  await open(page, '/b2');
+  for (let i = 0; i < 3; i++) await press(page, 'Tab');
+  for (let i = 1; i <= 12; i++) {
+    await press(page, 'PageDown');
+    await snap(page, `b2 end PageDown ${i}`);
+  }
+});
+
+test('plain HTML control', async ({ page }) => {
+  const text = Array.from({ length: 12 }, (_, i) => `<p>Part ${i + 1}. The fictional Larkspur Ferry carries cars and people between two islands.</p>`).join('');
+  for (const [name, attrs] of [['no tabindex', ''], ['tabindex=0', 'tabindex="0" role="region" aria-label="Terms"']]) {
+    for (const [axis, style] of [['vertical', 'height:160px;overflow:auto'], ['sideways', 'width:200px;overflow:auto;white-space:nowrap']]) {
+      await page.setContent(`<button id="before">Before</button><div id="box" ${attrs} style="${style}">${text}</div><button id="after">After</button><div style="height:2000px"></div>`);
+      await page.locator('#before').focus();
+      await press(page, 'Tab');
+      const read = () => page.evaluate(() => `active=${document.activeElement.id || document.activeElement.tagName} box=${document.querySelector('#box').scrollLeft},${document.querySelector('#box').scrollTop} page=${window.scrollY}`);
+      say(`html ${name} ${axis}: Tab from Before: ${await read()}`);
+      for (const k of axis === 'vertical' ? ['PageDown', 'ArrowDown', 'End', 'PageDown'] : ['ArrowRight', 'End', 'PageDown']) {
+        await press(page, k);
+        say(`html ${name} ${axis}: ${k}: ${await read()}`);
+      }
+    }
+  }
+});
+
+// Round 2.
+test('round 2: keys', async ({ page }) => {
+  for (const tabs of [1, 2, 3]) await matrix(page, '/a1', tabs, ['PageDown', 'PageUp', 'ArrowDown', 'End']);
+  for (const tabs of [2]) await matrix(page, '/a3', tabs, ['PageDown', 'PageUp', 'ArrowDown', 'End']);
+  for (const id of ['a7', 'a8', 'a9']) for (const tabs of [0, 1, 2, 3, 4]) await matrix(page, `/${id}`, tabs, ['PageDown', 'PageUp', 'ArrowDown']);
+  await matrix(page, '/b9', 3, ['PageDown', 'PageUp', 'ArrowDown', 'End']);
+  await page.screenshot({ path: '../build/i14_logs/web-b9-scroller-focused.png' });
+  for (const route of ['/t/V06', '/']) for (const tabs of [0, 1, 2]) await matrix(page, route, tabs, ['PageDown', 'PageUp', 'ArrowDown']);
+  await open(page, '/b2g');
+  for (let i = 1; i <= 12; i++) { await press(page, 'Tab'); await snap(page, `b2g Tab ${i}`); }
+  await open(page, '/t5');
+  for (let i = 1; i <= 9; i++) { await press(page, 'Tab'); await snap(page, `t5 Tab ${i}`); }
+  await matrix(page, '/t5', 3, ['ArrowRight', 'ArrowRight', 'PageDown']);
+});
+
+test('round 2: the box from the other side', async ({ page }) => {
+  await open(page, '/b1');
+  for (let i = 1; i <= 5; i++) { await press(page, 'Shift+Tab'); await snap(page, `b1 Shift+Tab ${i}`); }
+});
+
+test('round 2: track tap', async ({ page }) => {
+  for (const id of ['t1', 't2', 't3', 't4', 't5']) {
+    await open(page, `/${id}`);
+    const b = await page.locator(`[flt-semantics-identifier="i14-${id}-after"]`).boundingBox();
+    for (const up of [6, 10]) for (let i = 1; i <= 4; i++) {
+      await page.mouse.click(330, b.y - up);
+      await page.waitForTimeout(700);
+      say(`${id} click right end ${up} above the next button, ${i} || ${await status(page)}`);
+    }
+    await page.mouse.click(10, b.y - 8);
+    await page.waitForTimeout(700);
+    say(`${id} click left end || ${await status(page)}`);
+    await page.screenshot({ path: `../build/i14_logs/web-${id}.png` });
+  }
+});
+
+test('round 2: wheel, then a scroll on the element (probe 7)', async ({ page }) => {
+  for (const id of ['d1', 'b1']) {
+    await open(page, `/${id}`);
+    const read = () => page.evaluate(() => [...document.querySelectorAll('flt-semantics')].filter((e) => /scroll/.test(e.style.overflowX + e.style.overflowY)).map((e) => `${e.id} ${e.style.overflowX}/${e.style.overflowY} left=${e.scrollLeft} top=${e.scrollTop} room=${e.scrollWidth - e.clientWidth},${e.scrollHeight - e.clientHeight}`).join(' ; '));
+    say(`${id} start || ${await status(page)} || ${await read()}`);
+    const b = await page.locator(`[flt-semantics-identifier="i14-${id}-after"]`).boundingBox();
+    await page.mouse.move(180, b.y - 60);
+    await page.mouse.wheel(id === 'd1' ? 200 : 0, id === 'd1' ? 0 : 200);
+    await page.waitForTimeout(700);
+    say(`${id} after a wheel of 200 || ${await status(page)} || ${await read()}`);
+    // What a screen reader's move does: bring a part's element into view.
+    await page.evaluate((id) => {
+      const t = [...document.querySelectorAll('flt-semantics')].filter((e) => (e.textContent.startsWith(`${id} Card 5`) || e.textContent.startsWith(`${id} part 6`)) && !e.querySelector('flt-semantics')).pop();
+      t?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, id);
+    await page.waitForTimeout(700);
+    say(`${id} after scrollIntoView of a later part || ${await status(page)} || ${await read()}`);
+  }
+});
+
+// Round 3, also in WebKit: does the browser itself focus a scroll view that
+// comes after Flutter's last stop, and does it draw a focus ring on it?
+test('round 3: the browser and the scroller', async ({ page, browserName }) => {
+  for (const id of ['a1', 'b9', 't/V06/good-scrolling-table']) {
+    for (const tabs of [1, 2, 3]) await matrix(page, `/${id}`, tabs, ['PageDown', 'ArrowDown', 'ArrowRight']);
+  }
+  await open(page, '/b9');
+  const before = await page.screenshot();
+  for (let i = 0; i < 3; i++) await press(page, 'Tab');
+  const after = await page.screenshot({ path: `../build/i14_logs/web-${browserName}-b9-focused.png` });
+  say(`${browserName} b9 focused: ${await dom(page)} outline=${await page.evaluate(() => { const c = getComputedStyle(document.activeElement); return `${c.outlineStyle} ${c.outlineWidth} filter-at-root=${getComputedStyle(document.querySelector('#flt-semantic-node-0')).filter}`; })} same picture=${before.equals(after)}`);
+  await page.setContent('<button id="a">A</button><div id="b" style="height:80px;overflow:auto"><p>Text</p><p>Text</p><p>Text</p><p>Text</p></div>');
+  await page.locator('#a').focus();
+  await press(page, 'Tab');
+  say(`${browserName} html: active=${await page.evaluate(() => document.activeElement.id)}`);
+});
+
+// Round 4: a control cut by the edge of its scroll view. How wide is its
+// element, how tall is the text in it, and what takes a click under it?
+test('round 4: a control cut by the edge of its view', async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await open(page, '/t5');
+  const cards = () => page.evaluate(() => [...document.querySelectorAll('[flt-semantics-identifier^="i14-t5-card"]')].map((e) => {
+    const r = e.getBoundingClientRect();
+    const mid = r.left + r.width / 2;
+    const under = [r.bottom + 4, r.bottom + 12, r.bottom + 20].map((y) => {
+      const hit = document.elementFromPoint(mid, y);
+      return `${Math.round(y - r.bottom)}: ${hit?.closest('[flt-semantics-identifier]')?.getAttribute('flt-semantics-identifier') ?? hit?.tagName}`;
+    });
+    return `${e.getAttribute('flt-semantics-identifier').slice(8)} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} content ${e.scrollWidth}x${e.scrollHeight} overflow=${getComputedStyle(e).overflow} pointer-events=${getComputedStyle(e).pointerEvents} under=[${under.join(', ')}]`;
+  }).join(' ; '));
+  say(`${browserName} t5 at the start: ${await cards()}`);
+  const first = await page.locator('[flt-semantics-identifier="i14-t5-card1"]').boundingBox();
+  for (let i = 0; i < 3; i++) {
+    if (i === 2) {
+      // On the track too, but under the sliver of card 6.
+      await page.mouse.click(385, first.y + first.height + 4 + 14);
+      await page.waitForTimeout(500);
+      say(`${browserName} t5 after a click on the track under the sliver of card 6: ${await status(page)}`);
+    }
+    // On the track, under the cards, near its right end.
+    await page.mouse.click(370, first.y + first.height + 4 + 14);
+    await page.waitForTimeout(500);
+    say(`${browserName} t5 after click ${i + 1} on the track: ${await status(page)} || ${await cards()}`);
+  }
+});
+
+// Round 5, also in WebKit: text widgets that are not scroll views. Are they
+// a stop, is it seen that they have focus, do the keys bring every line into
+// view and back, and what is their element?
+test('round 5: SelectableText and read-only fields', async ({ page, browserName }) => {
+  const at = async () => { const m = (await status(page)).match(/f=(\S+) .*?V1=(\d+)\/(\d+)/); return m ? { f: m[1], y: +m[2], max: +m[3] } : null; };
+  const element = (id) => page.evaluate((id) => {
+    const box = document.querySelector(`[flt-semantics-identifier="i14-${id}-box"]`);
+    const show = (e) => `${e.tagName.toLowerCase()}${[...e.attributes].filter((a) => !['style', 'id'].includes(a.name)).map((a) => ` ${a.name}="${a.value.slice(0, 40)}"`).join('')} valueLength=${e.value?.length ?? '-'} disabled=${e.disabled ?? '-'} readOnly=${e.readOnly ?? '-'} textLength=${e.textContent.length}`;
+    return box ? [box, ...box.querySelectorAll('*')].map(show).join(' > ') : '(none)';
+  }, id);
+  const active = () => page.evaluate(() => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a ? `${a.tagName.toLowerCase()} role=${a.getAttribute('role')} label=${(a.getAttribute('aria-label') ?? '').slice(0, 24)} valueLength=${a.value?.length ?? '-'} readOnly=${a.readOnly ?? '-'}` : 'null'; });
+  for (const id of ['b1', 'f1', 'f1c', 'f2', 'f3', 'f4']) {
+    await open(page, `/${id}`);
+    say(`${browserName} ${id} element at rest: ${await element(id)}`);
+    const rest = await page.screenshot({ path: `../build/i14_logs/web5-${browserName}-${id}-rest.png` });
+    for (let i = 1; i <= 4; i++) { await press(page, 'Tab'); say(`${browserName} ${id} Tab ${i} || ${await status(page)} || ${await active()}`); }
+    await open(page, `/${id}`);
+    await press(page, 'Tab'); await press(page, 'Tab'); await press(page, 'Tab');
+    say(`${browserName} ${id} stop 3 || ${await status(page)} || element: ${await element(id)}`);
+    await page.screenshot({ path: `../build/i14_logs/web5-${browserName}-${id}-focused.png` });
+    for (const [down, up, limit] of [['PageDown', 'PageUp', 14], ['ArrowDown', 'ArrowUp', 70], ['End', 'Home', 2]]) {
+      for (const key of [down, up]) {
+        const ys = [];
+        for (let i = 0; i < limit; i++) { await page.keyboard.press(key); await page.waitForTimeout(limit > 20 ? 120 : 350); ys.push((await at())?.y); }
+        say(`${browserName} ${id} stop 3: ${key} x${limit}: ${ys.join(' ')} of ${(await at())?.max} || ${await status(page)}`);
+      }
+    }
+  }
+});
+
+// Round 6, also in WebKit: a SelectionArea inside the box's scroll view, with
+// focus on it. Do the keys then scroll the box, is its text in the page, and
+// is it seen that it has focus?
+test('round 6: the keys with focus on a SelectionArea', async ({ page, browserName }) => {
+  const pair = async () => { const m = (await status(page)).match(/V0=(\d+)\/\d+ V1=(\d+)\/(\d+)/); return m ? { page: +m[1], y: +m[2], max: +m[3] } : null; };
+  const inPage = (id) => page.evaluate((id) => document.querySelector('flutter-view').ownerDocument.querySelectorAll('flt-semantics').length
+    && [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => [...document.querySelectorAll('flt-semantics, flt-semantics span')].some((e) => (e.textContent + (e.getAttribute('aria-label') ?? '')).includes(`${id} part ${i}.`))).join(','), id);
+  for (const id of ['b1', 'b4', 'b4g', 'b8']) {
+    await open(page, `/${id}`);
+    say(`${browserName} ${id} at rest, parts whose text is in the page: ${await inPage(id)}`);
+    await page.screenshot({ path: `../build/i14_logs/web6-${browserName}-${id}-rest.png` });
+    let stop = 0;
+    for (let i = 1; i <= 6; i++) {
+      await press(page, 'Tab');
+      const line = await status(page);
+      say(`${browserName} ${id} Tab ${i} || ${line}`);
+      const f = line.match(/f=(\S+)/)?.[1] ?? '';
+      if (!stop && i > 1 && !/^(Back|none|scope|route)|before|after/.test(f)) stop = i;
+    }
+    if (!stop) { say(`${browserName} ${id}: no stop on the box`); continue; }
+    await open(page, `/${id}`);
+    for (let i = 0; i < stop; i++) await press(page, 'Tab');
+    say(`${browserName} ${id} on the box after ${stop} Tab || ${await status(page)}`);
+    for (const [key, times] of [['PageUp', 9], ['PageDown', 9], ['PageUp', 9], ['ArrowDown', 16], ['ArrowUp', 16], ['End', 1], ['Home', 1]]) {
+      const ys = [];
+      for (let i = 0; i < times; i++) { await page.keyboard.press(key); await page.waitForTimeout(400); const p = await pair(); ys.push(`${p?.y}${p?.page ? `(page ${p.page})` : ''}`); }
+      say(`${browserName} ${id} on the box: ${key} x${times}: ${ys.join(' ')} of ${(await pair())?.max}`);
+    }
+    say(`${browserName} ${id} on the box, back at the start || ${await status(page)}`);
+    await page.screenshot({ path: `../build/i14_logs/web6-${browserName}-${id}-focused.png` });
+  }
+});
