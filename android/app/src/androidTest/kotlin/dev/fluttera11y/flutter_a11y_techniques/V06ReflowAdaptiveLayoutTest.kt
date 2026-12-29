@@ -2,7 +2,8 @@
 // layout on Android. Spec: docs/specs/V06-reflow-adaptive-layout.md,
 // section 6.
 //
-// Every test runs at 320 by 640 dp, WCAG 1.4.10's width: the screen is set
+// Every test of an example runs at 320 by 640 dp, WCAG 1.4.10's width, but
+// goodScrollingTableHasNoButtonsWhereItFits, at 480 by 640: the screen is set
 // to 320 by 640 pixels at 160 dpi from the test's shell (`wm size`, `wm
 // density`), whatever the emulator's own size, as CI's emulator already is.
 // The size and density overrides are read first; each change is asserted
@@ -69,6 +70,9 @@ private const val PARAGRAPH = "Delivery is free on orders over 20 pounds. Orders
 private val HEADERS = listOf("Item", "Qty", "Price", "Total")
 private val ROWS = listOf(listOf("Apples", "3", "0.50", "1.50"), listOf("Pears", "2", "0.75", "1.50"))
 
+/** The buttons under the table where it does not fit: the part, and its name. */
+private val SCROLL_BUTTONS = listOf("scroll-left" to "Scroll left", "scroll-right" to "Scroll right")
+
 /** A destination's name on Android: its label and its place ("Home\nTab 1 of 3"). */
 private fun destination(i: Int) = "${DESTINATIONS[i]}\nTab ${i + 1} of 3"
 
@@ -82,7 +86,7 @@ private val PARTS: Map<String, List<Pair<String, String>>> = mapOf(
     "good-expanded" to listOf("line" to LINE),
     "bad-fixed-width" to listOf("line" to LINE),
     "good-scrolling-table" to HEADERS.mapIndexed { c, h -> "h${c + 1}" to h } +
-        ROWS.flatMapIndexed { r, row -> row.mapIndexed { c, v -> "r${r + 1}c${c + 1}" to v } },
+        ROWS.flatMapIndexed { r, row -> row.mapIndexed { c, v -> "r${r + 1}c${c + 1}" to v } } + SCROLL_BUTTONS,
     "good-navigation-by-width" to listOf("page" to PAGES[0]),
     "bad-extended-rail" to listOf("page" to PAGES[0]),
     "good-text-spacing" to listOf("paragraph" to PARAGRAPH),
@@ -834,7 +838,12 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
                 val n = seen.getValue("v06-$slug-$part")
                 Log.i(TAG, "android $slug $part: ${n.type()} \"${n.name()}\" ${bounds(n)}")
                 assertEquals("$slug $part's name", name, n.name())
-                assertTrue("$slug $part is not clickable", !n.isClickable && !n.hasClickAction())
+                if (part to name in SCROLL_BUTTONS) {
+                    assertEquals("$slug $part's class", "android.widget.Button", n.type())
+                    assertTrue("$slug $part can be clicked, and is enabled", n.hasClickAction() && n.isEnabled)
+                } else {
+                    assertTrue("$slug $part is not clickable", !n.isClickable && !n.hasClickAction())
+                }
             }
             if (slug == "good-navigation-by-width" || slug == "bad-extended-rail") {
                 val tree = app()
@@ -914,6 +923,165 @@ class V06ReflowAdaptiveLayoutTest : TechniqueTest("V06") {
         val last = part("v06-good-scrolling-table-r2c4")
         assertEquals("1.50", last.name())
     }
+
+    /** Presses a key on the emulator's keyboard and gives Flutter time to act. */
+    private fun key(name: String) {
+        shell("input keyevent KEYCODE_$name")
+        Thread.sleep(600)
+    }
+
+    /** What has keyboard focus: a part of the table example, "Back", or "none". Fails if two nodes have it. */
+    private fun stop(): String {
+        val focused = app().filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
+        // A Flutter node with no identifier has an empty resource name, not null.
+        fun id(n: AccessibilityNodeInfo) = n.viewIdResourceName?.takeIf { it.isNotEmpty() }
+        assertTrue("one node with focus at most: ${focused.map { id(it) ?: it.name() }}", focused.size <= 1)
+        val n = focused.singleOrNull() ?: return "none"
+        return id(n)?.removePrefix("v06-good-scrolling-table-") ?: n.name()
+    }
+
+    /** The stop once it is [expected], or the last one read after three seconds. */
+    private fun stopWhen(expected: String): String {
+        val end = System.currentTimeMillis() + 3_000
+        var last = stop()
+        while (last != expected && System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            last = stop()
+        }
+        return last
+    }
+
+    /**
+     * Where the table is in its scroll view, in dp from the view's left
+     * edge: a header that is wholly in view at both ends (Qty), and whether
+     * the table's own left or right end is in view, by its first and last
+     * headers and a `DataTable`'s margin of 24 outside them. Android gives
+     * a node's bounds cut to what is in view, so a header partly out of
+     * view reads as narrower and never at its margin.
+     */
+    private data class TableAt(val qty: Int, val leftEnd: Boolean, val rightEnd: Boolean, val view: Int)
+
+    private fun tableAt(): TableAt {
+        val nodes = app()
+        val view = bounds(nodes.single { it.type() == "android.widget.HorizontalScrollView" })
+        fun header(i: Int) = nodes.firstOrNull { it.viewIdResourceName == "v06-good-scrolling-table-h$i" }?.let { bounds(it) }
+        val first = header(1)
+        val last = header(4)
+        return TableAt(
+            header(2)!!.left - view.left,
+            first != null && first.width() > 0 && Math.abs(first.left - view.left - 24) <= 1,
+            last != null && last.width() > 0 && Math.abs(view.right - last.right - 24) <= 1,
+            view.width())
+    }
+
+    /**
+     * 2.1.1. The keyboard alone, at 320 by 640 dp: nothing in the table
+     * takes focus, and Tab goes from Back to the two buttons under it. One
+     * press of Scroll right goes from the table's left end to its right
+     * end, and it moves by less than what is visible, so every pixel was in
+     * view before or after; Scroll left goes back. At each end one more
+     * press moves nothing, and the button keeps focus.
+     */
+    @Test
+    fun goodScrollingTableAKeyboardBringsAllOfItIntoView() = narrow {
+        for (press in listOf("ENTER", "SPACE")) {
+            // Not open(): keys need the app's window to have input focus,
+            // which only openExample checks. The page has nothing to scroll,
+            // so the helper may scroll the table instead.
+            openExample("good-scrolling-table", By.desc(TITLES.getValue("good-scrolling-table")), settleMillis = 500)
+            // The helper scrolls the first scrollable view, here the table,
+            // if the screen came up late.
+            if (!tableAt().leftEnd) {
+                sideways().single().performAction(AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+                waitFor("the table back at its left end", 3_000) { tableAt().leftEnd }
+                Thread.sleep(500)
+            }
+            val start = tableAt()
+            Log.i(TAG, "android table at the start: $start")
+            assertTrue("it starts at its left end, its right end out of view: $start", start.leftEnd && !start.rightEnd)
+            // The first Tab can be used up leaving touch mode.
+            var tabs = 0
+            while (stop() != "Back" && tabs < 3) {
+                key("TAB")
+                tabs++
+                if (stopWhen("Back") == "Back") break
+            }
+            assertEquals("Tab reaches Back", "Back", stop())
+            key("TAB")
+            assertEquals("after Back, Scroll left", "scroll-left", stopWhen("scroll-left"))
+            key("TAB")
+            assertEquals("then Scroll right", "scroll-right", stopWhen("scroll-right"))
+            assertEquals("Tab moved nothing", start, tableAt())
+            key(press)
+            waitFor("$press on Scroll right to bring the right end into view", 3_000) { tableAt().rightEnd }
+            val end = tableAt()
+            Log.i(TAG, "android table after $press on Scroll right: $end")
+            assertTrue("it moved by less than what is visible: $start, $end", start.qty - end.qty in 1 until start.view)
+            assertEquals("focus stays on the button", "scroll-right", stop())
+            key(press)
+            Thread.sleep(2_400)
+            assertEquals("nothing moves at the end", end, tableAt())
+            assertEquals("focus stays on the button at the end", "scroll-right", stop())
+            // On round the screen to Scroll left.
+            key("TAB")
+            assertEquals("after Scroll right, Back", "Back", stopWhen("Back"))
+            key("TAB")
+            assertEquals("then Scroll left again", "scroll-left", stopWhen("scroll-left"))
+            key(press)
+            waitFor("$press on Scroll left to bring the left end into view", 3_000) { tableAt().leftEnd }
+            assertEquals("back as it was", start, tableAt())
+            key(press)
+            Thread.sleep(2_400)
+            assertEquals("nothing moves at the start", start, tableAt())
+            assertEquals("focus stays on the button at the start", "scroll-left", stop())
+        }
+    }
+
+    /** Where the table fits, at 480 by 640 dp, there is nothing to scroll and no button. */
+    /**
+     * What TalkBack sends for a double tap on a button: ACTION_CLICK on its
+     * node, with no touch and no key. Each button once from the table's far
+     * end, and once more at its own end, where nothing moves.
+     */
+    @Test
+    fun goodScrollingTableEachButtonsClickActionMovesTheTable() = narrow {
+        open("good-scrolling-table")
+        val start = tableAt()
+        Log.i(TAG, "android table before ACTION_CLICK: $start")
+        assertTrue("it starts at its left end, its right end out of view: $start", start.leftEnd && !start.rightEnd)
+        fun click(button: String) =
+            assertTrue("$button takes ACTION_CLICK", nodeNow("v06-good-scrolling-table-$button").performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        click("scroll-right")
+        waitFor("ACTION_CLICK on Scroll right to bring the right end into view", 3_000) { tableAt().rightEnd }
+        val end = tableAt()
+        Log.i(TAG, "android table after ACTION_CLICK on Scroll right: $end")
+        assertTrue("it moved by less than what is visible: $start, $end", start.qty - end.qty in 1 until start.view)
+        click("scroll-right")
+        Thread.sleep(2_400)
+        assertEquals("nothing moves at the end", end, tableAt())
+        click("scroll-left")
+        waitFor("ACTION_CLICK on Scroll left to bring the left end into view", 3_000) { tableAt().leftEnd }
+        assertEquals("back as it was", start, tableAt())
+        click("scroll-left")
+        Thread.sleep(2_400)
+        assertEquals("nothing moves at the start", start, tableAt())
+    }
+
+    @Test
+    fun goodScrollingTableHasNoButtonsWhereItFits() =
+        atScreen("480x640", "160", { it.size == "480x640" && it.density == "160" && it.px == (480 to 640) && it.dp == (480 to 640) }) {
+            open("good-scrolling-table")
+            val first = bounds("v06-good-scrolling-table-h1")
+            val last = bounds("v06-good-scrolling-table-h4")
+            Log.i(TAG, "android table at 480 dp: first header $first, last header $last")
+            // The page's padding of 16, and the table's own margin of 24.
+            assertTrue("its left end in view: $first", Math.abs(first.left - 40) <= 1)
+            assertTrue("its right end in view: $last", last.width() > 25 && last.right + 40 <= device.displayWidth)
+            assertTrue("nothing to scroll", sideways().none { it.isScrollable })
+            for ((part, name) in SCROLL_BUTTONS) {
+                assertTrue("no $name", app().none { it.viewIdResourceName == "v06-good-scrolling-table-$part" || it.name() == name })
+            }
+        }
 
     @Test
     fun goodNavigationByWidthABarUnderThePageAndEachDestinationSelectsItsPage() = narrow {

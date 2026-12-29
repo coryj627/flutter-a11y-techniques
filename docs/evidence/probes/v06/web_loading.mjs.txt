@@ -1,0 +1,13 @@
+// What a page's ariaSnapshot is while the build loads: node --input-type=module - < this file, from the repository's root, after flutter build web. Headless; no VoiceOver.
+import { spawn } from 'node:child_process'; import { createRequire } from 'node:module';
+const R=process.cwd(); const pw=createRequire(R+'/web_tests/package.json')('@playwright/test'); const k=await import(R+'/web_tests/vo/v06_vo_walks.js');
+const srv=spawn(process.execPath,[R+'/web_tests/support/static_server.js',R+'/build/web','8768'],{stdio:'ignore'}); await new Promise(r=>setTimeout(r,800));
+try{ for(const n of ['chromium','webkit']) for (const slow of [false,true]) { const b=await pw[n].launch(); const p=await b.newPage({viewport:{width:320,height:640}});
+ if (slow) await p.route('**/*', async (r)=>{ await new Promise(x=>setTimeout(x,400)); await r.continue(); });
+ const s='good-wrap';
+ for (const how of ['goto','reload']) { const t0=Date.now(); const seen=[]; let over=false;
+  const go=(how==='goto'?p.goto('http://127.0.0.1:8768/#/t/V06/'+s,{waitUntil:'commit'}):p.reload({waitUntil:'commit'}));
+  await go; const end=Date.now()+(slow?15000:5000);
+  while(Date.now()<end){ let x; try{ x=await p.locator('body').ariaSnapshot({timeout:3000}); }catch(e){ x='ERR '+String(e.message).split('\n')[0]; } if(seen.at(-1)?.x!==x) seen.push({t:Date.now()-t0,x}); if(x===k.EXPECTED_PAGES[s]) break; await new Promise(r=>setTimeout(r,20)); }
+  console.log('==',n,slow?'slow':'fast',how); for(const {t,x} of seen) console.log(t, x===k.EXPECTED_PAGES[s]?'EXPECTED':JSON.stringify(x)); }
+ await b.close(); } } finally { srv.kill(); }

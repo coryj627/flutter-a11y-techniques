@@ -34,16 +34,20 @@
 // measurement paragraph (`flutter typography measurement`, which the engine
 // reads; the controls: its own 100-pixel values with no sheet), and the
 // good paragraph's element growing.
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { test, expect } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { byId } from './support/techniques.js';
 import {
-  BROWSERS, END_OF_GROUP, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_STOPS, GROUP_END_EXAMPLES, RECORDED_TESTS, TABLE_END, TRANSCRIPT_ROWS,
+  BROWSERS, END_OF_GROUP, EXAMPLE_HEADING, EXAMPLE_SCREENS, EXPECTED_PAGES, EXPECTED_STOPS, GROUP_END_EXAMPLES, RECORDED_TESTS, TRANSCRIPT_ROWS,
   collectWalk, endRow, groupEnd, helpRole, sharedWords, judgeCollectedWalk, judgeExampleWalk, judgeOptions, judgeTranscript, judgeWalk,
-  positionsRow, resultProblems, runWalks, screenStops,
+  openedPage, pageReads, pageRow, positionsRow, resultProblems, runWalks, screenStops,
   spokenRole, startRow, stopsOf, stopsText, transcriptRow, unresolvedRow, witnessBackHolds,
 } from './vo/v06_vo_walks.js';
+import { Stopped, bounds, browserSession } from './vo/v06_vo_session.js';
+import { PRESSES, judgePress, pressLine, readTable, runPresses, tableArgs } from './vo/v06_vo_presses.js';
 import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from './vo/v06_vo_state.js';
 
 const exampleHeading = (page) => page.getByRole('heading', { name: 'Example', exact: true, level: 2 });
@@ -87,6 +91,7 @@ const PARTS = {
   'good-scrolling-table': [
     ...HEADERS.map((h, c) => [`h${c + 1}`, h]),
     ...ROWS.flatMap((row, r) => row.map((v, c) => [`r${r + 1}c${c + 1}`, v])),
+    ['scroll-left', 'Scroll left'], ['scroll-right', 'Scroll right'],
   ],
   'good-navigation-by-width': [['page', PAGES[0]]],
   'bad-extended-rail': [['page', PAGES[0]]],
@@ -207,6 +212,54 @@ const pageScroll = async (page) => {
 const sidewaysViews = (page) => page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
   .filter((e) => getComputedStyle(e).overflowX === 'scroll')
   .map((e) => ({ client: e.clientWidth, scroll: e.scrollWidth, room: e.scrollWidth > e.clientWidth + 1 })));
+
+/**
+ * good-scrolling-table's table and the part of it in view, read at one
+ * moment: `from` and `to`, in CSS pixels from the table's own left edge,
+ * and its `width`. The view is the nearest element above the table that
+ * holds a flt-semantics-scroll-overflow child, as rowView finds
+ * bad-scroll-row's. The table's own element is clipped to the view
+ * (measured: 16 to 304, scrolled or not), so its edges are worked out from
+ * its first and last headers, whose elements are not: MARGIN, a
+ * `DataTable`'s default horizontalMargin, outside each.
+ */
+const MARGIN = 24;
+const tableView = async (page) => {
+  const view = await page.evaluate((margin) => {
+    const table = document.querySelector('[role="table"]');
+    let e = table && table.parentElement;
+    while (e && !e.querySelector(':scope > flt-semantics-scroll-overflow')) e = e.parentElement;
+    const [h1, h4] = ['h1', 'h4'].map((h) => document.querySelector(`[flt-semantics-identifier="v06-good-scrolling-table-${h}"]`));
+    if (!e || !h1 || !h4) return null;
+    const v = e.getBoundingClientRect();
+    const left = h1.getBoundingClientRect().left - margin;
+    const right = h4.getBoundingClientRect().right + margin;
+    return { from: v.left - left, to: v.right - left, width: right - left };
+  }, MARGIN);
+  expect(view, 'the table\'s sideways scroll view and its first and last headers found').not.toBeNull();
+  return view;
+};
+
+/**
+ * The parts of 0 to `width` that none of `views` ({ from, to }) shows, to
+ * half a pixel: empty when every pixel was in view in one of them.
+ */
+function unseen(views, width) {
+  const gaps = [];
+  let seen = 0;
+  for (const { from, to } of [...views].sort((a, b) => a.from - b.from)) {
+    if (from > seen + 0.5) gaps.push([seen, from]);
+    seen = Math.max(seen, to);
+  }
+  if (seen < width - 0.5) gaps.push([seen, width]);
+  return gaps;
+}
+
+/** The test identifier, else the role and name, of the element with the browser's focus. */
+const focusedOn = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  return e.getAttribute('flt-semantics-identifier') ?? `${e.getAttribute('role') ?? e.tagName.toLowerCase()} ${(e.getAttribute('aria-label') ?? e.innerText ?? '').replace(/\s+/g, ' ').slice(0, 20)}`.trim();
+});
 
 // --- Pixels ---------------------------------------------------------------------
 
@@ -607,9 +660,9 @@ test.describe('what each example gives the accessibility tree at 320', () => {
         (els) => els.map((e) => e.getAttribute('flt-semantics-identifier')));
       expect(ids, 'the parts, in order, and nothing else').toEqual(parts.map(([name]) => `v06-${slug}-${name}`));
       for (const [name, text] of parts) await expect(part(page, slug, name)).toHaveText(text, { useInnerText: true });
-      // No part is a control: Back is the only button but for the rail's
-      // destinations, and nothing is a checkbox (a Material Chip would be,
-      // FL-561).
+      // Back is the only button but for the rail's destinations and the
+      // table's two (their roles: the tests below), and nothing is a
+      // checkbox (a Material Chip would be, FL-561).
       await expect(page.getByRole('checkbox')).toHaveCount(0);
     });
   }
@@ -620,6 +673,35 @@ test.describe('what each example gives the accessibility tree at 320', () => {
     await expect(page.getByRole('row')).toHaveCount(3);
     for (const h of HEADERS) await expect(page.getByRole('columnheader', { name: h, exact: true })).toHaveCount(1);
     await expect(page.getByRole('cell')).toHaveCount(8);
+  });
+
+  test('good-scrolling-table: two buttons under the table, named by their texts and enabled at both ends; none at 1280', async ({ page }) => {
+    await openAt(page, 'good-scrolling-table');
+    const left = page.getByRole('button', { name: 'Scroll left', exact: true });
+    const right = page.getByRole('button', { name: 'Scroll right', exact: true });
+    const table = await page.getByRole('table').boundingBox();
+    for (const [name, button] of [['scroll-left', left], ['scroll-right', right]]) {
+      await expect(button).toHaveCount(1);
+      await expect(button).toHaveAttribute('flt-semantics-identifier', `v06-good-scrolling-table-${name}`);
+      const box = await button.boundingBox();
+      expect(box.y, `${name} under the table`).toBeGreaterThanOrEqual(table.y + table.height - 0.5);
+      expect(box.x, `${name} on the screen`).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, `${name} on the screen`).toBeLessThanOrEqual(NARROW.width);
+    }
+    const enabled = async (where) => {
+      for (const button of [left, right]) {
+        expect(await button.getAttribute('aria-disabled'), where).toBe(null);
+        await expect(button, where).toBeEnabled();
+      }
+    };
+    await enabled('at the left end');
+    await right.click();
+    await expect.poll(async () => { const v = await tableView(page); return Math.abs(v.to - v.width); }, { timeout: 5000 }).toBeLessThan(0.5);
+    await enabled('at the right end');
+    await openAt(page, 'good-scrolling-table', WIDE);
+    await expect(page.getByRole('table')).toHaveCount(1);
+    await expect(left).toHaveCount(0);
+    await expect(right).toHaveCount(0);
   });
 
   test('good-navigation-by-width at 320: a tab list of three tabs, Home selected; at 1280 three buttons', async ({ page }) => {
@@ -1014,6 +1096,155 @@ test.describe('keyboard: the navigation\'s destinations', () => {
   }
 });
 
+// 2.1.1. The table is wider than the screen at 320, nothing in it takes
+// focus, and no Flutter scroll view does: the two buttons under it are how a
+// keyboard moves it.
+test.describe('keyboard: the table\'s buttons', () => {
+  test.use({ viewport: NARROW, deviceScaleFactor: 1 });
+
+  /** Tabs until the part `name` has the browser's focus, at most eight times; the stops on the way. */
+  const tabTo = async (page, name) => {
+    const stops = [];
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(150);
+      stops.push(await focusedOn(page));
+      if (stops.at(-1) === `v06-good-scrolling-table-${name}`) return stops;
+    }
+    throw new Error(`Tab did not reach ${name}: ${stops.join(', ')}`);
+  };
+
+  /** Presses `key` once and waits up to three seconds for the view to move; whether it did. */
+  const moves = async (page, key) => {
+    const before = await tableView(page);
+    await page.keyboard.press(key);
+    for (let i = 0; i < 30; i++) {
+      await page.waitForTimeout(100);
+      if (Math.abs((await tableView(page)).from - before.from) > 0.5) return true;
+    }
+    return false;
+  };
+
+  test('the measure of what was in view finds a gap', () => {
+    expect(unseen([{ from: 58, to: 346 }, { from: 0, to: 288 }], 346)).toEqual([]);
+    expect(unseen([{ from: 0, to: 288 }], 346)).toEqual([[288, 346]]);
+    expect(unseen([{ from: 58, to: 346 }], 346)).toEqual([[0, 58]]);
+    expect(unseen([{ from: 0, to: 100 }, { from: 120, to: 346 }], 346)).toEqual([[100, 120]]);
+    expect(unseen([], 346)).toEqual([[0, 346]]);
+  });
+
+  for (const key of ['Enter', 'Space']) {
+    test(`Tab and ${key} bring every pixel of the table into view, and back`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await openAt(page, 'good-scrolling-table');
+      const start = await tableView(page);
+      expect(start.from, 'it starts at its left end').toBeCloseTo(0, 1);
+      expect(unseen([start], start.width), 'the control: at first some of it is out of view').toHaveLength(1);
+      for (const [name, end] of [['scroll-right', 'right'], ['scroll-left', 'left']]) {
+        const stops = await tabTo(page, name);
+        const views = [await tableView(page)];
+        const atEnd = (v) => (end === 'right' ? Math.abs(v.to - v.width) : Math.abs(v.from)) < 0.5;
+        for (let i = 0; i < 10 && !atEnd(views.at(-1)); i++) {
+          expect(await moves(page, key), `press ${i + 1} on ${name} moves it`).toBe(true);
+          views.push(await tableView(page));
+          expect(await focusedOn(page), 'focus stays on the button').toBe(`v06-good-scrolling-table-${name}`);
+        }
+        console.log(`V06 web table ${key} ${name}: stops ${stops.join(', ')}; views ${JSON.stringify(views)}`);
+        expect(atEnd(views.at(-1)), `${name} goes to the ${end} end`).toBe(true);
+        expect(unseen(views, start.width), JSON.stringify(views)).toEqual([]);
+        // Drawn, not only laid out: the text of the column at this end has
+        // ink inside its own box, which is wholly in the window.
+        const box = await part(page, 'good-scrolling-table', end === 'right' ? 'h4' : 'h1').boundingBox();
+        const region = { left: Math.floor(box.x), top: Math.floor(box.y), right: Math.ceil(box.x + box.width), bottom: Math.ceil(box.y + box.height) };
+        expect(region.right, 'the header is on the screen').toBeLessThanOrEqual(NARROW.width);
+        await expect.poll(async () => {
+          const ink = inkIn(decodePng(await page.screenshot()), region, LIGHT_PAGE);
+          return ink && ink.right - ink.left > 15;
+        }, { timeout: 5000 }).toBe(true);
+        // At the end the button does nothing and keeps focus.
+        expect(await moves(page, key), `at the ${end} end nothing moves`).toBe(false);
+        expect(await focusedOn(page), 'focus stays at the end').toBe(`v06-good-scrolling-table-${name}`);
+      }
+    });
+  }
+
+  // The VoiceOver spec's own presses (runPresses), on the page itself, with
+  // a click on the button's element in place of VoiceOver's activation,
+  // which reaches the page as one, and made-up words. It shows that the
+  // page is read rightly, not what VoiceOver does. The dead page: the
+  // click stopped before the app has it, as a button whose callback is
+  // empty behaves.
+  for (const [what, dead, expected] of [
+    ['a page whose buttons work is right', null, 'right'],
+    ['one whose "Scroll right" does nothing is wrong', 'scroll-right', 'wrong'],
+    ['one whose "Scroll left" does nothing is wrong', 'scroll-left', 'wrong'],
+  ]) {
+    test(`the VoiceOver walk's presses, with a click in place of VoiceOver: ${what}`, async ({ page }) => {
+      const rows = [];
+      let cursor;
+      let phrase = '';
+      let t = 0;
+      const button = (name) => part(page, 'good-scrolling-table', name).locator('xpath=descendant-or-self::*[@role="button"]').first();
+      const go = async (name) => {
+        cursor = name;
+        await button(name).focus();
+        phrase = `${PRESSES.find((p) => p.button === name).name} button`;
+      };
+      const got = await runPresses({
+        open: () => openAt(page, 'good-scrolling-table'),
+        focusButton: go,
+        previous: () => go('scroll-left'),
+        act: async () => {
+          await page.evaluate((name) => {
+            window.v06Dead ??= window.addEventListener('click', (e) => {
+              if (name && e.target.closest?.(`[flt-semantics-identifier="v06-good-scrolling-table-${name}"]`)) e.stopImmediatePropagation();
+            }, { capture: true }) ?? true;
+          }, dead);
+          await button(cursor).evaluate((e) => e.click());
+          await page.waitForTimeout(500);
+        },
+        look: (arm) => page.evaluate(readTable, tableArgs(arm)),
+        read: async () => phrase,
+        // The spec's times, without waiting them out.
+        wait: async (ms) => { t += ms; await page.waitForTimeout(1); },
+        now: () => t,
+        log: (n, row, judged) => rows.push(pressLine(n, row, judged)),
+      });
+      console.log(rows.join('\n'));
+      expect(got.verdict, got.reason).toBe(expected);
+      expect(got.tries).toBe(1);
+      if (dead) expect(got.reason).toBe(`${dead} was pressed and the table did not move`);
+      expect(rows).toHaveLength(dead === 'scroll-right' ? 1 : 2);
+    });
+  }
+
+  test('the window made wide while a button has focus: focus goes to Back; narrow again, Tab reaches the buttons and they work', async ({ page }) => {
+    test.setTimeout(60_000);
+    for (const name of ['scroll-left', 'scroll-right']) {
+      await openAt(page, 'good-scrolling-table');
+      await tabTo(page, 'scroll-right');
+      expect(await moves(page, 'Enter')).toBe(true);
+      if (name !== 'scroll-right') await tabTo(page, name);
+      await page.setViewportSize(WIDE);
+      await expect(part(page, 'good-scrolling-table', 'scroll-left')).toHaveCount(0);
+      await expect(part(page, 'good-scrolling-table', 'scroll-right')).toHaveCount(0);
+      expect((await sidewaysViews(page)).filter((v) => v.room), 'nothing left to scroll').toEqual([]);
+      for (const h of ['h1', 'h4']) {
+        const box = await part(page, 'good-scrolling-table', h).boundingBox();
+        expect(box.x, `${h} in view`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${h} in view`).toBeLessThanOrEqual(WIDE.width);
+      }
+      // The button that had focus is gone: Flutter moves focus to Back, the
+      // one control left, and does not lose it.
+      await expect.poll(() => focusedOn(page), { timeout: 5000 }).toBe('button Back');
+      await page.setViewportSize(NARROW);
+      await expect(part(page, 'good-scrolling-table', 'scroll-right')).toHaveCount(1);
+      await tabTo(page, 'scroll-right');
+      expect(await moves(page, 'Enter'), 'and the button works again').toBe(true);
+    }
+  });
+});
+
 // 1.4.12 on the web: the style sheet a user's tool adds. Each test reads the
 // engine's measurement paragraph first (the setting's witness), and compares
 // with a page that has no sheet (the control).
@@ -1150,8 +1381,7 @@ test.describe('1.4.12, the text spacing style sheet', () => {
 // ancestor.
 const LAST = {
   'good-navigation-by-width': (page) => page.getByRole('tab', { name: 'Profile', exact: true }),
-  // The last stop, "end of table", is read at the table's own bounds.
-  'good-scrolling-table': (page) => page.getByRole('table'),
+  'good-scrolling-table': (page) => page.getByRole('button', { name: 'Scroll right', exact: true }),
 };
 test('the examples marked for "end of group" are those whose last element is inside a group', async ({ page }) => {
   // 9 s locally; CI is about four times slower.
@@ -1165,6 +1395,167 @@ test('the examples marked for "end of group" are those whose last element is ins
     if (await el.evaluate((e) => e.parentElement?.closest('[role="group"]') != null)) inGroup.push(slug);
   }
   expect(inGroup.sort()).toEqual([...GROUP_END_EXAMPLES].sort());
+});
+
+// The page of every walk (openedPage in vo/v06_vo_walks.js): Playwright's own
+// accessibility snapshot of the body, whole, as the VoiceOver spec reads it
+// before VoiceOver moves.
+test.describe('the page the VoiceOver walks are made on, whole', () => {
+  const snapshot = (page) => page.locator('body').ariaSnapshot();
+  /** openedPage on `page` as it is: what was logged, and how it ended. */
+  const compared = async (page, slug) => {
+    const logged = [];
+    const seen = await openedPage({ slug, open: async () => {}, shown: async () => {}, ...pageReads({ slug, page: () => page, bound: bounds() }), log: (text) => logged.push(text) })()
+      .then(() => 'the example\'s', (error) => error.message.split('\n')[0]);
+    return { seen, logged: logged.length };
+  };
+  const right = { seen: 'the example\'s', logged: 0 };
+
+  test('each example\'s snapshot, on two loads', async ({ page }) => {
+    // 12 s locally; CI is about four times slower.
+    test.setTimeout(90_000);
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      await openAt(page, slug);
+      expect(await snapshot(page), slug).toBe(EXPECTED_PAGES[slug]);
+      await page.reload();
+      await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible();
+      await expect.poll(() => snapshot(page), `${slug}, loaded again`).toBe(EXPECTED_PAGES[slug]);
+    }
+  });
+
+  test('one of another width ends the test, and so does one with no "Example" heading; one that is still loading is tried again', async ({ page }) => {
+    await openAt(page, 'good-wrap');
+    await page.setViewportSize({ width: 340, height: 640 });
+    expect(await compared(page, 'good-wrap')).toEqual({ seen: 'the page of good-wrap is 340 CSS pixels wide, where 320 was expected', logged: 1 });
+    // The VoiceOver spec's wait for the screen, given up on each of these.
+    const bound = bounds();
+    const waited = async (url) => {
+      const logged = [];
+      const seen = await openedPage({
+        slug: 'good-wrap', open: () => page.goto(url, { waitUntil: 'commit' }), snapshot: () => snapshot(page), width: async () => 320, log: (text) => logged.push(text),
+        shown: bound('waiting for the screen', () => page.getByRole('heading', { name: 'Example', exact: true, level: 2 }).waitFor({ timeout: 1500 })),
+      })().then(() => 'the example\'s', (error) => [error instanceof Stopped, error.message.split('\n')[0]]);
+      return { seen, logged: logged.length };
+    };
+    expect(await waited('data:text/html,<button>Back</button><p>Something went wrong</p>')).toEqual({ seen: [false, 'the page of good-wrap is not the expected one:'], logged: 1 });
+    expect(await waited('about:blank')).toEqual({ seen: [true, 'waiting for the screen failed'], logged: 0 });
+    // The build before its semantics: main.dart.js never comes.
+    await page.route('**/main.dart.js*', () => {});
+    expect(await waited('/#/t/V06/good-wrap')).toEqual({ seen: [true, 'waiting for the screen failed'], logged: 0 });
+  });
+
+  // VoiceOver takes the pointer along: Back's tooltip may be open on a right page.
+  test('Back\'s tooltip, open: the walk\'s own opening closes it and finds the example\'s page; one that stays open is an attempt, and no other page', async ({ page }) => {
+    // Three times the tooltip's 10 s, and the loads; CI is about four times slower.
+    test.setTimeout(120_000);
+    const open = async (slug) => {
+      const { x, y, width, height } = await page.getByRole('button', { name: /^Back/ }).boundingBox();
+      await page.mouse.move(x + width / 2, y + height / 2);
+      // The control: open, and still so.
+      await expect.poll(() => snapshot(page), slug).toContain('- button "Back Back"');
+      await page.waitForTimeout(500);
+      expect(await snapshot(page), slug).toBe(EXPECTED_PAGES[slug].replace('- button "Back"', '- button "Back Back"'));
+    };
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      await openAt(page, slug);
+      await open(slug);
+      expect(await compared(page, slug), slug).toEqual(right);
+      expect(await snapshot(page), slug).toBe(EXPECTED_PAGES[slug]);
+    }
+    // As it opens, too.
+    for (const after of [0, 30, 60, 90, 120, 200]) {
+      const { x, y, width, height } = await page.getByRole('button', { name: /^Back/ }).boundingBox();
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.waitForTimeout(after);
+      expect(await compared(page, Object.keys(EXPECTED_STOPS).at(-1)), `${after} ms after the pointer came`).toEqual(right);
+    }
+    // A pointer that does not leave.
+    await openAt(page, 'good-wrap');
+    await open('good-wrap');
+    let reads = 0;
+    const stuck = { mouse: { move: async () => {} }, locator: (at) => { reads += 1; return page.locator(at); }, evaluate: (f) => page.evaluate(f), waitForTimeout: (ms) => page.waitForTimeout(ms) };
+    const logged = [];
+    const told = [];
+    const error = await openedPage({
+      slug: 'good-wrap', open: async () => {}, shown: async () => {}, log: (text) => logged.push(text),
+      ...pageReads({ slug: 'good-wrap', page: () => stuck, bound: bounds({ onStop: (what) => told.push(what) }) }),
+    })().then(() => null, (e) => e);
+    expect([error instanceof Stopped, error.message, logged, told]).toEqual([true, 'waiting for Back\'s tooltip to close did not end in 10 s', [], ['waiting for Back\'s tooltip to close did not end in 10 s']]);
+    // Given up, it is not read on: one read may still have been going.
+    const before = reads;
+    await page.waitForTimeout(600);
+    expect(reads - before).toBeLessThanOrEqual(1);
+    // Nor is another page let go for it.
+    await page.evaluate(() => document.body.append(Object.assign(document.createElement('p'), { textContent: 'Undo' })));
+    expect(await compared(page, 'good-wrap')).toEqual({ seen: 'the page of good-wrap is not the expected one:', logged: 1 });
+  });
+
+  test('no element has a name, or a place for focus, that the snapshot does not show', async ({ page }) => {
+    test.setTimeout(60_000);
+    for (const slug of Object.keys(EXPECTED_STOPS)) {
+      await openAt(page, slug);
+      const unseen = () => page.evaluate(() => {
+        const all = [];
+        const visit = (root) => root.querySelectorAll('*').forEach((e) => {
+          all.push(e);
+          if (e.shadowRoot) visit(e.shadowRoot);
+        });
+        visit(document.body);
+        return all.filter((e) => !e.hasAttribute('role') && (Number(e.getAttribute('tabindex') ?? -1) >= 0
+          || ['aria-label', 'aria-labelledby', 'aria-description', 'aria-roledescription', 'title'].some((name) => e.hasAttribute(name))))
+          .map((e) => e.tagName.toLowerCase());
+      });
+      expect(await unseen(), slug).toEqual([]);
+      for (const name of ['aria-label', 'tabindex']) {
+        await page.evaluate((attribute) => {
+          const more = document.createElement('div');
+          more.id = 'more';
+          more.setAttribute(attribute, '0');
+          document.body.append(more);
+        }, name);
+        expect(await unseen(), `${slug}, with one: ${name}`).toEqual(['div']);
+        await page.evaluate(() => document.getElementById('more').remove());
+      }
+    }
+  });
+
+  test('a page with anything more, less or elsewhere is another', async ({ page }) => {
+    const slug = 'bad-scroll-row';
+    await openAt(page, slug);
+    expect(await compared(page, slug)).toEqual(right);
+    const other = { seen: `the page of ${slug} is not the expected one:`, logged: 1 };
+    // `more` after the example's own group, or, with `around`, about it.
+    const changed = async (html, around = false) => {
+      const undo = await page.evaluateHandle(([markup, about]) => {
+        const group = [...document.querySelectorAll('[role="group"]')].find((g) => !g.parentElement.closest('[role="group"]'));
+        const box = document.createElement('div');
+        box.innerHTML = markup;
+        const more = box.firstElementChild;
+        if (!about) {
+          group.after(more);
+          return () => more.remove();
+        }
+        group.before(more);
+        more.append(group);
+        return () => more.replaceWith(group);
+      }, [html, around]);
+      const got = await compared(page, slug);
+      await undo.evaluate((f) => f());
+      return got;
+    };
+    for (const [what, html, around] of [
+      // The words the page ends with, once more (Codex on 3e38dcec).
+      ['the last two again, as buttons', '<div><div role="button">Low salt</div><div role="button">Low fat</div></div>'],
+      ['the last two again, as text', '<div><p>Low salt</p><p>Low fat</p></div>'],
+      ['a group with a name about it all', '<div role="group" aria-label="Undo"></div>', true],
+      ['a group with no name about it all', '<div role="group"></div>', true],
+      ['a button', '<button>Undo</button>'], ['a button with no name', '<button></button>'], ['a group with nothing in it', '<div role="group"></div>'],
+      ['a text', '<span>Undo</span>'], ['an image', '<div role="img" aria-label="Undo"></div>'],
+    ]) expect(await changed(html, around), what).toEqual(other);
+    expect(await compared(page, slug), 'as it was').toEqual(right);
+    await page.evaluate(() => { document.querySelector('h2').remove(); });
+    expect(await compared(page, slug), 'a heading less').toEqual(other);
+  });
 });
 
 // What the VoiceOver spec expects above each example's "Example" heading
@@ -1450,8 +1841,10 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
       // The move back at the end reads the last element again where it is.
       ['a wrong witness: the move back reads the last stop', await drive(screen, (c, el, n) => (n === words.length + 3
         ? screen.at(-1) : el)), 'wrong'],
-      ['a wrong witness: the move back reads an empty phrase', await drive(screen, (c, el, n) => (n === words.length + 3
-        ? { phrase: '', position: at(words.length - 2) } : el)), 'wrong'],
+      ['a lost capture on the move back: an empty phrase in its place', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: '', position: at(words.length - 2) } : el)), 'incomplete'],
+      ['a wrong witness: the move back reads an empty phrase elsewhere', await drive(screen, (c, el, n) => (n === words.length + 3
+        ? { phrase: '', position: at(words.length - 1) } : el)), 'wrong'],
       ['a wrong witness: the move back reads the right words at the last stop\'s position', await drive(screen, (c, el, n) => (n === words.length + 3
         ? { phrase: words.at(-2), position: at(words.length - 1) } : el)), 'wrong'],
       ['a wrong witness: the move forward reads another place', await drive(screen, (c, el, n) => (n === words.length + 4
@@ -1489,7 +1882,8 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     const walk = await drive(elements, (c, el) => (c >= screen.length ? screen.at(-1) : el));
     expect(walk.stops).toEqual(words);
     expect(judgeExampleWalk(walk.stops, true, expected, own).verdict).toBe('complete');
-    expect(walk.witness.back).toEqual(screen.at(-1));
+    // The move back reads the last stop's words again, kept as that stop's (a tab before them).
+    expect(walk.witness.back).toEqual({ ...screen.at(-1), phrase: `\t${screen.at(-1).phrase}` });
     expect(walk.problem).toMatch(/^the end is not witnessed/);
     expect(judge(walk).verdict).toBe('wrong');
   });
@@ -1526,6 +1920,77 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(beforeLast.unresolved).toHaveLength(1);
     expect(beforeLast.problem).toMatch(/^the end is not witnessed: a move back read/);
     expect(judge(beforeLast).verdict).toBe('wrong');
+  });
+
+  // The recording of 2026-12-25 (docs/evidence/probes/v06/
+  // web-voiceover-buttons-first-recording.md): in WebKit the walk read the
+  // stop before the last as an empty phrase, the move back read its words
+  // in its place, and the walk was wrong for good, on a right page.
+  test('the stop before the last read as an empty phrase: incomplete when the move back reads it in its place, never complete, wrong otherwise', async () => {
+    const n = words.length;
+    const i = n - 2;
+    // The walk's capture there is empty, at the stop's own bounds; the move
+    // back (the capture after the two unchanged ones at the end) reads `back`.
+    const backAt = n + 3;
+    const silentThen = (back) => (c, el, count) => {
+      if (count === backAt) return back;
+      return c === i ? { phrase: '', position: at(i) } : el;
+    };
+    const lost = await drive(screen, silentThen(screen[i]));
+    expect(lost.stops).toEqual(words.map((phrase, k) => (k === i ? '' : phrase)));
+    expect(lost.witness).toEqual({ back: screen[i], forward: screen.at(-1) });
+    expect(lost.problem).toBeNull();
+    expect(judge(lost)).toEqual({
+      verdict: 'incomplete', reason: `the capture failed: stop ${i + 1} read as an empty phrase, nothing else wrong`,
+    });
+    const help = { phrase: 'You are currently on a button.', position: at(i) };
+    const cases = [
+      ['VoiceOver\'s help, in its place', help, 'incomplete'],
+      ['its words at another place', { ...screen[i], position: at(i - 1) }, 'wrong'],
+      ['its words at the last stop\'s place', { ...screen[i], position: at(n - 1) }, 'wrong'],
+      ['an empty phrase in its place', { phrase: '', position: at(i) }, 'incomplete'],
+      ['an empty phrase at the last stop\'s place', { phrase: '', position: at(n - 1) }, 'wrong'],
+      ['the last stop again (frozen)', screen.at(-1), 'wrong'],
+      // Only the stop before's words, late: no words of its own, as mid-walk.
+      ['the last stop\'s words in its place (a late phrase)', { ...screen.at(-1), position: at(i) }, 'incomplete'],
+      ['other words in its place', { phrase: 'Wrong', position: at(i) }, 'wrong'],
+    ];
+    for (const [what, back, verdict] of cases) {
+      const walk = await drive(screen, silentThen(back));
+      expect(judge(walk).verdict, what).toBe(verdict);
+      // Whatever it is, the words of the walk before it do not pass it.
+      expect((await run([walk, await drive(screen)])).verdict, what).toBe(verdict === 'wrong' ? 'wrong' : 'complete');
+    }
+    // The witness alone: a frozen phrase fails it, and so do positions that
+    // are not one for each stop, or not there.
+    const places = words.map((_, k) => at(k));
+    for (const [what, back, p, holds] of [
+      ['its words in its place', screen[i], places, true],
+      ['the last stop\'s words in its place', { ...screen.at(-1), position: at(i) }, places, false],
+      ['with no positions', screen[i], undefined, false],
+      ['with one position too many', screen[i], [at(98), ...places], false],
+    ]) expect(witnessBackHolds(back, lost.stops, p), what).toBe(holds);
+    // A wrong stop elsewhere stays wrong.
+    const wrongToo = await drive(wrongTitle, silentThen(screen[i]));
+    expect(judge(wrongToo).verdict).toBe('wrong');
+    // A stop that is silent whenever the walk comes to it never passes:
+    // three walks, and the spec needs "complete". Nor does one that is silent
+    // for the move back too.
+    expect(await run([lost, lost, lost])).toMatchObject({ verdict: 'incomplete', walks: 3, made: 3 });
+    const mute = await drive(screen.map((el, k) => (k === i ? { ...el, phrase: '' } : el)));
+    expect(await run([mute, mute, mute])).toMatchObject({ verdict: 'incomplete', walks: 3, made: 3 });
+    expect(await run([lost, await drive(screen)])).toMatchObject({ verdict: 'complete', walks: 2 });
+    // The last expected stop lost before a final "end of group".
+    const end = { phrase: END_OF_GROUP, position: '22, 139, 1302, 859' };
+    const grouped = async (back) => judgeCollectedWalk(await drive([...screen, end], (c, el, count) => {
+      if (count === backAt + 1) return back;
+      return c === n - 1 ? { phrase: '', position: at(n - 1) } : el;
+    }), expected, own, judgeOptions(slug, 'chromium')).verdict;
+    expect(await grouped(screen.at(-1))).toBe('incomplete');
+    expect(await grouped({ phrase: 'Wrong', position: at(n - 1) })).toBe('wrong');
+    expect(await grouped({ ...screen.at(-1), position: at(3) })).toBe('wrong');
+    expect(await grouped({ phrase: '', position: at(n - 1) })).toBe('incomplete');
+    expect(await grouped({ phrase: '', position: at(3) })).toBe('wrong');
   });
 
   // judgeWalk: an unresolved read is a gap in the walk, never a pass for
@@ -1614,8 +2079,12 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
   // stop at its recorded position, forward "end of group"). Every other case
   // stays wrong for good.
   test('"end of group" once, after the whole list, on a marked example, with its witness: recorded, not judged', async () => {
-    expect(judgeOptions(slug)).toEqual({ endOfGroup: true });
-    expect(judgeOptions('no-such-example')).toEqual({ endOfGroup: false });
+    for (const one of Object.keys(EXPECTED_STOPS)) {
+      for (const browser of BROWSERS) {
+        expect(judgeOptions(one, browser)).toEqual({ endOfGroup: true, startAgain: `${browser} ${one}` === 'chromium bad-scroll-row' });
+      }
+    }
+    expect(judgeOptions('no-such-example', 'chromium')).toEqual({ endOfGroup: false, startAgain: false });
     const OTHER = '1, 1, 1, 1';
     const witnessOf = (stops, back = {}, forward = {}) => ({
       back: { phrase: stops.at(-2), position: at(stops.length - 2), ...back },
@@ -1641,7 +2110,9 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
       ['the witness back at another position than the last stop\'s recorded one',
         walkOf(withEnd, { witness: witnessOf(withEnd, { position: OTHER }) }), true, 'wrong'],
       ['the witness back reading VoiceOver\'s help instead', walkOf(withEnd, {
-        witness: witnessOf(withEnd, { phrase: 'You are currently on a group, inside of web content.' }) }), true, 'wrong'],
+        witness: witnessOf(withEnd, { phrase: 'You are currently on a group, inside of web content.' }) }), true, 'incomplete'],
+      ['the same at another position', walkOf(withEnd, {
+        witness: witnessOf(withEnd, { phrase: 'You are currently on a group, inside of web content.', position: OTHER }) }), true, 'wrong'],
       ['the witness forward on another phrase', walkOf(withEnd, { witness: witnessOf(withEnd, {}, { phrase: 'end of list' }) }),
         true, 'wrong'],
       ['the witness forward at another position', walkOf(withEnd, { witness: witnessOf(withEnd, {}, { position: OTHER }) }),
@@ -1656,9 +2127,9 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
         true, 'wrong'],
     ];
     expect(cases.map(([what, w, marked]) => [what, judged(w, marked)])).toEqual(cases.map(([what, , , v]) => [what, v]));
-    expect(judgeCollectedWalk(walkOf(withEnd), expected, own, judgeOptions(slug)).reason)
+    expect(judgeCollectedWalk(walkOf(withEnd), expected, own, judgeOptions(slug, 'chromium')).reason)
       .toMatch(/; then "end of group", recorded, not judged$/);
-    expect(judgeCollectedWalk(walkOf(words), expected, own, judgeOptions(slug)).reason).not.toMatch(/end of group/);
+    expect(judgeCollectedWalk(walkOf(words), expected, own, judgeOptions(slug, 'chromium')).reason).not.toMatch(/end of group/);
     // groupEnd alone: taken off only in the one case, its stops and
     // positions without the last.
     const taken = groupEnd({ stops: withEnd, positions: withEnd.map((_, i) => at(i)), gaps: [], witness: witnessOf(withEnd) },
@@ -1677,13 +2148,13 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
     expect(walk.stops).toEqual(withEnd);
     expect(walk.problem).toBeNull();
     expect(walk.witness).toEqual({ back: screen.at(-1), forward: { phrase: END_OF_GROUP, position: PAGE_BOUNDS } });
-    expect(judgeCollectedWalk(walk, expected, own, judgeOptions(slug)).verdict).toBe('complete');
+    expect(judgeCollectedWalk(walk, expected, own, judgeOptions(slug, 'chromium')).verdict).toBe('complete');
     expect(judgeCollectedWalk(walk, expected, own).verdict).toBe('wrong');
     // Said twice, or with the move back reading another position: wrong.
     const twice = await drive([...ended, { phrase: END_OF_GROUP, position: at(95) }]);
-    expect(judgeCollectedWalk(twice, expected, own, judgeOptions(slug)).verdict).toBe('wrong');
+    expect(judgeCollectedWalk(twice, expected, own, judgeOptions(slug, 'chromium')).verdict).toBe('wrong');
     const elsewhere = await drive(ended, (c, el, k) => (k === withEnd.length + 3 ? { ...screen.at(-1), position: OTHER } : el));
-    expect(judgeCollectedWalk(elsewhere, expected, own, judgeOptions(slug)).verdict).toBe('wrong');
+    expect(judgeCollectedWalk(elsewhere, expected, own, judgeOptions(slug, 'chromium')).verdict).toBe('wrong');
 
     // The retry loop: a walk with "end of group" twice ends the example,
     // and a clean walk after it is never made; one with it once, after a
@@ -1692,7 +2163,7 @@ test.describe('the VoiceOver walk keeps every unchanged read and needs a witness
       let i = 0;
       let latest;
       const result = await runWalks(async () => { latest = walks[i++]; return latest; },
-        () => judgeCollectedWalk(latest, expected, own, judgeOptions(slug)));
+        () => judgeCollectedWalk(latest, expected, own, judgeOptions(slug, 'chromium')));
       return { verdict: result.verdict, made: i };
     };
     expect(await loop([twice, await drive(screen)])).toEqual({ verdict: 'wrong', made: 1 });
@@ -1727,17 +2198,29 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
   const whole = (row) => [...TRANSCRIPT_ROWS[row].screen, EXAMPLE_HEADING, ...TRANSCRIPT_ROWS[row].expected];
   const pos = (i) => `318, ${251 + 40 * i}, 1011, ${271 + 40 * i}`;
   const placesOf = (stops) => stops.map((_, i) => pos(i));
-  const witnessOf = (stops) => ({ back: { phrase: stops.at(-2), position: pos(stops.length - 2) }, forward: { phrase: stops.at(-1), position: pos(stops.length - 1) } });
+  const witnessOf = (stops) => ({ back: { phrase: stops.at(-2) ?? '', position: pos(stops.length - 2) }, forward: { phrase: stops.at(-1), position: pos(stops.length - 1) } });
   const BACK = { phrase: '', position: '30, 147, 70, 187' };
   // A walk's rows as the VoiceOver spec logs them; `end` false leaves out
   // the end row, as for a walk that ran out of moves.
+  const pagesOf = (row, n) => ['page', 'page-end'].map((which) => pageRow(row, n, EXPECTED_PAGES[row] ?? '', which));
   const walkRows = (row, n, stops, verdict, {
     end = true, unresolved = [], positions = placesOf(stops), start = BACK, witness = witnessOf(stops),
   } = {}) => [
-    transcriptRow(row, n, stops, verdict, 'x'), startRow(row, n, start), positionsRow(row, n, positions),
+    transcriptRow(row, n, stops, verdict, 'x'), ...pagesOf(row, n), startRow(row, n, start), positionsRow(row, n, positions),
     ...(end ? [endRow(row, n, witness)] : []), unresolvedRow(row, n, unresolved)];
   const rowsOf = (row, n = 1) => walkRows(row, n, whole(row), 'complete');
-  const section = (browser, lines) => ['', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines];
+  // The press rows a right recording has in each browser (v06_vo_presses.js,
+  // tested in tool/test_voiceover_web_v06.py).
+  const ENDS = { left: { from: 0, to: 288, width: 345.5 }, right: { from: 57.5, to: 345.5, width: 345.5 } };
+  const pressRows = PRESSES.map(({ side, button, name }) => {
+    const row = {
+      side, arrived: [`${name} button`], said: [], before: { table: ENDS[side === 'right' ? 'left' : 'right'] }, after: { table: ENDS[side] },
+      waited: 7000, clicks: [button], failed: null,
+    };
+    return pressLine(1, row, judgePress(row));
+  });
+  const section = (browser, lines, presses = BROWSERS.includes(browser) ? pressRows : []) => [
+    '', `## ${browser}`, '', '| Example | Spoken, in order |', '| --- | --- |', ...lines, ...presses];
   // The result line as tool/voiceover_web.py writes it for a recording
   // that passed: one test per browser and example (RECORDED_TESTS).
   const PASSED = `Result: PASS (${RECORDED_TESTS} passed (3.8m))`;
@@ -1749,13 +2232,18 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
   const replaced = (prefix, line) => transcript(() => right().map((r) => (r.startsWith(`| \`${R}-walk-1${prefix}\``) ? line : r)));
   const w = whole(R);
   const h = w.indexOf(EXAMPLE_HEADING);
+  // R's first walk with its stop before the last read as an empty phrase,
+  // and by the move back (`back` changes what it read).
+  const lostBeforeLast = (back = {}, verdict = 'incomplete') => walkRows(R, 1, w.map((x, i) => (i === w.length - 2 ? '' : x)), verdict, {
+    witness: { ...witnessOf(w), back: { ...witnessOf(w).back, ...back } },
+  });
   // The tied help message, in TIED.slug's walk, at the position of the stop
   // before it, or at a new one.
   const helped = [...whole(TIED.slug).slice(0, TIED.after + 1), TIED.help, ...whole(TIED.slug).slice(TIED.after + 1)];
   const tiedAt = placesOf(helped).map((p, i) => (i === TIED.after + 1 ? pos(TIED.after) : p));
   const withHelp = (positions) => transcript(() => rows.flatMap((row) => (row === TIED.slug
     ? walkRows(row, 1, helped, 'complete', { positions }) : rowsOf(row))));
-  const ROW_KINDS = ['', '-start', '-positions', '-end', '-unresolved'];
+  const ROW_KINDS = ['', '-page', '-page-end', '-start', '-positions', '-end', '-unresolved'];
 
   test('made-up transcripts: a right one passes, and each wrong one names its problem', () => {
     const one = transcriptRow(R, 1, w, 'complete', 'x');
@@ -1787,6 +2275,11 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       // Each kind of row given twice.
       ...ROW_KINDS.map((kind) => [`${R}'s ${kind || 'walk'} row twice`,
         transcript(() => { const all = right(); return [...all, all.find((r) => r.startsWith(`| \`${R}-walk-1${kind}\` |`))]; }), false]),
+      // The press rows: every browser's, and in a browser's section.
+      ['no press rows in WebKit', [PASSED, ...section('chromium', right()), ...section('webkit', right(), [])].join('\n'), false],
+      ['one press row of two', [PASSED, ...section('chromium', right(), pressRows.slice(1)), ...section('webkit', right())].join('\n'), false],
+      ['a press recorded right that moved nothing', transcript(right).replace('then 57.5 to 345.5', 'then 0 to 288'), false],
+      ['press rows before any section', [...pressRows, transcript(right)].join('\n'), false],
       // Each kind of row for a walk that is not there.
       ...ROW_KINDS.slice(1).map((kind) => [`a ${kind} row for a walk that is not there`,
         transcript(() => [...right(), rowsOf(R, 2).find((r) => r.startsWith(`| \`${R}-walk-2${kind}\` |`))]), false]),
@@ -1812,6 +2305,16 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
         endRow(R, 1, { back: { phrase: witnessOf(w).back.phrase, position: witnessOf(w).forward.position }, forward: witnessOf(w).forward })), false],
       ['an end witness whose move forward read another stop', replaced('-end',
         endRow(R, 1, { back: witnessOf(w).back, forward: { phrase: 'Extra', position: witnessOf(w).forward.position } })), false],
+      // The page row.
+      ['another example\'s page', replaced('-page', pageRow(R, 1, EXPECTED_PAGES[rows.at(-1)])), false],
+      ['a page with a node more', replaced('-page', pageRow(R, 1, `${EXPECTED_PAGES[R]}\n- button "Undo"`)), false],
+      ['a page that was not read, on a walk that was made', replaced('-page', pageRow(R, 1, null)), false],
+      ['a page with a node more after the walk', replaced('-page-end', pageRow(R, 1, `${EXPECTED_PAGES[R]}\n- button "Undo"`, 'page-end')), false],
+      ['a page that was not read after the walk', replaced('-page-end', pageRow(R, 1, null, 'page-end')), false],
+      ['a first walk after which the page was not read, then complete', thenRight(walkRows(R, 1, w, 'incomplete')
+        .map((r) => (r.includes('-page-end`') ? pageRow(R, 1, null, 'page-end') : r))), true],
+      ['a first walk on another page, then complete', thenRight(walkRows(R, 1, ['', ...w.slice(1)], 'incomplete')
+        .map((r) => (r.includes('-page`') ? pageRow(R, 1, `${EXPECTED_PAGES[R]}\n- group`) : r))), false],
       // The start row.
       ['a start row whose position is one word', replaced('-start', `| \`${R}-walk-1-start\` | "Back button" at here |`), false],
       // The positions row.
@@ -1824,6 +2327,21 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
       // Earlier walks: each judged again, and a wrong one fails the
       // transcript however clean the walk after it.
       ['an empty first title, walked again, then complete', thenRight(walkRows(R, 1, ['', ...w.slice(1)], 'incomplete')), true],
+      // The stop before the last read as an empty phrase, and by the end
+      // row's move back in its place.
+      ['an empty stop before the last, read by the move back in its place, then complete', thenRight(lostBeforeLast()), true],
+      ['the same as the last walk', transcript(() => [...lostBeforeLast(), ...rows.slice(1).flatMap((x) => rowsOf(x))]), false],
+      ['the same as the last walk, recorded complete',
+        transcript(() => [...lostBeforeLast({}, 'complete'), ...rows.slice(1).flatMap((x) => rowsOf(x))]), false],
+      ['the same recorded wrong, then complete', thenRight(lostBeforeLast({}, 'wrong')), false],
+      ['the same with the move back at another place, then complete', thenRight(lostBeforeLast({ position: pos(w.length - 3) })), false],
+      ['the same with the move back empty, then complete', thenRight(lostBeforeLast({ phrase: '' })), true],
+      ['the same with the move back empty at another place, then complete', thenRight(lostBeforeLast({ phrase: '', position: pos(w.length - 3) })), false],
+      ['the same with the move back empty as the last walk', transcript(() => [...lostBeforeLast({ phrase: '' }, 'complete'), ...rows.slice(1).flatMap((x) => rowsOf(x))]), false],
+      ['the same with other words read by the move back, then complete', thenRight(lostBeforeLast({ phrase: 'Wrong' })), false],
+      ['the same with the last stop\'s words read by the move back, then complete', thenRight(lostBeforeLast({ phrase: w.at(-1) })), false],
+      ['the same with no positions row, then complete',
+        thenRight(lostBeforeLast().filter((x) => !x.includes('-positions`'))), false],
       ['a first walk with an unresolved read, witnessed at its end, recorded incomplete though its stops judge complete, then complete',
         thenRight(walkRows(R, 1, w, 'incomplete', { unresolved: [{ after: h + 1, phrase: '', position: pos(h) }] })), true],
       ['an unresolved read after the start that repeats the start, then complete',
@@ -1973,7 +2491,12 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     expect(held.reachedEnd, 'help at the recorded position').toBe(true);
     expect(held.problem, 'help at the recorded position').toBeNull();
     expect(held.witness.back.phrase, 'the end row keeps the help as captured').toBe(WITNESS.help);
-    for (const back of [{ phrase: WITNESS.help, position: at(7) }, { phrase: WITNESS.wrongHelp, position: at(1) }]) {
+    // Help of another role there is a lost capture: not the page's words, and
+    // never a pass.
+    const other = await walk({ phrase: WITNESS.wrongHelp, position: at(1) });
+    expect(other.problem).toBeNull();
+    expect(judgeCollectedWalk(other, WITNESS.pair, []).verdict).toBe('incomplete');
+    for (const back of [{ phrase: WITNESS.help, position: at(7) }, { phrase: WITNESS.wrongHelp, position: at(7) }]) {
       const failed = await walk(back);
       expect(failed.problem, JSON.stringify(back)).toMatch(/^the end is not witnessed: a move back read/);
     }
@@ -1984,7 +2507,7 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
     const wp = placesOf(ws);
     expect(ws.at(-2), 'the row\'s stop before the last is the pair\'s reading').toBe(a);
     const helpEnd = (phrase, position, { noPositions = false } = {}) => transcript(() => rows.flatMap((row) => (row !== wr ? rowsOf(row) : [
-      transcriptRow(wr, 1, ws, 'complete', 'x'), startRow(wr, 1, BACK),
+      transcriptRow(wr, 1, ws, 'complete', 'x'), ...pagesOf(wr, 1), startRow(wr, 1, BACK),
       ...(noPositions ? [] : [positionsRow(wr, 1, wp)]),
       endRow(wr, 1, { back: { phrase, position }, forward: { phrase: ws.at(-1), position: wp.at(-1) } }),
       unresolvedRow(wr, 1, [])])));
@@ -2012,20 +2535,23 @@ test.describe('the web VoiceOver transcript is judged again from what it recorde
 // docs/evidence/probes/v06/voiceover-web-2026-12-04-fail.md.txt) failed
 // three walks in both browsers on speech the judge had predicted wrongly:
 // the bar's tabs with their place, the rail's selected button with
-// "current item", and the table read cell by cell, whose end witness read
-// the last cell back with its row's place. The judge now expects what was
-// measured, exactly; these tests hold it to that, and show that no change
-// admits a neighbouring state.
+// "current item", and the table read cell by cell. The judge now expects what
+// was measured, exactly; these tests hold it to that, and show that no
+// change admits a neighbouring state. The table had no buttons under it
+// when that recording was made (they came on 2026-12-24), so its two walks,
+// and only they, judge wrong here, for that.
 test.describe('the judge expects the speech the first recording measured, and nothing next to it', () => {
   const FAILED = new URL('../docs/evidence/probes/v06/voiceover-web-2026-12-04-fail.md.txt', import.meta.url);
   // The failed recording replayed: its rows as recorded, with the result
   // line and each walk's recorded verdict made "complete", so that
   // judgeTranscript judges every walk again from its rows alone (stops,
   // positions, end witness) with the fixed judge. `edit` changes the
-  // recorded rows first, for the controls.
+  // recorded rows first, for the controls. A recording before 2026-12-25 has
+  // no page rows: each walk is given its example's.
   const replay = (edit = (t) => t) => edit(readFileSync(FAILED, 'utf8'))
     .replace(/^Result: FAIL \(.*\)$/m, `Result: PASS (${RECORDED_TESTS} passed (6.2m))`)
-    .replace(/^(\| `[a-z-]+-walk-\d+` \| .*) \(wrong: .*\) \|$/gm, '$1 (complete: replayed) |');
+    .replace(/^(\| `[a-z-]+-walk-\d+` \| .*) \(wrong: .*\) \|$/gm, '$1 (complete: replayed) |')
+    .replace(/^\| `([a-z-]+)-walk-(\d+)` \|.*$/gm, (row, slug, n) => `${row}\n${['page', 'page-end'].map((which) => pageRow(slug, n, EXPECTED_PAGES[slug], which)).join('\n')}`);
   // Every occurrence of `from` in the recording replaced by `to`; the count
   // of occurrences is checked, so that a control that changes nothing
   // cannot pass.
@@ -2033,19 +2559,33 @@ test.describe('the judge expects the speech the first recording measured, and no
     expect(t.split(from).length - 1, `"${from}" in the recording`).toBe(count);
     return t.split(from).join(to);
   };
-  const problemsOf = (edit) => judgeTranscript(replay(edit));
+  const TABLE_ROW = /^\w+ good-scrolling-table: /;
+  // The problems of the replay, but for those of the table's walks.
+  const problemsOf = (edit) => judgeTranscript(replay(edit)).filter((p) => !TABLE_ROW.test(p));
 
-  test('the failed recording, judged again by the fixed judge: every walk of every example complete, in both browsers', () => {
+  test('the failed recording, judged again by the fixed judge: every walk complete, in both browsers, but the table\'s, which has no buttons', () => {
     const text = readFileSync(FAILED, 'utf8');
     expect(text, 'the recording as it was: failed').toMatch(/^Result: FAIL \(6 failed; 12 passed/m);
     expect(text.match(/\(wrong: /g), 'three walks wrong in each browser').toHaveLength(6);
     expect(problemsOf()).toEqual([]);
+    const table = judgeTranscript(replay()).filter((p) => TABLE_ROW.test(p));
+    for (const browser of BROWSERS) {
+      expect(table.filter((p) => p.startsWith(`${browser} `)), browser)
+        .toContain(`${browser} good-scrolling-table: the last walk, 1, was recorded complete and judges wrong`);
+    }
+    // Its stops, up to the table's end, are the expected ones: what the
+    // walks lack is the buttons.
+    const walks = [...text.matchAll(/^\| `good-scrolling-table-walk-1` \| (.*) \(wrong: /gm)].map((m) => stopsOf(m[1]));
+    expect(walks).toHaveLength(2);
+    const screen = [...screenStops('good-scrolling-table'), EXAMPLE_HEADING];
+    for (const stops of walks) {
+      expect([...stops, 'Scroll left button', 'Scroll right button']).toEqual([...screen, ...EXPECTED_STOPS['good-scrolling-table']]);
+    }
   });
 
   test('the replay fails on each neighbouring state, for that state', () => {
     // `why`: the problem the case must raise. A changed stop must make its
-    // walk judge wrong with its end witness still holding; a changed move
-    // back must fail the end witness.
+    // walk judge wrong with its end witness still holding.
     const STOP = /: the last walk, 1, was recorded complete and judges wrong$/;
     const END = /: walk 1's end witness read back /;
     const cases = [
@@ -2056,21 +2596,6 @@ test.describe('the judge expects the speech the first recording measured, and no
       ['the bar\'s Search at another place', swap('Search tab, 2 of 3', 'Search tab, 3 of 3', 4), STOP],
       ['the rail\'s Home without "current item"', swap('/ Home Tab 1 of 3 current item button /', '/ Home Tab 1 of 3 button /', 2), STOP],
       ['the rail\'s Search with "current item"', swap('/ Search Tab 2 of 3 button /', '/ Search Tab 2 of 3 current item button /', 2), STOP],
-      ['a table cell with another value', swap('/ Price 0.75 column 3 of 4 /', '/ Price 0.70 column 3 of 4 /', 2), STOP],
-      ['the table\'s end witness reading another cell at the last cell\'s position',
-        swap('back "row 3 of 3 1.50 column 4 of 4"', 'back "row 3 of 3 0.75 column 3 of 4"', 2), END],
-      ['the table\'s end witness reading another row\'s place',
-        swap('back "row 3 of 3 1.50 column 4 of 4"', 'back "row 2 of 3 1.50 column 4 of 4"', 2), END],
-      ['the table\'s end witness reading the measured words at the row above\'s last cell (Chromium)',
-        swap('back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "row 3 of 3 1.50 column 4 of 4" at 274, 405, 302, 425', 1), END],
-      ['the table\'s end witness reading the measured words at the table\'s bounds (WebKit)',
-        swap('back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "row 3 of 3 1.50 column 4 of 4" at 730, 300, 1018, 452', 1), END],
-      // The row above's last cell has the last cell's own words: the
-      // ordinary reading there must fail too (Codex's finding).
-      ['the table\'s end witness reading the last cell\'s own words at the row above\'s last cell (Chromium)',
-        swap('back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "Total 1.50 column 4 of 4" at 274, 405, 302, 425', 1), END],
-      ['the table\'s end witness reading the last cell\'s own words at the row above\'s last cell (WebKit)',
-        swap('back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "Total 1.50 column 4 of 4" at 1023, 370, 1052, 390', 1), END],
     ];
     for (const [what, edit, why] of cases) {
       const problems = problemsOf(edit);
@@ -2079,49 +2604,30 @@ test.describe('the judge expects the speech the first recording measured, and no
     }
   });
 
-  test('the committed recording: the table\'s end witness holds at the last cell in either wording, and fails at the row above\'s last cell', () => {
-    const COMMITTED = new URL('../docs/evidence/V06/voiceover-web.md', import.meta.url);
-    const committed = (edit) => judgeTranscript(edit(readFileSync(COMMITTED, 'utf8')));
-    const END = /good-scrolling-table: walk 1's end witness read back /;
-    expect(committed((t) => t), 'as recorded').toEqual([]);
-    expect(committed(swap('back "row 3 of 3 1.50 column 4 of 4" at', 'back "Total 1.50 column 4 of 4" at', 2)),
-      'the last cell\'s own words at its recorded position, in both browsers').toEqual([]);
-    for (const [browser, from, to] of [
-      ['Chromium', 'back "row 3 of 3 1.50 column 4 of 4" at 274, 453, 302, 473', 'back "Total 1.50 column 4 of 4" at 274, 405, 302, 425'],
-      ['WebKit', 'back "row 3 of 3 1.50 column 4 of 4" at 1023, 418, 1052, 438', 'back "Total 1.50 column 4 of 4" at 1023, 370, 1052, 390'],
-    ]) {
-      const problems = committed(swap(from, to, 1));
-      expect(problems.some((p) => END.test(p)), `${browser}: ${problems.join('; ') || 'no problems'}`).toBe(true);
-    }
-  });
-
-  test('the table\'s end witness: the recorded position first, then exactly the measured wording, only after the table\'s last two stops', () => {
-    const cell = '274, 453, 302, 473';
-    const table = '38, 335, 326, 487';
-    const above = '274, 405, 302, 425';
-    const stops = ['Price 0.75 column 3 of 4', ...TABLE_END.stops];
-    const positions = ['243, 453, 272, 473', cell, table];
-    expect(TABLE_END.stops).toEqual(EXPECTED_STOPS['good-scrolling-table'].slice(-2));
+  test('the table and its buttons, exactly, and no neighbouring state', () => {
+    const slug = 'good-scrolling-table';
+    const table = EXPECTED_STOPS[slug];
+    const judge = (stops) => judgeWalk([...screenStops(slug), EXAMPLE_HEADING, ...stops], true, table, screenStops(slug)).verdict;
+    const swapped = (from, to) => {
+      expect(table.filter((x) => x === from), from).toHaveLength(1);
+      return table.map((x) => (x === from ? to : x));
+    };
     const cases = [
-      ['the measured form at the last cell\'s recorded position', { phrase: TABLE_END.back, position: cell }, stops, positions, true],
-      ['the last cell\'s own reading there', { phrase: TABLE_END.stops[0], position: cell }, stops, positions, true],
-      ['the last cell\'s own reading at the row above\'s last cell, which has the same words', { phrase: TABLE_END.stops[0], position: above }, stops, positions, false],
-      ['the last cell\'s own reading with no positions', { phrase: TABLE_END.stops[0], position: cell }, stops, undefined, false],
-      ['the measured form at another cell\'s position', { phrase: TABLE_END.back, position: above }, stops, positions, false],
-      ['the measured form at the table\'s position (the last stop\'s)', { phrase: TABLE_END.back, position: table }, stops, positions, false],
-      ['another cell\'s wording at the last cell\'s position', { phrase: 'row 3 of 3 0.75 column 3 of 4', position: cell }, stops, positions, false],
-      ['another row\'s place at the last cell\'s position', { phrase: 'row 2 of 3 1.50 column 4 of 4', position: cell }, stops, positions, false],
-      ['the form cut short', { phrase: 'row 3 of 3 1.50', position: cell }, stops, positions, false],
-      ['the measured form with no positions', { phrase: TABLE_END.back, position: cell }, stops, undefined, false],
-      ['the measured form after other last two stops', { phrase: TABLE_END.back, position: cell },
-        ['Total 1.50 column 4 of 4', 'Price 0.75 column 3 of 4', 'Qty 2 column 2 of 4'], positions, false],
-      ['the measured form with "end of group" last', { phrase: TABLE_END.back, position: cell },
-        ['Price 0.75 column 3 of 4', TABLE_END.stops[0], END_OF_GROUP], positions, false],
+      ['as expected', table, 'complete'],
+      ['a cell with another value', swapped('Price 0.75 column 3 of 4', 'Price 0.70 column 3 of 4'), 'wrong'],
+      ['no buttons, as before 2026-12-24', table.slice(0, -2), 'wrong'],
+      ['no Scroll right', table.slice(0, -1), 'wrong'],
+      ['no Scroll left', table.filter((x) => x !== 'Scroll left button'), 'wrong'],
+      ['the buttons the other way round', [...table.slice(0, -2), 'Scroll right button', 'Scroll left button'], 'wrong'],
+      ['Scroll left with no role', swapped('Scroll left button', 'Scroll left'), 'wrong'],
+      ['Scroll left with no name', swapped('Scroll left button', 'button'), 'wrong'],
+      ['Scroll right dimmed', swapped('Scroll right button', 'Scroll right dimmed button'), 'wrong'],
+      ['no "end of table"', table.filter((x) => x !== 'end of table'), 'wrong'],
     ];
-    for (const [what, back, st, p, holds] of cases) expect(witnessBackHolds(back, st, p), what).toBe(holds);
+    expect(cases.map(([what, stops]) => [what, judge(stops)])).toEqual(cases.map(([what, , want]) => [what, want]));
   });
 
-  test('where two stops have the same words, the move back holds only at the stop\'s recorded position; V06 has only the table\'s two Total cells', () => {
+  test('where two stops have the same words, the move back holds only at the stop\'s recorded position; V06 has only the table\'s two Total cells, and no walk ends so', () => {
     // Every example's whole walk, the screen's stops included: the only
     // words two stops share are the table's last cells.
     const shared = Object.entries(TRANSCRIPT_ROWS).flatMap(([slug, { screen, expected }]) => {
@@ -2129,6 +2635,9 @@ test.describe('the judge expects the speech the first recording measured, and no
       return [...new Set(whole.filter((w, i) => whole.indexOf(w) !== i))].map((w) => `${slug}: ${w}`);
     });
     expect(shared).toEqual(['good-scrolling-table: Total 1.50 column 4 of 4']);
+    for (const [slug, { screen, expected }] of Object.entries(TRANSCRIPT_ROWS)) {
+      expect(sharedWords([...screen, EXAMPLE_HEADING, ...expected]), slug).toBe(false);
+    }
     // The rule on a made-up walk whose stop before the last has another
     // stop's words, and its control with none.
     const at = (i) => `10, ${100 + 20 * i}, 300, ${118 + 20 * i}`;
@@ -2166,6 +2675,102 @@ test.describe('the judge expects the speech the first recording measured, and no
       ['the rail read as tabs', judge('bad-extended-rail', at(rail, 0, 'Home selected tab, 1 of 3')), 'wrong'],
     ];
     expect(cases.map(([what, v]) => [what, v])).toEqual(cases.map(([what, , want]) => [what, want]));
+  });
+});
+
+// The recording of 2026-12-28, 13:58 (kept as
+// docs/evidence/probes/v06/voiceover-web-2026-12-28-fail.md.txt) failed one
+// walk of 18, good-navigation-by-width in Chromium: after "Profile tab, 3 of 3"
+// one more move read "Profile tab, group, 3 of 3" at the same place, and the
+// end witness read the tab before the last and the last again. That stop is now
+// recorded and not judged (tabAgain in web_tests/vo/v06_vo_walks.js), there and
+// so only. More cases, each collected as well, are in
+// tool/test_voiceover_web_v06.py (TheLastTabSaidAgain).
+test.describe('the last tab said again as "Profile tab, group, 3 of 3"', () => {
+  const slug = 'good-navigation-by-width';
+  const AGAIN = 'Profile tab, group, 3 of 3';
+  const REASON = `the whole screen, every stop in its place; then the last tab said again as "${AGAIN}", recorded, not judged`;
+  const PLACE = '230, 383, 326, 463';
+  // The recording up to the tool's note on what was retried.
+  const recorded = () => readFileSync(new URL('../docs/evidence/probes/v06/voiceover-web-2026-12-28-fail.md.txt', import.meta.url), 'utf8').split('\n## Retried\n')[0];
+  // The recording with its result line and the wrong walk's verdict made the
+  // judge's of today, and the walk's rows edited: `edits` has, for a kind of
+  // row, what is replaced in it and by what, or null for no such row.
+  const replay = (edits = {}) => {
+    const [head, webkit] = recorded().replace(/^Result: FAIL \(1 failed; 17 passed/m, `Result: PASS (${RECORDED_TESTS} passed`).split('\n## webkit\n');
+    const lines = head.split('\n').map((line) => {
+      const kind = new RegExp(`^\\| \`${slug}-walk-1((?:-[a-z]+)*)\` \\|`).exec(line)?.[1];
+      if (kind === undefined) return line;
+      const row = kind === '' ? line.replace(/ \(wrong: .*\) \|$/, () => ` (complete: ${REASON}) |`) : line;
+      if (!Object.hasOwn(edits, kind)) return row;
+      if (edits[kind] === null) return null;
+      const [from, to] = edits[kind];
+      expect(row.split(from).length - 1, `"${from}" in the ${kind || 'walk'} row`).toBe(1);
+      return row.replace(from, () => to);
+    });
+    return [...lines.filter((line) => line !== null), '## webkit', webkit].join('\n');
+  };
+
+  test('the recording judged again: every walk complete, in both browsers, and the reason says it', () => {
+    expect(recorded()).toMatch(/^Result: FAIL \(1 failed; 17 passed/m);
+    expect(judgeTranscript(recorded()).filter((p) => p.startsWith('chromium ') || p.startsWith('webkit ')), 'as it was written')
+      .toEqual([`chromium ${slug}: the last walk, 1, was recorded wrong and judges complete`]);
+    expect(judgeTranscript(replay())).toEqual([]);
+  });
+
+  test('its rows with one thing changed: wrong, or incomplete where a capture was lost', () => {
+    const last = `/ ${AGAIN} (`;
+    const at = `${PLACE} / ${PLACE} |`;
+    const cases = [
+      ['another place', { '-positions': [at, `${PLACE} / 230, 383, 326, 464 |`] }, 'wrong'],
+      ['another tab\'s name and number', { '': [last, '/ Search tab, group, 2 of 3 ('] }, 'wrong'],
+      ['"selected" put in', { '': [last, '/ Profile selected tab, group, 3 of 3 ('] }, 'wrong'],
+      ['no plain wording before it', { '': [`/ Profile tab, 3 of 3 ${last}`, last], '-positions': [at, `${PLACE} |`] }, 'wrong'],
+      ['in the middle', { '': [`/ Search tab, 2 of 3 / Profile tab, 3 of 3 ${last}`, '/ Search tab, 2 of 3 / Search tab, group, 2 of 3 / Profile tab, 3 of 3 ('],
+        '-positions': [`/ ${at}`, `/ 134, 383, 230, 463 / ${PLACE} |`] }, 'wrong'],
+      ['twice', { '': [last, `/ ${AGAIN} ${last}`], '-positions': [at, `${PLACE} / ${at}`] }, 'wrong'],
+      ['"end of group" after it', { '': [last, `/ ${AGAIN} / end of group (`], '-positions': [at, `${PLACE} / ${PLACE} / 22, 139, 342, 779 |`],
+        '-end': [/back .* \|$/.exec(replay().split('\n').find((l) => l.startsWith(`| \`${slug}-walk-1-end\``)))[0], `back "${AGAIN}" at ${PLACE} / forward "end of group" at 22, 139, 342, 779 |`] }, 'wrong'],
+      ['the move back reads another stop', { '-end': ['back "Search tab, 2 of 3"', 'back "Home selected tab, 1 of 3"'] }, 'wrong'],
+      ['the move back at another place', { '-end': ['at 134, 383, 230, 463', 'at 38, 383, 134, 463'] }, 'wrong'],
+      ['the move forward at another place', { '-end': [`forward "Profile tab, 3 of 3" at ${PLACE}`, 'forward "Profile tab, 3 of 3" at 134, 383, 230, 463'] }, 'wrong'],
+      ['no end row', { '-end': null }, 'wrong'],
+      ['a lost read after it', { '-unresolved': ['none', `after stop 8: "" at ${PLACE}`] }, 'wrong'],
+      ['a lost read before it', { '-unresolved': ['none', `after stop 7: "" at ${PLACE}`] }, 'incomplete'],
+      ['nothing heard on the move back, in its place', { '-end': ['back "Search tab, 2 of 3"', 'back ""'] }, 'incomplete'],
+      ['nothing heard on the move forward, in its place', { '-end': ['forward "Profile tab, 3 of 3"', 'forward ""'] }, 'incomplete'],
+    ];
+    for (const [what, edits, verdict] of cases) {
+      expect(judgeTranscript(replay(edits)), what).toContain(`chromium ${slug}: the last walk, 1, was recorded complete and judges ${verdict}`);
+    }
+    // The move forward may read it in that wording too.
+    expect(judgeTranscript(replay({ '-end': ['forward "Profile tab, 3 of 3"', `forward "${AGAIN}"`] }))).toEqual([]);
+    // A reason that does not say it.
+    expect(judgeTranscript(replay({ '': [REASON, 'the whole screen, every stop in its place'] })))
+      .toEqual([`chromium ${slug}: walk 1's reason and its rows do not agree on whether the last tab was said again`]);
+  });
+
+  test('collected: a move on that says it while the cursor stays, on the bar; the same walk on any other list is wrong', async () => {
+    const stops = [...screenStops(slug), EXAMPLE_HEADING, ...EXPECTED_STOPS[slug]];
+    const places = stops.map((_, i) => `10, ${100 + 20 * i}, 300, ${118 + 20 * i}`);
+    const last = stops.length - 1;
+    let cursor = -1;
+    let past = 0;
+    let said = '';
+    const walk = await collectWalk({
+      next: async () => { if (cursor < last) { cursor += 1; said = stops[cursor]; } else { said = past === 0 ? AGAIN : ''; past += 1; } },
+      previous: async () => { cursor -= 1; said = stops[cursor]; },
+      capture: async () => ({ phrase: said, position: places[cursor] }),
+      start: { phrase: 'Back button', position: '10, 60, 300, 78' },
+    });
+    expect(walk).toMatchObject({ stops: [...stops, AGAIN], positions: [...places, places[last]], reachedEnd: true, problem: null, unresolved: [], cut: null });
+    expect(walk.witness).toEqual({ back: { phrase: stops[last - 1], position: places[last - 1] }, forward: { phrase: stops[last], position: places[last] } });
+    const judge = (expected) => judgeCollectedWalk(walk, expected, screenStops(slug), judgeOptions(slug, 'chromium'));
+    const bar = EXPECTED_STOPS[slug];
+    expect(judge(bar)).toEqual({ verdict: 'complete', reason: REASON });
+    for (const other of [bar.slice(0, -1), [...bar, 'Undo button'], [...bar.slice(0, -1), 'Profile selected tab, 3 of 3'], [...bar.slice(0, -1), 'Profile button'], [bar[3], ...bar.slice(0, 3)]]) {
+      expect(judge(other).verdict, other.join(' / ')).toBe('wrong');
+    }
   });
 });
 
@@ -2332,4 +2937,299 @@ test.describe('the web VoiceOver fixture puts the Mac\'s VoiceOver back as it fo
     expect(reads.length, 'read before, after the stop, and again after the failed quit').toBe(3);
     expect(lines.slice(-1)).toEqual(['left off']);
   });
+});
+
+// What the web VoiceOver recording of 2026-12-25, 13:20, stood still on: a
+// browser that no longer answers, which Playwright waits for to the test's
+// own limit. The VoiceOver spec ends its own browser (v06_vo_session.js);
+// here that code runs on a headless Chromium, and a WebKit where there is
+// one, stopped by a signal.
+test.describe('the VoiceOver walk\'s own browser', () => {
+  /** The main process of each browser this test's process has started and not ended. */
+  const started = () => {
+    try {
+      return execFileSync('/usr/bin/pgrep', ['-P', String(process.pid)], { encoding: 'utf8' }).trim().split('\n').map(Number);
+    } catch {
+      return [];
+    }
+  };
+  const open = async (page) => {
+    await page.goto('/#/t/V06/good-wrap', { waitUntil: 'load' });
+    await expect(page.getByRole('heading', { name: 'Example', exact: true, level: 2 })).toBeVisible({ timeout: 20_000 });
+  };
+
+  /** Whether a process of the group that `pid` leads is left. */
+  const inGroup = (pid) => {
+    try {
+      return execFileSync('/usr/bin/pgrep', ['-g', String(pid)], { encoding: 'utf8' }).trim().split('\n');
+    } catch {
+      return [];
+    }
+  };
+
+  for (const name of ['chromium', 'webkit']) {
+    test(`a ${name} that hangs is killed, and the next attempt gets a new one, and VoiceOver anew`, async ({ playwright, viewport }) => {
+      test.skip(!existsSync(playwright[name].executablePath()), `no ${name} on this machine`);
+      const calls = [];
+      const stops = [];
+      const others = new Set(started());
+      const session = browserSession({
+        browserType: playwright[name], closeMs: 1500, log: (line) => calls.push(line),
+        bound: bounds({ onStop: (what) => { stops.push(what); session.stopped(); } }),
+        voiceOver: { settle: async () => [], start: async () => { calls.push('start'); }, stop: async () => { calls.push('stop'); throw new Error('not running'); } },
+      });
+      const frozen = [];
+      try {
+        await session.launch();
+        await session.ready(open);
+        const first = session.page;
+        // The config's and the test's options, as on Playwright's own page.
+        expect(await first.evaluate(() => [window.innerWidth, window.innerHeight])).toEqual([viewport.width, viewport.height]);
+        await session.ready(open);
+        expect(session.page, 'nothing stopped: the same page, not loaded again').toBe(first);
+        await session.ready(open, async (page) => { calls.push('reload'); await page.reload(); });
+        // The first page starts VoiceOver, once.
+        expect(calls).toEqual(['start', 'reload']);
+
+        frozen.push(...started().filter((pid) => !others.has(pid)));
+        expect(frozen).toHaveLength(1);
+        process.kill(-frozen[0], 'SIGSTOP');
+        const bound = bounds({ onStop: (what) => { stops.push(what); session.stopped(); } });
+        await expect(bound('reading the page', () => first.evaluate(() => 1), 1000)()).rejects.toThrow('reading the page did not end in 1 s');
+        const began = Date.now();
+        await session.ready(open);
+        expect(Date.now() - began).toBeLessThan(20_000);
+        expect(calls.slice(2)).toEqual(['a new browser and a new VoiceOver', 'the browser did not close in 1.5 s: killed', 'stop', 'start']);
+        expect(stops).toEqual(['reading the page did not end in 1 s', 'stopping VoiceOver failed']);
+        expect(session.page).not.toBe(first);
+        expect(await session.page.evaluate(() => 1)).toBe(1);
+        expect(started()).not.toContain(frozen[0]);
+        await expect.poll(() => inGroup(frozen[0]), 'the whole of it is gone').toEqual([]);
+      } finally {
+        await session.close();
+        for (const pid of frozen.filter((p) => started().includes(p))) process.kill(-pid, 'SIGKILL');
+      }
+      expect(started().filter((pid) => !others.has(pid)), 'no browser is left').toEqual([]);
+    });
+  }
+
+  // Codex on 03ac30d2: what was given up goes on. A browser that comes late
+  // is not the session's, whether its process was there by then or not.
+  for (const [when, late] of [
+    ['before its process', async (type, options, gate) => { await gate; return type.launch(options); }],
+    ['with its process there', async (type, options, gate) => { const made = await type.launch(options); await gate; return made; }],
+    ['with no page yet', async (type, options, gate) => {
+      const made = await type.launch(options);
+      return { close: () => made.close(), newContext: async () => { await gate; return made.newContext(); } };
+    }],
+  ]) {
+    test(`one given up ${when} is closed, and never the session's`, async ({ playwright }) => {
+      const others = new Set(started());
+      const log = [];
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      let launches = 0;
+      let first;
+      const session = browserSession({
+        browserType: {
+          launch: (options) => {
+            launches += 1;
+            if (launches > 1) return playwright.chromium.launch(options);
+            first = late(playwright.chromium, options, gate);
+            return first;
+          },
+        },
+        launchMs: 3000, closeMs: 1500, log: (line) => log.push(line),
+        bound: bounds({ onStop: () => session.stopped() }),
+        voiceOver: { settle: async () => [], start: async () => {}, stop: async () => {} },
+      });
+      try {
+        await expect(session.launch()).rejects.toThrow('starting the browser did not end in 3 s');
+        expect(session.page).toBe(null);
+        await expect.poll(() => started().filter((pid) => !others.has(pid)), 'its process is ended').toEqual([]);
+        await session.ready(open);
+        const page = session.page;
+        release();
+        await first;
+        if (when !== 'with no page yet') await expect.poll(() => log).toContain('a browser came after it was given up: closed');
+        await expect.poll(() => started().filter((pid) => !others.has(pid)).length, 'only the new one is left').toBe(1);
+        expect(session.page).toBe(page);
+        expect(await page.evaluate(() => 1)).toBe(1);
+      } finally {
+        release();
+        await session.close();
+      }
+      await expect.poll(() => started().filter((pid) => !others.has(pid)), 'no browser is left').toEqual([]);
+    });
+  }
+
+  test('one that does not start, or a page that does not open, stops the attempt in fixed words', async ({ playwright }) => {
+    const stops = [];
+    let fails = true;
+    const session = browserSession({
+      browserType: { launch: (options) => { if (fails) throw new Error('no browser'); return playwright.chromium.launch(options); } },
+      bound: bounds({ onStop: (what) => { stops.push(what); session.stopped(); } }),
+      voiceOver: { settle: async () => [], start: async () => {}, stop: async () => {} },
+    });
+    try {
+      await expect(session.launch()).rejects.toThrow('starting the browser failed');
+      await expect(session.ready(open)).rejects.toThrow('starting the browser failed');
+      fails = false;
+      await expect(session.ready(async () => { throw new Error('no page'); })).rejects.toThrow('opening the page failed');
+      await session.ready(open);
+      expect(stops).toEqual(['starting the browser failed', 'starting the browser failed', 'opening the page failed']);
+    } finally {
+      await session.close();
+    }
+  });
+});
+
+// Codex, round 2 on the hung recording: the VoiceOver spec's fixture had the
+// config's time for its set-up, and a set-up that runs out of it is not
+// cleaned up. What Playwright does with a fixture's time is shown by its own
+// runner: the VoiceOver spec's fixture, as it is, in a Playwright of its own,
+// with a made-up VoiceOver, no browser, and every time a sixtieth.
+test('the VoiceOver spec leaves VoiceOver as found, through Playwright\'s own runner, whatever is late', async ({}, testInfo) => {
+  test.setTimeout(90_000);
+  const SCALE = 60;
+  const from = fileURLToPath(new URL('./vo/', import.meta.url));
+  const folder = testInfo.outputPath('web_tests', 'vo');
+  mkdirSync(folder, { recursive: true });
+  const shorter = (text) => text.replace(/\b(\d+)_000\b/g, (_, n) => String(Math.round((n * 1000) / SCALE)))
+    .replace('ms = 15000, step = 250', `ms = ${15000 / SCALE}, step = 10`);
+  for (const file of readdirSync(from).filter((f) => /^(?:v06_vo_\w+|speech_end|vo_logic)\.js$/.test(f))) {
+    writeFileSync(`${folder}/${file}`, shorter(readFileSync(from + file, 'utf8')));
+  }
+  let spec = readFileSync(`${from}v06_reflow_adaptive_layout_vo.spec.js`, 'utf8');
+  for (const [was, is] of [
+    ["import { voiceOver as guidepupVoiceOver } from '@guidepup/guidepup';", "import { guidepupVoiceOver, userVoiceOver, browserType, voiceOverRunning, quitVoiceOver } from './made_up.js';"],
+    ["import userVoiceOver from '@guidepup/guidepup/lib/macOS/VoiceOver/startUserVoiceOver.js';\n", ''],
+    ["import { quitVoiceOver, voiceOverRunning, withVoiceOverState } from", "import { withVoiceOverState } from"],
+    ["from './vo_helpers.js'", "from './made_up.js'"],
+    ['browserType: playwright[browserName]', 'browserType'],
+  ]) {
+    expect(spec.split(was), was).toHaveLength(2);
+    spec = spec.replace(was, is);
+  }
+  const tests = spec.indexOf('for (const slug of Object.keys(EXPECTED_STOPS)) {');
+  expect(tests).toBeGreaterThan(0);
+  // The body does what an attempt does that goes on: a new VoiceOver, a read, and again.
+  writeFileSync(`${folder}/made_up.spec.js`, `${shorter(spec.slice(0, tests))}
+import { CASES, lastPhrase as read } from './made_up.js';
+for (const [title, { body }] of Object.entries(CASES)) {
+  test(title, async ({ session: made }) => {
+    test.setTimeout(body ? 700 : 10000);
+    // The first page starts VoiceOver.
+    await made.session.ready(async () => {});
+    if (!body) return;
+    for (;;) {
+      made.session.stopped();
+      await made.session.ready(async () => {}).catch(() => {});
+      await made.session.asks('reading', read)().catch(() => {});
+      await new Promise((resolve) => { setTimeout(resolve, 5); });
+    }
+  });
+}
+`);
+  // Times in the seconds of a real run. VoiceOver itself is on early in a
+  // start, and Guidepup has it once the start has ended.
+  const cases = {
+    'nothing late, found off': { found: false, start: 5 },
+    'nothing late, found on': { found: true, start: 5 },
+    'a start after its end and the limit of the config, found off': { found: false, start: 190 },
+    'a start after its end and the limit of the config, found on': { found: true, start: 190 },
+    'a start that never settles, found off': { found: false, start: null },
+    'a start that never settles, found on': { found: true, start: null },
+    'a body that runs into its limit, found off': { found: false, start: 5, body: true },
+    'a body that runs into its limit, found on': { found: true, start: 5, body: true },
+  };
+  // Told to stop while VoiceOver starts, each in a run of its own. The start
+  // takes a second here, so that a slow machine sees it before it has ended.
+  const interrupted = {
+    'a run told to stop in the start, found off': { found: false, start: 60 },
+    'a run told to stop in the start, found on': { found: true, start: 60 },
+  };
+  writeFileSync(`${folder}/made_up.js`, `
+import { appendFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { test } from '@playwright/test';
+export const CASES = ${JSON.stringify({ ...cases, ...interrupted })};
+const real = (s) => new Promise((resolve) => { if (s !== null) setTimeout(resolve, s * 1000 / ${SCALE}); });
+let on; let of; let started = false; let starting = false;
+const say = (what) => appendFileSync(fileURLToPath(new URL('./happened.log', import.meta.url)), test.info().title + ' | ' + what + '\\n');
+const mine = () => {
+  const { title } = test.info();
+  if (of !== title) { of = title; on = CASES[title].found; }
+  return CASES[title];
+};
+const turn = (to) => { on = to; say(to ? 'on' : 'off'); };
+export const voiceOverRunning = () => { mine(); return on; };
+export const quitVoiceOver = () => { say('quit'); turn(false); };
+export const userVoiceOver = { startUserVoiceOver: async () => { say('restart'); turn(true); } };
+export const guidepupVoiceOver = {
+  start: async () => {
+    const { start } = mine();
+    if (started || starting) throw new Error('VoiceOver already running');
+    starting = true; say('start');
+    await real(1); turn(true);
+    await real(start === null ? null : start - 1);
+    starting = false; started = true; say('started');
+  },
+  stop: async () => {
+    if (!started) throw new Error('VoiceOver not running');
+    say('stop'); await real(2); started = false; turn(mine().found);
+  },
+};
+export const browserType = { launch: async () => {
+  await real(10);
+  return { close: async () => {}, newContext: async () => ({ newPage: async () => ({ url: () => 'x', reload: async () => {} }) }) };
+} };
+export const READ_EVERY_MS = 50;
+export const activateBrowser = async () => {}; export const cursorBounds = async () => '';
+// A read that finds VoiceOver off starts it.
+export const lastPhrase = async () => { await real(0.5); if (!on) turn(true); return ''; };
+`);
+  // The limit that the shared config gives a set-up. Its default output folder
+  // is this package's, which it empties: this test's own.
+  expect(readFileSync(`${from}playwright.config.js`, 'utf8')).toContain('timeout: 3 * 60 * 1000,');
+  writeFileSync(`${folder}/playwright.config.js`, `export default { testDir: '.', outputDir: './results', testMatch: 'made_up.spec.js', reporter: 'line', workers: 1, timeout: ${180_000 / SCALE}, projects: [{ name: 'chromium' }] };\n`);
+  const cli = fileURLToPath(new URL('./node_modules/@playwright/test/cli.js', import.meta.url));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(?:TEST_|PLAYWRIGHT_|PW)/.test(name)));
+  const { status, stdout, stderr } = spawnSync(process.execPath, [cli, 'test', '--grep-invert', 'told to stop'], { cwd: folder, env, encoding: 'utf8', timeout: 60_000 });
+  const told = stdout + stderr;
+  expect(existsSync(`${folder}/happened.log`), told).toBe(true);
+  const happened = readFileSync(`${folder}/happened.log`, 'utf8').trim().split('\n').map((line) => line.split(' | '));
+  const left = Object.fromEntries(Object.keys(cases).map((title) => [title, happened.filter(([t, what]) => t === title && /^(?:on|off)$/.test(what)).at(-1)?.[1]]));
+  // As found, by the time that the runner has ended.
+  expect.soft(left, told).toEqual(Object.fromEntries(Object.entries(cases).map(([title, { found }]) => [title, found ? 'on' : 'off'])));
+  expect.soft(status, told).toBe(1);
+  expect.soft(told).toMatch(/6 failed/);
+  expect.soft(told).toMatch(/2 passed/);
+  const of = (title) => told.split(/^ {2}\d+\) /m).find((part) => part.includes(title)) ?? '';
+  for (const found of ['found off', 'found on']) {
+    expect.soft(of(`a start after its end and the limit of the config, ${found}`)).toContain('starting VoiceOver did not end in 2.5 s');
+    expect.soft(of(`a start that never settles, ${found}`)).toContain(`starting VoiceOver had not ended when VoiceOver was left ${found.slice(6)}, and may still change it`);
+    expect.soft(of(`a body that runs into its limit, ${found}`)).toContain('Test timeout of 700ms exceeded.');
+    // Guidepup's own stop came after its late start.
+    const after = happened.filter(([t]) => t === `a start after its end and the limit of the config, ${found}`).map(([, what]) => what);
+    expect.soft(after.filter((what) => /^st/.test(what))).toEqual(['start', 'started', 'stop']);
+  }
+  // The review of 5c3201a9: a signal in a fixture's set-up ends the run with
+  // nothing cleaned up. VoiceOver is started after it, so it is put back.
+  for (const [title, { found }] of Object.entries(interrupted)) {
+    const heard = () => (readFileSync(`${folder}/happened.log`, 'utf8').split('\n').filter((line) => line.startsWith(`${title} | `)).map((line) => line.split(' | ')[1]));
+    const run = spawn(process.execPath, [cli, 'test', '--grep', title], { cwd: folder, env, stdio: 'ignore' });
+    const over = new Promise((resolve) => { run.on('exit', resolve); });
+    try {
+      // By itself poll() looks once a second in the end, and can miss the start.
+      await expect.poll(heard, { timeout: 20_000, intervals: [20] }).toContain('on');
+      expect(heard()).not.toContain('started');
+      run.kill('SIGINT');
+      await over;
+    } finally {
+      if (run.exitCode === null && run.signalCode === null) run.kill('SIGKILL');
+    }
+    expect.soft(heard().filter((what) => /^(?:on|off)$/.test(what)).at(-1), `${title}: ${heard().join(', ')}`).toBe(found ? 'on' : 'off');
+    expect.soft(heard().filter((what) => /^st/.test(what)), title).toEqual(['start', 'started', 'stop']);
+  }
 });

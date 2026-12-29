@@ -1,0 +1,22 @@
+--- chromium before | childList: FLT-SEMANTICS#flt-semantic-node-20 -[#text "Back"] +[] ; FLT-SEMANTICS#flt-semantic-node-20 -[] +[#text "Back"] | others: none | ax: none
+--- chromium into view: Vegan | childList: none | others: FLT-SEMANTICS#flt-semantic-node-8 attributes style | ax: none
+--- chromium into view: No nuts | childList: none | others: none | ax: none
+--- chromium into view: Organic | childList: none | others: none | ax: none
+--- chromium into view: Low salt | childList: none | others: none | ax: none
+--- chromium into view: Low fat | childList: none | others: FLT-SEMANTICS#flt-semantic-node-9 attributes style ; FLT-SEMANTICS#flt-semantic-node-11 attributes style ; FLT-SEMANTICS#flt-semantic-node-13 attributes style ; FLT-SEMANTICS#flt-semantic-node-15 attributes style ; FLT-SEMANTICS#flt-semantic-node-17 attributes style ; FLT-SEMANTICS#flt-semantic-node-8 attributes style ; SPAN# attributes style | ax: none
+--- chromium into view: Low fat | childList: none | others: none | ax: none
+--- chromium into view: Low salt | childList: none | others: none | ax: none
+--- chromium wheel -200 | childList: none | others: FLT-SEMANTICS#flt-semantic-node-8 attributes style ; FLT-SEMANTICS#flt-semantic-node-9 attributes style ; FLT-SEMANTICS#flt-semantic-node-11 attributes style ; FLT-SEMANTICS#flt-semantic-node-13 attributes style ; FLT-SEMANTICS#flt-semantic-node-15 attributes style ; FLT-SEMANTICS#flt-semantic-node-17 attributes style ; SPAN# attributes style | ax: none
+--- chromium wheel 200 | childList: none | others: FLT-SEMANTICS#flt-semantic-node-8 attributes style ; FLT-SEMANTICS#flt-semantic-node-9 attributes style ; FLT-SEMANTICS#flt-semantic-node-11 attributes style ; FLT-SEMANTICS#flt-semantic-node-13 attributes style ; FLT-SEMANTICS#flt-semantic-node-15 attributes style ; FLT-SEMANTICS#flt-semantic-node-17 attributes style ; SPAN# attributes style | ax: none
+focus flt-semantic-node-20 Back | groups flt-semantic-node-4 {"x":0,"y":56,"width":320,"height":260,"top":56,"right":320,"bottom":316,"left":0} ; flt-semantic-node-8 {"x":16,"y":252,"width":288,"height":32,"top":252,"right":304,"bottom":284,"left":16}
+--- webkit before | childList: none | others: none | ax: none
+--- webkit into view: Vegan | childList: FLT-SEMANTICS#flt-semantic-node-20 -[#text "Back"] +[] ; FLT-SEMANTICS#flt-semantic-node-20 -[] +[#text "Back"] | others: FLT-SEMANTICS#flt-semantic-node-8 attributes style | ax: none
+--- webkit into view: No nuts | childList: none | others: none | ax: none
+--- webkit into view: Organic | childList: none | others: none | ax: none
+--- webkit into view: Low salt | childList: none | others: none | ax: none
+--- webkit into view: Low fat | childList: none | others: FLT-SEMANTICS#flt-semantic-node-9 attributes style ; FLT-SEMANTICS#flt-semantic-node-11 attributes style ; FLT-SEMANTICS#flt-semantic-node-13 attributes style ; FLT-SEMANTICS#flt-semantic-node-15 attributes style ; FLT-SEMANTICS#flt-semantic-node-17 attributes style ; FLT-SEMANTICS#flt-semantic-node-8 attributes style ; SPAN# attributes style | ax: none
+--- webkit into view: Low fat | childList: none | others: none | ax: none
+--- webkit into view: Low salt | childList: none | others: none | ax: none
+--- webkit wheel -200 | childList: none | others: FLT-SEMANTICS#flt-semantic-node-8 attributes style ; FLT-SEMANTICS#flt-semantic-node-9 attributes style ; FLT-SEMANTICS#flt-semantic-node-11 attributes style ; FLT-SEMANTICS#flt-semantic-node-13 attributes style ; FLT-SEMANTICS#flt-semantic-node-15 attributes style ; FLT-SEMANTICS#flt-semantic-node-17 attributes style ; SPAN# attributes style | ax: none
+--- webkit wheel 200 | childList: none | others: FLT-SEMANTICS#flt-semantic-node-8 attributes style ; FLT-SEMANTICS#flt-semantic-node-9 attributes style ; FLT-SEMANTICS#flt-semantic-node-11 attributes style ; FLT-SEMANTICS#flt-semantic-node-13 attributes style ; FLT-SEMANTICS#flt-semantic-node-15 attributes style ; FLT-SEMANTICS#flt-semantic-node-17 attributes style ; SPAN# attributes style | ax: none
+focus flt-semantic-node-20 Back | groups flt-semantic-node-4 {"x":0,"y":56,"width":320,"height":260,"top":56,"right":320,"bottom":316,"left":0} ; flt-semantic-node-8 {"x":16,"y":252,"width":288,"height":32,"top":252,"right":304,"bottom":284,"left":16}

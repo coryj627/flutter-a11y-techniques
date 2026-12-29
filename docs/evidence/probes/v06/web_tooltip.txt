@@ -1,0 +1,41 @@
+chromium good-wrap {"x":8,"y":8,"width":40,"height":40}
+28 ["- text: Back"] 1
+143 ["- text: Back","- button \"Back Back\""] 1
+339 ["- button \"Back Back\""] 0
+1532 AWAY -5
+1537 ["- button \"Back Back\""] 0
+1744 EXPECTED 0
+chromium good-navigation-by-width {"x":8,"y":8,"width":40,"height":40}
+83 ["- text: Back","- button \"Back Back\""] 1
+313 ["- button \"Back Back\""] 0
+1523 AWAY -9
+1528 ["- button \"Back Back\""] 0
+1719 EXPECTED 0
+chromium bad-extended-rail {"x":8,"y":8,"width":40,"height":40}
+15 ["- text: Back"] 1
+84 ["- text: Back","- button \"Back Back\""] 1
+318 ["- button \"Back Back\""] 0
+1529 AWAY -8
+1534 ["- button \"Back Back\""] 0
+1743 EXPECTED 0
+webkit good-wrap {"x":8,"y":8,"width":40,"height":40}
+30 ["- text: Back"] 1
+55 ["- text: Back","- button \"Back Back\""] 1
+320 ["- button \"Back Back\""] 0
+1544 AWAY -5
+1555 ["- button \"Back Back\""] 0
+1740 EXPECTED 0
+webkit good-navigation-by-width {"x":8,"y":8,"width":40,"height":40}
+25 ["- text: Back"] 1
+49 ["- text: Back","- button \"Back Back\""] 1
+332 ["- button \"Back Back\""] 0
+1541 AWAY -9
+1551 ["- button \"Back Back\""] 0
+1737 EXPECTED 0
+webkit bad-extended-rail {"x":8,"y":8,"width":40,"height":40}
+24 ["- text: Back"] 1
+48 ["- text: Back","- button \"Back Back\""] 1
+333 ["- button \"Back Back\""] 0
+1532 AWAY -8
+1542 ["- button \"Back Back\""] 0
+1729 EXPECTED 0
