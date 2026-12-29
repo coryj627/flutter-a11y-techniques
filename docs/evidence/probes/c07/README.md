@@ -116,3 +116,27 @@ A container with a second child, the label a node of its own, was not tried.
 | `android-list-tree.txt`, `android-list-talkback.md`, `android-list-markers.txt` | Its output |
 | `ProbeC07ListUITests.swift.txt`, `ios_list_probe.sh.txt`, `ios-list.txt` | The iOS probe: the elements and a VoiceOver walk |
 | `probe_more.dart.txt`, `probe_more_test.dart.txt`, `c07_probe_more.spec.js.txt`, `c07probe_more.config.js.txt`, `more.txt` | The app, its widget tests and web spec, and what they printed |
+
+## A panel that opened by itself on CI
+
+Run on 2026-12-28 on the local emulator (Android 17, `wm size 320x640`,
+`wm density 160`, which is CI's screen). In run 52393602126, shard 2,
+`tabStopsAndArrowKeysInGoodMaterial` found "Showing: Activity" before any key
+that opens a tab had been sent. No recording was made, so what follows is the
+likely cause, not one seen on CI.
+
+- `openExample` waits a second for the example's last line. If it is not there,
+  it scrolls the first view that scrolls, to bring the line into view.
+- `good-material` fits this screen, so its page does not scroll. The first and
+  only view that scrolls is the `TabBarView`, and one scroll opens Activity. In
+  `good-scrollable-icons` the first is the tab bar, and in `bad-panel-merged`
+  the page itself: there the panel stays. In CI's run those two passed.
+- So a screen that comes up between the end of the wait and the look for a view
+  is scrolled to its second panel. With the wait taken as ended and three
+  seconds before the look, that happened in 6 of 6 openings. When the helper
+  looked for the line once more before it scrolled, it happened in 0 of 6. By
+  itself it did not happen here, in 29 openings with first waits of 100 to
+  1,500 ms.
+
+`TechniqueTest.kt` now looks once more. The probe and its output:
+`android_open_scrolls.kt.txt`, `android_open_scrolls.txt`.

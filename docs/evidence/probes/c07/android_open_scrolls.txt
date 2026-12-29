@@ -1,0 +1,23 @@
+What the helper's scroll goes to (whatScrolls):
+
+good-material | count in view: true | scrollable, in tree order: [android.view.View Rect(16, 308 - 304, 488)] | Showing: Overview
+good-material | the first one scrolled forward: true | Showing: Activity
+good-scrollable-icons | count in view: true | scrollable, in tree order: [android.widget.HorizontalScrollView Rect(16, 244 - 304, 292), android.view.View Rect(16, 308 - 304, 488)] | Showing: Overview
+good-scrollable-icons | the first one scrolled forward: true | Showing: Overview
+bad-panel-merged | count in view: false | scrollable, in tree order: [android.widget.ScrollView Rect(0, 108 - 320, 616), android.view.View Rect(16, 484 - 304, 616)] | (not in the tree)
+bad-panel-merged | the first one scrolled forward: true | Showing: Overview
+
+The screen comes up after the wait has ended (slowAsItIs, slowLookingAgain):
+
+again=true | 1: in the first wait false, in the end true, scrolls 0, Showing: Overview
+again=true | 2: in the first wait false, in the end true, scrolls 0, Showing: Overview
+again=true | 3: in the first wait false, in the end true, scrolls 0, Showing: Overview
+again=true | 4: in the first wait false, in the end true, scrolls 0, Showing: Overview
+again=true | 5: in the first wait false, in the end true, scrolls 0, Showing: Overview
+again=true | 6: in the first wait false, in the end true, scrolls 0, Showing: Overview
+again=false | 1: in the first wait false, in the end true, scrolls 1, Showing: Activity
+again=false | 2: in the first wait false, in the end true, scrolls 1, Showing: Activity
+again=false | 3: in the first wait false, in the end true, scrolls 1, Showing: Activity
+again=false | 4: in the first wait false, in the end true, scrolls 1, Showing: Activity
+again=false | 5: in the first wait false, in the end true, scrolls 1, Showing: Activity
+again=false | 6: in the first wait false, in the end true, scrolls 1, Showing: Activity
