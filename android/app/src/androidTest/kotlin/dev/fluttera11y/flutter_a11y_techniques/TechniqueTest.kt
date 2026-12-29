@@ -136,7 +136,7 @@ abstract class TechniqueTest(private val technique: String) {
             // The screen can have come up since the wait ended. With the node
             // in view the page may have nothing to scroll, and the view found
             // can be one inside the example: a TabBarView then opens its next
-            // panel (C07 in run 52393602126).
+            // panel (docs/evidence/probes/c07/README.md).
             if (device.hasObject(selector)) return true
             if (view.performAction(action)) {
                 device.waitForIdle()
