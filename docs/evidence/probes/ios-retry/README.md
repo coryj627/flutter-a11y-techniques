@@ -54,7 +54,6 @@ uploaded. From the end of the first run to the end of the step took 118 seconds,
 
 The test had failed on two taps, not one: of its eight, each in a launch of its
 own, the sixth and the seventh changed nothing. The warning gives only the first
-failure. Two in a row do not look like losses that have nothing to do with each
-other, at a rate of 1 in 600
-([lost input](../ios-lost-input/README.md)). The recording was not looked at, so
-the cause is not known, and a fault of the app's own is not ruled out.
+failure. The recording shows both presses cancelled, as in three other
+techniques' lost taps ([lost input](../ios-lost-input/README.md)). What cancels
+them is not known, so a fault of the app's own is not ruled out.

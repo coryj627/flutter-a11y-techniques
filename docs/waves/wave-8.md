@@ -242,8 +242,8 @@ No dependency changed.
   letter of five did not reach the note, nor the page's shortcut for it
   (`docs/evidence/probes/ios-lost-input/`).
 - S15 on iOS: `testButtonsKeepTheHintOutOfTheLabel` (on 291). Two taps in a row
-  changed nothing, and all worked when CI ran the test again. The cause is not
-  known (`docs/evidence/probes/ios-retry/`).
+  changed nothing, and all worked when CI ran the test again. The recording shows
+  both presses cancelled, as I16's was (`docs/evidence/probes/ios-lost-input/`).
 - V03 on Android: "NO_WINDOW_FOCUS", nine tests and then four after the
   script's own restart of the emulator (on 279).
 - The device lock's own test,
@@ -312,10 +312,10 @@ For the native tests:
   the first test might help; not tried.
 - Why CI's iPhone simulator cancels a press, or loses a tap, is not known. A full
   run makes about 1,000 taps, and in the probe 1 of 600 was lost. The second run
-  (291) gets a pull request past it and does not explain it. S15's two in a row
-  are the first to look at: that run's results hold the recording, and GitHub
-  keeps them until 2027-01-12. The lost taps of C01, C04 and S11 were not looked
-  at either.
+  (291) gets a pull request past it and does not explain it. S15's two in a row,
+  in two launches of the app, say that the cause can last for some seconds or
+  come back. The next step is a probe that logs in the app what cancels the
+  touch. The lost taps of C01, C04 and S11 were not looked at.
 - C14, F15 and I16 recover from a lost tap or tree by themselves, once. With the
   second run they may not need to. I16's has not been tried with the fault put
   in by hand.
