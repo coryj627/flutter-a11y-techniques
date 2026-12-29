@@ -142,3 +142,16 @@ likely cause, not one seen on CI.
 
 `TechniqueTest.kt` now looks once more. The probe and its output:
 `android_open_scrolls.kt.txt`, `android_open_scrolls.txt`.
+
+The tab bar of `good-scrollable-icons` came next. In run 52455605909, shard 2,
+on 2026-12-29 and without this change, `theGroupIsNamedByTheVisibleLabel` did
+not find the Overview tab in the group. CI made no recording of this one
+either. On the local emulator the same day, at the same size:
+
+- When the helper scrolled the tab bar as above, Overview left the
+  accessibility tree and People came into it, in 6 of 6 openings.
+- When it looked for the line once more first, all was as without a scroll,
+  in 6 of 6: Overview was in the group.
+
+So the same change mends this one, if it was the cause. The probe and its
+output: `android_open_tab_bar.kt.txt`, `android_open_tab_bar.txt`.
