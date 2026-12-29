@@ -16,7 +16,9 @@
 //   as, and that no other slide is read;
 // - `turn`, in bad-no-stop: five seconds in which nothing is done. The page
 //   is read before and after, and of the page nothing may be heard. This is
-//   the one row that is right on silence (UNREAD_MS).
+//   the one row that is right on silence (UNREAD_MS). So its `walk` comes
+//   after it, one VO-Left, to Previous slide, which must be heard: that shows
+//   that what VoiceOver says still reached the walk after the silence.
 //
 // After a step whose activation was lost there is no walk: the page still
 // shows the first slide, and the attempt is made again. And once a move of a
@@ -24,7 +26,9 @@
 // made: that may have taken the place of a stop's words, the last stop's too,
 // and where the cursor is is no longer known. The row is then incomplete,
 // unless its last stop was heard as well or something in it is wrong. So is a
-// walk that ends after three moves in a row on which nothing was heard.
+// walk that ends after three moves in a row on which nothing was heard, and
+// bad-no-stop's after its one: from a stop that was not heard a move on could
+// read what is not in its list, and that would be wrong for good.
 //
 // Each command, the click that starts the page included, waits until VoiceOver
 // has given its hint for the stop before, or for a limit made from the length
@@ -160,7 +164,8 @@ export const ROWS = {
   'good-widgets': good,
   'good-material': good,
   // Its defect is in the page: the slide changes by itself, and nothing says so.
-  'bad-no-stop': { next, turn: { list: [] } },
+  // `silent`: its walk ends after one move on which nothing was heard (SILENT).
+  'bad-no-stop': { next, turn: { list: [] }, walk: { back: true, silent: 1, list: [must('Previous slide button', BUTTON)], until: whole('Previous slide button') } },
   // The defect: no button before the slide.
   'bad-swipe-only': { walk: reading(HEAD, must(CAROUSEL, GROUP), must('Slide 1 of 5', TEXT), SOUP, END) },
   // The defect: nothing says which slide this is.
@@ -175,6 +180,10 @@ export const ROWS = {
   },
 };
 export const ALL = Object.keys(ROWS);
+
+/** A walk ends after so many moves in a row on which nothing was heard, unless its row says after how many. */
+export const SILENT = 3;
+const silentMoves = (slug, key) => ROWS[slug][key].silent ?? SILENT;
 
 const wrong = (reason) => ({ verdict: 'wrong', reason });
 const incomplete = (reason) => ({ verdict: 'incomplete', reason });
@@ -387,7 +396,7 @@ function judgeClosed(slug, key, phrases, { state, lostAt, before, silent, over, 
   // A notification within the row may have taken the place of what is missing.
   if (phrases.some(isNotification)) return spoiled;
   if (lostAt !== null) return incomplete('the last move brought nothing but a hint');
-  if (silent) return incomplete(`nothing was heard on ${SILENT} moves in a row`);
+  if (silent) return incomplete(`nothing was heard on ${silentMoves(slug, key) === 1 ? 'its one move' : `${silentMoves(slug, key)} moves in a row`}`);
   if (phrases.length === 0 && missing.roles.includes(roleOfHint(before))) return incomplete('nothing was heard, after a hint that this stop would give too');
   // A hint alone is no proof that this row was heard: it may be the row
   // before's.
@@ -473,14 +482,14 @@ const BEFORE_ITS_END = 'stopped before its end';
 const IN_THE_WAIT = 'stopped in the wait after it';
 
 /** What the verdict on a row rests on beside what its record shows: of a turn always, of another row unless it is right. */
-function restsOn(key, phrases, judged, { lostAt, before, silent, over, complete, stood, unread }) {
+function restsOn(slug, key, phrases, judged, { lostAt, before, silent, over, complete, stood, unread }) {
   const told = [];
   if (key === 'turn' && stood !== null) told.push(`before it ${stoodAs(stood)}, and then at most ${unread} ms unread`);
   if (judged.verdict !== 'right') {
     const role = roleOfHint(before);
     if (key !== 'turn' && role) told.push(`before it a hint of "${role}"`);
     if (lostAt !== null) told.push(`its last move brought no words, only the last ${phrases.length - lostAt} here`);
-    if (silent) told.push(`its last ${SILENT} moves brought nothing`);
+    if (silent) told.push(`its last ${silentMoves(slug, key) === 1 ? 'move' : `${silentMoves(slug, key)} moves`} brought nothing`);
     if (!complete) told.push(BEFORE_ITS_END);
     else if (!over) told.push(IN_THE_WAIT);
   }
@@ -488,7 +497,7 @@ function restsOn(key, phrases, judged, { lostAt, before, silent, over, complete,
 }
 
 /** A judged row as a transcript shows it; `facts` as `judge` took them. */
-function shownRow(key, phrases, judged, facts) {
+function shownRow(slug, key, phrases, judged, facts) {
   const { late, state } = facts;
   const written = (p) => (isNotification(p) ? ALONE : isMixed(p) ? MIXED : p);
   const said = [...phrases.map(written), ...late.map((p) => LATER + written(p))].join(' / ') || '(nothing new)';
@@ -497,13 +506,13 @@ function shownRow(key, phrases, judged, facts) {
   // Of the readings after, only the slide and the position are judged.
   const again = (state?.again ?? []).map((r) => `; read again, ${seen(r)}`).join('');
   const page = state === null ? '' : ` [${from}${seen(state)}; focus on ${state.focus}${again}${state.arrived ? '' : '; no click came'}]`;
-  return `${said}${page} (${judged.verdict}: ${judged.reason}${restsOn(key, phrases, judged, facts)})`;
+  return `${said}${page} (${judged.verdict}: ${judged.reason}${restsOn(slug, key, phrases, judged, facts)})`;
 }
 
 const statusOf = (judged) => (judged.notification ? 'incomplete-notification' : judged.verdict);
 /** The record of one judged row, its status in a field that no speech can fake. */
 export const record = (browser, slug, key, phrases, judged, facts = {}) =>
-  `C17VO ${browser} ${slug}-${key} [verdict ${statusOf(judged)}] | ${shownRow(key, phrases, judged, { ...FACTS, ...facts })}`;
+  `C17VO ${browser} ${slug}-${key} [verdict ${statusOf(judged)}] | ${shownRow(slug, key, phrases, judged, { ...FACTS, ...facts })}`;
 
 /** A row as `shownRow` wrote it, read back: its `phrases`, and the `facts` that `judge` takes; null if a part is not as it writes one. */
 export function readBack(shown) {
@@ -532,7 +541,7 @@ export function readBack(shown) {
 /** What restsOn adds to a reason, in its order. */
 const TOLD = new RegExp(`^.*?(?:; before it (${Object.keys(STOOD).join('|')}), and then at most (\\d+) ms unread)?`
   + '(?:; before it a hint of "([^"]*)")?(?:; its last move brought no words, only the last (\\d+) here)?'
-  + `(; its last \\d+ moves brought nothing)?(?:; (${BEFORE_ITS_END}|${IN_THE_WAIT}))?$`, 's');
+  + `(; its last (?:\\d+ moves|move) brought nothing)?(?:; (${BEFORE_ITS_END}|${IN_THE_WAIT}))?$`, 's');
 
 /**
  * A row of a transcript judged again from its own words and nothing else: its
@@ -545,7 +554,7 @@ export function judgeAgain(slug, key, shown) {
   const { phrases, facts } = row;
   const judged = judge(slug, key, phrases, facts);
   const again = facts.over ? judged : heldOf(judged);
-  return { status: statusOf(again), shown: shownRow(key, phrases, again, facts) };
+  return { status: statusOf(again), shown: shownRow(slug, key, phrases, again, facts) };
 }
 
 /** The record of an attempt that stopped, with why in fixed words (abortReason). */
@@ -558,8 +567,6 @@ const MS = { next: 3000, step: 5000, walk: 1200, turn: 5000 };
  * is bad-swipe-only's 12, as many as the recording has.
  */
 export const MOVES = 15;
-/** A walk ends after so many moves in a row on which nothing was heard. */
-export const SILENT = 3;
 /**
  * How long a test may take, in ms, 256 s: 166 s, the most that the commands
  * of the longest walk and the waits after them can take, with no hint
@@ -639,14 +646,14 @@ export async function walk({
     const lost = () => moves > 0 && phrases.length > mark && phrases.slice(mark).every((p) => speech(p) === '');
     // `verdict` is judge's on the row as it is now, and `line` its record.
     const judgedNow = (final) => {
-      const facts = { late, state, lostAt: lost() ? mark : null, before, silent: silent === SILENT, over, complete, stood, unread: unread() };
+      const facts = { late, state, lostAt: lost() ? mark : null, before, silent: silent === silentMoves(slug, key), over, complete, stood, unread: unread() };
       const judged = judge(slug, key, phrases, facts);
       const verdict = final ? judged : heldOf(judged);
       return { verdict, line: record(browser, slug, key, phrases, verdict, facts) };
     };
     const hold = () => log.hold(key, judgedNow(false).line);
     // Whether no further move comes: what is late then is the row's end.
-    const ended = () => key !== 'walk' || moves === MOVES || silent === SILENT || lost()
+    const ended = () => key !== 'walk' || moves === MOVES || silent === silentMoves(slug, key) || lost()
       || phrases.some((p) => until.test(speech(p)) || isNotification(p) || isMixed(p));
     const commands = {
       next: end.command(focusNext),

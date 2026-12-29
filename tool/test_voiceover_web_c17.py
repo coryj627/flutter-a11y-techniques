@@ -66,7 +66,8 @@ BACK = ["Previous slide button", "Next slide button"]
 RIGHT = {
     **{slug: {"next": NEXT, "step": [TWO, HINT], "walk": [*BACK, TWO, *OMELETTE]} for slug in ("good-widgets", "good-material")},
     # With the hint: a turn is right on silence only after a hint or nothing.
-    "bad-no-stop": {"next": [*NEXT, HINT], "turn": []},
+    # The walk after it, one move, shows that VoiceOver was still heard.
+    "bad-no-stop": {"next": [*NEXT, HINT], "turn": [], "walk": BACK[:1]},
     "bad-swipe-only": {"walk": [*HEAD, "Recipes of the week group", "Slide 1 of 5", *SOUP]},
     "bad-dots-only": {"next": NEXT, "walk": SOUP},
     "bad-tappable-slides": {
@@ -87,7 +88,8 @@ RIGHT = {
 # has closed, `lateBy` ms after its time; `state`, laid over what the page
 # gives; `again`, the same for each reading after that, the last of them for
 # all that follow; `deaf`, whether no read of VoiceOver's phrase works from
-# the turn's first reading on; `readMs`, how long each reading of the page takes; `fail`, [name, n], the
+# the turn's first reading on; `dead`, from which of the turn's readings on
+# every read gives the phrase that the last one before it gave; `readMs`, how long each reading of the page takes; `fail`, [name, n], the
 # nth call of that name; `slow`, how many ms that call takes first;
 # `failsAfter`, a row whose command says its phrases
 # and then fails; `turnAt`, [phrase, ms after the turn begins] for each thing
@@ -125,7 +127,7 @@ async function run(sc, more = {}) {
     const slow = sc.slowReads?.[key];
     if (slow) slowed = { from: vo.now() + slow[0], ms: slow[1], left: slow[2] ?? 1 };
   };
-  let slide = 1; let moves = 0; let states = 0; let looks = 0;
+  let slide = 1; let moves = 0; let states = 0; let looks = 0; let stuck;
   // With `drops`, a VoiceOver that says each stop's words, 75 ms a character
   // and 1.3 s, and its hint 1.5 s later, as late as speech_end.js waits for
   // it; and that takes back the words of a command sent while it was still
@@ -193,7 +195,8 @@ async function run(sc, more = {}) {
           }
           const phrase = await (sc.drops ? hears() : vo.readPhrase());
           if (sc.deaf && states > 1) throw new Error('AppleScript failed');
-          return phrase;
+          if (!sc.dead || states < sc.dead) stuck = phrase;
+          return stuck;
         },
         note: (n) => { notes.push([n, vo.now() - vo.calls.findLast((c) => __COMMANDS__.includes(c.name)).began]); },
         click: vo.call('click', () => begun('heading level 2 Example', 'click'), 20),
@@ -356,6 +359,11 @@ def verdicts(got):
             for line in got["lines"] if " [verdict " in line}
 
 
+def line_of(got, key):
+    """The attempt's record of the row `key`."""
+    return next(line for line in got["lines"] if f"-{key} [" in line)
+
+
 def with_passing_retry(got, slug):
     """`got`, a first attempt, and a second with every row right."""
     again = [line.replace("[attempt 1]", "[attempt 2]") for line in run(slug)["lines"]]
@@ -381,6 +389,16 @@ class WalkCase(unittest.TestCase):
         text, status = with_passing_retry(got, slug)
         self.assertTrue(result(text).startswith("Result: PASS"), result(text))
         self.assertEqual(status, 0)
+
+    def assert_never_passes(self, got, slug):
+        """Rescued by a right attempt, and a failure if it is so three times:
+        the spec expects "right" of every row, so Playwright fails the last
+        attempt as well, and ends with 1."""
+        self.assert_rescued(got, slug)
+        lines = [line.replace("[attempt 1]", f"[attempt {n}]") for n in (1, 2, 3) for line in got["lines"]]
+        text, status = generate("C17", lines, returncode=1, failed=[slug] * 3)
+        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
+        self.assertEqual(status, 1)
 
 
 @unittest.skipUnless(NODE, "needs node")
@@ -647,7 +665,7 @@ class WhatIsWrongStaysWrong(WalkCase):
         got = run(slug, state=gap, again=fits)
         self.assertEqual(verdicts(got)["turn"], "right", got["lines"])
         self.assertIn("[Slide 1 of 5: Lentil soup, then Slide 3 of 5: Herb omelette; focus on Next slide; "
-                      "read again, Slide 3 of 5: Bean chilli]", got["lines"][-1])
+                      "read again, Slide 3 of 5: Bean chilli]", line_of(got, "turn"))
         reads = [c for c in got["calls"] if c["name"] == "readState"]
         self.assertEqual(len(reads), 3)
         self.assertGreaterEqual(reads[2]["began"] - reads[1]["ended"], 500)
@@ -681,7 +699,7 @@ class WhatIsWrongStaysWrong(WalkCase):
                     self.assertEqual(verdicts(got)["turn"], "right", got["lines"])
                     self.assertEqual(sum(c["name"] == "readState" for c in got["calls"]), reads)
         self.assertIn("read again, Slide 4 of 5: Bean chilli; read again, Slide 5 of 5: Tomato pasta; read again, "
-                      "Slide 5 of 5: Apple crumble]", got["lines"][-1])
+                      "Slide 5 of 5: Apple crumble]", line_of(got, "turn"))
         # A new one at every reading proves nothing: three more, and no end.
         got = run(slug, state=gap, again=[later, last, {"position": "Slide 2 of 5", "slide": "Lentil soup"}, fits])
         self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
@@ -761,14 +779,14 @@ class AWalkThatLostItsPlace(WalkCase):
         return sum(c["name"] in ("moveNext", "movePrevious") for c in got["calls"])
 
     def test_a_notification_on_the_last_stop(self):
-        # What S06's and V06's recordings have after it. In the example whose
-        # walk ends on the slide it is the carousel's end.
+        # What S06's and V06's recordings have after it. Where the walk goes
+        # on past the slides, it is the carousel's end.
         for slug, rows in RIGHT.items():
             if "walk" not in rows:
                 continue
             *own, end = rows["walk"]
             after = [WRONG]  # No move is made to it.
-            if slug != "bad-tappable-slides":
+            if end == "Saved: none":
                 own.append("end of Recipes of the week group")
             for note in (NOTIFICATION, f"{end} {NOTIFICATION}"):
                 with self.subTest(slug=slug, note=note):
@@ -840,16 +858,6 @@ class AWalkThatLostItsPlace(WalkCase):
         self.assertEqual(verdicts(got)["walk"], "incomplete", got["lines"])
         self.assert_never_passes(got, slug)
 
-    def assert_never_passes(self, got, slug):
-        """Rescued by a right attempt, and a failure if it is so three times:
-        the spec expects "right" of every row, so Playwright fails the last
-        attempt as well, and ends with 1."""
-        self.assert_rescued(got, slug)
-        lines = [line.replace("[attempt 1]", f"[attempt {n}]") for n in (1, 2, 3) for line in got["lines"]]
-        text, status = generate("C17", lines, returncode=1, failed=[slug] * 3)
-        self.assertTrue(result(text).startswith("Result: FAIL"), result(text))
-        self.assertEqual(status, 1)
-
     def test_a_silent_step_after_the_buttons_own_hint(self):
         """The button's hint again would not be heard as new."""
         for slug in ("good-widgets", "good-material"):
@@ -888,9 +896,10 @@ class AWalkThatLostItsPlace(WalkCase):
                 continue
             for said in ([NOTIFICATION], [HINT, NOTIFICATION], [NOTIFICATION, HINT], [mixed], [HINT, mixed]):
                 for k in range(len(said) + 1):
-                    # A walk closes silent after three silent moves; late is
-                    # then what comes in the wait after the last, or after it.
-                    in_time = ["", "", said[:k]] if key == "walk" else said[:k]
+                    # A walk closes silent after three silent moves, bad-no-stop's
+                    # after one; late is then what comes in the wait after the
+                    # last, or after it.
+                    in_time = [*([] if slug == "bad-no-stop" else ["", ""]), said[:k]] if key == "walk" else said[:k]
                     for by in (125, 2400, 6000) if key == "walk" else (125,):
                         way = {"say": {key: in_time}, "lateBy": by, **({"late": {key: said[k:]}} if said[k:] else {})}
                         with self.subTest(row=f"{slug}-{key}", way=way):
@@ -1002,8 +1011,9 @@ class TheWaitBeforeEachCommand(WalkCase):
                     seen[slug] |= {tuple(e) for e in got["early"]}
             for slug, got in zip(RIGHT, run_all([{"slug": s, "drops": True} for s in RIGHT])):
                 with self.subTest(slug):
-                    # All but the first command, by number.
-                    self.assertEqual(sorted(n for n, _ in seen[slug]), list(range(1, got["sent"])))
+                    # All but the first command, by number, and the move after
+                    # the turn, whose five seconds are longer than any hint takes.
+                    self.assertEqual(sorted(n for n, _ in seen[slug]), list(range(1, got["sent"] - ("turn" in RIGHT[slug]))))
 
     def test_a_wait_with_no_hint_ends_at_its_limit_and_is_noted(self):
         for slug, got in zip(RIGHT, run_all([{"slug": s, "noHints": True, "say": {"next": NEXT, "step": [TWO]}} for s in RIGHT])):
@@ -1079,9 +1089,9 @@ class ASilentTurn(WalkCase):
         missed = 0
         for sc, got in zip(said, run_all(said)):
             with self.subTest(at=sc["turnAt"][0][1]):
-                line = got["lines"][-1]
+                line = line_of(got, "turn")
                 missed += words not in line
-                self.assertEqual(verdicts(got), {"next": "right", "turn": "wrong" if words in line else "incomplete"}, got["lines"])
+                self.assertEqual(verdicts(got), {"next": "right", "turn": "wrong" if words in line else "incomplete", "walk": "right"}, got["lines"])
                 if words not in line:
                     self.assertIn("the reads were so far apart", line)
                     self.assert_rescued(got, self.slug)
@@ -1089,7 +1099,7 @@ class ASilentTurn(WalkCase):
         # With reads as in the probe of the lost words, the words are heard.
         said = [{**sc, "hearMs": 95} for sc in said]
         for got in run_all(said):
-            self.assertEqual(verdicts(got), {"next": "right", "turn": "wrong"}, got["lines"])
+            self.assertEqual(verdicts(got), {"next": "right", "turn": "wrong", "walk": "right"}, got["lines"])
 
     def test_silence_is_right_only_where_the_reads_were_close_together(self):
         for slow, verdict in [
@@ -1104,21 +1114,72 @@ class ASilentTurn(WalkCase):
                 ({"next": [500, 2500]}, "right")]:
             with self.subTest(slow=slow):
                 got = run(self.slug, hearMs=95, slowReads=slow)
-                self.assertEqual(verdicts(got), {"next": "right", "turn": verdict}, got["lines"])
+                self.assertEqual(verdicts(got), {"next": "right", "turn": verdict, "walk": "right"}, got["lines"])
         # A read under way when the turn begins counts from its beginning.
         said = [{"slug": self.slug, "hearMs": 95, "slowReads": {"next": [at, 2500]}} for at in range(3000, 7000, 100)]
         seen = {verdicts(got)["turn"] for got in run_all(said)}
         self.assertEqual(seen, {"right", "incomplete"})
 
+    def test_silence_with_a_dead_capture_is_no_pass(self):
+        """From the turn on, or from its end, every read gives the phrase that
+        the last one gave: the hint, nothing, or words. The turn cannot tell
+        that from silence. The move after it can: nothing is heard, and the
+        attempt is made again."""
+        for before, turn in (([*NEXT, HINT], "right"), ([*NEXT, ""], "right"), (NEXT, "incomplete")):
+            for dead in (1, 2):
+                with self.subTest(before=before, dead=dead):
+                    got = run(self.slug, say={"next": before}, dead=dead)
+                    self.assertEqual(verdicts(got), {"next": "right", "turn": turn, "walk": "incomplete"}, got["lines"])
+                    self.assertIn("(nothing new) (incomplete: nothing was heard on its one move;", line_of(got, "walk"))
+                    self.assert_never_passes(got, self.slug)
+        # The same with a capture that works.
+        got = run(self.slug)
+        self.assertEqual(verdicts(got), {"next": "right", "turn": "right", "walk": "right"}, got["lines"])
+        self.assertIn("| Previous slide button (right: as expected)", line_of(got, "walk"))
+
+    def test_one_move_follows_the_turn(self):
+        """Where that move is not heard, a second would read Next slide, or
+        the position if the key was lost, and neither is in the list: wrong
+        for good, and nothing on the page is."""
+        for then in ("Next slide button", "Slide 3 of 5"):
+            for lost in ("", HINT, ON["button"][1], NOTIFICATION):
+                with self.subTest(lost=lost, then=then):
+                    got = run(self.slug, say={"walk": [lost, then]})
+                    self.assertEqual([c["name"] for c in got["calls"] if c["name"].startswith("move")], ["movePrevious"])
+                    self.assertEqual(verdicts(got)["walk"].split("-")[0], "incomplete", got["lines"])
+                    self.assert_never_passes(got, self.slug)
+            # Heard on that move, they are wrong.
+            self.assert_fails(run(self.slug, say={"walk": [then]}), self.slug, "walk")
+        # Heard at any time until the wait after the move is over, it counts.
+        for ms in range(0, 6000, 250):
+            with self.subTest(after=ms):
+                got = run(self.slug, after=ms)
+                self.assertEqual(verdicts(got), {"next": "right", "turn": "right", "walk": "right"}, got["lines"])
+
+    def test_the_move_after_it_mends_nothing_of_the_turn(self):
+        """What the turn has late is the turn's, and wrong; and the page,
+        which goes on changing, is not read for the move."""
+        for late in ("Slide 3 of 5", "Bean chilli group", "Next slide button"):
+            with self.subTest(late):
+                got = run(self.slug, late={"turn": late})
+                self.assertIn(f"later: {late} [", line_of(got, "turn"))
+                self.assertEqual(verdicts(got)["walk"], "right", got["lines"])
+                self.assert_fails(got, self.slug, "turn")
+        got = run(self.slug, state={"position": "Slide 1 of 5"})
+        self.assertEqual(verdicts(got)["walk"], "right", got["lines"])
+        self.assert_fails(got, self.slug, "turn")
+        names = [c["name"] for c in got["calls"]]
+        self.assertNotIn("readState", names[names.index("movePrevious"):])
+
     def test_what_the_last_read_before_it_gave(self):
         for before, verdict in (([*NEXT, HINT], "right"), ([*NEXT, ""], "right"), (NEXT, "incomplete"), ([f"{NEXT[0]} {HINT}"], "incomplete")):
             with self.subTest(before=before):
                 got = run(self.slug, say={"next": before})
-                self.assertEqual(verdicts(got), {"next": "right", "turn": verdict}, got["lines"])
+                self.assertEqual(verdicts(got), {"next": "right", "turn": verdict, "walk": "right"}, got["lines"])
                 self.assert_rescued(got, self.slug)
 
     def test_the_transcript_says_how_far_apart_the_reads_were(self):
-        self.assertRegex(run(self.slug)["lines"][-1], r"nothing done; before it a hint, and then at most \d+ ms unread\)$")
+        self.assertRegex(line_of(run(self.slug), "turn"), r"nothing done; before it a hint, and then at most \d+ ms unread\)$")
 
     def test_a_notification_may_have_taken_the_place_of_words(self):
         """Codex: words, and 40 ms later a notification, between two reads
@@ -1129,7 +1190,7 @@ class ASilentTurn(WalkCase):
             hidden = 0
             for sc, got in zip(said, run_all(said)):
                 with self.subTest(at=sc["turnAt"][0][1], note=note):
-                    line = got["lines"][-1]
+                    line = line_of(got, "turn")
                     if words in line:
                         self.assert_fails(got, self.slug, "turn")
                     elif "(a notification" in line:
@@ -1140,7 +1201,7 @@ class ASilentTurn(WalkCase):
             # One that stands before the turn, and one beside what is wrong.
             got = run(self.slug, say={"next": [*NEXT, NOTIFICATION]})
             self.assertEqual(verdicts(got)["turn"], "incomplete", got["lines"])
-            self.assertIn("a notification stood before the row", got["lines"][-1])
+            self.assertIn("a notification stood before the row", line_of(got, "turn"))
             self.assert_fails(run(self.slug, late={"turn": note}, state={"position": "Slide 1 of 5"}), self.slug, "turn")
             self.assert_fails(run(self.slug, turnAt=[[words, 1000], [note, 3000]]), self.slug, "turn")
 
@@ -1188,7 +1249,7 @@ def made_up(slug, rng):
     elif "next" in RIGHT[slug] and rng.random() < 0.05:
         out["failsAfter"] = "next"
     elif "next" in RIGHT[slug] and rng.random() < 0.05:
-        out["say"]["next"] = [*NEXT, rng.choice([HINT, NOTIFICATION])]
+        out["say"]["next"] = [*NEXT, rng.choice([HINT, NOTIFICATION, ""])]
         if "step" in RIGHT[slug]:
             out["say"]["step"] = []
             out["late"].pop("step", None)
@@ -1244,7 +1305,7 @@ class JudgedAgain(WalkCase):
         counts = {what: sum(what in f"{status} | {shown}" for _, _, status, shown in self.rows) for what in (
             "right | ", "wrong | ", "incomplete | ", "incomplete-notification | ", "later: ", "(a notification, left out)", "(a notification read together",
             "read again", "no click came", "before it a read that gave nothing", "before it a hint, ", "before it words", "before it a notification",
-            "before it a hint of ", "brought no words", "moves brought nothing", "stopped before its end", "stopped in the wait after it", "so far apart",
+            "before it a hint of ", "brought no words", "moves brought nothing", "its last move brought nothing", "stopped before its end", "stopped in the wait after it", "so far apart",
             "may have been said again", "may have hidden words", "passed over", "may not be heard here", "after the row", "names a role that is not here",
             "after a hint that may be its own", "after a hint that this stop would give too", "not the button's", "not its position's")}
         counts["right turns read again"] = sum(key == "turn" and status == "right" and "read again" in shown for _, key, status, shown in self.rows)
@@ -1270,6 +1331,7 @@ class JudgedAgain(WalkCase):
 
             # What the verdict is said to rest on.
             for reason, rest in (("after a hint that this stop would give too", r"; before it a hint of \"[^\"]*\""), ("moves in a row", r"; its last \d moves brought nothing"),
+                                 ("on its one move", r"; its last move brought nothing"),
                                  ("the last move brought nothing but a hint", r"; its last move brought no words, only the last \d+ here"),
                                  ("the row did not end", r"; stopped [a-z ]+")):
                 if end[1] == "incomplete" and reason in end[2]:
