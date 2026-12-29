@@ -264,6 +264,101 @@ test.describe('scroll keys', () => {
   });
 });
 
+// After the wheel has scrolled a page away from focus, Tab and Shift+Tab bring
+// the control that gets focus into view (focusInView in lib/app/widgets.dart).
+// Flutter's default leaves a control above the view there for Tab, and one
+// below it for Shift+Tab. On one of the app's own pages and on an example's.
+test.describe('Tab after the page was scrolled away from focus', () => {
+  const pages = {
+    'a technique page': { hash: '/t/C01', height: 300 },
+    'an example': { hash: '/t/C01/good-text', height: 200 },
+  };
+  // Of what has focus: its name and size, and whether all of it is in the
+  // page's view, under the app bar's 56 pixels. The engine cuts an element to
+  // what the view shows of it, so a strip of one passes a check of its edges
+  // alone: compare the size too.
+  const focus = (page) => page.evaluate(() => {
+    const e = document.activeElement;
+    const { x, y, width, height, right, bottom } = e.getBoundingClientRect();
+    return {
+      name: (e.getAttribute('aria-label') ?? e.textContent).trim(),
+      size: `${Math.round(width)} by ${Math.round(height)}`,
+      inView: x >= 0 && y >= 56 && right <= innerWidth && bottom <= innerHeight,
+    };
+  });
+  const press = async (page, key) => {
+    await page.keyboard.press(key);
+    // Flutter moves the browser's focus on the next frame.
+    await page.waitForTimeout(200);
+  };
+  const wheel = async (page, by) => {
+    await page.mouse.move(500, 150);
+    await page.mouse.wheel(0, by);
+    await page.waitForTimeout(500);
+  };
+  /** Opens the page and returns its Back button, which gets focus. */
+  const open = async (page, { hash, height }) => {
+    await page.setViewportSize({ width: 1000, height });
+    await page.goto('about:blank');
+    await page.goto(`/#${hash}`);
+    const back = page.getByRole('button', { name: 'Back', exact: true });
+    await back.waitFor();
+    // The app moves the browser's focus once the page has opened.
+    await page.waitForTimeout(600);
+    return back;
+  };
+
+  for (const [name, where] of Object.entries(pages)) {
+    test(`${name}: from Back and from a control`, async ({ page }) => {
+      const back = await open(page, where);
+      // The first three controls, each as Tab shows it on a page that was not
+      // scrolled away.
+      expect(await tabTo(page, back, 1)).toBe(true);
+      const stops = [];
+      for (let i = 0; i < 3; i++) {
+        await press(page, 'Tab');
+        stops.push(await focus(page));
+        expect(stops[i].inView, `${stops[i].name} is in view`).toBe(true);
+      }
+      expect(new Set(stops.map((stop) => stop.name)).size, 'three controls').toBe(3);
+      const [first, second, third] = stops;
+
+      await wheel(page, -20000);
+      expect(await focus(page), 'scrolled out of view').not.toEqual(third);
+      await press(page, 'Shift+Tab');
+      expect(await focus(page), 'Shift+Tab from a control below the view').toEqual(second);
+      await press(page, 'Shift+Tab');
+      await press(page, 'Shift+Tab');
+      await expect(back).toBeFocused();
+
+      await wheel(page, 20000);
+      await press(page, 'Tab');
+      expect(await focus(page), 'Tab from Back').toEqual(first);
+      await wheel(page, 20000);
+      await press(page, 'Tab');
+      expect(await focus(page), 'Tab from a control above the view').toEqual(second);
+    });
+
+    // Going round leaves the app: one press gives focus to the browser, and
+    // the next brings it back in at the page's other end.
+    test(`${name}: Shift+Tab to the last control, as the page opens and going round`, async ({ page }) => {
+      const back = await open(page, where);
+      await press(page, 'Shift+Tab');
+      const last = await focus(page);
+      expect(last.inView, `${last.name} is in view`).toBe(true);
+      await wheel(page, 20000);
+      expect(await focus(page), 'and whole').toEqual(last);
+
+      await open(page, where);
+      expect(await tabTo(page, back, 1)).toBe(true);
+      await press(page, 'Shift+Tab');
+      await expect(page.locator('flt-semantics:focus')).toHaveCount(0);
+      await press(page, 'Shift+Tab');
+      expect(await focus(page), 'back in at the end').toEqual(last);
+    });
+  }
+});
+
 // A link must behave like a link: one destination per activation, with the
 // browser's own handling of modified clicks left intact.
 test.describe('external links', () => {

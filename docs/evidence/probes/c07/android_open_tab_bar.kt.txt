@@ -1,0 +1,67 @@
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// A probe, not to be committed: does the helper's scroll take Overview out of
+// good-scrollable-icons' group?
+@RunWith(AndroidJUnit4::class)
+class ZzProbeTest : TechniqueTest("C07") {
+    private val slug = "good-scrollable-icons"
+
+    private fun launchIt(s: String) {
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/t/C07/$s"))
+    }
+
+    private fun under(n: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo> = mutableListOf()): List<AccessibilityNodeInfo> {
+        if (n == null) return out
+        out.add(n)
+        for (i in 0 until n.childCount) under(n.getChild(i), out)
+        return out
+    }
+
+    private fun said(n: AccessibilityNodeInfo) = (n.contentDescription ?: n.text ?: "").toString().replace("\n", " ")
+
+    /** The clickable nodes inside the group, as theGroupIsNamedByTheVisibleLabel looks for the tabs. */
+    private fun tabs(): String {
+        val group = all().firstOrNull { said(it) == "Project Fern" && it.childCount > 0 }
+            ?: return "(no group) " + all().map { said(it) }.filter { it.isNotEmpty() }
+        return under(group).drop(1).filter { it.isClickable }.joinToString(", ") { said(it) }
+    }
+
+    private fun run(scroll: Boolean, again: Boolean) {
+        for (i in 1..6) {
+            launchIt("bad-no-selected-state")
+            check(device.wait(Until.hasObject(By.res("c07-bad-no-selected-state-overview")), 10_000))
+            device.waitForIdle()
+            launchIt(slug)
+            var scrolled = false
+            if (scroll) {
+                // The helper's wait has ended with nothing found, and the screen comes up now.
+                Thread.sleep(3_000)
+                val view = all().firstOrNull { it.isScrollable }
+                if (!(again && device.hasObject(By.res("c07-$slug-count")))) {
+                    scrolled = view?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) == true
+                }
+            }
+            check(device.wait(Until.hasObject(By.res("c07-$slug-count")), 10_000))
+            device.waitForIdle()
+            Thread.sleep(700)
+            Log.i("ZZPROBE", "scroll=$scroll again=$again | $i: scrolled $scrolled | in the group: ${tabs()}")
+        }
+    }
+
+    @Test fun aPlain() = run(false, false)
+
+    @Test fun bScrolled() = run(true, false)
+
+    @Test fun cLookingAgain() = run(true, true)
+}
