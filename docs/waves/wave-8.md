@@ -85,8 +85,10 @@ tap that CI's simulator lost ("Failures on CI", below).
 - **F18 Rating control** (in 274). Its doc, its spec and FL-691 said that a
   `CupertinoSlider` cannot word its value. It has no parameter for it, but
   I07's Cupertino example shows a workaround.
-- **V14 Focus indicators** (in 283). Its spec's two open questions about the
-  iOS transcript are answered by FL-823 and FL-855.
+- **V14 Focus indicators** (in 283). Its spec left two questions open about the
+  iOS transcript. The silent stop is the scroll view itself (FL-855). The trails
+  that the walk left out are those that Flutter marks hidden (FL-823); whether a
+  person's own swipe or a three-finger scroll reaches them is still not measured.
 - **FL-048 and FL-049** (273): why F15's iOS tests now and then lost the
   app's whole accessibility tree on CI.
 
@@ -153,8 +155,9 @@ No dependency changed.
 - **Another program that comes to the front takes VoiceOver with it.** The walk
   then hears that program at 0, 0, 0, 0. On 2026-12-28 it was macOS's password
   dialog, and twice a background program of a mouse maker, which had also
-  spoiled two recordings on 2026-12-04. The judge refused each. Before a
-  recording, look for open system dialogs.
+  spoiled two recordings on 2026-12-04. The judge refused those two. The starts of
+  2026-12-28 were stopped and gave no recording (`docs/evidence/probes/v06/`).
+  Before a recording, look for open system dialogs.
 - **After an update of Xcode, `xcrun simctl` can hang and leave a password
   dialog open.** It starts `xcodebuild -runFirstLaunch`, which wants to install
   a component, and the dialog stays when `simctl` is stopped. Open Xcode once
@@ -162,9 +165,9 @@ No dependency changed.
 - **The VoiceOver settings that Guidepup needs are in `~/Library/Caches`** and
   can vanish. VoiceOver then does not start. Guidepup's own setup downloads them
   again.
-- **Back's open tooltip names the button "Back" twice in Chromium**, and a
-  lookup for exactly "Back" then waits until the test's time is up. Move the
-  pointer off Back first (I16's `focusBack`).
+- **Back's open tooltip names the button "Back" twice, in Chromium and in
+  WebKit**, and a lookup for exactly "Back" then waits until the test's time is up
+  (seen in Chromium). Move the pointer off Back first (I16's `focusBack`).
 - **One read of an Android screen is not one moment.** The nodes are fetched
   one by one, so a read during a move can find focus on two controls (C14,
   277), and a read older than the move makes a helper press Tab once too
@@ -183,8 +186,9 @@ No dependency changed.
   made-up walks. Given phrases as VoiceOver says them, through the code that
   collects them, it let a repeat and a notification through. Test such a rule
   from what is said.
-- **`openExample` on Android can scroll the example itself**, when its title
-  takes more than a second to come up. A test that depends on where a scroll
+- **`openExample` on Android can scroll the example itself**, when what the test
+  waits for (in C07 the change count, the example's last line) takes more than a
+  second to come up. A test that depends on where a scroll
   view starts must check it and put it back. Where the page has nothing to
   scroll, the scroll goes to a view inside the example: on the local emulator
   it opened the next panel of C07's `good-material`, and moved the tab bar of
@@ -215,16 +219,16 @@ No dependency changed.
 ## Failures on CI not caused by the pull request
 
 - C14 on Android: `tabStaysInTheOpenMenu` (on 274). Fixed by 277.
-- C07 on Android: `tabStopsAndArrowKeys` (on 280). 284 fixes the likely
-  cause, a key sent before the last one's move was seen. CI's log shows no
-  keys, so this is not proved. It failed again on 289, with the second panel
-  open before any key that opens one. The likely cause is the scroll of the
-  helper that opens an example, reproduced on the local emulator with a delay
-  put in and not seen on CI (`docs/evidence/probes/c07/`, in 289).
-  `theGroupIsNamedByTheVisibleLabel` failed too (on 290), with the Overview tab
-  not in the group. The same scroll moves the tab bar of `good-scrollable-icons`
-  and takes Overview out of the tree, on the local emulator in 6 of 6 openings,
-  and in none of 6 with 289's change.
+- C07 on Android: `tabStopsAndArrowKeys` (on 280). 284 fixes the likely cause, a
+  key sent before the last one's move was seen. CI's log shows no keys, so this
+  is not proved. It failed again on 289, with the second panel open before any
+  key that opens one. The likely cause is the scroll of the helper that opens an
+  example, reproduced on the local emulator with a delay put in and not seen on
+  CI (`docs/evidence/probes/c07/`, in 289). `theGroupIsNamedByTheVisibleLabel`
+  failed too, twice (on `main` after 286, and on 290), with the Overview tab not
+  in the group. The same scroll moves the tab bar of `good-scrollable-icons` and
+  takes Overview out of the tree, on the local emulator in 6 of 6 openings, and
+  in none of 6 with 289's change.
 - C02 on iOS: `testBadLabelChanges…`, and C01 on iOS:
   `testBadCupertinoDisabledReportsEnabled` (on 275).
 - C04 on iOS: `testGoodLinksAreFollowedOnceByATap` (on 283).
@@ -255,9 +259,11 @@ No dependency changed.
 - Android shard 2 of 4 was stopped at the 60 minutes its tests may take, with
   no test failing (on 286). It needs 51 to 58 with this batch's classes, 75 in
   all. 286 makes it five shards; the slowest should take about 47.
-- iPhone shard 1 of 4 was stopped at its job's 120 minutes (on 289, the run with
-  I04's lost key), with 176 of 192 tests done. The same tests took 105 minutes
-  and 89 in the run before it, so the runner was slow. 291 allows 140.
+- iPhone shard 1 of 4 was stopped at its job's 120 minutes twice. On 275 (run
+  51840543867) C01's test above failed, the next test started, and nothing more
+  came for 1 hour 40 minutes. On 289, in the run with I04's lost key, 176 of 192
+  tests were done. They took 105 minutes, and 89 in the run before it, so the
+  runner was slow. 291 allows 140, which helps the second kind only.
 
 The first tap on a simulator that has just started can be lost. In eight failed
 shards' logs, 3 of 7,584 taps and keys waited more than 5 seconds to be sent.
@@ -280,8 +286,8 @@ Each in a pull request of its own, agreed with the owner:
 
 For the app:
 
-- S08, V06 and V14 have scroll boxes of their own. Check that Tab brings a
-  control in them into view, as 289 does on a page.
+- V14's list of trails is a scroll box of its own with buttons in it. Check that
+  Tab brings them into view, as 289 does on a page.
 - An unchosen `CupertinoRadio` is under 3:1 by default on a light page and on a
   dark one (FL-817). F08's `good-cupertino` uses that default. I13's has the
   workaround; F08 should take it or name the limitation.
@@ -304,10 +310,11 @@ For the app:
 For the native tests:
 
 - About thirty older Android tests press a key again after one read of focus,
-  as C07's did. Nineteen (C08 to C11, C16, F12, F13, F16 to F18, I02 to I04,
-  I08, S11, S17, V01, V02 and V14) fail at once when one read finds focus on
-  two controls, as C14's did before 277. One helper in `TechniqueTest.kt`
-  should replace both.
+  as C07's did. Twenty (C08 to C11, C16, F12, F13, F15 to F18, I02 to I04, I08,
+  S11, S17, V01, V02 and V14) fail at once when one read finds focus on two
+  controls, as C14's did before 277. Some newer ones do too, among them I07's,
+  V06's test of the table's buttons and parts of I13's. One helper in
+  `TechniqueTest.kt` should replace them all.
 - The first tap of an iPhone shard that is lost (above). A tap thrown away before
   the first test might help; not tried.
 - Why CI's iPhone simulator cancels a press, or loses a tap, is not known. A full
@@ -321,7 +328,7 @@ For the native tests:
   in by hand.
 - The second run's warning gives only a test's first failure, not how many there
   were.
-- The iPhone shards' jobs take 90 to 109 minutes, and one was stopped at 120
+- The iPhone shards' jobs take 86 to 115 minutes, and two were stopped at 120
   (above). 291 gives them 140. Look at this before the next batch adds its
   classes.
 - C04, C12, C18, C26, S08, S09 and S10 use C03's iOS walk, as C03 does, and do
