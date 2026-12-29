@@ -3143,10 +3143,11 @@ for (const [title, { body }] of Object.entries(CASES)) {
     'a body that runs into its limit, found off': { found: false, start: 5, body: true },
     'a body that runs into its limit, found on': { found: true, start: 5, body: true },
   };
-  // Told to stop while VoiceOver starts, each in a run of its own.
+  // Told to stop while VoiceOver starts, each in a run of its own. The start
+  // takes a second here, so that a slow machine sees it before it has ended.
   const interrupted = {
-    'a run told to stop in the start, found off': { found: false, start: 20 },
-    'a run told to stop in the start, found on': { found: true, start: 20 },
+    'a run told to stop in the start, found off': { found: false, start: 60 },
+    'a run told to stop in the start, found on': { found: true, start: 60 },
   };
   writeFileSync(`${folder}/made_up.js`, `
 import { appendFileSync } from 'node:fs';
@@ -3220,7 +3221,8 @@ export const lastPhrase = async () => { await real(0.5); if (!on) turn(true); re
     const run = spawn(process.execPath, [cli, 'test', '--grep', title], { cwd: folder, env, stdio: 'ignore' });
     const over = new Promise((resolve) => { run.on('exit', resolve); });
     try {
-      await expect.poll(heard, { timeout: 20_000 }).toContain('on');
+      // By itself poll() looks once a second in the end, and can miss the start.
+      await expect.poll(heard, { timeout: 20_000, intervals: [20] }).toContain('on');
       expect(heard()).not.toContain('started');
       run.kill('SIGINT');
       await over;
