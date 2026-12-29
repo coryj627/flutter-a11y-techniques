@@ -90,3 +90,14 @@ From the line that announces the second run to its verdict, by the log's times (
 once | 07:05:11 | 07:05:32 | 21 s
 always | 07:06:20 | 07:06:55 | 35 s
 skipped | 07:08:28 | 07:08:39 | 12 s
+
+The run, from the API, and its versions, from the job log. The commit's parent is
+e4cb164bda55d8c68429d3b68d1f119a73b4d21b, which has the script:
+
+event push | branch probe-ios-retry | commit 22cceb55c25b8689cad0d1654259309601a97549 | pull requests 0
+Image: macos-26-arm64
+Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261215.0569
+Xcode 26.6
+Build version 17F113
+ci_ios_tests: using simulator iPhone 17, iOS 26.5, 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
+FLUTTER_VERSION: 3.47.5

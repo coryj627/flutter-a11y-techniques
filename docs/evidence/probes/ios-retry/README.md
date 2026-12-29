@@ -28,8 +28,9 @@ script was the one on this branch at the time, commit e4cb164b.
 
 - xcodebuild ends with 65 when a test failed: the script runs a test again only
   then, and it did in three cases.
-- xcodebuild ends with 0 when the test it was given is skipped: the error in the
-  last case gives the result as the reason, not the exit code.
+- A test that is skipped the second time does not pass the shard: the error in
+  the last case gives the result as the reason. xcodebuild's exit code in that
+  run was not printed.
 - The first failure in the second case held two lines that are commands to
   GitHub, `::stop-commands::` and `::error::`. xcodebuild wrote them to the log
   at the start of a line, and GitHub acted on neither: the page has no such
