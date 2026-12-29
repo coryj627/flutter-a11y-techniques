@@ -42,8 +42,9 @@ class is allowed to.
 prints the shard's one failed test as Class/test, the name -only-testing
 takes, if it is to be run again. CODE is xcodebuild's exit code. A test is
 run again only if xcodebuild ended with 65, its code for failed tests, the
-check above finds no problem, and that test's failure is the only one in
-the results. Otherwise it prints no name, says why on stderr, and exits
+check above finds no problem, that test's failure is the only one in the
+results, every other test has a result, and the test's name is a plain
+Class/test. Otherwise it prints no name, says why on stderr, and exits
 with 1.
 
     python3 tool/ci_ios_tests.py retried RESULTS RETRY TEST --ended CODE
@@ -52,8 +53,9 @@ and RETRY, the second run's results, holds that test and no other, once,
 passed or failed as expected. xcodebuild also ends with 0 when no test has
 the name it was given, and when the test was skipped, so its exit code
 alone does not show it. If it passed, a warning on the run's page names the
-test and gives its first failure from RESULTS, the first run's results; if
-not, an error does.
+test and gives its first failure from RESULTS, the first run's results. If
+not, an error does; one for results that cannot be read names the test and
+says that instead.
 
     xcrun simctl list devices available -j \
       | python3 tool/ci_ios_tests.py simulator SDK_VERSION

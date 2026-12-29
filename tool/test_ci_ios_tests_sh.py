@@ -75,6 +75,10 @@ with open(os.path.join(bundle, "ended")) as file:
     sys.exit(int(file.read()))
 """
 
+# A workflow command in the two forms GitHub's runner reads: at the start of a
+# line, and in brackets anywhere in one.
+COMMAND = re.compile(r"\s*::([^\s:]+)(?: .*?)?::(.*)|.*?##\[([^\s\]]+)[^\]]*\](.*)")
+
 
 def failing(*pairs, messages=("the tap was lost",)):
     """The results of a run of the shard in which these tests failed."""
@@ -140,8 +144,22 @@ class Base(unittest.TestCase):
         return sorted(path.name for path in self.ui.iterdir())
 
     def commands(self, log):
-        """The lines GitHub would read as workflow commands."""
-        return [line for line in re.split(r"[\r\n]+", log) if line.lstrip().startswith("::")]
+        """The lines GitHub would take as workflow commands. From
+        stop-commands with a token to the command of that name it takes
+        none."""
+        taken, token = [], None
+        for line in re.split(r"[\r\n]+", log):
+            match = COMMAND.match(line)
+            if not match:
+                continue
+            name, value = match.group(1) or match.group(3), match.group(2) or match.group(4)
+            if token is not None:
+                token = None if name == token else token
+            elif name == "stop-commands":
+                token = value
+            else:
+                taken.append(line)
+        return taken
 
     def assert_arguments(self, call, bundle, only):
         self.assertEqual(call["folder"], str(self.ios))
@@ -273,10 +291,10 @@ class FirstRunTest(Base):
 
 class SecondRunTest(Base):
     def second(self, ended, given, messages=("the tap was lost", "a second"), out="Again\n",
-               read=0, **env):
+               read=0, first_out="Testing started\n", **env):
         """The shard's code and log when TAP failed in the first run and the
         second went as given."""
-        self.plan(65, failing(TAP, messages=messages))
+        self.plan(65, failing(TAP, messages=messages), out=first_out)
         self.plan(ended, given, out=out, read=read)
         code, log = self.run_script(**env)
         calls = self.calls()
@@ -375,6 +393,38 @@ class SecondRunTest(Base):
         given = self.second(65, results([TAP], outcome="Failed", messages={TAP: [text]}),
                             messages=(text,))
         self.assert_one_error(given, f"The second time: {escaped}")
+
+    def test_nothing_xcodebuild_writes_is_taken_as_a_command(self):
+        # xcodebuild writes a failure's message with its line breaks. The
+        # first two would make GitHub ignore the warning, add-mask would
+        # blank a part of it, and GitHub shows ten warnings of a step only.
+        for line in ("::stop-commands::x", "a line ##[stop-commands]x", "::add-mask::testTap",
+                     "\n".join(["::warning::no"] * 10), "::error::no"):
+            text = f"failed - page text:\n{line}\nmore\n"
+            for outs in ({"first_out": text}, {"out": text}):
+                with self.subTest(line=line, outs=list(outs)):
+                    self.setUp()
+                    code, log = self.second(0, results([TAP]), **outs)
+                    self.assertEqual(code, 0, log)
+                    self.assertIn(text, log)
+                    commands = self.commands(log)
+                    self.assertEqual(len(commands), 1, log)
+                    self.assertTrue(commands[0].startswith("::warning title="), log)
+                    self.assertTrue(commands[0].endswith("the tap was lost"), log)
+                    # The log files hold what xcodebuild wrote, and no more.
+                    self.assertEqual((self.ui / "xcodebuild.log").read_text(),
+                                     outs.get("first_out", "Testing started\n"))
+                    self.assertEqual((self.ui / "retry.log").read_text(),
+                                     outs.get("out", "Again\n"))
+
+    def test_the_token_that_turns_commands_on_again_is_a_new_one_each_time(self):
+        tokens = set()
+        for _ in range(2):
+            self.setUp()
+            self.plan(0, failing())
+            tokens.update(re.findall(r"^::stop-commands::(\S+)$", self.run_script()[1], re.M))
+        self.assertEqual(len(tokens), 2)
+        self.assertGreater(min(map(len, tokens)), 32)
 
     def test_the_warning_starts_a_line_of_its_own(self):
         # GitHub reads a command only at the start of a line.

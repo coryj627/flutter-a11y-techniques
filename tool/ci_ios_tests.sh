@@ -10,22 +10,23 @@
 # other test, and every class must have executed at least one test rather
 # than skipping them all.
 #
-# CI's simulator now and then loses a tap or a key: XCUITest sends it and the
-# app never acts on it (docs/evidence/probes/ios-lost-input/README.md). A
-# full run makes about 1,000 taps, and in each of the eight shards that ended
-# failed from 2026-12-20 to 29 exactly one test had failed. So when one test
-# of the shard failed, and nothing else is wrong with the run, that test is
-# run once more on its own, and the shard passes if it passes then (D33 in
-# docs/requirements.md). An app fault as rare as the lost taps can pass this
-# way, so
+# CI's simulator now and then loses a tap
+# (docs/evidence/probes/ios-lost-input/README.md) or a modifier key
+# (docs/evidence/probes/ios-modifiers/README.md): XCUITest sends it and the
+# app never acts on it. A full run makes about 1,000 taps, and in each of the
+# eight shards that ended failed from 2026-12-20 to 29 exactly one test had
+# failed. So when one test of the shard failed, and nothing else is wrong with
+# the run, that test is run once more on its own, and the shard passes if it
+# passes then (D33 in docs/requirements.md). An app fault as rare as the lost
+# taps can pass this way, so
 #   - at most one test is run again, and once: with two failed tests the
 #     shard fails, and
 #   - a test that passed the second time is named in a warning on the run's
 #     page, with its first failure.
 # xcodebuild's own -retry-tests-on-failure is not used: it runs every failed
-# test again. A shard takes 90 to 109 of its job's 120 minutes, so a real
-# breakage could take it past them, and the number of failed tests would be
-# known only afterwards.
+# test again. A shard takes up to about 115 of its job's 140 minutes, so a
+# real breakage could take it past them, and the number of failed tests would
+# be known only afterwards.
 #
 # tool/ci_ios_tests.py decides whether a test is run again and whether it
 # passed, and says why. Both must show in the results: xcodebuild ends with 0
@@ -44,11 +45,21 @@ set -u
 : "${UI:?}" "${DESTINATION:?}" "${SHARD:?}" "${SHARDS:?}"
 CHECKS=$(dirname "${BASH_SOURCE[0]}")/ci_ios_tests.py
 
+# What xcodebuild writes holds text of the tests and the app, such as a
+# failure's message with its line breaks, so a line of it could be a workflow
+# command. ::stop-commands:: would make GitHub ignore the warning below, and
+# ::add-mask:: could blank the test's name in it. So GitHub is told to read no
+# command while xcodebuild writes, until it sees this token, which no test
+# knows.
+resume=$(python3 -c 'import secrets; print("ci-ios-tests-" + secrets.token_hex(16))') || exit 1
+
 # run_tests BUNDLE LOG ARGUMENT...: runs the tests that the -only-testing
-# arguments name, and returns xcodebuild's exit code.
+# arguments name, and returns xcodebuild's exit code, or 1 if its log could
+# not be written.
 run_tests() {
   local bundle=$1 log=$2 codes
   shift 2
+  echo "::stop-commands::$resume"
   xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
     -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
     -resultBundlePath "$UI/$bundle" "$@" 2>&1 | tee "$UI/$log"
@@ -56,6 +67,7 @@ run_tests() {
   # GitHub reads a workflow command only at the start of a line, and
   # xcodebuild's last line may have no end.
   echo
+  echo "::$resume::"
   if [ "${codes[1]}" -ne 0 ]; then
     echo "::error::could not write $UI/$log"
     return 1

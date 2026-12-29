@@ -297,10 +297,12 @@ jobs:
     # them come the runner's set-up and Flutter (about 3 minutes), the
     # Flutter build (about 2), and the UI test build, which took 8 minutes
     # before the first test in that run. With 75 classes a shard's job takes
-    # 90 to 109 minutes in all. What 120 leaves is for a slower runner and
-    # for one failed test, which is run again (the step UI tests); with no
-    # time limit the job could hold a macOS runner for GitHub's six hours.
-    timeout-minutes: 120
+    # up to about 115 minutes in all (run 52429409973), and one was stopped
+    # at 120 with its tests still running (run 51840543867). What 140 leaves
+    # is for a slower runner and for one failed test, which is run again (the
+    # step UI tests), most often in a few minutes; with no time limit the job
+    # could hold a macOS runner for GitHub's six hours.
+    timeout-minutes: 140
     env:
       UI: ${{ github.workspace }}/build/ios_ui
     steps:
