@@ -101,3 +101,14 @@ Xcode 26.6
 Build version 17F113
 ci_ios_tests: using simulator iPhone 17, iOS 26.5, 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
 FLUTTER_VERSION: 3.47.5
+
+xcodebuild's own last word on each run, from the job log (UTC):
+
+none, first run | 07:03:57 | ** TEST EXECUTE SUCCEEDED **
+once, first run | 07:04:35 | ** TEST EXECUTE FAILED **
+once, second run | 07:05:31 | ** TEST EXECUTE SUCCEEDED **
+always, first run | 07:06:14 | ** TEST EXECUTE FAILED **
+always, second run | 07:06:50 | ** TEST EXECUTE FAILED **
+two, first run | 07:07:33 | ** TEST EXECUTE FAILED **
+skipped, first run | 07:08:20 | ** TEST EXECUTE FAILED **
+skipped, second run | 07:08:39 | ** TEST EXECUTE SUCCEEDED **
