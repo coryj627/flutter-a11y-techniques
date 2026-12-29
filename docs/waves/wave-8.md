@@ -221,8 +221,11 @@ No dependency changed.
   0.05 seconds later, as in C14 (`docs/evidence/probes/ios-lost-input/`). The
   test now opens the example again, once. Not yet tried with the fault put in
   by hand.
-- C03 on iOS: `testBadAppAlsoFollowsIsFollowedOnceOffTheWeb` (on 288), and I15
-  on iOS: `testTabReachesThePagesButton` (on 289). In both a tap did nothing.
+- I15 on iOS: `testTabReachesThePagesButton` (on 289). The recording shows a
+  cancelled press, as I16's does.
+- C03 on iOS: `testBadAppAlsoFollowsIsFollowedOnceOffTheWeb` (on 288). Another
+  fault: it was the first tap on a simulator that had just started, and the link
+  was never drawn pressed.
 - V03 on Android: "NO_WINDOW_FOCUS", nine tests and then four after the
   script's own restart of the emulator (on 279).
 - The device lock's own test,
@@ -235,9 +238,10 @@ No dependency changed.
   no test failing (on 286). It needs 51 to 58 with this batch's classes, 75 in
   all. 286 makes it five shards; the slowest should take about 47.
 
-The first test on a simulator that has just started can lose its first tap:
-C02's log shows 40 seconds for the launch, a stall of 33 more, and a tap that
-did nothing. The second tap worked.
+The first tap on a simulator that has just started can be lost. In eight failed
+shards' logs, 3 of 7,584 taps and keys waited more than 5 seconds to be sent.
+Each was the first of its shard (C02, C03 and C04), and C02's and C03's did
+nothing (`docs/evidence/probes/ios-lost-input/`).
 
 ## Follow-ups not done
 
@@ -279,11 +283,12 @@ For the native tests:
   I08, S11, S17, V01, V02 and V14) fail at once when one read finds focus on
   two controls, as C14's did before 277. One helper in `TechniqueTest.kt`
   should replace both.
-- A warm-up before the first test of an iPhone shard that taps.
-- One answer for the taps that CI's iPhone simulator loses. A full run makes
+- A tap thrown away before the first test of an iPhone shard, for the first tap
+  that is lost (above).
+- One answer for the presses that CI's iPhone simulator cancels. A full run makes
   about 1,000 taps, and in the probe 1 of 600 was lost. C14 and I16 each open
-  the example again once; C01, C02, C03, C04 and I15 failed on what looks like
-  the same and have nothing.
+  the example again once. I15 lost one the same way and has nothing, nor have
+  C01, C04 and S11, whose lost taps were not looked at.
 - The iPhone shards' jobs take 90 to 109 minutes of the 120 they may. Look at
   this before the next batch adds its classes.
 - C04, C12, C18, C26, S08, S09 and S10 use C03's iOS walk, as C03 does, and do

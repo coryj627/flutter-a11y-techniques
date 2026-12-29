@@ -1,0 +1,55 @@
+Two more taps lost on CI on 2026-12-28 (macos-latest, iPhone 17 on iOS 26.5,
+attempt 1), from the screen recordings and step logs in the artifacts
+ios-test-results-3 of two runs. The times are each recording's own. The
+simulator records a frame only when the screen changes, so no frame means no
+change.
+
+# I15: run 52393602126, testTabReachesThePagesButton, bad-no-bypass
+
+The 82nd of the shard's 172 tests; its fourth tap on "Open the app" (the first
+three opened the app). XCUITest sent the tap at 51.50 s, 0.04 s after it was
+ready to. The number is the mean grey level (0 to 255) of the 420 by 112 pixels
+of the button.
+
+  49.215 s   109.1
+  49.232 s   109.1
+  51.408 s   113.8
+  51.442 s   116.1
+  51.462 s   119.7
+  51.472 s   119.7
+  51.490 s   118.5
+  51.507 s   116.7
+  51.520 s   112.6
+  51.533 s   110.0
+  51.548 s   109.1
+  55.392 s   109.1
+
+# C03: run 52393593394, testBadAppAlsoFollowsIsFollowedOnceOffTheWeb
+
+The first test on the simulator, and its first tap. From the step log, in the
+test's own time:
+
+    t =    24.75s Tap "c03-bad-app-also-follows-link" Link
+    t =    24.77s     Check for interrupting elements affecting "c03-bad-app-also-follows-link" Link
+    t =    52.15s     Synthesize event
+    t =    58.15s     Wait for dev.fluttera11y.flutterA11yTechniques to idle
+
+The tap was sent at 57.31 s in the recording's time. There is no frame between
+20.18 s and 61.90 s, and the one at 61.90 s differs only in the status bar's
+clock. The link is an InkWell, which is drawn highlighted while it is pressed.
+
+# The wait before each tap or key, in the logs of eight failed iOS shards
+
+XCUITest logs "Check for interrupting elements" and then "Synthesize event". The
+eight logs, from runs of 2026-12-21 to 2026-12-28, have 7,584 such pairs. Three
+are more than 5 s apart, and each is the first of its shard:
+
+    run          shard  first tap of the shard                              wait     that test
+    50854397536  2      C02 testBadLabelChangesHasALabelThatChanges...       0.1 s   passed
+    50986061307  2      the same, attempt 1                                  0.1 s   passed
+    50986061307  2      the same, attempt 2                                  0.2 s   passed
+    51790644846  2      the same                                             0.1 s   passed
+    51840543867  2      the same                                            33.0 s   failed: the tap did nothing
+    52347231973  4      C04 testBadTextSpanIsALinkThatWorksByTouch          58.3 s   passed
+    52393593394  3      C03 testBadAppAlsoFollowsIsFollowedOnceOffTheWeb    27.4 s   failed: the tap did nothing
+    52393602126  3      the same                                             1.0 s   passed

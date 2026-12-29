@@ -119,6 +119,28 @@ the press is cancelled and in 375 ms when it is a tap (`_kCancelDuration` and
 press and then a cancel, and its `onPressed` was not called. What cancelled the
 press was not looked at.
 
+## I15's lost tap, and C03's
+
+On 2026-12-28 two more tests failed on a tap that did nothing
+(`ci_i15_c03_taps.txt`). The recordings show two different faults.
+
+- **I15 (run 52393602126) is I16's fault again.** The ripple grew for 0.06
+  seconds and was gone 0.08 seconds later, and the app did not open. It was the
+  82nd test of its shard, with no wait before the tap. The test's first three
+  taps, on the same button of three other examples, worked.
+- **C03 (run 52393593394) is another one.** Its tap was the first on a simulator
+  that had just started. XCUITest waited 27 seconds before it sent the tap, and
+  sending it took 6 more. The link was never drawn pressed.
+
+C02's failure in run 51840543867 has C03's signs: the first tap of its shard,
+after a wait of 33 seconds. In eight failed shards' logs, 3 of 7,584 taps and
+keys waited more than 5 seconds. Each was the first of its shard, and 2 of the 3
+did nothing. So a tap thrown away before the first test should take this fault
+away. That has not been tried.
+
+S11's lost tap in run 50986061307 came in the middle of its shard with no wait,
+as I15's did. Its recording was not looked at.
+
 ## Not known
 
 - **Why the page leaves the semantics tree for one update** while the
