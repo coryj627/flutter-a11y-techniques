@@ -2513,9 +2513,9 @@ class V06WholeUtterances(unittest.TestCase):
 
     def test_every_v06_row_is_a_whole_utterance_form(self):
         rows = self.rows()
-        # Five tags twice, two lines, twelve cells, two pages and six
-        # destinations, two paragraphs.
-        self.assertEqual(len(rows), 34)
+        # Five tags twice, two lines, twelve cells and the table's two
+        # buttons, two pages and six destinations, two paragraphs.
+        self.assertEqual(len(rows), 36)
         for ident in rows:
             must, must_not = tb.EXPECT[ident]
             self.assertEqual(len(must), 1, ident)

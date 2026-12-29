@@ -292,6 +292,46 @@ List<String> _table() {
   ];
 }
 
+/// The buttons under the table where it does not fit.
+const _scrollButtons = [
+  '$_scrollLeft "Scroll left"',
+  '$_scrollRight "Scroll right"',
+];
+const _scrollLeft = 'v06-good-scrolling-table-scroll-left';
+const _scrollRight = 'v06-good-scrolling-table-scroll-right';
+
+/// The position of the one sideways scroll view of [slug].
+ScrollPosition _sideways(WidgetTester tester, String slug) => tester
+    .stateList<ScrollableState>(
+      find.descendant(
+        of: _example(tester, slug),
+        matching: find.byType(Scrollable),
+      ),
+    )
+    .map((s) => s.position)
+    .singleWhere((p) => p.axis == Axis.horizontal);
+
+/// The part of what [p] scrolls that is in view now, from and to.
+(double, double) _view(ScrollPosition p) =>
+    (p.pixels, p.pixels + p.viewportDimension);
+
+/// The parts of 0 to [width] that none of [views] shows. Empty when every
+/// pixel was in view in one of them.
+List<(double, double)> _unseen(List<(double, double)> views, double width) {
+  final sorted = [...views]..sort((a, b) => a.$1.compareTo(b.$1));
+  final gaps = <(double, double)>[];
+  var seen = 0.0;
+  for (final (from, to) in sorted) {
+    if (from > seen + 0.01) gaps.add((seen, from));
+    if (to > seen) seen = to;
+  }
+  if (seen < width - 0.01) gaps.add((seen, width));
+  return gaps;
+}
+
+bool _focused(String id) =>
+    dataById(id).flagsCollection.isFocused == Tristate.isTrue;
+
 /// The destinations as the bar and the rail name them: the label and its
 /// place, the same in both.
 List<String> _destinations() => [
@@ -304,7 +344,7 @@ final _expectedNodes = <String, List<String>>{
   'bad-scroll-row': _tags('bad-scroll-row'),
   'good-expanded': ['v06-good-expanded-line "$shippingLine"'],
   'bad-fixed-width': ['v06-bad-fixed-width-line "$shippingLine"'],
-  'good-scrolling-table': _table(),
+  'good-scrolling-table': [..._table(), ..._scrollButtons],
   'good-navigation-by-width': [
     'v06-good-navigation-by-width-page "${pages[0].$3}"',
     ..._destinations(),
@@ -341,6 +381,7 @@ void main() {
     expect(v06ReflowAdaptiveLayout.wcag.map((c) => c.number), [
       '1.4.10',
       '1.4.12',
+      '2.1.1',
     ]);
   });
 
@@ -765,6 +806,363 @@ void main() {
         await _open(tester, 'good-text-spacing', size: _wide),
       );
       expect(m.clean, isTrue, reason: '$m');
+    });
+  });
+
+  // 2.1.1. Nothing in the table takes focus and no scroll view does, so
+  // without the buttons no key brought the last columns into view.
+  group('good-scrolling-table: the keyboard alone', () {
+    const slug = 'good-scrolling-table';
+
+    test('the measure of what was in view finds a gap', () {
+      expect(_unseen([(0, 288), (200, 488)], 488), isEmpty);
+      expect(_unseen([(200, 488), (0, 288)], 488), isEmpty);
+      expect(_unseen([(0, 288)], 346), [(288, 346)]);
+      expect(_unseen([(58, 346)], 346), [(0, 58)]);
+      expect(_unseen([(0, 100), (120, 346)], 346), [(100, 120)]);
+      expect(_unseen([], 346), [(0, 346)]);
+    });
+
+    for (final (name, key) in [
+      ('Enter', LogicalKeyboardKey.enter),
+      ('Space', LogicalKeyboardKey.space),
+    ]) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets(
+          'Tab and $name bring every pixel of the table into view and back, '
+          'at a text scale of $scale',
+          (tester) async {
+            final handle = tester.ensureSemantics();
+            expect(await _open(tester, slug, textScale: scale), isEmpty);
+            final p = _sideways(tester, slug);
+            final width = tester.getSize(find.byType(DataTable)).width;
+            expect(p.viewportDimension, 288);
+            expect(p.maxScrollExtent, closeTo(width - 288, 0.01));
+            expect(
+              _unseen([_view(p)], width),
+              hasLength(1),
+              reason: 'the control: at first some of it is out of view',
+            );
+            for (final (id, end) in [
+              (_scrollRight, p.maxScrollExtent),
+              (_scrollLeft, 0.0),
+            ]) {
+              await tabTo(tester, id);
+              final views = [_view(p)];
+              for (var i = 0; i < 10 && p.pixels != end; i++) {
+                final before = p.pixels;
+                await tester.sendKeyEvent(key);
+                // One frame: the move is a jump, not an animation.
+                await tester.pump();
+                expect(p.pixels, isNot(before), reason: 'press ${i + 1}');
+                expect(p.isScrollingNotifier.value, isFalse);
+                views.add(_view(p));
+                expect(_focused(id), isTrue, reason: 'focus stays on $id');
+              }
+              expect(p.pixels, end, reason: '$id goes to the end');
+              expect(_unseen(views, width), isEmpty, reason: '$id: $views');
+              // At the end the button does nothing, keeps focus, and is
+              // not disabled.
+              await tester.sendKeyEvent(key);
+              await tester.pumpAndSettle();
+              expect(p.pixels, end);
+              expect(_focused(id), isTrue, reason: 'focus stays at the end');
+              for (final button in [_scrollLeft, _scrollRight]) {
+                final data = dataById(button);
+                expect(data.flagsCollection.isButton, isTrue);
+                expect(data.flagsCollection.isEnabled, Tristate.isTrue);
+                expect(data.hasAction(SemanticsAction.tap), isTrue);
+              }
+            }
+            handle.dispose();
+          },
+        );
+      }
+    }
+
+    // What a screen reader does on a button: the tap action of its semantics
+    // node, performed as the engine performs it, with no touch on the
+    // screen. A button that only answers a touch or a key fails here.
+    for (final scale in [1.0, 2.0]) {
+      testWidgets(
+        "the buttons' own tap action brings every pixel of the table into "
+        'view and back, at a text scale of $scale',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          expect(await _open(tester, slug, textScale: scale), isEmpty);
+          final p = _sideways(tester, slug);
+          final width = tester.getSize(find.byType(DataTable)).width;
+          double header() => tester.getTopLeft(byId('v06-$slug-h2')).dx;
+          Future<void> act(String id) async {
+            tester.semantics.tap(nodeById(id));
+            await tester.pump();
+          }
+
+          final start = header();
+          expect(p.pixels, 0, reason: 'it starts at its left end');
+          expect(_unseen([_view(p)], width), hasLength(1));
+          for (final (id, end) in [
+            (_scrollRight, p.maxScrollExtent),
+            (_scrollLeft, 0.0),
+          ]) {
+            final views = [_view(p)];
+            for (var i = 0; i < 10 && p.pixels != end; i++) {
+              final before = header();
+              await act(id);
+              expect(
+                header(),
+                id == _scrollRight ? lessThan(before) : greaterThan(before),
+                reason: 'action ${i + 1} on $id',
+              );
+              views.add(_view(p));
+            }
+            expect(p.pixels, end, reason: '$id goes to the end');
+            expect(header(), closeTo(start - end, 0.01));
+            expect(_unseen(views, width), isEmpty, reason: '$id: $views');
+            // One more at the end moves nothing.
+            await act(id);
+            await tester.pumpAndSettle();
+            expect(header(), closeTo(start - end, 0.01));
+          }
+          handle.dispose();
+        },
+        variant: const TargetPlatformVariant({
+          TargetPlatform.android,
+          TargetPlatform.iOS,
+        }),
+      );
+    }
+
+    testWidgets('one press moves by four fifths of what is visible', (
+      tester,
+    ) async {
+      // A window so narrow that the first press does not reach the end.
+      await _open(tester, slug, size: const Size(200, 640));
+      final p = _sideways(tester, slug);
+      expect(p.viewportDimension, 168);
+      expect(p.maxScrollExtent, greaterThan(2 * 0.8 * 168));
+      await tester.tap(byId(_scrollRight));
+      await tester.pump();
+      expect(p.pixels, closeTo(0.8 * 168, 0.01));
+      await tester.tap(byId(_scrollRight));
+      await tester.pump();
+      expect(p.pixels, closeTo(2 * 0.8 * 168, 0.01));
+      await tester.tap(byId(_scrollLeft));
+      await tester.pump();
+      expect(p.pixels, closeTo(0.8 * 168, 0.01));
+    });
+
+    testWidgets('right is right where the text runs from right to left', (
+      tester,
+    ) async {
+      tester.view.physicalSize = _narrow;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: GoodScrollingTable()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // The table starts at its right end: its left edge is out of view.
+      double left() => tester.getTopLeft(find.byType(DataTable)).dx;
+      final start = left();
+      expect(start, lessThan(0));
+      await tester.tap(byId(_scrollRight));
+      await tester.pump();
+      expect(left(), start, reason: 'nothing further right');
+      await tester.tap(byId(_scrollLeft));
+      await tester.pump();
+      expect(left(), 0, reason: 'the left edge in view');
+      await tester.tap(byId(_scrollRight));
+      await tester.pump();
+      expect(left(), start);
+    });
+
+    testWidgets(
+      'the buttons are there exactly while the table does not fit, by its '
+      'own width',
+      (tester) async {
+        await _open(tester, slug);
+        final table = tester.getSize(find.byType(DataTable)).width;
+        // The screen less the page's padding of 16 a side.
+        for (final (screen, shown) in [
+          (table + 32, false),
+          (table + 31, true),
+          (table + 33, false),
+        ]) {
+          await _open(tester, slug, size: Size(screen, 640));
+          expect(
+            _sideways(tester, slug).maxScrollExtent,
+            closeTo(shown ? 1 : 0, 0.01),
+            reason: 'the witness, at $screen',
+          );
+          for (final id in [_scrollLeft, _scrollRight]) {
+            expect(byId(id), shown ? findsOneWidget : findsNothing);
+          }
+        }
+      },
+    );
+
+    for (final id in [_scrollLeft, _scrollRight]) {
+      testWidgets(
+        'the window made wide while $id has focus: focus goes to Back; '
+        'narrow again, Tab reaches the buttons and they work',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug);
+          await tabTo(tester, _scrollRight);
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pump();
+          expect(_sideways(tester, slug).pixels, greaterThan(0));
+          await tabTo(tester, id);
+
+          tester.view.physicalSize = _wide;
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          expect(byId(_scrollLeft), findsNothing);
+          expect(byId(_scrollRight), findsNothing);
+          expect(_sideways(tester, slug).pixels, 0, reason: 'all in view');
+          expect(
+            tester
+                .getSemantics(find.byType(BackButton))
+                .getSemanticsData()
+                .flagsCollection
+                .isFocused,
+            Tristate.isTrue,
+            reason: 'focus goes to Back, the one control left',
+          );
+
+          tester.view.physicalSize = _narrow;
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await tabTo(tester, _scrollRight);
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.pump();
+          final p = _sideways(tester, slug);
+          expect(p.pixels, p.maxScrollExtent);
+          handle.dispose();
+        },
+      );
+    }
+
+    testWidgets('text made larger while the example is open brings the '
+        'buttons', (tester) async {
+      await _open(tester, slug, size: const Size(560, 640));
+      expect(_sideways(tester, slug).maxScrollExtent, 0);
+      expect(byId(_scrollRight), findsNothing);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      await tester.pumpAndSettle();
+      expect(_sideways(tester, slug).maxScrollExtent, greaterThan(0));
+      expect(byId(_scrollRight), findsOneWidget);
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets(
+        'a button with keyboard focus has a ring of the text colour, the '
+        'other none (${brightness.name})',
+        (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug, brightness: brightness);
+          BorderSide side(String id) {
+            final shape = tester
+                .widget<Material>(
+                  find.descendant(
+                    of: byId(id),
+                    matching: find.byType(Material),
+                  ),
+                )
+                .shape;
+            return (shape! as OutlinedBorder).side;
+          }
+
+          final ring = BorderSide(
+            color: Theme.of(tester.element(byId(_scrollLeft)))
+                .colorScheme
+                .onSurface,
+            width: 2,
+          );
+          expect(side(_scrollLeft), BorderSide.none);
+          expect(side(_scrollRight), BorderSide.none);
+          for (final (on, off) in [
+            (_scrollLeft, _scrollRight),
+            (_scrollRight, _scrollLeft),
+          ]) {
+            await tabTo(tester, on);
+            await tester.pumpAndSettle();
+            expect(side(on), ring);
+            expect(side(off), BorderSide.none);
+          }
+          handle.dispose();
+        },
+      );
+    }
+
+    /// Control and Arrow Right: the one key of the framework's that scrolls
+    /// a sideways view on Android, whose shortcuts these tests run with.
+    Future<void> controlRight(WidgetTester tester) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'the control for the next test: Control and Arrow Right scroll a '
+      'sideways view that has the focused button in it',
+      (tester) async {
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SingleChildScrollView(
+              controller: scroll,
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  TextButton(
+                    autofocus: true,
+                    onPressed: () {},
+                    child: const Text('In the view'),
+                  ),
+                  const SizedBox(width: 2000),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(scroll.offset, 0);
+        await controlRight(tester);
+        expect(scroll.offset, greaterThan(0));
+      },
+    );
+
+    // What good-scrolling-table was before it had the buttons, and what
+    // bad-scroll-row still is: Tab passes the row by, and no key moves it.
+    // Enter and Space are not pressed: focus is on Back, which they press.
+    testWidgets('bad-scroll-row: no key moves its row', (tester) async {
+      await _open(tester, 'bad-scroll-row');
+      final p = _sideways(tester, 'bad-scroll-row');
+      expect(p.maxScrollExtent, greaterThan(0));
+      for (var tabs = 0; tabs < 4; tabs++) {
+        for (final key in [
+          LogicalKeyboardKey.arrowRight,
+          LogicalKeyboardKey.pageDown,
+          LogicalKeyboardKey.end,
+        ]) {
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          expect(p.pixels, 0, reason: '${key.keyLabel} after $tabs Tabs');
+        }
+        await controlRight(tester);
+        expect(p.pixels, 0, reason: 'Control and Arrow Right, $tabs Tabs');
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
     });
   });
 

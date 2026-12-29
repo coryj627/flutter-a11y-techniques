@@ -1,0 +1,115 @@
+== good-wrap
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Tags that wrap" [level=1]
+- group:
+  - text: Good example for Reflow and adaptive layout. Material.
+  - heading "Example" [level=2]
+  - text: Vegan No nuts Organic Low salt Low fat
+== good-expanded
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Line that wraps beside an icon" [level=1]
+- group:
+  - text: Good example for Reflow and adaptive layout. Widgets layer.
+  - heading "Example" [level=2]
+  - text: Your order ships on Monday and arrives in three days.
+== good-scrolling-table
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Table that scrolls sideways" [level=1]
+- group:
+  - text: Good example for Reflow and adaptive layout. Material.
+  - heading "Example" [level=2]
+  - group:
+    - table:
+      - row "Item Qty Price Total":
+        - columnheader "Item"
+        - columnheader "Qty"
+        - columnheader "Price"
+        - columnheader "Total"
+      - row "Apples 3 0.50 1.50":
+        - cell "Apples"
+        - cell "3"
+        - cell "0.50"
+        - cell "1.50"
+      - row "Pears 2 0.75 1.50":
+        - cell "Pears"
+        - cell "2"
+        - cell "0.75"
+        - cell "1.50"
+  - button "Scroll left"
+  - button "Scroll right"
+== good-navigation-by-width
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Navigation chosen by width" [level=1]
+- group:
+  - text: Good example for Reflow and adaptive layout. Material.
+  - heading "Example" [level=2]
+  - text: "Home: your recent orders and the items you saved."
+  - tablist:
+    - tab "Home" [selected]
+    - tab "Search"
+    - tab "Profile"
+== good-text-spacing
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Paragraph that grows" [level=1]
+- group:
+  - text: Good example for Reflow and adaptive layout. Widgets layer.
+  - heading "Example" [level=2]
+  - text: Delivery is free on orders over 20 pounds. Orders placed by noon ship today.
+== bad-scroll-row
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Tags in a sideways scroll" [level=1]
+- group:
+  - text: "Bad example for Reflow and adaptive layout. Material. Defect: On a narrow screen the tags scroll sideways."
+  - heading "Example" [level=2]
+  - group: Vegan No nuts Organic Low salt Low fat
+== bad-fixed-width
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Line with a fixed width" [level=1]
+- group:
+  - text: "Bad example for Reflow and adaptive layout. Widgets layer. Defect: On a narrow screen the line is cut off."
+  - heading "Example" [level=2]
+  - text: Your order ships on Monday and arrives in three days.
+== bad-extended-rail
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Rail that is always wide" [level=1]
+- group:
+  - text: "Bad example for Reflow and adaptive layout. Material. Defect: On a narrow screen the page text is cut off."
+  - heading "Example" [level=2]
+  - button "Home Tab 1 of 3"
+  - button "Search Tab 2 of 3"
+  - button "Profile Tab 3 of 3"
+  - text: "Home: your recent orders and the items you saved."
+== bad-fixed-height
+c all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+w all same +dup seen; +empty group seen; +bare label NOT SEEN; +bare label with text seen; +text seen; +tabindex only NOT SEEN; +labelled group around seen; +label only around NOT SEEN; +region around seen; +iframe seen; +canvas label seen true
+browsers same
+- button "Back"
+- heading "Paragraph of fixed height" [level=1]
+- group:
+  - text: "Bad example for Reflow and adaptive layout. Widgets layer. Defect: With more text spacing its last line is cut off."
+  - heading "Example" [level=2]
+  - text: Delivery is free on orders over 20 pounds. Orders placed by noon ship today.

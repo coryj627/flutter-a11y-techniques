@@ -33,6 +33,7 @@ final v06ReflowAdaptiveLayout = Technique(
   wcag: const [
     WcagCriterion('1.4.10', 'Reflow', 'reflow'),
     WcagCriterion('1.4.12', 'Text Spacing', 'text-spacing'),
+    WcagCriterion('2.1.1', 'Keyboard', 'keyboard'),
   ],
   sources: const [
     SourceLink(
