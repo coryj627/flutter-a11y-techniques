@@ -1,0 +1,13 @@
+// What Back's tooltip does to a page's ariaSnapshot: node --input-type=module - < this file, from the repository's root, after flutter build web. Headless; no VoiceOver.
+import { spawn } from 'node:child_process'; import { createRequire } from 'node:module';
+const R=process.cwd(); const pw=createRequire(R+'/web_tests/package.json')('@playwright/test'); const k=await import(R+'/web_tests/vo/v06_vo_walks.js');
+const srv=spawn(process.execPath,[R+'/web_tests/support/static_server.js',R+'/build/web','8768'],{stdio:'ignore'}); await new Promise(r=>setTimeout(r,800));
+try{ for(const n of ['chromium','webkit']) { const b=await pw[n].launch(); const p=await b.newPage({viewport:{width:320,height:640}});
+ for (const s of ['good-wrap','good-navigation-by-width','bad-extended-rail']) {
+  await p.goto('about:blank'); await p.goto('http://127.0.0.1:8768/#/t/V06/'+s); await p.getByRole('heading',{name:'Example',exact:true,level:2}).waitFor(); await p.waitForTimeout(600);
+  const snap=()=>p.locator('body').ariaSnapshot(); const seen=[]; const t0=Date.now();
+  const watch=async(ms)=>{const e=Date.now()+ms; while(Date.now()<e){const x=await snap(); if(seen.at(-1)?.[1]!==x) seen.push([Date.now()-t0,x]); await new Promise(r=>setTimeout(r,20));}};
+  const box=await p.getByRole('button',{name:'Back'}).boundingBox(); console.log(n,s,JSON.stringify(box));
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/2); await watch(1500); seen.push([Date.now()-t0,'AWAY']); await p.mouse.move(0,0); await watch(1500);
+  for(const [t,x] of seen) console.log(t, x===k.EXPECTED_PAGES[s]?'EXPECTED': x==='AWAY'?x: JSON.stringify(x.split('\n').filter((l,i,a)=>!k.EXPECTED_PAGES[s].split('\n').includes(l))), x.split('\n').length-k.EXPECTED_PAGES[s].split('\n').length); }
+ await b.close(); } } finally { srv.kill(); }

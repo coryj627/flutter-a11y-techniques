@@ -13041,6 +13041,8 @@ yet), **Fixed in x.y** (verified on that version).
   - Controls that belong in the box, near enough to each other that the
     keys reach all of the text between them (I14 `good-controls-inside`).
   - The box made as tall as its text, so that the page scrolls.
+- What V06 uses, for a table: buttons outside the part that scrolls, which
+  move its `ScrollController` (`good-scrolling-table`).
 - Not scroll views, but widgets of the SDK that take focus and move a box
   of text. Each was put between two buttons, with the same text in a plain
   scroll view (`b1`) as the control: Tab passed that one, and no key moved
@@ -14244,8 +14246,10 @@ yet), **Fixed in x.y** (verified on that version).
   - A scroll view inside the page loses its keys too. Chromium puts the
     element of one with nothing focusable in it in the Tab order, and there
     scrolls it with the arrow keys, Page Down and Space. On the second build
-    V06's `good-scrolling-table` and `bad-scroll-row`, 320 wide, and S08's
-    `bad-lazy-list` did not move. Tab did not stop on them in WebKit.
+    V06's `good-scrolling-table` (before it had its two buttons, with which
+    Chromium no longer stops on the table) and `bad-scroll-row`, 320 wide,
+    and S08's `bad-lazy-list` did not move. Tab did not stop on them in
+    WebKit.
 - Why (source read): on the web the arrow keys, Page Up, Page Down and Space
   are bound to a `ScrollIntent` (`WidgetsApp.defaultShortcuts`). With focus
   in no scroll view, `ScrollAction.isEnabled` is true as soon as the route's
