@@ -57,6 +57,24 @@ class ZzProbeTest : TechniqueTest("C07") {
         return device.hasObject(selector) to scrolls
     }
 
+    /** Ordinary openings, with first waits of 100 to 1,500 ms. */
+    private fun sweep(again: Boolean) {
+        val slug = "good-material"
+        val out = mutableListOf<String>()
+        for (ms in 100L..1_500L step 50L) {
+            launchIt(slug)
+            val (found, scrolls) = waitScrolling(By.res("c07-$slug-count"), ms, again)
+            Thread.sleep(700)
+            out += "$ms ms: found $found, scrolls $scrolls, ${line(slug)}"
+        }
+        for (o in out) Log.i("ZZPROBE", "again=$again | $o")
+        Log.i("ZZPROBE", "again=$again | opened Activity ${out.count { "Activity" in it }} of ${out.size}")
+    }
+
+    @Test fun sweepAsItIs() = sweep(false)
+
+    @Test fun sweepLookingAgain() = sweep(true)
+
     /** The helper's loop on a machine that is slow between the end of the first wait and its look for a view. */
     private fun slow(again: Boolean) {
         val slug = "good-material"

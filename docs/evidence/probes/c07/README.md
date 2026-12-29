@@ -136,7 +136,9 @@ likely cause, not one seen on CI.
   seconds before the look, that happened in 6 of 6 openings. When the helper
   looked for the line once more before it scrolled, it happened in 0 of 6. By
   itself it did not happen here, in 29 openings with first waits of 100 to
-  1,500 ms.
+  1,500 ms. Most of those say little: from the second on, the screen before
+  was the same example, and UiAutomator waits for the app to be idle before
+  each look, which makes a short wait longer.
 
 `TechniqueTest.kt` now looks once more. The probe and its output:
 `android_open_scrolls.kt.txt`, `android_open_scrolls.txt`.

@@ -21,3 +21,10 @@ again=false | 3: in the first wait false, in the end true, scrolls 1, Showing: A
 again=false | 4: in the first wait false, in the end true, scrolls 1, Showing: Activity
 again=false | 5: in the first wait false, in the end true, scrolls 1, Showing: Activity
 again=false | 6: in the first wait false, in the end true, scrolls 1, Showing: Activity
+
+Ordinary openings (sweepAsItIs, sweepLookingAgain). Each of the 29 lines, one
+for each first wait of 100 to 1,500 ms in steps of 50, read "found true,
+scrolls 0, Showing: Overview", in both:
+
+again=false | opened Activity 0 of 29
+again=true | opened Activity 0 of 29
