@@ -33,11 +33,35 @@ final class I16BreadcrumbUITests: XCTestCase, TechniqueUITest {
     return false
   }
 
+  /// Whether a tap was lost in this test already. XCTest makes a new instance
+  /// for each test.
+  private var tapLostBefore = false
+
   /// Opens the example and its shop, at the deepest page.
+  ///
+  /// On CI's iOS simulator a tap is now and then lost
+  /// (docs/evidence/probes/ios-lost-input/README.md). In run 52347231973 the
+  /// first tap of a test here was: the recording shows the button pressed and
+  /// the press cancelled 0.05 s later. So one tap in the whole test may
+  /// do nothing, with the example's own screen still shown: the example is
+  /// opened again from the start, where one tap must do. An example that
+  /// ignores its first tap each time fails there, as does a second tap lost in
+  /// the test. The lost tap prints an I16TAP line, so that it can be counted.
   private func openShop(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
+    var opened = tapOpensShop(slug, file: file, line: line)
+    if !opened, !tapLostBefore, element("i16-\(slug)-open").exists {
+      print("I16TAP \(slug): the tap on the example's button did nothing; opening the example again")
+      tapLostBefore = true
+      opened = tapOpensShop(slug, file: file, line: line)
+    }
+    XCTAssertTrue(opened, "\(slug): the shop opened at Watering cans", file: file, line: line)
+  }
+
+  /// Opens the example and taps its button once: whether its shop is shown.
+  private func tapOpensShop(_ slug: String, file: StaticString, line: UInt) -> Bool {
     open(slug, waitingFor: element("i16-\(slug)-open"), settle: 500_000, file: file, line: line)
     element("i16-\(slug)-open").tap()
-    XCTAssertTrue(shows(2), "\(slug): the shop opened at Watering cans", file: file, line: line)
+    return shows(2)
   }
 
   /// Every element with a label, but the window and the app, in the tree's

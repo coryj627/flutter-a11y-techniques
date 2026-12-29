@@ -100,9 +100,24 @@ a recovery was used.
   window that has lost only some of its elements fails the test.
 - C14 opens the example again and judges it from the start, where a single
   tap on Date must choose it (`C14TAP`).
+- I16 opens the example again when a tap on its button left the example's own
+  screen shown (`I16TAP`; the evidence is under "I16's lost tap", below).
 
-`injected_faults.txt` has local runs with the faults put in by hand: once,
-where each test recovered, and every time, where each failed.
+`injected_faults.txt` has local runs of F15 and C14 with the faults put in by
+hand: once, where each test recovered, and every time, where each failed. I16
+has no such run yet.
+
+## I16's lost tap
+
+On 2026-12-28, in run 52347231973, the first tap of
+`testTabStopsOnEachCrumbAndEnterAndSpaceOpenIt` did not open the shop. Seven
+more taps in the same test did. The screen recording shows C14's fault again
+(`ci_i16_tap.txt`): the button's ripple grew for 0.05 seconds and was gone 0.07
+seconds later, and the page stayed. A Material ripple fades out in 75 ms when
+the press is cancelled and in 375 ms when it is a tap (`_kCancelDuration` and
+`_kFadeOutDuration` in Flutter 3.47.5's `ink_ripple.dart`). So the button got the
+press and then a cancel, and its `onPressed` was not called. What cancelled the
+press was not looked at.
 
 ## Not known
 

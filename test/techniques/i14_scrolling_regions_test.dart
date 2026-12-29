@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
 import 'package:flutter_a11y_techniques/techniques/i14_scrolling_regions/examples.dart';
@@ -137,6 +138,17 @@ bool _coverAll(List<(double, double)> pieces, double height) {
     if (from <= reach + 1) reach = math.max(reach, to);
   }
   return reach >= height - 1;
+}
+
+/// Every semantics node inside [node], in order, but for those merged into
+/// another.
+List<SemanticsNode> _inside(SemanticsNode node) {
+  final found = <SemanticsNode>[];
+  node.visitChildren((child) {
+    if (!child.isMergedIntoParent) found.addAll([child, ..._inside(child)]);
+    return true;
+  });
+  return found;
 }
 
 Rect _screen(WidgetTester tester) =>
@@ -316,6 +328,68 @@ void main() {
         if (_screens.contains(slug)) await _openScreen(tester, slug);
         expect(tester.takeException(), isNull);
       });
+    }
+  });
+
+  // The defect of bad-text-box is here: no control in the box. That of
+  // bad-own-controller is not: its semantics are good-material's, and only
+  // the keys tell the two apart (R1, below).
+  group('semantics', () {
+    Matcher text((String, String) part) => isSemantics(
+      label: '${part.$1}\n${part.$2}',
+      isButton: false,
+      isFocusable: false,
+      hasTapAction: false,
+    );
+    Matcher button(String name) => isSemantics(
+      label: name,
+      isButton: true,
+      isFocusable: true,
+      isEnabled: true,
+      hasTapAction: true,
+    );
+    const boats = ['Alder', 'Birch', 'Cedar', 'Elm', 'Fern', 'Hazel'];
+    for (final (slug, what, inside) in [
+      for (final slug in _screens)
+        (slug, 'text alone', [...terms, ...moreTerms].map(text)),
+      (
+        'good-controls-inside',
+        'a named button after each part',
+        [
+          for (final part in terms) ...[text(part), button('Save ${part.$1}')],
+        ],
+      ),
+      (
+        'good-sideways-cards',
+        'a named button for each card',
+        boats.map(button),
+      ),
+      ('bad-text-box', 'text and no control', terms.map(text)),
+    ]) {
+      testWidgets('$slug: the scroll view can be scrolled on from its start, '
+          'has no name and takes no focus (FL-820), and holds $what', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await _open(tester, slug);
+        if (_screens.contains(slug)) await _openScreen(tester, slug);
+        final sideways = slug == 'good-sideways-cards';
+        final first = nodeById('i14-$slug-${sideways ? 'alder' : 'booking'}');
+        final view = first.evaluate().single.parent!;
+        expect(
+          view,
+          isSemantics(
+            label: '',
+            isFocusable: false,
+            hasScrollUpAction: !sideways,
+            hasScrollDownAction: false,
+            hasScrollLeftAction: sideways,
+            hasScrollRightAction: false,
+          ),
+        );
+        expect(_inside(view), inside.toList());
+        handle.dispose();
+      }, variant: _phones);
     }
   });
 
