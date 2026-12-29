@@ -28,7 +28,7 @@ bad-tappable-slides).
 | `animateToItem(4)` in Chromium at five widths, with `animateToPage(4)` as the control | `c17_probe_end.spec.js.txt` | `web_end.txt` |
 | Android: tree and Tab (its swipe lines found no view: see the next row) | `ProbeC17Test.kt.txt`, `probe_android.py.txt` | `android-tree.txt` |
 | Android: swipes and a screen reader's scroll action, by hand and by TalkBack | the same, a second run | `android-swipes.txt`, `android-talkback.md`, `android-talkback-markers.txt` |
-| Is a control that Tab or Shift+Tab goes to in view, at 320 by 640 and text at 100% to 300% | `probe_focus_view_test.dart.txt` | `flutter_focus_view.txt` |
+| Is a control that Tab or Shift+Tab goes to in view, at 320 by 640 and text at 100% to 300% | `probe_focus_view_test.dart.txt` | `flutter_focus_view.txt`; with the page's correction of 2026-12-27, `flutter_focus_view_corrected.txt` |
 | `bad-no-stop` as the app has it, for 45 seconds: do the position and the slide in the page change at once | `c17_probe_turn.spec.js.txt` | `web_turn.txt` |
 | The technique's Android tests as on CI's emulator: 320 by 640, the animation scales 0.0 | `android_320x640.sh.txt` | `android_320x640.txt` |
 | Which slide do those tests find as an example opens, and after how long | the log of the same tests | `android_start.txt` |
@@ -77,7 +77,10 @@ run (`docs/evidence/C17/`).
   is past the edge that the key moves towards. I14 found the same.
   `flutter_focus_view.txt` was made with the test font, whose letters are
   wider than Roboto's: its 130%, and its 200% cases between controls, come
-  earlier than on a device.
+  earlier than on a device. That was before the app's page brought focus
+  into view after every Tab (FL-826). With it, on 2026-12-27, all of the
+  control with focus was seen in all 60 cases, against 40 before
+  (`flutter_focus_view_corrected.txt`).
 - In `bad-no-stop` the new position is in the page about 11 ms before the
   new slide, at 8 of 11 turns (`web_turn.txt`): for that long the page says
   "Slide 3 of 5" and holds slide 2 alone. A test that reads both has to read

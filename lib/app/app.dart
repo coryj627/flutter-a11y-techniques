@@ -53,7 +53,18 @@ class _A11yTechniquesAppState extends State<A11yTechniquesApp> {
       // Above the Navigator, so a modal route, such as a PopupMenuButton's
       // menu, which takes the page under it out of the accessibility tree,
       // leaves the key log in it.
-      builder: (context, child) => KeyLogHost(shown: _keyLog, child: child!),
+      builder: (context, child) => KeyLogHost(
+        shown: _keyLog,
+        // Its policy is the Navigator's too, and so that of every route: of a
+        // press of Tab in a page's app bar, on a page that has just opened,
+        // and going round. The page's body has a group of its own.
+        child: FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(
+            requestFocusCallback: focusInView,
+          ),
+          child: child!,
+        ),
+      ),
       onGenerateInitialRoutes: (name) => [
         for (final ancestor in _historyFor(name))
           _routeFor(RouteSettings(name: ancestor)),
