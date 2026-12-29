@@ -1,6 +1,6 @@
 # Wave 8: navigation and complex components
 
-Run from 2026-12-24 to 2026-12-28 by a principal and engineers in worktrees
+Run from 2026-12-24 to 2026-12-29 by a principal and engineers in worktrees
 of their own. It built the eight techniques of batch 9 (epic 46).
 
 ## What was built
@@ -102,6 +102,12 @@ tap that CI's simulator lost ("Failures on CI", below).
   if every test was started once, or was left out by a skip in its class's or
   module's set-up.
 
+- **CI runs a failed iOS test once more** (291, D33), if it is the only one of
+  its shard that failed. If it then passes, the shard passes and the run's page
+  shows a warning that names it. Its first use was in 291's own full run, on S15
+  ("Failures on CI", below). Look at these warnings: a fault of the app's own
+  that is as rare as a lost tap shows nowhere else.
+
 No dependency changed.
 
 ## Decisions of the owner
@@ -115,10 +121,11 @@ No dependency changed.
   full phone and web checks run on `main` after the batch's last merge. They
   passed there with all eight techniques in (run 52347212557, aac77612).
 - The Page Down fix covers the app's own pages only.
-- The Tab fix (FL-826), in a pull request of its own after this wave, covers
-  the example screens too. What it changes in three bad examples is accepted:
-  I02's `bad-order-missing`, I03's `bad-opens-on-focus` and C07's
-  `bad-panel-merged`.
+- A failed iOS test may be run once more on CI, though a rare fault of the app's
+  own can then pass with only a warning (D33).
+- The Tab fix (FL-826, 289) covers the example screens too. What it changes in
+  three bad examples is accepted: I02's `bad-order-missing`, I03's
+  `bad-opens-on-focus` and C07's `bad-panel-merged`.
 
 ## Test-tool findings
 
@@ -234,6 +241,9 @@ No dependency changed.
 - I04 on iOS: `testAPageWideFActsWhereverFocusIsAndTypesInTheNote` (on 289). One
   letter of five did not reach the note, nor the page's shortcut for it
   (`docs/evidence/probes/ios-lost-input/`).
+- S15 on iOS: `testButtonsKeepTheHintOutOfTheLabel` (on 291). Two taps in a row
+  changed nothing, and all worked when CI ran the test again. The cause is not
+  known (`docs/evidence/probes/ios-retry/`).
 - V03 on Android: "NO_WINDOW_FOCUS", nine tests and then four after the
   script's own restart of the emulator (on 279).
 - The device lock's own test,
@@ -254,20 +264,24 @@ shards' logs, 3 of 7,584 taps and keys waited more than 5 seconds to be sent.
 Each was the first of its shard (C02, C03 and C04), and C02's and C03's did
 nothing (`docs/evidence/probes/ios-lost-input/`).
 
-## Follow-ups not done
+## Done after the eight techniques
 
-Begun, each to have a pull request of its own, agreed with the owner:
+Each in a pull request of its own, agreed with the owner:
 
-- V06's sideways table gets "Scroll left" and "Scroll right" buttons (288).
+- V06's sideways table has "Scroll left" and "Scroll right" buttons (288).
   Its web VoiceOver walk was recorded again on 2026-12-28 and passed.
 - C17's web VoiceOver walk makes one more move after the silent turn of
-  `bad-no-stop`, which must be heard (287). It is recorded again.
+  `bad-no-stop`, which must be heard (287). It was recorded again on 2026-12-28
+  and passed.
 - Tab scrolls the control it goes to into view, also after the page was
-  scrolled away (FL-826, 289). S08, V06 and V14 have
-  scroll boxes of their own and should be checked for it.
+  scrolled away (FL-826, 289).
+
+## Follow-ups not done
 
 For the app:
 
+- S08, V06 and V14 have scroll boxes of their own. Check that Tab brings a
+  control in them into view, as 289 does on a page.
 - An unchosen `CupertinoRadio` is under 3:1 by default on a light page and on a
   dark one (FL-817). F08's `good-cupertino` uses that default. I13's has the
   workaround; F08 should take it or name the limitation.
@@ -296,10 +310,17 @@ For the native tests:
   should replace both.
 - The first tap of an iPhone shard that is lost (above). A tap thrown away before
   the first test might help; not tried.
-- One answer for the presses that CI's iPhone simulator cancels. A full run makes
-  about 1,000 taps, and in the probe 1 of 600 was lost. C14 and I16 each open
-  the example again once. I15 lost one the same way and has nothing, nor have
-  C01, C04 and S11, whose lost taps were not looked at.
+- Why CI's iPhone simulator cancels a press, or loses a tap, is not known. A full
+  run makes about 1,000 taps, and in the probe 1 of 600 was lost. The second run
+  (291) gets a pull request past it and does not explain it. S15's two in a row
+  are the first to look at: that run's results hold the recording, and GitHub
+  keeps them until 2027-01-12. The lost taps of C01, C04 and S11 were not looked
+  at either.
+- C14, F15 and I16 recover from a lost tap or tree by themselves, once. With the
+  second run they may not need to. I16's has not been tried with the fault put
+  in by hand.
+- The second run's warning gives only a test's first failure, not how many there
+  were.
 - The iPhone shards' jobs take 90 to 109 minutes, and one was stopped at 120
   (above). 291 gives them 140. Look at this before the next batch adds its
   classes.
@@ -312,10 +333,10 @@ For the web VoiceOver walks:
   and stop a capture round each step, F05, F11 to F18 and C16 among them, have
   the gap that the shared listener closes. Move each to the shared files when
   it is next recorded.
-- In fifteen walks (S08 to S12, S16, S17, V01, V02, V03, V05, V06, V07, V09 and
+- In fourteen walks (S08 to S12, S16, S17, V01, V02, V03, V05, V07, V09 and
   V12) the check of the last stop calls a walk wrong when the stop before it
-  was read as empty. V06's branch makes it incomplete; the others need the
-  same.
+  was read as empty. V06's did, and now makes it incomplete (288); the others
+  need the same.
 - `abortReason` in F05, F12, F14, F15, C07 and I16, and in C17, which uses
   F12's, does not know an error that starts with its name, so an attempt that
   stops on one reads "stopped on an error not recorded here". No verdict
@@ -325,7 +346,7 @@ For the web VoiceOver walks:
   attempt is then lost, as incomplete, never as wrong. The other four use
   `ear.quiet(20, 20)`.
 - A VoiceOver call that never returns ends only at the test's time limit.
-  V06's branch has an end for every call, to be shared.
+  V06's walk has an end for every call, to be shared.
 - F14's walk looks for a button named exactly "Back" and does not know
   VoiceOver's hint on a list item. Mend both when it is next recorded.
 - S08's list items that hold only text could use the workaround in FL-315. It

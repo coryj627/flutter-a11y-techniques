@@ -102,6 +102,9 @@ a recovery was used.
   tap on Date must choose it (`C14TAP`).
 - I16 opens the example again when a tap on its button left the example's own
   screen shown (`I16TAP`; the evidence is under "I16's lost tap", below).
+- Since 2026-12-29 CI runs a shard's one failed test once more, whichever it is,
+  and shows a warning if it then passes (D33 in `docs/requirements.md`,
+  [probe](../ios-retry/README.md)).
 
 `injected_faults.txt` has local runs of F15 and C14 with the faults put in by
 hand: once, where each test recovered, and every time, where each failed. I16
@@ -153,6 +156,14 @@ test sends an f only once, since a second could undo what a first had done. The
 shard was stopped at its time limit, so it kept no recording, and where the key
 was lost is not known. The test's own notes tell of letters lost the same way on
 the local simulator.
+
+## S15's two lost taps
+
+The same day, in run 52471929363, two taps in a row changed nothing in S15's
+`testButtonsKeepTheHintOutOfTheLabel`, 13 seconds apart, each about 6 seconds
+after its example had been launched. The five taps before them and the one after,
+in the same test, worked, and so did all eight when CI ran the test again
+(`../ios-retry/ci_first_use.txt`). The recording was not looked at.
 
 ## Not known
 

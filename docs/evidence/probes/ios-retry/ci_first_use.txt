@@ -1,0 +1,60 @@
+The first use of the second run on a real test: run 52471929363 (pull request 291),
+ios-shard (2), job 162325497486, 2026-12-29 (UTC). macos-latest, iPhone 17 on iOS 26.5.
+Lines of the job's log; the runner's folder is cut from the paths. *** is GitHub's mask
+of the token.
+
+# The test in the shard's run: its taps and failures
+
+2026-12-29T10:12:09.1047190Z Test Case '-[RunnerUITests.S15HintsUITests testButtonsKeepTheHintOutOfTheLabel]' started.
+2026-12-29T10:12:10.2031450Z     t =     1.11s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:12:16.8462510Z     t =     7.75s Tap "s15-good-result-favorite" Button
+2026-12-29T10:12:16.9120590Z     t =     7.81s     Synthesize event
+2026-12-29T10:12:18.3603400Z     t =     9.26s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:12:25.2076250Z     t =    16.08s Tap "s15-good-row-song" Button
+2026-12-29T10:12:25.2708820Z     t =    16.17s     Synthesize event
+2026-12-29T10:12:26.7592190Z     t =    17.65s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:12:33.4792590Z     t =    24.38s Tap "s15-good-cupertino-share" Button
+2026-12-29T10:12:33.5694910Z     t =    24.47s     Synthesize event
+2026-12-29T10:12:35.1101590Z     t =    26.01s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:12:41.6243280Z     t =    32.51s Tap "s15-good-custom-archive" Button
+2026-12-29T10:12:41.7477220Z     t =    32.63s     Synthesize event
+2026-12-29T10:12:43.1838670Z     t =    34.08s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:12:49.7555630Z     t =    40.65s Tap "s15-bad-gesture-favorite" Button
+2026-12-29T10:12:49.8110920Z     t =    40.71s     Synthesize event
+2026-12-29T10:12:51.2764360Z     t =    42.16s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:12:57.5734110Z     t =    48.48s Tap "s15-bad-repeats-label-delete" Button
+2026-12-29T10:12:57.6652460Z     t =    48.55s     Synthesize event
+2026-12-29T10:13:03.1605050Z ios/RunnerUITests/S15HintsUITests.swift:45: error: -[RunnerUITests.S15HintsUITests testButtonsKeepTheHintOutOfTheLabel] : XCTAssertEqual failed: ("Changes: 0") is not equal to ("Changes: 1") - bad-repeats-label
+2026-12-29T10:13:04.2148020Z     t =    55.12s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:13:10.5865770Z     t =    61.49s Tap "s15-bad-control-type-share" Button
+2026-12-29T10:13:10.6679110Z     t =    61.57s     Synthesize event
+2026-12-29T10:13:16.1563370Z ios/RunnerUITests/S15HintsUITests.swift:45: error: -[RunnerUITests.S15HintsUITests testButtonsKeepTheHintOutOfTheLabel] : XCTAssertEqual failed: ("Changes: 0") is not equal to ("Changes: 1") - bad-control-type
+2026-12-29T10:13:17.2052780Z     t =    68.11s     Launch dev.fluttera11y.flutterA11yTechniques
+2026-12-29T10:13:23.5999050Z     t =    74.50s Tap "s15-bad-no-hint-song" Button
+2026-12-29T10:13:23.6681900Z     t =    74.57s     Synthesize event
+2026-12-29T10:13:24.4583030Z Test Case '-[RunnerUITests.S15HintsUITests testButtonsKeepTheHintOutOfTheLabel]' failed (75.362 seconds).
+
+# The end of the shard's run, and the second run
+
+2026-12-29T10:39:13.0349580Z ** TEST EXECUTE FAILED **
+2026-12-29T10:39:28.9510080Z ::***::
+2026-12-29T10:39:34.8319040Z ci_ios_tests: 185 of the shard's 185 tests ran, in 19 classes: 152 executed (1 of them failed), 33 skipped or with no result
+2026-12-29T10:39:34.8975840Z Running S15HintsUITests/testButtonsKeepTheHintOutOfTheLabel once more, the only test of this shard that failed.
+2026-12-29T10:39:34.8994540Z ::stop-commands::***
+2026-12-29T10:40:00.2367780Z Test Case '-[RunnerUITests.S15HintsUITests testButtonsKeepTheHintOutOfTheLabel]' started.
+2026-12-29T10:41:09.5781400Z Test Case '-[RunnerUITests.S15HintsUITests testButtonsKeepTheHintOutOfTheLabel]' passed (69.411 seconds).
+2026-12-29T10:41:10.2977780Z ** TEST EXECUTE SUCCEEDED **
+2026-12-29T10:41:10.5245420Z ::***::
+2026-12-29T10:41:11.5572700Z ##[warning]S15HintsUITests/testButtonsKeepTheHintOutOfTheLabel failed, and passed when it was run once more. The simulator may have lost a tap or a key, or the app may have a fault that is as rare. Its first failure: S15HintsUITests.swift:45: XCTAssertEqual failed: ("Changes: 0") is not equal to ("Changes: 1") - bad-repeats-label
+
+# The job's step UI tests, and what was uploaded after it
+
+Build the UI tests  success  2026-12-29T08:58:35Z  2026-12-29T09:00:12Z
+UI tests  success  2026-12-29T09:06:29Z  2026-12-29T10:41:11Z
+Run actions/upload-artifact@v4  success  2026-12-29T10:41:11Z  2026-12-29T10:41:39Z
+ios-test-results-2  396144948 bytes
+
+# The annotation on the run's page
+
+warning: A failed iOS test passed when run again
+S15HintsUITests/testButtonsKeepTheHintOutOfTheLabel failed, and passed when it was run once more. The simulator may have lost a tap or a key, or the app may have a fault that is as rare. Its first failure: S15HintsUITests.swift:45: XCTAssertEqual failed: ("Changes: 0") is not equal to ("Changes: 1") - bad-repeats-label
