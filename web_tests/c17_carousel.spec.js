@@ -712,9 +712,37 @@ test.describe('the web VoiceOver judge, on made-up phrases and the recording', (
     expect(MOVES).toBe(longest + 3);
   });
 
-  test('every row but the turn requires something', () => {
+  test('every row but the turn requires something, and one that does comes after it', () => {
     for (const [slug, rows] of Object.entries(ROWS)) for (const [key, { list }] of Object.entries(rows)) {
       expect(list.some((i) => i.required), `${slug}-${key}`).toBe(key !== 'turn');
+    }
+    expect(Object.keys(ROWS['bad-no-stop'])).toEqual(['next', 'turn', 'walk']);
+  });
+
+  test('the move after a turn is right only if Previous slide is heard, and incomplete if nothing is', () => {
+    const move = (phrases, facts) => verdict('bad-no-stop', 'walk', phrases, { before: HINT, ...facts });
+    const own = 'Previous slide button';
+    for (const said of [[own], [HINT, own], [own, HINT]]) expect(move(said), said.join(' / ')).toBe('right');
+    expect(move([own], { late: [HINT] })).toBe('right');
+    for (const before of [HINT, '', NEXT, NOTIFICATION]) for (const over of [false, true]) for (const late of [[], [HINT], [NOTIFICATION], [own]]) {
+      const facts = { before, over, late, silent: true };
+      const judged = judge('bad-no-stop', 'walk', [], facts);
+      expect(judged.verdict, JSON.stringify(facts)).toBe('incomplete');
+      expect(move([], { ...facts, late: [...late, 'Slide 4 of 5'] })).toBe('wrong');
+      // Its record says so, and is judged the same again.
+      if (over) {
+        const line = record('chromium', 'bad-no-stop', 'walk', [], judged, facts);
+        const shown = line.slice(line.indexOf(' | ') + 3);
+        expect(shown).toContain('; its last move brought nothing');
+        expect(judgeAgain('bad-no-stop', 'walk', shown).shown).toBe(shown);
+      }
+    }
+    expect(judge('bad-no-stop', 'walk', [], { silent: true }).reason).toBe('nothing was heard on its one move');
+    expect(judge('good-widgets', 'walk', [], { silent: true }).reason).toBe('nothing was heard on 3 moves in a row');
+    for (const said of [[HINT], [NOTIFICATION], [`${own} ${NOTIFICATION}`]]) expect(move(said, { lostAt: 0 }), said.join()).toBe('incomplete');
+    // What the slides do meanwhile may not be heard, nor any other stop or form.
+    for (const said of [['Slide 4 of 5'], [own, 'Slide 4 of 5'], ['Tomato pasta group'], ['Next slide button'], [NEXT], ['Previous slide'], ['Previous slide button group'], [own, own]]) {
+      expect(move(said), said.join(' / ')).toBe('wrong');
     }
   });
 

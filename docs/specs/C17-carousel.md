@@ -143,34 +143,14 @@ Decisions:
 - `bad-no-stop` stops for a request for less motion, so that its one defect
   is that nothing on the screen stops it.
 
-## 6. Measured
-
-The questions, the runs and their output are in
-[docs/evidence/probes/c17](../evidence/probes/c17/README.md). What was
-settled there:
-
-- `CarouselView.weighted(flexWeights: [1])` leaves an unseen Tab stop and
-  ends too early; its other forms are compared under FL-864 and FL-865.
-- `animateToItem` over several slides stops short with frames of 25 ms or
-  more, and gets there with 8 to 20 ms; on iOS and macOS it gets there with
-  50 ms too (FL-865). `jumpTo` and swipes were
-  right with every frame length tried. The first runs had frames of 100 ms
-  and a swipe made in one step, and said more than is so.
-- On iOS the silent stop of [FL-855](../flutter-limitations.md#fl-855) is in a plain sideways scroll view and in
-  every `CarouselView` tried, and not in `PageView`. After Next, VoiceOver
-  went on from the button into the whole new slide in both passes of six
-  launches of each good example.
-- A text set from an index callback says every slide passed on the way
-  round.
-
-## 7. Assertions
+## 6. Assertions
 
 | Layer | Asserts |
 | --- | --- |
 | Widget | names, roles and groups; the buttons with Enter, Space and taps, round both ends; the position changed once a press; two quick presses; less motion; swipes at five widths, with a finger that moves and frames of 16 ms, and past both ends; a screen reader's scroll; a change of width on every slide; 200% text at 320 by 640, and that no slide cuts its text there at Android's sizes; one round of Tab on every slide; each defect; FL-861 to FL-865, each written to fail when Flutter fixes it |
 | Web | the page's groups; all that Chromium's tree has in the carousel, with the browser reporting a Mac and Linux (FL-304); no role description, with plain HTML as the control (FL-860); every write to the live region; the browser's focus after each key, each key shown to have arrived; Page Down and End at 200% text, and the element of the `CarouselView` that End moves (FL-866); each defect with a control |
 | Android, iOS | the same names, buttons, swipes, Tab and defects on the device |
-| VoiceOver on the web | Chromium only: Next slide with the carousel's name; the new position said on a turn; one slide read, as a named group; each bad example's defect, and that nothing of the page's is heard when `bad-no-stop` turns (below) |
+| VoiceOver on the web | Chromium only: Next slide with the carousel's name; the new position said on a turn; one slide read, as a named group; each bad example's defect; that nothing of the page's is heard when `bad-no-stop` turns, and that Previous slide is heard on the move after that (below) |
 
 iOS and Android: all passed, on Android also as on CI's emulator, 320 by 640
 with its animations off. Two runs before that had one failure each, with
@@ -219,8 +199,8 @@ missing, and not passed over, where the last phrase before the gap is a hint
 alone, the row before's included, that names its role. The walk is then
 incomplete. So is a step of which nothing at all was heard after the button's
 hint, and a walk that ends after three moves in a row on which nothing was
-heard. A control that is really silent there is so in all three attempts,
-and fails the recording.
+heard, or in `bad-no-stop` after its one. A control that is really silent
+there is so in all three attempts, and fails the recording.
 
 The step ends on "Slide 2 of 5", which VoiceOver's last phrase would not show
 again if the walk read it first. So the walk of the good examples goes back
@@ -240,14 +220,17 @@ turn.
 | `step` | "Slide 2 of 5"; in the page slide 2 alone, the position, and DOM focus on Next slide | nothing |
 | `walk`: one VO-Left, then VO-Right | "Previous slide button", "Next slide button", the position, the slide's name as a group, its text, its Save button, "Saved: none", and no other slide | "end of" the slide's and the carousel's group |
 | `turn` (`bad-no-stop`) | in the page, after five seconds in which nothing was done: a new position and a new slide, and focus still on Next slide. A slide that is not its position's is read again, half a second later or more, three times at most: a right page has that for some 11 ms as a turn begins. It is wrong if two readings in a row have it at the same position, or with the same slide; incomplete if no reading settles it | nothing: any page speech is wrong |
+| `walk` of `bad-no-stop`, after the `turn`: one VO-Left | "Previous slide button" | nothing |
 | `walk` of `bad-swipe-only` | the carousel's name, "Slide 1 of 5" and the slide, with no button before it | as `walk`, and before it the page's head: its title, the line and the defect under it, and the heading Example |
 | `walk` of `bad-dots-only` | the slide, with no position before it | as `walk` |
 | `walk` of `bad-tappable-slides` | "Slide 1 of 5", then the slide's text as one button | nothing |
 
-[The transcript](../evidence/C17/voiceover-web.md) (2026-12-25, Chromium only)
-passed, each of the six examples at its first attempt, 13 rows in all. It is
-the second recording. The first, the same day, passed too and heard the same in
-every row, but did not yet measure the time unread (below). Heard:
+These are 14 rows in all.
+[The transcript](../evidence/C17/voiceover-web.md) (2026-12-28, Chromium only)
+passed, each of the six examples at its first attempt. It is the third
+recording. The first two, on 2026-12-25, passed too and heard the same in every
+row they had. Neither had the `walk` of `bad-no-stop`, and the first did not yet
+measure the time unread (both below). Heard:
 
 - **Next slide given focus** (`next`, five examples): "Next slide button
   Recipes of the week group", in one phrase, and then the button's hint.
@@ -259,9 +242,11 @@ every row, but did not yet measure the time unread (below). Heard:
   of Recipes of the week group". In `bad-tappable-slides` it is one button
   with the slide's name and text.
 - **A turn by itself** (`turn`, `bad-no-stop`): nothing of the page's, while
-  slide 3 became slide 4, with at most 251 ms unread.
+  the slide went from 2 to 4, with at most 279 ms unread.
+- **The move after it** (`walk`, `bad-no-stop`): "Previous slide button", and
+  the button's hint late.
 
-The forms were written before both, from recordings of the nearest stops (F17's
+The forms were written before the first two, from recordings of the nearest stops (F17's
 and F18's named groups, C18's text, buttons and tappable card). They are now
 cut to what was heard, one for each stop. Any other is wrong until a recording
 shows it: an unnamed "group" or "end of group", the button and its group in two
@@ -283,9 +268,18 @@ row, since the same words again are not seen as new. And no notification may
 have been read from then on: one can take the place of words at any moment, 40
 ms after them too. In each of these cases the row is incomplete.
 
+None of this shows that the reading still worked: if VoiceOver's last phrase
+had stopped being handed on, it would look the same as silence. So after the
+turn one VO-Left goes to Previous slide (`walk`), and "Previous slide button"
+must be heard. If nothing is heard the row is incomplete, and the attempt is
+made again. No second move is made: after a stop that was not heard, VO-Right
+could read Next slide or a position, which the row does not allow, and what is
+wrong stays wrong. What is said late in the turn is still the turn's, and wrong,
+and the page, which goes on changing, is not read for this row.
+
 A record says all that its verdict rests on beside what was heard: for `turn`
 what the last read before it gave, and the time unread ("before it a hint, and
-then at most 251 ms unread"); for a row that is not right, how its last moves
+then at most 279 ms unread"); for a row that is not right, how its last moves
 went and where the attempt stopped. A transcript is judged again from that and
 nothing else (`judgeAgain`), and must give the same verdict in the same words.
 A finished `step` or `turn` with no page state, or a `turn` with no reading of
@@ -297,6 +291,82 @@ rests on.
 
 Apart from VoiceOver, the web test finds nothing written to the live region
 while the slides of `bad-no-stop` change.
+
+## 7. What the build found (Flutter 3.47.5)
+
+What each platform did, in the words of the
+[TalkBack](../evidence/C17/talkback-android.md),
+[VoiceOver on iOS](../evidence/C17/voiceover-ios.md) and
+[VoiceOver on the web](../evidence/C17/voiceover-web.md) transcripts:
+
+- **Android**: TalkBack said "Recipes of the week" on the carousel, "Next
+  slide / Button" and its hint on the button, only "Slide 2 of 5" after the
+  button's click action, and on the new slide "Herb omelette", its text and
+  "Save Herb omelette / Button" and its hint. After the click action in
+  `bad-dots-only` it said nothing, and after the text of the slide in
+  `bad-tappable-slides` it said "Double-tap to activate".
+- **iOS**: VoiceOver said "Next slide Button", "Slide 2 of 5" when it was
+  pressed, and going on from the button "Slide 2 of 5", "Herb omelette", its
+  text and "Save Herb omelette Button". In `good-material` and
+  `bad-tappable-slides` one move before the slide gave no speech (FL-855).
+  When Next was pressed in `bad-dots-only` nothing new was heard, and the
+  slide of `bad-tappable-slides` was read as plain text.
+- **Web** (Chromium): VoiceOver said "Next slide button Recipes of the week
+  group", "Slide 2 of 5" when it was pressed, and on the slide "Herb omelette
+  group", its text, "Save Herb omelette button" and "end of Herb omelette
+  group". It said "button" after the text of the slide in
+  `bad-tappable-slides`. While the slide of `bad-no-stop` changed by itself
+  nothing of the page's was heard.
+
+The questions, the runs and their output are in
+[docs/evidence/probes/c17](../evidence/probes/c17/README.md). What was
+settled there:
+
+- `CarouselView.weighted(flexWeights: [1])` leaves an unseen Tab stop and
+  ends too early; its other forms are compared under FL-864 and FL-865.
+- `animateToItem` over several slides stops short with frames of 25 ms or
+  more, and gets there with 8 to 20 ms; on iOS and macOS it gets there with
+  50 ms too (FL-865). `jumpTo` and swipes were
+  right with every frame length tried. The first runs had frames of 100 ms
+  and a swipe made in one step, and said more than is so.
+- On iOS the silent stop of [FL-855](../flutter-limitations.md#fl-855) is in a plain sideways scroll view and in
+  every `CarouselView` tried, and not in `PageView`. After Next, VoiceOver
+  went on from the button into the whole new slide in both passes of six
+  launches of each good example.
+- A text set from an index callback says every slide passed on the way
+  round.
+
+What differed from the plan, which is the first version of this spec and of
+the examples (2026-12-24):
+
+- `good-material` was an endless `CarouselView` (`infinite: true`), against a
+  fault that only the runs with frames of 100 ms and a swipe made in one step
+  had shown. With `jumpTo` it is not needed, and was taken out.
+- A slide's height was 176 put through the text scaler. On Android that cut
+  the text of `bad-tappable-slides` at font size 200%, so the height now
+  grows as the body text does.
+- The silent stop on iOS (FL-855) and what End does on the web (FL-866) were
+  not foreseen. Of C17's examples only those made of a `CarouselView` meet
+  them.
+
+No example was dropped: the six are those of the plan.
+
+Limitations found:
+
+- [FL-860](../flutter-limitations.md#fl-860): nothing can say "carousel" or
+  "slide".
+- [FL-861](../flutter-limitations.md#fl-861): the views do not say how many
+  slides there are, nor which one is shown.
+- [FL-862](../flutter-limitations.md#fl-862): `CarouselView` makes every slide
+  a control that does nothing, unless told not to.
+- [FL-863](../flutter-limitations.md#fl-863): `TabPageSelector` says "Tab 2 of
+  5", and its dots say nothing.
+- [FL-864](../flutter-limitations.md#fl-864): Tab stops on the button of a
+  slide that is not shown, in `CarouselView.weighted(flexWeights: [1])`.
+- [FL-865](../flutter-limitations.md#fl-865): in the same view `animateToItem`
+  over several slides can stop short.
+- [FL-866](../flutter-limitations.md#fl-866): on the web the first End from a
+  slide can move the element of a `CarouselView` and not the page.
 
 ## 8. Not yet covered
 
