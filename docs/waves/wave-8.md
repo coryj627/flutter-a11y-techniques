@@ -231,6 +231,9 @@ No dependency changed.
 - C03 on iOS: `testBadAppAlsoFollowsIsFollowedOnceOffTheWeb` (on 288). The
   cause is not known. It was the first tap on a simulator that had just started,
   and the link was never drawn pressed.
+- I04 on iOS: `testAPageWideFActsWhereverFocusIsAndTypesInTheNote` (on 289). One
+  letter of five did not reach the note, nor the page's shortcut for it
+  (`docs/evidence/probes/ios-lost-input/`).
 - V03 on Android: "NO_WINDOW_FOCUS", nine tests and then four after the
   script's own restart of the emulator (on 279).
 - The device lock's own test,
@@ -242,6 +245,9 @@ No dependency changed.
 - Android shard 2 of 4 was stopped at the 60 minutes its tests may take, with
   no test failing (on 286). It needs 51 to 58 with this batch's classes, 75 in
   all. 286 makes it five shards; the slowest should take about 47.
+- iPhone shard 1 of 4 was stopped at its job's 120 minutes (on 289, the run with
+  I04's lost key), with 176 of 192 tests done. The same tests took 105 minutes
+  and 89 in the run before it, so the runner was slow. 291 allows 140.
 
 The first tap on a simulator that has just started can be lost. In eight failed
 shards' logs, 3 of 7,584 taps and keys waited more than 5 seconds to be sent.
@@ -294,8 +300,9 @@ For the native tests:
   about 1,000 taps, and in the probe 1 of 600 was lost. C14 and I16 each open
   the example again once. I15 lost one the same way and has nothing, nor have
   C01, C04 and S11, whose lost taps were not looked at.
-- The iPhone shards' jobs take 90 to 109 minutes of the 120 they may. Look at
-  this before the next batch adds its classes.
+- The iPhone shards' jobs take 90 to 109 minutes, and one was stopped at 120
+  (above). 291 gives them 140. Look at this before the next batch adds its
+  classes.
 - C04, C12, C18, C26, S08, S09 and S10 use C03's iOS walk, as C03 does, and do
   not check for two neighbouring stops that sound the same. Only C27 does.
 

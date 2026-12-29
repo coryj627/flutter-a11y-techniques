@@ -143,6 +143,17 @@ thrown away before the first test might help; it has not been tried.
 S11's lost tap in run 50986061307 came in the middle of its shard with no wait,
 as I15's did. Its recording was not looked at.
 
+## I04's lost key
+
+On 2026-12-29, in run 52471146260, the f of "leafy" did not reach the note of
+I04's `good-turn-off` (`ci_i04_key.txt`). The l, e and a before it and the y
+after it did, so focus was on the note throughout. The page's shortcut for f did
+not run either: the test's check that the favourites were unchanged passed. The
+test sends an f only once, since a second could undo what a first had done. The
+shard was stopped at its time limit, so it kept no recording, and where the key
+was lost is not known. The test's own notes tell of letters lost the same way on
+the local simulator.
+
 ## Not known
 
 - **Why the page leaves the semantics tree for one update** while the
