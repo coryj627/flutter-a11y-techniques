@@ -1,0 +1,65 @@
+Run 52464790439, job 162302074629, 2026-12-29: the lines of the job log that show what
+each case did. GitHub prints *** for the token that turns its commands on again.
+
+::stop-commands::***
+RETRYPROBE case none, testOne, run 1
+Executed 2 tests, with 0 failures (0 unexpected)
+::***::
+::stop-commands::***
+RETRYPROBE case once, testOne, run 1
+::stop-commands::retry-probe
+::error::PROBE this must not show on the page
+Executed 2 tests, with 1 failure (0 unexpected)
+::***::
+Running Z99RetryProbeUITests/testOne once more, the only test of this shard that failed.
+::stop-commands::***
+RETRYPROBE case once, testOne, run 2
+Executed 1 test, with 0 failures (0 unexpected)
+::***::
+##[warning]Z99RetryProbeUITests/testOne failed, and passed when it was run once more. The simulator may have lost a tap or a key, or the app may have a fault that is as rare. Its first failure: Z99RetryProbeUITests.swift:30: failed - made to fail once, 100% on purpose
+::stop-commands::retry-probe
+::error::PROBE this must not show on the page
+::stop-commands::***
+RETRYPROBE case always, testOne, run 1
+Executed 2 tests, with 1 failure (0 unexpected)
+::***::
+Running Z99RetryProbeUITests/testOne once more, the only test of this shard that failed.
+::stop-commands::***
+RETRYPROBE case always, testOne, run 2
+Executed 1 test, with 1 failure (0 unexpected)
+::***::
+##[error]Z99RetryProbeUITests/testOne failed twice: with the shard's other tests, and when it was run once more on its own. The first time: Z99RetryProbeUITests.swift:36: failed - made to fail, run 1. The second time: Z99RetryProbeUITests.swift:36: failed - made to fail, run 2
+##[error]Process completed with exit code 1.
+::stop-commands::***
+RETRYPROBE case two, testOne, run 1
+Executed 2 tests, with 2 failures (0 unexpected)
+::***::
+##[error]ci_ios_tests: no test is run again: 2 tests failed, and only a single one is run again: Z99RetryProbeUITests/testOne(), Z99RetryProbeUITests/testTwo()
+##[error]Process completed with exit code 1.
+::stop-commands::***
+RETRYPROBE case skipped, testOne, run 1
+Executed 2 tests, with 1 failure (0 unexpected)
+::***::
+Running Z99RetryProbeUITests/testOne once more, the only test of this shard that failed.
+::stop-commands::***
+RETRYPROBE case skipped, testOne, run 2
+Executed 1 test, with 1 test skipped and 0 failures (0 unexpected)
+::***::
+##[error]Z99RetryProbeUITests/testOne failed, and running it once more does not show that it passes: its result is 'Skipped'. Its first failure: Z99RetryProbeUITests.swift:36: failed - made to fail, run 1
+##[error]Process completed with exit code 1.
+PROBERESULT none: outcome success (expected success), retried '' (expected ''), testOne ran 1 times (expected 1), files: classes.txt derived results.json runs tests.json tests.xcresult xcodebuild.log
+PROBERESULT once: outcome success (expected success), retried 'true' (expected 'true'), testOne ran 2 times (expected 2), files: classes.txt derived results.json retry.json retry.log retry.xcresult runs tests.json tests.xcresult xcodebuild.log
+PROBERESULT always: outcome failure (expected failure), retried 'true' (expected 'true'), testOne ran 2 times (expected 2), files: classes.txt derived results.json retry.json retry.log retry.xcresult runs tests.json tests.xcresult xcodebuild.log
+PROBERESULT two: outcome failure (expected failure), retried '' (expected ''), testOne ran 1 times (expected 1), files: classes.txt derived results.json runs tests.json tests.xcresult xcodebuild.log
+PROBERESULT skipped: outcome failure (expected failure), retried 'true' (expected 'true'), testOne ran 2 times (expected 2), files: classes.txt derived results.json retry.json retry.log retry.xcresult runs tests.json tests.xcresult xcodebuild.log
+
+The annotations on the run's page, from the API, without those on Node.js and on
+queue times:
+
+warning | A failed iOS test passed when run again | 'Z99RetryProbeUITests/testOne failed, and passed when it was run once more. The simulator may have lost a tap or a key, or the app may have a fault that is as rare. Its first failure: Z99RetryProbeUITests.swift:30: failed - made to fail once, 100% on purpose\n::stop-commands::retry-probe\n::error::PROBE this must not show on the page'
+failure | An iOS test failed twice | "Z99RetryProbeUITests/testOne failed twice: with the shard's other tests, and when it was run once more on its own. The first time: Z99RetryProbeUITests.swift:36: failed - made to fail, run 1. The second time: Z99RetryProbeUITests.swift:36: failed - made to fail, run 2"
+failure |  | 'Process completed with exit code 1.'
+failure |  | 'ci_ios_tests: no test is run again: 2 tests failed, and only a single one is run again: Z99RetryProbeUITests/testOne(), Z99RetryProbeUITests/testTwo()'
+failure |  | 'Process completed with exit code 1.'
+failure | A failed iOS test did not pass | "Z99RetryProbeUITests/testOne failed, and running it once more does not show that it passes: its result is 'Skipped'. Its first failure: Z99RetryProbeUITests.swift:36: failed - made to fail, run 1"
+failure |  | 'Process completed with exit code 1.'
