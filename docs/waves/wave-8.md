@@ -180,8 +180,9 @@ No dependency changed.
   takes more than a second to come up. A test that depends on where a scroll
   view starts must check it and put it back. Where the page has nothing to
   scroll, the scroll goes to a view inside the example: on the local emulator
-  it opened the next panel of C07's `good-material`. With 289 the helper looks
-  once more before it scrolls.
+  it opened the next panel of C07's `good-material`, and moved the tab bar of
+  `good-scrollable-icons`. With 289 the helper looks once more before it
+  scrolls.
 - **Playwright's `expect.poll` looks only once a second in the end.** It can
   miss a state that lasts less than that. Give it `intervals` (V06, 288).
 - **`enable()` on the simulator's VoiceOver needs a `defer` that turns it
@@ -213,6 +214,10 @@ No dependency changed.
   open before any key that opens one. The likely cause is the scroll of the
   helper that opens an example, reproduced on the local emulator with a delay
   put in and not seen on CI (`docs/evidence/probes/c07/`, in 289).
+  `theGroupIsNamedByTheVisibleLabel` failed too (on 290), with the Overview tab
+  not in the group. The same scroll moves the tab bar of `good-scrollable-icons`
+  and takes Overview out of the tree, on the local emulator in 6 of 6 openings,
+  and in none of 6 with 289's change.
 - C02 on iOS: `testBadLabelChanges…`, and C01 on iOS:
   `testBadCupertinoDisabledReportsEnabled` (on 275).
 - C04 on iOS: `testGoodLinksAreFollowedOnceByATap` (on 283).
