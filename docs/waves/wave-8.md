@@ -179,9 +179,9 @@ No dependency changed.
 - **`openExample` on Android can scroll the example itself**, when its title
   takes more than a second to come up. A test that depends on where a scroll
   view starts must check it and put it back. Where the page has nothing to
-  scroll, the scroll goes to a view inside the example: in C07's
-  `good-material` it opened the next panel (on 289). The helper now looks once
-  more before it scrolls (289).
+  scroll, the scroll goes to a view inside the example: on the local emulator
+  it opened the next panel of C07's `good-material`. With 289 the helper looks
+  once more before it scrolls.
 - **Playwright's `expect.poll` looks only once a second in the end.** It can
   miss a state that lasts less than that. Give it `intervals` (V06, 288).
 - **`enable()` on the simulator's VoiceOver needs a `defer` that turns it
@@ -209,8 +209,10 @@ No dependency changed.
 - C14 on Android: `tabStaysInTheOpenMenu` (on 274). Fixed by 277.
 - C07 on Android: `tabStopsAndArrowKeys` (on 280). 284 fixes the likely
   cause, a key sent before the last one's move was seen. CI's log shows no
-  keys, so this is not proved. It failed again on 289, for another reason: the
-  helper that opens an example had scrolled to the next panel.
+  keys, so this is not proved. It failed again on 289, with the second panel
+  open before any key that opens one. The likely cause is the scroll of the
+  helper that opens an example, reproduced on the local emulator with a delay
+  put in and not seen on CI (`docs/evidence/probes/c07/`, in 289).
 - C02 on iOS: `testBadLabelChanges…`, and C01 on iOS:
   `testBadCupertinoDisabledReportsEnabled` (on 275).
 - C04 on iOS: `testGoodLinksAreFollowedOnceByATap` (on 283).
