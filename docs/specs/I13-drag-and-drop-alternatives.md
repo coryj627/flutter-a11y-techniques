@@ -105,6 +105,13 @@ with no name ([FL-811](../flutter-limitations.md#fl-811)). A row of a radio
 button, a text and a handle is one node: name, role, state and actions. A tap
 on the name is a `GestureDetector` that adds nothing to the tree.
 
+**The radio buttons have no `TestId`.** A `TestId` is a `MergeSemantics`,
+which in a reorderable list makes a node of its own and leaves the list's
+actions on one with no name (FL-811); round the radio button alone it would
+be an identifier inside the row's one control (FL-007). In `good-widgets`,
+which has no reorderable list, neither applies; the tests find the radio
+buttons of all three examples by role and name.
+
 **R6 is met by the buttons, not by the lists' own actions.** After the list's
 Move down action, which TalkBack's actions menu offers, is performed on the
 trail with TalkBack's focus, the new place is announced, but the row's node is

@@ -11,6 +11,9 @@
 // there, read from the line "Showing: ..." on the screen, or by the count
 // of the panel's button. Space is never pressed where focus could be on the
 // screen's Back.
+//
+// XCUITest cannot read traits, so that a panel's heading, or the one element
+// of bad-panel-merged, is a heading is checked in the VoiceOver walk.
 import XCTest
 
 final class C07TabsUITests: XCTestCase, CountedTechniqueUITest {

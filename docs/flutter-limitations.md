@@ -167,7 +167,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-302](#fl-302) | On iOS VoiceOver is not told a screen's title when it opens: its cursor goes to the screen's first control | iOS | Confirmed |
 | [FL-303](#fl-303) | `CupertinoNavigationBarBackButton` is two buttons: the one that takes the tap has no name | All | Confirmed |
 | [FL-304](#fl-304) | On the web a route is a generic element with no role, described by its title only where a node names the route, which `AppBar` does not when `navigator.platform` reports a Mac | Web (Chromium) | Confirmed |
-| [FL-305](#fl-305) | On Android a screen that changes inside one route, such as a `NavigationBar`'s destinations, keeps the pane title of the first | Android | Observed |
+| [FL-305](#fl-305) | On Android a screen that changes inside one route, such as a `NavigationBar`'s destinations, keeps the pane title of the first | Android | Confirmed |
 | [FL-310](#fl-310) | On iOS a list made with the list roles is a container of no particular kind, where a native list is a table or a collection view of cells; nothing gives it a list's type, and VoiceOver says nothing about it | iOS | Confirmed |
 | [FL-311](#fl-311) | On Android a list made with `SemanticsRole.list` says "In list" and "Out of list", but not how many items it has or where an item is | Android | Confirmed |
 | [FL-312](#fl-312) | On the web a scrolling list (`ListView`, `SliverList`) is not a list, and the list role cannot be put round one | Web | Confirmed |
@@ -330,7 +330,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-821](#fl-821) | A scroll key goes only to the nearest scroll view round the focused control, whichever way that one scrolls, and is used up there even when it moves nothing | Android, iOS, Web | Confirmed |
 | [FL-822](#fl-822) | On iOS a tap on the track of a `Scrollbar` or a `CupertinoScrollbar` moves nothing | iOS | Confirmed |
 | [FL-823](#fl-823) | On iOS, VoiceOver's move forward through XCTest leaves out what is wholly out of view in a Flutter scroll view | iOS | Observed |
-| [FL-824](#fl-824) | Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text | iOS | Not verified |
+| [FL-824](#fl-824) | Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text | iOS | Confirmed (source read); its effect not measured |
 | [FL-825](#fl-825) | On the web a control cut by the edge of its scroll view has an element only as wide as the part in sight, so its text wraps in it, hangs out below, and takes the clicks meant for what is under it | Web | Observed |
 | [FL-826](#fl-826) | Tab scrolls only towards the end and Shift+Tab only towards the start, so in a view that was scrolled away from focus they leave the next control with focus out of sight | Android, iOS, Web | Confirmed |
 | [FL-827](#fl-827) | In Chromium, when VoiceOver reads the text of a scroll view that holds no control, keyboard focus goes to the page's body; with focus put there by script and VoiceOver off, no key scrolls until the next Tab | Web | Observed |
@@ -5854,8 +5854,10 @@ yet), **Fixed in x.y** (verified on that version).
 
 **On Android a screen that changes inside one route, such as a `NavigationBar`'s destinations, keeps the pane title of the first.**
 
-- Status: Observed, Flutter 3.47.5, Android 17: the S06 probe (p10,
-  `android-tree.txt`); no test in the repo. Framework source read:
+- Status: Confirmed, Flutter 3.47.5, Android 17: the S06 probe (p10,
+  `android-tree.txt`), and asserted by I15's Android test
+  `eachScreenInTheTreesOrder`, which expects the pane title "Home" on every
+  screen and fails when it follows the destination. Framework source read:
   Android's engine sets the pane title only when the routes on the
   screen change (`AccessibilityBridge.java`, the route check before
   `onWindowNameChange`), not when the name of the shown route changes.
@@ -12756,6 +12758,7 @@ yet), **Fixed in x.y** (verified on that version).
   actions written by hand round it were not tried.
 - Reproduce: `/t/I07/bad-stuck-step`; `Slider(min: 20, max: 330, ...)` and
   one swipe up.
+- Upstream issue: not searched yet (D25).
 
 ## FL-810
 
@@ -13267,7 +13270,8 @@ yet), **Fixed in x.y** (verified on that version).
 
 **Apple's Full Keyboard Access has nothing to stop on in a Flutter scroll view that holds only text.**
 
-- Status: Not verified. Read, not run: the engine's
+- Status: Confirmed (source read), Flutter 3.47.5; its effect not measured.
+  Read, not run: the engine's
   `SemanticsObject+UIFocusSystem.mm` gives iOS an item that can take focus
   for a node that has a tap action and is not hidden (`canBecomeFocused`),
   and none for a scroll view (`FlutterSemanticsScrollView` answers no); and
@@ -13691,7 +13695,8 @@ yet), **Fixed in x.y** (verified on that version).
   (`TabBar`: p01, p08; `NavigationBar`: p10). For `TabBar` asserted by C07's
   widget tests ("Tab stops on each tab, then in the panel; the arrow keys
   move without opening; Home and End do nothing", as Android and as iOS),
-  `web_tests/c07_tabs.spec.js`, `C07TabsTest.tabStopsAndArrowKeys` and
+  `web_tests/c07_tabs.spec.js`, the four Android tests
+  `C07TabsTest.tabStopsAndArrowKeysIn...` and
   `C07TabsUITests.testTabStopsAndArrowKeys`. For `NavigationBar` asserted by
   I15's widget tests ("keyboard", as Android and as iOS),
   `web_tests/i15_navigation_structure.spec.js` ("keyboard"),
@@ -13817,16 +13822,17 @@ yet), **Fixed in x.y** (verified on that version).
   a device. Asserted by `C07TabsUITests.testVoiceOverSpeech`
   (`good-scrollable-icons`), and by the VoiceOver walks of V14
   (`good-notice-below`, `bad-notice-over-list`), S08 (`bad-lazy-list`),
-  V06 (`bad-scroll-row`) and I14 (all six examples).
+  V06 (`bad-scroll-row`), I14 (all six examples) and C17 (`good-material`,
+  `bad-tappable-slides`).
 - What happens: a `TabBar(isScrollable: true)` with more tabs than fit has
   one stop with no speech between the group's name and the first tab
   (`docs/evidence/C07/voiceover-ios.md`). With tabs that fit
   (`good-material`) there is none. The same stop is before a `ListView`
   that scrolls (S08), a sideways `SingleChildScrollView` (V06) and an
-  upright one taller than its box (V14). C17's probe, not merged yet, heard
-  it before a plain sideways `SingleChildScrollView` and before a
-  `CarouselView`, finite and endless, and heard none before a `PageView`,
-  in a plain fixture and in C17's `good-widgets`.
+  upright one taller than its box (V14). C17's probe heard it before a plain
+  sideways `SingleChildScrollView` and before a `CarouselView`, finite and
+  endless, and heard none before a `PageView`, in a plain fixture and in
+  C17's `good-widgets`.
 - What the engine's source says (`FlutterSemanticsScrollView.mm`,
   `isAccessibilityElement`): while VoiceOver runs, a scroll view is an
   element only if it has a label; otherwise it is one when its content is

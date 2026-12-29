@@ -76,7 +76,7 @@ final class F17SegmentedControlUITests: XCTestCase, TechniqueUITest {
 
   // Each segment chosen one at a time, or several at once: a button,
   // selected or not, with no value. No radio button on iOS (FL-047), and no
-  // position ("1 of 4", FL-683). bad-icons-unnamed's have no label (its
+  // position ("1 of 4", FL-680). bad-icons-unnamed's have no label (its
   // defect). bad-toggle-buttons' are switches, value 0 or 1 (FL-035), the
   // role of a choice that can be one of several (its defect).
   func testEachSegmentHasItsRoleNameAndState() {

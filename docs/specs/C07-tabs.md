@@ -367,4 +367,5 @@ row that scrolls gets early focus) and Switch Control. iOS's Full Keyboard
 Access, which takes no key from XCUITest in the simulator (I01's probe).
 VoiceOver's own double tap on iOS. TalkBack on a count given as the value.
 TalkBack's own swipes, and so whether one past a panel's end opens the next
-tab: the probe's swipes did not move its focus. Right-to-left.
+tab: the probe's swipes did not move its focus. VoiceOver on the web in
+WebKit or Safari: heard in Chromium only. Right-to-left.

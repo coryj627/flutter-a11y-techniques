@@ -1,0 +1,32 @@
+I16's lost tap on CI: the button "Open the shop" of good-material, frame by frame.
+
+From the screen recording in the artifact ios-test-results-4 of run 52347231973
+(2026-12-28, macos-latest, attempt 1), test
+I16BreadcrumbUITests.testTabStopsOnEachCrumbAndEnterAndSpaceOpenIt. The times are
+the recording's own. The number is the mean grey level (0 to 255) of the 440 by
+112 pixels of the button. The simulator records a frame only when the screen
+changes, so no frame means no change.
+
+# the tap that opened nothing
+   6.303 s   106.4
+   6.322 s   106.3
+   6.340 s   106.1
+   6.353 s   106.1
+   8.155 s   106.1
+   8.175 s   111.2
+   8.188 s   116.2
+   8.203 s   117.0
+   8.222 s   114.5
+   8.250 s   108.1
+   8.277 s   106.1
+   8.282 s   106.1
+   8.343 s   106.1
+  12.352 s   106.1
+# the next tap, which opened the shop
+  39.213 s   106.1
+  39.235 s   178.5
+  39.237 s   178.5
+  39.243 s   178.5
+  39.247 s   178.5
+  39.255 s   245.8
+  39.277 s   245.8
