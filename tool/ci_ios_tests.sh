@@ -14,7 +14,7 @@
 # (docs/evidence/probes/ios-lost-input/README.md) or a modifier key
 # (docs/evidence/probes/ios-modifiers/README.md): XCUITest sends it and the
 # app never acts on it. A full run makes about 1,000 taps, and in each of the
-# eight shards that ended failed from 2026-12-20 to 29 exactly one test had
+# 15 shards whose tests failed from 2026-12-20 to 29 exactly one test had
 # failed. So when one test of the shard failed, and nothing else is wrong with
 # the run, that test is run once more on its own, and the shard passes if it
 # passes then (D33 in docs/requirements.md). An app fault as rare as the lost
