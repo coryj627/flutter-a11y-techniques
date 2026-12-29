@@ -1,8 +1,10 @@
 // L4 on web for C17 Carousel: what VoiceOver on macOS says on Next slide,
 // given DOM focus; what it says after its own activation (VO-Space) of it;
 // and what a walk from there reads: one slide, as a group named by its
-// title. The walk, its rows and their forms are in c17_vo_walks.js, run with
-// stand-ins by tool/test_voiceover_web_c17.py.
+// title. In bad-no-stop, that nothing is said as the slide changes by itself,
+// and that VoiceOver is still heard after that. The walk, its rows and their
+// forms are in c17_vo_walks.js, run with stand-ins by
+// tool/test_voiceover_web_c17.py.
 //
 // Needs Guidepup's setup and macOS automation permissions on the machine.
 // Run through `python3 tool/voiceover_web.py C17`, which also writes the
