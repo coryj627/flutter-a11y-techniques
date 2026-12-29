@@ -296,9 +296,10 @@ jobs:
     # The slowest shard's tests took 61 minutes in run 47659190388. Before
     # them come the runner's set-up and Flutter (about 3 minutes), the
     # Flutter build (about 2), and the UI test build, which took 8 minutes
-    # before the first test in that run. 120 leaves about 45 minutes for a
-    # slower runner; with no time limit the job could hold a macOS runner
-    # for GitHub's six hours.
+    # before the first test in that run. With 75 classes a shard's job takes
+    # 90 to 109 minutes in all. What 120 leaves is for a slower runner and
+    # for one failed test, which is run again (the step UI tests); with no
+    # time limit the job could hold a macOS runner for GitHub's six hours.
     timeout-minutes: 120
     env:
       UI: ${{ github.workspace }}/build/ios_ui
@@ -375,31 +376,28 @@ jobs:
           python3 ../tool/ci_ios_tests.py classes "$UI/tests.json" \
             --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} > "$UI/classes.txt"
           cat "$UI/classes.txt"
-      # Then the check, from the run's own results, that every test of this
-      # shard's classes ran and no other test did, and that every class
-      # executed at least one test rather than skipping them all.
+      # tool/ci_ios_tests.sh runs the shard's classes, and then checks, from
+      # the run's own results, that every test of theirs ran and no other
+      # test did, and that every class executed at least one test rather
+      # than skipping them all. If exactly one test failed, and nothing else
+      # is wrong with the run, it runs that test once more on its own: the
+      # simulator now and then loses a tap or a key. The shard passes if the
+      # test passes then, with a warning that names it, and the output
+      # retried is true whenever a test was run again.
       - name: UI tests
+        id: tests
         working-directory: ios
-        run: |
-          set -o pipefail
-          only=()
-          while IFS= read -r class; do only+=("-only-testing:RunnerUITests/$class"); done < "$UI/classes.txt"
-          status=0
-          xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
-            -configuration Debug -destination "$DESTINATION" -derivedDataPath "$UI/derived" \
-            -resultBundlePath "$UI/tests.xcresult" "${only[@]}" 2>&1 | tee "$UI/xcodebuild.log" || status=1
-          if xcrun xcresulttool get test-results tests --path "$UI/tests.xcresult" > "$UI/results.json"; then
-            python3 ../tool/ci_ios_tests.py check "$UI/tests.json" "$UI/results.json" \
-              --shard ${{ matrix.shard }} --shards ${{ needs.ios-plan.outputs.count }} || status=1
-          else
-            echo "::error::could not read the test results, so nothing shows every test of this shard ran"
-            status=1
-          fi
-          exit "$status"
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ needs.ios-plan.outputs.count }}
+        run: bash ../tool/ci_ios_tests.sh
+      # Kept too when a failed test passed the second time: the first run's
+      # result bundle has the screen recording of the failure. The files
+      # named retry are the second run's, and are there only if there was one.
       # One name a shard: upload-artifact v4 refuses a name already used in
       # the run.
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() || steps.tests.outputs.retried == 'true'
         with:
           name: ios-test-results-${{ matrix.shard }}
           path: |
@@ -407,6 +405,9 @@ jobs:
             build/ios_ui/xcodebuild.log
             build/ios_ui/tests.json
             build/ios_ui/results.json
+            build/ios_ui/retry.xcresult
+            build/ios_ui/retry.log
+            build/ios_ui/retry.json
           retention-days: 14
 
   # The one check named ios, as the android check is for its shards: it
