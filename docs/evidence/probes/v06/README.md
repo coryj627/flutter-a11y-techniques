@@ -164,6 +164,183 @@ scrollable (its axis and its room to scroll).
   Home without "current item", another cell's value, and the move back
   reading another cell, another row's place, or the right words at
   another position.
+  That was the judge until 2026-12-24. The table now has two buttons
+  after it, so no walk ends at the table: `TABLE_END` and the move-back
+  cases are gone, the case of another cell's value is tested on the
+  expected list and not in the replay, and in the replay the table's
+  walk, which has no buttons, judges wrong in both browsers; every other
+  walk is complete. The committed recording, of
+  2026-12-28 (`docs/evidence/V06/voiceover-web.md`), read "Scroll left
+  button" and "Scroll right button" after "end of table" in both browsers.
+- **The first web recording of the presses** (2026-12-25, 11:00 to 11:08,
+  made by the principal at cfa5678c; kept as
+  `web-voiceover-buttons-first-recording.md`): FAIL, 1 failed and 17
+  passed. In both browsers, at the first try, VoiceOver's own activation
+  of "Scroll right" took the table from its left end to its right, and
+  that of "Scroll left" took it back, one click each, on that button;
+  VoiceOver said nothing after either. What failed is
+  `good-navigation-by-width` in WebKit: its three walks read stop 1, stop
+  5 and stop 6 as an empty phrase, one each. The first two were
+  incomplete. In the third the empty stop was the last but one, and the
+  end witness's move back read "Search tab, 2 of 3" there, in its place;
+  compared with the empty phrase of the walk, that was judged wrong for
+  good. The page is right. The judge now calls such a walk incomplete
+  (`witnessBackHolds`). Judged again by it, the third walk is incomplete
+  too, and the run still fails: no walk of that example was complete.
+  Eight walks of the run read a stop as an empty phrase, all in WebKit; one
+  had in the recording of that morning. Why is not known.
+- **The web recording of 2026-12-25, 13:20**: no transcript. Its walks
+  waited for VoiceOver's help too. On `good-scrolling-table` in Chromium
+  one read of VoiceOver's last phrase failed, and closing the browser then
+  hung until the run was given up. Every call has had an end of its own
+  since (`web_tests/vo/v06_vo_session.js`).
+- **The web recording of 2026-12-25, 16:30 to 16:48** (made by the
+  principal at 4a545475; kept as
+  `voiceover-web-2026-12-25-fail.md.txt`): FAIL, 3 failed and 15 passed.
+  It is the first complete recording whose walks wait for VoiceOver's help,
+  or for a limit.
+  - `good-scrolling-table`, both browsers: after "table 4 columns, 3
+    rows" VoiceOver said, as a phrase of its own, "To navigate the cells
+    within this table press @VOModifier(), and then Up Arrow, Down Arrow,
+    Left Arrow, or Right Arrow." It is VoiceOver's help for a table, the
+    placeholder as it was said, and no text of the page. The judge took it
+    for the page's words, so the walk was wrong and no press was made.
+    That sentence is now shown as help, there only (`TABLE_HELP`).
+  - `bad-scroll-row`, Chromium: every stop was read in its place, then "end
+    of group", and nothing new on two more moves. The move back read Back,
+    where the walk had started, and the move forward the title. The walk
+    was judged wrong. The next two commits called such a walk incomplete
+    (`lostCursor`), and since the trial below `closesAtStart` closes it. In
+    WebKit, and in Chromium in the
+    recording of that morning, no "end of group" was read there and the
+    move back read "Low salt".
+- **Which nodes the scrolled row replaces** (`web_scroll_nodes.mjs.txt`;
+  log `web_scroll_nodes.txt`): none, in headless Chromium and WebKit. Each
+  tag of `bad-scroll-row` brought into view in the page, as far as its
+  scroll view goes, and the row scrolled with the wheel: only styles
+  changed. The one text that was replaced is Back's, as Back takes focus,
+  and DOM focus, read once after the last step, was on Back. This was
+  without VoiceOver: neither the nodes nor the focus were watched during a
+  walk. Nothing seen here points to a rebuilt row; why VoiceOver's cursor
+  went back to Back is not known.
+- **The trial of 2026-12-25, 17:55 to 18:02** (`bad-scroll-row` and
+  `good-scrolling-table` only; made by the principal at 3e38dcec; kept as
+  `voiceover-web-2026-12-25-trial.md.txt`): FAIL, 1 failed and 3 passed.
+  - `bad-scroll-row`, Chromium: its three walks each read every stop in
+    its place, then "end of group", and the move back read Back, where the
+    walk had started. In the first walk, as at 16:30, two silent moves
+    came between; in the other two the walk turned straight from "end of
+    group" (that commit did so after a lost cursor). With the walk of
+    16:30 that is all four Chromium walks of these two recordings.
+    In the two Chromium walks recorded before them, and in the WebKit walks
+    of all these recordings, it was not read and the move back read "Low salt". In none of the other
+    examples did a move back go to the start. "End of group" was read at the
+    page's own bounds, not the row's. Why is not known. Making the walk
+    again does not help, so in Chromium on this example alone there is a
+    new rule (`closesAtStart`, from 5c3201a9 on): such a walk is complete
+    where VoiceOver was live, which "end of group" at a new place and then
+    Back and the title at theirs show, and where the page's whole snapshot
+    is the expected one before the walk and after it, with nothing after
+    the row. These four walks had no snapshot read. The turned walk is
+    gone.
+  - `good-scrolling-table`: complete at the first walk in both browsers,
+    and each press right: the button read as a button, and the table at
+    its other end some five seconds after the press, with nothing new
+    heard.
+- **The web recording of 2026-12-28, 13:58 to 14:15** (all nine examples
+  in both browsers; kept as `voiceover-web-2026-12-28-fail.md.txt`): FAIL,
+  1 failed and 17 passed. Each of the 17 was complete at its first walk,
+  and every press on the table's buttons was right in both browsers.
+  - `good-navigation-by-width`, Chromium: every stop was read in its place,
+    the last as "Profile tab, 3 of 3" at 230, 383, 326, 463. One more move
+    on read "Profile tab, group, 3 of 3" at the same place, and the two
+    moves after it nothing new. The move back then read "Search tab, 2 of
+    3" and the move forward "Profile tab, 3 of 3", each in its place. So
+    the cursor had not left the last tab. The judge took the words for one
+    stop more, and the walk was wrong. Why VoiceOver says them is not
+    known. In WebKit the walk ended at "Profile tab, 3 of 3". In the
+    Chromium walks of this example recorded before, this wording was not
+    heard: they ended at the last tab, or with "end of group" after it.
+  - What changed in the judge (`tabAgain`): such a last stop is taken off
+    before the walk is judged. It stays in the rows as heard, and the
+    walk's reason says "then the last tab said again as "Profile tab,
+    group, 3 of 3", recorded, not judged". This holds only straight after
+    the example's last expected stop, where that is a tab, in that
+    wording, at the same place, with no other words on its move and
+    nothing after it, and with the end witness above. Where all of that
+    holds but a capture was lost (no words heard on a side of the end
+    witness, in its place; a read lost before those words; a stop read as
+    an empty phrase), or a notification was read, the walk is now
+    incomplete, and is walked again. Before, those words alone made it
+    wrong. Any other walk is judged as before. So is one where VoiceOver
+    joins those words and a notification in one phrase: the phrase is
+    withheld whole, and the walk is incomplete. (Notifications that only
+    the help tells of are two points down.) Judged again from its rows,
+    the walk of this recording is complete.
+  - The recording made after that change, at 16:20 the same day, is the
+    committed transcript (`docs/evidence/V06/voiceover-web.md`): PASS, 18
+    passed. These words were not heard in it. In Chromium this example's
+    walk ended with "end of group", in WebKit at "Profile tab, 3 of 3".
+  - The words count each time they are heard. The recording has them once,
+    and no words on the two moves after them. (Its rows do not show whether
+    help came alone on those moves.) Heard again on a later move, they are
+    one more stop in the rows, and the walk is wrong. It is wrong too where
+    they are heard twice on one move, where the tab's plain words come on
+    that move too, before them or after, or where they come again on the
+    move back. A phrase that only still stands is not heard again. Nor are
+    the words that VoiceOver's help follows on the same move, alone or
+    joined to them: the walk is complete. Three cases cannot be told apart
+    from words said again, and the walk is wrong for them too: on one move
+    they are read a second time in a phrase with help (only the words
+    alone, and then the same with help after them, are taken as heard
+    once); the words still stand from the move before and now have help
+    with them; or a later move brings new help and no words. The last is a
+    lost read in the rows.
+  - What changed for notifications, at every stop of every example:
+    VoiceOver's help can be the only thing that tells of one ("To open the
+    notifications menu, press Control-Option-N."). Where such help came
+    alone, with words of the page, or with a notification's own words that
+    stood from before the first move, the walk dropped it: no stop had
+    anything of it, and the walk could be complete. (On the two moves of
+    the end witness, help that came with no words was in the end row before
+    too, and left the walk incomplete.) Now the fixed words stand in the
+    row, after the page's own words, and a walk that would be complete is
+    incomplete. Where the move went nowhere they are with the stop before
+    it, or, before the first stop, an unresolved read. They make no wrong
+    walk better: two such moves in a row are still the end. Rows recorded
+    before this change cannot show whether such help was heard.
+  - The starts before it that day, from 11:02 to 12:48, gave no recording:
+    at the first VoiceOver did not start, and the others were stopped
+    because VoiceOver's cursor was in another program.
+- **What the three failed transcripts of 2026-12-25 say of retries**: the
+  two above and `web-voiceover-buttons-first-recording.md` all end with
+  "Retried, with only the last attempt kept". That is the shared tool's
+  sentence for every test that failed. Playwright retried nothing (V06's
+  spec sets `retries: 0`), and every walk that was made is in the tables.
+- **What the snapshot is while a page loads** (`web_loading.mjs.txt`; log
+  `web_loading.txt`): empty, then `- button "Enable accessibility"`, the
+  engine's own, then the example's page. Headless Chromium and WebKit, a
+  first load and a reload, as they are and with each request held back
+  400 ms. A walk whose page is still one of the first two is
+  made again; any other page ends the test (`openedPage`).
+- **What Back's tooltip does to the snapshot** (`web_tooltip.mjs.txt`; log
+  `web_tooltip.txt`): with the pointer on Back the button is
+  `- button "Back Back"`, and while the tooltip opens there is a line
+  `- text: Back` as well; with the pointer moved to 0, 0 the page is the
+  expected one again some 200 ms later. Headless Chromium and WebKit. In
+  recordings on this Mac VoiceOver took the pointer along to Back, so the
+  pointer is moved away and the tooltip waited for before each snapshot
+  (`pageReads`).
+- **What a page's snapshot shows** (`web_pages.mjs.txt`; log
+  `web_pages.txt`): Playwright's `ariaSnapshot()` of each of the nine
+  pages at 320 by 640, headless Chromium and WebKit. It is the same in
+  both, read twice, after two reloads, with Back focused, and with
+  everything scrolled into view. A node more is seen (buttons that repeat
+  the last two, an empty group, a text, a frame, a labelled canvas, a
+  labelled group or region around the content). Not seen: an element with
+  an `aria-label` and no role, alone or around the content (a text in it
+  is), and one that can only take focus. The web tree spec therefore
+  looks for such elements too, and there is none on these pages.
 
 `analyse.py.txt` turns a log into one row per probe line
 (`widget_tests_analysis.txt`, `web_analysis.txt`, `android_analysis.txt`,
@@ -233,6 +410,27 @@ spacing overrides.
 
 A blank cell: the fixture was not run there (f2 and s3 to s6 ran in the
 widget tests and on the web only).
+
+## The table and a keyboard (2026-12-24)
+
+`web_table_keys.txt`: `good-scrolling-table` and `bad-scroll-row` in the
+app's web build at 320 by 640, in Playwright's Chromium and WebKit, before
+`good-scrolling-table` had its two buttons and with them. Tab (in WebKit
+also Alt+Tab) pressed four times; after each, what has focus, then the
+Right arrow four times, with the left edge of the table's "Qty" (or the
+row's fourth tag) before and after each.
+
+- Before the buttons, Chromium itself put focus on the scroll view's
+  element after Back, and the arrows moved it to its end (57.5 pixels).
+  In WebKit no Tab stop was the scroll view and no arrow moved it.
+- With the buttons, Tab goes from Back to Scroll left and Scroll right in
+  both browsers, and Chromium no longer stops on the scroll view.
+- A press (the lines "a press", the last in the file): in both browsers
+  Enter on Scroll right moved the table to its end, 57.5 pixels, Space on
+  Scroll left moved it back, and a second press of each at the end moved
+  nothing and left focus on the button.
+- `bad-scroll-row`, which has no buttons, is as the table was: Chromium's
+  own stop moves it, and nothing does in WebKit.
 
 ## What it says
 

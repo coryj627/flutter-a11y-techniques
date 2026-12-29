@@ -71,11 +71,40 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
   static let headers = ["Item", "Qty", "Price", "Total"]
   static let rows = [["Apples", "3", "0.50", "1.50"], ["Pears", "2", "0.75", "1.50"]]
 
+  /// The buttons under the table where it does not fit: the part in its
+  /// identifier, and its label.
+  static let scrollButtons = [("scroll-left", "Scroll left"), ("scroll-right", "Scroll right")]
+
   /// A destination's label: its name and its place.
   static func destination(_ i: Int) -> String { "\(destinations[i])\nTab \(i + 1) of 3" }
 
   private func open(_ slug: String, file: StaticString = #filePath, line: UInt = #line) {
     open(slug, waitingFor: element(labelled: Self.screens[slug]![0]), settle: 1_000_000, file: file, line: line)
+  }
+
+  /// The largest text size that is not one of the accessibility sizes: at
+  /// it the table is wider than its scroll view on a screen 402 points
+  /// wide, where at the default size it fits.
+  private static let largeText = "UICTContentSizeCategoryXXXL"
+
+  /// Starts the app afresh at the text size `size` (V05's way: the launch
+  /// argument iOS reads the app's content size category from) and opens
+  /// `slug` in it, waiting for its title; three attempts, as `open` makes.
+  private func open(_ slug: String, atTextSize size: String, file: StaticString = #filePath, line: UInt = #line) {
+    let url = URL(string: "fluttera11y:///t/V06/\(slug)")!
+    let title = element(labelled: Self.screens[slug]![0])
+    for attempt in 1...3 {
+      app.terminate()
+      app.launchArguments = ["-UIPreferredContentSizeCategoryName", size]
+      app.launch()
+      app.open(url)
+      if title.waitForExistence(timeout: 30) {
+        usleep(1_000_000)
+        return
+      }
+      print("V06 open \(slug) at \(size): attempt \(attempt) did not show the example")
+    }
+    XCTFail("\(slug) did not open at \(size) after three attempts", file: file, line: line)
   }
 
   private func id(_ slug: String, _ part: String) -> XCUIElement { element("v06-\(slug)-\(part)") }
@@ -470,6 +499,101 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     onScreen("the description", element(labelled: Self.screens["good-scrolling-table"]![1]).frame, w)
     let h1 = id("good-scrolling-table", "h1").frame
     onScreen("the first header", h1, w)
+    // At the default text size the table fits at this width: its last
+    // header is whole, inside the table's own margin of 24 and the page's
+    // of 16, and there is no button (nor in testEachExampleHasItsElements).
+    let h4 = id("good-scrolling-table", "h4").frame
+    XCTAssertLessThanOrEqual(h4.maxX, w - 40 + 0.5, "the table fits: \(h4)")
+    for (part, _) in Self.scrollButtons { XCTAssertFalse(id("good-scrolling-table", part).exists, "no \(part)") }
+  }
+
+  /// Where the table is, read from its headers' frames: the second, which
+  /// stays wholly in view, and whether the table's own left or right end is
+  /// in view, by the first and last header and a `DataTable`'s margin of 24
+  /// outside them (the view runs from 16 to the width less 16). XCUITest
+  /// gives a frame cut to what is in view.
+  private struct TableAt: CustomStringConvertible {
+    let qty: CGFloat
+    let leftEnd: Bool
+    let rightEnd: Bool
+    var description: String { "Qty at \(qty), left end \(leftEnd ? "in" : "out of") view, right end \(rightEnd ? "in" : "out of") view" }
+  }
+
+  private func tableAt(_ w: CGFloat) -> TableAt {
+    let slug = "good-scrolling-table"
+    let first = id(slug, "h1").frame, last = id(slug, "h4").frame
+    return TableAt(
+      qty: id(slug, "h2").frame.minX,
+      leftEnd: abs(first.minX - 40) <= 1, rightEnd: abs(last.maxX - (w - 40)) <= 1)
+  }
+
+  /// Waits up to three seconds for `done`; whether it came.
+  private func waits(_ done: () -> Bool) -> Bool {
+    let deadline = Date().addingTimeInterval(3)
+    while !done() {
+      if Date() > deadline { return false }
+      usleep(100_000)
+    }
+    return true
+  }
+
+  private func press(_ key: String) {
+    app.typeKey(key, modifierFlags: [])
+    usleep(700_000)
+  }
+
+  /// 2.1.1. The keyboard alone, at 402 points and the text size at which
+  /// the table does not fit there. The first Tab puts focus on Back (I01),
+  /// the second on Scroll left, the third on Scroll right. One press of it
+  /// goes from the table's left end to its right end, and moves it by less
+  /// than what is visible, so every point was in view before or after.
+  /// XCUITest shows no keyboard focus. The second press at each end shows
+  /// only that focus did not go to another control (Back would leave the
+  /// screen, the other button would move the table). That it stays on the
+  /// button is shown at the left end: one Tab from there is Scroll right,
+  /// where from no focus it would be Back. At the right end the widget and
+  /// Android tests check it.
+  func testGoodScrollingTableAKeyboardBringsAllOfItIntoView() {
+    for (name, key) in [("Enter", "\n"), ("Space", XCUIKeyboardKey.space.rawValue)] {
+      open("good-scrolling-table", atTextSize: Self.largeText)
+      let w = width()
+      for (part, label) in Self.scrollButtons {
+        let button = id("good-scrolling-table", part)
+        XCTAssertEqual(button.label, label)
+        XCTAssertEqual(button.elementType, .button, part)
+        XCTAssertTrue(button.isEnabled, part)
+        onScreen(part, button.frame, w)
+      }
+      let start = tableAt(w)
+      print("V06 ios table at \(Self.largeText), at the start: \(start)")
+      XCTAssertTrue(start.leftEnd && !start.rightEnd, "it starts at its left end, its right end out of view: \(start)")
+      let tab = XCUIKeyboardKey.tab.rawValue
+      for _ in 0..<3 { press(tab) }
+      XCTAssertEqual(tableAt(w).qty, start.qty, accuracy: 0.5, "Tab moved nothing")
+      press(key)
+      XCTAssertTrue(waits { tableAt(w).rightEnd }, "\(name) on Scroll right brings the right end into view: \(tableAt(w))")
+      let end = tableAt(w)
+      print("V06 ios table after \(name) on Scroll right: \(end)")
+      XCTAssertGreaterThan(start.qty - end.qty, 1, "it moved")
+      XCTAssertLessThan(start.qty - end.qty, w - 32, "by less than what is visible")
+      press(key)
+      usleep(2_300_000)
+      XCTAssertEqual(tableAt(w).qty, end.qty, accuracy: 0.5, "nothing moves at the end")
+      for (part, _) in Self.scrollButtons {
+        XCTAssertTrue(id("good-scrolling-table", part).isEnabled, "\(part) is enabled at the end")
+      }
+      press(tab)
+      press(tab)
+      press(key)
+      XCTAssertTrue(waits { tableAt(w).leftEnd }, "\(name) on Scroll left brings the left end into view: \(tableAt(w))")
+      XCTAssertEqual(tableAt(w).qty, start.qty, accuracy: 0.5, "back as it was")
+      press(key)
+      usleep(2_300_000)
+      XCTAssertEqual(tableAt(w).qty, start.qty, accuracy: 0.5, "nothing moves at the start")
+      press(tab)
+      press(key)
+      XCTAssertTrue(waits { tableAt(w).rightEnd }, "focus stayed on Scroll left, so one Tab and \(name) is Scroll right: \(tableAt(w))")
+    }
   }
 
   func testGoodNavigationByWidthABarUnderThePageAndEachDestinationSelectsItsPage() throws {
@@ -524,8 +648,9 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
   // What VoiceOver says for each example, from the top of the screen to its
   // end: its title as a heading, the screen's lines and the "Example"
   // heading, then the example's parts. A layout is not spoken: each bad
-  // example is expected to read as its good counterpart. Predicted from the
-  // tree.
+  // example reads as its good counterpart, but for the rail's destinations
+  // and a silent stop on bad-scroll-row's scroll view. As recorded
+  // (docs/evidence/V06/voiceover-ios.md).
   struct Speech {
     let slug: String
     /// What VoiceOver says above the "Example" heading.
@@ -572,6 +697,14 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
            content: railStops + [pages[0]]),
     Speech(slug: "bad-fixed-height", screen: screenStops("bad-fixed-height"), content: [paragraph], long: 0),
   ]
+
+  /// good-scrolling-table at the text size at which it does not fit at 402
+  /// points: a silent stop where the sideways scroll view is, as
+  /// bad-scroll-row has, then the table, then its two buttons, as recorded
+  /// (docs/evidence/V06/voiceover-ios.md).
+  static let largeTextSpeech = Speech(
+    slug: "good-scrolling-table", screen: screenStops("good-scrolling-table"),
+    content: [VoiceOverWalk.silent] + tableStops + scrollButtons.map { "\($0.1) Button" })
 
   /// The paragraph, 76 characters, is judged by its first 64 (V12's rule),
   /// and only it, only where it is expected: the one stop each of
@@ -675,6 +808,12 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     let row = Self.speech.first { $0.slug == "bad-scroll-row" }!
     XCTAssertTrue(V06Walk.judge(row.screen + row.content, reachedEnd: true, row).isEmpty, "the row with its silent stop")
     XCTAssertFalse(V06Walk.judge(row.screen + Array(row.content.dropFirst()), reachedEnd: true, row).isEmpty, "the row without it")
+    let large = Self.largeTextSpeech
+    XCTAssertTrue(V06Walk.judge(large.screen + large.content, reachedEnd: true, large).isEmpty, "the table with its buttons")
+    XCTAssertFalse(V06Walk.judge(large.screen + Array(large.content.dropLast()), reachedEnd: true, large).isEmpty, "without Scroll right")
+    XCTAssertFalse(V06Walk.judge(large.screen + Array(large.content.dropLast(2)), reachedEnd: true, large).isEmpty, "without the buttons")
+    XCTAssertFalse(V06Walk.judge(large.screen + Array(large.content.dropLast()) + ["Scroll right"], reachedEnd: true, large).isEmpty,
+                   "Scroll right with no role")
     let wrap = Self.speech.first { $0.slug == "good-wrap" }!
     XCTAssertFalse(V06Walk.judge(wrap.screen + [VoiceOverWalk.silent] + wrap.content, reachedEnd: true, wrap).isEmpty, "a silent stop where the tags wrap")
   }
@@ -719,8 +858,11 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
     // VoiceOver's state read first and put back after, checked; each walk
     // starts from the off baseline, turns it on, and puts it back off.
     try v06VoiceOverOffBaseline(voiceOver)
-    for example in Self.speech {
-      open(example.slug)
+    // Every example at the default text size, then the table once more at
+    // the size at which it has its buttons.
+    for (row, example, large) in Self.speech.map({ ($0.slug, $0, false) })
+      + [("good-scrolling-table-large-text", Self.largeTextSpeech, true)] {
+      if large { open(example.slug, atTextSize: Self.largeText) } else { open(example.slug) }
       // The width the walk claims, witnessed: the simulator's own.
       _ = width()
       let walk = try V06Walk.walk(voiceOver)
@@ -729,8 +871,8 @@ final class V06ReflowAdaptiveLayoutUITests: XCTestCase, TechniqueUITest {
       let shown = problems.isEmpty
         ? Array(walk.stops[(heading! + 1)...]).map(VoiceOverWalk.normalized)
         : walk.stops.map { $0.debugDescription }
-      print("V06VO \(example.slug) | \(shown.joined(separator: " / "))")
-      for p in problems { XCTFail("\(example.slug): \(p)") }
+      print("V06VO \(row) | \(shown.joined(separator: " / "))")
+      for p in problems { XCTFail("\(row): \(p)") }
     }
     #else
     throw XCTSkip("XCUIVoiceOverService needs Xcode 27 or later")

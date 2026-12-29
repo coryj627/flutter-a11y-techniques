@@ -9,10 +9,12 @@ import '../../catalog/test_id.dart';
 // sideways scroll view of its own, `LayoutBuilder`), and a paragraph has no
 // fixed height, so the text spacing a user sets (WCAG 1.4.12; on the web
 // the engine reads it from the page and `Text` applies it) makes it taller
-// and loses nothing. Each bad example fixes one size the content does not
-// fit: a row that scrolls sideways, a width, a rail that is always wide, a
-// height. What each platform laid out and drew at a narrow width, and with
-// text spacing, was measured (docs/specs/V06-reflow-adaptive-layout.md).
+// and loses nothing. The table that scrolls has buttons that move it, so a
+// keyboard reaches all of it (WCAG 2.1.1). Each bad example fixes one size
+// the content does not fit: a row that scrolls sideways, a width, a rail
+// that is always wide, a height. What each platform laid out and drew at a
+// narrow width, and with text spacing, was measured
+// (docs/specs/V06-reflow-adaptive-layout.md).
 
 // #region shared
 /// The tags of `good-wrap` and `bad-scroll-row`.
@@ -48,6 +50,18 @@ class TagLabel extends StatelessWidget {
     );
   }
 }
+
+/// A 2 pixel outline in the page's text colour while a `TextButton` has
+/// keyboard focus, through the button's own `style`, as in S10: Material's
+/// own focus tint on a `TextButton` is under 3:1 against the page
+/// (docs/flutter-limitations.md, FL-430).
+ButtonStyle focusRing(ColorScheme colors) => ButtonStyle(
+  side: WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.focused)
+        ? BorderSide(color: colors.onSurface, width: 2)
+        : null,
+  ),
+);
 
 /// The line of `good-expanded` and `bad-fixed-width`.
 const shippingLine = 'Your order ships on Monday and arrives in three days.';
@@ -114,43 +128,117 @@ class GoodExpanded extends StatelessWidget {
 /// table needs its rows and columns side by side to be understood, which
 /// WCAG 1.4.10 excepts, so the table alone scrolls sideways where it is
 /// wider than the screen, and the page around it reflows.
-class GoodScrollingTable extends StatelessWidget {
+///
+/// No Flutter scroll view takes keyboard focus, and nothing in this table
+/// does, so where it does not fit two buttons under it move it, for people
+/// who use a keyboard (WCAG 2.1.1). Where it fits there are none.
+class GoodScrollingTable extends StatefulWidget {
   const GoodScrollingTable({super.key});
 
+  @override
+  State<GoodScrollingTable> createState() => _GoodScrollingTableState();
+}
+
+class _GoodScrollingTableState extends State<GoodScrollingTable> {
+  static const _slug = 'good-scrolling-table';
+  static const _headers = ['Item', 'Qty', 'Price', 'Total'];
   static const _rows = [
     ['Apples', '3', '0.50', '1.50'],
     ['Pears', '2', '0.75', '1.50'],
   ];
 
+  final _scroll = ScrollController();
+
+  /// Whether the table is wider than its scroll view, by the view's own
+  /// metrics.
+  bool _tooWide = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  bool _metricsChanged(ScrollMetricsNotification notification) {
+    final tooWide = notification.metrics.maxScrollExtent > 0;
+    if (tooWide != _tooWide) setState(() => _tooWide = tooWide);
+    return false;
+  }
+
+  /// Moves the view towards the left (-1) or the right (1) by four fifths
+  /// of what is visible, and no further than the table's end. It jumps, so
+  /// there is no motion to reduce.
+  void _move(int direction) {
+    final position = _scroll.position;
+    // In right-to-left text the view starts at the table's right end.
+    final sign = axisDirectionIsReversed(position.axisDirection) ? -1 : 1;
+    final to =
+        position.pixels + direction * sign * 0.8 * position.viewportDimension;
+    _scroll.jumpTo(
+      to.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+  }
+
+  /// Enabled at the table's ends too, where it does nothing: a button that
+  /// is disabled while it has keyboard focus loses it to another control
+  /// (docs/flutter-limitations.md, FL-633).
+  Widget _button(String id, String label, int direction) => TestId(
+    'v06-$_slug-$id',
+    child: TextButton(
+      style: focusRing(Theme.of(context).colorScheme),
+      onPressed: () => _move(direction),
+      child: Text(label),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    const slug = 'good-scrolling-table';
-    const headers = ['Item', 'Qty', 'Price', 'Total'];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        columns: [
-          for (var c = 0; c < headers.length; c++)
-            DataColumn(
-              numeric: c > 0,
-              label: TestId('v06-$slug-h${c + 1}', child: Text(headers[c])),
-            ),
-        ],
-        rows: [
-          for (var r = 0; r < _rows.length; r++)
-            DataRow(
-              cells: [
-                for (var c = 0; c < headers.length; c++)
-                  DataCell(
-                    TestId(
-                      'v06-$slug-r${r + 1}c${c + 1}',
-                      child: Text(_rows[r][c]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: _metricsChanged,
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              columns: [
+                for (var c = 0; c < _headers.length; c++)
+                  DataColumn(
+                    numeric: c > 0,
+                    label: TestId(
+                      'v06-$_slug-h${c + 1}',
+                      child: Text(_headers[c]),
                     ),
                   ),
               ],
+              rows: [
+                for (var r = 0; r < _rows.length; r++)
+                  DataRow(
+                    cells: [
+                      for (var c = 0; c < _headers.length; c++)
+                        DataCell(
+                          TestId(
+                            'v06-$_slug-r${r + 1}c${c + 1}',
+                            child: Text(_rows[r][c]),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
             ),
-        ],
-      ),
+          ),
+        ),
+        if (_tooWide)
+          Wrap(
+            spacing: 8,
+            children: [
+              _button('scroll-left', 'Scroll left', -1),
+              _button('scroll-right', 'Scroll right', 1),
+            ],
+          ),
+      ],
     );
   }
 }

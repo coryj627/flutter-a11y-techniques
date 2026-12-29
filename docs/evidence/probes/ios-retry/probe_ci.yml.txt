@@ -1,0 +1,129 @@
+# PROBE BRANCH, NOT FOR MERGE: tries tool/ci_ios_tests.sh on a hosted Mac with
+# a made-up test class: no failure, one that passes the second time, one that
+# never passes, two failures, and one that is skipped the second time.
+name: CI
+
+on:
+  push:
+    branches: [probe-ios-retry]
+
+env:
+  FLUTTER_VERSION: 3.47.5
+
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      ALL: ${{ github.workspace }}/build/ios_ui
+      SHARD: 1
+      SHARDS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug
+      - name: Build the UI tests
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)
+          UDID=$(xcrun simctl list devices available -j | python3 ../tool/ci_ios_tests.py simulator "$SDK")
+          echo "DESTINATION=platform=iOS Simulator,id=$UDID" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$ALL/derived"
+          xcrun simctl bootstatus "$UDID" -b
+      - name: List the made-up tests, and make a folder for each case
+        working-directory: ios
+        run: |
+          xcodebuild test-without-building -workspace Runner.xcworkspace -scheme Runner \
+            -configuration Debug -destination "$DESTINATION" -derivedDataPath "$ALL/derived" \
+            -only-testing:RunnerUITests/Z99RetryProbeUITests -enumerate-tests -test-enumeration-format json \
+            -test-enumeration-style flat -test-enumeration-output-path "$ALL/tests.json"
+          python3 ../tool/ci_ios_tests.py classes "$ALL/tests.json" --shard 1 --shards 1 > "$ALL/classes.txt"
+          cat "$ALL/classes.txt"
+          for case in none once always two skipped; do
+            mkdir "$ALL/$case"
+            ln -s "$ALL/derived" "$ALL/$case/derived"
+            cp "$ALL/tests.json" "$ALL/classes.txt" "$ALL/$case/"
+          done
+      - name: Case none
+        id: none
+        continue-on-error: true
+        working-directory: ios
+        env:
+          UI: ${{ github.workspace }}/build/ios_ui/none
+          TEST_RUNNER_PROBE_CASE: none
+          TEST_RUNNER_PROBE_DIR: ${{ github.workspace }}/build/ios_ui/none/runs
+        run: bash ../tool/ci_ios_tests.sh
+      - name: Case once
+        id: once
+        continue-on-error: true
+        working-directory: ios
+        env:
+          UI: ${{ github.workspace }}/build/ios_ui/once
+          TEST_RUNNER_PROBE_CASE: once
+          TEST_RUNNER_PROBE_DIR: ${{ github.workspace }}/build/ios_ui/once/runs
+        run: bash ../tool/ci_ios_tests.sh
+      - name: Case always
+        id: always
+        continue-on-error: true
+        working-directory: ios
+        env:
+          UI: ${{ github.workspace }}/build/ios_ui/always
+          TEST_RUNNER_PROBE_CASE: always
+          TEST_RUNNER_PROBE_DIR: ${{ github.workspace }}/build/ios_ui/always/runs
+        run: bash ../tool/ci_ios_tests.sh
+      - name: Case two
+        id: two
+        continue-on-error: true
+        working-directory: ios
+        env:
+          UI: ${{ github.workspace }}/build/ios_ui/two
+          TEST_RUNNER_PROBE_CASE: two
+          TEST_RUNNER_PROBE_DIR: ${{ github.workspace }}/build/ios_ui/two/runs
+        run: bash ../tool/ci_ios_tests.sh
+      - name: Case skipped
+        id: skipped
+        continue-on-error: true
+        working-directory: ios
+        env:
+          UI: ${{ github.workspace }}/build/ios_ui/skipped
+          TEST_RUNNER_PROBE_CASE: skipped
+          TEST_RUNNER_PROBE_DIR: ${{ github.workspace }}/build/ios_ui/skipped/runs
+        run: bash ../tool/ci_ios_tests.sh
+      # As in the real workflow, for the case that ends green.
+      - uses: actions/upload-artifact@v4
+        if: failure() || steps.once.outputs.retried == 'true'
+        with:
+          name: ios-retry-probe-once
+          path: |
+            build/ios_ui/once/tests.xcresult
+            build/ios_ui/once/xcodebuild.log
+            build/ios_ui/once/results.json
+            build/ios_ui/once/retry.xcresult
+            build/ios_ui/once/retry.log
+            build/ios_ui/once/retry.json
+          retention-days: 14
+      - name: What each case did
+        run: |
+          bad=0
+          # expect CASE OUTCOME RETRIED RUNS: runs is how often testOne ran.
+          expect() {
+            local runs
+            runs=$(ls "$ALL/$1/runs" | wc -l | tr -d ' ')
+            echo "PROBERESULT $1: outcome $2 (expected $3), retried '$4' (expected '$5'), testOne ran $runs times (expected $6), files: $(ls "$ALL/$1" | tr '\n' ' ')"
+            if [ "$2" != "$3" ] || [ "$4" != "$5" ] || [ "$runs" != "$6" ]; then bad=1; fi
+          }
+          expect none '${{ steps.none.outcome }}' success '${{ steps.none.outputs.retried }}' '' 1
+          expect once '${{ steps.once.outcome }}' success '${{ steps.once.outputs.retried }}' true 2
+          expect always '${{ steps.always.outcome }}' failure '${{ steps.always.outputs.retried }}' true 2
+          expect two '${{ steps.two.outcome }}' failure '${{ steps.two.outputs.retried }}' '' 1
+          expect skipped '${{ steps.skipped.outcome }}' failure '${{ steps.skipped.outputs.retried }}' true 2
+          exit "$bad"

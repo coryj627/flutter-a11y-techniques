@@ -373,8 +373,11 @@ Limitations found:
 VoiceOver on the web in Safari; Switch Access; right-to-left text; slides
 picked by name; a carousel that shows parts of two slides at once.
 
-Known and not covered: at 320 by 640 and 200% text, focus can go to a
-control out of view (2.4.7), first of all with Shift+Tab from the app bar's
-Back button to Save. It is Flutter's default for every page that scrolls,
-found by I14, and is open: [FL-826](../flutter-limitations.md#fl-826)
-(`docs/evidence/probes/c17/flutter_focus_view.txt`).
+Corrected in the page round the examples, not in them: at 320 by 640 and
+200% text, focus went to a control out of view (2.4.7), first of all with
+Shift+Tab from the app bar's Back button to Save. It is Flutter's default for
+every page that scrolls, found by I14:
+[FL-826](../flutter-limitations.md#fl-826)
+(`docs/evidence/probes/c17/flutter_focus_view.txt`, and with the page's
+correction `flutter_focus_view_corrected.txt`). While a slide is moving the
+page keeps the default.

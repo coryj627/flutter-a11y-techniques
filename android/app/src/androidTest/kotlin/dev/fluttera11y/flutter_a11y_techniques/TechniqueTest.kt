@@ -133,6 +133,11 @@ abstract class TechniqueTest(private val technique: String) {
         while (System.currentTimeMillis() < end) {
             if (device.wait(Until.hasObject(selector), 1_000)) return true
             val view = first(automation.rootInActiveWindow) { it.isScrollable } ?: continue
+            // The screen can have come up since the wait ended. With the node
+            // in view the page may have nothing to scroll, and the view found
+            // can be one inside the example: a TabBarView then opens its next
+            // panel (docs/evidence/probes/c07/README.md).
+            if (device.hasObject(selector)) return true
             if (view.performAction(action)) {
                 device.waitForIdle()
             } else {

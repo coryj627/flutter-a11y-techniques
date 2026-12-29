@@ -13041,6 +13041,8 @@ yet), **Fixed in x.y** (verified on that version).
   - Controls that belong in the box, near enough to each other that the
     keys reach all of the text between them (I14 `good-controls-inside`).
   - The box made as tall as its text, so that the page scrolls.
+- What V06 uses, for a table: buttons outside the part that scrolls, which
+  move its `ScrollController` (`good-scrolling-table`).
 - Not scroll views, but widgets of the SDK that take focus and move a box
   of text. Each was put between two buttons, with the same text in a plain
   scroll view (`b1`) as the control: Tab passed that one, and no key moved
@@ -13328,7 +13330,7 @@ yet), **Fixed in x.y** (verified on that version).
   (`docs/evidence/probes/i14/web7.txt`), on the Android emulator and in the
   iOS simulator with the default put back in I14's examples
   (`docs/evidence/probes/i14/default_policy_phones.txt`), and on this app's
-  own page layout in a widget test as macOS
+  own page layout, before it had the callback, in a widget test as macOS
   (`docs/evidence/probes/i14/page_tab_after_scroll.txt`). Found by I14's
   Android test at 320 by 640, which did not find focus on the next button.
   Framework source read: `widgets/focus_traversal.dart`,
@@ -13378,9 +13380,16 @@ yet), **Fixed in x.y** (verified on that version).
   scrolled box from outside, and on the page's group alone it does not
   help between two controls in the box (I14's widget tests "FL-826").
 - In this app: I14's two examples have it on their own groups, where it
-  also scrolls the page round the box.
-  `PageScaffold`, the page round every example, does not, so focus that
-  comes into a scrolled box from outside is not covered here.
+  also scrolls the page round the box. The app has one like it (`focusInView`
+  in `lib/app/widgets.dart`) on the group in the body of `PageScaffold`, the
+  page round every example, and on a group round its `Navigator`, for focus
+  that comes from the app bar or goes round. It keeps Flutter's default in
+  three cases: between controls in a group that an example has of its own;
+  on the dialogs and screens that examples open, which are not on a
+  `PageScaffold`; and while a view inside the page is moving, because the
+  pair pulled back a tab's panel or a slide on its way. Asserted by
+  `test/app/page_scaffold_tab_test.dart`. Tab about 20 ms after a Page Down,
+  while the page itself is moving, still ends out of sight.
 - Not run: other browsers; a wheel on the phones, where the box was
   scrolled with the keys and the row with taps on its track; the arrow
   keys, which move focus by direction and use the same callback.
@@ -14244,8 +14253,10 @@ yet), **Fixed in x.y** (verified on that version).
   - A scroll view inside the page loses its keys too. Chromium puts the
     element of one with nothing focusable in it in the Tab order, and there
     scrolls it with the arrow keys, Page Down and Space. On the second build
-    V06's `good-scrolling-table` and `bad-scroll-row`, 320 wide, and S08's
-    `bad-lazy-list` did not move. Tab did not stop on them in WebKit.
+    V06's `good-scrolling-table` (before it had its two buttons, with which
+    Chromium no longer stops on the table) and `bad-scroll-row`, 320 wide,
+    and S08's `bad-lazy-list` did not move. Tab did not stop on them in
+    WebKit.
 - Why (source read): on the web the arrow keys, Page Up, Page Down and Space
   are bound to a `ScrollIntent` (`WidgetsApp.defaultShortcuts`). With focus
   in no scroll view, `ScrollAction.isEnabled` is true as soon as the route's

@@ -63,9 +63,9 @@ with a single tap as well as a swipe.
 - **All three.** Tab scrolls only towards the end of a view and Shift+Tab
   only towards its start, so after a wheel or Page Down focus can go to a
   control out of sight ([FL-826](../flutter-limitations.md#fl-826)). The
-  box and the row work round it in their own `FocusTraversalGroup`s. The
-  page round them is the app's and does not: entering a scrolled box from
-  outside is not covered here.
+  box and the row work round it in their own `FocusTraversalGroup`s, and
+  the page round them, which is the app's, in its own, for focus that comes
+  into a scrolled box from outside.
 - **iOS.** Apple's Full Keyboard Access is not part of the claim: what the
   examples do there was not verified
   ([FL-824](../flutter-limitations.md#fl-824)). Tested with a hardware
