@@ -223,9 +223,9 @@ No dependency changed.
   by hand.
 - I15 on iOS: `testTabReachesThePagesButton` (on 289). The recording shows a
   cancelled press, as I16's does.
-- C03 on iOS: `testBadAppAlsoFollowsIsFollowedOnceOffTheWeb` (on 288). Another
-  fault: it was the first tap on a simulator that had just started, and the link
-  was never drawn pressed.
+- C03 on iOS: `testBadAppAlsoFollowsIsFollowedOnceOffTheWeb` (on 288). The
+  cause is not known. It was the first tap on a simulator that had just started,
+  and the link was never drawn pressed.
 - V03 on Android: "NO_WINDOW_FOCUS", nine tests and then four after the
   script's own restart of the emulator (on 279).
 - The device lock's own test,
@@ -283,8 +283,8 @@ For the native tests:
   I08, S11, S17, V01, V02 and V14) fail at once when one read finds focus on
   two controls, as C14's did before 277. One helper in `TechniqueTest.kt`
   should replace both.
-- A tap thrown away before the first test of an iPhone shard, for the first tap
-  that is lost (above).
+- The first tap of an iPhone shard that is lost (above). A tap thrown away before
+  the first test might help; not tried.
 - One answer for the presses that CI's iPhone simulator cancels. A full run makes
   about 1,000 taps, and in the probe 1 of 600 was lost. C14 and I16 each open
   the example again once. I15 lost one the same way and has nothing, nor have

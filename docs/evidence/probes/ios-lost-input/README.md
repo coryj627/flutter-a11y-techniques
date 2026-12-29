@@ -122,21 +122,23 @@ press was not looked at.
 ## I15's lost tap, and C03's
 
 On 2026-12-28 two more tests failed on a tap that did nothing
-(`ci_i15_c03_taps.txt`). The recordings show two different faults.
+(`ci_i15_c03_taps.txt`). The recordings show different things.
 
 - **I15 (run 52393602126) is I16's fault again.** The ripple grew for 0.06
   seconds and was gone 0.08 seconds later, and the app did not open. It was the
   82nd test of its shard, with no wait before the tap. The test's first three
   taps, on the same button of three other examples, worked.
-- **C03 (run 52393593394) is another one.** Its tap was the first on a simulator
-  that had just started. XCUITest waited 27 seconds before it sent the tap, and
-  sending it took 6 more. The link was never drawn pressed.
+- **C03 (run 52393593394): the cause is not known.** Its tap was the first on a
+  simulator that had just started. XCUITest waited 27 seconds before it sent the
+  tap, and sending it took 6 more. The link was never drawn pressed. That does
+  not rule out a cancelled press: `InkWell` draws nothing for one that is
+  cancelled before `onTapDown`.
 
 C02's failure in run 51840543867 has C03's signs: the first tap of its shard,
 after a wait of 33 seconds. In eight failed shards' logs, 3 of 7,584 taps and
 keys waited more than 5 seconds. Each was the first of its shard, and 2 of the 3
-did nothing. So a tap thrown away before the first test should take this fault
-away. That has not been tried.
+did nothing. So the wait and the loss go together, which does not say why. A tap
+thrown away before the first test might help; it has not been tried.
 
 S11's lost tap in run 50986061307 came in the middle of its shard with no wait,
 as I15's did. Its recording was not looked at.
