@@ -93,7 +93,8 @@ tap that CI's simulator lost ("Failures on CI", below).
 - **CI has a fourth Android shard** (271, merged on 2026-12-24, just before
   the first technique was started). Shard 1 of 3 had twice been stopped at its
   60-minute limit. The same pull request mended tests that failed on CI now
-  and then, in V14, F15, C14 and V02.
+  and then, in V14, F15, C14 and V02. With this batch's classes shard 2 of 4
+  was stopped too, so 286 made it five.
 
 - **CI runs the Python tests side by side** (285). They ran one after another
   and were the longest part of the quick checks: 26 of 34 minutes on C17's
@@ -177,7 +178,12 @@ No dependency changed.
   from what is said.
 - **`openExample` on Android can scroll the example itself**, when its title
   takes more than a second to come up. A test that depends on where a scroll
-  view starts must check it and put it back.
+  view starts must check it and put it back. Where the page has nothing to
+  scroll, the scroll goes to a view inside the example: in C07's
+  `good-material` it opened the next panel (on 289). The helper now looks once
+  more before it scrolls (289).
+- **Playwright's `expect.poll` looks only once a second in the end.** It can
+  miss a state that lasts less than that. Give it `intervals` (V06, 288).
 - **`enable()` on the simulator's VoiceOver needs a `defer` that turns it
   off**, in probes too. One that threw left VoiceOver on, and five of the
   next technique's iOS tests failed because a tap only moved the cursor.
@@ -203,7 +209,8 @@ No dependency changed.
 - C14 on Android: `tabStaysInTheOpenMenu` (on 274). Fixed by 277.
 - C07 on Android: `tabStopsAndArrowKeys` (on 280). 284 fixes the likely
   cause, a key sent before the last one's move was seen. CI's log shows no
-  keys, so this is not proved.
+  keys, so this is not proved. It failed again on 289, for another reason: the
+  helper that opens an example had scrolled to the next panel.
 - C02 on iOS: `testBadLabelChanges…`, and C01 on iOS:
   `testBadCupertinoDisabledReportsEnabled` (on 275).
 - C04 on iOS: `testGoodLinksAreFollowedOnceByATap` (on 283).
@@ -212,6 +219,8 @@ No dependency changed.
   0.05 seconds later, as in C14 (`docs/evidence/probes/ios-lost-input/`). The
   test now opens the example again, once. Not yet tried with the fault put in
   by hand.
+- C03 on iOS: `testBadAppAlsoFollowsIsFollowedOnceOffTheWeb` (on 288), and I15
+  on iOS: `testTabReachesThePagesButton` (on 289). In both a tap did nothing.
 - V03 on Android: "NO_WINDOW_FOCUS", nine tests and then four after the
   script's own restart of the emulator (on 279).
 - The device lock's own test,
@@ -269,6 +278,10 @@ For the native tests:
   two controls, as C14's did before 277. One helper in `TechniqueTest.kt`
   should replace both.
 - A warm-up before the first test of an iPhone shard that taps.
+- One answer for the taps that CI's iPhone simulator loses. A full run makes
+  about 1,000 taps, and in the probe 1 of 600 was lost. C14 and I16 each open
+  the example again once; C01, C02, C03, C04 and I15 failed on what looks like
+  the same and have nothing.
 - The iPhone shards' jobs take 90 to 109 minutes of the 120 they may. Look at
   this before the next batch adds its classes.
 - C04, C12, C18, C26, S08, S09 and S10 use C03's iOS walk, as C03 does, and do
