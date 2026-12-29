@@ -37,9 +37,10 @@ script was the one on this branch at the time, commit e4cb164b.
 - The step's output `retried` was `true` in the three cases with a second run,
   and the files of the second case were uploaded though its step passed. The
   uploaded files were not opened.
-- A second run of a test that takes no time added about a minute.
+- A second run of a test that takes no time added 12 to 35 seconds.
 
-`ci_run.txt` has the lines of the log and the annotations on the run's page.
+`ci_run.txt` has the lines of the log, the annotations on the run's page, the
+upload's record and the times.
 
 Not tried: a second run after a shard of the usual length, and a real test of
 the app's.

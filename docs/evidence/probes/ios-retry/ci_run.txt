@@ -63,3 +63,30 @@ failure |  | 'ci_ios_tests: no test is run again: 2 tests failed, and only a sin
 failure |  | 'Process completed with exit code 1.'
 failure | A failed iOS test did not pass | "Z99RetryProbeUITests/testOne failed, and running it once more does not show that it passes: its result is 'Skipped'. Its first failure: Z99RetryProbeUITests.swift:36: failed - made to fail, run 1"
 failure |  | 'Process completed with exit code 1.'
+
+The steps' times (UTC) and results, from the API. The case with no failure has one
+run of xcodebuild, as the one with two failures; the other three have two:
+
+Case none | 07:03:29 | 07:03:58 | success
+Case once | 07:03:58 | 07:05:32 | success
+Case always | 07:05:32 | 07:06:55 | success
+Case two | 07:06:55 | 07:07:42 | success
+Case skipped | 07:07:42 | 07:08:39 | success
+Run actions/upload-artifact@v4 | 07:08:39 | 07:08:49 | success
+
+The run's artifact, from the API:
+
+ios-retry-probe-once | 49170898 bytes | 2026-12-29T07:08:49Z
+
+The upload's lines in the job log:
+
+With the provided path, there will be 1242 files uploaded
+Finished uploading artifact content to blob storage!
+Artifact ios-retry-probe-once.zip successfully finalized. Artifact ID 18122753045
+Artifact ios-retry-probe-once has been successfully uploaded! Final size is 49170898 bytes. Artifact ID is 18122753045
+
+From the line that announces the second run to its verdict, by the log's times (UTC):
+
+once | 07:05:11 | 07:05:32 | 21 s
+always | 07:06:20 | 07:06:55 | 35 s
+skipped | 07:08:28 | 07:08:39 | 12 s
