@@ -179,6 +179,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The action below installs these itself, but tries once, and a broken
+      # download then fails the job before a test has run. Keep the image in
+      # step with the action's api-level, target and arch.
+      - name: Install the emulator and its system image
+        run: bash tool/ci_android_sdk.sh emulator 'system-images;android-35;google_apis;x86_64'
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35

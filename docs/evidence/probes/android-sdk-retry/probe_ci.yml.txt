@@ -1,0 +1,15 @@
+name: Android SDK probe
+on:
+  push:
+    branches: [android-image-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [by-hand, recovers, fails, stalls]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash probe/run.sh ${{ matrix.case }}

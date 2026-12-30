@@ -1,0 +1,83 @@
+Run 52809253846, 2026-12-30, branch android-image-probe at 46f64d64. From each job's log: what the
+script and sdkmanager wrote, and the proxy's lines for the packages' files (times are UTC; the lines for the lists
+of packages, all passed on, are left out). "short", "garbled" and "stall" are what the proxy did to the file.
+
+=== by-hand (job 163466440163)
+-- before
+neither is installed
+Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.
+call 1 ended with 1 after 11 s
+-- after call 1
+  emulator                           | 37.3.10       | Android Emulator                 | emulator
+146 android-35/google_apis/x86_64/.installer/.installData
+call 2 ended with 0 after 46 s
+-- after call 2
+  emulator                                    | 37.3.10       | Android Emulator                           | emulator
+  system-images;android-35;google_apis;x86_64 | 9             | Google APIs Intel x86_64 Atom System Image | system-images/android-35/google_apis/x86_64
+18:06:26 GET https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip range=None -> 200 length=350068887 pass
+18:06:34 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 short
+18:06:37 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 pass
+
+=== recovers (job 163466439412)
+-- before
+neither is installed
+Installing emulator system-images;android-35;google_apis;x86_64 (try 1 of 3)
+Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.
+Try 1 failed: sdkmanager ended with 1.
+Installing emulator system-images;android-35;google_apis;x86_64 (try 2 of 3)
+Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.
+Try 2 failed: sdkmanager ended with 1.
+Installing emulator system-images;android-35;google_apis;x86_64 (try 3 of 3)
+##[warning]Installing emulator system-images;android-35;google_apis;x86_64 took 3 tries. This step's log has the errors.
+the script ended with 0 after 80 s
+-- after the script
+  emulator                                    | 37.3.10       | Android Emulator                           | emulator
+  system-images;android-35;google_apis;x86_64 | 9             | Google APIs Intel x86_64 Atom System Image | system-images/android-35/google_apis/x86_64
+emulator: ended with 0
+system-images;android-35;google_apis;x86_64: ended with 0
+18:06:27 GET https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip range=None -> 200 length=350068887 pass
+18:06:35 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 short
+18:06:53 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 garbled
+18:07:18 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 pass
+== the action's own calls
+
+=== fails (job 163466439972)
+-- before
+neither is installed
+Installing emulator system-images;android-35;google_apis;x86_64 (try 1 of 3)
+Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.
+Try 1 failed: sdkmanager ended with 1.
+Installing emulator system-images;android-35;google_apis;x86_64 (try 2 of 3)
+Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.
+Try 2 failed: sdkmanager ended with 1.
+Installing emulator system-images;android-35;google_apis;x86_64 (try 3 of 3)
+Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.
+Try 3 failed: sdkmanager ended with 1.
+##[error]Installing emulator system-images;android-35;google_apis;x86_64 failed 3 times. No test has run.
+the script ended with 1 after 57 s
+-- after the script
+  emulator                           | 37.3.10       | Android Emulator                 | emulator
+146 android-35/google_apis/x86_64/.installer/.installData
+18:06:24 GET https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip range=None -> 200 length=350068887 pass
+18:06:33 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 garbled
+18:06:56 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 short
+18:07:14 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 garbled
+== the action's own calls
+
+=== stalls (job 163466439784)
+-- before
+neither is installed
+Installing emulator system-images;android-35;google_apis;x86_64 (try 1 of 3)
+Try 1 was stopped after 60 seconds.
+Installing emulator system-images;android-35;google_apis;x86_64 (try 2 of 3)
+##[warning]Installing emulator system-images;android-35;google_apis;x86_64 took 2 tries. This step's log has the errors.
+the script ended with 0 after 104 s
+-- after the script
+  emulator                                    | 37.3.10       | Android Emulator                           | emulator
+  system-images;android-35;google_apis;x86_64 | 9             | Google APIs Intel x86_64 Atom System Image | system-images/android-35/google_apis/x86_64
+emulator: ended with 0
+system-images;android-35;google_apis;x86_64: ended with 0
+18:06:29 GET https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip range=None -> 200 length=350068887 pass
+18:06:35 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 stall
+18:07:43 GET https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip range=None -> 200 length=1738815903 pass
+== the action's own calls

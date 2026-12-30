@@ -183,6 +183,9 @@ has the node, count, and TalkBack helpers. Things learned:
   its shard's classes. A last Gradle run asks the test runner for any test
   outside all the classes, of every shard, and fails if there is one. A
   new technique's test class needs no entry anywhere.
+- Before that, `tool/ci_android_sdk.sh` installs the emulator and its system
+  image, with up to three tries, because a broken download failed a shard
+  before a test had run (D34). It shows a warning when it took more than one.
 - The classes are split into five shards, five `android-shard` jobs
   with an emulator each, because one job no longer fitted in 90 minutes:
   with 46 classes a run with no failure took 87 (run 47450710055). Shard
