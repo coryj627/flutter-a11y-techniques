@@ -1,0 +1,27 @@
+CI run 52471146260, attempt 1, ios-shard (1), job 162322947099, 2026-12-29 (UTC).
+iPhone 17 simulator, iOS 26.5. RunnerUITests.I04KeyboardActionsUITests
+testAPageWideFActsWhereverFocusIsAndTypesInTheNote, the part in good-turn-off's note.
+Lines of the job's log from the Tab into the note to the end of that example; the
+lines that only find the note or the app, "Wait for … to idle", "Check for
+interrupting elements" and xcodebuild's own messages are left out, and the
+runner's folder is cut from the paths.
+
+2026-12-29T08:06:29.6586870Z     t =    16.07s Type '⇥' key (XCUIKeyboardKeyTab) with no modifiers
+2026-12-29T08:06:29.6923960Z     t =    16.11s     Synthesize event
+2026-12-29T08:06:32.3756510Z     t =    18.69s Type 'l' key with no modifiers
+2026-12-29T08:06:32.4943370Z     t =    18.90s     Synthesize event
+2026-12-29T08:06:35.1169180Z     t =    21.51s Type 'e' key with no modifiers
+2026-12-29T08:06:35.5911400Z     t =    21.81s     Synthesize event
+2026-12-29T08:06:40.0394080Z     t =    26.37s Type 'a' key with no modifiers
+2026-12-29T08:06:40.4659060Z     t =    26.72s     Synthesize event
+2026-12-29T08:06:45.1488550Z     t =    31.48s Type 'f' key with no modifiers
+2026-12-29T08:06:45.4986450Z     t =    31.88s     Synthesize event
+2026-12-29T08:06:49.2637520Z I04KEYS good-turn-off: "f" did not reach the note (attempt 1); it shows "lea"
+2026-12-29T08:06:52.6412820Z ios/RunnerUITests/I04KeyboardActionsUITests.swift:339: error: -[RunnerUITests.I04KeyboardActionsUITests testAPageWideFActsWhereverFocusIsAndTypesInTheNote] : XCTAssertEqual failed: ("lea") is not equal to ("leaf") - good-turn-off: typing "leafy"
+2026-12-29T08:06:53.9194200Z     t =    40.31s Type 'y' key with no modifiers
+2026-12-29T08:06:54.1784940Z     t =    40.51s     Synthesize event
+2026-12-29T08:07:00.9315640Z ios/RunnerUITests/I04KeyboardActionsUITests.swift:340: error: -[RunnerUITests.I04KeyboardActionsUITests testAPageWideFActsWhereverFocusIsAndTypesInTheNote] : XCTAssertEqual failed: ("leay") is not equal to ("leafy") - good-turn-off note
+2026-12-29T08:07:00.9356320Z     t =    47.34s Find the "i04-good-turn-off-favourites" Any
+
+The job's end:
+The job has exceeded the maximum execution time of 2h0m0s

@@ -1,0 +1,6 @@
+font refused | open in 503 ms, heading 412 by 28
+font 404 | open in 519 ms, heading 412 by 28
+as it is | open in 585 ms, heading 232 by 28
+font after 6 s | open in 6906 ms, heading 232 by 28
+font never answered | NOT OPEN after 20 s; on the page: Enable accessibility
+canvaskit refused, font as it is | NOT OPEN after 20 s; on the page: 

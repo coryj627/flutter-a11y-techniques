@@ -43,5 +43,17 @@ script was the one on this branch at the time, commit e4cb164b.
 `ci_run.txt` has the lines of the log, the annotations on the run's page, the
 upload's record and the times.
 
-Not tried: a second run after a shard of the usual length, and a real test of
-the app's.
+## Its first use on a real test
+
+The same day, in the full run of the pull request that added it (run
+52471929363), S15's `testButtonsKeepTheHintOutOfTheLabel` failed in a shard of
+185 tests and passed when it was run again (`ci_first_use.txt`). The shard
+passed, the warning is on the run's page, and the first run's results were
+uploaded. From the end of the first run to the end of the step took 118 seconds,
+69 of them the test.
+
+The test had failed on two taps, not one: of its eight, each in a launch of its
+own, the sixth and the seventh changed nothing. The warning gives only the first
+failure. The recording shows both presses cancelled, as in three other
+techniques' lost taps ([lost input](../ios-lost-input/README.md)). What cancels
+them is not known, so a fault of the app's own is not ruled out.
