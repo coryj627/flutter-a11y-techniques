@@ -5,7 +5,8 @@ Run on 2026-12-30 on GitHub's `ubuntu-latest` image (ubuntu-26.04, version
 was never a pull request.
 
 On `main`, android-shard (2) failed twice before a test had run, in runs
-52612369824 and 52776715341. Both logs end with the same message:
+52612369824 and 52776715341. In both logs this is the last thing `sdkmanager`
+wrote, just before the action failed:
 
 ```
 Warning: An error occurred while preparing SDK package Google APIs Intel x86_64 Atom System Image: Error reading Zip content from a SeekableByteChannel.

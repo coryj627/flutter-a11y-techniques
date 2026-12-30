@@ -7,7 +7,7 @@
 # with one call of sdkmanager for each. When the image's file arrived broken,
 # that call ended with "Error reading Zip content from a SeekableByteChannel"
 # and the job failed before a test had run: in runs 52612369824 and
-# 52776715341, 2 of the 202 shard jobs that passed or failed from 2026-12-25
+# 52776715341, 2 of the 258 shard jobs that passed or failed from 2026-12-25
 # to 30. So CI runs this first. The action's own calls then find both
 # packages installed and download nothing.
 #
