@@ -1,0 +1,45 @@
+import XCTest
+
+// PROBE, NOT FOR MERGE: made-up results for trying tool/ci_ios_tests.sh on
+// CI. PROBE_CASE says what the two tests do; a file in PROBE_DIR for each run
+// of testOne tells its second run from its first.
+final class Z99RetryProbeUITests: XCTestCase {
+    private var probe: String { ProcessInfo.processInfo.environment["PROBE_CASE"] ?? "(unset)" }
+
+    /// Which run of testOne this is, from 1.
+    private func countRun() throws -> Int {
+        let folder = try XCTUnwrap(ProcessInfo.processInfo.environment["PROBE_DIR"])
+        let files = FileManager.default
+        try files.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let before = try files.contentsOfDirectory(atPath: folder).count
+        XCTAssertTrue(files.createFile(atPath: "\(folder)/run-\(before + 1)", contents: nil))
+        return before + 1
+    }
+
+    func testOne() throws {
+        let run = try countRun()
+        NSLog("RETRYPROBE case \(probe), testOne, run \(run)")
+        switch probe {
+        case "none":
+            break
+        // Would pass if it were wrongly run again.
+        case "two" where run > 1:
+            break
+        case "once" where run == 1:
+            // The later lines would be GitHub's commands if it read them.
+            XCTFail("made to fail once, 100% on purpose\n::stop-commands::retry-probe\n::error::PROBE this must not show on the page")
+        case "once":
+            break
+        case "skipped" where run > 1:
+            throw XCTSkip("made to be skipped the second time")
+        case "always", "two", "skipped":
+            XCTFail("made to fail, run \(run)")
+        default:
+            XCTFail("unknown case \(probe)")
+        }
+    }
+
+    func testTwo() {
+        if probe == "two" { XCTFail("made to fail too") }
+    }
+}

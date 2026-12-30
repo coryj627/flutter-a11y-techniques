@@ -8,6 +8,9 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "ci_ios_tests.py"
+sys.path.insert(0, str(SCRIPT.parent))
+
+import ci_ios_tests  # noqa: E402
 
 
 def class_names(count):
@@ -28,17 +31,21 @@ def tests_of(classes, per_class=2):
     return [(c, f"test{n}()") for c in classes for n in range(per_class)]
 
 
-def results(tests, bundle="RunnerUITests", outcome="Passed", outcomes=None):
+def results(tests, bundle="RunnerUITests", outcome="Passed", outcomes=None, messages=None):
     """xcresulttool's test results for a run of `tests`, each with result
     `outcome` unless `outcomes` gives one for its (class, test) pair: one
-    result, or a list of them for a test that ran more than once."""
+    result, or a list of them for a test that ran more than once.
+    `messages` gives the failure messages of a pair."""
     suites = {}
     for c, t in tests:
         given = (outcomes or {}).get((c, t), outcome)
         for result in given if isinstance(given, list) else [given]:
-            suites.setdefault(c, []).append(
-                {"name": t, "nodeIdentifier": f"{c}/{t}", "nodeType": "Test Case",
-                 "result": result})
+            case = {"name": t, "nodeIdentifier": f"{c}/{t}", "nodeType": "Test Case",
+                    "result": result}
+            if (c, t) in (messages or {}):
+                case["children"] = [{"name": m, "nodeType": "Failure Message"}
+                                    for m in messages[c, t]]
+            suites.setdefault(c, []).append(case)
     return {"devices": [], "testPlanConfigurations": [], "testNodes": [{
         "name": "Runner", "nodeType": "Test Plan", "result": outcome, "children": [{
             "name": bundle, "nodeType": "UI test bundle", "result": outcome, "children": [
@@ -311,6 +318,223 @@ class CheckTest(Base):
         self.assertEqual(code, 0, out + err)
         code, out, err = self.check(results(self.mine), shard="1", shards="1")
         self.assertEqual(code, 1)
+
+
+class RetryTest(Base):
+    """Which test is run again: the only failed one, or none."""
+
+    def setUp(self):
+        super().setUp()
+        self.names = class_names(4)
+        self.tests = tests_of(self.names, per_class=3)
+        self.mine = [pair for pair in self.tests if pair[0] in (self.names[1], self.names[3])]
+        self.failed = (self.names[3], "test1()")
+
+    def retry(self, ran=None, ended="65", shard="2", shards="2", data=None, tests=None):
+        ran = self.mine if ran is None else ran
+        if data is None:
+            data = results(ran, outcomes={self.failed: "Failed"})
+        return self.run_script(
+            "retry", self.write("tests.json", tests or enumeration(self.tests)),
+            self.write("results.json", data), "--ended", ended,
+            "--shard", shard, "--shards", shards)
+
+    def assert_none(self, given, reason):
+        """No name is printed, and one line says why."""
+        code, out, err = given
+        self.assertEqual((code, out), (1, ""), err)
+        self.assertEqual(len(err.splitlines()), 1, err)
+        self.assertIn("::error::ci_ios_tests: no test is run again: ", err)
+        self.assertIn(reason, err)
+
+    def test_gives_the_only_failed_test_as_only_testing_names_it(self):
+        self.assertEqual(self.retry(), (0, f"{self.names[3]}/test1\n", ""))
+
+    def test_skips_and_expected_failures_beside_it_are_no_failures(self):
+        data = results(self.mine, outcomes={
+            self.failed: "Failed", (self.names[1], "test2()"): "Skipped",
+            (self.names[3], "test2()"): "Expected Failure"},
+            messages={(self.names[1], "test2()"): ["Test skipped"]})
+        self.assertEqual(self.retry(data=data), (0, f"{self.names[3]}/test1\n", ""))
+
+    def test_none_when_xcodebuild_did_not_end_with_65(self):
+        for ended in ("0", "1", "64", "66", "70", "134"):
+            with self.subTest(ended=ended):
+                self.assert_none(self.retry(ended=ended),
+                                 f"xcodebuild ended with {ended}, not with 65")
+
+    def test_none_when_more_than_one_test_failed(self):
+        for other in ((self.names[3], "test2()"), (self.names[1], "test1()")):
+            with self.subTest(other=other):
+                self.assert_none(
+                    self.retry(data=results(
+                        self.mine, outcomes={self.failed: "Failed", other: "Failed"})),
+                    "2 tests failed, and only a single one is run again: " + ", ".join(
+                        sorted(f"{c}/{t}" for c, t in (self.failed, other))))
+
+    def test_none_when_no_test_failed(self):
+        self.assert_none(self.retry(data=results(self.mine)), "no test failed in the results")
+
+    def test_none_when_the_check_finds_a_problem(self):
+        self.assert_none(self.retry(ran=self.mine[1:]),
+                         f"1 of the shard's 6 tests did not run: {self.names[1]}/test0()")
+        self.assert_none(self.retry(ran=self.mine + [(self.names[0], "test0()")]),
+                         "1 tests outside the shard's classes ran")
+        skipped = {pair: "Skipped" for pair in self.mine if pair[0] == self.names[1]}
+        self.assert_none(
+            self.retry(data=results(self.mine, outcomes={self.failed: "Failed", **skipped})),
+            f"nothing was checked, in {self.names[1]}")
+
+    def test_none_when_another_test_has_no_result(self):
+        data = results(self.mine, outcomes={self.failed: "Failed",
+                                            (self.names[1], "test0()"): "unknown"})
+        self.assert_none(self.retry(data=data), f"tests with no result: {self.names[1]}/test0()")
+
+    # The second run would run neither of these again.
+
+    def test_none_when_a_failure_belongs_to_no_test(self):
+        # In the class before the failed test's, and after the failed test.
+        for suite in (0, 1):
+            with self.subTest(suite=suite):
+                data = results(self.mine, outcomes={self.failed: "Failed"})
+                suites = data["testNodes"][0]["children"][0]["children"]
+                suites[suite]["children"].append({"name": "tearDown failed\n::warning::no",
+                                                  "nodeType": "Failure Message"})
+                self.assert_none(self.retry(data=data),
+                                 "a failure that is no test's: tearDown failed%0A::warning::no")
+
+    def test_none_when_a_class_failed_with_no_failed_test(self):
+        # The class before the failed test's, and the one after it.
+        for failed, other in ((self.failed, self.names[1]),
+                              ((self.names[1], "test1()"), self.names[3])):
+            with self.subTest(other=other):
+                data = results(self.mine, outcomes={failed: "Failed"})
+                plan = data["testNodes"][0]
+                bundle = plan["children"][0]
+                for node in (plan, bundle, *bundle["children"]):
+                    node["result"] = "Failed"
+                self.assert_none(self.retry(data=data),
+                                 f"no test's: {other} failed, with no failed test in it")
+
+    def test_none_when_the_name_is_not_a_plain_one(self):
+        for name in ("test 1()", "test\n::warning::1()", "test-1()", "test1(size:)"):
+            with self.subTest(name=name):
+                pair = (self.names[3], name)
+                self.assert_none(
+                    self.retry(data=results(self.mine + [pair], outcomes={pair: "Failed"}),
+                               tests=enumeration(self.tests + [pair])),
+                    "-only-testing cannot be given the name")
+
+    def test_none_on_input_it_cannot_use(self):
+        self.assert_none(self.retry(data="{not json"), "the test results are not JSON")
+        self.assert_none(self.retry(data={"devices": []}), "no list of test nodes")
+        self.assert_none(self.retry(tests="[]"), "has no list of values")
+        self.assert_none(self.retry(shard="3"), "must be whole numbers")
+
+
+class RetriedTest(Base):
+    """Whether the test that was run again passed."""
+
+    TEST = "C03UITests/testTap"
+    PAIR = ("C03UITests", "testTap()")
+    OTHER = ("C03UITests", "testTapTwice()")
+
+    def retried(self, retry, ended="0", messages=("the tap was lost", "a second"), test=TEST):
+        first = results([self.OTHER, self.PAIR], outcomes={self.PAIR: "Failed"},
+                        messages={self.PAIR: list(messages), self.OTHER: ["not this one"]})
+        code, out, err = self.run_script(
+            "retried", self.write("results.json", first), self.write("retry.json", retry),
+            test, "--ended", ended)
+        self.assertEqual(len((out + err).splitlines()), 1, out + err)
+        return code, out + err
+
+    def assert_not_passed(self, given, reason):
+        code, said = given
+        self.assertEqual(code, 1, said)
+        self.assertTrue(said.startswith("::error"), said)
+        self.assertIn(self.TEST, said)
+        self.assertIn(reason, said)
+
+    def test_a_test_that_passed_gives_a_warning_with_its_first_failure(self):
+        for outcome in ("Passed", "Expected Failure"):
+            with self.subTest(outcome=outcome):
+                code, said = self.retried(results([self.PAIR], outcome=outcome))
+                self.assertEqual(code, 0, said)
+                self.assertTrue(said.startswith(
+                    "::warning title=A failed iOS test passed when run again::"
+                    f"{self.TEST} failed, and passed when it was run once more."), said)
+                self.assertTrue(said.endswith("Its first failure: the tap was lost\n"), said)
+
+    def test_a_failure_without_a_message_still_gives_the_warning(self):
+        code, said = self.retried(results([self.PAIR]), messages=())
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"::{self.TEST} failed, and passed", said)
+        self.assertIn("(the results give no message)", said)
+
+    def test_a_test_that_failed_again_failed_twice(self):
+        again = results([self.PAIR], outcome="Failed", messages={self.PAIR: ["still lost"]})
+        for ended in ("65", "0"):
+            with self.subTest(ended=ended):
+                given = self.retried(again, ended=ended)
+                self.assert_not_passed(given, f"{self.TEST} failed twice")
+                self.assertTrue(given[1].startswith("::error title=An iOS test failed twice::"),
+                                given[1])
+                self.assertIn("The first time: the tap was lost. The second time: still lost",
+                              given[1])
+
+    def test_a_second_run_that_does_not_show_a_pass_is_an_error(self):
+        for retry, ended, reason in (
+                ({"testNodes": []}, "0", "it did not run"),
+                (results([self.OTHER]), "0", "other tests ran: C03UITests/testTapTwice()"),
+                (results([self.OTHER, self.PAIR]), "0", "other tests ran: "),
+                (results([self.OTHER, self.PAIR], outcomes={self.OTHER: "Skipped"}), "0",
+                 "other tests ran: C03UITests/testTapTwice()"),
+                (results([self.PAIR], bundle="RunnerTests"), "0", "other tests ran: RunnerTests/"),
+                (results([self.PAIR], outcome="Skipped"), "0", "its result is 'Skipped'"),
+                (results([self.PAIR], outcome="unknown"), "0", "its result is 'unknown'"),
+                (results([self.PAIR], outcomes={self.PAIR: ["Passed", "Passed"]}), "0",
+                 "it ran 2 times, not once"),
+                (results([self.PAIR]), "65", "its result is 'Passed', but xcodebuild ended with 65"),
+                (results([self.PAIR]), "70", "but xcodebuild ended with 70")):
+            with self.subTest(reason=reason):
+                given = self.retried(retry, ended=ended)
+                self.assert_not_passed(given, reason)
+                self.assertTrue(given[1].startswith(
+                    "::error title=A failed iOS test did not pass::"), given[1])
+                self.assertTrue(given[1].endswith("Its first failure: the tap was lost\n"),
+                                given[1])
+
+    def test_a_second_run_with_results_it_cannot_use_is_an_error(self):
+        for retry, reason in (("{not json", "the test results are not JSON"),
+                              ({"devices": []}, "no list of test nodes")):
+            with self.subTest(reason=reason):
+                self.assert_not_passed(self.retried(retry), reason)
+
+    def test_a_test_that_did_not_fail_in_the_first_run_is_an_error(self):
+        for test in ("C03UITests/testTapTwice", "C03UITests/testGone", ""):
+            with self.subTest(test=test):
+                code, said = self.retried(results([self.PAIR]), test=test)
+                self.assertEqual(code, 1)
+                self.assertIn(f"{test} is not a test that failed in the first run", said)
+
+    def test_a_message_stays_in_its_line_whatever_is_in_it(self):
+        text = "50% of it,\r\n::error::no\r::stop-commands::x\n%0A"
+        code, said = self.retried(results([self.PAIR]), messages=[text])
+        self.assertEqual(code, 0)
+        self.assertTrue(said.endswith("Its first failure: 50%25 of it,%0D%0A::error::no%0D"
+                                      "::stop-commands::x%0A%250A\n"), said)
+        again = results([self.PAIR], outcome="Failed", messages={self.PAIR: [text]})
+        self.assert_not_passed(self.retried(again, ended="65", messages=[text]),
+                               "The second time: 50%25 of it,%0D%0A::error::no%0D")
+
+
+class AnnotationTest(unittest.TestCase):
+    def test_escapes_a_title_more_than_the_text(self):
+        # What GitHub's own toolkit escapes in a command's data and in its
+        # properties.
+        self.assertEqual(ci_ios_tests.annotation("warning", "a%b:c,d\r\ne", title="a%b:c,d\r\ne"),
+                         "::warning title=a%25b%3Ac%2Cd%0D%0Ae::a%25b:c,d%0D%0Ae")
+        self.assertEqual(ci_ios_tests.annotation("error", "a"), "::error::a")
 
 
 def runtime(major, minor):
