@@ -215,8 +215,9 @@ Motion is judged from frames over time, never one sample.
   fingerprinted in screenshots taken at irregular gaps (170, 230, 150,
   210, 190, 260, 140, 200, 180, 240 ms, in turn), so that no cycle lines
   up with the spacing. "Moves": ten screenshots over at least two
-  seconds, at least three different fingerprints, and at least half of the
-  steps a change. "Still": every fingerprint the same over at least 5.5
+  seconds (on the web 30 of `bad-fast-flash`, see section 7), at least
+  three different fingerprints, and at least half of the steps a change.
+  "Still": every fingerprint the same over at least 5.5
   seconds and at least 20 screenshots, the first taken a second after the
   press or the change, so that the frame it asked for has been drawn.
   Each screenshot shows the light page (#FBF8FF) beside the region, read
@@ -394,6 +395,24 @@ screenshots over time:
   from the recording itself, and nothing in the web spec or the tool tests
   is copied from a recording (the TalkBack test that edits a row by hand
   now reads that row from the transcript too).
+- **The web measure of the fast light, 2026-12-30.** On `main`,
+  `bad-fast-flash` twice failed "moves" in the web job with too few
+  changes in ten screenshots: once in wave 6 (four different, three
+  changes) and in run 52859626110 (five different, four changes). The
+  same files had passed in the pull request's own run, and in the failed
+  run the light's other measurement had eight changes. In 76 web jobs of
+  2026-12-21 to 2026-12-30 its 227 measurements had 4 to 9 changes of 9
+  (1, 10, 35, 56, 77 and 48 of them): 17% of the steps were no change,
+  spread as independent chances would be. At that rate one measurement
+  in about 110 fails, and one web run in about 38, with the light
+  blinking as it should; that is the likely cause both times. The rule
+  is as it was, but the web test now takes 30 screenshots of this light,
+  which at the same rate fails one measurement in about 70,000. Nine
+  such measurements on a Mac had 23 to 28 changes of 29. The phone tests
+  still take ten: on the iOS simulator in CI 60 measurements had 6 to 9
+  changes (11% of the steps no change; about one run in 230 would fail,
+  and a failed iOS test is run once more, D33); on Android only the
+  probe's three were read, each with eight changes.
 
 ## 8. What is handed on
 
