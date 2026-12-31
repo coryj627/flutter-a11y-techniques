@@ -241,8 +241,20 @@ async function samples(page, slug, ms, count) {
   return prints;
 }
 
+/**
+ * How many screenshots "moves" takes at least: ten, and 30 of the fast
+ * light. Its opacity goes down and up again in 250 ms, so a screenshot may
+ * well show it as the one before did: in 227 measurements on CI (76 web
+ * jobs, 2026-12-21 to 2026-12-30) 17% of the steps were no change, spread
+ * as independent chances would be. At that rate more than half of nine
+ * steps are no change about once in 110 measurements, and run 52859626110
+ * failed so (four changes); of 29 steps, about once in 70,000.
+ */
+const MOVE_SHOTS = 10;
+const FAST_MOVE_SHOTS = 30;
+
 async function expectMoves(page, slug) {
-  const prints = await samples(page, slug, 2000, 10);
+  const prints = await samples(page, slug, 2000, slug === 'bad-fast-flash' ? FAST_MOVE_SHOTS : MOVE_SHOTS);
   expect(moves(prints), `${slug} moves: ${new Set(prints).size} different of ${prints.length}, ${changes(prints)} changes`).toBe(true);
 }
 
@@ -282,6 +294,11 @@ test.describe('the measures', () => {
     expect(moves(['1', '2', '3', '1', '2', '1', '3', '2', '1', '1']), 'three prints, eight changes: the fast light aliased').toBe(true);
     expect(moves(['1', '2', '3', '3', '3', '3', '3', '3', '2', '1']), 'three prints, four changes').toBe(false);
     expect(moves(['1', '1', '1', '1', '1', '2', '3', '4', '4', '4']), 'one jump').toBe(false);
+    // The fast light's 30 screenshots: as many of the steps must be a change.
+    const thirty = (changing) => Array.from({ length: FAST_MOVE_SHOTS }, (_, i) => String(Math.min(i, changing) % 4));
+    expect(changes(thirty(14))).toBe(14);
+    expect(moves(thirty(14)), 'thirty prints, still after 14 changes').toBe(false);
+    expect(moves(thirty(15)), 'thirty prints, 15 changes').toBe(true);
     expect(changes(['3', '3', '3'])).toBe(0);
     expect(changes(['1', '2', '1', '2', '1'])).toBe(4);
     // Each control is refused by its own guard, with its own message.

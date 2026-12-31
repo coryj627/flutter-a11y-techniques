@@ -277,7 +277,9 @@ test failed on three pull requests. Neither is a rare flake: see
 - C06's Android tests finished no test in one run on `main`, after
   F15's merge. It was not looked into.
 - V09's web test of `bad-fast-flash` failed its motion check once on
-  `main` and was not run again or looked into.
+  `main` and was not run again or looked into. Looked into after the
+  wave, when it failed again: most likely chance both times, and the web
+  test now takes 30 screenshots of that light (V09's spec, section 7).
 - FL-669: no earlier technique was checked for an overlay hidden by
   `MergeSemantics` or `TestId`.
 - F05's doc names FL-632 and FL-600 as text. It could link them now that
