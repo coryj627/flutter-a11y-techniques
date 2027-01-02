@@ -7646,15 +7646,17 @@ yet), **Fixed in x.y** (verified on that version).
   state or from a `Focus` that hears the focus change, as V14
   `good-material` does for a `FilledButton` and a `CheckboxListTile`
   (16.30:1 against the page, 14.35:1 in dark). Verified at every V14
-  layer. C19 `good-checkboxes` has it round a `Checkbox`, checked and not
-  (widget measure, light and dark, and with `useMaterial3: false`).
-- Also works for a `Checkbox`, measured in a widget test only (C19's, "a side
-  drawn clear of the box"): its own `side`, a `WidgetStateBorderSide` that
-  for the focused state gives `BorderSide(width: 3, strokeAlign: 3)` in the
-  text colour. It needs no widget of the app's own. The line has to stand
-  clear of the box: with `strokeAlign: 1` it touches a checked box, and is
-  2.66:1 against its fill. Cost: while it has focus an unchecked box has this
-  line in place of its own border.
+  layer. It worked round a `Checkbox` too, in C19's widget measure.
+- Workaround for a `Checkbox`, with no widget of the app's own (C19
+  `good-checkboxes`): its `side`, a `WidgetStateBorderSide` that for the
+  focused state gives `BorderSide(width: 3, strokeAlign: 3)` in the text
+  colour. Checked and not checked, light and dark, and with `useMaterial3:
+  false`; measured in C19's widget tests, not on the web or a device. The line
+  stands clear of the box, so that it does not run into the fill of a checked
+  one, from which it is 2.66:1 apart in the app's light mode and 1.32:1 in
+  dark; a line that touches the box has the same contrast with the page. Cost:
+  while it has focus an unchecked box has this line in place of its own
+  border.
 - How to read this entry: Flutter has not given these controls a focus
   indicator of 3:1 yet. Re-check when the pinned version changes.
 - Upstream issue: not searched yet (D25).

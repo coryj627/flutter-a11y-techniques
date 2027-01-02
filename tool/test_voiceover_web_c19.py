@@ -119,10 +119,6 @@ class WhatEachRowMayHave(unittest.TestCase):
         for slug, rows in EXPECTED.items():
             with self.subTest(slug):
                 self.assertIn(f"slug: '{slug}',\n      title: '{rows['title'][0][0].removeprefix('heading level 1 ')}'", source)
-                flagged = source.split(f"slug: '{slug}',")[1].split("slug: '")[0].split("customSolution:")
-                self.assertEqual("note" in rows, len(flagged) == 2)
-                if "note" in rows:
-                    self.assertIn(f"'{rows['note'][0][0].split('Why it is flagged: ')[1]}'", flagged[1])
                 if "defect" in rows:
                     self.assertIn(f"'{rows['defect'][0][0].removeprefix('Defect: ')}'", source)
 

@@ -128,37 +128,15 @@ Widget plainTable(
 BorderSide focusLine(BuildContext context) =>
     BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 2);
 
-/// Draws the focus line round a control that cannot draw one. It hears when
-/// the control gets keyboard focus, and takes none itself.
-class FocusRing extends StatefulWidget {
-  const FocusRing({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  State<FocusRing> createState() => _FocusRingState();
-}
-
-class _FocusRingState extends State<FocusRing> {
-  bool _focused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onFocusChange: (value) => setState(() => _focused = value),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: _focused ? Border.fromBorderSide(focusLine(context)) : null,
-        ),
-        child: widget.child,
-      ),
+/// The same line for a `Checkbox`, as its `side`. It stands 3 pixels clear of
+/// the box, so that it does not run into the fill of a checked one. While the
+/// box has focus the line is there in place of the box's own border.
+WidgetStateBorderSide checkboxFocusLine(BuildContext context) =>
+    WidgetStateBorderSide.resolveWith(
+      (states) => states.contains(WidgetState.focused)
+          ? focusLine(context).copyWith(width: 3, strokeAlign: 3)
+          : null,
     );
-  }
-}
 
 /// The state of a table that can be sorted by its first two columns. The
 /// examples differ only in the headings that [table] gives them.
@@ -287,15 +265,14 @@ class _CheckboxTableState extends State<CheckboxTable> {
                     // cell, it is no checkbox on the web (FL-935).
                     child: Semantics(
                       container: true,
-                      child: FocusRing(
-                        child: Checkbox(
-                          semanticLabel: widget.nameOf(fruit),
-                          value: _chosen.contains(fruit.name),
-                          onChanged: (on) => setState(
-                            () => on!
-                                ? _chosen.add(fruit.name)
-                                : _chosen.remove(fruit.name),
-                          ),
+                      child: Checkbox(
+                        semanticLabel: widget.nameOf(fruit),
+                        side: checkboxFocusLine(context),
+                        value: _chosen.contains(fruit.name),
+                        onChanged: (on) => setState(
+                          () => on!
+                              ? _chosen.add(fruit.name)
+                              : _chosen.remove(fruit.name),
                         ),
                       ),
                     ),

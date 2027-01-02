@@ -144,13 +144,7 @@ void main() {
       for (final e in c19DataTable.examples)
         if (e.kind == ExampleKind.bad) e.slug,
     ], _bad);
-    expect(
-      [
-        for (final e in c19DataTable.examples)
-          if (e.isCustomSolution) e.slug,
-      ],
-      ['good-checkboxes'],
-    );
+    expect(c19DataTable.examples.where((e) => e.isCustomSolution), isEmpty);
   });
 
   group('every example', () {
@@ -519,8 +513,7 @@ void main() {
   }
 
   // Measured from pixels, as V14 does: what focus draws, against what is next
-  // to it. V14's own bad-checked-checkbox is the control, a Checkbox with no
-  // ring, in which nothing reaches 3:1.
+  // to it.
   group('keyboard focus can be seen, at 3:1 or more', () {
     void small(WidgetTester tester) {
       tester.view.physicalSize = const Size(800, 1000);
@@ -586,12 +579,24 @@ void main() {
       }
     }
 
-    for (final (name, example, control) in [
-      ('good-checkboxes', const GoodCheckboxes(), find.byType(Checkbox).first),
+    for (final (name, example, control, press) in [
+      (
+        'good-checkboxes, checked,',
+        const GoodCheckboxes(),
+        find.byType(Checkbox).first,
+        true,
+      ),
+      (
+        'good-checkboxes, not checked,',
+        const GoodCheckboxes(),
+        find.byType(Checkbox).first,
+        false,
+      ),
       (
         'good-sort-buttons',
         const GoodSortButtons(),
         find.byType(TextButton).first,
+        false,
       ),
     ]) {
       testWidgets('$name with useMaterial3: false', (tester) async {
@@ -602,7 +607,7 @@ void main() {
             home: Scaffold(body: example),
           ),
         );
-        if (name == 'good-checkboxes') {
+        if (press) {
           await tester.tap(control);
           await tester.pumpAndSettle();
         }
@@ -611,31 +616,22 @@ void main() {
       });
     }
 
-    for (final checked in [false, true]) {
-      testWidgets('a side drawn clear of the box does it too (FL-430), '
-          '${checked ? 'checked' : 'not checked'}', (tester) async {
-        small(tester);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: Checkbox(
-                  value: checked,
-                  onChanged: (_) {},
-                  side: WidgetStateBorderSide.resolveWith(
-                    (states) => states.contains(WidgetState.focused)
-                        ? const BorderSide(width: 3, strokeAlign: 3)
-                        : null,
-                  ),
-                ),
-              ),
-            ),
+    // The control: the same measure, on the same box without the line.
+    testWidgets('a checked Checkbox without the side does not pass (FL-430)', (
+      tester,
+    ) async {
+      small(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(child: Checkbox(value: true, onChanged: (_) {})),
           ),
-        );
-        final seen = await measure(tester, find.byType(Checkbox), 0);
-        expect(seen.strong, greaterThan(minimumIndicator), reason: '$seen');
-      });
-    }
+        ),
+      );
+      final seen = await measure(tester, find.byType(Checkbox), 0);
+      expect(seen.changed, greaterThan(0));
+      expect(seen.strong, 0, reason: '$seen');
+    });
   });
 
   group('a chosen row', () {

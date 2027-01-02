@@ -130,24 +130,7 @@ two different orders.
 | `good-data-table` | Material | A table with a name, its headings and its values | `DataTable`; `Text(semanticsLabel:)` in each value; `Semantics(container:, explicitChildNodes:, label:)` round the table and its title | R1, R8; R2 in words; R5 in part |
 | `good-table` | Widgets layer | The same with the plain `Table` | `Semantics(role: SemanticsRole.columnHeader)` as the direct child of the `TableRow` ([FL-024](../flutter-limitations.md#fl-024)); the rest as above | the same |
 | `good-sort-buttons` | Material | A table that can be sorted by two columns | `TextButton.icon` in `DataColumn.label`, whose arrow has a `semanticLabel`; no `onSort` ([FL-932](../flutter-limitations.md#fl-932)); the rows sorted by the number of a price; a focus outline from the button's `style` ([FL-430](../flutter-limitations.md#fl-430)) | R6 in words, R7, R8 |
-| `good-checkboxes` | Material | A control in each row | `Checkbox(semanticLabel: 'Buy Apples')` in a `DataCell`, in `Semantics(container: true)` ([FL-935](../flutter-limitations.md#fl-935)); a focus ring from a `Focus` that hears the focus change ([FL-430](../flutter-limitations.md#fl-430)); `DataRow.selected` for the row's colour ([FL-934](../flutter-limitations.md#fl-934)) | R7, R8 |
-
-### Custom solutions
-
-**Custom solution: not vetted by a real-world example.** `good-checkboxes` is
-a custom solution. It is tested here in isolation, with screen-reader
-transcripts, but has not been built into a real app and tested in a user
-journey. Do not treat it as a vetted technique.
-
-The table is this technique's part of the register of custom solutions,
-[custom-solutions.md](../custom-solutions.md).
-
-| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| `good-data-table` | A named group: `Semantics(container: true, explicitChildNodes: true, label:)` round the table and its title, the drawn title in `ExcludeSemantics`. The rest is `DataTable`, with `Text(semanticsLabel:)` in each value | `DataTable`, which has no name | No name for a table ([FL-933](../flutter-limitations.md#fl-933)); no row heading ([FL-930](../flutter-limitations.md#fl-930)), and off the web no headings at all ([FL-024](../flutter-limitations.md#fl-024)), filled with words | R1, R2, R4, R5: WAI tables tutorial, APG Table, iOS Data Tables | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. |
-| `good-table` | The same group. `Semantics(role: SemanticsRole.columnHeader)` on each heading, which is what `DataTable` does and a role that is for this; no control has it | `Table`, `DataTable` | As `good-data-table`; a plain `Table` marks no headings ([FL-024](../flutter-limitations.md#fl-024)) | R1, R2, R4, R5: the same | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. |
-| `good-sort-buttons` | The same group. A `TextButton.icon` in each `DataColumn.label`, a parameter that takes any widget, in place of `onSort` and the arrow `DataTable` draws; the arrow named with `Icon(semanticLabel:)` | `DataTable(sortColumnIndex:)` with `DataColumn(onSort:)` | `onSort` makes no button ([FL-932](../flutter-limitations.md#fl-932)) and the sort is not said ([FL-931](../flutter-limitations.md#fl-931)); a faint focus tint ([FL-430](../flutter-limitations.md#fl-430)), filled with the button's `style` | R6, R7, R8: APG Sortable table, 4.1.2 | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. The button keeps its own role, focus and keys, but it stands where `DataTable` has a mechanism of its own |
-| `good-checkboxes` | The focus ring: a `Focus` that takes no focus hears the `Checkbox`'s focus change and draws a `DecoratedBox`, as V14 `good-material`. The same group. A `Checkbox(semanticLabel:)` in a `DataCell` of each row, in `Semantics(container: true)`, in place of the checkboxes of `DataRow.onSelectChanged`; `DataRow.selected` for the row's colour | `DataTable` with `DataRow(onSelectChanged:)`; `Checkbox`, whose own `side` can draw a line clear of the box, measured in a widget test only | A faint focus tint ([FL-430](../flutter-limitations.md#fl-430)); `DataTable`'s own checkboxes have no name ([FL-934](../flutter-limitations.md#fl-934)); a control merges into its cell on the web ([FL-935](../flutter-limitations.md#fl-935)) | R7, R8: APG Table, 4.1.2 | custom |
+| `good-checkboxes` | Material | A control in each row | `Checkbox(semanticLabel: 'Buy Apples')` in a `DataCell`, in `Semantics(container: true)` ([FL-935](../flutter-limitations.md#fl-935)); a focus line from its `side` ([FL-430](../flutter-limitations.md#fl-430)); `DataRow.selected` for the row's colour ([FL-934](../flutter-limitations.md#fl-934)) | R7, R8 |
 
 ### Bad
 
@@ -268,10 +251,11 @@ The builder's, 2027-01-02:
 - The title names a group, as in S09, and not a landmark.
 - The sort is in the arrow's label, so that the words and the picture cannot
   disagree.
-- Both checkbox examples have V14's focus ring. Without it each has a second
-  defect, a checked `Checkbox` whose focus can hardly be seen
-  ([FL-430](../flutter-limitations.md#fl-430)). `Checkbox.side` can draw one with nothing built by
-  hand, and was measured in a widget test only.
+- Both checkbox examples draw a focus line with `Checkbox.side`. Without it
+  each has a second defect, a checked `Checkbox` whose focus can hardly be
+  seen ([FL-430](../flutter-limitations.md#fl-430)). V14's ring, built by hand
+  from a `Focus` and a `DecoratedBox`, does it too, and was taken out again:
+  a parameter of Flutter's own comes first.
 - `good-sort-buttons` and `good-checkboxes` put Flutter's own controls in
   `DataTable`'s cells in place of its own sorting and selecting. The register
   says so.
@@ -280,5 +264,5 @@ For the owner: the three proposed statuses.
 
 ## 9. Custom solutions
 
-`good-checkboxes` is flagged, for its focus ring (section 5). The other three
-are borderline for the named group round the table, as S09's is.
+None flagged. All four are borderline for the named group round the table, as
+S09's is ([custom-solutions.md](../custom-solutions.md#c19-data-table)).

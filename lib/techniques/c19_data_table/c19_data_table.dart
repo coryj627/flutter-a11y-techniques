@@ -114,10 +114,6 @@ final c19DataTable = Technique(
       slug: 'good-checkboxes',
       title: 'Checkboxes named by their row',
       variant: ExampleVariant.material,
-      customSolution:
-          'A focus ring drawn by hand round each Checkbox, from a Focus '
-          'listener and a DecoratedBox, as a checked Checkbox shows keyboard '
-          'focus only with a faint tint (FL-430).',
       builder: (_) => const GoodCheckboxes(),
     ),
     TechniqueExample.bad(

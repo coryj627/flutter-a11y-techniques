@@ -78,7 +78,7 @@ example is added without a decision.
 | [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
 | [C17 Carousel](#c17-carousel) | 2 | 0 | 0 | 2 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
-| [C19 Data table](#c19-data-table) | 4 | 1 | 3 | 0 |
+| [C19 Data table](#c19-data-table) | 4 | 0 | 4 | 0 |
 | [C26 Progress indicator](#c26-progress-indicator) | 1 | 0 | 0 | 1 |
 | [C27 Charts](#c27-charts) | 2 | 0 | 0 | 2 |
 | [F01 Text fields and labels](#f01-text-fields-and-labels) | 3 | 0 | 0 | 3 |
@@ -305,17 +305,15 @@ Nothing flagged.
 
 ## C19 Data table
 
-Flagged: `good-checkboxes`.
-
-The other three are borderline for the named group round the table, as S09's
-`good-named-group` and F07's `good-group` are.
+Nothing flagged. All four are borderline for the named group round the table,
+as S09's `good-named-group` and F07's `good-group` are.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `good-data-table` | A named group: `Semantics(container: true, explicitChildNodes: true, label:)` round the table and its title, the drawn title in `ExcludeSemantics`. The rest is `DataTable`, with `Text(semanticsLabel:)` in each value | `DataTable`, which has no name | No name for a table ([FL-933](flutter-limitations.md#fl-933)); no row heading ([FL-930](flutter-limitations.md#fl-930)), and off the web no headings at all ([FL-024](flutter-limitations.md#fl-024)), filled with words | R1, R2, R4, R5: WAI tables tutorial, APG Table, iOS Data Tables | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. |
 | `good-table` | The same group. `Semantics(role: SemanticsRole.columnHeader)` on each heading, which is what `DataTable` does and a role that is for this; no control has it | `Table`, `DataTable` | As `good-data-table`; a plain `Table` marks no headings ([FL-024](flutter-limitations.md#fl-024)) | R1, R2, R4, R5: the same | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. |
 | `good-sort-buttons` | The same group. A `TextButton.icon` in each `DataColumn.label`, a parameter that takes any widget, in place of `onSort` and the arrow `DataTable` draws; the arrow named with `Icon(semanticLabel:)` | `DataTable(sortColumnIndex:)` with `DataColumn(onSort:)` | `onSort` makes no button ([FL-932](flutter-limitations.md#fl-932)) and the sort is not said ([FL-931](flutter-limitations.md#fl-931)); a faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R6, R7, R8: APG Sortable table, 4.1.2 | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. The button keeps its own role, focus and keys, but it stands where `DataTable` has a mechanism of its own |
-| `good-checkboxes` | The focus ring: a `Focus` that takes no focus hears the `Checkbox`'s focus change and draws a `DecoratedBox`, as V14 `good-material`. The same group. A `Checkbox(semanticLabel:)` in a `DataCell` of each row, in `Semantics(container: true)`, in place of the checkboxes of `DataRow.onSelectChanged`; `DataRow.selected` for the row's colour | `DataTable` with `DataRow(onSelectChanged:)`; `Checkbox`, whose own `side` can draw a line clear of the box, measured in a widget test only | A faint focus tint ([FL-430](flutter-limitations.md#fl-430)); `DataTable`'s own checkboxes have no name ([FL-934](flutter-limitations.md#fl-934)); a control merges into its cell on the web ([FL-935](flutter-limitations.md#fl-935)) | R7, R8: APG Table, 4.1.2 | custom |
+| `good-checkboxes` | The same group. A `Checkbox(semanticLabel:)` in a `DataCell` of each row, in `Semantics(container: true)`, in place of the checkboxes of `DataRow.onSelectChanged`; `DataRow.selected` for the row's colour. The focus line is the `Checkbox`'s own `side` | `DataTable` with `DataRow(onSelectChanged:)` | `DataTable`'s own checkboxes have no name ([FL-934](flutter-limitations.md#fl-934)); a control merges into its cell on the web ([FL-935](flutter-limitations.md#fl-935)); a faint focus tint ([FL-430](flutter-limitations.md#fl-430)) | R7, R8: APG Table, 4.1.2 | borderline: As S09 `good-named-group`: only a name, with documented properties, and nothing behaves differently; but it makes a group node, a structure no Flutter widget provides. The checkbox is Flutter's, but it stands where `DataTable` has one of its own |
 
 ## C26 Progress indicator
 
