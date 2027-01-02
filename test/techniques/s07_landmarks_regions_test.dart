@@ -1,0 +1,631 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/catalog/technique.dart';
+import 'package:flutter_a11y_techniques/techniques/s07_landmarks_regions/examples.dart';
+import 'package:flutter_a11y_techniques/techniques/s07_landmarks_regions/s07_landmarks_regions.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/examples.dart';
+
+/// L1 for S07 Landmarks and regions (docs/specs/S07-landmarks-regions.md,
+/// section 6). Each example is a button that opens a page; these tests open
+/// it and read the landmarks, what is in each, and what a screen reader
+/// comes to.
+final _open = exampleOpener(s07LandmarksRegions);
+
+const _good = ['good-page', 'good-named-regions', 'good-form'];
+const _bad = [
+  'bad-no-landmarks',
+  'bad-main-round-all',
+  'bad-same-name',
+  'bad-form-no-name',
+];
+const _all = [..._good, ..._bad];
+
+/// The title of the page each example opens.
+String _titleOf(String slug) => switch (slug) {
+  'good-page' || 'bad-no-landmarks' || 'bad-main-round-all' => 'Fern Library',
+  'good-named-regions' || 'bad-same-name' => 'Visit us',
+  _ => 'Suggestions',
+};
+
+final _platforms = TargetPlatformVariant({
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+});
+
+/// The page's title, on the page and not in what it covers.
+Finder _title(String title) =>
+    find.descendant(of: find.byType(AppBar), matching: find.text(title));
+
+Future<void> _openPage(WidgetTester tester, String slug) async {
+  await tester.ensureVisible(byId('s07-$slug-open'));
+  await tester.pumpAndSettle();
+  await tester.tap(byId('s07-$slug-open'));
+  await tester.pumpAndSettle();
+  expect(_title(_titleOf(slug)), findsOneWidget, reason: '$slug opened');
+}
+
+/// One node as a line: its role, its name, and whether it is a button, a
+/// text field or a heading.
+String _line(SemanticsData d) {
+  final flags = d.flagsCollection;
+  final name = (d.label.isEmpty ? d.tooltip : d.label).replaceAll('\n', ' / ');
+  return [
+    if (d.role != SemanticsRole.none) '[${d.role.name}]',
+    if (name.isNotEmpty) name,
+    if (flags.isButton) 'button',
+    if (flags.isTextField) 'field',
+    if (d.headingLevel > 0) 'heading ${d.headingLevel}',
+  ].join(' ');
+}
+
+/// Every node that has something to say, in the order it is read, two spaces
+/// deeper than the nearest such node it is in.
+List<String> _tree(WidgetTester tester) {
+  final out = <String>[];
+  void add(SemanticsNode node, int depth) {
+    if (node.isMergedIntoParent) return;
+    final line = _line(node.getSemanticsData());
+    if (line.isNotEmpty) out.add('${'  ' * depth}$line');
+    for (final child in node.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      add(child, line.isEmpty ? depth : depth + 1);
+    }
+  }
+
+  add(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+    0,
+  );
+  return out;
+}
+
+/// What a screen reader comes to, in its order.
+List<String> _reading(WidgetTester tester) => [
+  for (final n in tester.semantics.simulatedAccessibilityTraversal())
+    _line(n.getSemanticsData()),
+];
+
+List<String> _in(String landmark, List<String> lines) => [
+  landmark,
+  for (final line in lines) '  $line',
+];
+
+const _navigation = ['Events button', 'Contact button'];
+const _books = [
+  'New books heading 2',
+  'Three new books came in this week.',
+  'Reserve a book button',
+  'Reserved: 0',
+];
+const _hours = ['Opening hours heading 2', 'Monday to Friday, 9 to 5.'];
+const _way = ['Getting here heading 2', 'Bus 12 stops at the door.'];
+const _footer = 'Fern Library, founded in 1921.';
+const _form = [
+  'Suggest a book heading 2',
+  'Title field',
+  'Author field',
+  'Send button',
+  'Sent: 0',
+];
+
+/// The page of each example: its whole tree.
+List<String> _expected(String slug) {
+  final top = ['Back button', '${_titleOf(slug)} heading 1'];
+  return switch (slug) {
+    'good-page' => [
+      ...top,
+      ..._in('[navigation]', _navigation),
+      ..._in('[main]', _books),
+      ..._in('[complementary]', _hours),
+      ..._in('[contentInfo]', [_footer]),
+    ],
+    // The defect: the same lines, in no landmark.
+    'bad-no-landmarks' => [
+      ...top,
+      ..._navigation,
+      ..._books,
+      ..._hours,
+      _footer,
+    ],
+    // The defect: the app bar and the navigation are in the main landmark.
+    'bad-main-round-all' => _in('[main]', [
+      ...top,
+      ..._in('[navigation]', _navigation),
+      ..._books,
+    ]),
+    'good-named-regions' => [
+      ...top,
+      ..._in('[main]', [
+        ..._in('[region] Opening hours', _hours),
+        ..._in('[region] Getting here', _way),
+      ]),
+    ],
+    // The defect: one name for both.
+    'bad-same-name' => [
+      ...top,
+      ..._in('[main]', [
+        ..._in('[region] Details', _hours),
+        ..._in('[region] Details', _way),
+      ]),
+    ],
+    'good-form' => [
+      ...top,
+      ..._in('[main]', _in('[form] Suggest a book', _form)),
+    ],
+    // The defect: the form has no name.
+    _ => [...top, ..._in('[main]', _in('[form]', _form))],
+  };
+}
+
+/// The words under the control that has keyboard focus.
+String _focus() {
+  final context = FocusManager.instance.primaryFocus?.context;
+  if (context == null) return 'nothing';
+  if (context.findAncestorWidgetOfExactType<TextField>() case final field?) {
+    return field.decoration!.labelText!;
+  }
+  final out = <String>[];
+  void visit(Element e) {
+    if (e.widget case Text(:final data?)) out.add(data);
+    e.visitChildren(visit);
+  }
+
+  (context as Element).visitChildren(visit);
+  return out.isEmpty ? 'Back' : out.join(' ');
+}
+
+Future<List<String>> _tabs(WidgetTester tester, int n) async {
+  final out = <String>[];
+  for (var i = 0; i < n; i++) {
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    out.add(_focus());
+  }
+  return out;
+}
+
+void main() {
+  test('the technique has the examples named in the spec', () {
+    expect(s07LandmarksRegions.examples.map((e) => e.slug), _all);
+    expect([
+      for (final e in s07LandmarksRegions.examples)
+        if (e.kind == ExampleKind.good) e.slug,
+    ], _good);
+    expect(
+      s07LandmarksRegions.examples.where((e) => e.isCustomSolution),
+      isEmpty,
+    );
+  });
+
+  // For every example, good and bad: a bad one's defect is its one fault.
+  group('every example', () {
+    for (final slug in _all) {
+      for (final brightness in Brightness.values) {
+        testWidgets('$slug: the example and its page meet the guidelines '
+            '(${brightness.name})', (tester) async {
+          final handle = tester.ensureSemantics();
+          await _open(tester, slug, brightness: brightness);
+          Future<void> check() async {
+            for (final guideline in [
+              androidTapTargetGuideline,
+              iOSTapTargetGuideline,
+              labeledTapTargetGuideline,
+              textContrastGuideline,
+            ]) {
+              await expectLater(tester, meetsGuideline(guideline));
+            }
+          }
+
+          await check();
+          await _openPage(tester, slug);
+          await check();
+          handle.dispose();
+        });
+      }
+
+      testWidgets('$slug: at 200% text on a 320 by 640 screen nothing '
+          'overflows and the reading order stays', (tester) async {
+        final handle = tester.ensureSemantics();
+        // Tall enough for the whole page at 200%, so that every stop is in
+        // the reading order both times.
+        tester.view.physicalSize = const Size(320, 2000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        final order = _reading(tester);
+        double heading() =>
+            tester.getSize(find.byType(SectionHeading).first).height;
+        final small = heading();
+
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, slug, textScale: 2);
+        await _openPage(tester, slug);
+        expect(tester.takeException(), isNull);
+        expect(_reading(tester), order);
+
+        await tester.pumpWidget(const SizedBox());
+        tester.view.physicalSize = const Size(320, 640);
+        await _open(tester, slug, textScale: 2);
+        await _openPage(tester, slug);
+        expect(tester.takeException(), isNull);
+        // The control: the text did grow.
+        expect(heading(), greaterThan(small * 1.5));
+        handle.dispose();
+      });
+    }
+  });
+
+  testWidgets(
+    'each page fits on CI\'s Android screen, where a node out of view '
+    'is not in the tree',
+    (tester) async {
+      // 320 by 640, less the two system bars.
+      tester.view.physicalSize = const Size(320, 560);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final slug in _all) {
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        final scroll = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(SitePage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(scroll.position.maxScrollExtent, 0, reason: slug);
+      }
+    },
+  );
+
+  group('the landmarks', () {
+    for (final slug in _all) {
+      testWidgets('$slug: the whole page, each landmark with what is in it', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        expect(tester.takeException(), isNull);
+        expect(_tree(tester), _expected(slug));
+        handle.dispose();
+      }, variant: _platforms);
+    }
+
+    testWidgets('a landmark with no name is no stop, and one with a name is a '
+        'stop of its own that says the name (FL-320)', (tester) async {
+      final handle = tester.ensureSemantics();
+      Future<List<String>> reading(String slug) async {
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        return _reading(tester);
+      }
+
+      // So on Android and iOS, where the role says nothing, the page is read
+      // the same with landmarks and without.
+      expect(await reading('good-page'), await reading('bad-no-landmarks'));
+      expect(await reading('good-named-regions'), [
+        'Back button',
+        'Visit us heading 1',
+        '[region] Opening hours',
+        ..._hours,
+        '[region] Getting here',
+        ..._way,
+      ]);
+      expect(await reading('bad-same-name'), [
+        'Back button',
+        'Visit us heading 1',
+        '[region] Details',
+        ..._hours,
+        '[region] Details',
+        ..._way,
+      ]);
+      final form = ['Back button', 'Suggestions heading 1', ..._form];
+      expect(await reading('bad-form-no-name'), form);
+      expect(await reading('good-form'), [
+        ...form.take(2),
+        '[form] Suggest a book',
+        ..._form,
+      ]);
+      handle.dispose();
+    }, variant: _platforms);
+
+    testWidgets('a region and a form are named by the words of the heading '
+        'they begin with', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final slug in ['good-named-regions', 'good-form']) {
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        final lines = _tree(tester).map((l) => l.trim()).toList();
+        final named = [
+          for (final (i, line) in lines.indexed)
+            if (RegExp(r'^\[(region|form)\] (.+)$').firstMatch(line)?.group(2)
+                case final name?)
+              (name, lines[i + 1]),
+        ];
+        expect(named, isNotEmpty);
+        for (final (name, next) in named) {
+          expect(next, '$name heading 2', reason: slug);
+        }
+      }
+      handle.dispose();
+    });
+  });
+
+  group('the pages work', () {
+    for (final slug in [
+      'good-page',
+      'bad-no-landmarks',
+      'bad-main-round-all',
+    ]) {
+      testWidgets('$slug: the navigation opens a page with a main landmark of '
+          'its own, and Back returns', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        for (final name in ['Events', 'Contact']) {
+          await tester.tap(byId('s07-$slug-${name.toLowerCase()}'));
+          // Each frame of the change: two main landmarks at once, one of them
+          // with no name, would fail the framework's own check.
+          for (var i = 0; i < 40; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            expect(tester.takeException(), isNull, reason: '$name, frame $i');
+          }
+          await tester.pumpAndSettle();
+          expect(_tree(tester), [
+            'Back button',
+            '$name heading 1',
+            '[main]',
+            '  The page $name.',
+          ]);
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+          expect(_title('Fern Library'), findsOneWidget);
+        }
+        handle.dispose();
+      });
+    }
+
+    for (final slug in _all.where((s) => _titleOf(s) != 'Visit us')) {
+      testWidgets('$slug: Tab stops on each control, in order, and on no '
+          'landmark; Enter and Space press the last', (tester) async {
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        final (stops, count) = _titleOf(slug) == 'Suggestions'
+            ? (['Back', 'Title', 'Author', 'Send'], 'Sent')
+            : (['Back', 'Events', 'Contact', 'Reserve a book'], 'Reserved');
+        expect(await _tabs(tester, stops.length + 1), [...stops, 'Back']);
+        expect((await _tabs(tester, stops.length - 1)).last, stops.last);
+        for (final (i, key) in [
+          LogicalKeyboardKey.enter,
+          LogicalKeyboardKey.space,
+        ].indexed) {
+          await tester.sendKeyEvent(key);
+          await tester.pumpAndSettle();
+          expect(find.text('$count: ${i + 1}'), findsOneWidget);
+        }
+      }, variant: _platforms);
+    }
+
+    testWidgets('a navigation button with keyboard focus has a line in the '
+        'text colour round it, and none without', (tester) async {
+      await _open(tester, 'good-page');
+      await _openPage(tester, 'good-page');
+      BorderSide side() =>
+          (tester
+                      .widget<Material>(
+                        find.descendant(
+                          of: byId('s07-good-page-events'),
+                          matching: find.byType(Material),
+                        ),
+                      )
+                      .shape!
+                  as OutlinedBorder)
+              .side;
+      final colors = Theme.of(tester.element(find.text('Events'))).colorScheme;
+      expect(side(), BorderSide.none);
+      expect((await _tabs(tester, 2)).last, 'Events');
+      expect(side(), BorderSide(color: colors.onSurface, width: 2));
+    });
+  });
+
+  group('the SDK alone', () {
+    Future<void> show(WidgetTester tester, Widget child) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    );
+
+    const landmarks = {
+      SemanticsRole.main,
+      SemanticsRole.navigation,
+      SemanticsRole.complementary,
+      SemanticsRole.contentInfo,
+      SemanticsRole.region,
+      SemanticsRole.form,
+    };
+
+    test('SemanticsRole has six landmarks, and no banner and no search '
+        '(FL-900)', () {
+      // Written to fail when Flutter adds either.
+      expect(SemanticsRole.values, containsAll(landmarks));
+      expect(
+        SemanticsRole.values.where(
+          (r) => RegExp(
+            'banner|search|header',
+            caseSensitive: false,
+          ).hasMatch(r.name),
+        ),
+        [SemanticsRole.columnHeader],
+      );
+    });
+
+    testWidgets('no app bar, navigation bar or search field is in a landmark '
+        '(FL-900)', (tester) async {
+      final handle = tester.ensureSemantics();
+      Future<void> none(String what, Widget app) async {
+        await tester.pumpWidget(MaterialApp(key: ValueKey(what), home: app));
+        await tester.pumpAndSettle();
+        final nodes = semanticsNodes(tester);
+        expect(nodes.where((d) => d.label.contains('In it')), isNotEmpty);
+        expect(nodes.where((d) => landmarks.contains(d.role)), isEmpty);
+      }
+
+      const text = Text('In it');
+      await none(
+        'AppBar',
+        Scaffold(
+          appBar: AppBar(title: text),
+          body: const SizedBox(),
+        ),
+      );
+      await none(
+        'BottomAppBar',
+        const Scaffold(bottomNavigationBar: BottomAppBar(child: text)),
+      );
+      await none(
+        'SearchBar',
+        const Scaffold(
+          body: Column(
+            children: [
+              text,
+              SearchBar(hintText: 'Find a book'),
+            ],
+          ),
+        ),
+      );
+      await none(
+        'SearchAnchor.bar',
+        Scaffold(
+          body: Column(
+            children: [
+              text,
+              SearchAnchor.bar(suggestionsBuilder: (_, _) => const []),
+            ],
+          ),
+        ),
+      );
+      await none(
+        'Cupertino',
+        const CupertinoPageScaffold(
+          navigationBar: CupertinoNavigationBar(middle: text),
+          child: SafeArea(child: CupertinoSearchTextField()),
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('Form has the form role and no name, and a name given round '
+        'it lands on another node (FL-901)', (tester) async {
+      final handle = tester.ensureSemantics();
+      const field = TextField(decoration: InputDecoration(labelText: 'Title'));
+      await show(tester, const Form(child: field));
+      expect(_tree(tester), ['[form]', '  Title field']);
+      await show(
+        tester,
+        Semantics(
+          label: 'Suggest a book',
+          child: const Form(child: field),
+        ),
+      );
+      expect(_tree(tester), ['Suggest a book', '  [form]', '    Title field']);
+      await show(
+        tester,
+        landmark(
+          SemanticsRole.form,
+          label: 'Suggest a book',
+          child: const Form(child: field),
+        ),
+      );
+      expect(_tree(tester), [
+        '[form] Suggest a book',
+        '  [form]',
+        '    Title field',
+      ]);
+      handle.dispose();
+    });
+
+    testWidgets('without explicitChildNodes the texts of a section become the '
+        'landmark\'s name, and it is empty (FL-019)', (tester) async {
+      final handle = tester.ensureSemantics();
+      const texts = Column(children: [Text('One'), Text('Two')]);
+      await show(tester, Semantics(role: SemanticsRole.main, child: texts));
+      expect(_tree(tester), ['[main] One / Two']);
+      await show(tester, landmark(SemanticsRole.main, child: texts));
+      expect(_tree(tester), ['[main]', '  One', '  Two']);
+      handle.dispose();
+    });
+
+    testWidgets('the framework\'s own checks: what they refuse, and that two '
+        'landmarks may have the same name', (tester) async {
+      final handle = tester.ensureSemantics();
+      Future<Object?> shown(Widget child) async {
+        await tester.pumpWidget(const SizedBox());
+        await show(tester, child);
+        return tester.takeException();
+      }
+
+      const text = Text('In it');
+      Matcher says(String words) => isA<FlutterError>().having(
+        (e) => e.toString(),
+        'words',
+        contains(words),
+      );
+
+      expect(
+        await shown(landmark(SemanticsRole.region, child: text)),
+        says('A region role should include a label'),
+      );
+      // So bad-main-round-all has no side section and no footer.
+      for (final role in [
+        SemanticsRole.main,
+        SemanticsRole.complementary,
+        SemanticsRole.contentInfo,
+      ]) {
+        expect(
+          await shown(
+            landmark(
+              SemanticsRole.main,
+              label: 'A',
+              child: landmark(role, label: 'B', child: text),
+            ),
+          ),
+          says('should not contained within any other landmark roles'),
+          reason: role.name,
+        );
+      }
+      Widget two(SemanticsRole role, String? a, String? b) => Column(
+        children: [
+          landmark(role, label: a, child: text),
+          landmark(role, label: b, child: text),
+        ],
+      );
+      for (final role in landmarks.difference({
+        SemanticsRole.region,
+        SemanticsRole.form,
+      })) {
+        expect(
+          await shown(two(role, null, 'B')),
+          says('should have a unique label'),
+          reason: role.name,
+        );
+      }
+      // Not caught: bad-same-name, and a form with no name.
+      for (final role in landmarks) {
+        expect(await shown(two(role, 'A', 'A')), isNull, reason: role.name);
+      }
+      expect(await shown(two(SemanticsRole.form, null, null)), isNull);
+      handle.dispose();
+    });
+  });
+}

@@ -115,6 +115,7 @@ example is added without a decision.
 | [S04 Functional images](#s04-functional-images) | 6 | 3 | 0 | 3 |
 | [S05 Headings](#s05-headings) | 2 | 0 | 0 | 2 |
 | [S06 Screen and page titles](#s06-screen-and-page-titles) | 2 | 0 | 0 | 2 |
+| [S07 Landmarks and regions](#s07-landmarks-and-regions) | 3 | 0 | 0 | 3 |
 | [S08 List semantics](#s08-list-semantics) | 4 | 0 | 0 | 4 |
 | [S09 Content grouping](#s09-content-grouping) | 4 | 0 | 1 | 3 |
 | [S10 Content group replacement](#s10-content-group-replacement) | 3 | 0 | 0 | 3 |
@@ -679,6 +680,18 @@ Nothing flagged.
 | --- | --- | --- | --- | --- | --- |
 | `good-material` | Nothing: `AppBar(title:)` with `Semantics(headingLevel: 1)` on its text, and `Title(title:)`, in a `MaterialPageRoute` | `AppBar`, `Title` | none | R1, R2, R3, R4: Android Compose Screen and Pane Titles, iOS Page Titles, MDN title, Understanding 2.4.2 | not custom |
 | `good-cupertino` | Nothing: `CupertinoNavigationBar(middle:)` with `Semantics(namesRoute: true, headingLevel: 1)` on its text, and `Title(title:)`, in a `CupertinoPageRoute` | `CupertinoNavigationBar`, `Title` | The bar's middle does not name the route ([FL-301](flutter-limitations.md#fl-301)), filled with the documented property | R1, R2, R3, R4: Android Compose Screen and Pane Titles, iOS Page Titles, MDN title, Understanding 2.4.2 | not custom |
+
+## S07 Landmarks and regions
+
+Nothing flagged. Each landmark is a role that `SemanticsRole` documents, given
+to a container through `Semantics(role:)`, as S08's lists are; no control is
+given a role, and nothing is built.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-page` | Nothing: `Semantics(container: true, explicitChildNodes: true, role:)` round each section, with the navigation, main, complementary and content info roles | none ([FL-900](flutter-limitations.md#fl-900)) | No widget sets these roles, filled with the documented property. The app bar stays in no landmark: there is no banner role ([FL-900](flutter-limitations.md#fl-900)) | R4, R5, R6; R1 in part: APG Landmark Regions, MDN landmark, main, complementary and contentinfo roles | not custom |
+| `good-named-regions` | Nothing: the same with the region role and `label:` | none ([FL-900](flutter-limitations.md#fl-900)) | as above | R4, R6, R7, R9: APG Landmark Regions, MDN region role | not custom |
+| `good-form` | Nothing: the same with the form role and `label:` | `Form` | `Form` has the role and no parameter for a name ([FL-901](flutter-limitations.md#fl-901)), filled with the same role and a label on a `Semantics` of the app's own | R4, R8, R9: APG Landmark Regions, MDN form role | not custom |
 
 ## S08 List semantics
 

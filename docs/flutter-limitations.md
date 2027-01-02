@@ -62,7 +62,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-016](#fl-016) | Cupertino text fields have no label | All | Confirmed |
 | [FL-017](#fl-017) | The status and alert roles are announced on web only | Android, iOS | Confirmed |
 | [FL-018](#fl-018) | Announcements sent from code are reported as unsupported on Android, and assertiveness is web only | Android, iOS | Confirmed |
-| [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation); Observed (the others) |
+| [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation; the others on Android); Observed (the others on iOS) |
 | [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
@@ -356,6 +356,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-900](#fl-900) | `SemanticsRole` has no banner and no search, two of the eight landmarks, and no widget sets any landmark role but `Form`, which sets `form` | Web | Confirmed |
+| [FL-901](#fl-901) | Flutter's `Form` has the form role and no parameter for a name, so on the web it is no landmark | Web | Confirmed |
 
 ---
 
@@ -1061,7 +1063,39 @@ yet), **Fixed in x.y** (verified on that version).
     the label is an empty stop. On a phone a heading after the
     destinations, or a bar after the page, is what lets a user get past
     them.
-- Workaround: none found yet. To be worked out in S07.
+- The other landmarks, measured in S07 (`docs/evidence/probes/s07/`) and
+  asserted by S07's widget tests ("the landmarks"),
+  `web_tests/s07_landmarks_regions.spec.js` and `S07LandmarksRegionsTest.kt`
+  (`nothingSaysThatASectionIsALandmark`, written to fail when one does).
+  - Web (Chromium): `main`, `complementary`, `contentInfo`, a named `region`
+    and a named `form` are each that landmark, with the label as its name.
+    None is a Tab stop (p01 to p07, p09, p16). A `region` with no name has the
+    role in the page, and Chromium's tree leaves it out (p08). What VoiceOver
+    says of them is not recorded.
+  - Android 17, TalkBack (`android-tree.txt`, `android-talkback.md`): each is
+    a plain `android.view.View` with no role description and no pane title. A
+    page in four landmarks is read word for word as the same page with none
+    (p16, p17). A name is a stop of its own that says only the name: "Related"
+    (p04), "Legal" (p06), "Ask us" (p09); a region named by its heading is
+    "Opening hours", then "Opening hours / Heading" (p07).
+  - iOS: these examples have not been run. The batch 0 probe has all six
+    roles as elements of type Other with nothing of the role in speech.
+  - `explicitChildNodes: true` is needed. With the role alone, or with
+    `container: true`, a section that holds only texts gives them to the
+    landmark as its name and is empty (p21, p25).
+  - Flutter's debug checks: a `main`, `complementary` or `contentInfo` inside
+    another landmark is refused, and so are a region with no name and a
+    second landmark of one role where either has no name. The message of the
+    last asks for "a unique label", and only an empty one is refused: two with the same
+    name pass (S07's widget tests, "the framework's own checks"). Two forms
+    with no name pass as well.
+  - No parameter names a landmark by its visible heading, as
+    `aria-labelledby` does: the words are given twice. Off the web that is one
+    more stop that says them ([FL-320](#fl-320)).
+- Workaround: none on Android and iOS. Headings
+  ([S05](techniques/S05.md)) are what a user of TalkBack or VoiceOver can
+  move by there, so S07's examples give a heading to each section that has
+  more than one line of text or a row of buttons.
 - The navigation landmark round a breadcrumb trail, measured in I16
   (`docs/evidence/probes/i16/`) and asserted by I16's widget tests ("the
   trail") and `web_tests/i16_breadcrumb.spec.js` ("the landmark"). On the
@@ -9935,6 +9969,10 @@ yet), **Fixed in x.y** (verified on that version).
   with no group (`/t/F04/bad-no-group`). 1.3.5 asks for each field's
   purpose, not for a group, so this fails no criterion as written; the
   purpose itself is lost by FL-161.
+- Compare: Flutter's `Form` does put a `<form>` in the page with the semantics
+  tree on, and its fields' inputs are in it (S07's probe, p11, and
+  `web_tests/s07_landmarks_regions.spec.js`, "Enter in a field"). What a
+  browser's autofill makes of that form was not measured.
 - Workaround: none in the SDK.
 - How to read this entry: Flutter's autofill groups do not reach the
   page while the semantics tree is on. Re-check when the pinned version
@@ -14286,5 +14324,67 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-900
+
+**`SemanticsRole` has no banner and no search, two of the eight landmarks, and no widget sets any landmark role but `Form`, which sets `form`.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium). Source read:
+  `SemanticsRole` in `dart:ui` has `main`, `navigation`, `complementary`,
+  `contentInfo`, `region` and `form`; in `packages/flutter/lib` the first five
+  are named only in the semantics layer that checks them
+  (`src/semantics/semantics.dart`), and `form` in `Form` too. Probe:
+  `docs/evidence/probes/s07/`, p22 to p24, p27, p28. Asserted by S07's widget
+  tests ("SemanticsRole has six landmarks", "no app bar, navigation bar or
+  search field is in a landmark") and `web_tests/s07_landmarks_regions.spec.js`
+  ("the landmarks that role locators find"), written to fail when one appears.
+- WCAG: none by itself. 1.3.1 Info and Relationships and 2.4.1 Bypass Blocks
+  are what landmarks serve; neither requires one.
+- What is asked: the APG's landmark practice puts the site's name, its logo
+  and its search at the top of a page in a banner, and a search in a search
+  landmark, so that all of the page's content is in some landmark. In HTML
+  these are `header` and `search`.
+- What happens: an `AppBar`, a `BottomAppBar`, a `CupertinoNavigationBar` and
+  a `SearchAnchor` are in no landmark. A `SearchBar` is a `searchbox` in none.
+  A page's title and its Back button are then outside all landmarks: a screen
+  reader user who goes through the page by landmark does not meet them.
+- The nearest there is: a `region` with a name, such as "Search" round a
+  `SearchBar` (p28). It can be found and jumped to, and it is a region: a
+  screen reader's list does not call it a search. The APG gives `region` to
+  content that no other landmark describes, so S07 has no such example.
+- Workaround: none for the two roles. For the other five landmarks, and a form with
+  a name, `Semantics(role:)` round the section (S07 `good-page`,
+  `good-named-regions`, `good-form`).
+- Upstream issue: not searched yet (D25).
+
+## FL-901
+
+**Flutter's `Form` has the form role and no parameter for a name, so on the web it is no landmark.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium). Source read:
+  `FormState.build` (`src/widgets/form.dart`) returns `Semantics(container:
+  true, explicitChildNodes: true, role: SemanticsRole.form)`, and `Form` has
+  no label parameter. Probe: `docs/evidence/probes/s07/`, p10 to p15.
+  Asserted by S07's widget tests ("Form has the form role and no name") and
+  `web_tests/s07_landmarks_regions.spec.js` (`bad-form-no-name`), written to
+  fail when it has one.
+- WCAG: none by itself.
+- What is asked: MDN, form role: "The form is not exposed as a landmark region
+  unless it has an accessible name". The APG asks for a label on each form
+  landmark.
+- What happens: `Form` is a `<form>` element with no name. Playwright's role
+  locator does not count it, and Chromium's own tree says `form ""`, both as
+  for a plain HTML form with no name. A name given round it does not reach it:
+  `Semantics(label:)` is a group round the form (p12, p15).
+- Effect: a form built the usual way is not in a list of landmarks. On Android
+  and iOS nothing is lost: the role says nothing there ([FL-019](#fl-019)).
+- Workaround, in the SDK: the form role with a label, by `Semantics(container:
+  true, explicitChildNodes: true, role: SemanticsRole.form, label:)`, round
+  the fields (S07 `good-form`). If the fields need a `Form` for their
+  validation, it goes inside. There are then two `<form>` elements, one in the
+  other, and the outer one is the landmark (p13, Chromium only; no screen
+  reader was tried). A named `region` round the `Form` is a landmark too, of
+  another role (p14).
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

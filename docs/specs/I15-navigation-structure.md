@@ -13,7 +13,7 @@ Related techniques own the parts: a tab that switches a panel inside one
 screen is [C07](C07-tabs.md); the screen's title, and what is said when a
 screen opens, is [S06](S06-screen-titles.md); headings are
 [S05](S05-headings.md); choosing a bar or a rail by the window's width is
-[V06](V06-reflow-adaptive-layout.md); the other landmarks are S07; a
+[V06](V06-reflow-adaptive-layout.md); the other landmarks are [S07](S07-landmarks-regions.md); a
 breadcrumb is [I16](I16-breadcrumb.md).
 
 ## 1. Rule
