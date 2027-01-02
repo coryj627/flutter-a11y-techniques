@@ -24,8 +24,10 @@ TALKBACK_EXPECT = {
        for slug in ("good-material", "good-cupertino", "bad-actions-only")},
     # FL-920: one of the swipe's two scroll actions, which no one names.
     "i05-good-material-scroll": (["== Mill path is now walked"], []),
+    # An IconButton's name is its tooltip, which TalkBack joins to the role; a
+    # CupertinoButton's is its icon's label, and the role comes after a pause.
     "i05-good-material-button": (["== Mark Mill path as not walked. Button"], []),
-    "i05-good-cupertino-button": (["== Mark Mill path as walked. Button"], []),
+    "i05-good-cupertino-button": (["== Mark Mill path as walked / Button"], []),
     # The defect: a name, and no word of the swipe or of any action.
     "i05-bad-swipe-only-row": (["== Mill path"], ["Actions available", "Double-tap"]),
     # The defect: the actions are on another node, which has no name.

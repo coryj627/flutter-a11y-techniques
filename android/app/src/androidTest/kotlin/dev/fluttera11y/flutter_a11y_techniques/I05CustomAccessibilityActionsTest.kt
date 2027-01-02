@@ -3,8 +3,8 @@
 // Spec: docs/specs/I05-custom-accessibility-actions.md.
 //
 // What was done to a trail is read from the status line and from the trail's
-// own text, and a keyboard stop is named by what Enter does there. Keys are
-// sent with `input`.
+// own text, and a keyboard stop is named by the node with focus and by what
+// Enter does there. Keys are sent with `input`.
 package dev.fluttera11y.flutter_a11y_techniques
 
 import android.graphics.Rect
@@ -105,6 +105,28 @@ class I05CustomAccessibilityActionsTest : TechniqueTest("I05") {
         Thread.sleep(700)
     }
 
+    private fun focused(): List<String> = all().filter { it.isFocused && it.label().isNotEmpty() }.map { it.label() }
+
+    /** The label with keyboard focus, read again for up to three seconds until it is [expected]. */
+    private fun focusedWithin(expected: String): String {
+        val end = System.currentTimeMillis() + 3_000
+        while (System.currentTimeMillis() < end && focused() != listOf(expected)) Thread.sleep(150)
+        return focused().joinToString()
+    }
+
+    /**
+     * Tab until focus is on Back, three times at most: the first key after a
+     * launch can be spent on leaving touch mode and move nothing (the I05
+     * probe, p11).
+     */
+    private fun tabToBack(slug: String) {
+        for (i in 1..3) {
+            key("TAB")
+            if (focusedWithin("Back") == "Back") return
+        }
+        throw AssertionError("$slug: three Tabs did not reach Back; focus is on \"${focused()}\"")
+    }
+
     /** A finger drawn over most of the row of [trail], from right to left. */
     private fun swipe(trail: String) {
         val at = row(trail).bounds()
@@ -174,9 +196,11 @@ class I05CustomAccessibilityActionsTest : TechniqueTest("I05") {
     fun theKeyboardReachesEveryButtonInOrder_andFocusStaysOnIt() {
         for (slug in WITH_BUTTONS) {
             open(slug)
-            key("TAB") // Back
+            tabToBack(slug)
             for (trail in TRAILS) for (what in listOf("walked", "saved")) {
                 key("TAB")
+                val stop = if (what == "walked") "Mark $trail as walked" else "Save $trail"
+                assertEquals("$slug: the next stop", stop, focusedWithin(stop))
                 key("ENTER")
                 waitStatus(slug, "$trail is now $what", "Enter on the next stop")
                 // Focus is still there: the same key takes it back.
@@ -190,11 +214,11 @@ class I05CustomAccessibilityActionsTest : TechniqueTest("I05") {
     fun noTapAndNoKeyDoesIt_whereThereIsNoControl() {
         for (slug in listOf("bad-swipe-only", "bad-actions-only")) {
             open(slug)
-            for (i in 1..4) {
+            tabToBack(slug)
+            // The whole round: Back, and nothing else.
+            for (i in 1..3) {
                 key("TAB")
-                // The whole round: Back, and nothing else.
-                val stops = all().filter { it.isFocused && it.label().isNotEmpty() }.map { it.label() }
-                assertTrue("$slug: Tab stop $stops", stops.all { it == "Back" })
+                assertEquals("$slug: Tab stop $i after Back", "Back", focusedWithin("Back"))
             }
             for (k in listOf("FORWARD_DEL", "DPAD_LEFT", "DPAD_RIGHT")) key(k)
             press(row("Mill path").bounds())
