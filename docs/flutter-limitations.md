@@ -2622,7 +2622,9 @@ yet), **Fixed in x.y** (verified on that version).
   view takes the empty stop away only where a Flutter control comes after the
   view. An element with no name and `tabindex="0"` is still in the page, and
   where no Flutter control comes after it, Tab lands on it, goes from there back
-  to the last control, and so on round; Shift+Tab lands on it too. That was
+  to the last control, and so on round, so that Tab alone does not leave the
+  page (Shift+Tab does, and lands on it too). Without `ExcludeFocus` Tab stops
+  on it once and then leaves. That was
   measured in S19 in Chromium and WebKit, and was the same with
   `Focus(descendantsAreFocusable: false)`, `FocusScope(canRequestFocus: false)`
   and `FocusTraversalGroup(descendantsAreFocusable: false)`

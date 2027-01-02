@@ -152,8 +152,9 @@ neither good nor bad, and show `Workaround.label` and the gap before it.
   throws: an L1 test covers the label and the line, and Playwright the HTML.
 - `dart:js_interop`, needed to fill the element, does not compile for Android
   or `flutter test` (iOS was not tried), so it needs a conditional import.
-  Where that code goes, so that the doc still shows all the code an example
-  runs, is to be settled with the first workaround.
+  No example has one yet. [S19's probe](evidence/probes/s19/README.md) has an
+  arrangement that built for the web and Android and still shows all the code
+  in the doc.
 - The technique's web status is a limitation, its doc has a "## Workarounds"
   section with the label's first sentence and exactly one row for each, no
   workaround is a row under "## Good examples" or "## Bad examples", and the

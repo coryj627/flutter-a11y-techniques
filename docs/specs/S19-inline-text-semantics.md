@@ -123,11 +123,12 @@ fitted a 320 pixel wide screen at 200%, and followed light and dark.
 
 It failed on the keyboard. The example's page has one control, Back, before the
 HTML and none after it. Tab from Back went to an element of Flutter's with no
-name and no role, and then back to Back, and so on. None of the four widgets that Flutter documents for keeping the keyboard out took the
-stop away ([FL-070](../flutter-limitations.md#fl-070)). With a Flutter control
-after the HTML there was no stop. A workaround must take no keyboard focus
-([the guide](../technique-guide.md#workarounds)), so it was left out. No screen
-reader was run on it.
+name and no role, then back to Back, and so on, and never left the page. None
+of the four widgets that Flutter documents for keeping the keyboard out took
+the stop away ([FL-070](../flutter-limitations.md#fl-070)). With a Flutter
+control after the HTML there was no stop. A workaround must take no keyboard
+focus ([the guide](../technique-guide.md#workarounds)), so it was left out. No
+screen reader was run on it.
 
 ### 7.3 Limitations
 
