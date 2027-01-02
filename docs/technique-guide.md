@@ -132,10 +132,12 @@ neither good nor bad, and show `Workaround.label` and the gap before it.
   [the probe](evidence/probes/html-view/README.md).
 - **No hand-written focus code.** The probe's code made operated HTML work,
   but Flutter neither offers nor documents it.
-- Put `ExcludeFocus` round the view: it takes away the empty Tab stop that
-  Flutter gives the view. It does not keep the keyboard out of HTML that can
-  take focus: Shift+Tab from the first Flutter button can still land on it,
-  out of order. So the HTML has nothing in it that can take focus.
+- Put `ExcludeFocus` round the view: where a Flutter control comes after the
+  view, it takes away the empty Tab stop that Flutter gives the view. Where none
+  does, the stop stays, and S19 left its workaround out for that reason
+  ([FL-070](flutter-limitations.md#fl-070)). It does not keep the keyboard
+  out of HTML that can take focus: Shift+Tab from the first Flutter button can
+  still land on it, out of order. So the HTML has nothing in it that can take focus.
 - Size the text in `rem` and set its colour for light and dark: the HTML
   follows neither by itself. Give the view room for 200% text.
 - **Behind an open dialog the HTML stays in the accessibility tree**

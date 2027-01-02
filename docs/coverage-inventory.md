@@ -240,8 +240,9 @@ and not a good example (D32). Probed on 2027-01-02
 S20, C25, C31) is in Chromium's accessibility tree and can be a workaround;
 HTML that is operated (C20, C21, C22, C24) is not reached by Tab in order
 (FL-070), so those entries say that it was tried and why it fails. C23's feed
-was not probed. No workaround has been built or verified with a screen reader
-yet.
+was not probed. S19 built one and left it out, because where no Flutter control
+comes after the HTML it leaves an empty Tab stop (FL-070). No workaround has
+been verified with a screen reader yet.
 
 Later techniques measured more about several of these entries. What changed
 is in [batch-10-plan.md](batch-10-plan.md); the table below is left as batch
