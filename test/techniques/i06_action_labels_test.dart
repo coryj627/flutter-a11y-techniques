@@ -46,20 +46,32 @@ const _controls = {
 };
 
 /// The labels sent for each node, by its id, since the last [_clearSent].
-final _sent = <int, List<String>>{};
+final _sent = <int, Map<SemanticsAction, String>>{};
 
-/// The text of each override that has been sent, by its id: the framework
-/// sends the texts after the nodes that use them.
-final _nodes = <int, List<int>>{};
+void _clearSent() => _sent.clear();
 
-void _clearSent() {
-  _sent.clear();
-  _nodes.clear();
-}
+/// One label as it is sent: its text, and the action that it is for.
+typedef _SentAction = ({String? hint, int overrideId});
+
+/// The labels that a node sent with the action ids [ids] has, from the
+/// [actions] sent in the same update and from nothing else: an id with no
+/// update of its own, no text or no such action throws.
+Map<SemanticsAction, String> _resolve(
+  Iterable<int> ids,
+  Map<int, _SentAction> actions,
+) => {
+  for (final id in ids)
+    SemanticsAction.values.singleWhere(
+      (action) => action.index == actions[id]!.overrideId,
+    ): actions[id]!.hint!,
+};
 
 /// Passes everything on to the engine's own builder and notes the labels.
+/// There is one builder for each update.
 class _Recorder implements ui.SemanticsUpdateBuilder {
   final _real = ui.SemanticsUpdateBuilder();
+  final _nodes = <int, List<int>>{};
+  final _actions = <int, _SentAction>{};
 
   @override
   void updateCustomAction({
@@ -67,21 +79,21 @@ class _Recorder implements ui.SemanticsUpdateBuilder {
     String? label,
     String? hint,
     int overrideId = -1,
-  }) => _real.updateCustomAction(
-    id: id,
-    label: label,
-    hint: hint,
-    overrideId: overrideId,
-  );
+  }) {
+    _actions[id] = (hint: hint, overrideId: overrideId);
+    _real.updateCustomAction(
+      id: id,
+      label: label,
+      hint: hint,
+      overrideId: overrideId,
+    );
+  }
 
   @override
   ui.SemanticsUpdate build() {
     for (final MapEntry(key: node, value: ids) in _nodes.entries) {
-      _sent[node] = [
-        for (final id in ids) CustomSemanticsAction.getAction(id)!.hint!,
-      ];
+      _sent[node] = _resolve(ids, _actions);
     }
-    _nodes.clear();
     return _real.build();
   }
 
@@ -152,6 +164,29 @@ void main() {
     );
   });
 
+  // The negative control of what the tests below read as sent.
+  test('a label that is not sent, or sent for another action, is seen', () {
+    final tap = (hint: 'open message', overrideId: _tap.index);
+    final hold = (hint: 'pin message', overrideId: _hold.index);
+    expect(_resolve([1, 2], {1: tap, 2: hold}), {
+      _tap: 'open message',
+      _hold: 'pin message',
+    });
+    expect(() => _resolve([1, 2], {1: tap}), throwsA(isA<TypeError>()));
+    expect(
+      () => _resolve([1], {1: (hint: null, overrideId: _tap.index)}),
+      throwsA(isA<TypeError>()),
+    );
+    expect(
+      () => _resolve([1], {1: (hint: 'open message', overrideId: -1)}),
+      throwsStateError,
+    );
+    expect(
+      _resolve([1], {1: (hint: 'open message', overrideId: _hold.index)}),
+      isNot({_tap: 'open message'}),
+    );
+  });
+
   group('good examples', () {
     for (final slug in _good) {
       for (final brightness in Brightness.values) {
@@ -217,7 +252,7 @@ void main() {
         // The label is no part of the name, and no hint (S15).
         expect(data.hint, isEmpty);
         expect(_labels(data), labels);
-        expect(_sent[_node(slug).id], unorderedEquals(labels.values));
+        expect(_sent[_node(slug).id], labels);
         // No other node has one.
         expect(
           semanticsNodes(tester).where((n) => _labels(n).isNotEmpty),
@@ -337,7 +372,7 @@ void main() {
         await _act(tester, slug, _tap);
         expect(_node(slug).getSemanticsData().label, name);
         expect(_labelsOf(slug), {_tap: label});
-        expect(_sent[_node(slug).id], [label]);
+        expect(_sent[_node(slug).id], {_tap: label});
       }
       handle.dispose();
     });
@@ -356,7 +391,7 @@ void main() {
         await _act(tester, slug, _hold);
         expect(_node(slug).getSemanticsData().label, name);
         expect(_labelsOf(slug), {_tap: 'open message', _hold: label});
-        expect(_sent[_node(slug).id], unorderedEquals(['open message', label]));
+        expect(_sent[_node(slug).id], {_tap: 'open message', _hold: label});
       }
       handle.dispose();
     });
@@ -394,7 +429,7 @@ void main() {
       await _act(tester, slug, _tap);
       _clearSent();
       await tabTo(tester, _controls[slug]!);
-      expect(_sent[_node(slug).id], ['pause downloads']);
+      expect(_sent[_node(slug).id], {_tap: 'pause downloads'});
       handle.dispose();
     });
   });
