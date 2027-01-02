@@ -616,6 +616,41 @@ void main() {
       });
     }
 
+    // A theme can give the box another shape. All but one draw the side where
+    // its strokeAlign says.
+    for (final (name, shape, passes) in <(String, OutlinedBorder, bool)>[
+      ('RoundedRectangleBorder', const RoundedRectangleBorder(), true),
+      ('CircleBorder', const CircleBorder(), true),
+      ('StadiumBorder', const StadiumBorder(), true),
+      ('BeveledRectangleBorder', const BeveledRectangleBorder(), true),
+      ('RoundedSuperellipseBorder', const RoundedSuperellipseBorder(), true),
+      ('ContinuousRectangleBorder', const ContinuousRectangleBorder(), false),
+    ]) {
+      testWidgets('good-checkboxes, checked, in a theme with a $name: '
+          '${passes ? 'passes' : 'does not pass (FL-430)'}', (tester) async {
+        small(tester);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              colorSchemeSeed: Colors.indigo,
+              checkboxTheme: CheckboxThemeData(shape: shape),
+            ),
+            home: const Scaffold(body: GoodCheckboxes()),
+          ),
+        );
+        final box = find.byType(Checkbox).first;
+        await tester.tap(box);
+        await tester.pumpAndSettle();
+        final seen = await measure(tester, box, 0);
+        expect(seen.changed, greaterThan(0));
+        expect(
+          seen.strong,
+          passes ? greaterThan(minimumIndicator) : 0,
+          reason: '$seen',
+        );
+      });
+    }
+
     // The control: the same measure, on the same box without the line.
     testWidgets('a checked Checkbox without the side does not pass (FL-430)', (
       tester,

@@ -7654,9 +7654,15 @@ yet), **Fixed in x.y** (verified on that version).
   false`; measured in C19's widget tests, not on the web or a device. The line
   stands clear of the box, so that it does not run into the fill of a checked
   one, from which it is 2.66:1 apart in the app's light mode and 1.32:1 in
-  dark; a line that touches the box has the same contrast with the page. Cost:
+  dark; a line that touches the box has the same contrast with the page. Costs:
   while it has focus an unchecked box has this line in place of its own
-  border.
+  border; and it depends on the box's `shape`. It passes with the default and
+  with a `RoundedRectangleBorder`, `CircleBorder`, `StadiumBorder`,
+  `BeveledRectangleBorder` and `RoundedSuperellipseBorder` from a
+  `CheckboxThemeData`. It does not with a `ContinuousRectangleBorder`, which
+  takes no notice of `strokeAlign`: the line lies on the box's edge, half on
+  the fill, and nothing reaches 3:1. Give such a box one of the other shapes,
+  or V14's ring.
 - How to read this entry: Flutter has not given these controls a focus
   indicator of 3:1 yet. Re-check when the pinned version changes.
 - Upstream issue: not searched yet (D25).
