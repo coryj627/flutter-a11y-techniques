@@ -102,6 +102,45 @@ List<String> _tree(WidgetTester tester) {
   return out;
 }
 
+/// The landmark a node is, the banner by [_headerIs], or null.
+String? _landmarkOf(SemanticsNode node) =>
+    switch (node.getSemanticsData().role) {
+      SemanticsRole.main ||
+      SemanticsRole.navigation ||
+      SemanticsRole.complementary ||
+      SemanticsRole.contentInfo ||
+      SemanticsRole.region ||
+      SemanticsRole.form => node.getSemanticsData().role.name,
+      _ => _headerIs(node) == 'header' ? 'banner' : null,
+    };
+
+/// Each landmark that the APG wants at the top level and that is in another,
+/// as "main in form".
+List<String> _nested(WidgetTester tester) {
+  final out = <String>[];
+  void visit(SemanticsNode node, List<String> round) {
+    final landmark = _landmarkOf(node);
+    if (const {
+      'main',
+      'complementary',
+      'contentInfo',
+      'banner',
+    }.contains(landmark)) {
+      out.addAll([for (final other in round) '$landmark in $other']);
+    }
+    node.visitChildren((child) {
+      visit(child, [...round, ?landmark]);
+      return true;
+    });
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+    [],
+  );
+  return out;
+}
+
 /// What a screen reader comes to, in its order.
 List<String> _reading(WidgetTester tester) => [
   for (final n in tester.semantics.simulatedAccessibilityTraversal()) _line(n),
@@ -284,9 +323,11 @@ void main() {
     'each page fits on CI\'s Android screen, where a node out of view '
     'is not in the tree',
     (tester) async {
-      // 320 by 640, less the two system bars.
-      tester.view.physicalSize = const Size(320, 560);
+      tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
+      const bars = FakeViewPadding(top: 24, bottom: 48);
+      tester.view.padding = bars;
+      tester.view.viewPadding = bars;
       addTearDown(tester.view.reset);
       for (final slug in _all) {
         await tester.pumpWidget(const SizedBox());
@@ -305,7 +346,116 @@ void main() {
     },
   );
 
+  for (final slug in _all) {
+    testWidgets('$slug: the last line scrolls clear of the system bars, at '
+        'the foot and at the sides', (tester) async {
+      tester.view.physicalSize = const Size(480, 240);
+      tester.view.devicePixelRatio = 1;
+      const bars = FakeViewPadding(top: 24, bottom: 48, left: 40, right: 32);
+      tester.view.padding = bars;
+      tester.view.viewPadding = bars;
+      addTearDown(tester.view.reset);
+      await _open(tester, slug);
+      await _openPage(tester, slug);
+      final onPage = find.byType(SitePage);
+      final scroll = tester.state<ScrollableState>(
+        find.descendant(of: onPage, matching: find.byType(Scrollable)).first,
+      );
+      // The control: the page is longer than the screen.
+      expect(scroll.position.maxScrollExtent, greaterThan(0));
+      scroll.position.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      const safe = Rect.fromLTRB(40, 24, 480 - 32, 240 - 48);
+      final texts = find.descendant(
+        of: find.descendant(of: onPage, matching: find.byType(Band)),
+        matching: find.byType(Text),
+      );
+      final last = tester.getRect(texts.last);
+      expect(last.bottom, lessThanOrEqualTo(safe.bottom));
+      expect(last.top, greaterThanOrEqualTo(safe.top));
+      for (final e in texts.evaluate()) {
+        final rect = tester.getRect(find.byWidget(e.widget));
+        expect(rect.left, greaterThanOrEqualTo(safe.left));
+        expect(rect.right, lessThanOrEqualTo(safe.right));
+      }
+    });
+
+    testWidgets('$slug: the page gives the browser its title, and so does '
+        'each page opened from it (S06)', (tester) async {
+      final sent = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setApplicationSwitcherDescription') {
+            sent.add((call.arguments as Map)['label'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await _open(tester, slug);
+      sent.clear();
+      await _openPage(tester, slug);
+      expect(sent, [_titleOf(slug)]);
+      if (_titleOf(slug) != 'Fern Library') return;
+      for (final name in ['Events', 'Contact']) {
+        sent.clear();
+        await tester.tap(byId('s07-$slug-${name.toLowerCase()}'));
+        await tester.pumpAndSettle();
+        expect(sent, [name]);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        // Back sends nothing, so the browser keeps the closed page's title
+        // (FL-300).
+        expect(sent, [name]);
+      }
+    });
+  }
+
   group('the landmarks', () {
+    // R5 by a check of our own: Flutter's does not know a form or a banner.
+    testWidgets('a main, complementary or content info landmark and the banner '
+        'are in no other landmark, but in bad-main-round-all', (tester) async {
+      final handle = tester.ensureSemantics();
+      final found = <String, List<String>>{};
+      for (final slug in _all) {
+        await tester.pumpWidget(const SizedBox());
+        await _open(tester, slug);
+        await _openPage(tester, slug);
+        found[slug] = _nested(tester);
+      }
+      expect(found, {
+        for (final slug in _all)
+          slug: slug == 'bad-main-round-all' ? ['banner in main'] : isEmpty,
+      });
+      // The control: it does see one in a form and one in a banner.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: landmark(
+            SemanticsRole.form,
+            label: 'A',
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              header: true,
+              child: landmark(SemanticsRole.main, child: const Text('In it')),
+            ),
+          ),
+        ),
+      );
+      expect(_nested(tester), [
+        'banner in form',
+        'main in form',
+        'main in banner',
+      ]);
+      handle.dispose();
+    });
+
     for (final slug in _all) {
       testWidgets('$slug: the whole page, each landmark with what is in it', (
         tester,
@@ -519,6 +669,25 @@ void main() {
       'AppBar, a text and a button': (
         Scaffold(appBar: AppBar(title: row('In it'))),
         'header',
+      ),
+      // What the doc says to do: a text with a level, the button beside it.
+      'AppBar, a text with a level, a button in actions': (
+        Scaffold(
+          appBar: AppBar(
+            title: Semantics(headingLevel: 1, child: text),
+            actions: [TextButton(onPressed: () {}, child: const Text('Edit'))],
+          ),
+        ),
+        'heading',
+      ),
+      'CupertinoNavigationBar, a text with a level, a button in trailing': (
+        cupertino(
+          CupertinoNavigationBar(
+            middle: Semantics(headingLevel: 1, child: text),
+            trailing: TextButton(onPressed: () {}, child: const Text('Edit')),
+          ),
+        ),
+        'heading',
       ),
       'AppBar, a button': (
         Scaffold(
@@ -736,8 +905,8 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the framework\'s own checks: what they refuse, and that two '
-        'landmarks may have the same name', (tester) async {
+    testWidgets('the framework\'s own checks: what they refuse, and what '
+        'they let pass', (tester) async {
       final handle = tester.ensureSemantics();
       Future<Object?> shown(Widget child) async {
         await tester.pumpWidget(const SizedBox());
@@ -756,24 +925,52 @@ void main() {
         await shown(landmark(SemanticsRole.region, child: text)),
         says('A region role should include a label'),
       );
-      // So bad-main-round-all has no side section and no footer.
+      // So bad-main-round-all has no side section and no footer. The check
+      // looks for five roles above these three. A form and a banner are
+      // landmarks too, and it does not know them.
       for (final role in [
         SemanticsRole.main,
         SemanticsRole.complementary,
         SemanticsRole.contentInfo,
       ]) {
+        final inner = landmark(role, label: 'B', child: text);
+        for (final outer in landmarks) {
+          expect(
+            await shown(landmark(outer, label: 'A', child: inner)),
+            outer == SemanticsRole.form
+                ? isNull
+                : says('should not contained within any other landmark roles'),
+            reason: '${role.name} in ${outer.name}',
+          );
+        }
         expect(
           await shown(
-            landmark(
-              SemanticsRole.main,
-              label: 'A',
-              child: landmark(role, label: 'B', child: text),
+            Semantics(
+              container: true,
+              explicitChildNodes: true,
+              header: true,
+              child: inner,
             ),
           ),
-          says('should not contained within any other landmark roles'),
-          reason: role.name,
+          isNull,
+          reason: '${role.name} in a banner',
         );
       }
+      // Nor does it look above a banner.
+      expect(
+        await shown(
+          landmark(
+            SemanticsRole.main,
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              header: true,
+              child: text,
+            ),
+          ),
+        ),
+        isNull,
+      );
       Widget two(SemanticsRole role, String? a, String? b) => Column(
         children: [
           landmark(role, label: a, child: text),

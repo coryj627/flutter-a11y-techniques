@@ -65,7 +65,7 @@ function detailsOf(n) {
  * - a node Chromium marks as ignored: no screen reader is given it. What the
  *   page hides (aria-hidden) is among them;
  * - "RootWebArea" at the top: the document round everything. Its name is the
- *   document's title, the example's and not its page's;
+ *   document's title, which "the document title" tests read by itself;
  * - "generic" and "none" with no name, description or value: a plain element
  *   round others. On these pages: Flutter's own hosts, the elements that
  *   place the parts, and the two live regions of the engine, which are empty:
@@ -302,24 +302,82 @@ test.describe('the pages work', () => {
       expect(await press(page, 'Shift+Tab', stops.length)).toEqual([...stops.slice(0, -1).reverse(), 'body']);
     });
   }
+});
 
-  for (const slug of ['good-form', 'bad-form-no-name']) {
-    test(`${slug}: Enter in a field does not load the page again, as it would in a plain HTML form`, async ({ page }) => {
-      await openPage(page, slug);
-      await page.evaluate(() => { window.sameDocument = true; });
-      const title = page.getByRole('textbox', { name: 'Title' });
-      await title.click();
+test.describe('the document title', () => {
+  /** The name of the document in Chromium's tree. */
+  async function rootName(page) {
+    const client = await page.context().newCDPSession(page);
+    const { nodes } = await client.send('Accessibility.getFullAXTree');
+    await client.detach();
+    return nodes.find((n) => !n.parentId).name.value;
+  }
+
+  for (const slug of ALL) {
+    test(`${slug}: each page gives the document its title (S06), which stays after Back (FL-300)`, async ({ page }) => {
+      await open(page, slug);
+      // The control: the example's screen has another.
+      await expect(page).toHaveTitle(/Flutter A11Y Techniques$/);
+      await byId(page, `s07-${slug}-open`).click();
+      await onPage(page, TITLES[slug], TEXTS[TITLES[slug]]);
+      await expect(page).toHaveTitle(TITLES[slug]);
+      expect(await rootName(page)).toBe(TITLES[slug]);
+      // Written to fail when Flutter gives the page that is shown its title
+      // back: after Back the closed page's stays (FL-300).
+      if (TITLES[slug] === 'Fern Library') {
+        for (const name of ['Events', 'Contact']) {
+          await byId(page, `s07-${slug}-${name.toLowerCase()}`).click();
+          await onPage(page, name, `The page ${name}.`);
+          await expect(page).toHaveTitle(name);
+          expect(await rootName(page)).toBe(name);
+          await back(page);
+          await onPage(page, 'Fern Library', TEXTS['Fern Library']);
+          await expect(page).toHaveTitle(name);
+        }
+      }
+      const last = await page.title();
+      await back(page);
+      await expect(byId(page, `s07-${slug}-open`)).toBeVisible();
       await page.waitForTimeout(500);
-      await page.keyboard.type('Ferns', { delay: 40 });
-      await expect(title).toHaveValue('Ferns');
-      // The control: the field is in a form element.
-      expect(await page.evaluate(() => Boolean(document.activeElement.closest('form')))).toBe(true);
-      await page.keyboard.press('Enter');
-      await page.waitForTimeout(1000);
-      expect(await page.evaluate(() => window.sameDocument)).toBe(true);
-      await expect(title).toHaveValue('Ferns');
+      await expect(page).toHaveTitle(last);
     });
   }
+});
+
+// A browser sends an HTML form when Enter is pressed in its only text field,
+// with no submit button needed; with two fields and no such button it does
+// not. So S07's forms, which have two, show nothing, and the form read here is
+// the one-field Flutter Form of an F06 example.
+test('Enter in the only field of a Flutter Form loads nothing; in the same form in plain HTML it loads the page again, and with two fields it does not (FL-901)', async ({ page }) => {
+  /** Enter in the first field of the page's form: whether the document is still the same one. */
+  async function staysAfterEnter() {
+    await page.evaluate(() => { window.sameDocument = true; });
+    const field = page.locator('form input').first();
+    await field.click();
+    await page.waitForTimeout(500);
+    await page.keyboard.type('a@b.c', { delay: 40 });
+    await expect(field).toHaveValue('a@b.c');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1000);
+    return page.evaluate(() => window.sameDocument === true);
+  }
+  /** The fields and the buttons of the page's one form that could send it. */
+  const parts = async () => {
+    await expect(page.locator('form')).toHaveCount(1);
+    return page.locator('form').evaluate((f) => ({ fields: f.querySelectorAll('input').length, submit: f.querySelectorAll('button, [type=submit], [type=image]').length }));
+  };
+  const plain = (fields) => page.setContent(`<!doctype html><title>t</title><form>${'<input aria-label="Email">'.repeat(fields)}</form>`);
+
+  await technique('F06', { countLabel: 'Forms sent', settle: 900 }).open(page, 'bad-vague-message');
+  expect(await parts()).toEqual({ fields: 1, submit: 0 });
+  expect(await staysAfterEnter()).toBe(true);
+  await plain(1);
+  expect(await parts()).toEqual({ fields: 1, submit: 0 });
+  expect(await staysAfterEnter()).toBe(false);
+  await page.goto('about:blank');
+  await plain(2);
+  expect(await parts()).toEqual({ fields: 2, submit: 0 });
+  expect(await staysAfterEnter()).toBe(true);
 });
 
 test('in a window 280 pixels wide each page reads the same', async ({ page }) => {

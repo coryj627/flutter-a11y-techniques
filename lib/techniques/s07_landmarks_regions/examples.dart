@@ -36,9 +36,10 @@ Widget landmark(SemanticsRole role, {String? label, required Widget child}) =>
 /// `SemanticsRole` has no banner. On the web the engine makes a container
 /// with the header flag a `<header>` element, which is a banner when it is in
 /// no main, navigation or complementary landmark
-/// (docs/flutter-limitations.md, FL-900). On Android and iOS the container
-/// has no name and is no stop. The title needs a heading level of its own
-/// (S05): the flag here makes no heading.
+/// (docs/flutter-limitations.md, FL-900). On Android the container has no name
+/// and is no stop. The title needs a heading level of its own (S05), and is a
+/// text and nothing more: one that holds a button or a picture would be a
+/// second banner, or a heading round them (FL-902). Buttons go in `actions`.
 PreferredSizeWidget banner(AppBar bar) => PreferredSize(
   preferredSize: bar.preferredSize,
   child: Semantics(
@@ -73,6 +74,11 @@ class OpenPage extends StatelessWidget {
 
 /// A page with its title, a level 1 heading, in an app bar, and [sections]
 /// under it. The app bar is in a [banner] unless [hasBanner] is false.
+///
+/// The title names the page for the browser as well (`Title`, S06). The
+/// sections scroll clear of the system bars (`SafeArea`), and their group
+/// keeps the app bar's Back out of their focus order once they have scrolled
+/// (docs/flutter-limitations.md, FL-422).
 class SitePage extends StatelessWidget {
   const SitePage({
     super.key,
@@ -88,12 +94,20 @@ class SitePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bar = AppBar(title: Semantics(headingLevel: 1, child: Text(title)));
-    return Scaffold(
-      appBar: hasBanner ? banner(bar) : bar,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: sections,
+    return Title(
+      title: title,
+      color: Theme.of(context).colorScheme.primary,
+      child: Scaffold(
+        appBar: hasBanner ? banner(bar) : bar,
+        body: SafeArea(
+          child: FocusTraversalGroup(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: sections,
+              ),
+            ),
+          ),
         ),
       ),
     );

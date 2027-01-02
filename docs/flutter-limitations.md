@@ -1088,9 +1088,14 @@ yet), **Fixed in x.y** (verified on that version).
   - `explicitChildNodes: true` is needed. With the role alone, or with
     `container: true`, a section that holds only texts gives them to the
     landmark as its name and is empty (p21, p25).
-  - Flutter's debug checks: a `main`, `complementary` or `contentInfo` inside
-    another landmark is refused, and so are a region with no name and a
-    second landmark of one role where either has no name. The message of the
+  - Flutter's debug checks: a `main`, `complementary` or `contentInfo` is
+    refused inside a `main`, `navigation`, `complementary`, `contentInfo` or
+    `region` (`_isLandmarkRole`, source read). The check does not know the
+    `form` role or the banner: inside either, all three pass, though the APG
+    wants them in no other landmark. It does not look at where a banner, a
+    `navigation`, a `region` or a `form` is. A region with no name is refused,
+    and so is a second `main`, `navigation`, `complementary` or `contentInfo`
+    where either has no name. The message of the
     last asks for "a unique label", and only an empty one is refused: two with the same
     name pass (S07's widget tests, "the framework's own checks"). Two forms
     with no name pass as well.
@@ -9983,7 +9988,7 @@ yet), **Fixed in x.y** (verified on that version).
   purpose itself is lost by FL-161.
 - Compare: Flutter's `Form` does put a `<form>` in the page with the semantics
   tree on, and its fields' inputs are in it (S07's probe, p11, and
-  `web_tests/s07_landmarks_regions.spec.js`, "Enter in a field"). What a
+  `web_tests/s07_landmarks_regions.spec.js`, "Enter in the only field"). What a
   browser's autofill makes of that form was not measured.
 - Workaround: none in the SDK.
 - How to read this entry: Flutter's autofill groups do not reach the
@@ -14371,7 +14376,10 @@ yet), **Fixed in x.y** (verified on that version).
   buttons. A `label:` is its name (q03). Without `explicitChildNodes` the
   result is the same round an `AppBar` (q02); round a text and a button it is a
   banner named by the text (q07), and a lone text becomes an `<h2>` and no
-  banner (q09).
+  banner (q09). With a `TabBar` in the bar's `bottom` it is a banner that holds
+  the tabs too (r12). A `SliverAppBar` takes the same properties by
+  `SliverSemantics` (r13). Round a bar whose title holds a button there are two
+  banners, one in the other, and no heading (r11): see [FL-902](#fl-902).
   - Inside `main`, `navigation` or `complementary` it is no banner: Chromium
     says `sectionheader` (q10, q11, q13, q14), as for plain HTML
     (`banner_control.html`).
@@ -14438,7 +14446,11 @@ yet), **Fixed in x.y** (verified on that version).
   landmark.
 - What happens: `Form` is a `<form>` element with no name. Playwright's role
   locator does not count it, and Chromium's own tree says `form ""`, both as
-  for a plain HTML form with no name. A name given round it does not reach it:
+  for a plain HTML form with no name. Enter in its only field loads nothing,
+  where the same form in plain HTML loads the page again (p11, r16, and the web
+  spec, "Enter in the only field"). The web engine stops what the browser does
+  on Enter in any one-line field (`maybeSendAction` in `text_editing.dart`,
+  source read), so that is not the form's doing. A name given round it does not reach it:
   `Semantics(label:)` is a group round the form (p12, p15).
 - Effect: a form built the usual way is not in a list of landmarks. On Android
   and iOS that changes nothing: a form landmark with a name says no role there
@@ -14447,8 +14459,8 @@ yet), **Fixed in x.y** (verified on that version).
   true, explicitChildNodes: true, role: SemanticsRole.form, label:)`, round
   the fields (S07 `good-form`). If the fields need a `Form` for their
   validation, it goes inside. There are then two `<form>` elements, one in the
-  other, and the outer one is the landmark (p13, Chromium only; no screen
-  reader was tried). A named `region` round the `Form` is a landmark too, of
+  other, and the outer one is the landmark (p13, r15, Chromium only; no screen
+  reader was tried). Enter in its only field loads nothing either (r15). A named `region` round the `Form` is a landmark too, of
   another role (p14).
 - Upstream issue: not searched yet (D25).
 
@@ -14493,16 +14505,46 @@ yet), **Fixed in x.y** (verified on that version).
 - Android 17: with the flag alone no title is read as a heading, compound or
   not (q17, q18, q25, q27, q31, q34, q36), as [FL-005](#fl-005) says. iOS was not
   run; [FL-003](#fl-003) has the plain title there.
-- Workaround, in the SDK: give the title's text a level of its own,
-  `Semantics(headingLevel:, child: Text(...))`.
-  - With `excludeHeaderSemantics: true` on the `AppBar` the text is the heading
-    and the button stands beside it (q48). The bar then does not name its route
-    either: on Android the pane title is a single space.
-  - Without it, or in a Cupertino bar, which has no such parameter, the level
-    joins the bar's own node: a heading with the text as its name and the
-    button inside it (q21, `AppBar`; q51, `CupertinoNavigationBar`).
-  - In `SliverAppBar.large` a level on the title makes the large title the
-    heading. The empty banner stays while the bar is open (q50).
+- Workaround, in the SDK: the title, or `middle`, is one plain `Text` with a
+  heading level of its own, and the controls go in `actions`, or `trailing`:
+  `AppBar(title: Semantics(headingLevel: 1, child: Text(...)), actions: [...])`.
+  Third probe round (`web-titles.txt`, `android-titles-tree.txt`,
+  `android-titles-talkback.md`), asserted by S07's widget tests ("a text with a
+  level"):
+  - Chromium: a level 1 heading that holds the text alone, the button beside it
+    with its role, and no banner: `AppBar` (r01), `CupertinoNavigationBar`
+    (r02), and the large title of `CupertinoSliverNavigationBar` while open
+    (r05), whose bar comes after the page's content in the tree.
+  - Android 17: the title is a heading and the button a button, each a stop of
+    its own for TalkBack: "r01 Title / Heading", "Change / Button" (r01, r02,
+    r05). The `AppBar` still names the route: its pane title is the title. That
+    of both Cupertino bars is a single space.
+  - In an open `SliverAppBar.medium` or `.large` the large title is then the
+    heading, and the empty banner stays above it (r03, r04, q50). A button in
+    `actions` is read before the title. Scrolled, neither was tried with a
+    level.
+- Measured too, and not recommended. No screen reader was tried on any of them
+  on the web:
+  - **A level on the text, with the control still in the title** (q21, `AppBar`;
+    q51, `CupertinoNavigationBar`; q23, the level round both): one heading, named by the text, with the
+    button inside it. In C18 VoiceOver's next passed over a button inside such a
+    heading, in Chromium and in WebKit ([FL-269](#fl-269)).
+  - **A level on the text of a title that is a button** (r07): the button's own
+    node is the heading. Tab stops on it, and it has no button role
+    ([FL-262](#fl-262)). Android keeps both.
+  - **A level round that button** (r08): an `<h1>` with no name of its own that
+    holds the button, which keeps its role. On Android the heading has no name
+    and the button is no heading, as [FL-262](#fl-262) says of the same
+    arrangement.
+  - **A level on a text over a picture with a label** (r06): a heading with the
+    picture inside it; on Android one image named by both, which is a heading.
+    A picture that only decorates is kept out of the tree
+    ([S03](techniques/S03.md)), which leaves the title a text alone, as in q26.
+  - **A level on the first of two texts** (r09): both texts are in the heading.
+  - **`excludeHeaderSemantics: true`** on the `AppBar`, with the control in the
+    title (q48): the text is the heading and the button stands beside it. The
+    cost is that the bar no longer names its route: on Android the pane title is
+    a single space. A way to keep the name was not looked for.
 - Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

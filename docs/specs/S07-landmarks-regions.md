@@ -128,7 +128,10 @@ web spec.
 ## 5. Examples
 
 Each example is a button that opens a page of a small library's site on a
-screen of its own.
+screen of its own. Each page, good or bad, names the document by its title
+(`Title`, [S06](S06-screen-titles.md)) and scrolls clear of the system bars
+(`SafeArea`). After Back the document keeps the closed page's title
+([FL-300](../flutter-limitations.md#fl-300)).
 
 ### Good
 
@@ -158,8 +161,8 @@ form.
   the main landmark it is no banner (Chromium: `sectionheader`), so that is part
   of the one mistake. The page has no side section and no foot. Flutter's debug
   check refuses those two roles in a main landmark, and a page that stops with
-  an error shows nothing. The navigation landmark may be inside another, by the
-  same check.
+  an error shows nothing. It does not look at where a navigation landmark or a
+  banner is.
 - **`bad-same-name`** passes Flutter's check, whose message asks for a unique
   label: only an empty one is refused.
 - **Where the defects can be seen.** Those of `bad-no-landmarks` and
@@ -194,8 +197,8 @@ form.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | Guidelines in light and dark on each example and its page; 200% text at 320 by 640 with no overflow and the same reading order. The whole tree of each page, as Android and as iOS: every landmark, its name and what is in it. The reading order: a landmark with no name is no stop, one with a name is a stop of its own. Each region's and form's name is its heading's words. A page with a main landmark pushed over another: no error in any frame. Tab, Enter, Space, the focus line. The header flag, and whether its node is a heading or a header by the web engine's rule. The SDK alone: the six roles; which titles of app bars and navigation bars are a heading and which a header; `BottomAppBar` and the search widgets, neither; `Form` and its name, and the two pickers that hold one; `explicitChildNodes`; the debug checks. |
-| L3 web | Each page in the order of Chromium's accessibility tree, whole, with the browser reporting a Mac and reporting Linux ([FL-304](../flutter-limitations.md#fl-304)). How many of each of the eight landmarks role locators find, and that none is a Tab stop. What is in the banner and in the main landmark. Names beside headings. The navigation, Tab, Shift+Tab, Enter, Space. Enter in a field loads nothing. 280 pixels. Plain HTML read by the same helpers. |
+| L1 widget tests | Guidelines in light and dark on each example and its page; 200% text at 320 by 640 with no overflow and the same reading order. The whole tree of each page, as Android and as iOS: every landmark, its name and what is in it. The reading order: a landmark with no name is no stop, one with a name is a stop of its own. Each region's and form's name is its heading's words. A check of our own that main, complementary, content info and the banner are in no other landmark, but for the banner of `bad-main-round-all`: Flutter's does not know a form or a banner. The title each page sends. The last line of each page clear of the system bars, at the foot and the sides. A page with a main landmark pushed over another: no error in any frame. Tab, Enter, Space, the focus line. The header flag, and whether its node is a heading or a header by the web engine's rule. The SDK alone: the six roles; which titles of app bars and navigation bars are a heading and which a header; `BottomAppBar` and the search widgets, neither; `Form` and its name, and the two pickers that hold one; `explicitChildNodes`; the debug checks. |
+| L3 web | Each page in the order of Chromium's accessibility tree, whole, with the browser reporting a Mac and reporting Linux ([FL-304](../flutter-limitations.md#fl-304)). How many of each of the eight landmarks role locators find, and that none is a Tab stop. What is in the banner and in the main landmark. Names beside headings. The navigation, Tab, Shift+Tab, Enter, Space. The document's title on each page and after Back. Enter in the only field of a Flutter `Form` (an F06 example: S07's forms have two fields, and no browser sends those on Enter without a submit button), beside the same form in plain HTML. 280 pixels. Plain HTML read by the same helpers. |
 | L3 Android | Each page's nodes in the order of the tree, and which can be clicked. No node has a role description or a container title, and there is one pane at most, the route's. Each landmark's name is on a plain `View`. The navigation and Back. Tab the whole round, Enter and Space. |
 | L3 iOS | The same but for panes and container titles. **Not compiled, not run.** |
 | L4 TalkBack | Each stop's whole utterance (STRICT), each landmark's name among them: no "main", "navigation" or "region" anywhere. |
@@ -243,13 +246,24 @@ The probe is in [evidence/probes/s07](../evidence/probes/s07/README.md).
 - **The date picker in input mode and the time picker hold a `Form`**, a `<form>`
   with no name, so no landmark (q40, q42, q43).
 - **`Form` on the web** is a real `<form>`, unlike `AutofillGroup`
-  ([FL-600](../flutter-limitations.md#fl-600)), and Enter in a field does not
-  load the page again, as it does in plain HTML.
+  ([FL-600](../flutter-limitations.md#fl-600)). Enter in its only field does not
+  load the page again, as the same form in plain HTML does (p11, r16; the web
+  spec): the web engine stops the browser's own Enter in a one-line field. With
+  two fields and no submit button plain HTML loads nothing either, so
+  `good-form` and `bad-form-no-name` cannot show the difference.
+- **Flutter's check of landmarks inside landmarks knows five roles**: main,
+  navigation, complementary, content info and region. It lets a main,
+  complementary or content info landmark pass inside a form or a banner
+  ([FL-019](../flutter-limitations.md#fl-019)).
+- **A level does not mend a title that holds a control.** The control is then
+  inside the heading, or is the heading and no button (q21, q51, r07). A plain
+  text with a level, and the control in `actions` or `trailing`, has neither
+  fault (r01, r02; [FL-902](../flutter-limitations.md#fl-902)).
 
 **Not done yet.** iOS and VoiceOver on the web (section 6.1). Any browser but
 Chromium. Jumping by landmark with a screen reader's own commands, on any
 platform: what is claimed on the web is that the landmarks are in the tree.
-What a `<form>` inside a `<form>` is to a screen reader (probe p13).
+What a `<form>` inside a `<form>` is to a screen reader (probe p13, r15).
 
 ## 8. Decisions
 
@@ -260,10 +274,11 @@ The builder's, for the principal and the owner to confirm:
 - **The banner rests on an engine comment.** The property and the use are
   documented: the API says that `header` marks a subtree as a header, "typically
   the top element of a page or section", and an app bar is that. The result on
-  the web is not: neither that page, nor `SemanticsFlag.isHeader` in `dart:ui`, nor Flutter's
-  page "Web accessibility" says banner or `<header>`. Two comments in the web engine do: `isHeader` is there
-  for a container of widgets that introduce a page, and `header.dart` names the
-  banner role ([FL-900](../flutter-limitations.md#fl-900)). The build proposes
+  the web is not: neither that page, nor `SemanticsFlag.isHeader` in `dart:ui`,
+  nor Flutter's page "Web accessibility" says banner or `<header>`. Two comments
+  in the web engine do: `isHeader` is there for a container of widgets that
+  introduce a page, and `header.dart` names the banner role
+  ([FL-900](../flutter-limitations.md#fl-900)). The build proposes
   to keep it in the examples: it is one documented flag with no web-only branch,
   it was measured to change nothing on Android, and a test fails if the banner
   goes. Without it, R1 and R2 are not met on the web.
