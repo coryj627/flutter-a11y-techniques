@@ -84,6 +84,9 @@ behind a conditional export:
   of the first and the last in the doc, under "Shared code"; with its test.
 - `workaround.dart.txt`: the example.
 
+With these in place `flutter test` passed for S19, and a debug APK was built
+that had the stub in it and not the web file's code. iOS was not built.
+
 ## Files
 
 - `probe.dart.txt`; `probe_s19.spec.js.txt`, `probe_s19.config.js.txt`, output
