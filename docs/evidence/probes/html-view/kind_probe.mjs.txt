@@ -1,0 +1,21 @@
+// Throwaway: see probe_kind.dart. node kind_probe.mjs <base url of build/web_kind> <base url of build/web_probe> <png>
+import { chromium } from '@playwright/test';
+const [, , kind, probe, png] = process.argv;
+const b = await chromium.launch();
+const tree = async (page) => {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  return nodes.filter((n) => !n.ignored && !/generic|InlineTextBox|RootWebArea|none/.test(n.role.value)).map((n) => `${n.role.value} "${n.name?.value ?? ''}"`);
+};
+const page = await b.newPage();
+const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+for (const path of ['/#/t/S19', '/#/t/S19/workaround-html']) {
+  await page.goto('about:blank'); await page.goto(kind + path); await page.waitForTimeout(2500);
+  console.log(path, '\n   ', (await tree(page)).join('\n    '));
+}
+await page.screenshot({ path: png });
+console.log('page errors:', errors.length, errors.join('\n'));
+// Which element is the nameless "focusable" one round the embedded content?
+await page.goto('about:blank'); await page.goto(`${probe}/?exf=1#/text`); await page.waitForTimeout(2500);
+console.log('round the view, ExcludeFocus:', await page.evaluate(() => { const o = document.querySelector('[aria-owns^="flt-pv"]'); const out = []; for (let e = o; e && out.length < 3; e = e.parentElement) out.push(e.cloneNode(false).outerHTML); for (const e of o.querySelectorAll('*')) out.push('inside: ' + e.cloneNode(false).outerHTML); return out.join('\n    '); }));
+await b.close();
