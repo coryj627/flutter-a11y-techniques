@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 export 'custom_solution.dart';
+export 'workaround.dart';
 
 /// Catalog groups, matching docs/coverage-inventory.md.
 enum TechniqueGroup {
@@ -84,7 +85,11 @@ class WcagCriterion {
 
 enum ExampleKind {
   good('Good example'),
-  bad('Bad example');
+  bad('Bad example'),
+
+  /// Native HTML embedded on the web in a limitation entry (D32): a lesser
+  /// option, neither good nor bad. See `Workaround`.
+  workaround('Workaround');
 
   const ExampleKind(this.title);
 
@@ -115,7 +120,8 @@ class TechniqueExample {
     required this.builder,
     this.customSolution,
   }) : kind = ExampleKind.good,
-       defect = null;
+       defect = null,
+       gap = null;
 
   /// A bad example has exactly one named [defect], which tests assert.
   const TechniqueExample.bad({
@@ -125,6 +131,21 @@ class TechniqueExample {
     required String this.defect,
     required this.builder,
   }) : kind = ExampleKind.bad,
+       customSolution = null,
+       gap = null;
+
+  /// A workaround (D32) names the [gap] it fills: one sentence on what
+  /// Flutter has not added yet. Web only: [builder] is never called on
+  /// another platform, where `HtmlElementView` throws, and the [slug] starts
+  /// with [Workaround.slugPrefix]. It is shown with [Workaround.label].
+  const TechniqueExample.workaround({
+    required this.slug,
+    required this.title,
+    required this.variant,
+    required String this.gap,
+    required this.builder,
+  }) : kind = ExampleKind.workaround,
+       defect = null,
        customSolution = null;
 
   /// Stable route segment and test locator, for example `good-text`.
@@ -138,10 +159,19 @@ class TechniqueExample {
   /// example: what is hand-built, and why. Null for every other example.
   final String? customSolution;
 
+  /// What Flutter has not added yet, which a workaround fills on the web.
+  /// Null for every other example.
+  final String? gap;
+
   final WidgetBuilder builder;
 
   /// Whether the example is a custom solution (see [customSolution]).
   bool get isCustomSolution => customSolution != null;
+
+  /// Whether the example can run on [platform]. A workaround runs on the web
+  /// only; a null platform (unsupported host) is not the web.
+  bool runsOn(AppPlatform? platform) =>
+      kind != ExampleKind.workaround || platform == AppPlatform.web;
 }
 
 /// One catalog entry.

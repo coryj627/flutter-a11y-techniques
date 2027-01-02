@@ -231,11 +231,17 @@ here.
 
 For S19, S20, C20 to C25, and C31, Flutter's `Semantics` API has no
 mechanism. On web the SDK can embed native HTML with `HtmlElementView`, which
-was not probed. The owner decided on 2026-11-13 that this is not a technique
+batch 0 did not probe. The owner decided on 2026-11-13 that this is not a technique
 (D31: widgets only), so these are `✗` on web as well. Each of these entries
 says that Flutter has not added the semantics yet, and, where embedded HTML
 can fill the gap on web, shows that as a labelled workaround, a lesser option
-and not a good example (D32). No workaround has been built or verified yet.
+and not a good example (D32). Probed on 2027-01-02
+([record](evidence/probes/html-view/README.md)): HTML that is only read (S19,
+S20, C25, C31) is in Chromium's accessibility tree and can be a workaround;
+HTML that is operated (C20, C21, C22, C24) is not reached by Tab in order
+(FL-070), so those entries say that it was tried and why it fails. C23's feed
+was not probed. No workaround has been built or verified with a screen reader
+yet.
 
 Later techniques measured more about several of these entries. What changed
 is in [batch-10-plan.md](batch-10-plan.md); the table below is left as batch
@@ -271,7 +277,7 @@ gets its full spec and tests, and may change again.
 | C25 | Meter | Limitation entry; see the progress entry | No meter role. `SemanticsRole.progressBar` with `minValue` and `maxValue` is a progress bar on web and Android, which is a different thing from a meter. FL-026, FL-027 |
 | C28 | Maps | Limitation entry (D30: SDK only) | Nothing in the SDK. `google_maps_flutter` is a platform view |
 | C29 | Video and audio | Limitation entry (D30: SDK only) | Nothing in the SDK plays media; `video_player` does. The SDK does report `autoPlayVideos` and `autoPlayAnimatedImages` |
-| C30 | Embedded web and platform views | Limitation entry on mobile (D30); on web, embedding content only (D31) | `HtmlElementView` is in the SDK for web; its content was not reachable from the page DOM in this probe. Mobile needs `webview_flutter` |
+| C30 | Embedded web and platform views | Limitation entry on mobile (D30); on web, embedding content only (D31) | `HtmlElementView` is in the SDK for web. Batch 0 did not reach its content from the page DOM; the probe of 2027-01-02 did, and Tab does not reach it in order (FL-070). Mobile needs `webview_flutter` |
 | C31 | Math content | Limitation entry (`Semantics` API) | No math semantics. Only a text alternative is possible, which S02 covers. FL-026 |
 
 Totals: 7 to build (S07, S18, V04, I05, I06, C15, C19); 18 limitation

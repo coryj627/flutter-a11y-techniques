@@ -17,6 +17,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter_a11y_techniques/catalog/custom_solution.dart';
+import 'package:flutter_a11y_techniques/catalog/workaround.dart';
 
 import 'custom_solutions.dart';
 
@@ -103,7 +104,8 @@ List<String> unmarked(String source) {
 
 /// The generated block for the regions in [all], markers included. Each
 /// example in [custom], a custom solution (docs/custom-solutions.md), has
-/// the first sentence of its label under its heading.
+/// the first sentence of its label under its heading, and so has each
+/// workaround, known by its slug ([Workaround.slugPrefix]).
 String block(
   Map<String, String> all,
   String examplesPath, {
@@ -154,6 +156,11 @@ String block(
           '_${CustomSolution.firstSentence} See "Custom solutions" near '
           'the top of this page._',
         )
+        ..writeln();
+    }
+    if (slug.startsWith(Workaround.slugPrefix)) {
+      out
+        ..writeln('_${Workaround.firstSentence}_')
         ..writeln();
     }
     out

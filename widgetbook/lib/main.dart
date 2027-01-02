@@ -41,8 +41,8 @@ class TechniquesWidgetbook extends StatelessWidget {
                   useCases: [
                     for (final example in technique.examples)
                       WidgetbookUseCase(
-                        // Good or bad is in the name, never colour alone,
-                        // and so is the custom-solution label.
+                        // Good, bad or workaround is in the name, never
+                        // colour alone, and so is the custom-solution label.
                         name: useCaseName(example),
                         builder: (_) =>
                             UseCaseView(technique: technique, example: example),
@@ -91,17 +91,21 @@ class TechniquesWidgetbook extends StatelessWidget {
   }
 }
 
-/// An example's entry in the navigation: its title, then "good" or "bad",
-/// and for a custom solution the short form of its label.
+/// An example's entry in the navigation: its title, then "good", "bad" or
+/// "workaround", and for a custom solution or a workaround the short form of
+/// its label.
 String useCaseName(TechniqueExample example) {
-  final kind = example.kind == ExampleKind.good ? 'good' : 'bad';
-  final custom = example.isCustomSolution
-      ? ', ${CustomSolution.short.toLowerCase()}'
-      : '';
-  return '${example.title} ($kind$custom)';
+  final kind = switch (example.kind) {
+    ExampleKind.good when example.isCustomSolution =>
+      'good, ${CustomSolution.short.toLowerCase()}',
+    ExampleKind.good => 'good',
+    ExampleKind.bad => 'bad',
+    ExampleKind.workaround => 'workaround, ${Workaround.short.toLowerCase()}',
+  };
+  return '${example.title} ($kind)';
 }
 
-/// One example with what it is, its custom-solution label or its defect,
+/// One example with what it is, its label or its defect,
 /// and the technique's documentation underneath.
 class UseCaseView extends StatelessWidget {
   const UseCaseView({
@@ -135,12 +139,10 @@ class UseCaseView extends StatelessWidget {
                   ),
                   if (e.customSolution case final reason?)
                     CustomSolutionNote(reason: reason),
+                  if (e.gap case final gap?) WorkaroundNote(gap: gap),
                   if (e.defect case final defect?) BodyText('Defect: $defect'),
                   const SectionHeading('Example'),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Builder(builder: e.builder),
-                  ),
+                  ExampleBody(example: e, platform: currentAppPlatform()),
                   TechniqueDocView(
                     techniqueId: technique.id,
                     title: 'Documentation',

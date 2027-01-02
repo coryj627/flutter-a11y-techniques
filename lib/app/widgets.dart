@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../catalog/custom_solution.dart';
+import '../catalog/technique.dart';
 
 const appName = 'Flutter A11Y Techniques';
 
@@ -211,11 +211,41 @@ class CustomSolutionNote extends StatelessWidget {
       '${CustomSolution.label} Why it is flagged: $reason';
 
   @override
+  Widget build(BuildContext context) => _LabelNote(
+    first: CustomSolution.firstSentence,
+    rest: textFor(reason).substring(CustomSolution.firstSentence.length),
+  );
+}
+
+/// The workaround label on a workaround's own screen: the whole label, then
+/// the [gap] it fills. Read and drawn as [CustomSolutionNote] is.
+class WorkaroundNote extends StatelessWidget {
+  const WorkaroundNote({super.key, required this.gap});
+
+  /// What Flutter has not added yet (`TechniqueExample.gap`).
+  final String gap;
+
+  /// The note's text, as it is read: the label, then the gap.
+  static String textFor(String gap) => '${Workaround.label} The gap: $gap';
+
+  @override
+  Widget build(BuildContext context) => _LabelNote(
+    first: Workaround.firstSentence,
+    rest: textFor(gap).substring(Workaround.firstSentence.length),
+  );
+}
+
+/// A label in a box: its [first] sentence in bold, then the [rest].
+class _LabelNote extends StatelessWidget {
+  const _LabelNote({required this.first, required this.rest});
+
+  final String first;
+  final String rest;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    // The label without its first sentence, which is drawn in bold.
-    final rest = textFor(reason).substring(CustomSolution.firstSentence.length);
     // bodyMedium and little padding: the note comes before the example, so
     // every line of it moves the example down the screen.
     return Padding(
@@ -236,7 +266,7 @@ class CustomSolutionNote extends StatelessWidget {
               ),
               children: [
                 TextSpan(
-                  text: CustomSolution.firstSentence,
+                  text: first,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextSpan(text: rest),
@@ -247,6 +277,24 @@ class CustomSolutionNote extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The live example itself. Where it cannot run (a workaround on Android or
+/// iOS, where `HtmlElementView` throws) the page says so in its place, and
+/// the example's builder is not called.
+class ExampleBody extends StatelessWidget {
+  const ExampleBody({super.key, required this.example, required this.platform});
+
+  final TechniqueExample example;
+  final AppPlatform? platform;
+
+  @override
+  Widget build(BuildContext context) => example.runsOn(platform)
+      ? Padding(
+          padding: const EdgeInsets.all(16),
+          child: Builder(builder: example.builder),
+        )
+      : const BodyText(Workaround.notOnThisPlatform);
 }
 
 /// A link to an external resource, exposed with the link role.

@@ -58,6 +58,9 @@ class TechniqueScreen extends StatelessWidget {
     final t = technique;
     final good = t.examples.where((e) => e.kind == ExampleKind.good);
     final bad = t.examples.where((e) => e.kind == ExampleKind.bad);
+    final workarounds = t.examples.where(
+      (e) => e.kind == ExampleKind.workaround,
+    );
     return PageScaffold(
       title: t.title,
       children: [
@@ -72,6 +75,11 @@ class TechniqueScreen extends StatelessWidget {
         for (final e in good) _ExampleTile(technique: t, example: e),
         if (bad.isNotEmpty) const SectionHeading('Bad examples'),
         for (final e in bad) _ExampleTile(technique: t, example: e),
+        // Last, under a heading of their own. Listed on every platform, as
+        // the documentation below names them, though they run on the web only.
+        if (workarounds.isNotEmpty)
+          const SectionHeading('Workarounds, web only'),
+        for (final e in workarounds) _ExampleTile(technique: t, example: e),
         // The technique's Markdown doc, from the same file the repo shows.
         // Its WCAG section is left out because the list below covers it.
         TechniqueDocView(
@@ -108,12 +116,15 @@ class _ExampleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(example.title),
-      // A custom solution says so in the list, in words, before it is opened.
-      subtitle: Text(
-        example.isCustomSolution
-            ? '${example.variant.title}. ${CustomSolution.short}.'
-            : example.variant.title,
-      ),
+      // A custom solution and a workaround say so in the list, in words,
+      // before they are opened.
+      subtitle: Text(switch (example) {
+        TechniqueExample(kind: ExampleKind.workaround) =>
+          '${example.variant.title}. ${Workaround.short}.',
+        TechniqueExample(isCustomSolution: true) =>
+          '${example.variant.title}. ${CustomSolution.short}.',
+        _ => example.variant.title,
+      }),
       trailing: const ExcludeSemantics(child: Icon(Icons.chevron_right)),
       onTap: () => Navigator.pushNamed(
         context,
@@ -128,10 +139,14 @@ class ExampleScreen extends StatelessWidget {
     super.key,
     required this.technique,
     required this.example,
+    this.platform,
   });
 
   final Technique technique;
   final TechniqueExample example;
+
+  /// Where the app runs: a workaround is run on the web only.
+  final AppPlatform? platform;
 
   @override
   Widget build(BuildContext context) {
@@ -141,18 +156,16 @@ class ExampleScreen extends StatelessWidget {
       // Flutter's default, not the app's: see PageScaffold.primary.
       primary: null,
       children: [
-        // Good or bad is stated in text, never by colour alone.
+        // Good, bad or workaround is stated in text, never by colour alone.
         BodyText('${e.kind.title} for ${technique.title}. ${e.variant.title}.'),
         // Before the "Example" heading, so it is read before the example,
         // and one element, so it adds one stop to a screen reader's walk.
         if (e.customSolution case final reason?)
           CustomSolutionNote(reason: reason),
+        if (e.gap case final gap?) WorkaroundNote(gap: gap),
         if (e.defect case final defect?) BodyText('Defect: $defect'),
         const SectionHeading('Example'),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Builder(builder: e.builder),
-        ),
+        ExampleBody(example: e, platform: platform),
       ],
     );
   }
