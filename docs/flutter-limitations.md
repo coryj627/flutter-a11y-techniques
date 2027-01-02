@@ -64,7 +64,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-018](#fl-018) | Announcements sent from code are reported as unsupported on Android, and assertiveness is web only | Android, iOS | Confirmed |
 | [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation); Observed (the others) |
 | [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
-| [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
+| [FL-021](#fl-021) | No semantics for inline or block text structure | All | Confirmed (inline, on Android and the web); Observed (the rest) |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
 | [FL-023](#fl-023) | Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS | All | Observed |
 | [FL-024](#fl-024) | Tables have structure on web only, and a plain `Table` marks no headers by itself | Android, iOS, Web | Observed |
@@ -1166,24 +1166,36 @@ yet), **Fixed in x.y** (verified on that version).
 
 **No semantics for inline or block text structure.**
 
-- Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`); the
-  `SemanticsRole` and `SemanticsProperties` API was read.
+- Status: Confirmed for inline text on Android and the web, Flutter 3.47.5, by
+  S19's tests and probe (`docs/evidence/probes/s19/`). Observed for inline text
+  on iOS and for block text, in the batch 0 probe
+  (`docs/evidence/probes/batch-0/`); the `SemanticsRole` and
+  `SemanticsProperties` API was read.
 - WCAG: 1.3.1 Info and Relationships.
 - What happens: a `Text.rich` with a struck-through "20" and a bold "15" is
   the single string "Was 20 now 15 dollars" on web, Android, and iOS. Nothing
   says that one price is deleted. There is no SDK mechanism for emphasis,
   insertion and deletion, subscript and superscript, code, quotation,
   preformatted text, or a thematic break in the `Semantics` API; `Divider`
-  exposes an empty node. Native HTML embedded with `HtmlElementView` was
-  probed on 2027-01-02 (`docs/evidence/probes/html-view/`): `del`, `ins`,
-  `em`, `blockquote` and `hr` are in Chromium's accessibility tree with their
-  roles, in order with the Flutter buttons round them; no screen reader was
-  run. It is not a good example (D31) and may be shown as a labelled web
-  workaround once verified (D32).
+  exposes an empty node.
+- Inline text, measured in S19 on Android and the web: a line through, an
+  underline, bold, italics, a monospace font, a background colour, and a raised
+  or lowered figure each leave the plain words. TalkBack says the words alone. A
+  text in a `WidgetSpan` (a raised figure) has a line break before and after it
+  in the string. A native `TextView` keeps such styles as spans, and TalkBack,
+  with its settings as they come, said nothing of those either.
 - Effect: meaning carried only by text styling is lost to screen reader
   users.
-- Workaround: put the meaning in words, for example
-  `Text.rich(…, semanticsLabel: 'Was 20 dollars, now 15 dollars')`.
+- Workaround: put the meaning in words, on the screen or in a label.
+  `Text.rich(…, semanticsLabel: 'Was 20 dollars, now 15 dollars')` replaces the
+  whole text. `TextSpan(semanticsLabel:)` replaces one span in the same string,
+  with no space added round it; a label on the whole text wins over it.
+- Native HTML embedded with `HtmlElementView`, web only: `del`, `ins`, `em`,
+  `blockquote` and `hr` are in Chromium's accessibility tree with their roles
+  (`docs/evidence/probes/html-view/`, 2027-01-02); no screen reader was run. It
+  is not a good example (D31). S19 tried `del`, `ins` and `em` as a labelled
+  workaround (D32) and left it out, because it leaves an empty Tab stop
+  ([FL-070](#fl-070)). `blockquote` and `hr` have not been tried in an example.
 - Upstream issue: not searched yet.
 
 ## FL-022
@@ -2607,8 +2619,19 @@ yet), **Fixed in x.y** (verified on that version).
   `clearFocus` is a TODO for
   [flutter#39496](https://github.com/flutter/flutter/issues/39496)).
 - Workaround, in the SDK: for HTML that is only read, `ExcludeFocus` round the
-  view takes the empty stop away (an element with no name and `tabindex="0"`
-  is still in the page; no Tab or Shift+Tab press landed on it). For HTML that
+  view takes the empty stop away only where a Flutter control comes after the
+  view. An element with no name and `tabindex="0"` is still in the page, and
+  where no Flutter control comes after it, Tab lands on it, goes from there back
+  to the last control, and so on round, so that Tab alone does not leave the
+  page (Shift+Tab does, and lands on it too). Without `ExcludeFocus` Tab stops
+  on it once and then leaves. That was
+  measured in S19 in Chromium and WebKit, and was the same with
+  `Focus(descendantsAreFocusable: false)`, `FocusScope(canRequestFocus: false)`
+  and `FocusTraversalGroup(descendantsAreFocusable: false)`
+  (`docs/evidence/probes/s19/`, 2027-01-02). Cause, from the source: the view's
+  `Focus` reads whether its node can take focus once, before the node is under
+  the `ExcludeFocus`, and is not told when that changes
+  (`_FocusState._initNode`, `widgets/focus_scope.dart`). For HTML that
   is operated, none: `ExcludeFocus` leaves it to Shift+Tab alone, out of
   order. About 50 lines of hand-written focus code gave each element its stop
   and its keys in the probe, and left Shift+Tab going round between the first

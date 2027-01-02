@@ -1,0 +1,34 @@
+// #region workaround-del-ins-em
+/// A sentence in HTML, where `del`, `ins` and `em` are in the browser's
+/// accessibility tree as a deletion, an insertion and an emphasis.
+class WorkaroundDelInsEm extends StatelessWidget {
+  const WorkaroundDelInsEm({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    // The HTML takes neither its size nor its colour from Flutter. `rem`
+    // follows the browser's text size, as Flutter's own text does.
+    final style =
+        'margin: 0; font: 1rem/1.5 sans-serif; '
+        'color: ${dark ? 'white' : 'black'}';
+    return SizedBox(
+      // The HTML does not tell Flutter its height: room for two lines.
+      height: MediaQuery.textScalerOf(context).scale(16) * 1.5 * 2,
+      // Without it the view is a Tab stop with nothing in it (FL-070).
+      child: ExcludeFocus(
+        child: HtmlElementView.fromTagName(
+          // The element is filled once, so a change of theme needs a new one.
+          key: ValueKey(dark),
+          tagName: 'div',
+          onElementCreated: (element) => fillWithHtml(
+            element,
+            '<p style="$style">Tickets: <del>\$20</del> <ins>\$15</ins>, '
+            '<em>today</em> only.</p>',
+          ),
+        ),
+      ),
+    );
+  }
+}
+// #endregion

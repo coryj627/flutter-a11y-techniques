@@ -95,7 +95,10 @@ nothing that takes focus: for text, quote, math and meter the same press went
 to the page's `body`, in both browsers. The element round the view
 (`flt-semantic-node-5` in the files, where the page does not scroll) keeps
 `tabindex="0"` and no name with `ExcludeFocus` too; no Tab or Shift+Tab press
-landed on it then. Why it is left was not looked into.
+landed on it then. Why it is left was not looked into here. (Added later:
+S19's probe found why, and that Tab does land on it where no Flutter control
+comes after the view, a case this probe did not have:
+[the record](../s19/README.md#the-empty-tab-stop-of-embedded-html).)
 
 **The hand-written code** (`glue=1`): Tab stops on the HTML in order, its keys
 work after Tab, after focus by a script and after a click, and Tab and

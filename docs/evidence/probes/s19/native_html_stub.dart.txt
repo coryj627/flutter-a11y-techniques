@@ -1,0 +1,5 @@
+/// Stands in for native_html_web.dart where there is no browser. Nothing
+/// calls it: a workaround is not built off the web, and `HtmlElementView`
+/// throws there before it makes an element.
+void fillWithHtml(Object element, String html) =>
+    throw UnsupportedError('Native HTML is on the web only.');

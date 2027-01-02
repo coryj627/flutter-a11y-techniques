@@ -1,0 +1,50 @@
+// S19 probe on the web (throwaway; kept as
+// docs/evidence/probes/s19/probe_s19.spec.js.txt). For each fixture of
+// lib/probe.dart: the elements of Flutter's semantics tree that hold its
+// text, as HTML, in both browsers; and Chromium's accessibility tree. The
+// control is the same sentence in plain HTML with del and ins, read the same way.
+import { test } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const ids = [...Array(14).keys()].map((i) => `p${String(i + 1).padStart(2, '0')}`);
+
+async function axTree(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  await cdp.detach();
+  const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, depth) => {
+    const role = n.role?.value;
+    const shown = !n.ignored && role !== 'InlineTextBox';
+    if (shown) out.push(`${'  '.repeat(depth)}${role} ${JSON.stringify(n.name?.value ?? '')}`);
+    for (const c of n.childIds ?? []) if (byId.has(c)) visit(byId.get(c), depth + (shown ? 1 : 0));
+  };
+  visit(nodes[0], 0);
+  return out.filter((l) => !/^\s*generic ""$/.test(l));
+}
+
+test('probe', async ({ page, browserName }) => {
+  const lines = [];
+  for (const id of ids) {
+    await page.goto('about:blank');
+    await page.goto(`/#/${id}`);
+    await page.locator(`[flt-semantics-identifier="${id}-end"]`).waitFor();
+    await page.waitForTimeout(300);
+    lines.push(`==== ${id}`, ...await page.evaluate(() => [...document.querySelectorAll('flt-semantics')]
+      .filter((e) => e.textContent.trim() && !e.querySelector('flt-semantics'))
+      .map((e) => e.outerHTML.replace(/ style="[^"]*"/g, ''))));
+    if (browserName === 'chromium') lines.push('-- accessibility tree', ...await axTree(page));
+  }
+  if (browserName === 'chromium') {
+    await page.setContent('<p>Was <del>20 dollars</del>, now <ins>15 dollars</ins>, <em>today</em> only, 10<sup>6</sup>, <code>x</code>, <mark>fern</mark>, <strong>milk</strong></p>');
+    lines.push('==== control: plain HTML', ...await axTree(page));
+  }
+  await page.goto('about:blank');
+  await page.goto('/#/all');
+  await page.waitForTimeout(2000);
+  const out = process.env.S19_OUT;
+  mkdirSync(out, { recursive: true });
+  await page.screenshot({ path: `${out}/web-${browserName}.png` });
+  writeFileSync(`${out}/web-${browserName}.txt`, `${lines.join('\n')}\n`);
+});

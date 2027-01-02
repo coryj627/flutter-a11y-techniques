@@ -1,0 +1,215 @@
+// S19 probe (throwaway; kept as docs/evidence/probes/s19/probe.dart.txt):
+// what reaches assistive technology of a meaning carried by the style of a
+// part of a text, and of the words that can stand in for it. One fixture per
+// route, `/p01` to `/p14`. Each fixture is "Before pNN", the fixture, and
+// "pNN end", so that a fixture that exposes nothing shows as a gap between
+// two texts that are there.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+const struck = TextStyle(decoration: TextDecoration.lineThrough);
+const bold = TextStyle(fontWeight: FontWeight.bold);
+const raised = TextStyle(fontFeatures: [FontFeature.superscripts()]);
+const lowered = TextStyle(fontFeatures: [FontFeature.subscripts()]);
+
+final Map<String, Widget> fixtures = {
+  // An old and a new price, by style alone.
+  'p01': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: r'$20', style: struck),
+        TextSpan(text: ' '),
+        TextSpan(text: r'$15', style: bold),
+      ],
+    ),
+  ),
+  // The same, with a label for the whole text.
+  'p02': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: r'$20', style: struck),
+        TextSpan(text: ' '),
+        TextSpan(text: r'$15', style: bold),
+      ],
+    ),
+    semanticsLabel: 'Was 20 dollars, now 15 dollars',
+  ),
+  // The same, with a label on the one span that is struck through.
+  'p03': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: r'$20',
+          style: struck,
+          semanticsLabel: r'Old price $20, new price',
+        ),
+        TextSpan(text: ' '),
+        TextSpan(text: r'$15', style: bold),
+      ],
+    ),
+  ),
+  // A label on a span and one on the whole text.
+  'p04': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: r'$20', style: struck, semanticsLabel: 'span label'),
+        TextSpan(text: r' $15', style: bold),
+      ],
+    ),
+    semanticsLabel: 'whole label',
+  ),
+  // The words on the screen.
+  'p05': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: 'Was '),
+        TextSpan(text: '20 dollars', style: struck),
+        TextSpan(text: ', now '),
+        TextSpan(text: '15 dollars', style: bold),
+      ],
+    ),
+  ),
+  // Bold that means "allergen".
+  'p06': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: 'Ingredients: '),
+        TextSpan(text: 'wheat', style: bold),
+        TextSpan(text: ' flour, sugar, '),
+        TextSpan(text: 'milk', style: bold),
+        TextSpan(text: ', salt'),
+      ],
+    ),
+  ),
+  // A raised 6, three ways: a font feature, a smaller raised widget, and
+  // the Unicode character.
+  'p07': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: '10'),
+        TextSpan(text: '6', style: raised),
+        TextSpan(text: ' cells'),
+      ],
+    ),
+  ),
+  'p08': Text.rich(
+    TextSpan(
+      children: [
+        const TextSpan(text: '10'),
+        WidgetSpan(
+          child: Transform.translate(
+            offset: const Offset(0, -6),
+            child: const Text('6', style: TextStyle(fontSize: 10)),
+          ),
+        ),
+        const TextSpan(text: ' cells'),
+      ],
+    ),
+  ),
+  'p09': const Text('10\u2076 cells'),
+  // The raised 6 with a label on its span.
+  'p10': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: '10'),
+        TextSpan(
+          text: '6',
+          style: raised,
+          semanticsLabel: ' to the power of 6',
+        ),
+        TextSpan(text: ' cells'),
+      ],
+    ),
+  ),
+  'p11': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: 'H'),
+        TextSpan(text: '2', style: lowered),
+        TextSpan(text: 'O'),
+      ],
+    ),
+  ),
+  // Code, and a marked search hit.
+  'p12': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: 'Run '),
+        TextSpan(
+          text: 'flutter test',
+          style: TextStyle(fontFamily: 'monospace'),
+        ),
+        TextSpan(text: ' first'),
+      ],
+    ),
+  ),
+  'p13': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: 'Water the '),
+        TextSpan(
+          text: 'fern',
+          style: TextStyle(backgroundColor: Colors.yellow),
+        ),
+        TextSpan(text: ' weekly'),
+      ],
+    ),
+  ),
+  // Emphasis by italics, and an insertion by an underline.
+  'p14': const Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: 'Do '),
+        TextSpan(
+          text: 'not',
+          style: TextStyle(fontStyle: FontStyle.italic),
+        ),
+        TextSpan(text: ' open '),
+        TextSpan(
+          text: 'before noon',
+          style: TextStyle(decoration: TextDecoration.underline),
+        ),
+      ],
+    ),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (n) => [_route(RouteSettings(name: n))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final id = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
+              children: id == 'all'
+                  ? fixtures.values.toList()
+                  : [
+                      Text('Before $id'),
+                      fixtures[id] ?? const Text('none'),
+                      Semantics(identifier: '$id-end', child: Text('$id end')),
+                    ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
