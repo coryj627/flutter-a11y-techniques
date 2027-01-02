@@ -95,8 +95,8 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-048](#fl-048) | An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back | iOS (Android not tested) | Confirmed |
 | [FL-049](#fl-049) | On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, which then does not come back by itself | iOS | Confirmed |
 | **FL-070 to FL-099** | Wave 10, the limitation entries | | |
-| [FL-070](#fl-070) | The keyboard does not reach HTML embedded with `HtmlElementView`: Tab stops on an empty element instead, and keys go to the Flutter control that had focus last | Web | Confirmed |
-| [FL-071](#fl-071) | HTML embedded with `HtmlElementView` stays in the accessibility tree and in Tab's reach behind a modal dialog | Web | Confirmed |
+| [FL-070](#fl-070) | Tab does not reach HTML embedded with `HtmlElementView` in order: it stops on an empty element instead, and Enter and Space go to the Flutter control that had focus last | Web | Confirmed |
+| [FL-071](#fl-071) | HTML embedded with `HtmlElementView` stays in the accessibility tree and in Shift+Tab's reach behind a modal dialog | Web | Confirmed |
 | [FL-072](#fl-072) | With the semantics tree off, a click on a Flutter control over HTML embedded with `HtmlElementView` presses both | Web | Observed |
 | **FL-100 to FL-199** | Wave 1, forms | | |
 | [FL-100](#fl-100) | TalkBack says "checked" as well as "on" for a switch that is on | Android | Confirmed; cause not found |
@@ -1359,8 +1359,9 @@ yet), **Fixed in x.y** (verified on that version).
   It was probed on 2027-01-02 (`docs/evidence/probes/html-view/`): `math`,
   `meter`, a separator, a grid and a tree are in Chromium's accessibility
   tree with their roles, in order with the Flutter buttons round them. Those
-  that are only read (`math`, `meter`) need no keyboard; the others cannot be
-  reached or used with it ([FL-070](#fl-070)). Decision D31 in
+  that are only read (`math`, `meter`) need no keyboard; the others are not
+  reached by Tab in order, and their keys do nothing where it stops
+  ([FL-070](#fl-070)). Decision D31 in
   [requirements.md](requirements.md) keeps good examples to widgets and the
   `Semantics` API, the mechanisms Flutter's web accessibility documentation
   names. Under D32 an entry may show embedded HTML as a labelled workaround
@@ -2570,7 +2571,7 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-070
 
-**The keyboard does not reach HTML embedded with `HtmlElementView`: Tab stops on an empty element instead, and keys go to the Flutter control that had focus last.**
+**Tab does not reach HTML embedded with `HtmlElementView` in order: it stops on an empty element instead, and Enter and Space go to the Flutter control that had focus last.**
 
 - Status: Confirmed, Flutter 3.47.5, by reading the source and in a probe in
   Chromium and WebKit (`docs/evidence/probes/html-view/`, 2027-01-02). No
@@ -2580,13 +2581,19 @@ yet), **Fixed in x.y** (verified on that version).
   separator, grid and tree were never focused by Tab going forward from the
   first button. Flutter's own focus node for the view was, which is an
   element with no name and no role, and the HTML's keys did nothing there.
-  Shift+Tab from the first button did reach the HTML, out of order.
-  HTML with nothing to operate has the same empty stop.
-- Keys: with focus put on the HTML by a script, Enter and Space pressed the
-  Flutter button that had Flutter's focus, not the HTML, and a space typed in
-  the field was lost. On a page that scrolls the arrow keys of the separator,
-  grid and tree did nothing. Tab went to the first Flutter button, not the
-  next one. After a mouse click on the HTML its keys worked.
+  Shift+Tab from the first button did land on the HTML, out of order (not on
+  the link in WebKit). HTML with nothing to operate has the same empty stop,
+  and Shift+Tab did not land on it.
+- Keys while a Flutter button has Flutter's focus: with the HTML focused by a
+  script or by a mouse click, Enter and Space pressed the Flutter button, not
+  the HTML button, and a space typed in the field was lost. On a page that
+  scrolls the arrow keys of the field, separator, grid and tree did nothing.
+  Tab from HTML focused by a script went to the first Flutter button, not the
+  next one.
+- Keys after a mouse click with no Flutter control focused: Enter and Space on
+  the button, text, Space and ArrowLeft in the field, and the arrows of the
+  separator, grid and tree worked. Not so the button in WebKit, which a click
+  does not focus, in plain HTML either. The link opens on the click.
 - Cause, from the source: the engine listens for keys on the window and hands
   each to what has Flutter's focus (`keyboard_binding.dart`,
   `raw_keyboard.dart`); a key that Flutter handles never does its work in the
@@ -2596,15 +2603,17 @@ yet), **Fixed in x.y** (verified on that version).
   [flutter#39496](https://github.com/flutter/flutter/issues/39496)).
 - Workaround, in the SDK: for HTML that is only read, `ExcludeFocus` round the
   view takes the empty stop away (an element with no name and `tabindex="0"`
-  is still in the page; no Tab press landed on it). For HTML that is operated,
-  none. About 40 lines of hand-written focus code gave each element its stop
-  and its keys in the probe; it is not something Flutter documents, and no
-  example uses it.
+  is still in the page; no Tab or Shift+Tab press landed on it). For HTML that
+  is operated, none: `ExcludeFocus` leaves it to Shift+Tab alone, out of
+  order. About 50 lines of hand-written focus code gave each element its stop
+  and its keys in the probe, and left Shift+Tab going round between the first
+  button and the HTML. Flutter does not document it, and no example may use
+  it.
 - Upstream issue: flutter#39496 is named in the source. Not searched further.
 
 ## FL-071
 
-**HTML embedded with `HtmlElementView` stays in the accessibility tree and in Tab's reach behind a modal dialog.**
+**HTML embedded with `HtmlElementView` stays in the accessibility tree and in Shift+Tab's reach behind a modal dialog.**
 
 - Status: Confirmed, Flutter 3.47.5, by reading the source and in a probe in
   Chromium and WebKit (`docs/evidence/probes/html-view/`, 2027-01-02). No
@@ -2621,6 +2630,8 @@ yet), **Fixed in x.y** (verified on that version).
   the dialog removes the node, nothing puts it back
   (`semantics/platform_view.dart`, `platform_views/content_manager.dart`).
 - Workaround: none tried. Do not open a dialog over a page with embedded HTML.
+  A labelled workaround (D32) whose HTML is only read may have this limit if
+  its entry's doc names it and its page opens no dialog over the HTML.
 - Upstream issue: not searched yet.
 
 ## FL-072
@@ -3211,8 +3222,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none in the SDK. For an email field, the email keyboard
   type is what gives it `autocomplete="email"`; an email field without it
   loses its purpose (`/t/F03/bad-default-keyboard`). A native `<input>`
-  through `HtmlElementView` is no workaround: the keyboard does not reach
-  it ([FL-070](#fl-070), probed with a plain text field).
+  through `HtmlElementView` is no workaround: Tab does not reach it in
+  order ([FL-070](#fl-070), probed with a plain text field).
 - How to read this entry: Flutter has not yet kept a field's autofill
   hint on the web. Re-check when the pinned version changes.
 - F04 (`docs/evidence/probes/f04/web.txt`, asserted on every F04 field by

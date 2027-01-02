@@ -597,7 +597,7 @@ limitations FL-019 to FL-027, raw output in
   example kind, with its own label in the app, Widgetbook, and docs, and the
   probe ([record](evidence/probes/html-view/README.md)). HTML that is only
   read can be a workaround, once a screen reader has been run on it. HTML
-  that is operated cannot: the keyboard does not reach it (FL-070), and the
+  that is operated cannot: Tab does not reach it in order (FL-070), and the
   entry says that it was tried and why it fails.
 
 How the probe was run, for the next time one is needed: a second entry point

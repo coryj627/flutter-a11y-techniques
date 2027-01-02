@@ -42,8 +42,8 @@ a note to remove it after its default is flipped to true (source read). It may c
 Flutter.
 
 No workaround is built. A native `details` element in an `HtmlElementView`
-on the web (D31, D32) was not tried. It is HTML that is operated, and the
-keyboard did not reach any such element that was tried
+on the web (D31, D32) was not tried. It is HTML that is operated, and Tab
+did not reach any such element that was tried in order
 ([FL-070](../flutter-limitations.md#fl-070)).
 
 ## 3. WCAG 2.2 success criteria
@@ -375,7 +375,7 @@ Skips and what they give up, in the tests:
   tests fail there).
 
 **Not done yet.** A web workaround with a native `details` element in an
-`HtmlElementView` (D31, D32), which the keyboard is not expected to reach
+`HtmlElementView` (D31, D32), which Tab is not expected to reach in order
 ([FL-070](../flutter-limitations.md#fl-070)); Android before 16, on a device; what VoiceOver on iOS says and does on its
 own double tap, made by a person; what VoiceOver on macOS says for the
 announcement written on a change; what TalkBack's actions menu offers;

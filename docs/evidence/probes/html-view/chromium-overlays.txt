@@ -59,7 +59,7 @@
                     dialog ""
                       button "In dialog" focusable=true focused=true
                         StaticText "In dialog"
-[chromium dialogtext sem=1] CLICK at the overlap: topmost: flt-semantics#flt-semantic-node-17 role=button (inside the glass pane: flt-semantics); HTML:  expanded=-; Flutter: Pressed: In dialog 1
+[chromium dialogtext sem=1] CLICK at the overlap: topmost: flt-semantics#flt-semantic-node-17 role=button (inside the glass pane: flt-semantics); HTML: text, no count; Flutter: Pressed: In dialog 1
 [chromium dialogtext sem=1] TAB x6 while open: 
     flt-semantics[button] "In dialog" {Flutter: other}
     body {Flutter: nothing}
@@ -67,7 +67,7 @@
     body {Flutter: nothing}
     flt-semantics[button] "In dialog" {Flutter: other}
     body {Flutter: nothing}
-[chromium dialogtext sem=0] CLICK at the overlap: topmost: p role=null (inside the glass pane: p); HTML:  expanded=-; Flutter: Pressed: In dialog 1
+[chromium dialogtext sem=0] CLICK at the overlap: topmost: p role=null (inside the glass pane: p); HTML: text, no count; Flutter: Pressed: In dialog 1
 [chromium stack] OVERLAP: {"x":60,"y":112}
 [chromium stack] EMBEDDED while open: in the page, aria-hidden=null, aria-owns present
 [chromium stack] AXTREE while open: 
@@ -133,31 +133,58 @@
                         StaticText "In dialog"
 [chromium dialogtext, Open dialog] AFTER: in the page, drawn: true, aria-hidden=null, aria-owns present | Pressed: In dialog 1
 [chromium fold ] AT FIRST: HTML at y=1288 of 720
-[chromium fold ] AXTREE: 
-                    button "Before" focusable=true
-                    button "After" focusable=true
-                      StaticText "Pressed: none 0"
 [chromium fold ] TAB x4: 
     flt-semantics[button] "Before" {Flutter: button Before} HTML at y=1288 of 720
     flt-semantics "" {Flutter: the HTML view} HTML at y=590 of 720
     flt-semantics[button] "After" {Flutter: button After} HTML at y=558 of 720
     body {Flutter: nothing} HTML at y=558 of 720
-[chromium fold glue=1] AT FIRST: HTML at y=1288 of 720
-[chromium fold glue=1] AXTREE: 
+[chromium fold ] NOT SCROLLED: HTML at y=1288 of 720, aria-hidden=true
+[chromium fold ] AXTREE not scrolled: 
                     button "Before" focusable=true
                     button "After" focusable=true
                       StaticText "Pressed: none 0"
+[chromium fold ] SCROLLED BY TAB: HTML at y=590 of 720, aria-hidden=null
+[chromium fold ] AXTREE scrolled by Tab: 
+                    button "Before" focusable=true
+                            button "Native 0" focusable=true
+                    button "After" focusable=true
+                      StaticText "Pressed: none 0"
+[chromium fold ] SCROLLED BY THE WHEEL: HTML at y=538 of 720, aria-hidden=null
+[chromium fold ] AXTREE scrolled by the wheel: 
+                    button "Before" focusable=true
+                            button "Native 0" focusable=true
+                    button "After" focusable=true
+                      StaticText "Pressed: none 0"
+[chromium fold glue=1] AT FIRST: HTML at y=1288 of 720
 [chromium fold glue=1] TAB x4: 
     flt-semantics[button] "Before" {Flutter: button Before} HTML at y=1288 of 720
     HTML button "Native 0" {Flutter: the HTML view} HTML at y=590 of 720
     flt-semantics[button] "After" {Flutter: button After} HTML at y=558 of 720
     body {Flutter: nothing} HTML at y=558 of 720
+[chromium fold glue=1] NOT SCROLLED: HTML at y=1288 of 720, aria-hidden=true
+[chromium fold glue=1] AXTREE not scrolled: 
+                    button "Before" focusable=true
+                    button "After" focusable=true
+                      StaticText "Pressed: none 0"
+[chromium fold glue=1] SCROLLED BY TAB: HTML at y=590 of 720, aria-hidden=null
+[chromium fold glue=1] AXTREE scrolled by Tab: 
+                    button "Before" focusable=true
+                            button "Native 0" focusable=true focused=true
+                    button "After" focusable=true
+                      StaticText "Pressed: none 0"
+[chromium fold glue=1] SCROLLED BY THE WHEEL: HTML at y=538 of 720, aria-hidden=null
+[chromium fold glue=1] AXTREE scrolled by the wheel: 
+                    button "Before" focusable=true
+                            button "Native 0" focusable=true
+                    button "After" focusable=true
+                      StaticText "Pressed: none 0"
 [chromium exclude] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 aria-hidden=true < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: none
     embedded content is before flt-semantics-host in the DOM
+    round the view: no element with aria-owns
     box: 0,88,400,130
 [chromium exclude] AXTREE: 
       generic "" focusable=true
@@ -168,6 +195,6 @@
                   button "After" focusable=true
                     StaticText "After"
                     StaticText "Pressed: none 0"
-[chromium text] 16 px light: plain p: 14px rgb(0, 0, 0) sans-serif scheme=normal | rem p: 16px rgb(0, 0, 0) sans-serif scheme=normal | content 130 px in a box of 130; body background rgba(0, 0, 0, 0)
-[chromium text] 32 px light: plain p: 14px rgb(0, 0, 0) sans-serif scheme=normal | rem p: 32px rgb(0, 0, 0) sans-serif scheme=normal | content 130 px in a box of 130; body background rgba(0, 0, 0, 0)
-[chromium text] 16 px dark: plain p: 14px rgb(0, 0, 0) sans-serif scheme=normal | rem p: 16px rgb(0, 0, 0) sans-serif scheme=normal | content 130 px in a box of 130; body background rgba(0, 0, 0, 0)
+[chromium text] 16 px light: plain p: 14px rgb(0, 0, 0) sans-serif scheme=normal | rem p: 16px rgb(0, 0, 0) sans-serif scheme=normal | box 400 by 130, text ends 50 px down it; body background rgba(0, 0, 0, 0)
+[chromium text] 32 px light: plain p: 14px rgb(0, 0, 0) sans-serif scheme=normal | rem p: 32px rgb(0, 0, 0) sans-serif scheme=normal | box 400 by 130, text ends 85 px down it; body background rgba(0, 0, 0, 0)
+[chromium text] 16 px dark: plain p: 14px rgb(0, 0, 0) sans-serif scheme=normal | rem p: 16px rgb(0, 0, 0) sans-serif scheme=normal | box 400 by 130, text ends 50 px down it; body background rgba(0, 0, 0, 0)

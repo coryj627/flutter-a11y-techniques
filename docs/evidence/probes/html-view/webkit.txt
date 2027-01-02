@@ -1,3 +1,4 @@
+[webkit] VERSION: 27.2
 [webkit button control] TAB x5: 
     button "Before"
     HTML button "Native 0"
@@ -19,14 +20,26 @@
     Space: HTML button "Native 2" |  Native 2 expanded=- | Pressed: none
 [webkit button control] Tab OUT after element.focus(): button "After"
 [webkit button control] Shift+Tab OUT after element.focus(): button "Before"
+[webkit button control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    HTML button "Native 0"
 [webkit button control] CLICK: topmost there: button in HTML: true; after: body |  Native 1 expanded=- | Pressed: none
-[webkit button control] CLICK then Enter: body |  Native 1 expanded=- | Pressed: none
+[webkit button control] OWN KEYS after CLICK: 
+    Enter: body |  Native 1 expanded=- | Pressed: none
+    Space: body |  Native 1 expanded=- | Pressed: none
+[webkit button control] CLICK with Before focused: topmost there: button in HTML: true; after: body |  Native 1 expanded=- | Pressed: none
+[webkit button control] OWN KEYS after CLICK with Before focused: 
+    Enter: body |  Native 1 expanded=- | Pressed: none
+    Space: body |  Native 1 expanded=- | Pressed: none
 [webkit button flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit button flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -49,14 +62,26 @@
     Space: HTML button "Native 0" {Flutter: button Before} | #/button Native 0 expanded=- | Pressed: Before 2
 [webkit button flutter] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit button flutter] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit button flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit button flutter] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
-[webkit button flutter] CLICK then Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter] OWN KEYS after CLICK: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter] CLICK with Before focused: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter] OWN KEYS after CLICK with Before focused: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 1
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 2
 [webkit button flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit button flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -79,14 +104,26 @@
     Space: HTML button "Native 0" {Flutter: button Before} | #/button Native 0 expanded=- | Pressed: Before 2
 [webkit button flutter ExcludeFocus] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit button flutter ExcludeFocus] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit button flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit button flutter ExcludeFocus] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
-[webkit button flutter ExcludeFocus] CLICK then Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter ExcludeFocus] OWN KEYS after CLICK: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter ExcludeFocus] CLICK with Before focused: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter ExcludeFocus] OWN KEYS after CLICK with Before focused: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 1
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 2
 [webkit button flutter scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,88,400,130
 [webkit button flutter scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -109,14 +146,26 @@
     Space: HTML button "Native 0" {Flutter: button Before} | #/button Native 0 expanded=- | Pressed: Before 2
 [webkit button flutter scroll] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit button flutter scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit button flutter scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit button flutter scroll] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
-[webkit button flutter scroll] CLICK then Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter scroll] OWN KEYS after CLICK: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter scroll] CLICK with Before focused: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter scroll] OWN KEYS after CLICK with Before focused: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 1
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 2
 [webkit button flutter no semantics] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 aria-hidden=true < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: none
     embedded content is before flt-semantics-host in the DOM
+    round the view: no element with aria-owns
     box: 0,88,400,130
 [webkit button flutter no semantics] TAB x5: 
     flutter-view "Native 0flutter-view flt" {Flutter: button Before}
@@ -139,14 +188,34 @@
     Space: HTML button "Native 0" {Flutter: button Before} | #/button Native 0 expanded=- | (count not in the page)
 [webkit button flutter no semantics] Tab OUT after element.focus(): HTML button "Native 0" {Flutter: button Before}
 [webkit button flutter no semantics] Shift+Tab OUT after element.focus(): HTML button "Native 0" {Flutter: button After}
+[webkit button flutter no semantics] TAB, then SHIFT+TAB x3: 
+    flutter-view "Native 0flutter-view flt" {Flutter: button Before}
+    h2 "Probe button" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit button flutter no semantics] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1flutter-view flt" {Flutter: a scope} | #/button Native 1 expanded=- | (count not in the page)
-[webkit button flutter no semantics] CLICK then Enter: flutter-view "Native 1flutter-view flt" {Flutter: a scope} | #/button Native 1 expanded=- | (count not in the page)
+[webkit button flutter no semantics] OWN KEYS after CLICK: 
+    Enter: flutter-view "Native 1flutter-view flt" {Flutter: a scope} | #/button Native 1 expanded=- | (count not in the page)
+    Space: flutter-view "Native 1flutter-view flt" {Flutter: a scope} | #/button Native 1 expanded=- | (count not in the page)
+[webkit button flutter no semantics] CLICK with Before focused: topmost there: button in HTML: true; after: flutter-view "Native 1flutter-view flt" {Flutter: button Before} | #/button Native 1 expanded=- | (count not in the page)
+[webkit button flutter no semantics] OWN KEYS after CLICK with Before focused: 
+    Enter: flutter-view "Native 1flutter-view flt" {Flutter: button Before} | #/button Native 1 expanded=- | (count not in the page)
+    Space: flutter-view "Native 1flutter-view flt" {Flutter: button Before} | #/button Native 1 expanded=- | (count not in the page)
+[webkit button flutter no semantics] DOM after the user turned accessibility on: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
+    box: 0,88,400,130
 [webkit button flutter glue] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit button flutter glue] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -169,8 +238,61 @@
     Space: HTML button "Native 2" {Flutter: the HTML view} | #/button Native 2 expanded=- | Pressed: none 0
 [webkit button flutter glue] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit button flutter glue] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit button flutter glue] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: the HTML view}
 [webkit button flutter glue] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
-[webkit button flutter glue] CLICK then Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter glue] OWN KEYS after CLICK: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter glue] CLICK with Before focused: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter glue] OWN KEYS after CLICK with Before focused: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 1
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 2
+[webkit button flutter glue scroll] DOM: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
+    box: 0,88,400,130
+[webkit button flutter glue scroll] TAB x5: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: the HTML view}
+    flt-semantics[button] "After" {Flutter: button After}
+    body {Flutter: nothing}
+    flutter-view "Native 0Probe buttonBefo" {Flutter: a scope}
+[webkit button flutter glue scroll] SHIFT+TAB x4: 
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML button "Native 0" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: the HTML view}
+[webkit button flutter glue scroll] OWN KEYS after Tab, Tab: 
+    Tab, Tab: HTML button "Native 0" {Flutter: the HTML view} | #/button Native 0 expanded=- | Pressed: none 0
+    Enter: HTML button "Native 1" {Flutter: the HTML view} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: HTML button "Native 2" {Flutter: the HTML view} | #/button Native 2 expanded=- | Pressed: none 0
+[webkit button flutter glue scroll] OWN KEYS after element.focus(): 
+    focused by script: HTML button "Native 0" {Flutter: the HTML view} | #/button Native 0 expanded=- | Pressed: none 0
+    Enter: HTML button "Native 1" {Flutter: the HTML view} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: HTML button "Native 2" {Flutter: the HTML view} | #/button Native 2 expanded=- | Pressed: none 0
+[webkit button flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit button flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit button flutter glue scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML button "Native 0" {Flutter: the HTML view}
+[webkit button flutter glue scroll] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter glue scroll] OWN KEYS after CLICK: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter glue scroll] CLICK with Before focused: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: none 0
+[webkit button flutter glue scroll] OWN KEYS after CLICK with Before focused: 
+    Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 1
+    Space: flutter-view "Native 1Probe buttonBefo" {Flutter: button Before} | #/button Native 1 expanded=- | Pressed: Before 2
 [webkit input control] TAB x5: 
     button "Before"
     HTML input "Native field"
@@ -198,14 +320,32 @@
     c: HTML input "Native field" |  a cb expanded=- | Pressed: none
 [webkit input control] Tab OUT after element.focus(): button "After"
 [webkit input control] Shift+Tab OUT after element.focus(): button "Before"
+[webkit input control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    HTML input "Native field"
 [webkit input control] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" |   expanded=- | Pressed: none
-[webkit input control] CLICK then a: HTML input "Native field" |  a expanded=- | Pressed: none
+[webkit input control] OWN KEYS after CLICK: 
+    a: HTML input "Native field" |  a expanded=- | Pressed: none
+    Space: HTML input "Native field" |  a  expanded=- | Pressed: none
+    b: HTML input "Native field" |  a b expanded=- | Pressed: none
+    ArrowLeft: HTML input "Native field" |  a b expanded=- | Pressed: none
+    c: HTML input "Native field" |  a cb expanded=- | Pressed: none
+[webkit input control] CLICK with Before focused: topmost there: input in HTML: true; after: HTML input "Native field" |   expanded=- | Pressed: none
+[webkit input control] OWN KEYS after CLICK with Before focused: 
+    a: HTML input "Native field" |  a expanded=- | Pressed: none
+    Space: HTML input "Native field" |  a  expanded=- | Pressed: none
+    b: HTML input "Native field" |  a b expanded=- | Pressed: none
+    ArrowLeft: HTML input "Native field" |  a b expanded=- | Pressed: none
+    c: HTML input "Native field" |  a cb expanded=- | Pressed: none
 [webkit input flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit input flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -234,14 +374,32 @@
     c: HTML input "Native field" {Flutter: button Before} | #/input acb expanded=- | Pressed: Before 1
 [webkit input flutter] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit input flutter] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit input flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit input flutter] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: a scope} | #/input  expanded=- | Pressed: none 0
-[webkit input flutter] CLICK then a: HTML input "Native field" {Flutter: a scope} | #/input a expanded=- | Pressed: none 0
+[webkit input flutter] OWN KEYS after CLICK: 
+    a: HTML input "Native field" {Flutter: a scope} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: a scope} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: a scope} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: a scope} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: a scope} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter] CLICK with Before focused: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: button Before} | #/input  expanded=- | Pressed: none 0
+[webkit input flutter] OWN KEYS after CLICK with Before focused: 
+    a: HTML input "Native field" {Flutter: button Before} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: button Before} | #/input a expanded=- | Pressed: Before 1
+    b: HTML input "Native field" {Flutter: button Before} | #/input ab expanded=- | Pressed: Before 1
+    ArrowLeft: HTML input "Native field" {Flutter: button Before} | #/input ab expanded=- | Pressed: Before 1
+    c: HTML input "Native field" {Flutter: button Before} | #/input acb expanded=- | Pressed: Before 1
 [webkit input flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit input flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -270,14 +428,32 @@
     c: HTML input "Native field" {Flutter: button Before} | #/input acb expanded=- | Pressed: Before 1
 [webkit input flutter ExcludeFocus] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit input flutter ExcludeFocus] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit input flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit input flutter ExcludeFocus] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: a scope} | #/input  expanded=- | Pressed: none 0
-[webkit input flutter ExcludeFocus] CLICK then a: HTML input "Native field" {Flutter: a scope} | #/input a expanded=- | Pressed: none 0
+[webkit input flutter ExcludeFocus] OWN KEYS after CLICK: 
+    a: HTML input "Native field" {Flutter: a scope} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: a scope} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: a scope} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: a scope} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: a scope} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter ExcludeFocus] CLICK with Before focused: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: button Before} | #/input  expanded=- | Pressed: none 0
+[webkit input flutter ExcludeFocus] OWN KEYS after CLICK with Before focused: 
+    a: HTML input "Native field" {Flutter: button Before} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: button Before} | #/input a expanded=- | Pressed: Before 1
+    b: HTML input "Native field" {Flutter: button Before} | #/input ab expanded=- | Pressed: Before 1
+    ArrowLeft: HTML input "Native field" {Flutter: button Before} | #/input ab expanded=- | Pressed: Before 1
+    c: HTML input "Native field" {Flutter: button Before} | #/input acb expanded=- | Pressed: Before 1
 [webkit input flutter scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,88,400,130
 [webkit input flutter scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -306,14 +482,32 @@
     c: HTML input "Native field" {Flutter: button Before} | #/input abc expanded=- | Pressed: Before 1
 [webkit input flutter scroll] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit input flutter scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit input flutter scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit input flutter scroll] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: a scope} | #/input  expanded=- | Pressed: none 0
-[webkit input flutter scroll] CLICK then a: HTML input "Native field" {Flutter: a scope} | #/input a expanded=- | Pressed: none 0
+[webkit input flutter scroll] OWN KEYS after CLICK: 
+    a: HTML input "Native field" {Flutter: a scope} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: a scope} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: a scope} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: a scope} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: a scope} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter scroll] CLICK with Before focused: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: button Before} | #/input  expanded=- | Pressed: none 0
+[webkit input flutter scroll] OWN KEYS after CLICK with Before focused: 
+    a: HTML input "Native field" {Flutter: button Before} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: button Before} | #/input a expanded=- | Pressed: Before 1
+    b: HTML input "Native field" {Flutter: button Before} | #/input ab expanded=- | Pressed: Before 1
+    ArrowLeft: HTML input "Native field" {Flutter: button Before} | #/input ab expanded=- | Pressed: Before 1
+    c: HTML input "Native field" {Flutter: button Before} | #/input abc expanded=- | Pressed: Before 1
 [webkit input flutter glue] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit input flutter glue] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -342,8 +536,79 @@
     c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
 [webkit input flutter glue] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit input flutter glue] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit input flutter glue] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: the HTML view}
 [webkit input flutter glue] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
-[webkit input flutter glue] CLICK then a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+[webkit input flutter glue] OWN KEYS after CLICK: 
+    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter glue] CLICK with Before focused: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
+[webkit input flutter glue] OWN KEYS after CLICK with Before focused: 
+    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter glue scroll] DOM: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
+    box: 0,88,400,130
+[webkit input flutter glue scroll] TAB x5: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: the HTML view}
+    flt-semantics[button] "After" {Flutter: button After}
+    body {Flutter: nothing}
+    flutter-view "Probe inputBeforeAfterPr" {Flutter: a scope}
+[webkit input flutter glue scroll] SHIFT+TAB x4: 
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML input "Native field" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: the HTML view}
+[webkit input flutter glue scroll] OWN KEYS after Tab, Tab: 
+    Tab, Tab: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
+    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter glue scroll] OWN KEYS after element.focus(): 
+    focused by script: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
+    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit input flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit input flutter glue scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML input "Native field" {Flutter: the HTML view}
+[webkit input flutter glue scroll] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
+[webkit input flutter glue scroll] OWN KEYS after CLICK: 
+    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
+[webkit input flutter glue scroll] CLICK with Before focused: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
+[webkit input flutter glue scroll] OWN KEYS after CLICK with Before focused: 
+    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
+    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
+    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
+    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
 [webkit link control] TAB x5: 
     button "Before"
     button "After"
@@ -363,14 +628,24 @@
     Enter: HTML a "Native link" | #/linked  expanded=- | Pressed: none
 [webkit link control] Tab OUT after element.focus(): button "After"
 [webkit link control] Shift+Tab OUT after element.focus(): button "Before"
+[webkit link control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    button "Before"
 [webkit link control] CLICK: topmost there: a in HTML: true; after: body | #/linked  expanded=- | Pressed: none
-[webkit link control] CLICK then Enter: body | #/linked  expanded=- | Pressed: none
+[webkit link control] OWN KEYS after CLICK: 
+    Enter: body | #/linked  expanded=- | Pressed: none
+[webkit link control] CLICK with Before focused: topmost there: a in HTML: true; after: body | #/linked  expanded=- | Pressed: none
+[webkit link control] OWN KEYS after CLICK with Before focused: 
+    Enter: body | #/linked  expanded=- | Pressed: none
 [webkit link flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit link flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -391,14 +666,24 @@
     Enter: HTML a "Native link" {Flutter: button Before} | #/link  expanded=- | Pressed: Before 1
 [webkit link flutter] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit link flutter] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit link flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit link flutter] CLICK: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | #/linked  expanded=- | (count not in the page)
-[webkit link flutter] CLICK then Enter: span "Start linked" {Flutter: a scope} | #/linked  expanded=- | (count not in the page)
+[webkit link flutter] OWN KEYS after CLICK: 
+    Enter: span "Start linked" {Flutter: a scope} | #/linked  expanded=- | (count not in the page)
+[webkit link flutter] CLICK with Before focused: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | #/linked  expanded=- | (count not in the page)
+[webkit link flutter] OWN KEYS after CLICK with Before focused: 
+    Enter: span "Start linked" {Flutter: a scope} | #/linked  expanded=- | (count not in the page)
 [webkit link flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit link flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -419,14 +704,24 @@
     Enter: HTML a "Native link" {Flutter: button Before} | #/link  expanded=- | Pressed: Before 1
 [webkit link flutter ExcludeFocus] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit link flutter ExcludeFocus] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit link flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit link flutter ExcludeFocus] CLICK: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit link flutter ExcludeFocus] CLICK then Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter ExcludeFocus] OWN KEYS after CLICK: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter ExcludeFocus] CLICK with Before focused: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter ExcludeFocus] OWN KEYS after CLICK with Before focused: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
 [webkit link flutter scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,88,400,130
 [webkit link flutter scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -447,14 +742,24 @@
     Enter: HTML a "Native link" {Flutter: button Before} | #/link  expanded=- | Pressed: Before 1
 [webkit link flutter scroll] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit link flutter scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit link flutter scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit link flutter scroll] CLICK: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit link flutter scroll] CLICK then Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter scroll] OWN KEYS after CLICK: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter scroll] CLICK with Before focused: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter scroll] OWN KEYS after CLICK with Before focused: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
 [webkit link flutter glue] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit link flutter glue] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -475,8 +780,55 @@
     Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
 [webkit link flutter glue] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit link flutter glue] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit link flutter glue] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML a "Native link" {Flutter: the HTML view}
 [webkit link flutter glue] CLICK: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit link flutter glue] CLICK then Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue] OWN KEYS after CLICK: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue] CLICK with Before focused: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue] OWN KEYS after CLICK with Before focused: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue scroll] DOM: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
+    box: 0,88,400,130
+[webkit link flutter glue scroll] TAB x5: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML a "Native link" {Flutter: the HTML view}
+    flt-semantics[button] "After" {Flutter: button After}
+    body {Flutter: nothing}
+    flutter-view "Native linkProbe linkBef" {Flutter: a scope}
+[webkit link flutter glue scroll] SHIFT+TAB x4: 
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML a "Native link" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+[webkit link flutter glue scroll] OWN KEYS after Tab, Tab: 
+    Tab, Tab: HTML a "Native link" {Flutter: the HTML view} | #/link  expanded=- | Pressed: none 0
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue scroll] OWN KEYS after element.focus(): 
+    focused by script: HTML a "Native link" {Flutter: the HTML view} | #/link  expanded=- | Pressed: none 0
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit link flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit link flutter glue scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML a "Native link" {Flutter: the HTML view}
+[webkit link flutter glue scroll] CLICK: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue scroll] OWN KEYS after CLICK: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue scroll] CLICK with Before focused: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
+[webkit link flutter glue scroll] OWN KEYS after CLICK with Before focused: 
+    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
 [webkit text control] TAB x5: 
     button "Before"
     button "After"
@@ -488,6 +840,11 @@
     body
     button "After"
     button "Before"
+[webkit text control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    button "Before"
 [webkit text control] CLICK: topmost there: div#native in HTML: true; after: body |   expanded=- | Pressed: none
 [webkit text flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -495,6 +852,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit text flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -507,6 +865,11 @@
     flt-semantics "" {Flutter: the HTML view}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit text flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit text flutter] CLICK: topmost there: div#native in HTML: true; after: flutter-view "Price 20 dollars 15 doll" {Flutter: a scope} | #/text  expanded=- | Pressed: none 0
 [webkit text flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -514,6 +877,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit text flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -526,6 +890,11 @@
     flt-semantics[button] "After" {Flutter: button After}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit text flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit text flutter ExcludeFocus] CLICK: topmost there: div#native in HTML: true; after: flutter-view "Price 20 dollars 15 doll" {Flutter: a scope} | #/text  expanded=- | Pressed: none 0
 [webkit text flutter no semantics] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 aria-hidden=true < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -533,6 +902,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: none
     embedded content is before flt-semantics-host in the DOM
+    round the view: no element with aria-owns
     box: 0,102,400,130
 [webkit text flutter no semantics] TAB x5: 
     flutter-view "Price 20 dollars 15 doll" {Flutter: button Before}
@@ -545,7 +915,20 @@
     body {Flutter: nothing}
     flt-semantics[button] "After" {Flutter: button After}
     flt-semantics "" {Flutter: the HTML view}
+[webkit text flutter no semantics] TAB, then SHIFT+TAB x3: 
+    flutter-view "Price 20 dollars 15 doll" {Flutter: button Before}
+    h2 "Probe text" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit text flutter no semantics] CLICK: topmost there: div#native in HTML: true; after: flutter-view "Price 20 dollars 15 doll" {Flutter: a scope} | #/text  expanded=- | (count not in the page)
+[webkit text flutter no semantics] DOM after the user turned accessibility on: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
+    box: 0,102,400,130
 [webkit quote control] TAB x5: 
     button "Before"
     button "After"
@@ -557,6 +940,11 @@
     body
     button "After"
     button "Before"
+[webkit quote control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    button "Before"
 [webkit quote control] CLICK: topmost there: div#native in HTML: true; after: body |   expanded=- | Pressed: none
 [webkit quote flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -564,6 +952,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit quote flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -576,6 +965,11 @@
     flt-semantics "" {Flutter: the HTML view}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit quote flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit quote flutter] CLICK: topmost there: div#native in HTML: true; after: flutter-view "To be or not to beline o" {Flutter: a scope} | #/quote  expanded=- | Pressed: none 0
 [webkit quote flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -583,6 +977,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit quote flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -595,6 +990,11 @@
     flt-semantics[button] "After" {Flutter: button After}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit quote flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit quote flutter ExcludeFocus] CLICK: topmost there: div#native in HTML: true; after: flutter-view "To be or not to beline o" {Flutter: a scope} | #/quote  expanded=- | Pressed: none 0
 [webkit math control] TAB x5: 
     button "Before"
@@ -607,6 +1007,11 @@
     body
     button "After"
     button "Before"
+[webkit math control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    button "Before"
 [webkit math control] CLICK: topmost there: div#native in HTML: true; after: body |   expanded=- | Pressed: none
 [webkit math flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -614,6 +1019,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit math flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -626,6 +1032,11 @@
     flt-semantics "" {Flutter: the HTML view}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit math flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit math flutter] CLICK: topmost there: div#native in HTML: true; after: flutter-view "x=12Probe mathBeforeAfte" {Flutter: a scope} | #/math  expanded=- | Pressed: none 0
 [webkit math flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -633,6 +1044,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit math flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -645,6 +1057,11 @@
     flt-semantics[button] "After" {Flutter: button After}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit math flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit math flutter ExcludeFocus] CLICK: topmost there: div#native in HTML: true; after: flutter-view "x=12Probe mathBeforeAfte" {Flutter: a scope} | #/math  expanded=- | Pressed: none 0
 [webkit meter control] TAB x5: 
     button "Before"
@@ -657,6 +1074,11 @@
     body
     button "After"
     button "Before"
+[webkit meter control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    button "Before"
 [webkit meter control] CLICK: topmost there: label in HTML: true; after: body |   expanded=- | Pressed: none
 [webkit meter flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -664,6 +1086,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit meter flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -676,6 +1099,11 @@
     flt-semantics "" {Flutter: the HTML view}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit meter flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit meter flutter] CLICK: topmost there: div#native in HTML: true; after: flutter-view "Disk used 60%Probe meter" {Flutter: a scope} | #/meter  expanded=- | Pressed: none 0
 [webkit meter flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
@@ -683,6 +1111,7 @@
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit meter flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -695,6 +1124,11 @@
     flt-semantics[button] "After" {Flutter: button After}
     flt-semantics[button] "Before" {Flutter: button Before}
     body {Flutter: nothing}
+[webkit meter flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    body {Flutter: nothing}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit meter flutter ExcludeFocus] CLICK: topmost there: div#native in HTML: true; after: flutter-view "Disk used 60%Probe meter" {Flutter: a scope} | #/meter  expanded=- | Pressed: none 0
 [webkit separator control] TAB x5: 
     button "Before"
@@ -719,14 +1153,28 @@
     ArrowLeft: HTML div[separator] "Panel width" |  55 expanded=- | Pressed: none
 [webkit separator control] Tab OUT after element.focus(): button "After"
 [webkit separator control] Shift+Tab OUT after element.focus(): button "Before"
+[webkit separator control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    HTML div[separator] "Panel width"
 [webkit separator control] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" |  50 expanded=- | Pressed: none
-[webkit separator control] CLICK then ArrowRight: HTML div[separator] "Panel width" |  55 expanded=- | Pressed: none
+[webkit separator control] OWN KEYS after CLICK: 
+    ArrowRight: HTML div[separator] "Panel width" |  55 expanded=- | Pressed: none
+    ArrowRight: HTML div[separator] "Panel width" |  60 expanded=- | Pressed: none
+    ArrowLeft: HTML div[separator] "Panel width" |  55 expanded=- | Pressed: none
+[webkit separator control] CLICK with Before focused: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" |  50 expanded=- | Pressed: none
+[webkit separator control] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML div[separator] "Panel width" |  55 expanded=- | Pressed: none
+    ArrowRight: HTML div[separator] "Panel width" |  60 expanded=- | Pressed: none
+    ArrowLeft: HTML div[separator] "Panel width" |  55 expanded=- | Pressed: none
 [webkit separator flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit separator flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -751,14 +1199,28 @@
     ArrowLeft: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 55 expanded=- | Pressed: none 0
 [webkit separator flutter] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit separator flutter] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit separator flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit separator flutter] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 50 expanded=- | Pressed: none 0
-[webkit separator flutter] CLICK then ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter] OWN KEYS after CLICK: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter] CLICK with Before focused: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
+[webkit separator flutter] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 55 expanded=- | Pressed: none 0
 [webkit separator flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit separator flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -783,14 +1245,28 @@
     ArrowLeft: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 55 expanded=- | Pressed: none 0
 [webkit separator flutter ExcludeFocus] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit separator flutter ExcludeFocus] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit separator flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit separator flutter ExcludeFocus] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 50 expanded=- | Pressed: none 0
-[webkit separator flutter ExcludeFocus] CLICK then ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter ExcludeFocus] OWN KEYS after CLICK: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter ExcludeFocus] CLICK with Before focused: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
+[webkit separator flutter ExcludeFocus] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 55 expanded=- | Pressed: none 0
 [webkit separator flutter scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,88,400,130
 [webkit separator flutter scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -815,14 +1291,28 @@
     ArrowLeft: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
 [webkit separator flutter scroll] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit separator flutter scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit separator flutter scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit separator flutter scroll] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 50 expanded=- | Pressed: none 0
-[webkit separator flutter scroll] CLICK then ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter scroll] OWN KEYS after CLICK: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: a scope} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter scroll] CLICK with Before focused: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
+[webkit separator flutter scroll] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: button Before} | #/separator 50 expanded=- | Pressed: none 0
 [webkit separator flutter glue] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit separator flutter glue] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -847,8 +1337,67 @@
     ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
 [webkit separator flutter glue] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit separator flutter glue] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit separator flutter glue] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
 [webkit separator flutter glue] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
-[webkit separator flutter glue] CLICK then ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter glue] OWN KEYS after CLICK: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter glue] CLICK with Before focused: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
+[webkit separator flutter glue] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter glue scroll] DOM: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
+    box: 0,88,400,130
+[webkit separator flutter glue scroll] TAB x5: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
+    flt-semantics[button] "After" {Flutter: button After}
+    body {Flutter: nothing}
+    flutter-view "Probe separatorBeforeAft" {Flutter: a scope}
+[webkit separator flutter glue scroll] SHIFT+TAB x4: 
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
+[webkit separator flutter glue scroll] OWN KEYS after Tab, Tab: 
+    Tab, Tab: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter glue scroll] OWN KEYS after element.focus(): 
+    focused by script: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit separator flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit separator flutter glue scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML div[separator] "Panel width" {Flutter: the HTML view}
+[webkit separator flutter glue scroll] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
+[webkit separator flutter glue scroll] OWN KEYS after CLICK: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+[webkit separator flutter glue scroll] CLICK with Before focused: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
+[webkit separator flutter glue scroll] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
+    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
+    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
 [webkit grid control] TAB x5: 
     button "Before"
     HTML span[columnheader] "Aisle"
@@ -872,14 +1421,28 @@
     ArrowLeft: HTML span[gridcell] "1A" |   expanded=- | Pressed: none
 [webkit grid control] Tab OUT after element.focus(): button "After"
 [webkit grid control] Shift+Tab OUT after element.focus(): button "Before"
+[webkit grid control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    HTML span[columnheader] "Aisle"
 [webkit grid control] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" |   expanded=- | Pressed: none
-[webkit grid control] CLICK then ArrowRight: HTML span[columnheader] "Window" |   expanded=- | Pressed: none
+[webkit grid control] OWN KEYS after CLICK: 
+    ArrowRight: HTML span[columnheader] "Window" |   expanded=- | Pressed: none
+    ArrowDown: HTML span[gridcell] "1B" |   expanded=- | Pressed: none
+    ArrowLeft: HTML span[gridcell] "1A" |   expanded=- | Pressed: none
+[webkit grid control] CLICK with Before focused: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" |   expanded=- | Pressed: none
+[webkit grid control] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML span[columnheader] "Window" |   expanded=- | Pressed: none
+    ArrowDown: HTML span[gridcell] "1B" |   expanded=- | Pressed: none
+    ArrowLeft: HTML span[gridcell] "1A" |   expanded=- | Pressed: none
 [webkit grid flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit grid flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -904,14 +1467,28 @@
     ArrowLeft: HTML span[gridcell] "1A" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit grid flutter] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit grid flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit grid flutter] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter] CLICK then ArrowRight: HTML span[columnheader] "Window" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter] OWN KEYS after CLICK: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter] CLICK with Before focused: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit grid flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -936,14 +1513,28 @@
     ArrowLeft: HTML span[gridcell] "1A" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter ExcludeFocus] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit grid flutter ExcludeFocus] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit grid flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit grid flutter ExcludeFocus] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter ExcludeFocus] CLICK then ArrowRight: HTML span[columnheader] "Window" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter ExcludeFocus] OWN KEYS after CLICK: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter ExcludeFocus] CLICK with Before focused: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter ExcludeFocus] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,88,400,130
 [webkit grid flutter scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -968,14 +1559,28 @@
     ArrowLeft: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter scroll] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit grid flutter scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit grid flutter scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit grid flutter scroll] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter scroll] CLICK then ArrowRight: HTML span[columnheader] "Window" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter scroll] OWN KEYS after CLICK: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: a scope} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter scroll] CLICK with Before focused: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter scroll] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[columnheader] "Aisle" {Flutter: button Before} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter glue] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,88,400,130
 [webkit grid flutter glue] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -1000,8 +1605,67 @@
     ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
 [webkit grid flutter glue] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit grid flutter glue] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit grid flutter glue] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
 [webkit grid flutter glue] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter glue] CLICK then ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue] OWN KEYS after CLICK: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue] CLICK with Before focused: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue scroll] DOM: 
+    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
+    root: document (no shadow root)
+    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
+    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
+    embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
+    box: 0,88,400,130
+[webkit grid flutter glue scroll] TAB x5: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
+    flt-semantics[button] "After" {Flutter: button After}
+    body {Flutter: nothing}
+    flutter-view "Aisle Window 1A 1B Probe" {Flutter: a scope}
+[webkit grid flutter glue scroll] SHIFT+TAB x4: 
+    flt-semantics[button] "After" {Flutter: button After}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
+[webkit grid flutter glue scroll] OWN KEYS after Tab, Tab: 
+    Tab, Tab: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue scroll] OWN KEYS after element.focus(): 
+    focused by script: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit grid flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit grid flutter glue scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
+[webkit grid flutter glue scroll] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue scroll] OWN KEYS after CLICK: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue scroll] CLICK with Before focused: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit grid flutter glue scroll] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
 [webkit tree control] TAB x5: 
     button "Before"
     HTML li[treeitem] "FruitApple"
@@ -1031,14 +1695,34 @@
     ArrowLeft: HTML li[treeitem] "FruitApple" |   expanded=false | Pressed: none
 [webkit tree control] Tab OUT after element.focus(): button "After"
 [webkit tree control] Shift+Tab OUT after element.focus(): button "Before"
+[webkit tree control] TAB, then SHIFT+TAB x3: 
+    button "Before"
+    body
+    button "After"
+    HTML li[treeitem] "FruitApple"
 [webkit tree control] CLICK: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" |   expanded=false | Pressed: none
-[webkit tree control] CLICK then ArrowRight: HTML li[treeitem] "FruitApple" |   expanded=true | Pressed: none
+[webkit tree control] OWN KEYS after CLICK: 
+    ArrowRight: HTML li[treeitem] "FruitApple" |   expanded=true | Pressed: none
+    ArrowDown: HTML li[treeitem] "Apple" |   expanded=true | Pressed: none
+    ArrowDown: HTML li[treeitem] "Herbs" |   expanded=true | Pressed: none
+    ArrowUp: HTML li[treeitem] "Apple" |   expanded=true | Pressed: none
+    ArrowUp: HTML li[treeitem] "FruitApple" |   expanded=true | Pressed: none
+    ArrowLeft: HTML li[treeitem] "FruitApple" |   expanded=false | Pressed: none
+[webkit tree control] CLICK with Before focused: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" |   expanded=false | Pressed: none
+[webkit tree control] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML li[treeitem] "FruitApple" |   expanded=true | Pressed: none
+    ArrowDown: HTML li[treeitem] "Apple" |   expanded=true | Pressed: none
+    ArrowDown: HTML li[treeitem] "Herbs" |   expanded=true | Pressed: none
+    ArrowUp: HTML li[treeitem] "Apple" |   expanded=true | Pressed: none
+    ArrowUp: HTML li[treeitem] "FruitApple" |   expanded=true | Pressed: none
+    ArrowLeft: HTML li[treeitem] "FruitApple" |   expanded=false | Pressed: none
 [webkit tree flutter] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit tree flutter] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -1069,14 +1753,34 @@
     ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit tree flutter] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit tree flutter] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit tree flutter] CLICK: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=false | Pressed: none 0
-[webkit tree flutter] CLICK then ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+[webkit tree flutter] OWN KEYS after CLICK: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter] CLICK with Before focused: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter ExcludeFocus] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit tree flutter ExcludeFocus] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -1107,14 +1811,34 @@
     ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter ExcludeFocus] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit tree flutter ExcludeFocus] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit tree flutter ExcludeFocus] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics[button] "Before" {Flutter: button Before}
 [webkit tree flutter ExcludeFocus] CLICK: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=false | Pressed: none 0
-[webkit tree flutter ExcludeFocus] CLICK then ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+[webkit tree flutter ExcludeFocus] OWN KEYS after CLICK: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter ExcludeFocus] CLICK with Before focused: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter ExcludeFocus] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,102,400,130
 [webkit tree flutter scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -1145,14 +1869,34 @@
     ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter scroll] Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
 [webkit tree flutter scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
+[webkit tree flutter scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: a scope}
+    flt-semantics[button] "After" {Flutter: button After}
+    flt-semantics "" {Flutter: the HTML view}
 [webkit tree flutter scroll] CLICK: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=false | Pressed: none 0
-[webkit tree flutter scroll] CLICK then ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+[webkit tree flutter scroll] OWN KEYS after CLICK: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: a scope} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter scroll] CLICK with Before focused: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter scroll] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: button Before} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter glue] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-6" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-5" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-3"></flt-semantics>
     box: 0,102,400,130
 [webkit tree flutter glue] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -1183,172 +1927,34 @@
     ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter glue] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit tree flutter glue] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit tree flutter glue] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: the HTML view}
 [webkit tree flutter glue] CLICK: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
-[webkit tree flutter glue] CLICK then ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
-[webkit button flutter glue scroll] DOM: 
-    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
-    root: document (no shadow root)
-    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
-    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
-    embedded content is before flt-semantics-host in the DOM
-    box: 0,88,400,130
-[webkit button flutter glue scroll] TAB x5: 
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML button "Native 0" {Flutter: the HTML view}
-    flt-semantics[button] "After" {Flutter: button After}
-    body {Flutter: nothing}
-    flutter-view "Native 0Probe buttonBefo" {Flutter: a scope}
-[webkit button flutter glue scroll] SHIFT+TAB x4: 
-    flt-semantics[button] "After" {Flutter: button After}
-    HTML button "Native 0" {Flutter: the HTML view}
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML button "Native 0" {Flutter: the HTML view}
-[webkit button flutter glue scroll] OWN KEYS after Tab, Tab: 
-    Tab, Tab: HTML button "Native 0" {Flutter: the HTML view} | #/button Native 0 expanded=- | Pressed: none 0
-    Enter: HTML button "Native 1" {Flutter: the HTML view} | #/button Native 1 expanded=- | Pressed: none 0
-    Space: HTML button "Native 2" {Flutter: the HTML view} | #/button Native 2 expanded=- | Pressed: none 0
-[webkit button flutter glue scroll] OWN KEYS after element.focus(): 
-    focused by script: HTML button "Native 0" {Flutter: the HTML view} | #/button Native 0 expanded=- | Pressed: none 0
-    Enter: HTML button "Native 1" {Flutter: the HTML view} | #/button Native 1 expanded=- | Pressed: none 0
-    Space: HTML button "Native 2" {Flutter: the HTML view} | #/button Native 2 expanded=- | Pressed: none 0
-[webkit button flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
-[webkit button flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
-[webkit button flutter glue scroll] CLICK: topmost there: button in HTML: true; after: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
-[webkit button flutter glue scroll] CLICK then Enter: flutter-view "Native 1Probe buttonBefo" {Flutter: a scope} | #/button Native 1 expanded=- | Pressed: none 0
-[webkit input flutter glue scroll] DOM: 
-    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
-    root: document (no shadow root)
-    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
-    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
-    embedded content is before flt-semantics-host in the DOM
-    box: 0,88,400,130
-[webkit input flutter glue scroll] TAB x5: 
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML input "Native field" {Flutter: the HTML view}
-    flt-semantics[button] "After" {Flutter: button After}
-    body {Flutter: nothing}
-    flutter-view "Probe inputBeforeAfterPr" {Flutter: a scope}
-[webkit input flutter glue scroll] SHIFT+TAB x4: 
-    flt-semantics[button] "After" {Flutter: button After}
-    HTML input "Native field" {Flutter: the HTML view}
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML input "Native field" {Flutter: the HTML view}
-[webkit input flutter glue scroll] OWN KEYS after Tab, Tab: 
-    Tab, Tab: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
-    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
-    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
-    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
-    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
-    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
-[webkit input flutter glue scroll] OWN KEYS after element.focus(): 
-    focused by script: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
-    a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
-    Space: HTML input "Native field" {Flutter: the HTML view} | #/input a  expanded=- | Pressed: none 0
-    b: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
-    ArrowLeft: HTML input "Native field" {Flutter: the HTML view} | #/input a b expanded=- | Pressed: none 0
-    c: HTML input "Native field" {Flutter: the HTML view} | #/input a cb expanded=- | Pressed: none 0
-[webkit input flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
-[webkit input flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
-[webkit input flutter glue scroll] CLICK: topmost there: input in HTML: true; after: HTML input "Native field" {Flutter: the HTML view} | #/input  expanded=- | Pressed: none 0
-[webkit input flutter glue scroll] CLICK then a: HTML input "Native field" {Flutter: the HTML view} | #/input a expanded=- | Pressed: none 0
-[webkit link flutter glue scroll] DOM: 
-    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
-    root: document (no shadow root)
-    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
-    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
-    embedded content is before flt-semantics-host in the DOM
-    box: 0,88,400,130
-[webkit link flutter glue scroll] TAB x5: 
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML a "Native link" {Flutter: the HTML view}
-    flt-semantics[button] "After" {Flutter: button After}
-    body {Flutter: nothing}
-    flutter-view "Native linkProbe linkBef" {Flutter: a scope}
-[webkit link flutter glue scroll] SHIFT+TAB x4: 
-    flt-semantics[button] "After" {Flutter: button After}
-    HTML a "Native link" {Flutter: the HTML view}
-    flt-semantics[button] "Before" {Flutter: button Before}
-    body {Flutter: nothing}
-[webkit link flutter glue scroll] OWN KEYS after Tab, Tab: 
-    Tab, Tab: HTML a "Native link" {Flutter: the HTML view} | #/link  expanded=- | Pressed: none 0
-    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit link flutter glue scroll] OWN KEYS after element.focus(): 
-    focused by script: HTML a "Native link" {Flutter: the HTML view} | #/link  expanded=- | Pressed: none 0
-    Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit link flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
-[webkit link flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
-[webkit link flutter glue scroll] CLICK: topmost there: a in HTML: true; after: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit link flutter glue scroll] CLICK then Enter: span "Start linked" {Flutter: a scope} | no HTML in the page | (count not in the page)
-[webkit separator flutter glue scroll] DOM: 
-    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
-    root: document (no shadow root)
-    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
-    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
-    embedded content is before flt-semantics-host in the DOM
-    box: 0,88,400,130
-[webkit separator flutter glue scroll] TAB x5: 
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML div[separator] "Panel width" {Flutter: the HTML view}
-    flt-semantics[button] "After" {Flutter: button After}
-    body {Flutter: nothing}
-    flutter-view "Probe separatorBeforeAft" {Flutter: a scope}
-[webkit separator flutter glue scroll] SHIFT+TAB x4: 
-    flt-semantics[button] "After" {Flutter: button After}
-    HTML div[separator] "Panel width" {Flutter: the HTML view}
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML div[separator] "Panel width" {Flutter: the HTML view}
-[webkit separator flutter glue scroll] OWN KEYS after Tab, Tab: 
-    Tab, Tab: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
-    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
-    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
-    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
-[webkit separator flutter glue scroll] OWN KEYS after element.focus(): 
-    focused by script: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
-    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
-    ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 60 expanded=- | Pressed: none 0
-    ArrowLeft: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
-[webkit separator flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
-[webkit separator flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
-[webkit separator flutter glue scroll] CLICK: topmost there: div in HTML: true; after: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 50 expanded=- | Pressed: none 0
-[webkit separator flutter glue scroll] CLICK then ArrowRight: HTML div[separator] "Panel width" {Flutter: the HTML view} | #/separator 55 expanded=- | Pressed: none 0
-[webkit grid flutter glue scroll] DOM: 
-    path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
-    root: document (no shadow root)
-    assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
-    aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
-    embedded content is before flt-semantics-host in the DOM
-    box: 0,88,400,130
-[webkit grid flutter glue scroll] TAB x5: 
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
-    flt-semantics[button] "After" {Flutter: button After}
-    body {Flutter: nothing}
-    flutter-view "Aisle Window 1A 1B Probe" {Flutter: a scope}
-[webkit grid flutter glue scroll] SHIFT+TAB x4: 
-    flt-semantics[button] "After" {Flutter: button After}
-    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
-    flt-semantics[button] "Before" {Flutter: button Before}
-    HTML span[columnheader] "Aisle" {Flutter: the HTML view}
-[webkit grid flutter glue scroll] OWN KEYS after Tab, Tab: 
-    Tab, Tab: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter glue scroll] OWN KEYS after element.focus(): 
-    focused by script: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-    ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-    ArrowDown: HTML span[gridcell] "1B" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-    ArrowLeft: HTML span[gridcell] "1A" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
-[webkit grid flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
-[webkit grid flutter glue scroll] CLICK: topmost there: span in HTML: true; after: HTML span[columnheader] "Aisle" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
-[webkit grid flutter glue scroll] CLICK then ArrowRight: HTML span[columnheader] "Window" {Flutter: the HTML view} | #/grid  expanded=- | Pressed: none 0
+[webkit tree flutter glue] OWN KEYS after CLICK: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter glue] CLICK with Before focused: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter glue] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter glue scroll] DOM: 
     path up: div#native < flt-platform-view#flt-pv-0 slot=flt-pv-slot-0 < flt-glass-pane < flutter-view tabindex=-1 < body < html
     root: document (no shadow root)
     assigned slot: flt-pv-slot-0 in the shadow root of flt-glass-pane
     aria-owns: "flt-pv-0" on flt-semantics role=null tabindex=null pointer-events=none, target found in the document: true, contains #native: true
     embedded content is before flt-semantics-host in the DOM
+    round the view: <flt-semantics id="flt-semantic-node-7" aria-owns="flt-pv-0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-6" tabindex="0"></flt-semantics> inside <flt-semantics id="flt-semantic-node-4" role="group"></flt-semantics>
     box: 0,102,400,130
 [webkit tree flutter glue scroll] TAB x5: 
     flt-semantics[button] "Before" {Flutter: button Before}
@@ -1379,5 +1985,24 @@
     ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
 [webkit tree flutter glue scroll] Tab OUT after element.focus(): flt-semantics[button] "After" {Flutter: button After}
 [webkit tree flutter glue scroll] Shift+Tab OUT after element.focus(): flt-semantics[button] "Before" {Flutter: button Before}
+[webkit tree flutter glue scroll] TAB, then SHIFT+TAB x3: 
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: the HTML view}
+    flt-semantics[button] "Before" {Flutter: button Before}
+    HTML li[treeitem] "FruitApple" {Flutter: the HTML view}
 [webkit tree flutter glue scroll] CLICK: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
-[webkit tree flutter glue scroll] CLICK then ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+[webkit tree flutter glue scroll] OWN KEYS after CLICK: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter glue scroll] CLICK with Before focused: topmost there: li in HTML: true; after: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0
+[webkit tree flutter glue scroll] OWN KEYS after CLICK with Before focused: 
+    ArrowRight: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowDown: HTML li[treeitem] "Herbs" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "Apple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowUp: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=true | Pressed: none 0
+    ArrowLeft: HTML li[treeitem] "FruitApple" {Flutter: the HTML view} | #/tree  expanded=false | Pressed: none 0

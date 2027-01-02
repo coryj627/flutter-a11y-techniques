@@ -1,7 +1,8 @@
-// Throwaway: see probe_kind.dart. node kind_probe.mjs <base url of build/web_kind> <base url of build/web_probe> <png>
+// Throwaway: see probe_kind.dart. node kind_probe.mjs <base url of build/web_kind> <png> > kind.txt
 import { chromium } from '@playwright/test';
-const [, , kind, probe, png] = process.argv;
+const [, , kind, png] = process.argv;
 const b = await chromium.launch();
+console.log('Chromium', b.version());
 const tree = async (page) => {
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
@@ -15,7 +16,4 @@ for (const path of ['/#/t/S19', '/#/t/S19/workaround-html']) {
 }
 await page.screenshot({ path: png });
 console.log('page errors:', errors.length, errors.join('\n'));
-// Which element is the nameless "focusable" one round the embedded content?
-await page.goto('about:blank'); await page.goto(`${probe}/?exf=1#/text`); await page.waitForTimeout(2500);
-console.log('round the view, ExcludeFocus:', await page.evaluate(() => { const o = document.querySelector('[aria-owns^="flt-pv"]'); const out = []; for (let e = o; e && out.length < 3; e = e.parentElement) out.push(e.cloneNode(false).outerHTML); for (const e of o.querySelectorAll('*')) out.push('inside: ' + e.cloneNode(false).outerHTML); return out.join('\n    '); }));
 await b.close();
