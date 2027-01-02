@@ -1,0 +1,5 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p14 stops: [Before, Fruit, Price, Left, Apples, 0.50, 12, Pears, 0.75, 3, After]
+p15 stops: [Before, Fruit, Price, Left, Apples, 0.50, 12, Pears, 0.75, 3, After]
+p25 stops: [Before, Fruit, Price, Left, Select Apples, Apples, 0.50, Select Pears, Pears, 0.75, After]
+p28 stops: [Before, Fruit, Price, Left, Apples, 0.50, 12, Pears, 0.75, 3, After]

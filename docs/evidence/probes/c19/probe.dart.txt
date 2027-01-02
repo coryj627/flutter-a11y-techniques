@@ -1,0 +1,483 @@
+// C19 probe (throwaway, never committed as code; kept as
+// docs/evidence/probes/c19/probe.dart.txt). Every fixture is a route of its
+// own, /p01 to /p34: a title, "Before", one table, "After" and "Pressed",
+// which counts what the app was told to do.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => fixtures.containsKey(name)
+          ? Screen(id: name)
+          : const Scaffold(body: Center(child: Text('Probe start'))),
+    );
+  }
+}
+
+/// What a fixture can read and change.
+class S {
+  S(this.press, this.sort, this.column, this.ascending, this.selected);
+  final ValueChanged<String> press;
+  final void Function(int, bool) sort;
+  final int column;
+  final bool ascending;
+  final Set<int> selected;
+}
+
+class Screen extends StatefulWidget {
+  const Screen({super.key, required this.id});
+  final String id;
+  @override
+  State<Screen> createState() => _ScreenState();
+}
+
+class _ScreenState extends State<Screen> {
+  String _last = 'none';
+  int _n = 0;
+  int _column = 0;
+  bool _ascending = true;
+  final _selected = <int>{0};
+
+  void press(String name) => setState(() {
+    _last = name;
+    _n++;
+    if (name.startsWith('row')) {
+      final i = int.parse(name.substring(3));
+      _selected.contains(i) ? _selected.remove(i) : _selected.add(i);
+    }
+  });
+  void sort(int column, bool ascending) => setState(() {
+    _column = column;
+    _ascending = ascending;
+    _last = 'sort $column ${ascending ? 'up' : 'down'}';
+    _n++;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final f = fixtures[widget.id]!;
+    return Scaffold(
+      appBar: AppBar(
+        title: Semantics(headingLevel: 1, child: Text('${widget.id} ${f.$1}')),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            const Text('Before'),
+            f.$2(context, S(press, sort, _column, _ascending, _selected)),
+            const Text('After'),
+            Text('Pressed: $_last $_n'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+typedef Build = Widget Function(BuildContext, S);
+
+const heads = ['Fruit', 'Price', 'Left'];
+const data = [
+  ['Apples', '0.50', '12'],
+  ['Pears', '0.75', '3'],
+];
+
+Widget headText(int c) => Text(heads[c]);
+DataCell dataText(int r, int c) => DataCell(Text(data[r][c]));
+
+DataTable table({
+  Widget Function(int) head = headText,
+  DataCell Function(int, int) cell = dataText,
+  S? sortable,
+  String? Function(int)? tooltip,
+  S? selectable,
+  bool checkboxes = true,
+  bool Function(int)? canSelect,
+}) => DataTable(
+  sortColumnIndex: sortable?.column,
+  sortAscending: sortable?.ascending ?? true,
+  showCheckboxColumn: checkboxes,
+  columnSpacing: 24,
+  columns: [
+    for (var c = 0; c < 3; c++)
+      DataColumn(
+        label: head(c),
+        numeric: c > 0,
+        tooltip: tooltip?.call(c),
+        // The last column cannot be sorted.
+        onSort: sortable == null || c == 2 ? null : sortable.sort,
+      ),
+  ],
+  rows: [
+    for (var r = 0; r < 2; r++)
+      DataRow(
+        selected: selectable?.selected.contains(r) ?? false,
+        onSelectChanged: selectable == null || !(canSelect?.call(r) ?? true)
+            ? null
+            : (_) => selectable.press('row$r'),
+        cells: [for (var c = 0; c < 3; c++) cell(r, c)],
+      ),
+  ],
+);
+
+Widget plain({
+  Widget Function(int) head = headText,
+  Widget Function(int, int)? cell,
+}) => Table(
+  defaultColumnWidth: const FixedColumnWidth(110),
+  children: [
+    TableRow(children: [for (var c = 0; c < 3; c++) head(c)]),
+    for (var r = 0; r < 2; r++)
+      TableRow(
+        children: [
+          for (var c = 0; c < 3; c++) cell?.call(r, c) ?? Text(data[r][c]),
+        ],
+      ),
+  ],
+);
+
+Widget columnHead(Widget child) =>
+    Semantics(role: SemanticsRole.columnHeader, child: child);
+
+String way(S s) => s.ascending ? 'sorted ascending' : 'sorted descending';
+
+/// A heading that holds a button of its own, and the arrow.
+Widget buttonHead(S s, int c, {String Function(bool)? words}) {
+  if (c == 2) return Text(heads[c]);
+  final sorted = s.column == c;
+  return TextButton.icon(
+    onPressed: () => s.sort(c, !sorted || !s.ascending),
+    iconAlignment: IconAlignment.end,
+    icon: sorted
+        ? Icon(
+            s.ascending ? Icons.arrow_upward : Icons.arrow_downward,
+            semanticLabel: words?.call(s.ascending),
+          )
+        : null,
+    label: Text(heads[c]),
+  );
+}
+
+class Source extends DataTableSource {
+  Source(this.s);
+  final S s;
+  @override
+  DataRow? getRow(int i) => DataRow.byIndex(
+    index: i,
+    selected: s.selected.contains(i),
+    onSelectChanged: (_) => s.press('row$i'),
+    cells: [DataCell(Text('Fruit $i')), DataCell(Text('$i.50'))],
+  );
+  @override
+  bool get isRowCountApproximate => false;
+  @override
+  int get rowCount => 25;
+  @override
+  int get selectedRowCount => s.selected.length;
+}
+
+Widget paged(
+  S s, {
+  bool select = true,
+  bool sort = true,
+  bool actions = true,
+}) => PaginatedDataTable(
+  header: const Text('Fruit in stock'),
+  actions: actions
+      ? [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: () => s.press('refresh'),
+            icon: const Icon(Icons.refresh),
+          ),
+        ]
+      : null,
+  columns: [
+    DataColumn(label: const Text('Fruit'), onSort: sort ? s.sort : null),
+    DataColumn(
+      label: const Text('Price'),
+      numeric: true,
+      onSort: sort ? s.sort : null,
+    ),
+  ],
+  sortColumnIndex: sort ? s.column : null,
+  sortAscending: s.ascending,
+  rowsPerPage: 10,
+  onRowsPerPageChanged: (n) => s.press('per page $n'),
+  showFirstLastButtons: true,
+  showCheckboxColumn: select,
+  source: Source(s),
+);
+
+final fixtures = <String, (String, Build)>{
+  'p01': ('DataTable', (_, _) => table()),
+  'p02': ('Table of Text', (_, _) => plain()),
+  'p03': (
+    'Table, role round Text',
+    (_, _) => plain(head: (c) => columnHead(headText(c))),
+  ),
+  'p04': (
+    'Table, role in TableCell',
+    (_, _) => plain(head: (c) => TableCell(child: columnHead(headText(c)))),
+  ),
+  'p05': (
+    'Table, TableCell in role',
+    (_, _) => plain(head: (c) => columnHead(TableCell(child: headText(c)))),
+  ),
+  'p06': (
+    'Table, column header role on the first cell of each row',
+    (_, _) => plain(
+      head: (c) => columnHead(headText(c)),
+      cell: (r, c) => c == 0 ? columnHead(Text(data[r][c])) : Text(data[r][c]),
+    ),
+  ),
+  'p07': (
+    'DataTable, column header role on the first cell of each row',
+    (_, _) => table(
+      cell: (r, c) =>
+          c == 0 ? DataCell(columnHead(Text(data[r][c]))) : dataText(r, c),
+    ),
+  ),
+  'p08': (
+    'DataTable, header true on the first cell of each row',
+    (_, _) => table(
+      cell: (r, c) => c == 0
+          ? DataCell(Semantics(header: true, child: Text(data[r][c])))
+          : dataText(r, c),
+    ),
+  ),
+  'p09': (
+    'DataTable, heading level on the first cell of each row',
+    (_, _) => table(
+      cell: (r, c) => c == 0
+          ? DataCell(Semantics(headingLevel: 3, child: Text(data[r][c])))
+          : dataText(r, c),
+    ),
+  ),
+  'p10': ('DataTable onSort', (_, s) => table(sortable: s)),
+  'p11': (
+    'DataTable onSort, tooltip',
+    (_, s) => table(
+      sortable: s,
+      tooltip: (c) => c == 2 ? 'How many are left' : 'Sort by ${heads[c]}',
+    ),
+  ),
+  'p12': (
+    'DataTable onSort, semanticsLabel with the sort',
+    (_, s) => table(
+      sortable: s,
+      head: (c) => Text(
+        heads[c],
+        semanticsLabel: s.column == c ? '${heads[c]}, ${way(s)}' : null,
+      ),
+    ),
+  ),
+  'p13': (
+    'DataTable onSort, Semantics value with the sort',
+    (_, s) => table(
+      sortable: s,
+      head: (c) => Semantics(
+        value: s.column == c ? way(s) : null,
+        child: Text(heads[c]),
+      ),
+    ),
+  ),
+  'p14': (
+    'DataTable onSort, Semantics button',
+    (_, s) => table(
+      sortable: s,
+      head: (c) => Semantics(button: c != 2, child: Text(heads[c])),
+    ),
+  ),
+  'p15': (
+    'DataTable onSort, Semantics button container',
+    (_, s) => table(
+      sortable: s,
+      head: (c) => c == 2
+          ? Text(heads[c])
+          : Semantics(container: true, button: true, child: Text(heads[c])),
+    ),
+  ),
+  'p16': (
+    'DataTable, TextButton in the heading',
+    (_, s) => table(head: (c) => buttonHead(s, c)),
+  ),
+  'p17': (
+    'DataTable, TextButton in the heading, icon named',
+    (_, s) => table(
+      head: (c) => buttonHead(
+        s,
+        c,
+        words: (up) => up ? 'sorted ascending' : 'sorted descending',
+      ),
+    ),
+  ),
+  'p18': (
+    'DataTable named by Semantics',
+    (_, _) => Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Fruit in stock',
+      child: table(),
+    ),
+  ),
+  'p19': (
+    'DataTable in a named region',
+    (_, _) => Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.region,
+      label: 'Fruit in stock',
+      child: table(),
+    ),
+  ),
+  'p20': (
+    'DataTable named by Semantics, not a container',
+    (_, _) => Semantics(label: 'Fruit in stock', child: table()),
+  ),
+  'p21': (
+    'Heading before DataTable',
+    (_, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(headingLevel: 2, child: const Text('Fruit in stock')),
+        table(),
+      ],
+    ),
+  ),
+  'p22': ('DataTable, rows selectable', (_, s) => table(selectable: s)),
+  'p23': (
+    'DataTable, rows selectable, second row not',
+    (_, s) => table(selectable: s, canSelect: (r) => r == 0),
+  ),
+  'p24': (
+    'DataTable, rows selectable, no checkboxes',
+    (_, s) => table(selectable: s, checkboxes: false),
+  ),
+  'p25': (
+    'DataTable, a Checkbox with a name in a cell',
+    (_, s) => table(
+      cell: (r, c) => c == 0
+          ? DataCell(
+              Checkbox(
+                semanticLabel: 'Select ${data[r][0]}',
+                value: s.selected.contains(r),
+                onChanged: (_) => s.press('row$r'),
+              ),
+            )
+          : DataCell(Text(data[r][c - 1])),
+    ),
+  ),
+  'p26': (
+    'DataTable, empty cells',
+    (_, _) => table(
+      cell: (r, c) => switch ((r, c)) {
+        (0, 1) => DataCell.empty,
+        (0, 2) => const DataCell(Text('')),
+        (1, 1) => const DataCell(Text('\u2013', semanticsLabel: 'No price')),
+        (1, 2) => const DataCell(Text('\u2013')),
+        _ => dataText(r, c),
+      },
+    ),
+  ),
+  'p27': (
+    'DataTable, a button in a cell',
+    (_, s) => table(
+      cell: (r, c) => c < 2
+          ? dataText(r, c)
+          : DataCell(
+              IconButton(
+                tooltip: 'Delete ${data[r][0]}',
+                onPressed: () => s.press('delete $r'),
+                icon: const Icon(Icons.delete),
+              ),
+            ),
+    ),
+  ),
+  'p28': (
+    'DataTable, a cell with onTap and the edit icon',
+    (_, s) => table(
+      cell: (r, c) => c < 2
+          ? dataText(r, c)
+          : DataCell(
+              Text(data[r][c]),
+              showEditIcon: true,
+              onTap: () => s.press('edit $r'),
+            ),
+    ),
+  ),
+  'p29': (
+    'DataTable scrolled sideways',
+    (_, _) => SizedBox(
+      width: 200,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: table(),
+      ),
+    ),
+  ),
+  'p30': ('PaginatedDataTable', (_, s) => paged(s)),
+  'p31': (
+    'PaginatedDataTable, no selection, no sort',
+    (_, s) => paged(s, select: false, sort: false, actions: false),
+  ),
+  'p32': (
+    'DataTable, headings in the words of each cell',
+    (_, _) => table(
+      cell: (r, c) => DataCell(
+        Text(
+          data[r][c],
+          semanticsLabel: c == 0
+              ? null
+              : '${data[r][0]}, ${heads[c]}: ${data[r][c]}',
+        ),
+      ),
+    ),
+  ),
+  'p33': (
+    'DataTable, only the row heading in the words of each cell',
+    (_, _) => table(
+      cell: (r, c) => DataCell(
+        Text(
+          data[r][c],
+          semanticsLabel: c == 0 ? null : '${data[r][0]}, ${data[r][c]}',
+        ),
+      ),
+    ),
+  ),
+  'p34': (
+    'Table of Text, headings in the words of each cell, named',
+    (_, _) => Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Fruit in stock',
+      child: plain(
+        head: (c) => columnHead(headText(c)),
+        cell: (r, c) => Text(
+          data[r][c],
+          semanticsLabel: c == 0 || kIsWeb
+              ? null
+              : '${data[r][0]}, ${heads[c]}: ${data[r][c]}',
+        ),
+      ),
+    ),
+  ),
+};
