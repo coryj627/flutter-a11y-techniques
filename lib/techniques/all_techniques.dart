@@ -18,6 +18,7 @@ import 'c14_menu_button/c14_menu_button.dart';
 import 'c16_toolbar/c16_toolbar.dart';
 import 'c17_carousel/c17_carousel.dart';
 import 'c18_card/c18_card.dart';
+import 'c19_data_table/c19_data_table.dart';
 import 'c26_progress_indicator/c26_progress_indicator.dart';
 import 'c27_charts/c27_charts.dart';
 import 'f01_text_fields/f01_text_fields.dart';
@@ -97,6 +98,7 @@ final List<Technique> allTechniques = [
   c16Toolbar,
   c17Carousel,
   c18Card,
+  c19DataTable,
   c26ProgressIndicator,
   c27Charts,
   f01TextFields,
