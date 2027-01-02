@@ -1265,8 +1265,13 @@ yet), **Fixed in x.y** (verified on that version).
   - Magic Tap (`accessibilityPerformMagicTap`). Escape is implemented.
   - Voice Control input labels (`accessibilityUserInputLabels`).
   - The large content viewer.
-  - `accessibilityIgnoresInvertColors`, so an image cannot be kept out of
-    Smart Invert. `MediaQuery.invertColors` does report the setting.
+  - `accessibilityIgnoresInvertColors`, with which a native view is kept out
+    of Smart Invert. Flutter has its own way for images (source read on
+    2027-01-01, not measured): `Image` reads `MediaQuery.invertColors`, which
+    reports the setting, and inverts its own paint; `RawImage` and
+    `DecorationImage` have an `invertColors` parameter and do not read the
+    setting themselves. Until then this entry said that an image cannot be
+    kept out of Smart Invert. To be measured in V04.
   - A representation (SwiftUI's `accessibilityRepresentation`): there is
     no way to give a drawn view the semantics of a framework control, so
     that it is exposed as that control. The nearest in Flutter is a

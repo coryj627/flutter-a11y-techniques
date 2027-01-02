@@ -72,7 +72,7 @@ no material connection to CVS Health.
 | V01 | Colour contrast | ✓ | ✓ | ✓ | 1.4.3, 1.4.11, 1.4.1 | Contrast | — | — | — | — |
 | V02 | High contrast preference | ✓ | ✓ | ✓ | 1.4.3 | IncreaseContrast | — | — | — | — |
 | V03 | Dark and light themes | ✓ | ✓ | ✓ | 1.4.3, 1.4.11 | DarkMode | DarkTheme | DarkAndLightThemes | — | — |
-| V04 | Inverted colours | ✗ | ? | ✗ | 1.4.1 | SmartInvert | — | — | — | — |
+| V04 | Inverted colours | ? | ? | ✗ | 1.4.1 | SmartInvert | — | — | — | — |
 | V05 | Text scaling | ✓ | ✓ | ✓ | 1.4.4 | DynamicType | TextResizingAndReflow | — | — | — |
 | V06 | Reflow and adaptive layout | ✓ | ✓ | ✓ | 1.4.10, 1.4.12 | ResponsiveLayouts | TextResizingAndReflow | AdaptiveLayouts | — | — |
 | V07 | Device orientation | ✓ | ✓ | ✓ | 1.3.4 | DeviceOrientation | DeviceOrientation | — | — | — |
@@ -236,6 +236,10 @@ was not probed. The owner decided on 2026-11-13 that this is not a technique
 says that Flutter has not added the semantics yet, and, where embedded HTML
 can fill the gap on web, shows that as a labelled workaround, a lesser option
 and not a good example (D32). No workaround has been built or verified yet.
+
+Later techniques measured more about several of these entries. What changed
+is in [batch-10-plan.md](batch-10-plan.md); the table below is left as batch
+0 found it.
 
 These are probe results, not verified techniques. Each entry that is built
 gets its full spec and tests, and may change again.
