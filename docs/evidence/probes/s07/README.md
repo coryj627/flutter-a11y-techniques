@@ -1,4 +1,8 @@
-# S07 probe: every landmark role Flutter has, and the widgets that might set one
+# S07 probe: every landmark role Flutter has, the widgets that might set one, and the banner
+
+Two rounds. The first is the six roles, `p01` to `p29`. The second, added after
+a review found that the first had missed the banner, is the header flag and the
+pickers, `q01` to `q51`, [below](#second-round-the-banner-and-the-pickers).
 
 Run on 2027-01-02, Flutter 3.47.5, before the S07 examples were final. The
 fixture is `probe.dart.txt`, a second entry point and not part of the app:
@@ -65,7 +69,8 @@ Web:
   form inside (p12, p15). The form role with a name round it is a form landmark with a
   second form, without a name, inside (p13). A region round it is a region
   (p14).
-- **No widget is a landmark**: p22, p23, p24 and p27 have none of the eight.
+- **The bars and the search field of p22, p23, p24 and p27 are in none of the
+  eight.** Their titles are plain texts; the second round has others.
   A `SearchBar` is a `searchbox`. In a region named "Search" (p28) it is in a
   region, not in a search landmark.
 - **Without `explicitChildNodes`** two texts become the landmark's name, "One
@@ -94,3 +99,93 @@ Android:
 - The fields of the form fixtures, and that of `SearchBar`, are not among the
   stops: the probe moved focus to nodes with a description, and a field's
   label is its hint.
+
+## Second round: the banner and the pickers
+
+Run on 2027-01-02, Flutter 3.47.5. The first round looked for landmarks among
+the roles and in bars with a plain text title, and its report said that Flutter
+has no banner. The web engine makes one of the header flag. The fixture is
+`probe_banner.dart.txt`, fifty-one whole screens. "Header container" is
+`Semantics(container: true, explicitChildNodes: true, header: true)`.
+
+| # | What |
+| --- | --- |
+| q01 to q05 | A header container round an `AppBar` with a title and a button; with no `explicitChildNodes`; with a label; with a title that has level 1; the same with `excludeHeaderSemantics` |
+| q06 to q09 | In the body: round a text and a button, with and without `explicitChildNodes`; round a text, with and without |
+| q10 | q04 with the whole screen in `main` |
+| q11 to q16 | q06 in `main`, a named region, `complementary`, `navigation`, `contentInfo`, a named form |
+| q17 to q23 | `AppBar`: a text; a text and a button; two texts; a button; a text with its own level and a button; text and button with `excludeHeaderSemantics`; one level round both |
+| q24 to q29, q47 | `SliverAppBar`: a text; a text and a button; `flexibleSpace` with a text, a text and a button, a text over a picture; `.large`; `.medium` |
+| q30 to q36 | `CupertinoNavigationBar`: a text, a text and a button, two texts; `.large` with a text, a text and a button; `CupertinoSliverNavigationBar` with the same two |
+| q37 to q39 | In the body, a section's title and a button: the flag round both; the same in `main`; the flag on the text alone |
+| q40 to q44 | Dialogs: date picker in input mode and calendar mode, time picker in dial and input mode, date range picker in input mode |
+| q45, q46 | A page with navigation, main and content info, its app bar in a header container; in none |
+| q48, q50, q51 | A title's text with a level of its own: beside a button with `excludeHeaderSemantics`; in `SliverAppBar.large`; beside a button in a `CupertinoNavigationBar` |
+| q49 | q29 on a page that scrolls, before and after scrolling |
+
+`banner_control.html` is plain HTML with a `header` in each kind of place.
+
+- **Web**: as in the first round, each fixture with the browser reporting a Mac
+  and reporting Linux ([FL-304](../../../flutter-limitations.md#fl-304)):
+  `s07_probe_banner.spec.js.txt`, `web-banner.txt`. 104 tests passed.
+- **Android**: `ProbeBannerS07Test.kt.txt`, run by the same
+  `probe_android.py.txt`, on q01 to q09, q17 to q21, q23, q25, q27 to q29, q31,
+  q34, q36, q37, q39, q45, q46 and q48: `android-banner-tree.txt`,
+  `android-banner-talkback.md`, `android-banner-talkback-markers.txt`.
+- **iOS and VoiceOver on the web**: not run.
+
+### What it found
+
+Web. What the two reported platforms differ in is the route's description and the
+pickers' "Dismiss"; no landmark and no heading differs.
+
+| Fixture | Chromium's tree | Role locator `banner` | Headings |
+| --- | --- | --- | --- |
+| q01, q02 | banner, no name | 1 | the title, level 2 |
+| q03 | banner "Site" | 1 | the title, level 2 |
+| q04, q05 | banner, no name | 1 | the title, level 1 |
+| q06, q07 | banner (q07 named by its text, "Site") | 1 | none of its own |
+| q08 | banner | 1 | none of its own |
+| q09 | heading "Site" | 0 | "Site", level 2 |
+| q10, q11, q13, q14: in main, complementary, navigation | sectionheader | 0 | as without |
+| q12: in a named region | **banner** | **0** | as without |
+| q15, q16: in content info, form | banner | 1 | as without |
+| q17, q24, q26, q30, q33, q35: a plain text title | heading | 0 | the title, level 2 |
+| q19, q32: two texts | one heading of both | 0 | both, level 2 |
+| q18, q25, q27, q31, q34, q36: a text and a button | banner named by the text | 1 | **none** |
+| q20: a button | banner | 1 | **none** |
+| q28: a text over a picture | banner named by the text | 1 | **none** |
+| q29, q47: `.large`, `.medium`, a plain text | an empty banner, and the title as a text | 1 | **none**; scrolled, the title, level 2, and no banner (q49) |
+| q21, q23, q51 | heading with the button in it | 0 | the text, level 1 |
+| q22 | a text and a button | 0 | none |
+| q48 | heading, and the button beside it | 0 | the text, level 1 |
+| q50 | an empty banner, and a heading | 1 | the title, level 1 |
+| q37 | banner "New books" in the page's content | 1 | not the section's title |
+| q38: the same in main | sectionheader "New books" | 0 | not the section's title |
+| q39 | heading | 0 | "New books", level 2 |
+| q40, q42, q43 | dialog with `form ""` | 0, and `form` 0 | none |
+| q41, q44 | dialog, no form | 0 | none |
+| q45 | banner, navigation, main, contentinfo | 1 | level 1 and 2 |
+| q46 | navigation, main, contentinfo | 0 | level 1 and 2 |
+
+In `banner_control.html` a `header` in `main`, `section`, `aside` and `nav` is a
+`sectionheader`. In an element that has only the `role` of a region, and in one
+of content info, a form or a dialog, it is a banner.
+
+Android:
+
+- **The header container changes nothing that is said.** It is a `View` with no
+  name, not a heading and not focusable. The page with it (q45) has the same
+  named nodes at the same places as the page without (q46), the same pane title,
+  and TalkBack says the same at each. So do q01, q02, q04 and q05 as an app bar
+  with a title and a button does without it.
+- With a label it is a stop that says the label, "Site" (q03).
+- **The flag makes no heading**, alone or round more: q01, q08, q09, q17, q18,
+  q37 and q39 are read with no "Heading". A level does (q04, q21, q23, q48).
+- A title over a picture with a label is one node, an image named by both (q28).
+- The pane title, which TalkBack has for a new screen, is the bar's title, and a
+  single space with `excludeHeaderSemantics` (q05, q48), a button as the title
+  (q20), a Cupertino bar (q31, q34, q36) and an open `SliverAppBar.large`
+  (q29).
+- Focus was sent to each named node, after "After", where a screen opens with
+  TalkBack on its first node already. TalkBack's own "next" was not used.

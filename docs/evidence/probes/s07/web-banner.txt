@@ -1,0 +1,2959 @@
+S07 probe, second round: how a banner comes about. Chromium, headless, 2027-01-02, Flutter 3.47.5, release build.
+Each fixture twice: with navigator.platform MacIntel and Linux x86_64. 100 tests passed, and 4 more for q50 and q51, run after the rest.
+
+S07WEB banner_control.html (MacIntel) ELEMENTS
+<header>
+  <h1>Page header
+  <button>Account
+<main>
+  <header>
+    <h2>In main
+<section aria-label="Books">
+  <header>
+    <h2>In a named section
+<aside>
+  <header>
+    <h2>In aside
+<nav>
+  <header>
+    <h2>In nav
+<div role="main">
+  <header>
+    <h2>In role main
+<div role="region" aria-label="Events">
+  <header>
+    <h2>In role region
+<div role="contentinfo">
+  <header>
+    <h2>In role contentinfo
+<form aria-label="Ask us">
+  <header>
+    <h2>In form
+<div role="dialog" aria-label="Dialog">
+  <header>
+    <h2>In role dialog
+<div>
+  <header>
+    <h2>In a div
+AXTREE
+banner ""
+  heading "Page header"
+    StaticText "Page header"
+  button "Account"
+    StaticText "Account"
+main ""
+  sectionheader ""
+    heading "In main"
+      StaticText "In main"
+region "Books"
+  sectionheader ""
+    heading "In a named section"
+      StaticText "In a named section"
+complementary ""
+  sectionheader ""
+    heading "In aside"
+      StaticText "In aside"
+navigation ""
+  sectionheader ""
+    heading "In nav"
+      StaticText "In nav"
+main ""
+  sectionheader ""
+    heading "In role main"
+      StaticText "In role main"
+region "Events"
+  banner ""
+    heading "In role region"
+      StaticText "In role region"
+contentinfo ""
+  banner ""
+    heading "In role contentinfo"
+      StaticText "In role contentinfo"
+form "Ask us"
+  banner ""
+    heading "In form"
+      StaticText "In form"
+dialog "Dialog"
+  banner ""
+    heading "In role dialog"
+      StaticText "In role dialog"
+banner ""
+  heading "In a div"
+    StaticText "In a div"
+GETBYROLE banner 5, navigation 1, main 2, complementary 1, contentinfo 1, region 2, form 1; headings ["H1 Page header","H2 In main","H2 In a named section","H2 In aside","H2 In nav","H2 In role main","H2 In role region","H2 In role contentinfo","H2 In form","H2 In role dialog","H2 In a div"]
+HEADER ELEMENTS 11
+ERRORS none
+
+S07WEB q01 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h2>q01 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q01 Bar"
+      StaticText "q01 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H2 q01 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q02 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h2>q02 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q02 Bar"
+      StaticText "q02 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H2 q02 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q03 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header aria-label="Site">
+          <flt-semantics>
+            <h2>q03 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Site Before After"
+  banner "Site"
+    heading "q03 Bar"
+      StaticText "q03 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H2 q03 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q04 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h1>q04 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q04 Bar"
+      StaticText "q04 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 q04 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q05 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h1>q05 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q05 Bar"
+      StaticText "q05 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 q05 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q06 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q06 Body
+        <flt-semantics>Before
+        <header>
+          <flt-semantics>Site
+          <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q06 Body"
+  StaticText "q06 Body"
+StaticText "Before"
+banner ""
+  StaticText "Site"
+  button "Account"
+    StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q06 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q07 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q07 Body
+        <flt-semantics>Before
+        <header aria-label="Site">
+          <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q07 Body"
+  StaticText "q07 Body"
+StaticText "Before"
+banner "Site"
+  button "Account"
+    StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q07 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q08 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q08 Body
+        <flt-semantics>Before
+        <header>
+          <flt-semantics>Site
+        <flt-semantics>After
+AXTREE
+heading "q08 Body"
+  StaticText "q08 Body"
+StaticText "Before"
+banner ""
+  StaticText "Site"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q08 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q09 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q09 Body
+        <flt-semantics>Before
+        <h2>Site
+        <flt-semantics>After
+AXTREE
+heading "q09 Body"
+  StaticText "q09 Body"
+StaticText "Before"
+heading "Site"
+  StaticText "Site"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 q09 Body","H2 Site"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q10 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics role="main">
+          <header>
+            <flt-semantics>
+              <h1>q10 Bar
+              <flt-semantics role="button" tabindex="0">Account
+          <flt-semantics>Before
+          <flt-semantics>After
+AXTREE
+main ""
+  sectionheader ""
+    heading "q10 Bar"
+      StaticText "q10 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE main 1; headings ["H1 q10 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q11 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q11 Body
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q11 Body"
+  StaticText "q11 Body"
+StaticText "Before"
+main ""
+  sectionheader ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 q11 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q12 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q12 Body
+        <flt-semantics>Before
+        <flt-semantics role="region" aria-label="Books">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q12 Body"
+  StaticText "q12 Body"
+StaticText "Before"
+region "Books"
+  banner ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE region 1; headings ["H1 q12 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q13 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q13 Body
+        <flt-semantics>Before
+        <flt-semantics role="complementary">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q13 Body"
+  StaticText "q13 Body"
+StaticText "Before"
+complementary ""
+  sectionheader ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE complementary 1; headings ["H1 q13 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q14 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q14 Body
+        <flt-semantics>Before
+        <flt-semantics role="navigation">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q14 Body"
+  StaticText "q14 Body"
+StaticText "Before"
+navigation ""
+  sectionheader ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE navigation 1; headings ["H1 q14 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q15 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q15 Body
+        <flt-semantics>Before
+        <flt-semantics role="contentinfo">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q15 Body"
+  StaticText "q15 Body"
+StaticText "Before"
+contentinfo ""
+  banner ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1, contentinfo 1; headings ["H1 q15 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q16 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q16 Body
+        <flt-semantics>Before
+        <form aria-label="Ask us">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q16 Body"
+  StaticText "q16 Body"
+StaticText "Before"
+form "Ask us"
+  banner ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1, form 1; headings ["H1 q16 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q17 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h2 tabindex="-1">q17 Plain
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q17 Plain"
+  StaticText "q17 Plain"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q17 Plain"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q18 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <header aria-label="q18 Text and button">
+            <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q18 Text and button Before After"
+  banner "q18 Text and button"
+    button "Change"
+      StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q19 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h2 tabindex="-1">q19 Two texts
+Subtitle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q19 Two texts Subtitle"
+  StaticText "q19 Two texts Subtitle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q19 Two texts\nSubtitle"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q20 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <header>
+            <flt-semantics role="button" tabindex="0">q20 Button title
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    button "q20 Button title"
+      StaticText "q20 Button title"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q21 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 aria-label="q21 Heading and button" tabindex="-1">
+            <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q21 Heading and button"
+  button "Change"
+    StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 Change"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q22 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>q22 Excluded
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q22 Excluded"
+  StaticText "q22 Excluded"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q23 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 aria-label="q23 Level round both" tabindex="-1">
+            <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q23 Level round both"
+  button "Change"
+    StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 Change"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q24 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <h2 tabindex="-1">q24 Sliver
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+heading "q24 Sliver"
+  StaticText "q24 Sliver"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H2 q24 Sliver"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q25 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <header aria-label="q25 Sliver">
+              <flt-semantics role="button" tabindex="0">Change
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q25 Sliver"
+  banner "q25 Sliver"
+    button "Change"
+      StaticText "Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q26 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+            <flt-semantics>
+              <h2 tabindex="-1">q26 Flexible
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+heading "q26 Flexible"
+  StaticText "q26 Flexible"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H2 q26 Flexible"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q27 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+            <flt-semantics>
+              <header aria-label="q27 Flexible">
+                <flt-semantics role="button" tabindex="0">Change
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q27 Flexible"
+  banner "q27 Flexible"
+    button "Change"
+      StaticText "Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q28 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+            <flt-semantics>
+              <header aria-label="q28 Flexible">
+                <flt-semantics role="img" aria-label="A shelf of books">
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q28 Flexible"
+  banner "q28 Flexible"
+    image "A shelf of books"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q29 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <flt-semantics>q29 Large
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q29 Large"
+  banner ""
+  StaticText "q29 Large"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q30 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h2 tabindex="-1">q30 Middle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q30 Middle"
+  StaticText "q30 Middle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q30 Middle"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q31 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header aria-label="q31 Middle">
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q31 Middle Before After"
+  banner "q31 Middle"
+    button "Change"
+      StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q32 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h2 tabindex="-1">q32 Middle
+Subtitle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q32 Middle Subtitle"
+  StaticText "q32 Middle Subtitle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q32 Middle\nSubtitle"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q33 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h2 tabindex="-1">q33 Large
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q33 Large"
+  StaticText "q33 Large"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q33 Large"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q34 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header aria-label="q34 Large">
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q34 Large Before After"
+  banner "q34 Large"
+    button "Change"
+      StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q35 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h2 tabindex="-1">q35 Sliver
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+heading "q35 Sliver"
+  StaticText "q35 Sliver"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H2 q35 Sliver"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q36 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <header aria-label="q36 Sliver">
+            <flt-semantics role="button" tabindex="0">Change
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q36 Sliver"
+  banner "q36 Sliver"
+    button "Change"
+      StaticText "Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q37 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q37 Body
+        <flt-semantics>Before
+        <header aria-label="New books">
+          <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "q37 Body"
+  StaticText "q37 Body"
+StaticText "Before"
+banner "New books"
+  button "See all"
+    StaticText "See all"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q37 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q38 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q38 Body
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <header aria-label="New books">
+            <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "q38 Body"
+  StaticText "q38 Body"
+StaticText "Before"
+main ""
+  sectionheader "New books"
+    button "See all"
+      StaticText "See all"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 q38 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q39 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q39 Body
+        <flt-semantics>Before
+        <h2>New books
+        <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "q39 Body"
+  StaticText "q39 Body"
+StaticText "Before"
+heading "New books"
+  StaticText "New books"
+button "See all"
+  StaticText "See all"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 q39 Body","H2 New books"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q40 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group" aria-label="Select date
+Sat, Jan 2">
+              <flt-semantics>
+                <flt-semantics role="button" tabindex="0">Switch to calendar
+            <form>
+              <flt-semantics>
+                <flt-semantics>
+                  <input aria-invalid="false" aria-label="Enter Date" type="text">
+            <flt-semantics role="button" tabindex="0">Cancel
+            <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics role="button">Dismiss
+AXTREE
+dialog ""
+  group "Select date Sat, Jan 2"
+    button "Switch to calendar"
+      StaticText "Switch to calendar"
+  form ""
+    textbox "Enter Date"
+      StaticText "01/02/2027"
+  button "Cancel"
+    StaticText "Cancel"
+  button "OK"
+    StaticText "OK"
+button "Dismiss"
+  StaticText "Dismiss"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q41 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group" aria-label="Select date
+Sat, Jan 2">
+              <flt-semantics>
+                <flt-semantics role="button" tabindex="0">Switch to input
+            <flt-semantics>
+              <flt-semantics role="button" tabindex="0">Previous month
+              <flt-semantics role="button" tabindex="0">Next month
+              <flt-semantics tabindex="0">
+                <flt-semantics>
+                  <flt-semantics>
+                    <flt-semantics>
+                      <flt-semantics>
+                        <flt-semantics role="group">
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics role="button" tabindex="0" aria-current="false">1, Friday, January 1, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="true">2, Saturday, January 2, 2027, Today
+                          <flt-semantics role="button" tabindex="0" aria-current="false">3, Sunday, January 3, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">4, Monday, January 4, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">5, Tuesday, January 5, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">6, Wednesday, January 6, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">7, Thursday, January 7, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">8, Friday, January 8, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">9, Saturday, January 9, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">10, Sunday, January 10, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">11, Monday, January 11, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">12, Tuesday, January 12, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">13, Wednesday, January 13, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">14, Thursday, January 14, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">15, Friday, January 15, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">16, Saturday, January 16, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">17, Sunday, January 17, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">18, Monday, January 18, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">19, Tuesday, January 19, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">20, Wednesday, January 20, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">21, Thursday, January 21, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">22, Friday, January 22, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">23, Saturday, January 23, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">24, Sunday, January 24, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">25, Monday, January 25, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">26, Tuesday, January 26, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">27, Wednesday, January 27, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">28, Thursday, January 28, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">29, Friday, January 29, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">30, Saturday, January 30, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">31, Sunday, January 31, 2027
+            <flt-semantics role="button" tabindex="0">Select year
+January 2027
+            <flt-semantics role="button" tabindex="0">Cancel
+            <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics role="button">Dismiss
+AXTREE
+dialog ""
+  group "Select date Sat, Jan 2"
+    button "Switch to input"
+      StaticText "Switch to input"
+  button "Previous month"
+    StaticText "Previous month"
+  button "Next month"
+    StaticText "Next month"
+  group ""
+    button "1, Friday, January 1, 2027"
+      StaticText "1, Friday, January 1, 2027"
+    button "2, Saturday, January 2, 2027, Today"
+      StaticText "2, Saturday, January 2, 2027, Today"
+    button "3, Sunday, January 3, 2027"
+      StaticText "3, Sunday, January 3, 2027"
+    button "4, Monday, January 4, 2027"
+      StaticText "4, Monday, January 4, 2027"
+    button "5, Tuesday, January 5, 2027"
+      StaticText "5, Tuesday, January 5, 2027"
+    button "6, Wednesday, January 6, 2027"
+      StaticText "6, Wednesday, January 6, 2027"
+    button "7, Thursday, January 7, 2027"
+      StaticText "7, Thursday, January 7, 2027"
+    button "8, Friday, January 8, 2027"
+      StaticText "8, Friday, January 8, 2027"
+    button "9, Saturday, January 9, 2027"
+      StaticText "9, Saturday, January 9, 2027"
+    button "10, Sunday, January 10, 2027"
+      StaticText "10, Sunday, January 10, 2027"
+    button "11, Monday, January 11, 2027"
+      StaticText "11, Monday, January 11, 2027"
+    button "12, Tuesday, January 12, 2027"
+      StaticText "12, Tuesday, January 12, 2027"
+    button "13, Wednesday, January 13, 2027"
+      StaticText "13, Wednesday, January 13, 2027"
+    button "14, Thursday, January 14, 2027"
+      StaticText "14, Thursday, January 14, 2027"
+    button "15, Friday, January 15, 2027"
+      StaticText "15, Friday, January 15, 2027"
+    button "16, Saturday, January 16, 2027"
+      StaticText "16, Saturday, January 16, 2027"
+    button "17, Sunday, January 17, 2027"
+      StaticText "17, Sunday, January 17, 2027"
+    button "18, Monday, January 18, 2027"
+      StaticText "18, Monday, January 18, 2027"
+    button "19, Tuesday, January 19, 2027"
+      StaticText "19, Tuesday, January 19, 2027"
+    button "20, Wednesday, January 20, 2027"
+      StaticText "20, Wednesday, January 20, 2027"
+    button "21, Thursday, January 21, 2027"
+      StaticText "21, Thursday, January 21, 2027"
+    button "22, Friday, January 22, 2027"
+      StaticText "22, Friday, January 22, 2027"
+    button "23, Saturday, January 23, 2027"
+      StaticText "23, Saturday, January 23, 2027"
+    button "24, Sunday, January 24, 2027"
+      StaticText "24, Sunday, January 24, 2027"
+    button "25, Monday, January 25, 2027"
+      StaticText "25, Monday, January 25, 2027"
+    button "26, Tuesday, January 26, 2027"
+      StaticText "26, Tuesday, January 26, 2027"
+    button "27, Wednesday, January 27, 2027"
+      StaticText "27, Wednesday, January 27, 2027"
+    button "28, Thursday, January 28, 2027"
+      StaticText "28, Thursday, January 28, 2027"
+    button "29, Friday, January 29, 2027"
+      StaticText "29, Friday, January 29, 2027"
+    button "30, Saturday, January 30, 2027"
+      StaticText "30, Saturday, January 30, 2027"
+    button "31, Sunday, January 31, 2027"
+      StaticText "31, Sunday, January 31, 2027"
+  button "Select year January 2027"
+    StaticText "Select year January 2027"
+  button "Cancel"
+    StaticText "Cancel"
+  button "OK"
+    StaticText "OK"
+button "Dismiss"
+  StaticText "Dismiss"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q42 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group">
+              <flt-semantics role="group">
+                <form>
+                  <flt-semantics role="group" aria-label="9:00 AM
+Select time">
+                    <flt-semantics>
+                      <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Select hours 9" aria-valuemax="2" aria-valuemin="0">
+                    <flt-semantics>
+                      <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Select minutes 00" aria-valuemax="2" aria-valuemin="0">
+                    <flt-semantics tabindex="0" aria-label="AM" role="radio" aria-checked="true">
+                    <flt-semantics tabindex="0" aria-label="PM" role="radio" aria-checked="false">
+                <flt-semantics role="button" tabindex="0">Switch to text input mode
+                <flt-semantics role="button" tabindex="0">Cancel
+                <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics role="button">Dismiss
+AXTREE
+generic "Dismiss"
+  dialog ""
+    group ""
+      group ""
+        form ""
+          group "9:00 AM Select time"
+            slider ""
+            slider ""
+            radio "AM"
+            radio "PM"
+        button "Switch to text input mode"
+          StaticText "Switch to text input mode"
+        button "Cancel"
+          StaticText "Cancel"
+        button "OK"
+          StaticText "OK"
+  button "Dismiss"
+    StaticText "Dismiss"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q43 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group">
+              <flt-semantics role="group">
+                <form>
+                  <flt-semantics>Enter time
+                  <flt-semantics>
+                    <textarea aria-invalid="false" aria-label="Hour">
+                  <flt-semantics>
+                    <textarea aria-invalid="false" aria-label="Minute">
+                  <flt-semantics tabindex="0" aria-label="AM" role="radio" aria-checked="true">
+                  <flt-semantics tabindex="0" aria-label="PM" role="radio" aria-checked="false">
+                <flt-semantics role="button" tabindex="0">Switch to dial picker mode
+                <flt-semantics role="button" tabindex="0">Cancel
+                <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics role="button">Dismiss
+AXTREE
+generic "Dismiss"
+  dialog ""
+    group ""
+      group ""
+        form ""
+          StaticText "Enter time"
+          textbox "Hour"
+          textbox "Minute"
+          radio "AM"
+          radio "PM"
+        button "Switch to dial picker mode"
+          StaticText "Switch to dial picker mode"
+        button "Cancel"
+          StaticText "Cancel"
+        button "OK"
+          StaticText "OK"
+  button "Dismiss"
+    StaticText "Dismiss"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q44 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group" aria-label="Select range">
+              <flt-semantics>
+                <flt-semantics role="button" tabindex="0">Switch to calendar
+            <flt-semantics>
+              <input aria-label="Start Date
+mm/dd/yyyy" type="text">
+            <flt-semantics>
+              <input aria-label="End Date" type="text">
+            <flt-semantics role="button" tabindex="0">Cancel
+            <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics role="button">Dismiss
+AXTREE
+dialog ""
+  group "Select range"
+    button "Switch to calendar"
+      StaticText "Switch to calendar"
+  textbox "Start Date mm/dd/yyyy"
+  textbox "End Date"
+  button "Cancel"
+    StaticText "Cancel"
+  button "OK"
+    StaticText "OK"
+button "Dismiss"
+  StaticText "Dismiss"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q45 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h1>q45 Page
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics role="navigation">
+          <flt-semantics role="button" tabindex="0">Events
+        <flt-semantics role="main">
+          <flt-semantics>Before
+          <h2>Books
+        <flt-semantics role="contentinfo">
+          <flt-semantics>After
+AXTREE
+banner ""
+  heading "q45 Page"
+    StaticText "q45 Page"
+  button "Account"
+    StaticText "Account"
+navigation ""
+  button "Events"
+    StaticText "Events"
+main ""
+  StaticText "Before"
+  heading "Books"
+    StaticText "Books"
+contentinfo ""
+  StaticText "After"
+GETBYROLE banner 1, navigation 1, main 1, contentinfo 1; headings ["H1 q45 Page","H2 Books"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q46 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q46 Page
+          <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics role="navigation">
+          <flt-semantics role="button" tabindex="0">Events
+        <flt-semantics role="main">
+          <flt-semantics>Before
+          <h2>Books
+        <flt-semantics role="contentinfo">
+          <flt-semantics>After
+AXTREE
+heading "q46 Page"
+  StaticText "q46 Page"
+button "Account"
+  StaticText "Account"
+navigation ""
+  button "Events"
+    StaticText "Events"
+main ""
+  StaticText "Before"
+  heading "Books"
+    StaticText "Books"
+contentinfo ""
+  StaticText "After"
+GETBYROLE navigation 1, main 1, contentinfo 1; headings ["H1 q46 Page","H2 Books"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q47 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <flt-semantics>q47 Medium
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q47 Medium"
+  banner ""
+  StaticText "q47 Medium"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q48 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q48 Own heading
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q48 Own heading"
+  StaticText "q48 Own heading"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 q48 Own heading"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q49 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <flt-semantics>q49 Large
+          <flt-semantics role="group">
+            <flt-semantics-scroll-overflow>
+            <flt-semantics>Before
+AXTREE
+generic "q49 Large"
+  banner ""
+  StaticText "q49 Large"
+  group ""
+    StaticText "Before"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <h2>q49 Large
+            <flt-semantics>
+          <flt-semantics role="group">
+            <flt-semantics-scroll-overflow>
+AFTER SCROLLING: AXTREE
+generic "q49 Large"
+  heading "q49 Large"
+    StaticText "q49 Large"
+  group ""
+ERRORS none
+
+S07WEB q50 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <h1>q50 Large with level
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q50 Large with level"
+  banner ""
+  heading "q50 Large with level"
+    StaticText "q50 Large with level"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings ["H1 q50 Large with level"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q51 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h1 aria-label="q51 Middle with level" tabindex="-1">
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q51 Middle with level"
+  button "Change"
+    StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 Change"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB banner_control.html (Linux x86_64) ELEMENTS
+<header>
+  <h1>Page header
+  <button>Account
+<main>
+  <header>
+    <h2>In main
+<section aria-label="Books">
+  <header>
+    <h2>In a named section
+<aside>
+  <header>
+    <h2>In aside
+<nav>
+  <header>
+    <h2>In nav
+<div role="main">
+  <header>
+    <h2>In role main
+<div role="region" aria-label="Events">
+  <header>
+    <h2>In role region
+<div role="contentinfo">
+  <header>
+    <h2>In role contentinfo
+<form aria-label="Ask us">
+  <header>
+    <h2>In form
+<div role="dialog" aria-label="Dialog">
+  <header>
+    <h2>In role dialog
+<div>
+  <header>
+    <h2>In a div
+AXTREE
+banner ""
+  heading "Page header"
+    StaticText "Page header"
+  button "Account"
+    StaticText "Account"
+main ""
+  sectionheader ""
+    heading "In main"
+      StaticText "In main"
+region "Books"
+  sectionheader ""
+    heading "In a named section"
+      StaticText "In a named section"
+complementary ""
+  sectionheader ""
+    heading "In aside"
+      StaticText "In aside"
+navigation ""
+  sectionheader ""
+    heading "In nav"
+      StaticText "In nav"
+main ""
+  sectionheader ""
+    heading "In role main"
+      StaticText "In role main"
+region "Events"
+  banner ""
+    heading "In role region"
+      StaticText "In role region"
+contentinfo ""
+  banner ""
+    heading "In role contentinfo"
+      StaticText "In role contentinfo"
+form "Ask us"
+  banner ""
+    heading "In form"
+      StaticText "In form"
+dialog "Dialog"
+  banner ""
+    heading "In role dialog"
+      StaticText "In role dialog"
+banner ""
+  heading "In a div"
+    StaticText "In a div"
+GETBYROLE banner 5, navigation 1, main 2, complementary 1, contentinfo 1, region 2, form 1; headings ["H1 Page header","H2 In main","H2 In a named section","H2 In aside","H2 In nav","H2 In role main","H2 In role region","H2 In role contentinfo","H2 In form","H2 In role dialog","H2 In a div"]
+HEADER ELEMENTS 11
+ERRORS none
+
+S07WEB q01 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <header>
+          <flt-semantics>
+            <h2>q01 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q01 Bar"
+      StaticText "q01 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H2 q01 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q02 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <header>
+          <flt-semantics>
+            <h2>q02 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q02 Bar"
+      StaticText "q02 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H2 q02 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q03 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <header aria-label="Site">
+          <flt-semantics>
+            <h2>q03 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Site Before After"
+  banner "Site"
+    heading "q03 Bar"
+      StaticText "q03 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H2 q03 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q04 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <header>
+          <flt-semantics>
+            <h1>q04 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q04 Bar"
+      StaticText "q04 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 q04 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q05 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h1>q05 Bar
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "q05 Bar"
+      StaticText "q05 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 q05 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q06 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-10">
+        <flt-semantics>
+          <h1 tabindex="-1">q06 Body
+        <flt-semantics>Before
+        <header>
+          <flt-semantics>Site
+          <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q06 Body"
+  StaticText "q06 Body"
+StaticText "Before"
+banner ""
+  StaticText "Site"
+  button "Account"
+    StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q06 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q07 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <h1 tabindex="-1">q07 Body
+        <flt-semantics>Before
+        <header aria-label="Site">
+          <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q07 Body"
+  StaticText "q07 Body"
+StaticText "Before"
+banner "Site"
+  button "Account"
+    StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q07 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q08 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <h1 tabindex="-1">q08 Body
+        <flt-semantics>Before
+        <header>
+          <flt-semantics>Site
+        <flt-semantics>After
+AXTREE
+heading "q08 Body"
+  StaticText "q08 Body"
+StaticText "Before"
+banner ""
+  StaticText "Site"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q08 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q09 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <flt-semantics>
+          <h1 tabindex="-1">q09 Body
+        <flt-semantics>Before
+        <h2>Site
+        <flt-semantics>After
+AXTREE
+heading "q09 Body"
+  StaticText "q09 Body"
+StaticText "Before"
+heading "Site"
+  StaticText "Site"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 q09 Body","H2 Site"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q10 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics role="main">
+          <header>
+            <flt-semantics>
+              <h1>q10 Bar
+              <flt-semantics role="button" tabindex="0">Account
+          <flt-semantics>Before
+          <flt-semantics>After
+AXTREE
+main ""
+  sectionheader ""
+    heading "q10 Bar"
+      StaticText "q10 Bar"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE main 1; headings ["H1 q10 Bar"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q11 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">q11 Body
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q11 Body"
+  StaticText "q11 Body"
+StaticText "Before"
+main ""
+  sectionheader ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 q11 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q12 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">q12 Body
+        <flt-semantics>Before
+        <flt-semantics role="region" aria-label="Books">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q12 Body"
+  StaticText "q12 Body"
+StaticText "Before"
+region "Books"
+  banner ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE region 1; headings ["H1 q12 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q13 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">q13 Body
+        <flt-semantics>Before
+        <flt-semantics role="complementary">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q13 Body"
+  StaticText "q13 Body"
+StaticText "Before"
+complementary ""
+  sectionheader ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE complementary 1; headings ["H1 q13 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q14 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">q14 Body
+        <flt-semantics>Before
+        <flt-semantics role="navigation">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q14 Body"
+  StaticText "q14 Body"
+StaticText "Before"
+navigation ""
+  sectionheader ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE navigation 1; headings ["H1 q14 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q15 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">q15 Body
+        <flt-semantics>Before
+        <flt-semantics role="contentinfo">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q15 Body"
+  StaticText "q15 Body"
+StaticText "Before"
+contentinfo ""
+  banner ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1, contentinfo 1; headings ["H1 q15 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q16 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">q16 Body
+        <flt-semantics>Before
+        <form aria-label="Ask us">
+          <header>
+            <flt-semantics>Site
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics>After
+AXTREE
+heading "q16 Body"
+  StaticText "q16 Body"
+StaticText "Before"
+form "Ask us"
+  banner ""
+    StaticText "Site"
+    button "Account"
+      StaticText "Account"
+StaticText "After"
+GETBYROLE banner 1, form 1; headings ["H1 q16 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q17 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h2 tabindex="-1">q17 Plain
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q17 Plain"
+  StaticText "q17 Plain"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q17 Plain"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q18 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <header aria-label="q18 Text and button">
+            <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q18 Text and button Before After"
+  banner "q18 Text and button"
+    button "Change"
+      StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q19 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h2 tabindex="-1">q19 Two texts
+Subtitle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q19 Two texts Subtitle"
+  StaticText "q19 Two texts Subtitle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q19 Two texts\nSubtitle"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q20 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <header>
+            <flt-semantics role="button" tabindex="0">q20 Button title
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    button "q20 Button title"
+      StaticText "q20 Button title"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q21 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h1 aria-label="q21 Heading and button" tabindex="-1">
+            <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q21 Heading and button"
+  button "Change"
+    StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 Change"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q22 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>q22 Excluded
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q22 Excluded"
+  StaticText "q22 Excluded"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q23 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h1 aria-label="q23 Level round both" tabindex="-1">
+            <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q23 Level round both"
+  button "Change"
+    StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 Change"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q24 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <flt-semantics>
+          <flt-semantics>
+            <h2 tabindex="-1">q24 Sliver
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+heading "q24 Sliver"
+  StaticText "q24 Sliver"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H2 q24 Sliver"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q25 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <flt-semantics>
+          <flt-semantics>
+            <header aria-label="q25 Sliver">
+              <flt-semantics role="button" tabindex="0">Change
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q25 Sliver"
+  banner "q25 Sliver"
+    button "Change"
+      StaticText "Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q26 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+            <flt-semantics>
+              <h2 tabindex="-1">q26 Flexible
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+heading "q26 Flexible"
+  StaticText "q26 Flexible"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H2 q26 Flexible"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q27 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+            <flt-semantics>
+              <header aria-label="q27 Flexible">
+                <flt-semantics role="button" tabindex="0">Change
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q27 Flexible"
+  banner "q27 Flexible"
+    button "Change"
+      StaticText "Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q28 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+            <flt-semantics>
+              <header aria-label="q28 Flexible">
+                <flt-semantics role="img" aria-label="A shelf of books">
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q28 Flexible"
+  banner "q28 Flexible"
+    image "A shelf of books"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q29 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <flt-semantics>q29 Large
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q29 Large"
+  banner ""
+  StaticText "q29 Large"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q30 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h2 tabindex="-1">q30 Middle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q30 Middle"
+  StaticText "q30 Middle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q30 Middle"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q31 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header aria-label="q31 Middle">
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q31 Middle Before After"
+  banner "q31 Middle"
+    button "Change"
+      StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q32 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h2 tabindex="-1">q32 Middle
+Subtitle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q32 Middle Subtitle"
+  StaticText "q32 Middle Subtitle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q32 Middle\nSubtitle"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q33 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h2 tabindex="-1">q33 Large
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q33 Large"
+  StaticText "q33 Large"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H2 q33 Large"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q34 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header aria-label="q34 Large">
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "q34 Large Before After"
+  banner "q34 Large"
+    button "Change"
+      StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q35 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h2 tabindex="-1">q35 Sliver
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+heading "q35 Sliver"
+  StaticText "q35 Sliver"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H2 q35 Sliver"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q36 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <header aria-label="q36 Sliver">
+            <flt-semantics role="button" tabindex="0">Change
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q36 Sliver"
+  banner "q36 Sliver"
+    button "Change"
+      StaticText "Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q37 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <h1 tabindex="-1">q37 Body
+        <flt-semantics>Before
+        <header aria-label="New books">
+          <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "q37 Body"
+  StaticText "q37 Body"
+StaticText "Before"
+banner "New books"
+  button "See all"
+    StaticText "See all"
+StaticText "After"
+GETBYROLE banner 1; headings ["H1 q37 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q38 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-10">
+        <flt-semantics>
+          <h1 tabindex="-1">q38 Body
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <header aria-label="New books">
+            <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "q38 Body"
+  StaticText "q38 Body"
+StaticText "Before"
+main ""
+  sectionheader "New books"
+    button "See all"
+      StaticText "See all"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 q38 Body"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q39 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <h1 tabindex="-1">q39 Body
+        <flt-semantics>Before
+        <h2>New books
+        <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "q39 Body"
+  StaticText "q39 Body"
+StaticText "Before"
+heading "New books"
+  StaticText "New books"
+button "See all"
+  StaticText "See all"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 q39 Body","H2 New books"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q40 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group" aria-label="Select date
+Sat, Jan 2">
+              <flt-semantics>
+                <flt-semantics role="button" tabindex="0">Switch to calendar
+            <form>
+              <flt-semantics>
+                <flt-semantics>
+                  <input aria-invalid="false" aria-label="Enter Date" type="text">
+            <flt-semantics role="button" tabindex="0">Cancel
+            <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics>
+AXTREE
+dialog ""
+  group "Select date Sat, Jan 2"
+    button "Switch to calendar"
+      StaticText "Switch to calendar"
+  form ""
+    textbox "Enter Date"
+      StaticText "01/02/2027"
+  button "Cancel"
+    StaticText "Cancel"
+  button "OK"
+    StaticText "OK"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q41 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group" aria-label="Select date
+Sat, Jan 2">
+              <flt-semantics>
+                <flt-semantics role="button" tabindex="0">Switch to input
+            <flt-semantics>
+              <flt-semantics role="button" tabindex="0">Previous month
+              <flt-semantics role="button" tabindex="0">Next month
+              <flt-semantics tabindex="0">
+                <flt-semantics>
+                  <flt-semantics>
+                    <flt-semantics>
+                      <flt-semantics>
+                        <flt-semantics role="group">
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics>
+                          <flt-semantics role="button" tabindex="0" aria-current="false">1, Friday, January 1, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="true">2, Saturday, January 2, 2027, Today
+                          <flt-semantics role="button" tabindex="0" aria-current="false">3, Sunday, January 3, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">4, Monday, January 4, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">5, Tuesday, January 5, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">6, Wednesday, January 6, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">7, Thursday, January 7, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">8, Friday, January 8, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">9, Saturday, January 9, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">10, Sunday, January 10, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">11, Monday, January 11, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">12, Tuesday, January 12, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">13, Wednesday, January 13, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">14, Thursday, January 14, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">15, Friday, January 15, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">16, Saturday, January 16, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">17, Sunday, January 17, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">18, Monday, January 18, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">19, Tuesday, January 19, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">20, Wednesday, January 20, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">21, Thursday, January 21, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">22, Friday, January 22, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">23, Saturday, January 23, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">24, Sunday, January 24, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">25, Monday, January 25, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">26, Tuesday, January 26, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">27, Wednesday, January 27, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">28, Thursday, January 28, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">29, Friday, January 29, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">30, Saturday, January 30, 2027
+                          <flt-semantics role="button" tabindex="0" aria-current="false">31, Sunday, January 31, 2027
+            <flt-semantics role="button" tabindex="0">Select year
+January 2027
+            <flt-semantics role="button" tabindex="0">Cancel
+            <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics>
+AXTREE
+dialog ""
+  group "Select date Sat, Jan 2"
+    button "Switch to input"
+      StaticText "Switch to input"
+  button "Previous month"
+    StaticText "Previous month"
+  button "Next month"
+    StaticText "Next month"
+  group ""
+    button "1, Friday, January 1, 2027"
+      StaticText "1, Friday, January 1, 2027"
+    button "2, Saturday, January 2, 2027, Today"
+      StaticText "2, Saturday, January 2, 2027, Today"
+    button "3, Sunday, January 3, 2027"
+      StaticText "3, Sunday, January 3, 2027"
+    button "4, Monday, January 4, 2027"
+      StaticText "4, Monday, January 4, 2027"
+    button "5, Tuesday, January 5, 2027"
+      StaticText "5, Tuesday, January 5, 2027"
+    button "6, Wednesday, January 6, 2027"
+      StaticText "6, Wednesday, January 6, 2027"
+    button "7, Thursday, January 7, 2027"
+      StaticText "7, Thursday, January 7, 2027"
+    button "8, Friday, January 8, 2027"
+      StaticText "8, Friday, January 8, 2027"
+    button "9, Saturday, January 9, 2027"
+      StaticText "9, Saturday, January 9, 2027"
+    button "10, Sunday, January 10, 2027"
+      StaticText "10, Sunday, January 10, 2027"
+    button "11, Monday, January 11, 2027"
+      StaticText "11, Monday, January 11, 2027"
+    button "12, Tuesday, January 12, 2027"
+      StaticText "12, Tuesday, January 12, 2027"
+    button "13, Wednesday, January 13, 2027"
+      StaticText "13, Wednesday, January 13, 2027"
+    button "14, Thursday, January 14, 2027"
+      StaticText "14, Thursday, January 14, 2027"
+    button "15, Friday, January 15, 2027"
+      StaticText "15, Friday, January 15, 2027"
+    button "16, Saturday, January 16, 2027"
+      StaticText "16, Saturday, January 16, 2027"
+    button "17, Sunday, January 17, 2027"
+      StaticText "17, Sunday, January 17, 2027"
+    button "18, Monday, January 18, 2027"
+      StaticText "18, Monday, January 18, 2027"
+    button "19, Tuesday, January 19, 2027"
+      StaticText "19, Tuesday, January 19, 2027"
+    button "20, Wednesday, January 20, 2027"
+      StaticText "20, Wednesday, January 20, 2027"
+    button "21, Thursday, January 21, 2027"
+      StaticText "21, Thursday, January 21, 2027"
+    button "22, Friday, January 22, 2027"
+      StaticText "22, Friday, January 22, 2027"
+    button "23, Saturday, January 23, 2027"
+      StaticText "23, Saturday, January 23, 2027"
+    button "24, Sunday, January 24, 2027"
+      StaticText "24, Sunday, January 24, 2027"
+    button "25, Monday, January 25, 2027"
+      StaticText "25, Monday, January 25, 2027"
+    button "26, Tuesday, January 26, 2027"
+      StaticText "26, Tuesday, January 26, 2027"
+    button "27, Wednesday, January 27, 2027"
+      StaticText "27, Wednesday, January 27, 2027"
+    button "28, Thursday, January 28, 2027"
+      StaticText "28, Thursday, January 28, 2027"
+    button "29, Friday, January 29, 2027"
+      StaticText "29, Friday, January 29, 2027"
+    button "30, Saturday, January 30, 2027"
+      StaticText "30, Saturday, January 30, 2027"
+    button "31, Sunday, January 31, 2027"
+      StaticText "31, Sunday, January 31, 2027"
+  button "Select year January 2027"
+    StaticText "Select year January 2027"
+  button "Cancel"
+    StaticText "Cancel"
+  button "OK"
+    StaticText "OK"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q42 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group">
+              <flt-semantics role="group">
+                <form>
+                  <flt-semantics role="group" aria-label="9:00 AM
+Select time">
+                    <flt-semantics>
+                      <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Select hours 9" aria-valuemax="2" aria-valuemin="0">
+                    <flt-semantics>
+                      <input type="range" role="slider" tabindex="0" aria-valuenow="1" aria-valuetext="Select minutes 00" aria-valuemax="2" aria-valuemin="0">
+                    <flt-semantics tabindex="0" aria-label="AM" role="radio" aria-checked="true">
+                    <flt-semantics tabindex="0" aria-label="PM" role="radio" aria-checked="false">
+                <flt-semantics role="button" tabindex="0">Switch to text input mode
+                <flt-semantics role="button" tabindex="0">Cancel
+                <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics>
+AXTREE
+dialog ""
+  group ""
+    group ""
+      form ""
+        group "9:00 AM Select time"
+          slider ""
+          slider ""
+          radio "AM"
+          radio "PM"
+      button "Switch to text input mode"
+        StaticText "Switch to text input mode"
+      button "Cancel"
+        StaticText "Cancel"
+      button "OK"
+        StaticText "OK"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q43 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group">
+              <flt-semantics role="group">
+                <form>
+                  <flt-semantics>Enter time
+                  <flt-semantics>
+                    <textarea aria-invalid="false" aria-label="Hour">
+                  <flt-semantics>
+                    <textarea aria-invalid="false" aria-label="Minute">
+                  <flt-semantics tabindex="0" aria-label="AM" role="radio" aria-checked="true">
+                  <flt-semantics tabindex="0" aria-label="PM" role="radio" aria-checked="false">
+                <flt-semantics role="button" tabindex="0">Switch to dial picker mode
+                <flt-semantics role="button" tabindex="0">Cancel
+                <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics>
+AXTREE
+dialog ""
+  group ""
+    group ""
+      form ""
+        StaticText "Enter time"
+        textbox "Hour"
+        textbox "Minute"
+        radio "AM"
+        radio "PM"
+      button "Switch to dial picker mode"
+        StaticText "Switch to dial picker mode"
+      button "Cancel"
+        StaticText "Cancel"
+      button "OK"
+        StaticText "OK"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q44 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="dialog" aria-modal="true">
+            <flt-semantics role="group" aria-label="Select range">
+              <flt-semantics>
+                <flt-semantics role="button" tabindex="0">Switch to calendar
+            <flt-semantics>
+              <input aria-label="Start Date
+mm/dd/yyyy" type="text">
+            <flt-semantics>
+              <input aria-label="End Date" type="text">
+            <flt-semantics role="button" tabindex="0">Cancel
+            <flt-semantics role="button" tabindex="0">OK
+    <flt-semantics>
+AXTREE
+dialog ""
+  group "Select range"
+    button "Switch to calendar"
+      StaticText "Switch to calendar"
+  textbox "Start Date mm/dd/yyyy"
+  textbox "End Date"
+  button "Cancel"
+    StaticText "Cancel"
+  button "OK"
+    StaticText "OK"
+GETBYROLE no landmark; headings []
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q45 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-13">
+        <header>
+          <flt-semantics>
+            <h1>q45 Page
+            <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics role="navigation">
+          <flt-semantics role="button" tabindex="0">Events
+        <flt-semantics role="main">
+          <flt-semantics>Before
+          <h2>Books
+        <flt-semantics role="contentinfo">
+          <flt-semantics>After
+AXTREE
+banner ""
+  heading "q45 Page"
+    StaticText "q45 Page"
+  button "Account"
+    StaticText "Account"
+navigation ""
+  button "Events"
+    StaticText "Events"
+main ""
+  StaticText "Before"
+  heading "Books"
+    StaticText "Books"
+contentinfo ""
+  StaticText "After"
+GETBYROLE banner 1, navigation 1, main 1, contentinfo 1; headings ["H1 q45 Page","H2 Books"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q46 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-12">
+        <flt-semantics>
+          <h1 tabindex="-1">q46 Page
+          <flt-semantics role="button" tabindex="0">Account
+        <flt-semantics role="navigation">
+          <flt-semantics role="button" tabindex="0">Events
+        <flt-semantics role="main">
+          <flt-semantics>Before
+          <h2>Books
+        <flt-semantics role="contentinfo">
+          <flt-semantics>After
+AXTREE
+heading "q46 Page"
+  StaticText "q46 Page"
+button "Account"
+  StaticText "Account"
+navigation ""
+  button "Events"
+    StaticText "Events"
+main ""
+  StaticText "Before"
+  heading "Books"
+    StaticText "Books"
+contentinfo ""
+  StaticText "After"
+GETBYROLE navigation 1, main 1, contentinfo 1; headings ["H1 q46 Page","H2 Books"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q47 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <flt-semantics>q47 Medium
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q47 Medium"
+  banner ""
+  StaticText "q47 Medium"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q48 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">q48 Own heading
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q48 Own heading"
+  StaticText "q48 Own heading"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 q48 Own heading"]
+HEADER ELEMENTS 0
+ERRORS none
+
+S07WEB q49 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <flt-semantics>q49 Large
+          <flt-semantics role="group">
+            <flt-semantics-scroll-overflow>
+            <flt-semantics>Before
+AXTREE
+generic "q49 Large"
+  banner ""
+  StaticText "q49 Large"
+  group ""
+    StaticText "Before"
+GETBYROLE banner 1; headings []
+HEADER ELEMENTS 1
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <h2>q49 Large
+            <flt-semantics>
+          <flt-semantics role="group">
+            <flt-semantics-scroll-overflow>
+AFTER SCROLLING: AXTREE
+generic "q49 Large"
+  heading "q49 Large"
+    StaticText "q49 Large"
+  group ""
+ERRORS none
+
+S07WEB q50 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+            <flt-semantics>
+              <h1>q50 Large with level
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "q50 Large with level"
+  banner ""
+  heading "q50 Large with level"
+    StaticText "q50 Large with level"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings ["H1 q50 Large with level"]
+HEADER ELEMENTS 1
+ERRORS none
+
+S07WEB q51 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h1 aria-label="q51 Middle with level" tabindex="-1">
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "q51 Middle with level"
+  button "Change"
+    StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 Change"]
+HEADER ELEMENTS 0
+ERRORS none
+

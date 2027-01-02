@@ -1,0 +1,314 @@
+// S07 second probe: how a banner comes about (throwaway, never committed as
+// code; kept as docs/evidence/probes/s07/probe_banner.dart.txt). Every fixture
+// is a route of its own, /q01 to /q51, and a whole screen: a bar whose title
+// begins with the fixture's id, then "Before", the fixture if it is in the
+// body, and "After".
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) =>
+          screens[name]?.call() ??
+          const Scaffold(body: Center(child: Text('Probe start'))),
+    );
+  }
+}
+
+/// A container with the header flag.
+Widget banner(Widget child, {String? label, bool explicit = true}) => Semantics(
+  container: true,
+  explicitChildNodes: explicit,
+  header: true,
+  label: label,
+  child: child,
+);
+
+Widget mark(SemanticsRole role, Widget child, [String? label]) => Semantics(
+  container: true,
+  explicitChildNodes: true,
+  role: role,
+  label: label,
+  child: child,
+);
+
+Widget h1(String text) => Semantics(headingLevel: 1, child: Text(text));
+Widget h2(String text) => Semantics(headingLevel: 2, child: Text(text));
+Widget button(String text) => TextButton(onPressed: () {}, child: Text(text));
+Widget row(List<Widget> c) => Row(mainAxisSize: MainAxisSize.min, children: c);
+Widget col(List<Widget> c) => Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: c,
+);
+
+final action = IconButton(
+  tooltip: 'Account',
+  icon: const Icon(Icons.person),
+  onPressed: () {},
+);
+
+PreferredSizeWidget sized(Widget child) =>
+    PreferredSize(preferredSize: const Size.fromHeight(kToolbarHeight), child: child);
+
+Widget app(Widget title) => AppBar(title: title, actions: [action]);
+
+Widget screen(PreferredSizeWidget? bar, [Widget? inBody]) => Scaffold(
+  appBar: bar,
+  body: col([const Text('Before'), ?inBody, const Text('After')]),
+);
+
+/// A plain AppBar with its own level-1 heading, and the fixture in the body.
+Widget body(String title, Widget child) => screen(AppBar(title: h1(title)), child);
+
+Widget slivers(Widget bar) => Scaffold(
+  body: CustomScrollView(
+    slivers: [
+      bar,
+      const SliverToBoxAdapter(child: Text('Before')),
+      const SliverToBoxAdapter(child: Text('After')),
+    ],
+  ),
+);
+
+Widget cupertino(ObstructingPreferredSizeWidget bar) => CupertinoPageScaffold(
+  navigationBar: bar,
+  child: SafeArea(child: col([const Text('Before'), const Text('After')])),
+);
+
+Widget sectionRow() =>
+    Semantics(header: true, child: row([const Text('New books'), button('See all')]));
+
+final Map<String, Widget Function()> screens = {
+  // 1. A header container round an app bar with a title and a button.
+  'q01': () => screen(sized(banner(app(const Text('q01 Bar'))))),
+  'q02': () => screen(sized(banner(app(const Text('q02 Bar')), explicit: false))),
+  'q03': () => screen(sized(banner(app(const Text('q03 Bar')), label: 'Site'))),
+  'q04': () => screen(sized(banner(app(h1('q04 Bar'))))),
+  'q05': () => screen(
+    sized(
+      banner(
+        AppBar(title: h1('q05 Bar'), excludeHeaderSemantics: true, actions: [action]),
+      ),
+    ),
+  ),
+  // No app bar: the container alone round a text and a button.
+  'q06': () => body('q06 Body', banner(row([const Text('Site'), button('Account')]))),
+  'q07': () => body(
+    'q07 Body',
+    banner(row([const Text('Site'), button('Account')]), explicit: false),
+  ),
+  'q08': () => body('q08 Body', banner(const Text('Site'))),
+  'q09': () => body('q09 Body', banner(const Text('Site'), explicit: false)),
+  // 2. The same inside other landmarks. The route's own node is q01 to q09.
+  'q10': () => mark(SemanticsRole.main, screen(sized(banner(app(h1('q10 Bar')))))),
+  for (final (id, role, name) in const [
+    ('q11', SemanticsRole.main, null),
+    ('q12', SemanticsRole.region, 'Books'),
+    ('q13', SemanticsRole.complementary, null),
+    ('q14', SemanticsRole.navigation, null),
+    ('q15', SemanticsRole.contentInfo, null),
+    ('q16', SemanticsRole.form, 'Ask us'),
+  ])
+    id: () => body(
+      '$id Body',
+      mark(role, banner(row([const Text('Site'), button('Account')])), name),
+    ),
+  // 3. Bars as they come. Material.
+  'q17': () => screen(AppBar(title: const Text('q17 Plain'))),
+  'q18': () => screen(
+    AppBar(title: row([const Text('q18 Text and button'), button('Change')])),
+  ),
+  'q19': () => screen(
+    AppBar(title: col([const Text('q19 Two texts'), const Text('Subtitle')])),
+  ),
+  'q20': () => screen(AppBar(title: button('q20 Button title'))),
+  'q21': () => screen(
+    AppBar(title: row([h1('q21 Heading and button'), button('Change')])),
+  ),
+  'q22': () => screen(
+    AppBar(
+      title: row([const Text('q22 Excluded'), button('Change')]),
+      excludeHeaderSemantics: true,
+    ),
+  ),
+  'q23': () => screen(
+    AppBar(
+      title: Semantics(
+        headingLevel: 1,
+        child: row([const Text('q23 Level round both'), button('Change')]),
+      ),
+    ),
+  ),
+  'q24': () => slivers(const SliverAppBar(title: Text('q24 Sliver'))),
+  'q25': () => slivers(
+    SliverAppBar(title: row([const Text('q25 Sliver'), button('Change')])),
+  ),
+  'q26': () => slivers(
+    const SliverAppBar(
+      expandedHeight: 160,
+      flexibleSpace: FlexibleSpaceBar(title: Text('q26 Flexible')),
+    ),
+  ),
+  'q27': () => slivers(
+    SliverAppBar(
+      expandedHeight: 160,
+      flexibleSpace: FlexibleSpaceBar(
+        title: row([const Text('q27 Flexible'), button('Change')]),
+      ),
+    ),
+  ),
+  'q28': () => slivers(
+    SliverAppBar(
+      expandedHeight: 160,
+      flexibleSpace: FlexibleSpaceBar(
+        title: const Text('q28 Flexible'),
+        background: Semantics(
+          image: true,
+          label: 'A shelf of books',
+          child: const ColoredBox(color: Colors.teal),
+        ),
+      ),
+    ),
+  ),
+  'q29': () => slivers(const SliverAppBar.large(title: Text('q29 Large'))),
+  // Cupertino.
+  'q30': () => cupertino(const CupertinoNavigationBar(middle: Text('q30 Middle'))),
+  'q31': () => cupertino(
+    CupertinoNavigationBar(
+      middle: row([const Text('q31 Middle'), button('Change')]),
+    ),
+  ),
+  'q32': () => cupertino(
+    CupertinoNavigationBar(
+      middle: col([const Text('q32 Middle'), const Text('Subtitle')]),
+    ),
+  ),
+  'q33': () => cupertino(
+    const CupertinoNavigationBar.large(largeTitle: Text('q33 Large')),
+  ),
+  'q34': () => cupertino(
+    CupertinoNavigationBar.large(
+      largeTitle: row([const Text('q34 Large'), button('Change')]),
+    ),
+  ),
+  'q35': () => slivers(
+    const CupertinoSliverNavigationBar(largeTitle: Text('q35 Sliver')),
+  ),
+  'q36': () => slivers(
+    CupertinoSliverNavigationBar(
+      largeTitle: row([const Text('q36 Sliver'), button('Change')]),
+    ),
+  ),
+  // `header: true` in the page's content: a section's title with a button.
+  'q37': () => body('q37 Body', sectionRow()),
+  'q38': () => body('q38 Body', mark(SemanticsRole.main, sectionRow())),
+  // The same with a level on the text alone, and with the flag on the text.
+  'q39': () => body(
+    'q39 Body',
+    row([
+      Semantics(header: true, child: const Text('New books')),
+      button('See all'),
+    ]),
+  ),
+  // 5. The pickers, in a dialog.
+  'q40': () => Opened('q40 Date input', (c) => showDatePicker(
+    context: c, firstDate: DateTime(2026), lastDate: DateTime(2028),
+    initialDate: DateTime(2027, 1, 2),
+    initialEntryMode: DatePickerEntryMode.input)),
+  'q41': () => Opened('q41 Date calendar', (c) => showDatePicker(
+    context: c, firstDate: DateTime(2026), lastDate: DateTime(2028),
+    initialDate: DateTime(2027, 1, 2))),
+  'q42': () => Opened('q42 Time dial', (c) => showTimePicker(
+    context: c, initialTime: const TimeOfDay(hour: 9, minute: 0))),
+  'q43': () => Opened('q43 Time input', (c) => showTimePicker(
+    context: c, initialTime: const TimeOfDay(hour: 9, minute: 0),
+    initialEntryMode: TimePickerEntryMode.input)),
+  'q44': () => Opened('q44 Date range input', (c) => showDateRangePicker(
+    context: c, firstDate: DateTime(2026), lastDate: DateTime(2028),
+    initialEntryMode: DatePickerEntryMode.input)),
+  // The page S07 would show: a header round the bar, main and the rest.
+  'q45': () => Scaffold(
+    appBar: sized(banner(app(h1('q45 Page')))),
+    body: col([
+      mark(SemanticsRole.navigation, button('Events')),
+      mark(SemanticsRole.main, col([const Text('Before'), h2('Books')])),
+      mark(SemanticsRole.contentInfo, const Text('After')),
+    ]),
+  ),
+  // The same page with the bar in no container.
+  'q46': () => Scaffold(
+    appBar: sized(app(h1('q46 Page'))),
+    body: col([
+      mark(SemanticsRole.navigation, button('Events')),
+      mark(SemanticsRole.main, col([const Text('Before'), h2('Books')])),
+      mark(SemanticsRole.contentInfo, const Text('After')),
+    ]),
+  ),
+  'q47': () => slivers(const SliverAppBar.medium(title: Text('q47 Medium'))),
+  // A compound title whose text alone is the heading.
+  'q48': () => screen(
+    AppBar(
+      title: row([h1('q48 Own heading'), button('Change')]),
+      excludeHeaderSemantics: true,
+    ),
+  ),
+  // The large title and a Cupertino title with a level of their own.
+  'q50': () => slivers(SliverAppBar.large(title: h1('q50 Large with level'))),
+  'q51': () => cupertino(
+    CupertinoNavigationBar(
+      middle: row([h1('q51 Middle with level'), button('Change')]),
+    ),
+  ),
+  // q29 with enough under it to scroll its bar together.
+  'q49': () => Scaffold(
+    body: CustomScrollView(
+      slivers: [
+        const SliverAppBar.large(title: Text('q49 Large')),
+        SliverToBoxAdapter(
+          child: col([
+            const Text('Before'),
+            const SizedBox(height: 2000),
+            const Text('After'),
+          ]),
+        ),
+      ],
+    ),
+  ),
+};
+
+/// Opens [open] as soon as the page is there.
+class Opened extends StatefulWidget {
+  const Opened(this.title, this.open, {super.key});
+  final String title;
+  final void Function(BuildContext) open;
+  @override
+  State<Opened> createState() => _OpenedState();
+}
+
+class _OpenedState extends State<Opened> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.open(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => body(widget.title, const SizedBox());
+}
