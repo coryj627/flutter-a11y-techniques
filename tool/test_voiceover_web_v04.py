@@ -82,6 +82,7 @@ class WhatEachRowMayHave(unittest.TestCase):
             others = {hint_of(s, r) for s, r, _ in self.each()} - {hint_of(slug, row)}
             for hint in [*false, *others]:
                 cases += [[slug, row, [own, hint], "wrong"], [slug, row, [f"{own} {hint}"], "wrong"],
+                          [slug, row, [f"{hint} {own}"], "wrong"],
                           [slug, row, [own, hint_of(slug, row), hint], "wrong"],
                           # Before the row's own words it can be the row before's.
                           [slug, row, [hint, own], "right"]]

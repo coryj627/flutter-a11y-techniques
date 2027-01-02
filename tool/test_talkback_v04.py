@@ -23,13 +23,21 @@ def recorded():
         return {m[1]: m[2].split(" / ") for m in re.finditer(r"^\| `(v04-[a-z-]+)` \| (.*?) \|$", f.read(), re.M)}
 
 
+def log_of(speech):
+    """shared.log_for(speech), with each shared.Cut in it cut off."""
+    log = shared.log_for(speech)
+    for f in {f for fragments in speech.values() for f in fragments if isinstance(f, shared.Cut)}:
+        log = log.replace(f'text="{f}", utteranceId=x', f'text="{f}')
+    return log
+
+
 class V04Rows(unittest.TestCase):
     walker = shared.StrictWalks.walker
     OK = shared.StrictWalks.OK
 
     def verdicts(self, *speeches):
         """The verdict on each walk made, where these are what the walks would hear."""
-        return [t.verdict for t in tb.walk_strictly("v04-", self.walker([shared.log_for(s) for s in speeches]))]
+        return [t.verdict for t in tb.walk_strictly("v04-", self.walker([log_of(s) for s in speeches]))]
 
     def test_every_row_is_a_whole_static_one_and_what_was_recorded_is_right(self):
         self.assertIn("V04", tb.STRICT)
@@ -54,6 +62,29 @@ class V04Rows(unittest.TestCase):
         first, *rest = ROWS
         self.assertEqual(self.verdicts({i: right[i] for i in rest}, {**right, first: right[first] + [HINT]}, right),
                          ["incomplete", "wrong"])
+
+    def test_a_hint_that_was_cut_off_is_wrong_too_and_no_right_walk_after_it_mends_it(self):
+        right = recorded()
+        for ident in ROWS:
+            for start in ("Double-tap to", "Double-tap", "Double"):
+                with self.subTest(ident=ident, start=start):
+                    spoken = {**right, ident: right[ident] + [shared.Cut(start)]}
+                    self.assertEqual(self.verdicts(spoken, right), ["wrong"])
+                    self.assertEqual(self.walks, 1)
+
+    def test_a_rows_own_words_cut_off_are_still_walked_again(self):
+        right = recorded()
+        for ident in ROWS:
+            with self.subTest(ident=ident):
+                spoken = {**right, ident: right[ident][:-1] + [shared.Cut(right[ident][-1][:3])]}
+                self.assertEqual(self.verdicts(spoken, right), ["incomplete", "right"])
+
+    def test_the_hint_is_known_with_other_spaces_in_it(self):
+        right = recorded()
+        for ident in ROWS:
+            for hint in ("Double-tap  to activate", " Double-tap to   activate "):
+                with self.subTest(ident=ident, hint=hint):
+                    self.assertEqual(self.verdicts({**right, ident: right[ident] + [hint]}, right), ["wrong"])
 
     def test_the_rows_are_not_each_others(self):
         right = recorded()

@@ -24,6 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -38,7 +39,10 @@ private const val INVERSION_KEY = "secure accessibility_display_inversion_enable
  * A setting of the device: the shell command that reads it, every answer that
  * can be put back, and the command that sets it to one of them.
  */
-private class DeviceSetting(val name: String, val read: String, val values: Set<String>, val write: (String) -> String)
+private class DeviceSetting(val name: String, val read: String, val values: Set<String>, val write: (String) -> String) {
+    /** What the names of its marker files begin with ([V04InvertedColoursTest]). */
+    val family = "v04-put-back-$name-"
+}
 
 private val INVERSION = DeviceSetting("inversion", "settings get $INVERSION_KEY", setOf("null", "0", "1")) {
     if (it == "null") "settings delete $INVERSION_KEY" else "settings put $INVERSION_KEY $it"
@@ -105,16 +109,14 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
      * times at most. The marker is taken away, by whoever put the setting
      * back, only after the setting was read and found right; that ends the
      * watcher. A marker that no watcher has any more, since the device was
-     * restarted or the watcher gave up, is the next call's ([takeOver]).
+     * restarted or the watcher gave up, is the next test's
+     * ([putBackWhatAnEarlierTestLeft]).
      */
     private fun kept(setting: DeviceSetting, body: () -> Unit) {
-        val family = "v04-put-back-${setting.name}-"
-        takeOver(setting, family)
-
         val original = shell(setting.read)
         assertTrue("${setting.name} reads \"$original\", which cannot be put back", original in setting.values)
         val putBack = setting.write(original)
-        val id = "$family${android.os.Process.myPid()}-${System.nanoTime()}"
+        val id = "${setting.family}${android.os.Process.myPid()}-${System.nanoTime()}"
         val marker = "$MARKERS/$id"
         val script = File(inst.targetContext.getExternalFilesDir(null), "$id.sh")
         script.writeText(
@@ -133,7 +135,7 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
         automation.executeShellCommand("setsid sh $script").close()
         // Nothing is changed before the watcher is there and its marker is
         // whole and on the disk: takeOver counts on it.
-        assertTrue("the watcher of ${setting.name} started", waitUpTo(10_000) { id in markers(family) && shell("cat $marker") == original })
+        assertTrue("the watcher of ${setting.name} started", waitUpTo(10_000) { id in markers(setting.family) && shell("cat $marker") == original })
         shell("fsync $marker")
         script.delete()
 
@@ -161,6 +163,15 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
         }
     }
 
+    /**
+     * Before every test, for both settings and not only for the one it uses:
+     * a device left dark would fail a test that never looks at night mode.
+     */
+    @Before
+    fun putBackWhatAnEarlierTestLeft() {
+        for (setting in listOf(INVERSION, NIGHT)) takeOver(setting)
+    }
+
     /** The markers whose names begin with [family], the oldest first. */
     private fun markers(family: String) = shell("ls -tr $MARKERS").lines().filter { it.startsWith(family) }
 
@@ -179,7 +190,8 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
      * changed anything (kept), so it says nothing. Anything else in one was
      * not written here: the test fails and leaves it to a person.
      */
-    private fun takeOver(setting: DeviceSetting, family: String) {
+    private fun takeOver(setting: DeviceSetting) {
+        val family = setting.family
         assertTrue("a watcher of an earlier call is still there", waitUpTo(120_000) { shell("pgrep -f $family").isEmpty() })
         val orphans = markers(family)
         if (orphans.isEmpty()) return

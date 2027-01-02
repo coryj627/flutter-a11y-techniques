@@ -60,8 +60,10 @@ read others as well, and took the unchanged quarter for a slow redraw.
   the next test takes over: after a restart (not a real one: the watcher and
   the app were ended, and the marker and the setting left), after a watcher
   that used up its tries (not run for its sixty tries: the marker was written
-  by the script), two markers, an empty one, and night mode's. The setting was
-  as before each time. Until that next test nothing puts it back. A marker
+  by the script), two markers, an empty one, and night mode's, before a test
+  that uses night mode and before one that does not: every test puts both
+  settings back first. The setting was as before each time. Until that next
+  test nothing puts it back. A marker
   with a value the setting cannot have fails the test, which changes nothing.
   And a watcher that is alive and slow, made by the script: the test waits for
   it, twelve seconds, and leaves its marker alone.

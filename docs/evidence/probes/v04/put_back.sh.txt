@@ -70,4 +70,7 @@ printf "sleep 12; settings delete secure $K; rm $L\n" | adb shell "cat > $L.sh"
 adb shell "sh $L.sh" </dev/null >/dev/null 2>&1 & sleep 1
 adb shell mv $L.sh $M/v04-probe.sh; state "before"; start "$TWO"
 while kill -0 $W 2>/dev/null; do state "while it runs"; sleep 1; done | uniq -c
-result; state "after"; adb shell rm $M/v04-probe.sh
+result; state "after"; adb shell rm $M/v04-probe.sh; put null
+
+echo "12. Night mode, left dark with no watcher, and the next test is one that does not use it"
+adb shell cmd uimode night yes; mark night-1-1 'Night mode: no\n'; echo "   $(night)"; state "before"; start "$TWO"; result; echo "   $(night)"; state "after"

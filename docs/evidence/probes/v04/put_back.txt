@@ -3,12 +3,11 @@ Success
 Success
 1. Two tests, one after the other, in one run
    while they run: setting null, markers [], watchers 0
-   while they run: setting 0, markers [inversion-30973-26335673428932 ], watchers 1
-   while they run: setting null, markers [], watchers 1
+   while they run: setting 0, markers [inversion-5874-28650684409911 ], watchers 1
+   while they run: setting 1, markers [inversion-5874-28650684409911 ], watchers 1
+   while they run: setting 0, markers [inversion-5874-28650684409911 ], watchers 1
    while they run: setting null, markers [], watchers 0
-   while they run: setting 0, markers [inversion-30973-26342007929977 ], watchers 1
-   while they run: setting 1, markers [inversion-30973-26342007929977 ], watchers 1
-   while they run: setting 0, markers [inversion-30973-26342007929977 ], watchers 1
+   while they run: setting 0, markers [inversion-5874-28657073789373 ], watchers 1
    while they run: setting null, markers [], watchers 1
    while they run: setting null, markers [], watchers 0
    result: OK (2 tests)
@@ -17,13 +16,13 @@ Success
    result: OK (1 test)
    after: setting 0, markers [], watchers 0
 3. The app stopped by force with the setting on, and the next test started at once
-   before the stop: setting 1, markers [inversion-31905-26356411496234 ], watchers 1
+   before the stop: setting 1, markers [inversion-6809-28672430926838 ], watchers 1
    result: dev.fluttera11y.flutter_a11y_techniques.V04InvertedColoursTest:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
-   the next test started: setting 1, markers [inversion-31905-26356411496234 ], watchers 1
+   the next test started: setting 1, markers [inversion-6809-28672430926838 ], watchers 1
    result: OK (1 test)
    after: setting null, markers [], watchers 0
 4. Stopped by force with the setting on, and the app and its files removed at once
-   before the stop: setting 1, markers [inversion-1892-26367275832781 ], watchers 1
+   before the stop: setting 1, markers [inversion-8243-28683507196135 ], watchers 1
 Success
    1 s later: setting null, markers [], watchers 0
    2 s later: setting null, markers [], watchers 0
@@ -32,9 +31,9 @@ Success
 Success
 Success
 5. As after a restart: the watcher ended, then the app, with the setting on. The next test takes the marker over
-   before: setting 1, markers [inversion-4239-26375925869993 ], watchers 1
+   before: setting 1, markers [inversion-9568-28692342265806 ], watchers 1
    result: dev.fluttera11y.flutter_a11y_techniques.V04InvertedColoursTest:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
-   5 s later, nobody puts it back: setting 1, markers [inversion-4239-26375925869993 ], watchers 0
+   5 s later, nobody puts it back: setting 1, markers [inversion-9568-28692342265806 ], watchers 0
    result: OK (1 test)
    after: setting null, markers [], watchers 0
 6. As after a watcher that used up its tries, where the setting was 0 before
@@ -63,11 +62,18 @@ Night mode: yes
 11. A watcher that is still alive, twelve seconds slow: the next test waits for it and leaves its marker alone
    before: setting 1, markers [inversion-1-1 ], watchers 1
   11    while it runs: setting 1, markers [inversion-1-1 ], watchers 1
-   2    while it runs: setting 0, markers [inversion-7515-26443629374525 ], watchers 1
-   1    while it runs: setting 1, markers [inversion-7515-26443629374525 ], watchers 1
-   1    while it runs: setting 0, markers [inversion-7515-26443629374525 ], watchers 1
+   3    while it runs: setting 0, markers [inversion-12690-28760162196963 ], watchers 1
+   1    while it runs: setting 1, markers [inversion-12690-28760162196963 ], watchers 1
+   1    while it runs: setting null, markers [], watchers 1
    1    while it runs: setting null, markers [], watchers 0
    result: OK (1 test)
+   after: setting null, markers [], watchers 0
+12. Night mode, left dark with no watcher, and the next test is one that does not use it
+Night mode: yes
+   Night mode: yes
+   before: setting null, markers [night-1-1 ], watchers 0
+   result: OK (1 test)
+   Night mode: no
    after: setting null, markers [], watchers 0
    Night mode: no
    at the end: setting null, markers [], watchers 0
