@@ -43,8 +43,16 @@ def node(script):
 EXPECTED = node("console.log(JSON.stringify(w.EXPECTED));") if NODE else {}
 
 
+def before(slug, row):
+    """The row before this one, or None for the first, which comes after Back."""
+    rows = list(EXPECTED[slug])
+    return rows[rows.index(row) - 1] if row != rows[0] else None
+
+
 def hint_of(row):
-    """The hint VoiceOver gives on this row's stop, written out by hand."""
+    """The hint VoiceOver gives on this row's stop, written out by hand; None is Back."""
+    if row is None:
+        return BUTTON_HINT
     role = {"title": "a heading level 1", "example": "a heading level 2"}.get(row, "a selectable text")
     return f"You are currently on {role}{IN_WEB}"
 
@@ -63,7 +71,8 @@ class WhatEachRowMayHave(unittest.TestCase):
         cases = []
         for slug, row, own in self.each():
             cases += [[slug, row, p, "right"] for p in ([own], [own, hint_of(row)], [f"{own} {hint_of(row)}"],
-                                                        [own, NOTIFICATION], [TEXT_HINT, own], [BUTTON_HINT, own])]
+                                                        [own, NOTIFICATION], [hint_of(before(slug, row)), own],
+                                                        [hint_of(row), own])]
             cases += [[slug, row, p, "wrong"] for p in ([], [own, own], [own + " button"], [own, "Back button"], [BAD, own])]
             cases += [[slug, row, p, "incomplete"] for p in ([hint_of(row)], [NOTIFICATION])]
         self.assert_verdicts(cases)
@@ -82,9 +91,12 @@ class WhatEachRowMayHave(unittest.TestCase):
             for hint in [*false, *others]:
                 cases += [[slug, row, [own, hint], "wrong"], [slug, row, [f"{own} {hint}"], "wrong"],
                           [slug, row, [f"{hint} {own}"], "wrong"],
-                          [slug, row, [own, hint_of(row), hint], "wrong"],
-                          # Before the row's own words it can be the row before's.
-                          [slug, row, [hint, own], "right"]]
+                          [slug, row, [own, hint_of(row), hint], "wrong"]]
+                # Before the row's own words it can be the stop before's, and no other's.
+                late = hint == hint_of(before(slug, row)) or before(slug, row) is None and hint in (
+                    CLICK, "You are currently on a button.")
+                cases += [[slug, row, [hint, own], "right" if late else "wrong"],
+                          [slug, row, [hint], "incomplete" if late else "wrong"]]
             for hint in ("To exit this web area, press Control-Option-Shift-Up Arrow.",
                          "Press Control-Option-Command-Slash to bring up the more content menu."):
                 cases.append([slug, row, [own, hint], "right"])
@@ -210,10 +222,19 @@ class TheWalk(WalkCase):
                 self.assertEqual(len(got["own"]), len(rows))
                 self.assert_passes(got["lines"])
 
+    def test_the_hint_of_the_stop_before_can_come_first(self):
+        for row, late in (("title", BUTTON_HINT), ("text", hint_of("example"))):
+            with self.subTest(row=row):
+                got = walk(says={row: [[late, 100], [EXPECTED["good-words"][row], 600]]})
+                self.assertEqual(set(got["verdicts"].values()), {"right"})
+                self.assert_passes(got["lines"])
+
     def test_a_row_with_other_words_or_none_is_wrong_and_the_rest_right(self):
         for says in ([["$20 $15", 100]], [[OWN, 100], ["Back button", 2900]], [],
                      [[OWN, 100], [BUTTON_HINT, 1500]], [[OWN, 100], ["Back button", 3500]],
-                     [[OWN, 100], [BUTTON_HINT, 3500]]):
+                     [[OWN, 100], [BUTTON_HINT, 3500]],
+                     # Neither this text nor the heading before it is a button.
+                     [[BUTTON_HINT, 100], [OWN, 600]]):
             with self.subTest(says=says):
                 got = walk(says={"text": says})
                 self.assertEqual({r: v for r, v in got["verdicts"].items() if v != "right"}, {"text": "wrong"})

@@ -50,19 +50,20 @@ export const EXPECTED = {
 export const ALL = Object.keys(EXPECTED);
 export const rowsOf = (slug) => Object.keys(EXPECTED[slug]);
 
+/** What VoiceOver says of Back, where the cursor is before the first row. */
+const BACK = 'Back button';
+
 /**
- * Whether the hint `sentence` is true of `row` of `slug`. What the stop is
- * comes from the row's own phrase: a heading or a text. Nothing here is a
- * button or has a place in a set. The page below its title is in a group with
- * no name (the web spec checks that). The roles are those recorded on such
- * stops: "heading level 1" and "selectable text" (I16). The keys a hint names
- * are not judged, nor the sentence "Press ... to bring up the more content
- * menu.", which says nothing of the stop.
+ * Whether the hint `sentence` is true of a stop: its whole speech `phrase`,
+ * and the kinds of element `around` it. What the stop is comes from its
+ * phrase: a heading, Back, or a text. No row is a button or has a place in a
+ * set. The roles are those recorded on such stops: "heading level 1" and
+ * "selectable text" (I16). The keys a hint names are not judged, nor the
+ * sentence "Press ... to bring up the more content menu.", which says nothing
+ * of the stop.
  */
-function fits(slug, row, sentence) {
-  const phrase = EXPECTED[slug][row];
-  const role = /^heading level \d/.exec(phrase)?.[0] ?? 'selectable text';
-  const around = row === 'title' ? [] : ['group'];
+function fitsStop([phrase, around], sentence) {
+  const role = /^heading level \d/.exec(phrase)?.[0] ?? (phrase === BACK ? 'button' : 'selectable text');
   const at = /^You are currently (?:on|in) an? (.+?)\.?$/.exec(sentence)?.[1];
   if (at !== undefined) {
     const [stop, inside] = at.split(', inside of ');
@@ -70,20 +71,35 @@ function fits(slug, row, sentence) {
   }
   const action = /^To (.+?), press /.exec(sentence)?.[1];
   if (action === undefined) return true;
+  if (action === 'click this button') return phrase === BACK;
   const [, verb, target] = /^(exit|interact with items in) this (.+)$/.exec(action) ?? [];
   return (verb === 'exit' && target === 'web area') || (verb !== undefined && around.includes(target));
 }
 
+/** A row's stop. The page below its title is in a group with no name (the web spec checks that). */
+const stopOf = (slug, row) => [EXPECTED[slug][row], row === 'title' ? [] : ['group']];
+const fits = (slug, row, sentence) => fitsStop(stopOf(slug, row), sentence);
+
+/** Whether `sentence` is true of the stop before `row`, whose hint can come late. */
+function fitsBefore(slug, row, sentence) {
+  const rows = rowsOf(slug);
+  const at = rows.indexOf(row);
+  return fitsStop(at === 0 ? [BACK, []] : stopOf(slug, rows[at - 1]), sentence);
+}
+
 /**
- * The first hint sentence in `phrases` that is not true of the row, or null:
- * in the phrase that has the row's own words, before them or after, and in any
- * later one. One in an earlier phrase can be the row before's.
+ * The first hint sentence in `phrases` that cannot be right, or null. In the
+ * phrase that has the row's own words, before them or after, and in any later
+ * one, a hint must be true of the row. One in an earlier phrase can be the
+ * stop before's, so it must be true of the row or of that stop (Codex, round 1
+ * of S19; no recording has had a hint there).
  */
 function strayHint(slug, row, phrases) {
   let own = false;
   for (const phrase of phrases.filter((p) => !isNotification(p))) {
     own ||= speech(phrase) !== '';
-    const stray = own && HINT_SENTENCES.flatMap((re) => phrase.match(re) ?? []).find((sentence) => !fits(slug, row, sentence));
+    const stray = HINT_SENTENCES.flatMap((re) => phrase.match(re) ?? [])
+      .find((sentence) => !fits(slug, row, sentence) && (own || !fitsBefore(slug, row, sentence)));
     if (stray) return stray;
   }
   return null;
@@ -108,7 +124,7 @@ function finalWrong(slug, row, phrases) {
   const clean = heardOf(unmixed);
   if (clean.length > 1 || clean.some((p) => p !== expected)) return wrong(`expected "${expected}"`);
   const hint = strayHint(slug, row, unmixed);
-  return hint ? wrong(`after the row's own words, a hint that is not true of it: "${hint}"`) : null;
+  return hint ? wrong(`a hint that is not true of this stop, nor one said late of the stop before: "${hint}"`) : null;
 }
 
 /** The verdict on a row that has not closed: what is missing may still come. */
