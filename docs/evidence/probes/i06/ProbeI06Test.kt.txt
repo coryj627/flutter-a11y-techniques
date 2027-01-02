@@ -1,0 +1,103 @@
+// I06 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i06/ProbeI06Test.kt.txt). Runs against lib/probe.dart.
+// tree(): every node that can be clicked or held or that has the fixture's
+// name, with the labels of its two actions; then after a click, a long
+// click, and a second click.
+// talkBack(): TalkBack on the control, after a click with its focus kept
+// there, and read again after focus was on the count.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeI06Test : TechniqueTest("I06") {
+    private val ids = (1..29).map { "p%02d".format(it) }
+
+    private fun log(s: String) = Log.i("I06PROBE", s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-count" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun label(n: AccessibilityNodeInfo, id: Int): String =
+        n.actionList.firstOrNull { it.id == id }?.let { it.label?.let { l -> "\"$l\"" } ?: "no label" } ?: "no action"
+
+    private fun describe(n: AccessibilityNodeInfo) =
+        "${n.type()} desc=\"${n.name().replace("\n", "\\n")}\" tooltip=\"${n.tooltipText ?: ""}\" " +
+            "click=${label(n, AccessibilityNodeInfo.ACTION_CLICK)} long=${label(n, AccessibilityNodeInfo.ACTION_LONG_CLICK)}"
+
+    private fun acts(n: AccessibilityNodeInfo) = n.isClickable || n.isLongClickable
+
+    private fun control(id: String): AccessibilityNodeInfo =
+        all().firstOrNull { acts(it) }
+            ?: all().first { it.name().contains("Control $id") }
+
+    private fun counted(id: String) = nodeInAnyWindow("$id-count").name()
+
+    private fun state(id: String, what: String) {
+        val nodes = all().filter { acts(it) || it.name().contains("Control $id") || label(it, AccessibilityNodeInfo.ACTION_CLICK) != "no action" }
+        log("$id $what: ${nodes.joinToString(" | ") { describe(it) }}; nodes=${all().size}; ${counted(id)}")
+    }
+
+    @Test
+    fun tree() = tree(ids)
+
+    /** Added after the first run: what taking a label away leaves. */
+    @Test
+    fun taken() = tree(listOf("p14", "p30", "p31"))
+
+    private fun tree(ids: List<String>) {
+        for (id in ids) {
+            launch(id)
+            state(id, "start")
+            for ((what, action) in listOf("click" to AccessibilityNodeInfo.ACTION_CLICK,
+                    "hold" to AccessibilityNodeInfo.ACTION_LONG_CLICK, "click2" to AccessibilityNodeInfo.ACTION_CLICK)) {
+                val done = control(id).performAction(action)
+                Thread.sleep(2_000)
+                if (anyWindowHas { it.viewIdResourceName == "$id-count" }) state(id, "$what performed=$done")
+                else { log("$id $what performed=$done: another route is open"); break }
+            }
+        }
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        fun mark(marker: String) = Log.i(talkBackTag, "FOCUS $marker")
+        for (id in ids + "p30") {
+            if (id in listOf("p04", "p06", "p15", "p17", "p22", "p24", "p26", "p29")) continue
+            launch(id)
+            Thread.sleep(5_000)
+            mark("$id-control")
+            talkBackFocus(id) { control(id) }
+            Thread.sleep(8_000)
+            if (id in listOf("p10", "p11", "p12", "p13", "p14", "p22", "p25", "p26")) {
+                mark("$id-clicked")
+                control(id).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                Thread.sleep(6_000)
+                mark("$id-count")
+                talkBackFocus("$id count") { nodeInAnyWindow("$id-count") }
+                Thread.sleep(4_000)
+                mark("$id-again")
+                talkBackFocus(id) { control(id) }
+                Thread.sleep(8_000)
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+}

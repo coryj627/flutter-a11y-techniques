@@ -7,7 +7,8 @@ A hint is a short sentence, apart from a control's name, that says what
 using the control will do. This spec covers when to give one, how to word
 it, and where Flutter puts it on each platform. A control's name is
 [S01 Accessible names](S01-accessible-names.md). The label of a tap action
-(`onTapHint`, "double-tap to add to favorites") is I06 Action labels.
+(`onTapHint`, "double-tap to add to favorites") is
+[I06 Action labels](I06-action-labels.md).
 Instructions for a form field, which are more than a hint, are F02 Input
 instructions; one field appears here because the source has one. Tooltips
 are C12.
@@ -184,6 +185,6 @@ The probe that came first is in [evidence/probes/s15](../evidence/probes/s15/).
 
 **Not done yet.** Turning hints off (VoiceOver's setting on iOS, and
 verbosity settings elsewhere) was not tested on any platform. Which
-elements a TalkBack swipe stops on is not tested. `onTapHint` is left to
-I06, `helperText` and field instructions to F02, tooltips to C12, and the
+elements a TalkBack swipe stops on is not tested. `onTapHint` is
+[I06](I06-action-labels.md)'s. `helperText` and field instructions are left to F02, tooltips to C12, and the
 secure-field role on iOS to F01's follow-up.

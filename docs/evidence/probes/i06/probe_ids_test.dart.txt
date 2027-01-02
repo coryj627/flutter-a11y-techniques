@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final merged in [false, true]) {
+    for (final keep in [false, true]) {
+      testWidgets('ids merged=$merged keep=$keep', (tester) async {
+        final handle = tester.ensureSemantics();
+        Future<void> show(bool on) => tester.pumpWidget(MaterialApp(home: Material(child: () {
+          final w = Semantics(
+            onTapHint: on && !keep ? null : 'resume',
+            onLongPressHint: on ? null : 'hold',
+            child: ListTile(title: const Text('T'), subtitle: Text(on ? 'Running' : 'Paused'), onTap: () {}, onLongPress: () {}),
+          );
+          return merged ? MergeSemantics(child: w) : w;
+        }())));
+        String read() {
+          final n = find.semantics.byAction(SemanticsAction.tap).evaluate().single;
+          return '${n.id} ${n.getSemanticsData().label.replaceAll('\n', ' ')} ${n.getSemanticsData().customSemanticsActionIds}';
+        }
+        await show(false);
+        final a = read();
+        await show(true);
+        final b = read();
+        await show(false);
+        debugPrint('I06IDS merged=$merged keepsTap=$keep | $a | $b | ${read()}');
+        handle.dispose();
+      });
+    }
+  }
+}

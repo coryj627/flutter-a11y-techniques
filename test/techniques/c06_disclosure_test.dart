@@ -592,8 +592,8 @@ void main() {
       expect(open.hint, isEmpty);
       expect(open.value, isEmpty);
       expect(open.label, disclosureTitle);
-      // In the widget tests the tap hint follows the state; on Android it
-      // was seen not to (FL-280, the Android tests).
+      // The framework's node has the new tap hint; it is not sent to
+      // Android (FL-280, I06's widget tests and the Android tests).
       expect(_tapHints(open), ['Collapse']);
       expect(_reading(tester), [disclosureTitle, panelText, panelAction]);
       handle.dispose();

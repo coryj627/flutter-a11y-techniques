@@ -1,0 +1,19 @@
+"""What TalkBack said by itself as each fixture opened: it put its focus on
+the control before the walk's first marker, so most "-control" rows of
+android-talkback.md are empty. Reads the same run's log:
+
+  python3 opening_speech.py.txt <logcat> > android-talkback-opening.md
+"""
+import re
+import sys
+
+print("| Fixture | TalkBack spoke as it opened, up to the marker on its control |\n| --- | --- |")
+said = []
+for line in open(sys.argv[1], errors="replace"):
+    marker = re.search(r"I06TB\s*: (FOCUS|END) (p\d\d)(\S*)", line)
+    if marker and marker.group(3) == "-control":
+        print(f"| `{marker.group(2)}` | {' / '.join(said) or '(nothing)'} |")
+    if marker:
+        said = []
+    for text in re.findall(r'Speaking fragment text="(.*?)(?:", utteranceId|$)', line):
+        said.append(text.strip())

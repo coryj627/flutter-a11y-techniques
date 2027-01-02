@@ -8,7 +8,8 @@ covers how a custom control says its value, and what Flutter can and cannot
 do about the wording of a standard control's state. Which role a control
 has, and the on/off state that comes with the switch role, is
 [S13 Roles and traits](S13-roles-and-traits.md). The label on a tap action
-("double-tap to activate alarm") is I06 Action labels. Sliders, progress
+("double-tap to activate alarm") is
+[I06 Action labels](I06-action-labels.md). Sliders, progress
 indicators, and steppers have entries of their own (F10, and the progress
 entry); they appear here only as far as their value text goes.
 
@@ -54,7 +55,8 @@ applies.
 R6 cannot be met in Flutter 3.47.5 for a switch or a checkbox
 ([FL-036](../flutter-limitations.md#fl-036)). It can for a slider, whose
 value text is `semanticFormatterCallback` (`good-slider-format`). The second
-half of the Android View document, the label of the click action, is I06.
+half of the Android View document, the label of the click action, is
+[I06](I06-action-labels.md).
 
 Flutter references for the mechanisms used:
 
@@ -188,5 +190,5 @@ The probe that came first is in [evidence/probes/s14](../evidence/probes/s14/).
 **Not done yet.** VoiceOver's own adjust
 gesture was not sent on iOS (the test API has no command for it); the iOS
 tests change the rating by touch. Which elements a TalkBack swipe stops on
-is not tested. The label of a tap action is left to I06, and a slider's
-name on the web to F10.
+is not tested. The label of a tap action is
+[I06](I06-action-labels.md)'s, and a slider's name on the web is left to F10.

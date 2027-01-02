@@ -1,0 +1,115 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p01 start: android.widget.Button desc="Control p01" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p01 click performed=true: android.widget.Button desc="Control p01" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p01 hold performed=true: android.widget.Button desc="Control p01" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p01 click2 performed=true: android.widget.Button desc="Control p01" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p02 start: android.widget.Button desc="Control p02" tooltip="" click=no label long=no label; nodes=11; taps: 0, holds: 0
+p02 click performed=true: android.widget.Button desc="Control p02" tooltip="" click=no label long=no label; nodes=11; taps: 1, holds: 0
+p02 hold performed=true: android.widget.Button desc="Control p02" tooltip="" click=no label long=no label; nodes=11; taps: 1, holds: 1
+p02 click2 performed=true: android.widget.Button desc="Control p02" tooltip="" click=no label long=no label; nodes=11; taps: 2, holds: 1
+p03 start: android.widget.Button desc="Control p03" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p03 click performed=true: android.widget.Button desc="Control p03" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p03 hold performed=true: android.widget.Button desc="Control p03" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p03 click2 performed=true: android.widget.Button desc="Control p03" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p04 start: android.widget.Button desc="Control p04" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p04 click performed=true: android.widget.Button desc="Control p04" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p04 hold performed=true: android.widget.Button desc="Control p04" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p04 click2 performed=true: android.widget.Button desc="Control p04" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p05 start: android.view.View desc="Control p05" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p05 click performed=true: android.view.View desc="Control p05" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p05 hold performed=true: android.view.View desc="Control p05" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p05 click2 performed=true: android.view.View desc="Control p05" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p06 start: android.view.View desc="Control p06" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p06 click performed=true: android.view.View desc="Control p06" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p06 hold performed=true: android.view.View desc="Control p06" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p06 click2 performed=true: android.view.View desc="Control p06" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p07 start: android.widget.Button desc="Control p07" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p07 click performed=true: android.widget.Button desc="Control p07" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p07 hold performed=true: android.widget.Button desc="Control p07" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p07 click2 performed=true: android.widget.Button desc="Control p07" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p08 start: android.view.View desc="Control p08" tooltip="" click="open message" long=no action; nodes=10; taps: 0, holds: 0
+p08 click performed=true: android.view.View desc="Control p08" tooltip="" click="open message" long=no action; nodes=10; taps: 1, holds: 0
+p08 hold performed=true: android.view.View desc="Control p08" tooltip="" click="open message" long=no action; nodes=10; taps: 1, holds: 0
+p08 click2 performed=true: android.view.View desc="Control p08" tooltip="" click="open message" long=no action; nodes=10; taps: 2, holds: 0
+p09 start: android.widget.Button desc="Control p09" tooltip="Control p09" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p09 click performed=true: android.widget.Button desc="Control p09" tooltip="Control p09" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p09 hold performed=true: android.widget.Button desc="Control p09" tooltip="Control p09" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p09 click2 performed=true: android.widget.Button desc="Control p09" tooltip="Control p09" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p10 start: android.widget.Button desc="Control p10" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 0, holds: 0
+p10 click performed=true: android.widget.Button desc="Control p10" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 1, holds: 0
+p10 hold performed=true: android.widget.Button desc="Control p10" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 1, holds: 1
+p10 click2 performed=true: android.widget.Button desc="Control p10" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 2, holds: 1
+p11 start: android.widget.Button desc="Control p11" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 0, holds: 0
+p11 click performed=true: android.widget.Button desc="Control p11" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 1, holds: 0
+p11 hold performed=true: android.widget.Button desc="Control p11" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 1, holds: 1
+p11 click2 performed=true: android.widget.Button desc="Control p11" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 2, holds: 1
+p12 start: android.widget.Button desc="Control p12\nPaused" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 0, holds: 0
+p12 click performed=true: android.widget.Button desc="Control p12\nRunning" tooltip="" click="pause" long="hold while on"; nodes=10; taps: 1, holds: 0
+p12 hold performed=true: android.widget.Button desc="Control p12\nRunning" tooltip="" click="pause" long="hold while on"; nodes=10; taps: 1, holds: 1
+p12 click2 performed=true: android.widget.Button desc="Control p12\nPaused" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 2, holds: 1
+p13 start: android.widget.Switch desc="Control p13" tooltip="" click="resume" long=no label; nodes=10; taps: 0, holds: 0
+p13 click performed=true: android.widget.Switch desc="Control p13" tooltip="" click="pause" long=no label; nodes=10; taps: 1, holds: 0
+p13 hold performed=true: android.widget.Switch desc="Control p13" tooltip="" click="pause" long=no label; nodes=10; taps: 1, holds: 1
+p13 click2 performed=true: android.widget.Switch desc="Control p13" tooltip="" click="resume" long=no label; nodes=10; taps: 2, holds: 1
+p14 start: android.widget.Button desc="Control p14\nPaused" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 0, holds: 0
+p14 click performed=true: android.widget.Button desc="Control p14\nRunning" tooltip="" click=no label long=no label; nodes=10; taps: 1, holds: 0
+p14 hold performed=true: android.widget.Button desc="Control p14\nRunning" tooltip="" click=no label long=no label; nodes=10; taps: 1, holds: 1
+p14 click2 performed=true: android.widget.Button desc="Control p14\nPaused" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 2, holds: 1
+p15 start: android.view.View desc="Control p15" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p15 click performed=true: android.view.View desc="Control p15" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p15 hold performed=true: android.view.View desc="Control p15" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p15 click2 performed=true: android.view.View desc="Control p15" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p16 start: android.widget.Button desc="Control p16" tooltip="" click="open message" long=no action; nodes=10; taps: 0, holds: 0
+p16 click performed=true: android.widget.Button desc="Control p16" tooltip="" click="open message" long=no action; nodes=10; taps: 1, holds: 0
+p16 hold performed=true: android.widget.Button desc="Control p16" tooltip="" click="open message" long=no action; nodes=10; taps: 1, holds: 0
+p16 click2 performed=true: android.widget.Button desc="Control p16" tooltip="" click="open message" long=no action; nodes=10; taps: 2, holds: 0
+p17 start: android.widget.Button desc="Control p17" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p17 click performed=true: android.widget.Button desc="Control p17" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p17 hold performed=true: android.widget.Button desc="Control p17" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p17 click2 performed=true: android.widget.Button desc="Control p17" tooltip="" click=no action long=no action; nodes=10; taps: 0, holds: 0
+p18 start: android.widget.Button desc="Control p18" tooltip="" click="double-tap to open message" long="double-tap and hold to select message"; nodes=10; taps: 0, holds: 0
+p18 click performed=true: android.widget.Button desc="Control p18" tooltip="" click="double-tap to open message" long="double-tap and hold to select message"; nodes=10; taps: 1, holds: 0
+p18 hold performed=true: android.widget.Button desc="Control p18" tooltip="" click="double-tap to open message" long="double-tap and hold to select message"; nodes=10; taps: 1, holds: 1
+p18 click2 performed=true: android.widget.Button desc="Control p18" tooltip="" click="double-tap to open message" long="double-tap and hold to select message"; nodes=10; taps: 2, holds: 1
+p19 start: android.widget.Button desc="Control p19" tooltip="" click="Opens the message." long="Selects the message."; nodes=10; taps: 0, holds: 0
+p19 click performed=true: android.widget.Button desc="Control p19" tooltip="" click="Opens the message." long="Selects the message."; nodes=10; taps: 1, holds: 0
+p19 hold performed=true: android.widget.Button desc="Control p19" tooltip="" click="Opens the message." long="Selects the message."; nodes=10; taps: 1, holds: 1
+p19 click2 performed=true: android.widget.Button desc="Control p19" tooltip="" click="Opens the message." long="Selects the message."; nodes=10; taps: 2, holds: 1
+p20 start: android.widget.Button desc="Control p20" tooltip="" click=no label long=no label; nodes=10; taps: 0, holds: 0
+p20 click performed=true: android.widget.Button desc="Control p20" tooltip="" click=no label long=no label; nodes=10; taps: 1, holds: 0
+p20 hold performed=true: android.widget.Button desc="Control p20" tooltip="" click=no label long=no label; nodes=10; taps: 1, holds: 1
+p20 click2 performed=true: android.widget.Button desc="Control p20" tooltip="" click=no label long=no label; nodes=10; taps: 2, holds: 1
+p21 start: android.view.View desc="Control p21, Collapsed" tooltip="" click="Expand for more details" long=no action; nodes=12; taps: 0, holds: 0
+p21 click performed=true: android.view.View desc="Control p21, Expanded" tooltip="" click="Collapse" long=no action; nodes=13; taps: 0, holds: 0
+p21 hold performed=true: android.view.View desc="Control p21, Expanded" tooltip="" click="Collapse" long=no action; nodes=13; taps: 0, holds: 0
+p21 click2 performed=true: android.view.View desc="Control p21, Collapsed" tooltip="" click="Expand for more details" long=no action; nodes=12; taps: 0, holds: 0
+p22 start: android.widget.Button desc="Control p22" tooltip="" click="show details" long=no action; nodes=10; taps: 0, holds: 0
+p22 click performed=true: android.widget.Button desc="Control p22" tooltip="" click="show details" long=no action; nodes=10; taps: 1, holds: 0
+p22 hold performed=true: android.widget.Button desc="Control p22" tooltip="" click="show details" long=no action; nodes=10; taps: 1, holds: 0
+p22 click2 performed=true: android.widget.Button desc="Control p22" tooltip="" click="show details" long=no action; nodes=10; taps: 2, holds: 0
+p23 start: android.widget.Switch desc="Control p23" tooltip="" click=no label long=no action; nodes=11; taps: 0, holds: 0
+p23 click performed=true: android.widget.Switch desc="Control p23" tooltip="" click=no label long=no action; nodes=11; taps: 1, holds: 0
+p23 hold performed=true: android.widget.Switch desc="Control p23" tooltip="" click=no label long=no action; nodes=11; taps: 1, holds: 0
+p23 click2 performed=true: android.widget.Switch desc="Control p23" tooltip="" click=no label long=no action; nodes=11; taps: 2, holds: 0
+p24 start: android.widget.Button desc="Control p24" tooltip="" click="open message" long="select message"; nodes=10; taps: 0, holds: 0
+p24 click performed=true: android.widget.Button desc="Control p24" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 0
+p24 hold performed=true: android.widget.Button desc="Control p24" tooltip="" click="open message" long="select message"; nodes=10; taps: 1, holds: 1
+p24 click2 performed=true: android.widget.Button desc="Control p24" tooltip="" click="open message" long="select message"; nodes=10; taps: 2, holds: 1
+p25 start: android.widget.Button desc="Control p25, hidden" tooltip="" click="Expand" long=no action; nodes=10; taps: 0, holds: 0
+p25 click performed=true: android.widget.Button desc="Control p25, shown" tooltip="" click="Collapse" long=no action; nodes=10; taps: 1, holds: 0
+p25 hold performed=true: android.widget.Button desc="Control p25, shown" tooltip="" click="Collapse" long=no action; nodes=10; taps: 1, holds: 0
+p25 click2 performed=true: android.widget.Button desc="Control p25, hidden" tooltip="" click="Expand" long=no action; nodes=10; taps: 2, holds: 0
+p26 start: android.widget.Button desc="" tooltip="" click=no label long=no action; nodes=11; taps: 0, holds: 0
+p26 click performed=true: android.widget.Button desc="" tooltip="" click=no label long=no action; nodes=11; taps: 1, holds: 0
+p26 hold performed=true: android.widget.Button desc="" tooltip="" click=no label long=no action; nodes=11; taps: 1, holds: 0
+p26 click2 performed=true: android.widget.Button desc="" tooltip="" click=no label long=no action; nodes=11; taps: 2, holds: 0
+p27 start: android.widget.Button desc="Control p27" tooltip="" click="Open this message" long="Select this message"; nodes=10; taps: 0, holds: 0
+p27 click performed=true: android.widget.Button desc="Control p27" tooltip="" click="Open this message" long="Select this message"; nodes=10; taps: 1, holds: 0
+p27 hold performed=true: android.widget.Button desc="Control p27" tooltip="" click="Open this message" long="Select this message"; nodes=10; taps: 1, holds: 1
+p27 click2 performed=true: android.widget.Button desc="Control p27" tooltip="" click="Open this message" long="Select this message"; nodes=10; taps: 2, holds: 1
+p28 start: android.view.View desc="Control p28" tooltip="" click=no label long=no label; nodes=11; taps: 0, holds: 0
+p28 click performed=true: android.view.View desc="Control p28" tooltip="" click=no label long=no label; nodes=11; taps: 1, holds: 0
+p28 hold performed=true: android.view.View desc="Control p28" tooltip="" click=no label long=no label; nodes=11; taps: 1, holds: 1
+p28 click2 performed=true: android.view.View desc="Control p28" tooltip="" click=no label long=no label; nodes=11; taps: 2, holds: 1
+p29 start: android.widget.Button desc="Control p29" tooltip="Control p29" click="show menu" long=no action; nodes=10; taps: 0, holds: 0
+p29 click performed=true: another route is open

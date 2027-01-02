@@ -1,0 +1,97 @@
+// I06 probe in widget tests (throwaway; kept as
+// docs/evidence/probes/i06/probe_test.dart.txt). For the fixtures whose
+// labels change: the labels getSemanticsData() gives, which C06's widget test
+// reads, and the labels in the updates that are sent to the engine, read
+// with a SemanticsUpdateBuilder of this test's own, before and after a tap.
+// ignore_for_file: avoid_print
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final sent = <int, String>{};
+final actions = <int, String>{};
+
+class Spy extends Fake implements ui.SemanticsUpdateBuilder {
+  final ui.SemanticsUpdateBuilder real = ui.SemanticsUpdateBuilder();
+
+  @override
+  void updateCustomAction({
+    required int id,
+    String? label,
+    String? hint,
+    int overrideId = -1,
+  }) {
+    actions[id] = '$hint (overrides $overrideId)';
+    real.updateCustomAction(
+      id: id,
+      label: label,
+      hint: hint,
+      overrideId: overrideId,
+    );
+  }
+
+  @override
+  ui.SemanticsUpdate build() => real.build();
+
+  @override
+  dynamic noSuchMethod(Invocation i) {
+    if (i.memberName == #updateNode) {
+      final a = i.namedArguments;
+      sent[a[#id] as int] =
+          '"${(a[#label] as String).replaceAll('\n', '\\n')}" ${(a[#additionalActions] as Int32List).toList()}';
+      Function.apply(real.updateNode, const [], a);
+      return null;
+    }
+    return super.noSuchMethod(i);
+  }
+}
+
+class SpyBinding extends AutomatedTestWidgetsFlutterBinding {
+  @override
+  ui.SemanticsUpdateBuilder createSemanticsUpdateBuilder() => Spy();
+}
+
+void main() {
+  SpyBinding();
+  for (final id in ['p10', 'p11', 'p12', 'p13', 'p14', 'p22', 'p25']) {
+    testWidgets(id, (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(MaterialApp(home: Fixture(id: id)));
+      await tester.pumpAndSettle();
+      SemanticsNode node() =>
+          tester.semantics.find(find.textContaining('Control $id').first);
+      void say(String what) {
+        var n = node();
+        while (n.isMergedIntoParent) {
+          n = n.parent!;
+        }
+        final ids = n.getSemanticsData().customSemanticsActionIds ?? [];
+        print(
+          'I06PROBE $id $what: tree ${ids.map((i) => CustomSemanticsAction.getAction(i)!.hint).toList()}; '
+          'sent in this update ${sent[n.id] ?? 'nothing for the node'} $actions',
+        );
+        sent.clear();
+        actions.clear();
+      }
+
+      say('start');
+      for (final what in ['tap', 'tap again']) {
+        var n = node();
+        while (n.isMergedIntoParent) {
+          n = n.parent!;
+        }
+        tester.semantics.performAction(
+          find.semantics.byPredicate((x) => x.id == n.id),
+          SemanticsAction.tap,
+        );
+        await tester.pumpAndSettle();
+        say(what);
+      }
+      handle.dispose();
+    });
+  }
+}

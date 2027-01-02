@@ -242,8 +242,9 @@ single disclosure needs that C05's probe had not.
   the web walks start after the click.
 - **`ExpandIcon` with its label (`bad-expand-icon`) has no state in any
   words** (FL-267, extended), and on Android 17 its click label stays
-  "Expand" once open (FL-280; cause not found), while the widget tests
-  show it change.
+  "Expand" once open (FL-280), while the widget tests show it change. The
+  cause was found later, in [I06](I06-action-labels.md): Flutter does not
+  send Android a node of which only the label has changed.
 - **`CupertinoExpansionTile` takes no keyboard focus** (FL-265), as C05
   found in its accordion: on the web, Android 17, iOS 27.0, and in the
   widget tests.
