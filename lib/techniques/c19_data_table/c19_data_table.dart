@@ -114,6 +114,10 @@ final c19DataTable = Technique(
       slug: 'good-checkboxes',
       title: 'Checkboxes named by their row',
       variant: ExampleVariant.material,
+      customSolution:
+          'A focus ring drawn by hand round each Checkbox, from a Focus '
+          'listener and a DecoratedBox, as a checked Checkbox shows keyboard '
+          'focus only with a faint tint (FL-430).',
       builder: (_) => const GoodCheckboxes(),
     ),
     TechniqueExample.bad(
@@ -121,7 +125,7 @@ final c19DataTable = Technique(
       title: 'Values without their headings',
       variant: ExampleVariant.material,
       defect:
-          'A screen reader says only the value, "\$0.50", and not what it is '
+          'A screen reader says only the value, "\$2.00", and not what it is '
           'the price of. On Android and iOS it does not say that it is a '
           'price either.',
       builder: (_) => const BadValuesAlone(),

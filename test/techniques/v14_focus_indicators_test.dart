@@ -1,17 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
 import 'package:flutter_a11y_techniques/techniques/v14_focus_indicators/v14_focus_indicators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/examples.dart';
+import '../support/focus_measure.dart';
 
 /// L1 for V14 Focus indicators (docs/specs/V14-focus-indicators.md).
 ///
@@ -20,7 +18,7 @@ import '../support/examples.dart';
 /// has put focus on it, and the indicator is every pixel round the control
 /// that changed in both captures and is the same in both. Its contrast is
 /// taken against the colours next to it in the focused capture (see
-/// [_compare]), never from the theme. The other layers do the same with the
+/// [compareShots]), never from the theme. The other layers do the same with the
 /// platform's own screenshots.
 final _open = exampleOpener(v14FocusIndicators);
 
@@ -101,432 +99,6 @@ Future<void> _openForPixels(
   await _open(tester, slug, brightness: brightness);
 }
 
-/// A capture of the screen, or a picture made up for a test of the measure.
-class _Shot {
-  _Shot(this.width, this.height, this.at);
-
-  /// A capture as RGBA bytes.
-  factory _Shot.rgba(ByteData bytes, int width, int height) =>
-      _Shot(width, height, (x, y) {
-        final o = (y * width + x) * 4;
-        return bytes.getUint8(o) << 16 |
-            bytes.getUint8(o + 1) << 8 |
-            bytes.getUint8(o + 2);
-      });
-
-  final int width;
-  final int height;
-
-  /// The colour at (x, y), as 0xRRGGBB.
-  final int Function(int x, int y) at;
-}
-
-Future<_Shot> _shot(WidgetTester tester) async {
-  final view = tester.binding.renderViews.first;
-  final layer = view.debugLayer! as OffsetLayer;
-  final ui.Image image = await layer.toImage(Offset.zero & view.size);
-  final bytes = await tester.runAsync(
-    () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
-  );
-  final shot = _Shot.rgba(bytes!, image.width, image.height);
-  image.dispose();
-  return shot;
-}
-
-int _channelDiff(int a, int b) {
-  var most = 0;
-  for (final shift in [16, 8, 0]) {
-    final d = ((a >> shift) & 255) - ((b >> shift) & 255);
-    if (d.abs() > most) most = d.abs();
-  }
-  return most;
-}
-
-double _luminance(int c) {
-  double lin(int v) {
-    final s = v / 255;
-    return s <= 0.04045 ? s / 12.92 : math.pow((s + 0.055) / 1.055, 2.4) * 1.0;
-  }
-
-  return 0.2126 * lin((c >> 16) & 255) +
-      0.7152 * lin((c >> 8) & 255) +
-      0.0722 * lin(c & 255);
-}
-
-/// WCAG's contrast ratio between two colours.
-double _ratio(int a, int b) {
-  final la = _luminance(a), lb = _luminance(b);
-  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-String _hex(int c) => '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}';
-
-/// One band of what focus drew: a connected area of one flat colour (or of
-/// shades each within [_flat] of the next), drawn mostly where the page was
-/// before focus or mostly on the control.
-class _Band {
-  _Band(
-    this.colour,
-    this.onPage,
-    this.pixels,
-    this.contrast,
-    this.lowest,
-    this.next,
-  );
-
-  /// Its commonest colour.
-  final int colour;
-  final bool onPage;
-  final int pixels;
-
-  /// Its contrast: the lowest against any neighbour it must contrast with
-  /// (see [_compare]).
-  final double contrast;
-
-  /// The neighbour that gave [contrast].
-  final int lowest;
-
-  /// Its commonest neighbours, by how many of its edge's pixels touch
-  /// them, with their counts.
-  final List<(int, int)> next;
-
-  @override
-  String toString() {
-    final total = next.fold(0, (s, n) => s + n.$2);
-    return '$pixels px ${_hex(colour)} '
-        '${onPage ? 'on the page' : 'on the control'} '
-        '${contrast.toStringAsFixed(2)} against ${_hex(lowest)}; next to it '
-        '${next.take(2).map((n) => '${_hex(n.$1)} ${_ratio(colour, n.$1).toStringAsFixed(2)} ${100 * n.$2 ~/ math.max(total, 1)}%').join(', ')}';
-  }
-}
-
-/// What focus drew in a region.
-class _Indicator {
-  _Indicator({
-    required this.changed,
-    required this.unstable,
-    required this.swapped,
-    required this.strong,
-    required this.page,
-    required this.bands,
-  });
-
-  /// Pixels that differ from before focus in both captures, and agree.
-  final int changed;
-
-  /// Pixels that differ in one capture only, or between the two.
-  final int unstable;
-
-  /// How many of the changed pixels' new colours are their old colours
-  /// elsewhere: what moving the same drawing would give.
-  final int swapped;
-
-  /// Every changed pixel, whatever it replaced: what focus drew.
-  int get indicator => changed;
-
-  /// Indicator pixels in bands of 3:1 or more against every neighbour they
-  /// must contrast with.
-  final int strong;
-
-  /// The page's colour: the commonest along the edge of the region, before
-  /// focus.
-  final int page;
-
-  /// The bands of what was drawn, largest first.
-  final List<_Band> bands;
-
-  /// Indicator pixels in bands: all but anti-aliased edges.
-  int get flat => bands.fold(0, (s, b) => s + b.pixels);
-
-  /// Whether the drawing moved rather than focus adding to it: half or more
-  /// of the colours the changed pixels took were there before, among the
-  /// changed pixels, and went (a shifted label, icon, or edge).
-  bool get moved => changed > 0 && swapped * 2 >= changed;
-
-  /// The largest band's contrast, or 1 if nothing was drawn.
-  double get ratio => bands.isEmpty ? 1 : bands.first.contrast;
-
-  @override
-  String toString() =>
-      'changed $changed, unstable $unstable, swapped $swapped, '
-      'indicator $changed, in bands $flat, 3:1 or more: $strong, '
-      'page ${_hex(page)}; ${bands.take(3).join('; ')}';
-}
-
-/// A change of a channel by this much or less is no change.
-const _threshold = 12;
-
-/// Two colours are one flat colour if no channel differs by more than this.
-const _flat = 4;
-
-/// An anti-aliased edge is read across at most this many pixels.
-const _blur = 4;
-
-/// How many strong pixels, at a device pixel ratio of 1, a good control's
-/// indicator must have in these tests: about a line one pixel wide round a
-/// 40 by 40 control. This is the tests' own threshold, kept apart from the
-/// contrast measure: 1.4.11 sets no size (2.4.13, AAA, does).
-const _ourMinimum = 150;
-
-/// What focus drew in [region], given the capture before focus [u] and two
-/// after it, [f1] and [f2]. The measure of the V14 spec, section 6, which
-/// lists what it is known not to do.
-///
-/// A pixel has changed if it differs from [u] in both and [f1] and [f2]
-/// agree. Every changed pixel is part of the indicator, whatever it
-/// replaced: Understanding 1.4.11 does not compare the focused and
-/// unfocused states. (What replaced what is used once, to tell a drawing
-/// that moved from one that focus added to: see [_Indicator.moved].)
-///
-/// A pixel of [f1] is solid if it has a 4-neighbour of its colour (within
-/// [_flat]) and is not anti-aliasing: a pixel whose colour lies between the
-/// colours either side of it, across or down or on a diagonal, where those
-/// two differ. A one pixel line is solid. Solid changed pixels are joined
-/// into bands: 4-connected, each within [_flat] of the next. A band is on
-/// the page if most of it was drawn where the page was before focus, and
-/// on the control if not.
-///
-/// Each band is taken against its neighbours, spatially: from every pixel
-/// on its edge, outward, across pixels of the edge pixel's own colour and
-/// at most [_blur] pixels of an anti-aliased edge being crossed (each
-/// between the pixels before and after it on the way), to the first solid
-/// pixel (or the last of those [_blur], so that no neighbour is passed over
-/// for being blurred, unless focus drew it). A walk that meets a blurred
-/// pixel that is not between them, but is a blend some other way, is going
-/// along an edge, not across it, and finds nothing; a blurred pixel that
-/// is a blend no way is texture (a dither), and is the neighbour. A band on the control, inside it
-/// or on its border, must contrast with every neighbour found, whatever it
-/// is (Understanding: both adjacent colours). A band on the page, outside
-/// the control, must contrast with the background: the walk goes on across
-/// the rest of what focus drew, and a neighbour that was not the page
-/// before focus (the control itself) is not one it must contrast with. A
-/// band's
-/// contrast is its lowest against any of them (with none, against the
-/// page): the least contrasting part decides. Its pixels are strong if that
-/// is 3:1 or more. The page's colour is the commonest along the region's
-/// top and bottom edges in [u].
-_Indicator _compare(_Shot u, _Shot f1, _Shot f2, Rect region) {
-  final l = math.max(0, region.left.floor());
-  final t = math.max(0, region.top.floor());
-  final r = math.min(u.width, region.right.ceil());
-  final b = math.min(u.height, region.bottom.ceil());
-  final w = r - l, h = b - t;
-  bool inside(int x, int y) => x >= l && x < r && y >= t && y < b;
-  int at(int x, int y) => (y - t) * w + (x - l);
-  final edge = <int, int>{};
-  for (var x = l; x < r; x++) {
-    for (final y in [t, t + 1, b - 2, b - 1]) {
-      edge.update(u.at(x, y), (n) => n + 1, ifAbsent: () => 1);
-    }
-  }
-  var page = 0, most = -1;
-  for (final MapEntry(key: c, value: n) in edge.entries) {
-    if (n > most || (n == most && c < page)) (page, most) = (c, n);
-  }
-  final isChanged = List<bool>.filled(w * h, false);
-  var changed = 0, unstable = 0;
-  final newColours = <int, int>{}, oldColours = <int, int>{};
-  for (var y = t; y < b; y++) {
-    for (var x = l; x < r; x++) {
-      final a = u.at(x, y), p = f1.at(x, y), q = f2.at(x, y);
-      final d1 = _channelDiff(a, p) > _threshold;
-      final d2 = _channelDiff(a, q) > _threshold;
-      if (d1 && d2 && _channelDiff(p, q) <= _threshold) {
-        changed++;
-        isChanged[at(x, y)] = true;
-        newColours.update(p, (n) => n + 1, ifAbsent: () => 1);
-        oldColours.update(a, (n) => n + 1, ifAbsent: () => 1);
-      } else if (d1 || d2) {
-        unstable++;
-      }
-    }
-  }
-  bool same(int x, int y, int c) =>
-      inside(x, y) && _channelDiff(f1.at(x, y), c) <= _flat;
-  bool between(int c, int a, int b) {
-    for (final s in [16, 8, 0]) {
-      final v = (c >> s) & 255, p = (a >> s) & 255, q = (b >> s) & 255;
-      if (v < math.min(p, q) - _flat || v > math.max(p, q) + _flat) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  /// Whether (x, y) lies between the pixels either side of it along
-  /// (dx, dy): a pixel of an anti-aliased edge crossed that way.
-  bool blendAlong(int x, int y, int dx, int dy) {
-    if (!inside(x - dx, y - dy) || !inside(x + dx, y + dy)) return false;
-    final c = f1.at(x, y);
-    final a = f1.at(x - dx, y - dy), z = f1.at(x + dx, y + dy);
-    return _channelDiff(a, z) > _threshold &&
-        _channelDiff(c, a) > _flat &&
-        _channelDiff(c, z) > _flat &&
-        between(c, a, z);
-  }
-
-  bool blend(int x, int y) =>
-      blendAlong(x, y, 1, 0) ||
-      blendAlong(x, y, 0, 1) ||
-      blendAlong(x, y, 1, 1) ||
-      blendAlong(x, y, 1, -1);
-
-  final solidAt = List<bool>.filled(w * h, false);
-  for (var y = t; y < b; y++) {
-    for (var x = l; x < r; x++) {
-      final c = f1.at(x, y);
-      solidAt[at(x, y)] =
-          (same(x - 1, y, c) ||
-              same(x + 1, y, c) ||
-              same(x, y - 1, c) ||
-              same(x, y + 1, c)) &&
-          !blend(x, y);
-    }
-  }
-  bool onPageAt(int x, int y) => _channelDiff(u.at(x, y), page) <= _threshold;
-
-  const steps = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-  final bandOf = List<int>.filled(w * h, -1);
-
-  /// The neighbour of the edge pixel (x, y) of band [id] in the direction
-  /// (dx, dy), or null if the walk finds none it must contrast with.
-  int? neighbour(int x, int y, int dx, int dy, bool onPage, int id) {
-    final c0 = f1.at(x, y);
-    // How thick the band is here, along the way.
-    var thick = 0;
-    for (
-      var bx = x, by = y;
-      inside(bx, by) && bandOf[at(bx, by)] == id;
-      bx -= dx, by -= dy
-    ) {
-      thick++;
-    }
-    var same = 0, blurred = 0;
-    while (true) {
-      x += dx;
-      y += dy;
-      if (!inside(x, y)) return null;
-      final i = at(x, y);
-      final c = f1.at(x, y);
-      // The band itself, or a pixel of its colour that focus also drew.
-      if (bandOf[i] == id) continue;
-      if (isChanged[i] && _channelDiff(c, c0) <= _flat) continue;
-      // On the page, the rest of what focus drew is crossed: the band is
-      // taken against the background.
-      if (onPage && isChanged[i]) continue;
-      final ours = !(onPage && !onPageAt(x, y));
-      if (!isChanged[i] && c == c0) {
-        // A run of exactly the band's colour that was there before, no
-        // wider than the band: the same shape made thicker. A wider one is
-        // a neighbour, at 1:1.
-        if (++same <= thick) continue;
-        return ours ? c : null;
-      }
-      if (solidAt[i]) return ours ? c : null;
-      if (!blendAlong(x, y, dx, dy)) {
-        // A blend some other way is the side of an anti-aliased edge that
-        // runs along the way, not one being crossed: the neighbour beyond
-        // it is found by the walks that cross it.
-        if (blend(x, y)) return null;
-        // A blend no way is texture (a dither, a pattern), not
-        // anti-aliasing: it is the neighbour.
-        return ours ? c : null;
-      }
-      // Blurred all the way: what is there is the neighbour, unless focus
-      // drew it (the indicator's own anti-aliased edge is not a neighbour
-      // of it).
-      if (++blurred == _blur) return ours && !isChanged[i] ? c : null;
-    }
-  }
-
-  final bands = <(_Band, int)>[];
-  var strong = 0;
-  for (var y0 = t; y0 < b; y0++) {
-    for (var x0 = l; x0 < r; x0++) {
-      final i0 = at(x0, y0);
-      if (!isChanged[i0] || !solidAt[i0] || bandOf[i0] >= 0) continue;
-      final id = bands.length;
-      final pixels = <(int, int)>[(x0, y0)];
-      bandOf[i0] = id;
-      for (var k = 0; k < pixels.length; k++) {
-        final (x, y) = pixels[k];
-        for (final (dx, dy) in steps) {
-          final nx = x + dx, ny = y + dy;
-          if (!inside(nx, ny)) continue;
-          final j = at(nx, ny);
-          if (!isChanged[j] || !solidAt[j] || bandOf[j] >= 0) continue;
-          if (_channelDiff(f1.at(nx, ny), f1.at(x, y)) > _flat) continue;
-          bandOf[j] = id;
-          pixels.add((nx, ny));
-        }
-      }
-      final onPage =
-          pixels.where((p) => onPageAt(p.$1, p.$2)).length * 2 > pixels.length;
-      var contrast = double.infinity, lowest = page;
-      final next = <int, int>{};
-      for (final (x, y) in pixels) {
-        for (final (dx, dy) in steps) {
-          if (inside(x + dx, y + dy) && bandOf[at(x + dx, y + dy)] == id) {
-            continue;
-          }
-          final n = neighbour(x, y, dx, dy, onPage, id);
-          if (n == null) continue;
-          next.update(n, (k) => k + 1, ifAbsent: () => 1);
-          final c = _ratio(f1.at(x, y), n);
-          if (c < contrast) (contrast, lowest) = (c, n);
-        }
-      }
-      final counts = <int, int>{};
-      for (final (x, y) in pixels) {
-        counts.update(f1.at(x, y), (n) => n + 1, ifAbsent: () => 1);
-      }
-      var colour = 0, top = -1;
-      for (final MapEntry(key: c, value: n) in counts.entries) {
-        if (n > top || (n == top && c < colour)) (colour, top) = (c, n);
-      }
-      if (next.isEmpty) {
-        // Nothing found to measure against: on the page, the page; on the
-        // control, the measure is inconclusive and the band is not strong.
-        (contrast, lowest) = onPage
-            ? (_ratio(colour, page), page)
-            : (1, colour);
-      }
-      if (contrast >= 3) strong += pixels.length;
-      final sorted = next.entries.toList()
-        ..sort(
-          (p, q) => q.value != p.value ? q.value - p.value : p.key - q.key,
-        );
-      bands.add((
-        _Band(colour, onPage, pixels.length, contrast, lowest, [
-          for (final e in sorted.take(3)) (e.key, e.value),
-        ]),
-        id,
-      ));
-    }
-  }
-  bands.sort(
-    (p, q) =>
-        q.$1.pixels != p.$1.pixels ? q.$1.pixels - p.$1.pixels : p.$2 - q.$2,
-  );
-  var swapped = 0;
-  for (final MapEntry(key: c, value: n) in newColours.entries) {
-    swapped += math.min(n, oldColours[c] ?? 0);
-  }
-  return _Indicator(
-    changed: changed,
-    unstable: unstable,
-    swapped: swapped,
-    strong: strong,
-    page: page,
-    bands: [for (final (band, _) in bands) band],
-  );
-}
-
-/// The area looked at round a control: its rectangle and 8 pixels more on
-/// every side, which is where a ring drawn outside it lies.
-Rect _region(Rect control) => control.inflate(8);
-
 /// The measure's cases, shared with the other layers.
 const _casesFile = 'test/techniques/v14_focus_indicators_measure_cases.json';
 const _androidFile =
@@ -537,7 +109,7 @@ int _colour(dynamic hex) => int.parse((hex as String).substring(1), radix: 16);
 
 /// A case's picture, its [layers] painted in order on white at pixel ratio
 /// [s] (the case file says how).
-_Shot _paint(List<dynamic> layers, int width, int height, int s) {
+Shot _paint(List<dynamic> layers, int width, int height, int s) {
   final px = List<int>.filled(width * height, 0xFFFFFF);
   for (final layer in layers.cast<Map<String, dynamic>>()) {
     final rect = [
@@ -586,7 +158,7 @@ _Shot _paint(List<dynamic> layers, int width, int height, int s) {
       }
     }
   }
-  return _Shot(width, height, (x, y) => px[y * width + x]);
+  return Shot(width, height, (x, y) => px[y * width + x]);
 }
 
 /// What a case's measure at pixel ratio [s] gets wrong: none, if it passes.
@@ -598,7 +170,7 @@ List<String> _checkCase(Map<String, dynamic> c, int s) {
   final f2 = c.containsKey('after2')
       ? _paint(c['after2'] as List<dynamic>, w, h, s)
       : f1;
-  final ind = _compare(u, f1, f2, Rect.fromLTWH(0, 0, w * 1.0, h * 1.0));
+  final ind = compareShots(u, f1, f2, Rect.fromLTWH(0, 0, w * 1.0, h * 1.0));
   final e = c['expect'] as Map<String, dynamic>;
   final problems = <String>[];
   void want(bool ok, String what) {
@@ -639,7 +211,7 @@ List<String> _checkCase(Map<String, dynamic> c, int s) {
 /// captures it twice more, 700 ms apart; returns what changed round it. A
 /// control that moved (scrolled into view by Tab, say) would show its own
 /// drawing moved as a change, so the test fails instead.
-Future<_Indicator> _tabAndMeasure(
+Future<FocusIndicator> _tabAndMeasure(
   WidgetTester tester,
   String slug,
   String stop,
@@ -648,14 +220,14 @@ Future<_Indicator> _tabAndMeasure(
   await tester.ensureVisible(control);
   await tester.pumpAndSettle();
   final where = tester.getRect(control);
-  final before = await _shot(tester);
+  final before = await takeShot(tester);
   await _tab(tester);
   expect(_stop(tester, slug), stop, reason: 'Tab stops on $stop');
   expect(tester.getRect(control), where, reason: '$stop did not move');
-  final f1 = await _shot(tester);
+  final f1 = await takeShot(tester);
   await tester.pump(const Duration(milliseconds: 700));
-  final f2 = await _shot(tester);
-  final ind = _compare(before, f1, f2, _region(where));
+  final f2 = await takeShot(tester);
+  final ind = compareShots(before, f1, f2, focusRegion(where));
   expect(ind.moved, isFalse, reason: 'the drawing moved: $ind');
   return ind;
 }
@@ -684,9 +256,9 @@ void main() {
   });
 
   test('the contrast ratio is WCAG\'s', () {
-    expect(_ratio(0xFFFFFF, 0x000000), closeTo(21, 0.001));
-    expect(_ratio(0x767676, 0xFFFFFF), closeTo(4.54, 0.01));
-    expect(_ratio(0x949494, 0xFFFFFF), closeTo(3.03, 0.01));
+    expect(contrastRatio(0xFFFFFF, 0x000000), closeTo(21, 0.001));
+    expect(contrastRatio(0x767676, 0xFFFFFF), closeTo(4.54, 0.01));
+    expect(contrastRatio(0x949494, 0xFFFFFF), closeTo(3.03, 0.01));
   });
 
   // The measure itself, on the cases of
@@ -835,9 +407,9 @@ void main() {
           await _openForPixels(tester, slug, brightness: brightness);
           final controls = _controls[slug]!;
           await _tabToBefore(tester, slug, controls.first.$1);
-          _Shot? lastBefore;
+          Shot? lastBefore;
           for (final (c, _) in controls) {
-            lastBefore = await _shot(tester);
+            lastBefore = await takeShot(tester);
             final ind = await _tabAndMeasure(
               tester,
               slug,
@@ -849,7 +421,11 @@ void main() {
             // tile's own faint tint as well): enough pixels of 3:1 or more
             // against what is next to them for a line all round the
             // control.
-            expect(ind.strong, greaterThan(_ourMinimum), reason: '$c: $ind');
+            expect(
+              ind.strong,
+              greaterThan(minimumIndicator),
+              reason: '$c: $ind',
+            );
             if (slug == 'good-material' && c == 'alerts') {
               // With highlights on, the tile's own focus tint is drawn as
               // well, and is most of what changes. With highlights off, as
@@ -862,12 +438,12 @@ void main() {
           // as it was before it had focus.
           await _tab(tester);
           expect(_stop(tester, slug), isNot(controls.last.$1));
-          final off = await _shot(tester);
-          final gone = _compare(
+          final off = await takeShot(tester);
+          final gone = compareShots(
             lastBefore!,
             off,
             off,
-            _region(tester.getRect(byId(_id(slug, controls.last.$1)))),
+            focusRegion(tester.getRect(byId(_id(slug, controls.last.$1)))),
           );
           expect(gone.changed, 0, reason: 'after focus left: $gone');
           handle.dispose();
@@ -967,13 +543,13 @@ void main() {
         );
         final box = find.byType(Checkbox);
         final where = tester.getRect(box);
-        final before = await _shot(tester);
+        final before = await takeShot(tester);
         await _tab(tester);
-        final f1 = await _shot(tester);
+        final f1 = await takeShot(tester);
         await tester.pump(const Duration(milliseconds: 700));
-        final f2 = await _shot(tester);
+        final f2 = await takeShot(tester);
         expect(tester.getRect(box), where);
-        final ind = _compare(before, f1, f2, _region(where));
+        final ind = compareShots(before, f1, f2, focusRegion(where));
         debugPrint('V14 unchecked Checkbox ${brightness.name}: $ind');
         expect(ind.moved, isFalse, reason: '$ind');
         // The halo is still the largest band, under 3:1 on the page ...
@@ -1012,7 +588,7 @@ void main() {
         } else {
           // In dark mode the same ring passes; recorded, not the defect.
           expect(ind.ratio, greaterThanOrEqualTo(3), reason: '$ind');
-          expect(ind.strong, greaterThan(_ourMinimum), reason: '$ind');
+          expect(ind.strong, greaterThan(minimumIndicator), reason: '$ind');
         }
         handle.dispose();
       });
@@ -1086,7 +662,7 @@ void main() {
         await _tab(tester);
       }
       // Focus is on trail 6 (the test above names every stop).
-      final shot = await _shot(tester);
+      final shot = await takeShot(tester);
       final trail = tester.getRect(byId(_id('bad-notice-over-list', 'trail6')));
       final notice = tester.getRect(
         find.byWidgetPredicate(
@@ -1185,19 +761,19 @@ void main() {
         'trail',
         control,
       );
-      expect(ind.strong, greaterThan(_ourMinimum));
-      final focused = await _shot(tester);
+      expect(ind.strong, greaterThan(minimumIndicator));
+      final focused = await takeShot(tester);
       // A touch on an empty part of the screen.
       await tester.tapAt(const Offset(790, 990));
       await tester.pumpAndSettle();
       expect(FocusManager.instance.highlightMode, FocusHighlightMode.touch);
       expect(_stop(tester, 'good-widgets'), 'trail');
-      final touched = await _shot(tester);
-      final hidden = _compare(
+      final touched = await takeShot(tester);
+      final hidden = compareShots(
         focused,
         touched,
         touched,
-        _region(tester.getRect(control)),
+        focusRegion(tester.getRect(control)),
       );
       expect(
         hidden.changed,
@@ -1211,12 +787,12 @@ void main() {
         FocusManager.instance.highlightMode,
         FocusHighlightMode.traditional,
       );
-      final back = await _shot(tester);
-      final again = _compare(
+      final back = await takeShot(tester);
+      final again = compareShots(
         focused,
         back,
         back,
-        _region(tester.getRect(control)),
+        focusRegion(tester.getRect(control)),
       );
       expect(again.changed, 0, reason: 'the ring is back as it was: $again');
       handle.dispose();

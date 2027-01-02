@@ -1,9 +1,11 @@
 # C19 probe: tables from Flutter's own parts
 
-Run on 2027-01-02, Flutter 3.47.5, before the C19 examples were written. Two
-fixture apps, each a second entry point and not part of the app, with one
-route for each fixture: a title, "Before", one table, "After", and "Pressed",
-which says what the app was told to do.
+Run on 2027-01-02, Flutter 3.47.5, with Material 3 unless the table says
+otherwise. Two fixture apps were run before the C19 examples were written, and
+a third after a review of them. Each is a second entry point and not part of
+the app, with one route for each fixture: a title, "Before", one table,
+"After", and, in the first two, "Pressed", which says what the app was told to
+do.
 
 `probe.dart.txt` is about the table. Its data is Fruit, Price and Left, with
 the rows Apples, 0.50, 12 and Pears, 0.75, 3.
@@ -44,17 +46,41 @@ ran on the web only.
 | q13 | Selectable rows |
 | q14 | `Slider` |
 
+`probe3.dart.txt` is about the technique's own advice, in other tables than
+its examples. It ran on the web only. In r01 to r10 each row of one table has
+one control: `IconButton`, `TextButton`, `TextField`, `Slider`, a link,
+`Checkbox`, `Switch`, `Radio` (in a `RadioGroup` of its own in the cell, which
+keeps it apart), `DropdownButton`, `PopupMenuButton`, `FilterChip`,
+`CupertinoButton`.
+
+| # | The table |
+| --- | --- |
+| r01, r02 | `DataTable`, the controls straight in the cells: Material 3; `useMaterial3: false` |
+| r03, r04 | The same, each in `Semantics(container: true)` |
+| r05, r06 | The same, each in `MergeSemantics` |
+| r07, r08 | A plain `Table`, the controls straight in the row |
+| r09, r10 | A plain `Table`, each control in a `TableCell` |
+| r11, r12 | Right-to-left: a `DataTable` with a button and an arrow in a heading; a plain `Table` with marked headings |
+| r13 | Two named tables |
+| r14 | A price missing in two rows, drawn "–", with the words "Pears, no price" |
+| r15 | `DataRow(selected: true)` with no `onSelectChanged` |
+| r16 | `PaginatedDataTable` with no `header`, in a named group, a row selected |
+| r17 | `Semantics(role: SemanticsRole.table, label:)` round a `Table`, in a release build |
+| r18 | Two `IconButton`s in one cell, `useMaterial3: false`: bare, a container round both, one round each |
+| r19 | `useMaterial3: false`: a button in a heading; `onSort` with `Semantics(button: true)` |
+
 `table_control.html` is a table in plain HTML with a caption, column and row
 headings and a sorted column, read beside them.
 
 ## How it was run
 
 - **Web**: headless Chromium, release builds, throwaway Playwright specs
-  (`c19_probe.spec.js.txt`, `c19_probe2.spec.js.txt`, `c19probe.config.js.txt`).
+  (`c19_probe.spec.js.txt`, `c19_probe2.spec.js.txt`, `c19_probe3.spec.js.txt`,
+  `c19probe.config.js.txt`).
   They keep the elements with their roles and `aria-` attributes, Chromium's
   accessibility tree, the Tab stops, and, for what can be pressed, what a mouse
   click, a click with no pointer events ("DOM click"), Enter and Space did.
-  Output: `web.txt` and `web-controls.txt`.
+  Output: `web.txt`, `web-controls.txt` and `web-advice.txt`.
 - **Android**: the Pixel_10a emulator, debug builds, `ProbeC19Test.kt.txt` by
   `probe_android.py.txt` under the device lock. Output: `android-tree.txt`,
   every node of each fixture; `android-talkback.md` and

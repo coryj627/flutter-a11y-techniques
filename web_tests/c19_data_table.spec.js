@@ -51,25 +51,39 @@ const attributesIn = (page, attributes) => page.getByRole('table').evaluateAll((
 const rows = (page) => observeOf(page).rows();
 const heading = (page, name) => page.getByRole('columnheader', { name });
 
-/** What has DOM focus, as "<role> <name>"; "page" when it is nothing in the page's semantics. */
+/**
+ * What has DOM focus, as "<role> <name>"; "page" when it is the document's
+ * body, "view" when it is Flutter's view, and the element's own name in
+ * brackets when it is anything else with no role.
+ */
 const focused = (page) => page.evaluate(() => {
   let e = document.activeElement;
   while (e?.shadowRoot?.activeElement) e = e.shadowRoot.activeElement;
-  const role = e?.getAttribute('role') ?? (e?.localName === 'input' ? e.type : null);
-  if (!role) return 'page';
+  if (!e || e === document.body) return 'page';
+  if (e.localName === 'flutter-view') return 'view';
+  const role = e.getAttribute('role') ?? (e.localName === 'input' ? e.type : null);
+  if (!role) return `<${e.localName}>`;
   return `${role} ${(e.getAttribute('aria-label') ?? e.textContent).replace(/\s+/g, ' ').trim()}`.trim();
 });
 
-/** Presses Tab `n` times and gives what has focus after each. */
-async function tabs(page, n) {
+/**
+ * Every Tab stop from the start of the page until Back has focus again, and
+ * what has focus between the last control and Back. Ends after 20 presses.
+ */
+async function wholeRound(page) {
   const stops = [];
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab');
     await page.waitForTimeout(200);
     stops.push(await focused(page));
+    if (i > 0 && stops.at(-1) === BACK) break;
   }
   return stops;
 }
+
+const BACK = 'button Back';
+/** A whole round whose stops in the table are `inTable`. After the last control focus leaves the page's content. */
+const roundOf = (inTable) => [BACK, ...inTable, 'page', 'view', BACK];
 
 // The title of an AppBar names its route on Linux, where CI runs, and not on
 // a Mac (FL-304): the walk's tree is the Mac's, so the browser says it is one.
@@ -89,9 +103,11 @@ test.describe('the screen in reading order', () => {
   test('control: a table in HTML, read by the same helper, has a row heading, a name and a sort', async ({ page }) => {
     await page.setContent(`<!doctype html><title>t</title><table><caption>Fruit prices</caption>
       <tr><th scope="col" aria-sort="ascending"><button>Fruit</button></th><th scope="col">Price</th></tr>
-      <tr><th scope="row">Apples</th><td>$0.50</td></tr></table>`);
+      <tr><th scope="row">Apples</th><td>$2.00</td></tr></table>`);
     expect(await screen(page)).toEqual(expect.arrayContaining(['table Fruit prices', '    rowheader Apples', '    columnheader Fruit', '      button Fruit']));
     expect(await attributesIn(page, ['aria-sort'])).toEqual(['th: aria-sort=ascending']);
+    await expect(page.getByRole('table')).toHaveAccessibleName('Fruit prices');
+    await expect(page.getByRole('rowheader')).toHaveCount(1);
   });
 });
 
@@ -108,6 +124,15 @@ test.describe('what Flutter does not say on the web', () => {
   }
 });
 
+test.describe('a table with nothing to press', () => {
+  for (const slug of ALL.filter((s) => !s.includes('sort') && !s.includes('checkboxes'))) {
+    test(`${slug}: nothing in it is a Tab stop`, async ({ page }) => {
+      await open(page, slug);
+      expect(await wholeRound(page)).toEqual(roundOf([]));
+    });
+  }
+});
+
 test.describe('a heading that sorts', () => {
   const PRESSES = {
     'a mouse click': (page, target) => target.click(),
@@ -115,7 +140,8 @@ test.describe('a heading that sorts', () => {
     Enter: async (page, target) => { await target.focus(); await page.keyboard.press('Enter'); },
     Space: async (page, target) => { await target.focus(); await page.keyboard.press('Space'); },
   };
-  const BY_PRICE = 'Plums, Apples, Pears';
+  // By the number: as text, $10.00 would come before $2.00.
+  const BY_PRICE = 'Pears, Apples, Plums';
 
   for (const slug of ALL.filter((s) => s.includes('sort'))) {
     const isButton = slug !== 'bad-sort-not-a-button';
@@ -124,7 +150,7 @@ test.describe('a heading that sorts', () => {
     test(`${slug}: Tab stops on the two headings and on nothing else in the table`, async ({ page }) => {
       await open(page, slug);
       const role = isButton ? 'button' : 'columnheader';
-      expect((await tabs(page, 4)).slice(0, 3)).toEqual(['button Back', `${role} Fruit${words}`, `${role} Price`]);
+      expect(await wholeRound(page)).toEqual(roundOf([`${role} Fruit${words}`, `${role} Price`]));
     });
 
     for (const [how, press] of Object.entries(PRESSES)) {
@@ -149,7 +175,7 @@ test.describe('a heading that sorts', () => {
     await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
     await page.keyboard.press('Enter');
-    await expect.poll(() => rows(page)).toBe('Pears, Apples, Plums');
+    await expect.poll(() => rows(page)).toBe('Plums, Apples, Pears');
     expect(await focused(page)).toBe('button Price sorted descending');
   });
 });
@@ -163,7 +189,7 @@ test.describe('the checkboxes', () => {
       const boxes = page.getByRole('table').getByRole('checkbox');
       await expect(boxes).toHaveCount(3);
       for (const [i, name] of names.entries()) await expect(boxes.nth(i)).toHaveAccessibleName(name);
-      expect((await tabs(page, 5)).slice(0, 4)).toEqual(['button Back', ...names.map((name) => `checkbox ${name}`.trim())]);
+      expect(await wholeRound(page)).toEqual(roundOf(names.map((name) => `checkbox ${name}`.trim())));
     });
 
     test(`${slug}: a click, a click with no pointer events and Space each change the one pressed`, async ({ page }) => {

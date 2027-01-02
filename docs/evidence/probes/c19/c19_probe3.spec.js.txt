@@ -1,0 +1,71 @@
+// Throwaway C19 web probe; not committed as code (kept as
+// docs/evidence/probes/c19/c19_probe3.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('C19WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return 'body';
+    return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+
+async function open(page, p) {
+  await page.goto('about:blank');
+  await page.goto(p.includes('html') ? `/${p}` : `/#/${p}`);
+  await page.waitForTimeout(2000);
+}
+
+/** The page's elements, nested, with their roles and `aria-` attributes. */
+const dump = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    const plainSpan = (n) => n.tagName === 'SPAN' && !n.hasAttribute('aria-current');
+    const visit = (e, depth) => {
+      const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|href|flt-tappable|scope)/.test(x.name)).map((x) => ` ${x.name}="${x.value}"`).join('');
+      const text = [...e.childNodes].filter((n) => n.nodeType === 3 || plainSpan(n)).map((n) => n.textContent).join('').trim();
+      const tag = e.tagName.toLowerCase();
+      const plain = tag === 'flt-semantics-container' || tag === 'body' || tag === 'flt-semantics-host';
+      if (!plain) out.push(`${'  '.repeat(depth)}<${tag}${a}>${text}`);
+      for (const c of e.children) if (!plainSpan(c) && c.tagName !== 'SCRIPT') visit(c, plain ? depth : depth + 1);
+    };
+    const host = document.querySelector('flt-semantics-host') ?? document.body;
+    visit(host, 0);
+    return out;
+  });
+
+/** Chromium's accessibility tree: role, name and properties of each node. */
+async function ax(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const by = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, d) => {
+    if (!n) return;
+    const keep = !n.ignored && !/^(InlineTextBox|none|RootWebArea)$/.test(n.role?.value ?? '');
+    if (keep) {
+      const props = (n.properties ?? []).filter((x) => /^(focusable|selected|checked|disabled|level|sort)$/.test(x.name)).map((x) => ` ${x.name}=${x.value.value}`).join('');
+      out.push(`${'  '.repeat(d)}${n.role.value} "${n.name?.value ?? ''}"${props}`);
+    }
+    for (const id of n.childIds ?? []) visit(by.get(id), keep ? d + 1 : d);
+  };
+  visit(nodes.find((n) => !n.parentId), 0);
+  return out;
+}
+
+const ids = Array.from({ length: 19 }, (_, i) => `r${String(i + 1).padStart(2, '0')}`);
+for (const p of ids) {
+  test(p, async ({ page }) => {
+    await open(page, p);
+    log(p, 'ELEMENTS\n' + (await dump(page)).join('\n'));
+    log(p, 'AXTREE\n' + (await ax(page)).join('\n'));
+    const stops = [];
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(150);
+      stops.push(await active(page));
+      if (i > 0 && stops.at(-1) === 'body') break;
+    }
+    log(p, 'TAB', stops.join(' | '));
+  });
+}

@@ -14,14 +14,18 @@ import '../../catalog/test_id.dart';
 // checkbox.
 
 // #region shared
-/// One row: a fruit, its price and how many are left.
-typedef Fruit = ({String name, String price, int left});
+/// One row: a fruit, its price in dollars and how many are left.
+typedef Fruit = ({String name, double price, int left});
 
 const List<Fruit> fruits = [
-  (name: 'Apples', price: '\$0.50', left: 12),
-  (name: 'Plums', price: '\$0.20', left: 40),
-  (name: 'Pears', price: '\$0.75', left: 3),
+  (name: 'Apples', price: 2, left: 12),
+  (name: 'Plums', price: 10, left: 40),
+  (name: 'Pears', price: 0.75, left: 3),
 ];
+
+/// A price as it is drawn and read: "$2.00". The tables sort by the number.
+/// As text "$10.00" would come before "$2.00".
+String dollars(double price) => '\$${price.toStringAsFixed(2)}';
 
 /// What a screen reader says for the value [value] in the row of [row] and
 /// under the heading [column]. On the web it gets the column's heading from
@@ -30,7 +34,9 @@ const List<Fruit> fruits = [
 String cellWords(String row, String column, String value) =>
     kIsWeb ? '$row, $value' : '$column, $row, $value';
 
-/// A value with its headings in words. What is drawn is the value alone.
+/// A value with its headings in words. What is drawn is the value alone. A
+/// value that is missing needs the same words, as in "Price, Apples, no
+/// price": a dash alone says neither what is missing nor of what.
 Widget cellText(String row, String column, String value) =>
     Text(value, semanticsLabel: cellWords(row, column, value));
 
@@ -108,12 +114,50 @@ Widget plainTable(
         TableRow(
           children: [
             padded(Text(fruit.name)),
-            padded(cellText(fruit.name, 'Price', fruit.price)),
+            padded(cellText(fruit.name, 'Price', dollars(fruit.price))),
             padded(cellText(fruit.name, 'Left', '${fruit.left}')),
           ],
         ),
     ],
   );
+}
+
+/// The line that shows keyboard focus, in the colour the theme writes text
+/// in. Material's own sign of focus on a checked `Checkbox`, a `TextButton`
+/// or an ink well is a tint under 3:1 (FL-430).
+BorderSide focusLine(BuildContext context) =>
+    BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 2);
+
+/// Draws the focus line round a control that cannot draw one. It hears when
+/// the control gets keyboard focus, and takes none itself.
+class FocusRing extends StatefulWidget {
+  const FocusRing({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<FocusRing> createState() => _FocusRingState();
+}
+
+class _FocusRingState extends State<FocusRing> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (value) => setState(() => _focused = value),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: _focused ? Border.fromBorderSide(focusLine(context)) : null,
+        ),
+        child: widget.child,
+      ),
+    );
+  }
 }
 
 /// The state of a table that can be sorted by its first two columns. The
@@ -145,16 +189,14 @@ abstract class SortableState<T extends StatefulWidget> extends State<T> {
       DataRow(
         cells: [
           DataCell(Text(fruit.name)),
-          DataCell(cellText(fruit.name, 'Price', fruit.price)),
+          DataCell(cellText(fruit.name, 'Price', dollars(fruit.price))),
         ],
       ),
   ];
 }
 
 /// A heading that sorts: a `TextButton` with the column's name and, on the
-/// sorted column, an arrow. [order] is the arrow's name. A 2 pixel outline
-/// shows keyboard focus, since a `TextButton`'s own tint is under 3:1
-/// (FL-430).
+/// sorted column, an arrow. [order] is the arrow's name.
 class SortButton extends StatelessWidget {
   const SortButton({
     super.key,
@@ -175,7 +217,6 @@ class SortButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return TestId(
       id,
       child: TextButton.icon(
@@ -185,7 +226,7 @@ class SortButton extends StatelessWidget {
           ),
           side: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.focused)
-                ? BorderSide(color: colors.onSurface, width: 2)
+                ? focusLine(context)
                 : null,
           ),
         ),
@@ -232,9 +273,13 @@ class _CheckboxTableState extends State<CheckboxTable> {
         rows: [
           for (final fruit in fruits)
             DataRow(
+              // Gives the row the theme's colour for a selected one. Without
+              // `onSelectChanged` it adds no checkbox and no Tab stop, and
+              // says nothing: the checkbox has the state.
+              selected: _chosen.contains(fruit.name),
               cells: [
                 DataCell(Text(fruit.name)),
-                DataCell(cellText(fruit.name, 'Price', fruit.price)),
+                DataCell(cellText(fruit.name, 'Price', dollars(fruit.price))),
                 DataCell(
                   TestId(
                     'c19-${widget.slug}-${fruit.name.toLowerCase()}',
@@ -242,13 +287,15 @@ class _CheckboxTableState extends State<CheckboxTable> {
                     // cell, it is no checkbox on the web (FL-935).
                     child: Semantics(
                       container: true,
-                      child: Checkbox(
-                        semanticLabel: widget.nameOf(fruit),
-                        value: _chosen.contains(fruit.name),
-                        onChanged: (on) => setState(
-                          () => on!
-                              ? _chosen.add(fruit.name)
-                              : _chosen.remove(fruit.name),
+                      child: FocusRing(
+                        child: Checkbox(
+                          semanticLabel: widget.nameOf(fruit),
+                          value: _chosen.contains(fruit.name),
+                          onChanged: (on) => setState(
+                            () => on!
+                                ? _chosen.add(fruit.name)
+                                : _chosen.remove(fruit.name),
+                          ),
                         ),
                       ),
                     ),
@@ -284,7 +331,7 @@ class GoodDataTable extends StatelessWidget {
             DataRow(
               cells: [
                 DataCell(Text(fruit.name)),
-                DataCell(cellText(fruit.name, 'Price', fruit.price)),
+                DataCell(cellText(fruit.name, 'Price', dollars(fruit.price))),
                 DataCell(cellText(fruit.name, 'Left', '${fruit.left}')),
               ],
             ),
@@ -370,7 +417,7 @@ class GoodCheckboxes extends StatelessWidget {
 // #endregion
 
 // #region bad-values-alone
-/// Defect: a screen reader says only the value, "$0.50", and not what it is
+/// Defect: a screen reader says only the value, "$2.00", and not what it is
 /// the price of. On Android and iOS it does not say that it is a price
 /// either.
 class BadValuesAlone extends StatelessWidget {
@@ -391,7 +438,7 @@ class BadValuesAlone extends StatelessWidget {
             DataRow(
               cells: [
                 DataCell(Text(fruit.name)),
-                DataCell(Text(fruit.price)),
+                DataCell(Text(dollars(fruit.price))),
                 DataCell(Text('${fruit.left}')),
               ],
             ),
@@ -454,7 +501,9 @@ class _BadSortArrowOnlyState extends SortableState<BadSortArrowOnly> {
 
 // #region bad-sort-not-a-button
 /// Defect: nothing says that a heading can be pressed. `DataColumn.onSort`
-/// sorts, and says nothing of it: the heading is not a button (FL-932).
+/// sorts, and says nothing of it: the heading is not a button (FL-932). Its
+/// keyboard focus is on the ink well round the label, and the label draws the
+/// line for it.
 class BadSortNotAButton extends StatefulWidget {
   const BadSortNotAButton({super.key});
 
@@ -473,9 +522,22 @@ class _BadSortNotAButtonState extends SortableState<BadSortNotAButton> {
         columns: [
           for (final (i, name) in ['Fruit', 'Price'].indexed)
             DataColumn(
-              label: Text(
-                name,
-                semanticsLabel: i == column ? '$name\n$order' : null,
+              label: Builder(
+                builder: (context) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Focus.of(context).hasFocus
+                        ? Border.fromBorderSide(
+                            focusLine(context).copyWith(
+                              strokeAlign: BorderSide.strokeAlignOutside,
+                            ),
+                          )
+                        : null,
+                  ),
+                  child: Text(
+                    name,
+                    semanticsLabel: i == column ? '$name\n$order' : null,
+                  ),
+                ),
               ),
               onSort: (index, _) => sort(index),
             ),

@@ -1,0 +1,313 @@
+// C19 probe, round 3 (throwaway, never committed as code; kept as
+// docs/evidence/probes/c19/probe3.dart.txt): what becomes of the technique's
+// advice with the other Material theme, other controls, right-to-left text, a
+// second table and values that are missing. Every fixture is a route, /r01 to
+// /r19.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Before'),
+              fixtures[name]?.call() ?? const Text('Probe start'),
+              const Text('After'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget theme(bool m3, Widget child) => Theme(
+  data: ThemeData(useMaterial3: m3),
+  child: child,
+);
+Widget rtl(Widget child) =>
+    Directionality(textDirection: TextDirection.rtl, child: child);
+Widget named(String title, Widget table) => Semantics(
+  container: true,
+  explicitChildNodes: true,
+  label: title,
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ExcludeSemantics(child: Text(title)),
+      table,
+    ],
+  ),
+);
+Widget columnHeading(String text) =>
+    Semantics(role: SemanticsRole.columnHeader, child: Text(text));
+
+final controls = <String, Widget Function()>{
+  'IconButton': () => IconButton(
+    tooltip: 'Delete',
+    onPressed: () {},
+    icon: const Icon(Icons.delete),
+  ),
+  'TextButton': () => TextButton(onPressed: () {}, child: const Text('Buy')),
+  'TextField': () => const SizedBox(
+    width: 90,
+    child: TextField(decoration: InputDecoration(labelText: 'Note')),
+  ),
+  'Slider': () =>
+      SizedBox(width: 120, child: Slider(value: .5, onChanged: (_) {})),
+  'link': () => Semantics(
+    link: true,
+    child: InkWell(onTap: () {}, child: const Text('More')),
+  ),
+  'Checkbox': () =>
+      Checkbox(semanticLabel: 'Choose', value: true, onChanged: (_) {}),
+  'Switch': () => Switch(value: true, onChanged: (_) {}),
+  'Radio': () => RadioGroup<int>(
+    groupValue: 1,
+    onChanged: (_) {},
+    child: const Radio<int>(value: 1),
+  ),
+  'DropdownButton': () => DropdownButton<int>(
+    value: 0,
+    items: const [DropdownMenuItem(value: 0, child: Text('None'))],
+    onChanged: (_) {},
+  ),
+  'PopupMenuButton': () => PopupMenuButton<int>(
+    itemBuilder: (_) => const [PopupMenuItem(value: 1, child: Text('x'))],
+  ),
+  'FilterChip': () => FilterChip(label: const Text('Chip'), onSelected: (_) {}),
+  'CupertinoButton': () =>
+      CupertinoButton(onPressed: () {}, child: const Text('Cup')),
+};
+
+Widget dataTable(Widget Function(Widget) wrap) => DataTable(
+  columns: const [
+    DataColumn(label: Text('Name')),
+    DataColumn(label: Text('Control')),
+  ],
+  rows: [
+    for (final e in controls.entries)
+      DataRow(cells: [DataCell(Text(e.key)), DataCell(wrap(e.value()))]),
+  ],
+);
+Widget plain(Widget Function(Widget) wrap) => Table(
+  children: [
+    TableRow(children: [columnHeading('Name'), columnHeading('Control')]),
+    for (final e in controls.entries)
+      TableRow(children: [Text(e.key), wrap(e.value())]),
+  ],
+);
+
+Widget fruit({bool missing = false}) => DataTable(
+  columns: [
+    DataColumn(
+      label: TextButton.icon(
+        onPressed: () {},
+        iconAlignment: IconAlignment.end,
+        icon: const Icon(Icons.arrow_upward, semanticLabel: 'sorted ascending'),
+        label: const Text('Fruit'),
+      ),
+    ),
+    const DataColumn(label: Text('Price'), numeric: true),
+    const DataColumn(label: Text('Left')),
+  ],
+  rows: [
+    for (final (name, price, left) in [
+      ('Apples', r'$2.00', '12'),
+      ('Pears', missing ? null : r'$0.75', '3'),
+      ('Plums', missing ? null : r'$10.00', '40'),
+    ])
+      DataRow(
+        cells: [
+          DataCell(Text(name)),
+          DataCell(
+            Text(price ?? '–', semanticsLabel: '$name, ${price ?? 'no price'}'),
+          ),
+          DataCell(Text(left, semanticsLabel: '$name, $left')),
+        ],
+      ),
+  ],
+);
+
+Widget same(Widget w) => w;
+Widget boxed(Widget w) => Semantics(container: true, child: w);
+Widget merged(Widget w) => MergeSemantics(child: w);
+Widget inCell(Widget w) => TableCell(child: w);
+
+class _Source extends DataTableSource {
+  @override
+  DataRow getRow(int index) => DataRow.byIndex(
+    index: index,
+    selected: index == 0,
+    onSelectChanged: (_) {},
+    cells: [DataCell(Text('Fruit $index')), DataCell(Text('$index'))],
+  );
+  @override
+  bool get isRowCountApproximate => false;
+  @override
+  int get rowCount => 3;
+  @override
+  int get selectedRowCount => 1;
+}
+
+Widget twoButtons(Widget Function(Widget) each, Widget Function(Widget) row) =>
+    DataTable(
+      columns: const [DataColumn(label: Text('Control'))],
+      rows: [
+        DataRow(
+          cells: [
+            DataCell(
+              row(
+                Row(
+                  children: [
+                    each(
+                      IconButton(
+                        tooltip: 'Edit Apples',
+                        onPressed: () {},
+                        icon: const Icon(Icons.edit),
+                      ),
+                    ),
+                    each(
+                      IconButton(
+                        tooltip: 'Delete Apples',
+                        onPressed: () {},
+                        icon: const Icon(Icons.delete),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+final fixtures = <String, Widget Function()>{
+  'r01': () => theme(true, dataTable(same)),
+  'r02': () => theme(false, dataTable(same)),
+  'r03': () => theme(true, dataTable(boxed)),
+  'r04': () => theme(false, dataTable(boxed)),
+  'r05': () => theme(true, dataTable(merged)),
+  'r06': () => theme(false, dataTable(merged)),
+  'r07': () => theme(true, plain(same)),
+  'r08': () => theme(false, plain(same)),
+  'r09': () => theme(true, plain(inCell)),
+  'r10': () => theme(false, plain(inCell)),
+  'r11': () => rtl(named('Fruit in stock', fruit())),
+  'r12': () => rtl(
+    named(
+      'Fruit in stock',
+      Table(
+        children: [
+          TableRow(
+            children: [
+              columnHeading('Fruit'),
+              columnHeading('Price'),
+              columnHeading('Left'),
+            ],
+          ),
+          const TableRow(
+            children: [
+              Text('Apples'),
+              Text(r'$2.00', semanticsLabel: r'Apples, $2.00'),
+              Text('12', semanticsLabel: 'Apples, 12'),
+            ],
+          ),
+        ],
+      ),
+    ),
+  ),
+  'r13': () => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      named('Fruit in stock', fruit()),
+      named('Fruit on order', fruit()),
+    ],
+  ),
+  'r14': () => named('Fruit in stock', fruit(missing: true)),
+  'r15': () => DataTable(
+    columns: const [
+      DataColumn(label: Text('Fruit')),
+      DataColumn(label: Text('Left')),
+    ],
+    rows: const [
+      DataRow(
+        selected: true,
+        cells: [DataCell(Text('Apples')), DataCell(Text('12'))],
+      ),
+      DataRow(cells: [DataCell(Text('Pears')), DataCell(Text('3'))]),
+    ],
+  ),
+  'r16': () => named(
+    'Fruit to buy',
+    PaginatedDataTable(
+      columns: const [
+        DataColumn(label: Text('Fruit')),
+        DataColumn(label: Text('Left')),
+      ],
+      rowsPerPage: 3,
+      source: _Source(),
+    ),
+  ),
+  'r17': () => Semantics(
+    role: SemanticsRole.table,
+    label: 'Fruit in stock',
+    container: true,
+    explicitChildNodes: true,
+    child: Table(
+      children: [
+        TableRow(children: [columnHeading('Fruit'), columnHeading('Left')]),
+        const TableRow(children: [Text('Apples'), Text('12')]),
+      ],
+    ),
+  ),
+  'r18': () => theme(
+    false,
+    Column(
+      children: [
+        twoButtons(same, same),
+        twoButtons(same, boxed),
+        twoButtons(boxed, same),
+      ],
+    ),
+  ),
+  'r19': () => theme(
+    false,
+    Column(
+      children: [
+        fruit(),
+        DataTable(
+          columns: [
+            DataColumn(
+              onSort: (_, _) {},
+              label: Semantics(button: true, child: const Text('Price')),
+            ),
+          ],
+          rows: const [
+            DataRow(cells: [DataCell(Text('12'))]),
+          ],
+        ),
+      ],
+    ),
+  ),
+};

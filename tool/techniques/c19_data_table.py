@@ -8,7 +8,7 @@ ANDROID_TEST = "C19DataTableTest"
 IOS_TEST = "C19DataTableUITests"
 WEB_VO_SPEC = "c19_data_table_vo.spec.js"
 
-_PRICES = {"Apples": "$0.50", "Plums": "$0.20", "Pears": "$0.75"}
+_PRICES = {"Apples": "$2.00", "Plums": "$10.00", "Pears": "$0.75"}
 _LEFT = {"Apples": "12", "Plums": "40", "Pears": "3"}
 
 

@@ -24,10 +24,10 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c19-good-data-table-heading-2` | Price |
 | `c19-good-data-table-heading-3` | Left |
 | `c19-good-data-table-apples-1` | Apples |
-| `c19-good-data-table-apples-2` | Price, Apples, $0.50 |
+| `c19-good-data-table-apples-2` | Price, Apples, $2.00 |
 | `c19-good-data-table-apples-3` | Left, Apples, 12 |
 | `c19-good-data-table-plums-1` | Plums |
-| `c19-good-data-table-plums-2` | Price, Plums, $0.20 |
+| `c19-good-data-table-plums-2` | Price, Plums, $10.00 |
 | `c19-good-data-table-plums-3` | Left, Plums, 40 |
 | `c19-good-data-table-pears-1` | Pears |
 | `c19-good-data-table-pears-2` | Price, Pears, $0.75 |
@@ -37,10 +37,10 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c19-good-table-heading-2` | Price |
 | `c19-good-table-heading-3` | Left |
 | `c19-good-table-apples-1` | Apples |
-| `c19-good-table-apples-2` | Price, Apples, $0.50 |
+| `c19-good-table-apples-2` | Price, Apples, $2.00 |
 | `c19-good-table-apples-3` | Left, Apples, 12 |
 | `c19-good-table-plums-1` | Plums |
-| `c19-good-table-plums-2` | Price, Plums, $0.20 |
+| `c19-good-table-plums-2` | Price, Plums, $10.00 |
 | `c19-good-table-plums-3` | Left, Plums, 40 |
 | `c19-good-table-pears-1` | Pears |
 | `c19-good-table-pears-2` | Price, Pears, $0.75 |
@@ -55,10 +55,10 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c19-good-checkboxes-heading-2` | Price |
 | `c19-good-checkboxes-heading-3` | Buy |
 | `c19-good-checkboxes-apples-1` | Apples |
-| `c19-good-checkboxes-apples-2` | Price, Apples, $0.50 |
+| `c19-good-checkboxes-apples-2` | Price, Apples, $2.00 |
 | `c19-good-checkboxes-apples-3` | Buy Apples / Check box / Double-tap to toggle |
 | `c19-good-checkboxes-plums-1` | Plums |
-| `c19-good-checkboxes-plums-2` | Price, Plums, $0.20 |
+| `c19-good-checkboxes-plums-2` | Price, Plums, $10.00 |
 | `c19-good-checkboxes-plums-3` | Buy Plums / Check box / Double-tap to toggle |
 | `c19-good-checkboxes-pears-1` | Pears |
 | `c19-good-checkboxes-pears-2` | Price, Pears, $0.75 |
@@ -68,10 +68,10 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c19-bad-values-alone-heading-2` | Price |
 | `c19-bad-values-alone-heading-3` | Left |
 | `c19-bad-values-alone-apples-1` | Apples |
-| `c19-bad-values-alone-apples-2` | $0.50 |
+| `c19-bad-values-alone-apples-2` | $2.00 |
 | `c19-bad-values-alone-apples-3` | 12 |
 | `c19-bad-values-alone-plums-1` | Plums |
-| `c19-bad-values-alone-plums-2` | $0.20 |
+| `c19-bad-values-alone-plums-2` | $10.00 |
 | `c19-bad-values-alone-plums-3` | 40 |
 | `c19-bad-values-alone-pears-1` | Pears |
 | `c19-bad-values-alone-pears-2` | $0.75 |
@@ -81,10 +81,10 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c19-bad-no-headings-heading-2` | Price |
 | `c19-bad-no-headings-heading-3` | Left |
 | `c19-bad-no-headings-apples-1` | Apples |
-| `c19-bad-no-headings-apples-2` | Price, Apples, $0.50 |
+| `c19-bad-no-headings-apples-2` | Price, Apples, $2.00 |
 | `c19-bad-no-headings-apples-3` | Left, Apples, 12 |
 | `c19-bad-no-headings-plums-1` | Plums |
-| `c19-bad-no-headings-plums-2` | Price, Plums, $0.20 |
+| `c19-bad-no-headings-plums-2` | Price, Plums, $10.00 |
 | `c19-bad-no-headings-plums-3` | Left, Plums, 40 |
 | `c19-bad-no-headings-pears-1` | Pears |
 | `c19-bad-no-headings-pears-2` | Price, Pears, $0.75 |
@@ -104,10 +104,10 @@ Walks: 1. Each walk is judged whole: a wrong reading fails for good, and only a 
 | `c19-bad-checkboxes-no-name-heading-2` | Price |
 | `c19-bad-checkboxes-no-name-heading-3` | Buy |
 | `c19-bad-checkboxes-no-name-apples-1` | Apples |
-| `c19-bad-checkboxes-no-name-apples-2` | Price, Apples, $0.50 |
+| `c19-bad-checkboxes-no-name-apples-2` | Price, Apples, $2.00 |
 | `c19-bad-checkboxes-no-name-apples-3` | Check box / Double-tap to toggle |
 | `c19-bad-checkboxes-no-name-plums-1` | Plums |
-| `c19-bad-checkboxes-no-name-plums-2` | Price, Plums, $0.20 |
+| `c19-bad-checkboxes-no-name-plums-2` | Price, Plums, $10.00 |
 | `c19-bad-checkboxes-no-name-plums-3` | Check box / Double-tap to toggle |
 | `c19-bad-checkboxes-no-name-pears-1` | Pears |
 | `c19-bad-checkboxes-no-name-pears-2` | Price, Pears, $0.75 |

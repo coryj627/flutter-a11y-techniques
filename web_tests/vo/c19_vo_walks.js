@@ -37,16 +37,26 @@ const ABOUT = {
 
 /** The defect each bad example states on its screen (lib/techniques/c19_data_table/c19_data_table.dart). */
 const DEFECTS = {
-  'bad-values-alone': 'A screen reader says only the value, "$0.50", and not what it is the price of. On Android and iOS it does not say that it is a price either.',
+  'bad-values-alone': 'A screen reader says only the value, "$2.00", and not what it is the price of. On Android and iOS it does not say that it is a price either.',
   'bad-no-headings': 'On the web nothing says that the bold words are column headings, so a screen reader has none to read with the values.',
   'bad-sort-arrow-only': 'Only the arrow shows which column the table is sorted by, and which way. A screen reader says neither.',
   'bad-sort-not-a-button': 'Nothing says that a heading can be pressed to sort the table: it is not a button.',
   'bad-checkboxes-no-name': 'The checkboxes have no name, so all three sound the same and nothing says which fruit each is for.',
 };
 
+/** Why an example is flagged as a custom solution: its `customSolution` there. */
+const FLAGGED = {
+  'good-checkboxes': 'A focus ring drawn by hand round each Checkbox, from a Focus listener and a DecoratedBox, as a checked Checkbox shows keyboard focus only with a faint tint (FL-430).',
+};
+
+/** The note such an example shows above its "Example" heading (CustomSolutionNote in lib/app/widgets.dart). */
+const noteOf = (slug) => 'Custom solution: not vetted by a real-world example. '
+  + 'It is tested here in isolation, with screen-reader transcripts, but has not been built into a real app '
+  + `and tested in a user journey. Do not treat it as a vetted technique. Why it is flagged: ${FLAGGED[slug]}`;
+
 export const ALL = Object.keys(ABOUT);
 
-const PRICES = { Apples: '$0.50', Plums: '$0.20', Pears: '$0.75' };
+const PRICES = { Apples: '$2.00', Plums: '$10.00', Pears: '$0.75' };
 const LEFT = { Apples: '12', Plums: '40', Pears: '3' };
 const isSort = (slug) => slug.includes('sort');
 const isCheckboxes = (slug) => slug.includes('checkboxes');
@@ -96,6 +106,7 @@ export function treeOf(slug) {
     // The scroll view the body is in is a group with no name.
     'group',
     `  text ${kindOf(slug)} example for Data table. ${variant}.`,
+    ...(FLAGGED[slug] ? [`  text ${noteOf(slug)}`] : []),
     ...(DEFECTS[slug] ? [`  text Defect: ${DEFECTS[slug]}`] : []),
     '  heading Example',
     `  group ${name}`,
@@ -129,6 +140,7 @@ function phrasesOf(slug) {
   return {
     title: `heading level 1 ${title}`,
     about: `${kindOf(slug)} example for Data table. ${variant}.`,
+    ...(FLAGGED[slug] ? { note: noteOf(slug) } : {}),
     ...(DEFECTS[slug] ? { defect: `Defect: ${DEFECTS[slug]}` } : {}),
     example: 'heading level 2 Example',
     group: `${name} group`,
@@ -247,6 +259,7 @@ function stopOf(slug, row) {
   return {
     title: { is: 'heading level 1', around: [] },
     about: { is: 'text', around: ['group'] },
+    note: { is: 'text', around: ['group'] },
     defect: { is: 'text', around: ['group'] },
     example: { is: 'heading level 2', around: ['group'] },
     group: { is: 'group', around: ['group'] },

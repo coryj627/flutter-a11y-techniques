@@ -6,8 +6,10 @@
 // transcripts of the same widgets: V06's DataTable (each cell its text and
 // nothing of the table), S09's named group (its name a stop of its own) and
 // F07's checkboxes (switches, FL-035). Of a heading with `onSort` there is
-// none: that VoiceOver says its words and no role is a guess. Take this
-// paragraph out once the class has passed.
+// none: that VoiceOver says its words and no role is a guess. The type of each
+// element is from I16's probe: a group with a name `.other`, a text
+// `.staticText`, a text marked as a heading `.other`. Take this paragraph out
+// once the class has passed.
 //
 // XCUITest cannot read Flutter's keyboard focus: the keyboard test shows where
 // it is by what Enter or Space then does.
@@ -23,10 +25,11 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
     ["good-data-table", "good-table", "good-sort-buttons", "good-checkboxes", "bad-values-alone", "bad-no-headings",
      "bad-sort-arrow-only", "bad-sort-not-a-button", "bad-checkboxes-no-name"]
   static let fruits = ["Apples", "Plums", "Pears"]
-  static let price = ["Apples": "$0.50", "Plums": "$0.20", "Pears": "$0.75"]
+  static let price = ["Apples": "$2.00", "Plums": "$10.00", "Pears": "$0.75"]
   static let left = ["Apples": "12", "Plums": "40", "Pears": "3"]
   static let byName = ["Apples", "Pears", "Plums"]
-  static let byPrice = ["Plums", "Apples", "Pears"]
+  /// By the number: as text, $10.00 would come before $2.00.
+  static let byPrice = ["Pears", "Apples", "Plums"]
 
   override func setUp() {
     continueAfterFailure = true
@@ -40,24 +43,44 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
     open(slug, waitingFor: element(labelled: Self.title(slug)), settle: 700_000)
   }
 
-  /// Every element from the table's name on that has a label or can be
-  /// switched, in the tree's order: what it is, if it is a button or a switch,
+  /// What XCUITest calls an element, as the lines below have it: nothing for a
+  /// static text, and its number for a type none of the examples is expected
+  /// to have, such as a table, a row or a cell.
+  private static func role(_ type: XCUIElement.ElementType) -> String {
+    switch type {
+    case .staticText: return ""
+    case .button: return "button"
+    case .switch: return "switch"
+    case .other: return "other"
+    default: return "type \(type.rawValue)"
+    }
+  }
+
+  /// Every element from the table's name on, in the tree's order: what it is,
   /// its label, and a switch's value. On iOS a checkbox is a switch (FL-035).
+  /// Left out: an element with no label that is a plain container (`.other`),
+  /// of which Flutter makes many, or the page's scroll view. Any other with no
+  /// label is a line, so a table or a cell would be one. A text that Flutter
+  /// marks as a heading is `.other` and no static text (the "Example" heading
+  /// in I16's probe), so a column heading that became one would show too. How
+  /// deep an element is, is not read: Flutter's containers of containers say
+  /// nothing of the table.
   private func table(_ slug: String) -> [String] {
     guard let root = try? app.snapshot() else { return ["(no snapshot)"] }
+    let plain: [XCUIElement.ElementType] = [.application, .window, .other, .scrollView]
     var out: [String] = []
     func walk(_ s: XCUIElementSnapshot) {
-      let isSwitch = s.elementType == .switch
-      if s.elementType != .window && s.elementType != .application && (!s.label.isEmpty || isSwitch) {
+      let frame = s.elementType == .application || s.elementType == .window
+      if !frame && (!s.label.isEmpty || !plain.contains(s.elementType)) {
         let label = s.label.replacingOccurrences(of: "\n", with: " ")
-        let role = isSwitch ? "switch" : s.elementType == .button ? "button" : ""
-        out.append([role, label, isSwitch ? s.value as? String ?? "" : ""].filter { !$0.isEmpty }.joined(separator: " "))
+        let value = s.elementType == .switch ? s.value as? String ?? "" : ""
+        out.append([Self.role(s.elementType), label, value].filter { !$0.isEmpty }.joined(separator: " "))
       }
       for c in s.children { walk(c) }
     }
     walk(root)
-    guard let start = out.firstIndex(of: Self.title(slug)) else { return ["(no table)"] + out }
-    return out[start...].filter { $0 != "button Back" && $0 != Self.titles[slug] }
+    guard let start = out.firstIndex(of: "other \(Self.title(slug))") else { return ["(no table)"] + out }
+    return out[start...].filter { $0 != "button Back" && !$0.hasSuffix(Self.titles[slug]!) }
   }
 
   /// The screens' titles, which can come after the page's content in the tree.
@@ -79,7 +102,7 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
       let words = name == column && slug != "bad-sort-arrow-only" ? "\(name) sorted \(order)" : name
       return slug == "bad-sort-not-a-button" ? words : "button \(words)"
     }
-    return ["Fruit prices", heading("Fruit"), heading("Price")] + fruits.flatMap { [$0, "Price, \($0), \(price[$0]!)"] }
+    return ["other Fruit prices", heading("Fruit"), heading("Price")] + fruits.flatMap { [$0, "Price, \($0), \(price[$0]!)"] }
   }
 
   static func expected(_ slug: String) -> [String] {
@@ -88,28 +111,48 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
       slug == "bad-values-alone" ? shown : "\(column), \(fruit), \(shown)"
     }
     let isCheckboxes = checkboxSlugs.contains(slug)
-    return [title(slug), "Fruit", "Price", isCheckboxes ? "Buy" : "Left"] + fruits.flatMap { fruit -> [String] in
+    return ["other \(title(slug))", "Fruit", "Price", isCheckboxes ? "Buy" : "Left"] + fruits.flatMap { fruit -> [String] in
       let last = !isCheckboxes ? value("Left", fruit, left[fruit]!)
         : slug == "good-checkboxes" ? "switch Buy \(fruit) 0" : "switch 0"
       return [fruit, value("Price", fruit, price[fruit]!), last]
     }
   }
 
-  /// Waits up to 5 seconds for the table's lines to be `want`.
-  private func expectTable(_ slug: String, _ want: [String], _ what: String, line: UInt = #line) {
+  /// Waits up to 5 seconds for the table's lines to be `want`, and gives the
+  /// lines last read.
+  @discardableResult
+  private func expectTable(_ slug: String, _ want: [String], _ what: String, line: UInt = #line) -> [String] {
     let deadline = Date().addingTimeInterval(5)
-    while table(slug) != want && Date() < deadline { usleep(100_000) }
-    XCTAssertEqual(table(slug), want, "\(slug): \(what)", line: line)
+    var read = table(slug)
+    while read != want && Date() < deadline {
+      usleep(100_000)
+      read = table(slug)
+    }
+    XCTAssertEqual(read, want, "\(slug): \(what)", line: line)
+    return read
   }
 
-  /// Nothing says that it is a table, a row, a cell or a heading (FL-024), so
-  /// bad-no-headings reads as good-table does.
+  /// The types XCUITest has for a table and its parts.
+  static let tableTypes: [(String, XCUIElement.ElementType)] = [
+    ("table", .table), ("row", .tableRow), ("column", .tableColumn), ("cell", .cell), ("grid", .grid),
+    ("collection", .collectionView), ("outline", .outline), ("outline row", .outlineRow),
+  ]
+
+  /// No element has the type of a table, a row or a cell, and the headings are
+  /// static text like the values (FL-024): written to fail when Flutter gives
+  /// iOS one of them. So what is read of bad-no-headings is what is read of
+  /// good-table. What XCUITest does not show is not claimed: whether a UIKit
+  /// data table container would have one of these types was not tried.
   func testEachTableInTheTreesOrder() {
+    var read: [String: [String]] = [:]
     for slug in Self.slugs {
       open(slug)
-      expectTable(slug, Self.expected(slug), "as it opens")
+      read[slug] = expectTable(slug, Self.expected(slug), "as it opens")
+      for (name, type) in Self.tableTypes {
+        XCTAssertEqual(app.descendants(matching: type).count, 0, "\(slug): elements of type \(name)")
+      }
     }
-    XCTAssertEqual(Self.expected("good-table"), Self.expected("bad-no-headings"))
+    XCTAssertEqual(read["good-table"], read["bad-no-headings"])
   }
 
   private func priceHeading() -> XCUIElement {
@@ -173,6 +216,7 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
   static func spoken(_ slug: String) -> [String] {
     let toggle = "Switch button off Double tap to toggle setting."
     return expected(slug).map { line in
+      if line.hasPrefix("other ") { return String(line.dropFirst("other ".count)) }
       if line.hasPrefix("button ") { return "\(line.dropFirst("button ".count)) Button" }
       if line == "switch 0" { return toggle }
       if line.hasPrefix("switch ") { return "\(line.dropFirst("switch ".count).dropLast(" 0".count)) \(toggle)" }
@@ -183,8 +227,8 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
   func testWhatIsExpectedOfEachExample() {
     XCTAssertEqual(
       Self.spoken("good-data-table"),
-      ["Fruit in stock", "Fruit", "Price", "Left", "Apples", "Price, Apples, $0.50", "Left, Apples, 12", "Plums",
-       "Price, Plums, $0.20", "Left, Plums, 40", "Pears", "Price, Pears, $0.75", "Left, Pears, 3"])
+      ["Fruit in stock", "Fruit", "Price", "Left", "Apples", "Price, Apples, $2.00", "Left, Apples, 12", "Plums",
+       "Price, Plums, $10.00", "Left, Plums, 40", "Pears", "Price, Pears, $0.75", "Left, Pears, 3"])
     XCTAssertEqual(Array(Self.spoken("good-sort-buttons").prefix(3)), ["Fruit prices", "Fruit sorted ascending Button", "Price Button"])
     XCTAssertEqual(Array(Self.spoken("bad-sort-arrow-only").prefix(3)), ["Fruit prices", "Fruit Button", "Price Button"])
     XCTAssertEqual(Array(Self.spoken("bad-sort-not-a-button").prefix(3)), ["Fruit prices", "Fruit sorted ascending", "Price"])

@@ -110,7 +110,7 @@ class WhatEachRowMayHave(unittest.TestCase):
         rows = EXPECTED["good-data-table"]
         self.assertEqual([rows[r][0][0] for r in ("table", "r1c1", "r2c1", "r2c2", "table-end")],
                          ["table 3 columns, 4 rows", "Fruit column 1 of 3", "row 2 of 4 Fruit Apples column 1 of 3",
-                          "Price Apples, $0.50 column 2 of 3", "end of table"])
+                          "Price Apples, $2.00 column 2 of 3", "end of table"])
 
     def test_the_screens_words_are_the_techniques(self):
         # The walks file has the titles and the defects of its own.
@@ -119,6 +119,10 @@ class WhatEachRowMayHave(unittest.TestCase):
         for slug, rows in EXPECTED.items():
             with self.subTest(slug):
                 self.assertIn(f"slug: '{slug}',\n      title: '{rows['title'][0][0].removeprefix('heading level 1 ')}'", source)
+                flagged = source.split(f"slug: '{slug}',")[1].split("slug: '")[0].split("customSolution:")
+                self.assertEqual("note" in rows, len(flagged) == 2)
+                if "note" in rows:
+                    self.assertIn(f"'{rows['note'][0][0].split('Why it is flagged: ')[1]}'", flagged[1])
                 if "defect" in rows:
                     self.assertIn(f"'{rows['defect'][0][0].removeprefix('Defect: ')}'", source)
 

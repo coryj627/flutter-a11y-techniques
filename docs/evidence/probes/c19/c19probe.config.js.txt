@@ -6,7 +6,7 @@ import { ports, webServer } from './support/ports.js';
 const { app: port } = ports();
 export default defineConfig({
   testDir: '.',
-  testMatch: /c19_probe2?\.spec\.js$/,
+  testMatch: /c19_probe[23]?\.spec\.js$/,
   reporter: 'list',
   workers: 3,
   timeout: 120_000,

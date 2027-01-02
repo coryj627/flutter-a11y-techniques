@@ -28,10 +28,12 @@ private val c19Titles = linkedMapOf(
     "bad-checkboxes-no-name" to "Checkboxes with no name",
 )
 
-private val PRICE = mapOf("Apples" to "$0.50", "Plums" to "$0.20", "Pears" to "$0.75")
+private val PRICE = mapOf("Apples" to "$2.00", "Plums" to "$10.00", "Pears" to "$0.75")
 private val LEFT = mapOf("Apples" to "12", "Plums" to "40", "Pears" to "3")
 private val BY_NAME = listOf("Apples", "Pears", "Plums")
-private val BY_PRICE = listOf("Plums", "Apples", "Pears")
+
+// By the number: as text, $10.00 would come before $2.00.
+private val BY_PRICE = listOf("Pears", "Apples", "Plums")
 
 @RunWith(AndroidJUnit4::class)
 class C19DataTableTest : TechniqueTest("C19") {
@@ -133,18 +135,19 @@ class C19DataTableTest : TechniqueTest("C19") {
     }
 
     /**
-     * No node says that it is a table, a row, a cell or a heading (FL-024):
-     * written to fail when Flutter gives Android one of them. So the defect of
-     * bad-no-headings is not in this tree, and its lines are good-table's.
+     * No node says that it is a collection, an item of one or a heading
+     * (FL-024): written to fail when Flutter gives Android one of them. So the
+     * defect of bad-no-headings is not in this tree, and what is read of it is
+     * what is read of good-table.
      */
     @Test
     fun eachTableInTheTreesOrder() {
-        for (slug in c19Titles.keys) {
+        val read = c19Titles.keys.associateWith { slug ->
             open(slug)
             waitFor(3_000) { lines(slug) == expected(slug) }
-            assertEquals(slug, expected(slug), lines(slug))
+            lines(slug).also { assertEquals(slug, expected(slug), it) }
         }
-        assertEquals(expected("good-table"), expected("bad-no-headings"))
+        assertEquals(read["good-table"], read["bad-no-headings"])
     }
 
     private fun price(slug: String) = table(slug).first { it.isClickable && label(it).startsWith("Price") }
@@ -168,7 +171,11 @@ class C19DataTableTest : TechniqueTest("C19") {
 
     private fun key(name: String) = device.executeShellCommand("input keyevent KEYCODE_$name")
 
-    /** What has keyboard focus: its name, or its identifier where it has none, or "(none)". */
+    /**
+     * What has keyboard focus: its name, or its identifier where it has none,
+     * or "(none)". A stop with neither is "(none)" too, and fails the press
+     * that came to it: each press of Tab has one place it must come to.
+     */
     private fun focus(): String = everywhere()
         .firstOrNull { it.isFocused && (label(it).isNotEmpty() || it.viewIdResourceName?.startsWith("c19") == true) }
         ?.let { label(it).ifEmpty { it.viewIdResourceName } } ?: "(none)"
@@ -176,8 +183,9 @@ class C19DataTableTest : TechniqueTest("C19") {
     /** Presses [name] and waits up to 3 seconds for focus on [expected]. */
     private fun press(what: String, name: String, expected: String) {
         key(name)
-        waitFor(3_000) { focus() == expected }
-        assertEquals("$what: $name", expected, focus())
+        var seen = "(not read)"
+        waitFor(3_000) { focus().also { seen = it } == expected }
+        assertEquals("$what: $name", expected, seen)
     }
 
     /** Presses Tab until Back has focus: the window can take the first one (I15's probe). Three at most. */
