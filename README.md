@@ -40,6 +40,7 @@ is the work of an independent developer, not a representative of the company.
 - [Specs](docs/specs/)
 - [How to add a technique](docs/technique-guide.md) and the [checklist](docs/technique-checklist.md)
 - [Vertical slice review](docs/slice-review.md)
+- [Plan for batch 10](docs/batch-10-plan.md), the entries not built yet
 
 ## Running
 
