@@ -47,6 +47,10 @@ read others as well, and took the unchanged quarter for a slow redraw.
 - `probe_android.py.txt`, output `android.txt`: part 1 reads the probe app in
   three captures with the setting off, on and off again; part 2 reads V04's
   own examples. The setting was unset before and after.
+- `edges.py.txt`, output `edges.txt`: the two good photos in `screencap` with
+  the setting on, pixel by pixel against the same photo turned round (FL-964).
+- `put_back.sh.txt`, output `put_back.txt`: `V04InvertedColoursTest` ended by
+  force while it had the setting on. The setting was back within a second.
 - `widget_probe_test.dart.txt`, output `widget.txt`: what the app draws for
   opaque, partly and wholly transparent pictures, on white and on black.
 - `probe_v04.spec.js.txt`, `probe_v04.config.js.txt`, output `web.txt`: what the

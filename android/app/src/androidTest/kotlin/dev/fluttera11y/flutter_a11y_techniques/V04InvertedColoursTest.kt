@@ -41,8 +41,12 @@ private val v04Titles = linkedMapOf(
     "bad-one-colour" to "Icon inverted twice",
 )
 
-/** What one screenshot has of an example: its picture's pixels, a grid of 16 by 16, and the page beside it. */
-private class Seen(val picture: List<Int>, val page: Int)
+/**
+ * What one screenshot has of an example: its picture's pixels, a grid of 16 by
+ * 16; which of them are [flat], the same colour 6 pixels away on each side;
+ * and the page beside it.
+ */
+private class Seen(val picture: List<Int>, val flat: List<Boolean>, val page: Int)
 
 private fun channels(c: Int) = listOf((c shr 16) and 255, (c shr 8) and 255, c and 255)
 
@@ -125,11 +129,15 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
         val shot = automation.takeScreenshot()
         val readable = if (shot.config == Bitmap.Config.HARDWARE) shot.copy(Bitmap.Config.ARGB_8888, false) else shot
         try {
-            val grid = (0 until 256).map {
-                readable.getPixel(at.left + at.width() * (2 * (it % 16) + 1) / 32, at.top + at.height() * (2 * (it / 16) + 1) / 32)
+            val points = (0 until 256).map {
+                Pair(at.left + at.width() * (2 * (it % 16) + 1) / 32, at.top + at.height() * (2 * (it / 16) + 1) / 32)
+            }
+            val grid = points.map { (x, y) -> readable.getPixel(x, y) }
+            val flat = points.mapIndexed { i, (x, y) ->
+                listOf(-6 to 0, 6 to 0, 0 to -6, 0 to 6).all { (dx, dy) -> apart(readable.getPixel(x + dx, y + dy), grid[i]) <= 12 }
             }
             // Right of the picture, at its middle: nothing but the page.
-            return Seen(grid, readable.getPixel(readable.width - readable.width / 20, at.centerY()))
+            return Seen(grid, flat, readable.getPixel(readable.width - readable.width / 20, at.centerY()))
         } finally {
             if (readable !== shot) readable.recycle()
             shot.recycle()
@@ -152,9 +160,17 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
         }
     }
 
-    /** The largest difference in a channel between [a]'s pixels and [b]'s, each taken through [by] first. */
-    private fun furthest(a: Seen, b: Seen, by: (Int) -> Int = { it }) =
-        a.picture.zip(b.picture).maxOf { (x, y) -> apart(by(x), y) }
+    /**
+     * The largest difference in a channel between [a]'s pixels, each taken
+     * through [by] first, and [b]'s, where [a] is flat. At the edges in the
+     * picture the two are not alike: Android draws the enlarged photo with
+     * smoothed edges, and without them while it inverts it (FL-964).
+     */
+    private fun furthest(a: Seen, b: Seen, by: (Int) -> Int = { it }): Int {
+        val at = a.picture.indices.filter { a.flat[it] }
+        assertTrue("${at.size} of 256 points are not at an edge", at.size > 150)
+        return at.maxOf { apart(by(a.picture[it]), b.picture[it]) }
+    }
 
     /** That [seen] is the photo and no flat colour, so that the checks on it can fail. */
     private fun expectPhoto(slug: String, seen: Seen) {
@@ -191,6 +207,20 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
             assertTrue("$slug: every channel turned round, off by ${furthest(off, on, ::inverted)}", furthest(off, on, ::inverted) <= 3)
             assertTrue("$slug: and back, off by ${furthest(off, again)}", furthest(off, again) <= 3)
         }
+    }
+
+    /**
+     * FL-964: the edges in an enlarged photo are smoothed, and are not while it
+     * is inverted. The screenshots with the setting off, before and after, are
+     * the control: their edges are alike.
+     */
+    @Test
+    fun theEdgesInAnEnlargedPhotoAreNotSmoothedWhileItIsInverted() = withInversionOff {
+        val (off, on, again) = offOnOff("good-photo")
+        fun unlike(seen: Seen, by: (Int) -> Int) =
+            off.picture.indices.count { !off.flat[it] && apart(by(off.picture[it]), seen.picture[it]) > 15 }
+        assertEquals("edge points unlike with the setting off again", 0, unlike(again) { it })
+        assertTrue("edge points unlike with it on: ${unlike(on, ::inverted)}", unlike(on, ::inverted) >= 5)
     }
 
     /** The defect: the photo is drawn as before, so the system's inversion makes a negative of it. */

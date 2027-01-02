@@ -179,7 +179,8 @@ in three right, in the upper three quarters; the probe reads those.
 [FL-960](../flutter-limitations.md#fl-960) (one-colour pictures),
 [FL-961](../flutter-limitations.md#fl-961) (widgets that cannot follow),
 [FL-962](../flutter-limitations.md#fl-962) (hues on Android),
-[FL-963](../flutter-limitations.md#fl-963) (half transparent pixels). FL-025 and
+[FL-963](../flutter-limitations.md#fl-963) (half transparent pixels),
+[FL-964](../flutter-limitations.md#fl-964) (edges not smoothed). FL-025 and
 [FL-501](../flutter-limitations.md#fl-501) were extended.
 
 V03's `good-tinted-image` has FL-960's defect while colours are inverted. V03

@@ -1,0 +1,11 @@
+# Is the setting put back when the test's process is ended while it is on?
+K=accessibility_display_inversion_enabled; A=dev.fluttera11y.flutter_a11y_techniques
+get() { adb shell settings get secure $K | tr -d '\r'; }
+B=$(get); echo "before: $B"
+trap 'if [ "$(get)" != "$B" ]; then echo "PUT BACK BY THIS SCRIPT"; if [ "$B" = null ]; then adb shell settings delete secure $K; else adb shell settings put secure $K $B; fi; fi; echo "at the end: $(get)"' EXIT
+find build/app/outputs/apk -name "*.apk" | while read a; do echo "$a"; adb install -r -t "$a" </dev/null | tail -1; done
+R=$(adb shell pm list instrumentation | tr -d '\r' | grep fluttera11y | sed 's/instrumentation:\([^ ]*\).*/\1/'); echo "runner $R"
+adb shell am instrument -w -e class $A.V04InvertedColoursTest#whatIsInTheTreeIsTheSameWithTheSettingOnAndOff $R > /dev/null 2>&1 &
+for i in $(seq 1 120); do [ "$(get)" = 1 ] && break; sleep .2; done; echo "while the test runs: $(get)"
+adb shell am force-stop $A; echo "processes after the stop: $(adb shell pidof $A)"
+for i in 1 2 3 4 5; do sleep 1; echo "$i s later: $(get)"; done

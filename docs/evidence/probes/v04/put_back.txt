@@ -1,0 +1,14 @@
+before: null
+build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+Success
+build/app/outputs/apk/debug/app-debug.apk
+Success
+runner dev.fluttera11y.flutter_a11y_techniques.test/androidx.test.runner.AndroidJUnitRunner
+while the test runs: 1
+processes after the stop: 
+1 s later: null
+2 s later: null
+3 s later: null
+4 s later: null
+5 s later: null
+at the end: null

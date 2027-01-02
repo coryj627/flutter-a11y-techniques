@@ -363,6 +363,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-961](#fl-961) | `Ink.image`, `CircleAvatar`'s images and the pictures on a switch's thumb do not follow inverted colours and have no parameter for it | Android (measured), iOS (not measured) | Confirmed |
 | [FL-962](#fl-962) | Android's colour inversion keeps hues and Flutter's does not: a photo in an `Image` gets its light and dark back and not its hues | Android | Confirmed |
 | [FL-963](#fl-963) | `invertColors` draws the partly transparent pixels of a picture wrong: too dark, and nearly opaque | Android (measured), iOS (not measured) | Confirmed |
+| [FL-964](#fl-964) | While `invertColors` is on, Android draws an enlarged picture without smoothing | Android (measured), iOS (not measured) | Confirmed |
 
 ---
 
@@ -14541,6 +14542,30 @@ yet), **Fixed in x.y** (verified on that version).
     `MediaQuery.invertColorsOf(context)` is true.
   - for a picture that fades: an `Opacity` round the `Image` in place of
     `Image.opacity`. Cost: an offscreen layer.
+- Upstream issue: not searched yet (D25).
+
+## FL-964
+
+**While `invertColors` is on, Android draws an enlarged picture without smoothing.**
+
+- Status: Confirmed, Flutter 3.47.5, Android 17 (API 37) emulator, in what the
+  app draws: `V04InvertedColoursTest`
+  (`theEdgesInAnEnlargedPhotoAreNotSmoothedWhileItIsInverted`) and the probe
+  (`docs/evidence/probes/v04/edges.txt`). Source: Impeller's
+  `entity/contents/filters/color_matrix_filter_contents.cc`. iOS draws with
+  Impeller too and was not run. The web does not get there ([FL-501](#fl-501)).
+- What happens: V04's small photo is drawn larger than it is, with smoothed
+  edges (`FilterQuality.medium`). With inverted colours on, its edges are
+  stepped: 5193 of its 169344 pixels (3%) differ by more than 3 of 255 from the
+  same picture turned round, all where two colours meet. The rest is right to
+  within 3.
+- Why: the filter that inverts reads the picture with Impeller's default
+  sampler, which takes the nearest pixel, and not with the one that the
+  picture's `filterQuality` asks for.
+- Effect: small. Stepped edges in a picture that is drawn larger than its file.
+  A picture that is made smaller was not measured.
+- Workaround: none looked for. The documented matrix in a `ColorFiltered` goes
+  through the same filter by the source; its edges were not measured.
 - Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->
