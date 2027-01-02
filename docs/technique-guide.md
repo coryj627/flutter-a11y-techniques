@@ -224,19 +224,20 @@ has the node, count, and TalkBack helpers. Things learned:
 - Before that, `tool/ci_android_sdk.sh` installs the emulator and its system
   image, with up to three tries, because a broken download failed a shard
   before a test had run (D34). It shows a warning when it took more than one.
-- The classes are split into five shards, five `android-shard` jobs
+- The classes are split into six shards, six `android-shard` jobs
   with an emulator each, because one job no longer fitted in 90 minutes:
   with 46 classes a run with no failure took 87 (run 47450710055). Shard
-  n of 5 takes every fifth class in name order, from the nth (`SHARD=n
-  SHARDS=5 bash ../tool/ci_android_tests.sh --list`, from `android/`,
+  n of 6 takes every sixth class in name order, from the nth (`SHARD=n
+  SHARDS=6 bash ../tool/ci_android_tests.sh --list`, from `android/`,
   prints a shard's classes). Each shard stops its tests after 60 minutes;
   run with no shards, the script allows 90. When a shard comes near its
   60 minutes, add a shard: with 67 classes one of three was stopped at the
-  limit with no class failing, and with 75 one of four. The number of shards
-  is set once, in the `android-plan` job. The check named `android` passes
-  only when every shard passed: `tool/ci_android_gate.py` reads the run
-  attempt's jobs from the API and requires each shard job there once,
-  finished and passed.
+  limit with no class failing, and with 75 one of four. Six should hold the
+  whole catalog's 100 classes, the slowest at about 49 minutes. The number
+  of shards is set once, in the `android-plan` job. The check named
+  `android` passes only when every shard passed: `tool/ci_android_gate.py`
+  reads the run attempt's jobs from the API and requires each shard job
+  there once, finished and passed.
 
 **L3 iOS (XCUITest).** Open examples with the `fluttera11y` URL scheme, with
 the three-attempt retry: the test class conforms to `TechniqueUITest`, or to

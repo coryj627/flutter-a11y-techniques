@@ -85,7 +85,7 @@ jobs:
   # itself because TalkBack is not enabled here; speech runs are local
   # (python3 tool/talkback.py <ID>).
   #
-  # The test classes are split into five shards, each a job with an
+  # The test classes are split into six shards, each a job with an
   # emulator of its own. In one job the run outgrew tool/ci_android_tests.sh's
   # old limit of 90 minutes: with 46 classes a run with no failure took 87
   # (run 47450710055), and on branch v03-dark-light-themes (run 47411711008,
@@ -95,8 +95,11 @@ jobs:
   # stopped at the limit in two runs with no class failing (50986061307 and
   # 51143428069, each run's attempt 1). By 75 classes shard 2 of 4 needed 51
   # to 58 minutes and was stopped at the limit in run 52366374662, with no
-  # class failing. Shard n of N takes classes n, n + N, n + 2N ... of the
-  # name-ordered list; see the script.
+  # class failing. Six are for the catalog's last classes, 100 in all: the
+  # 76 class times of run 53267914740, with their mean of 2.6 minutes for
+  # each class still to come, add up to 61 minutes in the slowest of five
+  # shards and 49 in the slowest of six. Shard n of N takes classes n,
+  # n + N, n + 2N ... of the name-ordered list; see the script.
   #
   # The number of shards is set once, in android-plan, and the matrix, the
   # script and the final android check all take it from there, so they
@@ -109,7 +112,7 @@ jobs:
     steps:
       - id: plan
         env:
-          ANDROID_SHARDS: 5
+          ANDROID_SHARDS: 6
         run: |
           echo "count=$ANDROID_SHARDS" >> "$GITHUB_OUTPUT"
           echo "shards=[$(seq -s, 1 "$ANDROID_SHARDS")]" >> "$GITHUB_OUTPUT"
@@ -125,8 +128,8 @@ jobs:
     # and the emulator's start took 5 and 5.5 minutes in runs 47450710055 and
     # 47411711008, and the old allowance for them was 15; stopping the
     # tests, the diagnostics (a bugreport alone may take 5) and the uploads
-    # need up to 10 more. Dealt into five shards, the 75 classes of run
-    # 52352883509 add up to 47, 33, 40, 44 and 30 minutes.
+    # need up to 10 more. Dealt into six shards, the 76 classes of run
+    # 53267914740 add up to 35, 34, 27, 36, 39 and 23 minutes.
     timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
@@ -265,15 +268,18 @@ jobs:
   # is only checked locally (python3 tool/voiceover_ios.py <ID>) until the hosted image
   # has them.
   #
-  # The test classes are split into four shards, each a job with a
+  # The test classes are split into five shards, each a job with a
   # simulator of its own. In one job the tests took 3 hours 46 minutes
   # (13,549 seconds for 562 tests in 51 classes, on V07's last commit, run
   # 47659190388) and the job 3 hours 57. Shard n of N takes classes n,
   # n + N, n + 2N ... of the name-ordered list, as the Android shards do.
-  # That run's class times, dealt into four shards, add up to 61, 58, 51 and
-  # 57 minutes; into three, the slowest would be 87. GitHub runs at most
-  # five macOS jobs at once here, and five shards would take them all, so
-  # four.
+  # They were first split into four. Five are for the catalog's last classes,
+  # 100 in all: the 76 class times of run 53267914740, with their mean of 4.5
+  # minutes for each class still to come, add up to 141 minutes in the
+  # slowest of four shards, past the job's whole limit, and 97 in the slowest
+  # of five. GitHub runs at most five macOS jobs at once here, so five shards
+  # take them all: one run at a time gets its iOS tests, a second waits, and
+  # a sixth shard would wait for one of the five.
   #
   # The number of shards is set once, in ios-plan, and the matrix, the
   # class list and the final ios check all take it from there. To add a
@@ -286,7 +292,7 @@ jobs:
     steps:
       - id: plan
         env:
-          IOS_SHARDS: 4
+          IOS_SHARDS: 5
         run: |
           echo "count=$IOS_SHARDS" >> "$GITHUB_OUTPUT"
           echo "shards=[$(seq -s, 1 "$IOS_SHARDS")]" >> "$GITHUB_OUTPUT"
@@ -298,15 +304,17 @@ jobs:
       fail-fast: false
       matrix:
         shard: ${{ fromJSON(needs.ios-plan.outputs.shards) }}
-    # The slowest shard's tests took 61 minutes in run 47659190388. Before
-    # them come the runner's set-up and Flutter (about 3 minutes), the
-    # Flutter build (about 2), and the UI test build, which took 8 minutes
-    # before the first test in that run. With 75 classes a shard's job takes
-    # up to about 115 minutes in all (run 52429409973), and one was stopped
-    # at 120 with its tests still running (run 51840543867). What 140 leaves
-    # is for a slower runner and for one failed test, which is run again (the
-    # step UI tests), most often in a few minutes; with no time limit the job
-    # could hold a macOS runner for GitHub's six hours.
+    # Before the tests come the runner's set-up and Flutter, the Flutter
+    # build and the UI test build: with the steps after them, 11 to 19
+    # minutes of a shard's job in run 53267914740. With 75 classes in four
+    # shards a job took up to about 115 minutes in all (run 52429409973), and
+    # one was stopped at 120 with its tests still running (run 51840543867).
+    # Dealt into five shards, the 76 classes of run 53267914740 add up to 67,
+    # 61, 70, 76 and 71 minutes, and the slowest job of 100 classes should
+    # take about 116. What 140 leaves is for a slower runner and for one
+    # failed test, which is run again (the step UI tests), most often in a
+    # few minutes; with no time limit the job could hold a macOS runner for
+    # GitHub's six hours.
     timeout-minutes: 140
     env:
       UI: ${{ github.workspace }}/build/ios_ui
