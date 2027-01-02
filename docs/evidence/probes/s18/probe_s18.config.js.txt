@@ -1,0 +1,14 @@
+// Throwaway: serves the S18 probe build for probe_s18.spec.js. Not
+// committed; kept as docs/evidence/probes/s18/probe_s18.config.js.txt.
+import { defineConfig } from '@playwright/test';
+import { webServer } from './support/ports.js';
+const port = 29881;
+export default defineConfig({
+  testDir: '.', testMatch: /probe_s18\.spec\.js$/, reporter: 'list', workers: 1, timeout: 300_000,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
+  webServer: webServer('build/web_probe', port),
+});

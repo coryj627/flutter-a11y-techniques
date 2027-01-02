@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.probe.ttsrecorder">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36"/>
+  <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <application android:label="TTS recorder probe" android:debuggable="true">
+    <service android:name=".RecorderService" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.TTS_SERVICE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </service>
+    <activity android:name=".ControlActivity" android:exported="true"/>
+  </application>
+</manifest>

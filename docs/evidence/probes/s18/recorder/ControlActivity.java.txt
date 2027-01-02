@@ -1,0 +1,65 @@
+package dev.probe.ttsrecorder;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.style.TtsSpan;
+import android.util.Log;
+import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/** Google's engine on hand-made texts: plain, with the span as Flutter makes it, with the argument Android requires, and typed out. */
+public class ControlActivity extends Activity {
+  private static CharSequence span(String before, String marked, String after, boolean arg) {
+    SpannableString s = new SpannableString(before + marked + after);
+    TtsSpan t = arg
+        ? new TtsSpan.VerbatimBuilder(marked).build()
+        : new TtsSpan.Builder<>(TtsSpan.TYPE_VERBATIM).build();
+    s.setSpan(t, before.length(), before.length() + marked.length(), 0);
+    return s;
+  }
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    Map<String, CharSequence> all = new LinkedHashMap<>();
+    for (String w : new String[] {"2525", "GOOG", "0001", "KX7Q", "SEA", "name?.length;", "É😀ß", "hello world"}) {
+      String k = w.replaceAll("[^A-Za-z0-9]", "_");
+      all.put(k + "-plain", w);
+      all.put(k + "-plain2", w);
+      all.put(k + "-flutter", span("", w, "", false));
+      all.put(k + "-arg", span("", w, "", true));
+      all.put(k + "-typed", String.join(" ", w.split("")));
+    }
+    all.put("2525-words_digits", "two five two five");
+    all.put("2525-words_numbers", "twenty five twenty five");
+    all.put("sentence-plain", "Your code is 2525.");
+    all.put("sentence-flutter", span("Your code is ", "2525", ".", false));
+    all.put("sentence-arg", span("Your code is ", "2525", ".", true));
+    all.put("sentence-typed", "Your code is 2 5 2 5.");
+    all.put("sentence-nothing", "Your code is .");
+    all.put("2525-words_thousand", "two thousand five hundred twenty five");
+    all.put("sentence-words", "Your code is two five two five.");
+    all.put("name__length_-words", "n a m e question mark dot l e n g t h semicolon");
+    all.put("tile-plain", "Payment card\nEnding in 2525");
+    all.put("tile-plain2", "Payment card\nEnding in 2525");
+    all.put("tile-flutter", span("Payment card\nEnding in ", "2525", "", false));
+    all.put("tile-words", "Payment card\nEnding in two five two five");
+    all.put("json-plain", "JSON");
+    all.put("json-words", "Jason");
+    all.put("json-letters", "J S O N");
+    all.put("bass-plain", "Bass workshop");
+    all.put("bass-base", "Base workshop");
+    all.put("bass-explained", "Bass (pronounced “base”) workshop");
+    new Thread(() -> {
+      for (Map.Entry<String, CharSequence> e : all.entrySet()) {
+        File f = new File(getFilesDir(), "ctl-" + e.getKey() + ".wav");
+        String r;
+        try { r = Google.toFile(this, e.getValue(), Locale.US, f); } catch (Exception x) { r = x.toString(); }
+        Log.i(Google.TAG, f.getName() + " text=\"" + e.getValue() + "\" spans={" + Google.spans(e.getValue()) + "} google: " + r + " bytes=" + f.length());
+      }
+      Log.i(Google.TAG, "controls done");
+    }).start();
+  }
+}

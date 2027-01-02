@@ -125,6 +125,7 @@ example is added without a decision.
 | [S15 Hints](#s15-hints) | 5 | 2 | 0 | 3 |
 | [S16 Language of page and parts](#s16-language-of-page-and-parts) | 3 | 0 | 0 | 3 |
 | [S17 Text direction and RTL layout](#s17-text-direction-and-rtl-layout) | 2 | 0 | 0 | 2 |
+| [S18 Pronunciation](#s18-pronunciation) | 3 | 0 | 0 | 3 |
 | [S22 Semantics identifiers for testing](#s22-semantics-identifiers-for-testing) | 4 | 2 | 2 | 0 |
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V02 High contrast preference](#v02-high-contrast-preference) | 2 | 0 | 1 | 1 |
@@ -136,7 +137,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 224 | 56 | 19 | 149 |
+| All | 227 | 56 | 19 | 152 |
 
 ## C01 Button
 
@@ -795,6 +796,17 @@ widgets keep their own roles and behaviour, and nothing is built.
 | --- | --- | --- | --- | --- | --- |
 | `good-locale` | Nothing: `Localizations.override` to Arabic with `GlobalMaterialLocalizations.delegates` round a `Row` of steps and a `Row` of `TextButton`s, each with a focus outline through its own `style`, under a text that says opening it marks the app Arabic (S16's FL-360) | `Localizations`, `GlobalMaterialLocalizations`, `Row`, `TextButton` | A faint focus tint ([FL-430](flutter-limitations.md#fl-430)), filled with the button's `style` | R1, R2, R3: Understanding 1.3.2, Flutter internationalization guide, HTML `dir` | not custom |
 | `good-number` | Nothing: the number as its own `Text(textDirection: TextDirection.ltr)` beside the Arabic text, in the same locale | `Text.textDirection` | none | R4: H34, H56, HTML `bdi` | not custom |
+
+## S18 Pronunciation
+
+Nothing flagged. A code is marked with the parameter that documents it, and a
+pronunciation is words in a text.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-spelled-code` | Nothing: `TextSpan(text:, spellOut: true)` round the code in a `Text.rich` | `TextSpan.spellOut` | none on Android and, by source, iOS; nothing on the web ([FL-020](flutter-limitations.md#fl-020)) | R1: iOS VoiceOver Pronunciation, Flutter `TextSpan.spellOut` | not custom |
+| `good-card-tile` | Nothing: the same in a `ListTile`'s subtitle | `ListTile`, `TextSpan.spellOut` | as above | R1: iOS VoiceOver Pronunciation | not custom |
+| `good-pronunciation` | Nothing: a `Text` with the pronunciation in parentheses | `Text` | none | R3: WCAG technique G120 | not custom |
 
 ## S22 Semantics identifiers for testing
 

@@ -1,0 +1,68 @@
+package dev.probe.ttsrecorder;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.os.PersistableBundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.text.Spanned;
+import android.text.style.LocaleSpan;
+import android.text.style.TtsSpan;
+import android.util.Log;
+import java.io.File;
+import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/** Google's speech engine, asked for a file of the text exactly as given. */
+final class Google {
+  static final String TAG = "TTSREC";
+  private static TextToSpeech tts;
+  private static final CountDownLatch ready = new CountDownLatch(1);
+  private static CountDownLatch done;
+  private static String error;
+
+  static synchronized String toFile(Context c, CharSequence text, Locale locale, File out) throws Exception {
+    if (tts == null) {
+      tts = new TextToSpeech(c.getApplicationContext(), s -> {
+        Log.i(TAG, "google engine init status=" + s);
+        ready.countDown();
+      }, "com.google.android.tts");
+      if (!ready.await(20, TimeUnit.SECONDS)) return "no engine";
+      tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+        @Override public void onStart(String id) {}
+        @Override public void onDone(String id) { done.countDown(); }
+        @Override public void onError(String id) { error = "error"; done.countDown(); }
+        @Override public void onError(String id, int code) { error = "error " + code; done.countDown(); }
+      });
+    }
+    tts.setLanguage(locale);
+    done = new CountDownLatch(1);
+    error = null;
+    int r = tts.synthesizeToFile(text, new Bundle(), out, out.getName());
+    if (r != TextToSpeech.SUCCESS) return "refused " + r;
+    if (!done.await(30, TimeUnit.SECONDS)) return "timeout";
+    return error == null ? "ok voice=" + (tts.getVoice() == null ? null : tts.getVoice().getName()) : error;
+  }
+
+  static String spans(CharSequence s) {
+    if (!(s instanceof Spanned)) return "(no spans, " + s.getClass().getSimpleName() + ")";
+    Spanned p = (Spanned) s;
+    StringBuilder b = new StringBuilder();
+    for (Object o : p.getSpans(0, p.length(), Object.class)) {
+      if (b.length() > 0) b.append(", ");
+      String r = "[" + p.getSpanStart(o) + "-" + p.getSpanEnd(o) + "]";
+      if (o instanceof TtsSpan) {
+        PersistableBundle a = ((TtsSpan) o).getArgs();
+        b.append("TtsSpan").append(r).append(((TtsSpan) o).getType()).append("{");
+        for (String k : a.keySet()) b.append(k).append("=").append(a.get(k));
+        b.append("}");
+      } else if (o instanceof LocaleSpan) {
+        b.append("LocaleSpan").append(r).append(((LocaleSpan) o).getLocales().toLanguageTags());
+      } else {
+        b.append(o.getClass().getSimpleName()).append(r);
+      }
+    }
+    return b.toString();
+  }
+}

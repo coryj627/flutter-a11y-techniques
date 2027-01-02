@@ -1,0 +1,76 @@
+"""S18 probe runner for Android (throwaway; kept as
+docs/evidence/probes/s18/probe_android.py.txt). Run under the device lock:
+
+  python3 tool/with_devices.py --label "probe S18 android" -- python3 <this> <repo> [probe,talkBack]
+
+Installs the probe build and its test APK (built beforehand), and runs
+ProbeS18Test with `am instrument`:
+
+- probe: without TalkBack; S18PROBE lines in android-tree.txt.
+- talkBack: with TalkBack on through tool/talkback.py's run_with_talkback,
+  which restores the device, and with the probe's own speech engine
+  (tts-recorder) as the device's engine: it logs each text TalkBack sends,
+  with its spans, has Google's engine make a file of the very same text, and
+  plays it. The engine setting is put back and the recorder uninstalled.
+"""
+import os, subprocess, sys, time
+ROOT = sys.argv[1]
+SCRATCH = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(SCRATCH, "out")
+sys.path.insert(0, os.path.join(ROOT, "tool"))
+import talkback  # noqa: E402
+from evidence_common import stop_android_tests  # noqa: E402
+
+PKG = "dev.fluttera11y.flutter_a11y_techniques"
+REC = "dev.probe.ttsrecorder"
+APKS = [os.path.join(ROOT, "build/app/outputs/flutter-apk/app-debug.apk"),
+        os.path.join(ROOT, "build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk")]
+
+
+def instrument(method, name):
+    talkback.adb("logcat", "-c")
+    path = os.path.join(OUT, f"android-{name}-logcat.txt")
+    with open(path, "w") as log:
+        reader = subprocess.Popen([talkback.ADB, "logcat"], stdout=log, stderr=subprocess.DEVNULL)
+        try:
+            run = subprocess.run([talkback.ADB, "shell", "am", "instrument", "-w", "-e", "class",
+                                  f"{PKG}.ProbeS18Test#{method}", f"{PKG}.test/androidx.test.runner.AndroidJUnitRunner"],
+                                 capture_output=True, text=True, timeout=30 * 60)
+        finally:
+            time.sleep(2)
+            reader.terminate()
+            reader.wait()
+    print(method, run.stdout[-1200:])
+    stop_android_tests()
+    return open(path, errors="replace").read()
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    if not stop_android_tests():
+        sys.exit("emulator not clean")
+    for apk in APKS:
+        print(talkback.adb("install", "-r", "-t", apk)[-60:])
+    for method in (sys.argv[2] if len(sys.argv) > 2 else "probe,talkBack").split(","):
+        if method == "probe":
+            log = instrument("probe", "probe")
+            with open(os.path.join(OUT, "android-tree.txt"), "w") as f:
+                f.write("\n".join(l.split("S18PROBE: ", 1)[-1] for l in log.splitlines() if "S18PROBE" in l) + "\n")
+        else:
+            talkback.exit_on_termination_signals()
+            print(talkback.adb("install", "-r", "-t", os.path.join(SCRATCH, "rec/out/tts-recorder.apk"))[-60:])
+            before = talkback.read_setting("tts_default_synth")
+            try:
+                talkback.write_setting("tts_default_synth", REC)
+                talkback.run_with_talkback(lambda: instrument("talkBack", "talkback"))
+                tar = subprocess.run([talkback.ADB, "exec-out", "run-as", REC, "tar", "-cf", "-", "-C", "files", "."],
+                                     capture_output=True).stdout
+                open(os.path.join(OUT, "utterances.tar"), "wb").write(tar)
+            finally:
+                talkback.write_setting("tts_default_synth", before)
+                print("engine setting back to", talkback.read_setting("tts_default_synth"))
+                talkback.adb("uninstall", REC)
+    talkback.adb("uninstall", f"{PKG}.test")
+
+
+main()

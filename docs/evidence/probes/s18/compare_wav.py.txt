@@ -1,0 +1,68 @@
+"""S18 probe: compares speech files made by the engine (kept as
+docs/evidence/probes/s18/compare_wav.py.txt). Standard library only.
+
+  python3 compare_wav.py <folder> [pairs...]
+
+For each pair "a:b": each file's length in seconds, whether the samples are
+the same, and a distance between how the two sound: each file is cut into
+20 ms frames, each frame described by the log energy of 20 frequency bands,
+the two lists of frames are lined up by dynamic time warping, and the mean
+difference along the line is given. 0 is the same sound; the scale is read
+off the control pairs, not known beforehand.
+"""
+import array, cmath, math, os, sys, wave
+
+def read(p):
+    with wave.open(p) as w:
+        a = array.array("h", w.readframes(w.getnframes()))
+        return w.getframerate(), a
+
+def trim(rate, a, floor=200):
+    loud = [i for i, v in enumerate(a) if abs(v) > floor]
+    return a[loud[0]:loud[-1] + 1] if loud else a
+
+def fft(x):
+    n = len(x)
+    if n == 1: return x
+    e, o = fft(x[::2]), fft(x[1::2])
+    t = [cmath.exp(-2j * math.pi * k / n) * o[k] for k in range(n // 2)]
+    return [e[k] + t[k] for k in range(n // 2)] + [e[k] - t[k] for k in range(n // 2)]
+
+def features(rate, a):
+    n, hop, out = 512, rate // 50, []
+    mel = lambda f: 2595 * math.log10(1 + f / 700)
+    hz = lambda m: 700 * (10 ** (m / 2595) - 1)
+    edge = [int(hz(mel(100) + i * (mel(7000) - mel(100)) / 20) * n / rate) for i in range(21)]
+    for s in range(0, len(a) - n, hop):
+        f = fft([a[s + i] * (0.5 - 0.5 * math.cos(2 * math.pi * i / n)) for i in range(n)])
+        p = [abs(v) ** 2 for v in f[:n // 2]]
+        out.append([math.log10(1e4 + sum(p[edge[b]:max(edge[b + 1], edge[b] + 1)])) for b in range(20)])
+    return out
+
+def dtw(x, y):
+    d = lambda u, v: math.sqrt(sum((p - q) ** 2 for p, q in zip(u, v)))
+    inf = (float("inf"), 0)
+    prev = [(0.0, 0)] + [inf] * len(y)
+    for u in x:
+        row = [inf]
+        for j, v in enumerate(y, 1):
+            c, k = min(prev[j], prev[j - 1], row[j - 1])
+            row.append((c + d(u, v), k + 1))
+        prev = row
+    return prev[-1][0] / prev[-1][1]
+
+def main():
+    folder, cache = sys.argv[1], {}
+    def load(n):
+        if n not in cache:
+            rate, a = read(os.path.join(folder, n + ".wav"))
+            t = trim(rate, a)
+            cache[n] = (rate, a, len(t) / rate, features(rate, t))
+        return cache[n]
+    print("| First | Seconds | Second | Seconds | Same samples | Distance |\n| --- | --- | --- | --- | --- | --- |")
+    for pair in sys.argv[2:]:
+        x, y = pair.split(":")
+        a, b = load(x), load(y)
+        print(f"| {x} | {a[2]:.2f} | {y} | {b[2]:.2f} | {'yes' if a[1] == b[1] else 'no'} | {dtw(a[3], b[3]):.2f} |")
+
+main()

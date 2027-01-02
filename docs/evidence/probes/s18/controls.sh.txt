@@ -1,0 +1,9 @@
+A=~/Library/Android/sdk/platform-tools/adb; S=$1
+trap '$A uninstall dev.probe.ttsrecorder >/dev/null' EXIT
+$A install -r -t $S/rec/out/tts-recorder.apk
+$A logcat -c
+$A shell am start -n dev.probe.ttsrecorder/.ControlActivity
+for i in $(seq 1 90); do sleep 2; $A logcat -d -s TTSREC | grep -q "controls done" && break; done
+$A logcat -d -s TTSREC > $S/controls.log
+mkdir -p $S/wav; $A exec-out run-as dev.probe.ttsrecorder tar -cf - -C files . > $S/controls.tar
+$A shell input keyevent HOME

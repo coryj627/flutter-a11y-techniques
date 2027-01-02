@@ -1,0 +1,29 @@
+// S18 probe on the web (throwaway; kept as
+// docs/evidence/probes/s18/probe_s18.spec.js.txt): the whole markup of each
+// fixture between "Before pNN" and "pNN end", without styles and ids, in
+// Chromium and WebKit; and whether a spelled-out text's markup is the same as
+// the unmarked one's.
+import { test } from '@playwright/test';
+const ids = Array.from({ length: 35 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+const markup = (page, id) => page.evaluate((id) => {
+  const host = document.querySelector('flt-semantics-host');
+  const clean = (e) => e.outerHTML.replace(/ style="[^"]*"/g, '').replace(/ id="[^"]*"/g, '').replace(/\n/g, '\\n');
+  const leaves = [...host.querySelectorAll('*')].filter((e) => !e.querySelector('*') || e.getAttribute('aria-label') || e.getAttribute('role'));
+  const start = leaves.findIndex((e) => e.textContent === `Before ${id}`);
+  const end = leaves.findIndex((e, i) => i > start && e.textContent === `${id} end`);
+  return leaves.slice(start + 1, end < 0 ? undefined : end).map(clean);
+}, id);
+test('S18 probe fixtures', async ({ page, browserName }) => {
+  const seen = {};
+  for (const id of ids) {
+    await page.goto('about:blank');
+    await page.goto(`/#/${id}`);
+    await page.locator(`[flt-semantics-identifier="${id}-end"]`).waitFor();
+    await page.waitForTimeout(700);
+    seen[id] = await markup(page, id);
+    for (const l of seen[id]) console.log('S18WEB', browserName, id, l);
+  }
+  for (const [a, b] of [['p01', 'p02'], ['p03', 'p04'], ['p01', 'p05'], ['p31', 'p32']]) {
+    console.log('S18WEB', browserName, `${a} and ${b} have the same markup:`, JSON.stringify(seen[a]) === JSON.stringify(seen[b]));
+  }
+});

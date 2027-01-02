@@ -63,7 +63,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-017](#fl-017) | The status and alert roles are announced on web only | Android, iOS | Confirmed |
 | [FL-018](#fl-018) | Announcements sent from code are reported as unsupported on Android, and assertiveness is web only | Android, iOS | Confirmed |
 | [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation); Observed (the others) |
-| [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
+| [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed |
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
 | [FL-023](#fl-023) | Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS | All | Observed |
@@ -359,6 +359,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-970](#fl-970) | A part of a text can be marked to be spelled out or to be in a language, and nothing else: no phonetic notation, no punctuation that is always spoken, no pitch, and no date, telephone number or amount of money | All | Confirmed |
+| [FL-971](#fl-971) | On iOS a part that is both spelled out and in a language of its own keeps the language alone | iOS | Source read, not measured |
+| [FL-972](#fl-972) | A spell-out mark is lost in `Text`'s own `semanticsLabel`, in a `Tooltip`'s `richMessage` and in an announcement, which take plain words | All | Confirmed (widget tests, Android); iOS source read |
 
 ---
 
@@ -1108,8 +1111,12 @@ yet), **Fixed in x.y** (verified on that version).
   `locale.toString()`, where the Android and iOS engines are given
   `locale.toLanguageTag()` (`dart:ui`'s `LocaleStringAttribute` and
   `SemanticsUpdateBuilder.updateNode`); the label's attributes are kept by
-  the web engine (`labelAttributes`) and not used. Spell-out: Observed,
-  batch 0 probe (`docs/evidence/probes/batch-0/`).
+  the web engine (`labelAttributes`) and not used. Confirmed for spell-out
+  as well: S18's web tree spec finds the same elements, attributes, styles
+  and computed `speak-as` for a code with and without the mark, in Chromium
+  and, run once by hand, in WebKit, with controls that show each would be
+  seen (`speak-as` in WebKit alone, which knows it); the S18 probe (`docs/evidence/probes/s18/web.txt`) found
+  the same for a label, a span, a tile, a button, a heading and a link.
 - WCAG: 3.1.2 Language of Parts, on the web; 3.1.6 Pronunciation (AAA).
 - What happens:
   - On Android, `SpellOutStringAttribute` arrives as a `TtsSpan` and
@@ -1120,6 +1127,13 @@ yet), **Fixed in x.y** (verified on that version).
     per part, each with the locale it logs (`android-talkback-log.txt`).
     `Semantics(localeForSubtree:)` arrives as a `LocaleSpan` on the text,
     with the language tag: `fr-FR`, `zh-Hant`.
+  - The `TtsSpan` is of type verbatim and has no `ARG_VERBATIM`, which
+    Android's reference calls required for that type
+    (`AccessibilityStringBuilder.java`, source read; the S18 probe's logs).
+    TalkBack passed it to the speech engine as it is, and Google's engine
+    read it: the sound was all but the same with the argument and without
+    (S18 probe, `sound.md`). Another engine could
+    ignore it; none was tried.
   - On web, the two string attributes leave no trace in the DOM, in
     Chromium and WebKit: a phrase marked with `TextSpan(locale:)`, a whole
     text marked with `Text(locale:)` or `TextSpan(locale:)`, and a
@@ -1147,7 +1161,8 @@ yet), **Fixed in x.y** (verified on that version).
     p10, p22), which an unmarked label (p09) does not: the part was taken
     apart. Whether VoiceOver changes its voice or pronunciation was not
     measured.
-- Effect: on the web a phrase in another language inside a sentence cannot
+- Effect: on the web a code or an abbreviation cannot be marked to be read
+  character by character; a phrase in another language inside a sentence cannot
   be marked, nor can a control's name in a part of its label, and a
   passage marked with a locale that has a country or a script has a
   `lang` that is not a valid language tag, which `:lang()` matches to no
@@ -1159,7 +1174,13 @@ yet), **Fixed in x.y** (verified on that version).
   splitting the sentence into texts of their own, the phrase among them in
   `localeForSubtree`, puts the phrase after the rest of the sentence on
   every platform (S16 probe p11), and is not a workaround. So the web is a
-  limitation in S16 for a phrase (`PlatformStatus.limitation`).
+  limitation in S16 for a phrase (`PlatformStatus.limitation`). For spelling
+  out, none was found: the web has no parameter for it in Flutter, and CSS's
+  own, `speak-as: spell-out`, is in Safari alone (MDN's compatibility data)
+  and not written by Flutter. Spaces typed between the characters were
+  not tried on the web; on Android Google's engine read "2 5 2 5" otherwise than
+  the marked "2525" (S18 probe), and the spaces change the words for
+  everyone. So the web is a limitation in S18 too.
 - Upstream issue: not searched yet.
 
 ## FL-021
@@ -14386,5 +14407,109 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-970
+
+**A part of a text can be marked to be spelled out or to be in a language, and nothing else: no phonetic notation, no punctuation that is always spoken, no pitch, and no date, telephone number or amount of money.**
+
+- Status: Confirmed, Flutter 3.47.5, all platforms. `dart:ui` has two
+  subclasses of `StringAttribute`, `SpellOutStringAttribute` and
+  `LocaleStringAttribute`: asserted by S18's widget test "FL-970", which
+  reads the SDK's source and fails when there is a third. Source read
+  besides: the two kinds are the only ones the Android and the iOS engine
+  turn into something (`AccessibilityStringBuilder.java`,
+  `SemanticsObject.mm`), the web engine has the same two, and a search of the
+  framework and of each engine for the names below found none.
+- WCAG: none. 3.1.6 Pronunciation (AAA) can be met in the text itself.
+- What is missing, and what each costs:
+  - **Punctuation that is always spoken** (iOS
+    `speechAlwaysIncludesPunctuation`,
+    `UIAccessibilitySpeechAttributePunctuation`). The iOS reference asks for
+    it where code or grammar is shown. Without it `name?.length;` is read by
+    the person's own punctuation setting. This is why iOS is a limitation in
+    S18.
+  - **A phonetic notation** (iOS
+    `UIAccessibilitySpeechAttributeIPANotation`), for a name whose
+    pronunciation an engine cannot guess.
+  - **A pitch** (iOS `speechAdjustedPitch`,
+    `UIAccessibilitySpeechAttributePitch`), which the iOS reference shows for
+    setting a part of a text apart by ear.
+  - **Android's other kinds of `TtsSpan`**: cardinal, ordinal, decimal,
+    fraction, digits, measure, time, date, duration, telephone, electronic,
+    money and text. "12/03" cannot be said to be a date, or which one; the
+    engine guesses.
+- Workarounds measured, in the S18 probe:
+  - `TextSpan(spellOut: true)` over a piece of code. On Android the sound
+    Google's engine made for `name?.length;` was near that of the letters
+    and the names of its punctuation typed as words, and far from the
+    unmarked text's (0.07 and 6.25, `sound.md`). The cost: the
+    whole piece is read letter by letter, "name" too.
+  - The words themselves, for everyone: a pronunciation in parentheses after
+    the word (S18's `good-pronunciation`, WCAG technique G120).
+- Not a workaround that S18 recommends: a respelling in `semanticsLabel`
+  changes the sound, and a braille display and letter-by-letter reading get
+  the respelling too (S18's `bad-respelled`; the W3C's Pronunciation Gap
+  Analysis says so of `aria-label`; no braille display was tried here).
+- Upstream issue: not searched yet (D25).
+
+## FL-971
+
+**On iOS a part that is both spelled out and in a language of its own keeps the language alone.**
+
+- Status: source read, Flutter 3.47.5; **not measured**, since no iOS test of
+  S18 has run. What the iOS engine is given is asserted by S18's widget test
+  "FL-971": both marks over one range, the spelling out first.
+- WCAG: none.
+- What happens: for each attribute of a label the iOS engine calls
+  `setAttributes:range:` (`SemanticsObject.mm`,
+  `createAttributedStringFromString`), which replaces the attributes already
+  on the range. `TextSpan` gives the spelling out and then the language, so
+  the language is what stays. `addAttributes:range:` would keep both.
+  On Android both arrive, and TalkBack gave the engine both (S18 probe p24:
+  "TGV" with a verbatim `TtsSpan`, as a fragment of its own in French).
+- Effect: a French abbreviation in an English sentence, marked as both, is
+  not spelled out on iOS.
+- Workaround: none measured. In an `AttributedString` of the app's own the
+  two can be in the other order; the spelling out would then replace the
+  language.
+- Upstream issue: not searched yet (D25).
+
+## FL-972
+
+**A spell-out mark is lost in `Text`'s own `semanticsLabel`, in a `Tooltip`'s `richMessage` and in an announcement, which take plain words.**
+
+- Status: Confirmed, Flutter 3.47.5: asserted by S18's three widget tests
+  "FL-972", and measured on Android in the S18 probe (fixtures p11, p19, p20
+  and p34), in the tree and in what TalkBack gave the speech engine. On iOS
+  the same plain words reach the engine (source read). On the web no mark
+  arrives anyway (FL-020).
+- WCAG: none.
+- What happens:
+  - `Text.rich(span, semanticsLabel: '…')` leaves the span's semantics out and
+    puts the plain string in their place, with no warning that `spellOut`
+    inside the span has no effect.
+  - `Tooltip(richMessage:)` gives semantics `toPlainText()` of the message;
+    `SemanticsProperties.tooltip` is a `String`.
+  - `SemanticsService.sendAnnouncement` takes a `String`, and Android's engine
+    passes it to `announceForAccessibility` as one.
+  - Text inside a `WidgetSpan` does not take the `spellOut` of the span round
+    it (p29).
+- Effect: a code read well on the screen is read as a number when it is
+  announced, or in a tooltip.
+- Workarounds measured, on Android and in the widget tests:
+  - `TextSpan(semanticsLabel:, spellOut: true)` on the part: the mark covers
+    the label's own length (p10).
+  - `Semantics(attributedLabel:)` with a `SpellOutStringAttribute`, round the
+    text in `ExcludeSemantics` (p05).
+  - For an announcement, a live region with the marked text in it
+    (`Semantics(liveRegion: true)`, p18): TalkBack gave the engine the mark.
+    The text is then on the screen, which an announcement need not be.
+  - For a tooltip, none measured.
+- The mark is kept by a `ListTile`, a `CupertinoListTile`, a `FilledButton`,
+  `MergeSemantics`, `SelectableText.rich`, a `TextField` whose controller
+  marks its text (Android's tree and TalkBack), a link, a heading, and an
+  attributed value or hint. `CustomPainterSemantics` drops it with the whole
+  attributed label ([FL-872](#fl-872)).
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

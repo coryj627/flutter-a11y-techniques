@@ -1,0 +1,275 @@
+// S18 probe (throwaway, not committed; kept as
+// docs/evidence/probes/s18/probe.dart.txt): what reaches assistive
+// technology of a spelled-out part of a text, and where it is lost. One
+// fixture per route, `/p01` ... Each is "Before pNN", the fixture, "pNN end".
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.indigo),
+    onGenerateRoute: (settings) {
+      final name = (settings.name ?? '/').replaceFirst('/', '');
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) =>
+            FixtureScreen(id: fixtures.containsKey(name) ? name : null),
+      );
+    },
+  );
+}
+
+/// [before], then [marked] spelled out, then [after].
+InlineSpan spelled(String before, String marked, [String after = '']) =>
+    TextSpan(
+      text: before,
+      children: [
+        TextSpan(text: marked, spellOut: true),
+        TextSpan(text: after),
+      ],
+    );
+
+AttributedString attributed(String text, String marked) {
+  final start = text.indexOf(marked);
+  return AttributedString(
+    text,
+    attributes: [
+      SpellOutStringAttribute(
+        range: TextRange(start: start, end: start + marked.length),
+      ),
+    ],
+  );
+}
+
+final Map<String, Widget Function(BuildContext)> fixtures = {
+  // A code in a sentence, spelled out, and the same unmarked.
+  'p01': (_) => Text.rich(spelled('Your code is ', '2525', '.')),
+  'p02': (_) => const Text('Your code is 2525.'),
+  // A whole text spelled out, and unmarked.
+  'p03': (_) => const Text.rich(TextSpan(text: 'GOOG', spellOut: true)),
+  'p04': (_) => const Text('GOOG'),
+  // Semantics(attributedLabel:) by hand.
+  'p05': (_) => Semantics(
+    attributedLabel: attributed('Your code is 2525.', '2525'),
+    child: const ExcludeSemantics(child: Text('Your code is 2525.')),
+  ),
+  // Merged nodes: ListTile without and with onTap, MergeSemantics, a button.
+  'p06': (_) => ListTile(
+    title: const Text('Payment card'),
+    subtitle: Text.rich(spelled('Ending in ', '0001')),
+  ),
+  'p07': (_) => ListTile(
+    title: const Text('Payment card'),
+    subtitle: Text.rich(spelled('Ending in ', '0001')),
+    onTap: () {},
+  ),
+  'p08': (_) => MergeSemantics(
+    child: Row(
+      children: [const Text('Card ending in '), Text.rich(spelled('', '0001'))],
+    ),
+  ),
+  'p09': (_) => FilledButton(
+    onPressed: () {},
+    child: Text.rich(spelled('Copy ', 'KX7Q')),
+  ),
+  // A semanticsLabel of another length than the text, on the span.
+  'p10': (_) => const Text.rich(
+    TextSpan(
+      text: 'Seat ',
+      children: [
+        TextSpan(text: '12C', semanticsLabel: 'row 12C', spellOut: true),
+        TextSpan(text: ' is yours.'),
+      ],
+    ),
+  ),
+  // semanticsLabel on the whole Text.
+  'p11': (_) => Text.rich(
+    spelled('Your code is ', '2525', '.'),
+    semanticsLabel: 'Your code is 2525.',
+  ),
+  // Two parts side by side, and two apart.
+  'p12': (_) => const Text.rich(
+    TextSpan(
+      text: 'Code ',
+      children: [
+        TextSpan(text: 'AB', spellOut: true),
+        TextSpan(text: 'CD', spellOut: true),
+      ],
+    ),
+  ),
+  'p13': (_) => const Text.rich(
+    TextSpan(
+      text: 'From ',
+      children: [
+        TextSpan(text: 'SEA', spellOut: true),
+        TextSpan(text: ' to '),
+        TextSpan(text: 'PIT', spellOut: true),
+        TextSpan(text: '.'),
+      ],
+    ),
+  ),
+  // Value and hint.
+  'p14': (_) => Semantics(
+    label: 'Code',
+    attributedValue: attributed('2525', '2525'),
+    child: const SizedBox(width: 200, height: 40),
+  ),
+  'p15': (_) => Semantics(
+    label: 'Code',
+    attributedHint: attributed('Ends in 2525', '2525'),
+    child: const SizedBox(width: 200, height: 40),
+  ),
+  // Text in fields: SelectableText.rich, and a TextField's controller.
+  'p16': (_) =>
+      SelectableText.rich(spelled('Your code is ', '2525', '.') as TextSpan),
+  'p17': (_) => TextField(
+    controller: SpellingController(text: '2525'),
+    decoration: const InputDecoration(labelText: 'Code'),
+  ),
+  // A live region and an announcement, both made by a button.
+  'p18': (_) => const LiveFixture(),
+  'p19': (c) => TextButton(
+    onPressed: () => SemanticsService.sendAnnouncement(
+      View.of(c),
+      'Your code is 2525.',
+      TextDirection.ltr,
+    ),
+    child: const Text('Announce'),
+  ),
+  // A Tooltip's richMessage.
+  'p20': (_) => Tooltip(
+    richMessage: spelled('Code ', '2525'),
+    child: const Text('Ticket'),
+  ),
+  // An accented letter, an emoji, and a sharp s, spelled out.
+  'p21': (_) => Text.rich(spelled('Code ', 'É😀ß', ' end.')),
+  // Right to left, and a script without letters.
+  'p22': (_) => Text.rich(
+    spelled('הקוד הוא ', '2525', '.'),
+    textDirection: TextDirection.rtl,
+  ),
+  'p23': (_) => Text.rich(spelled('名前は', '山田', 'です')),
+  // A language and a spell-out on one part.
+  'p24': (_) => const Text.rich(
+    TextSpan(
+      text: 'The code is ',
+      children: [
+        TextSpan(text: 'TGV', spellOut: true, locale: Locale('fr')),
+        TextSpan(text: '.'),
+      ],
+    ),
+  ),
+  // An empty spelled-out part.
+  'p25': (_) => Text.rich(spelled('Your code is ', '', '.')),
+  // A respelling in place of the word, the word alone, and the
+  // pronunciation after the word.
+  'p26': (_) => const Text('Bass workshop', semanticsLabel: 'Base workshop'),
+  'p27': (_) => const Text('Bass workshop'),
+  'p28': (_) => const Text('Bass (pronounced “base”) workshop'),
+  // A WidgetSpan inside a spelled-out span.
+  'p29': (_) => const Text.rich(
+    TextSpan(
+      text: 'Code ',
+      spellOut: true,
+      children: [WidgetSpan(child: Text('GOOG'))],
+    ),
+  ),
+  // A part with a recognizer, a node of its own.
+  'p30': (_) => Text.rich(
+    TextSpan(
+      text: 'Use ',
+      children: [
+        TextSpan(
+          text: 'KX7Q',
+          spellOut: true,
+          recognizer: TapGestureRecognizer()..onTap = () {},
+        ),
+        const TextSpan(text: ' at the door.'),
+      ],
+    ),
+  ),
+  // Punctuation: code, unmarked and spelled out.
+  'p31': (_) => const Text('Type name?.length;'),
+  'p32': (_) => Text.rich(spelled('Type ', 'name?.length;')),
+  // CupertinoListTile, and a tile whose title is the whole spelled text.
+  'p33': (_) => CupertinoListTile(
+    title: const Text('Payment card'),
+    subtitle: Text.rich(spelled('Ending in ', '0001')),
+  ),
+  // An icon button's tooltip, and a button named by a Tooltip with richMessage.
+  'p34': (_) => Tooltip(
+    richMessage: spelled('Copy code ', '2525'),
+    child: IconButton(onPressed: () {}, icon: const Icon(Icons.copy)),
+  ),
+  // A heading and a navigation destination.
+  'p35': (_) =>
+      Semantics(header: true, child: Text.rich(spelled('Gate ', 'B12'))),
+};
+
+class SpellingController extends TextEditingController {
+  SpellingController({super.text});
+
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) => TextSpan(text: text, style: style, spellOut: true);
+}
+
+class LiveFixture extends StatefulWidget {
+  const LiveFixture({super.key});
+
+  @override
+  State<LiveFixture> createState() => _LiveFixtureState();
+}
+
+class _LiveFixtureState extends State<LiveFixture> {
+  var _code = '';
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      TextButton(
+        onPressed: () => setState(() => _code = '2525'),
+        child: const Text('Send'),
+      ),
+      Semantics(
+        liveRegion: true,
+        child: Text.rich(spelled('Your code is ', _code, '.')),
+      ),
+    ],
+  );
+}
+
+class FixtureScreen extends StatelessWidget {
+  const FixtureScreen({super.key, this.id});
+  final String? id;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('S18 probe')),
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (id case final id?) ...[
+          Text('Before $id'),
+          const SizedBox(height: 12),
+          fixtures[id]!(context),
+          const SizedBox(height: 12),
+          Semantics(identifier: '$id-end', child: Text('$id end')),
+        ],
+      ],
+    ),
+  );
+}
