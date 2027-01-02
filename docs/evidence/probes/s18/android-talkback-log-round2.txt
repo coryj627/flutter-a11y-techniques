@@ -1,0 +1,32 @@
+07:26:20.277 talkback: SpeechControllerImpl: Speaking fragment text="TalkBack on", utteranceId=talkback_0, TtsSpan=null, locale=null
+07:26:20.278 TTSREC  : utt-0001.wav text="TalkBack on" spans={} lang=eng-USA
+07:26:31.074 S18TB   : FOCUS s18-p01-1
+07:26:31.120 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_4, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+07:26:31.122 TTSREC  : utt-0006.wav text="Your code is 2525." spans={TtsSpan[13-17]android.type.verbatim{}} lang=eng-USA
+07:26:36.079 S18TB   : END p01
+07:26:46.710 S18TB   : FOCUS s18-p24-1
+07:26:46.753 talkback: SpeechControllerImpl: Speaking fragment text="The code is ", utteranceId=talkback_8, TtsSpan=null, locale=en_US
+07:26:46.754 TTSREC  : utt-0011.wav text="The code is " spans={} lang=eng-USA
+07:26:47.899 talkback: SpeechControllerImpl: Speaking fragment text="TGV.", utteranceId=talkback_8, TtsSpan={TtsSpan 'TGV' ttsType=android.type.verbatim}, locale=fr
+07:26:47.917 TTSREC  : utt-0012.wav text="TGV." spans={TtsSpan[0-3]android.type.verbatim{}} lang=fra-
+07:26:51.714 S18TB   : END p24
+07:26:59.331 S18PROBE: p36 node  | android.view.View | desc="S18 probe" descSpans={LocaleSpan[0-9]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+07:26:59.331 S18PROBE: p36 node  | android.view.View | desc="Before p36" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+07:26:59.331 S18PROBE: p36 node  | android.view.View | desc="Ticket" descSpans={LocaleSpan[0-6]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="Code 2525" tooltipSpans={(no spans)} focusable=true [a11yfocus]
+07:26:59.331 S18PROBE: p36 node  | android.view.View | desc="Code 2525" descSpans={TtsSpan[5-9]android.type.verbatim,LocaleSpan[0-9]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+07:26:59.331 S18PROBE: p36 node p36-end | android.view.View | desc="p36 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+07:26:59.331 S18TB   : FOCUS s18-p36 Before p36
+07:26:59.365 talkback: SpeechControllerImpl: Speaking fragment text="Before p36", utteranceId=talkback_12, TtsSpan=null, locale=en_US
+07:26:59.366 TTSREC  : utt-0017.wav text="Before p36" spans={} lang=eng-USA
+07:27:04.334 S18PROBE: p36 TalkBack focus on  | android.view.View | desc="Before p36" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [clra11y]
+07:27:04.334 S18TB   : FOCUS s18-p36 Ticket
+07:27:04.365 talkback: SpeechControllerImpl: Speaking fragment text="Ticket", utteranceId=talkback_13, TtsSpan=null, locale=en_US
+07:27:04.366 TTSREC  : utt-0018.wav text="Ticket" spans={} lang=eng-USA
+07:27:05.063 talkback: SpeechControllerImpl: Speaking fragment text="Code 2525", utteranceId=talkback_13, TtsSpan=null, locale=null
+07:27:05.065 TTSREC  : utt-0019.wav text="Code 2525" spans={} lang=eng-USA
+07:27:09.338 S18PROBE: p36 TalkBack focus on  | android.view.View | desc="Ticket" descSpans={LocaleSpan[0-6]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="Code 2525" tooltipSpans={(no spans)} focusable=true [clra11y]
+07:27:09.338 S18TB   : FOCUS s18-p36 Code 2525
+07:27:09.364 talkback: SpeechControllerImpl: Speaking fragment text="Code 2525", utteranceId=talkback_14, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+07:27:09.365 TTSREC  : utt-0020.wav text="Code 2525" spans={TtsSpan[5-9]android.type.verbatim{}} lang=eng-USA
+07:27:14.342 S18PROBE: p36 TalkBack focus on  | android.view.View | desc="Code 2525" descSpans={TtsSpan[5-9]android.type.verbatim,LocaleSpan[0-9]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [clra11y]
+07:27:14.342 S18TB   : END p36

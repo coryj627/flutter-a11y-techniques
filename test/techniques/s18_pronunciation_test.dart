@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -387,10 +388,24 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('FL-972: a Tooltip\'s richMessage is plain words on the node', (
+    testWidgets('FL-972: a Tooltip\'s richMessage is plain words on its child '
+        'and in the event of its opening, and marked in the opened tooltip', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
+      final sent = <Object?>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(
+            SystemChannels.accessibility,
+            (message) async => sent.add(message),
+          );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
       await _pump(
         tester,
         const Tooltip(richMessage: _code, child: Text('Ticket')),
@@ -400,6 +415,26 @@ void main() {
       expect(n.attributedLabel.attributes, isEmpty);
       // SemanticsData.tooltip is a String: there is no attributed tooltip.
       expect(n.tooltip, 'Your code is 2525.');
+
+      final press = await tester.startGesture(
+        tester.getCenter(find.text('Ticket')),
+      );
+      await tester.pump(kLongPressTimeout);
+      await tester.pumpAndSettle();
+      expect(
+        [for (final n in _nodes(tester)) _line(n.attributedLabel)],
+        unorderedEquals(['"Ticket"', '"Your code is 2525." spell-out[13-17]']),
+      );
+      final opened = sent
+          .cast<Map<Object?, Object?>>()
+          .where((m) => m['type'] == 'tooltip')
+          .single;
+      expect(opened['data'], {'message': 'Your code is 2525.'});
+
+      await press.up();
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+      expect(_nodes(tester).map((n) => n.label), ['Ticket']);
       handle.dispose();
     });
 

@@ -25,10 +25,13 @@ without a screen reader, who need the pronunciation to know the meaning.
 | --- | --- | --- |
 | Applies | Limitation (proposed) | Limitation (proposed) |
 
-- **Android.** R1 is met: the mark reaches the speech engine, and the one
-  engine measured makes a different sound of it (section 7).
-- **iOS.** R2 cannot be met: nothing in Flutter says that punctuation is
-  always spoken ([FL-970](../flutter-limitations.md#fl-970)). R1 rests on the
+- **Android.** R1 is met: TalkBack passes the mark to the speech engine, and
+  the one engine measured makes a different sound of it (section 7). R2 is
+  not asked of Android (section 4).
+- **iOS.** R2, which is iOS's own, cannot be met: nothing in Flutter says that
+  punctuation is always spoken
+  ([FL-970](../flutter-limitations.md#fl-970)). For the owner: if R2 is set
+  aside, iOS is "applies, not verified". R1 rests on the
   engine's source, which sets
   `UIAccessibilitySpeechAttributeSpellOut` on the label, and on S16's
   recordings, where VoiceOver took a part with another attribute, the
@@ -53,9 +56,25 @@ texts in the app claim none.
 | # | Requirement | Source |
 | --- | --- | --- |
 | R1 | Text that a screen reader says as a word or a number and that should be read letter by letter is marked to be spelled out | [iOS: VoiceOver Pronunciation](https://github.com/cvs-health/ios-swiftui-accessibility-techniques/blob/main/iOSswiftUIa11yTechniques/Documentation/VoiceOverPronunciation.md), whose examples are a stock symbol, a number and the last digits of a card |
-| R2 | Code, and text about grammar, has its punctuation spoken always | iOS VoiceOver Pronunciation |
+| R2 (iOS) | Code, and text about grammar, has its punctuation spoken always | iOS VoiceOver Pronunciation |
 | R3 | Where the pronunciation decides the meaning, it follows the word at once, at least at its first use, and at each use where one spelling has several pronunciations | [G120](https://www.w3.org/WAI/WCAG22/Techniques/general/G120), [Understanding 3.1.6](https://www.w3.org/WAI/WCAG22/Understanding/pronunciation.html) |
 | R4 | A pronunciation for speech does not take the place of the text, because a braille display shows it too | [W3C: Pronunciation Gap Analysis and Use Cases](https://www.w3.org/TR/pronunciation-gap-analysis-and-use-cases/), of `aria-label` |
+
+R1 is for every platform: Flutter's documentation of `spellOut` names
+VoiceOver and TalkBack, Android has a kind of span for it, and nothing in the
+need is iOS's own.
+
+R2 is iOS's own. Its one source is the iOS reference, and the mechanism that
+source uses, `speechAlwaysIncludesPunctuation`, is iOS's. Android has no
+counterpart and no source that asks for it: neither Android reference
+repository mentions spoken punctuation, `TtsSpan` has fourteen kinds and none
+of them is punctuation (read in the SDK, API 36), and TalkBack leaves it to a
+setting of the person's ("all", "most" or "some", read in its source). The
+nearest kind, `TYPE_TEXT`, puts other words in the place of a part, and Flutter
+cannot set it. So on Android too nothing in Flutter makes punctuation be
+spoken. The one engine measured named it only as part of spelling out, which
+reads the words letter by letter as well. No source that S18 found asks for it
+on the web.
 
 What the sources do not settle:
 
@@ -103,8 +122,8 @@ texts, so the subtitle is a text of its own, with its mark (probe p33), and
 would show what `good-spelled-code` shows.
 
 The digits are 2525, one of the iOS reference's. Its other, 0001, was tried
-and is a poor example: Google's engine reads it digit by digit without the
-mark.
+and is a poor example: Google's engine makes "zero zero zero one" of it with
+the mark and without (section 7).
 
 ### Bad
 
@@ -148,8 +167,8 @@ tests and the Android tree, and by nothing else here.
 ## 7. What the build found (Flutter 3.47.5)
 
 The probe is in [evidence/probes/s18](../evidence/probes/s18/README.md):
-thirty-five fixtures, the web in Chromium and WebKit, Android with and
-without TalkBack.
+thirty-five fixtures in Chromium, in WebKit and on Android with and without
+TalkBack, and one more, an opened tooltip, on Android with TalkBack.
 
 - **What could be captured of the sound.** TalkBack's log shows the `TtsSpan`
   of each fragment it speaks. That is a mark and no sound. So the probe made
@@ -160,30 +179,36 @@ without TalkBack.
 - **The mark changes the sound, to the digits.** What the engine made of
   TalkBack's marked "Your code is 2525." is, by that measure, "Your code is
   two five two five." (0.07), and not what it made of the unmarked sentence
-  (3.51). Unmarked, "2525" is "two thousand five hundred twenty five" (0.06).
-  The tile's text was compared with the engine alone: marked, it is the digits
-  said one by one (0.07). "GOOG" marked is its letters (0.08). Every pair
-  compared was at 0.18 or less, or at 1.80 or more
-  ([sound.md](../evidence/probes/s18/sound.md)).
+  (3.51), which is "Your code is two thousand five hundred twenty five."
+  (0.07). The tile's text was compared with the engine alone: marked, it is the
+  digits said one by one (0.07), and unmarked the number (0.08). "GOOG" marked
+  is its letters (0.08). Every pair compared was at 0.18 or less, or at 1.80 or
+  more ([sound.md](../evidence/probes/s18/sound.md)).
+- **Without the mark the engine guesses, and sometimes guesses the digits.**
+  "0001" is "zero zero zero one" marked and unmarked (0.11 each), and "Code
+  2525" is "Code two five two five" both ways (0.04 each).
 - **The respelling of `bad-respelled` gains nothing with this engine**: "JSON"
-  and "Jason" sound alike already (0.10).
+  and "Jason" sound alike already (0.10), where "Mason" is far from it
+  (2.27).
 - **One engine, one voice.** Google's engine, its US English voice on the
   emulator. Another engine may ignore the mark, the more so because Flutter's
   span lacks an argument that Android's reference calls required (FL-020).
 - **Where the mark is kept and where it is lost**, in Android's tree and in
-  what TalkBack sent: kept in a `ListTile` with and without `onTap`, a
-  `CupertinoListTile`, `MergeSemantics`, a `FilledButton`, a link, a heading,
+  what came to the recording engine from TalkBack: kept in a `ListTile` with
+  and without `onTap`, a `CupertinoListTile`, `MergeSemantics`, a
+  `FilledButton`, a link, a heading,
   `SelectableText.rich`, a `TextField` whose controller marks its text, a
-  value, a hint and a live region; over the whole of a
+  value, a hint, a live region and an opened tooltip; over the whole of a
   `TextSpan.semanticsLabel` longer than its text; and on two parts side by
-  side, which stay two. Lost as FL-972 says.
+  side, which stay two. Lost as FL-972 says. A live region on iOS keeps it on
+  its node and not in its announcement (source read, FL-972).
 - **Other characters.** "É😀ß", Hebrew with digits, and Japanese reached
   TalkBack's utterance with the mark over the right range. How "É😀ß" and the
   rest should sound was not judged. An empty part gives no mark and no error.
-- **"Bass".** Google's engine says "Bass workshop" and "Base workshop" alike,
-  so in this voice a listener hears the low sound, whichever was meant. Another engine may
-  choose the other. `bad-ambiguous` is about the reader, and its defect is in
-  the text.
+- **"Bass".** Google's engine says "Bass workshop" and "Base workshop" alike
+  (0.09), and "Pass" and "Boss workshop" otherwise (2.74 or more), so this voice
+  says the low sound, whichever was meant. Another engine may choose the
+  other. `bad-ambiguous` is about the reader, and its defect is in the text.
 
 Skips and what they give up, in the tests:
 

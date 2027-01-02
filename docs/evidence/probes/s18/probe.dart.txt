@@ -214,7 +214,37 @@ final Map<String, Widget Function(BuildContext)> fixtures = {
   // A heading and a navigation destination.
   'p35': (_) =>
       Semantics(header: true, child: Text.rich(spelled('Gate ', 'B12'))),
+  // Round 2: p20's tooltip, opened and held open.
+  'p36': (_) => const OpenTooltipFixture(),
 };
+
+class OpenTooltipFixture extends StatefulWidget {
+  const OpenTooltipFixture({super.key});
+
+  @override
+  State<OpenTooltipFixture> createState() => _OpenTooltipFixtureState();
+}
+
+class _OpenTooltipFixtureState extends State<OpenTooltipFixture> {
+  final _key = GlobalKey<TooltipState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Opened from code, a tooltip has no time after which it closes.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _key.currentState!.ensureTooltipVisible(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    key: _key,
+    triggerMode: TooltipTriggerMode.manual,
+    richMessage: spelled('Code ', '2525'),
+    child: const Text('Ticket'),
+  );
+}
 
 class SpellingController extends TextEditingController {
   SpellingController({super.text});

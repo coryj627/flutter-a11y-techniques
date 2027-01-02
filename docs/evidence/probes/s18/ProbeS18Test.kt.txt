@@ -140,4 +140,35 @@ class ProbeS18Test : TechniqueTest("S18") {
             Log.i(talkBackTag, "END $id")
         }
     }
+
+    private fun words(n: AccessibilityNodeInfo) = (n.contentDescription ?: n.text ?: "").toString()
+
+    private fun focused(): String = automation.windows
+        .firstNotNullOfOrNull { it.root?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY) }
+        ?.let { describe(it) } ?: "(none)"
+
+    /** p24 again, with the recorder's language put right, and the tooltip held open (p36), each node focused in turn. */
+    @Test
+    fun round2() {
+        assumeTalkBack()
+        for (id in listOf("p01", "p24")) {
+            launch(id, id)
+            Thread.sleep(8_000)
+            Log.i(talkBackTag, "FOCUS s18-$id-1")
+            talkBackFocus("s18-$id-1") { fixtureNodes(id)[1] }
+            Thread.sleep(5_000)
+            Log.i(talkBackTag, "END $id")
+        }
+        launch("p36", "p36")
+        Thread.sleep(5_000)
+        for (n in appNodes()) if (words(n).isNotEmpty()) Log.i(tag, "p36 node ${describe(n)}")
+        // `input swipe`, tried first, did not move TalkBack's focus.
+        for (word in listOf("Before p36", "Ticket", "Code 2525")) {
+            Log.i(talkBackTag, "FOCUS s18-p36 $word")
+            talkBackFocus("s18-p36 $word") { appNodes().first { words(it) == word } }
+            Thread.sleep(5_000)
+            Log.i(tag, "p36 TalkBack focus on ${focused()}")
+        }
+        Log.i(talkBackTag, "END p36")
+    }
 }

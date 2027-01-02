@@ -14,13 +14,16 @@ final s18Pronunciation = Technique(
   platforms: const {
     AppPlatform.android: PlatformStatus.applies(
       note:
-          'TalkBack hands the mark to the speech engine. Google\'s engine, '
+          'TalkBack passes the mark to the speech engine. Google\'s engine, '
           'given the same text, made a different sound with the mark, close '
-          'to the digits typed as words. Other engines were not tried.',
+          'to the digits typed as words. Other engines were not tried. Nothing '
+          'forces punctuation to be spoken here either, and no Android source '
+          'asks for it.',
     ),
     AppPlatform.ios: PlatformStatus.limitation(
       'Nothing in Flutter says that punctuation is always spoken, which the '
-      'iOS reference asks for code (limitation FL-970). Spelling out a code '
+      'iOS reference asks for code, with a mechanism of iOS\'s own '
+      '(limitation FL-970). Spelling out a code '
       'rests on the engine\'s source: not verified with VoiceOver yet.',
     ),
     AppPlatform.web: PlatformStatus.limitation(

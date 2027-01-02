@@ -62,10 +62,10 @@ def main():
             before = talkback.read_setting("tts_default_synth")
             try:
                 talkback.write_setting("tts_default_synth", REC)
-                talkback.run_with_talkback(lambda: instrument("talkBack", "talkback"))
+                talkback.run_with_talkback(lambda: instrument(method, method.lower()))
                 tar = subprocess.run([talkback.ADB, "exec-out", "run-as", REC, "tar", "-cf", "-", "-C", "files", "."],
                                      capture_output=True).stdout
-                open(os.path.join(OUT, "utterances.tar"), "wb").write(tar)
+                open(os.path.join(OUT, f"utterances-{method}.tar"), "wb").write(tar)
             finally:
                 talkback.write_setting("tts_default_synth", before)
                 print("engine setting back to", talkback.read_setting("tts_default_synth"))

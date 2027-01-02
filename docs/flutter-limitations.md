@@ -361,7 +361,7 @@ yet), **Fixed in x.y** (verified on that version).
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
 | [FL-970](#fl-970) | A part of a text can be marked to be spelled out or to be in a language, and nothing else: no phonetic notation, no punctuation that is always spoken, no pitch, and no date, telephone number or amount of money | All | Confirmed |
 | [FL-971](#fl-971) | On iOS a part that is both spelled out and in a language of its own keeps the language alone | iOS | Source read, not measured |
-| [FL-972](#fl-972) | A spell-out mark is lost in `Text`'s own `semanticsLabel`, in a `Tooltip`'s `richMessage` and in an announcement, which take plain words | All | Confirmed (widget tests, Android); iOS source read |
+| [FL-972](#fl-972) | A spell-out mark is lost in `Text`'s own `semanticsLabel`, in what a `Tooltip` gives its control and in an announcement, which take plain words | All | Confirmed (widget tests, Android); iOS source read |
 
 ---
 
@@ -4376,7 +4376,9 @@ yet), **Fixed in x.y** (verified on that version).
 - What users get: while a tooltip is shown, the tree has the control and
   then its tooltip's words again, as a node a screen reader could stop on
   (on Android a focusable one). When the tooltip is hidden the node goes.
-  Not measured with a screen reader while a
+  With TalkBack, S18's probe put accessibility focus on that node by an
+  action, with a tooltip held open from code, and TalkBack read its words
+  (`docs/evidence/probes/s18/`, p36). Not measured with VoiceOver while a
   tooltip was shown: in C12's web VoiceOver walks no tooltip was shown,
   and nothing was read twice in either browser
   (`docs/evidence/probes/c12/voiceover-web-round1-fail.md.txt`).
@@ -14425,9 +14427,13 @@ yet), **Fixed in x.y** (verified on that version).
   - **Punctuation that is always spoken** (iOS
     `speechAlwaysIncludesPunctuation`,
     `UIAccessibilitySpeechAttributePunctuation`). The iOS reference asks for
-    it where code or grammar is shown. Without it `name?.length;` is read by
-    the person's own punctuation setting. This is why iOS is a limitation in
-    S18.
+    it where code or grammar is shown. Without it, whether the punctuation of
+    `name?.length;` is spoken is left to VoiceOver and the person's settings
+    (not measured). This is why iOS is a limitation in S18. Android has no
+    such thing to pass on: `TtsSpan` has no kind for punctuation, TalkBack
+    has a setting of the person's own, and no Android source that S18 read
+    asks for it. So it is a requirement of iOS's only, though on Android
+    nothing in Flutter makes punctuation be spoken either.
   - **A phonetic notation** (iOS
     `UIAccessibilitySpeechAttributeIPANotation`), for a name whose
     pronunciation an engine cannot guess.
@@ -14465,8 +14471,10 @@ yet), **Fixed in x.y** (verified on that version).
   `createAttributedStringFromString`), which replaces the attributes already
   on the range. `TextSpan` gives the spelling out and then the language, so
   the language is what stays. `addAttributes:range:` would keep both.
-  On Android both arrive, and TalkBack gave the engine both (S18 probe p24:
-  "TGV" with a verbatim `TtsSpan`, as a fragment of its own in French).
+  On Android both are on the node, and both reached the probe's recording
+  speech engine: "TGV." came to it as a text of its own, in French, with the
+  verbatim `TtsSpan` over "TGV" (S18 probe p24, round 2). How that sounds was
+  not compared with anything.
 - Effect: a French abbreviation in an English sentence, marked as both, is
   not spelled out on iOS.
 - Workaround: none measured. In an `AttributedString` of the app's own the
@@ -14476,35 +14484,52 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-972
 
-**A spell-out mark is lost in `Text`'s own `semanticsLabel`, in a `Tooltip`'s `richMessage` and in an announcement, which take plain words.**
+**A spell-out mark is lost in `Text`'s own `semanticsLabel`, in what a `Tooltip` gives its control and in an announcement, which take plain words.**
 
 - Status: Confirmed, Flutter 3.47.5: asserted by S18's three widget tests
   "FL-972", and measured on Android in the S18 probe (fixtures p11, p19, p20
-  and p34), in the tree and in what TalkBack gave the speech engine. On iOS
-  the same plain words reach the engine (source read). On the web no mark
-  arrives anyway (FL-020).
+  and p34), in the tree and in what came to the probe's recording speech
+  engine from TalkBack. On iOS the same plain words reach Flutter's engine
+  (source read). On the web no mark arrives anyway (FL-020).
 - WCAG: none.
 - What happens:
   - `Text.rich(span, semanticsLabel: '…')` leaves the span's semantics out and
     puts the plain string in their place, with no warning that `spellOut`
     inside the span has no effect.
-  - `Tooltip(richMessage:)` gives semantics `toPlainText()` of the message;
-    `SemanticsProperties.tooltip` is a `String`.
+  - `Tooltip(richMessage:)` gives its control `toPlainText()` of the message
+    as its tooltip (`SemanticsProperties.tooltip` is a `String`), and the same
+    plain words to the event it sends when it opens (`SemanticsService.tooltip`).
+    The opened tooltip itself keeps the mark: it draws the message as a
+    `Text.rich`, which is a node of its own
+    ([FL-249](#fl-249)). So the loss is where TalkBack says the tooltip with
+    its control, without opening it.
   - `SemanticsService.sendAnnouncement` takes a `String`, and Android's engine
     passes it to `announceForAccessibility` as one.
+  - On iOS a live region's own announcement loses it too (source read, not
+    measured): when a live region appears or its label changes, the engine
+    announces a string it makes from the label alone, with one attribute, to queue it
+    (`accessibility_bridge.mm`). The node's label can keep the mark, for when
+    VoiceOver's cursor is on it.
   - Text inside a `WidgetSpan` does not take the `spellOut` of the span round
     it (p29).
-- Effect: a code read well on the screen is read as a number when it is
-  announced, or in a tooltip.
+- Effect: "Your code is 2525." was said digit by digit from its marked text,
+  and as a number when it was announced (Android, Google's engine, by the
+  measure of `sound.md`). In a tooltip it depends on the engine: the probe's
+  "Code 2525" came out digit by digit with no mark.
 - Workarounds measured, on Android and in the widget tests:
   - `TextSpan(semanticsLabel:, spellOut: true)` on the part: the mark covers
     the label's own length (p10).
   - `Semantics(attributedLabel:)` with a `SpellOutStringAttribute`, round the
     text in `ExcludeSemantics` (p05).
-  - For an announcement, a live region with the marked text in it
-    (`Semantics(liveRegion: true)`, p18): TalkBack gave the engine the mark.
-    The text is then on the screen, which an announcement need not be.
-  - For a tooltip, none measured.
+  - For an announcement, **on Android only**, a live region with the marked
+    text in it (`Semantics(liveRegion: true)`, p18): the mark came to the
+    speech engine with the text. The text is then on the screen, which an
+    announcement need not be. On iOS the announcement has no mark, as above.
+  - For a tooltip, none that keeps the mark with the control. The opened
+    tooltip has it, and TalkBack's focus can be put there (p36, the tooltip
+    held open from code): TalkBack sent the span. That a person finds it in
+    the 1.5 seconds it stays open after a long press was not measured. Text
+    that is needed is better on the screen.
 - The mark is kept by a `ListTile`, a `CupertinoListTile`, a `FilledButton`,
   `MergeSemantics`, `SelectableText.rich`, a `TextField` whose controller
   marks its text (Android's tree and TalkBack), a link, a heading, and an

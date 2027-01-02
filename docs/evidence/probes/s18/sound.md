@@ -7,7 +7,9 @@ listened to them. "Seconds" is the length without silence at either end.
 are lined up in time: 0 is the same sound. The scale is read off the rows
 themselves: every pair is at 0.18 or less, or at 1.80 or more, with nothing
 between. Below they are called alike and different. A sound made twice
-from the same text is the same to the sample.
+from the same text in one run is the same to the sample. Alike says only that
+two sounds are alike: what was said is known only where one of the two is words
+typed out.
 
 ## The engine alone
 
@@ -76,6 +78,46 @@ span. The others are words with no span:
 | GOOG-flutter | 1.11 | SEA-flutter | 0.76 | no | 6.36 |
 | GOOG-flutter | 1.11 | 2525-flutter | 1.14 | no | 7.08 |
 
+## Round 2: words for what had none
+
+The same engine, later the same day, with more texts (`ControlActivity` as it
+is kept). "Pass" and "Boss" beside "Bass", and "Mason" beside "JSON", show what
+the distance makes of a small difference: one or two sounds in a word put it
+at 2.27 or more. Six texts made in both rounds, compared with themselves, came
+out at 0.06 to 0.11.
+
+| Name | Text |
+| --- | --- |
+| `0001-words_zeros`, `_ohs`, `_triple`, `_one` | zero zero zero one; oh oh oh one; triple zero one; one |
+| `sentence-words_thousand` | Your code is two thousand five hundred twenty five. |
+| `tile-words_thousand` | Payment card, new line, Ending in two thousand five hundred twenty five |
+| `code-plain`, `-flutter` | Code 2525, the text of the probe's tooltip |
+| `code-words`, `_thousand`, `_numbers` | Code two five two five; Code two thousand five hundred twenty five; Code twenty five twenty five |
+| `bass-pass`, `-boss` | Pass workshop; Boss workshop |
+| `json-mason`, `-jasper` | Mason; Jasper |
+
+| First | Seconds | Second | Seconds | Same samples | Distance |
+| --- | --- | --- | --- | --- | --- |
+| 0001-plain | 1.52 | 0001-words_zeros | 1.52 | no | 0.11 |
+| 0001-flutter | 1.52 | 0001-words_zeros | 1.52 | no | 0.11 |
+| 0001-plain | 1.52 | 0001-words_ohs | 0.89 | no | 4.90 |
+| 0001-plain | 1.52 | 0001-words_triple | 1.09 | no | 3.70 |
+| 0001-plain | 1.52 | 0001-words_one | 0.36 | no | 6.09 |
+| sentence-plain | 2.39 | sentence-words_thousand | 2.38 | no | 0.07 |
+| sentence-flutter | 1.70 | sentence-words_thousand | 2.38 | no | 3.55 |
+| tile-plain | 3.24 | tile-words_thousand | 3.24 | no | 0.08 |
+| code-plain | 1.37 | code-flutter | 1.37 | no | 0.05 |
+| code-plain | 1.37 | code-words | 1.37 | no | 0.04 |
+| code-flutter | 1.37 | code-words | 1.37 | no | 0.04 |
+| code-plain | 1.37 | code-words_thousand | 2.06 | no | 4.06 |
+| code-plain | 1.37 | code-words_numbers | 1.53 | no | 3.12 |
+| bass-plain | 0.92 | bass-base | 0.92 | no | 0.12 |
+| bass-plain | 0.92 | bass-pass | 0.89 | no | 3.09 |
+| bass-plain | 0.92 | bass-boss | 0.91 | no | 2.74 |
+| json-plain | 0.53 | json-words | 0.53 | no | 0.07 |
+| json-plain | 0.53 | json-mason | 0.51 | no | 2.27 |
+| json-plain | 0.53 | json-jasper | 0.59 | no | 4.75 |
+
 ## What TalkBack sent
 
 `utt-` files are what the engine made of the text and spans TalkBack gave it,
@@ -99,3 +141,15 @@ p32, code without and with the mark.
 | utt-0108 | 1.70 | utt-0117 | 2.38 | no | 3.51 |
 | utt-0061 | 2.38 | utt-0012 | 2.38 | yes | 0.00 |
 | utt-0183 | 1.19 | utt-0188 | 3.43 | no | 5.78 |
+
+In round 2 (`android-talkback-log-round2.txt`) `utt-0006` is p01 again, `0019`
+the tooltip property of p36's control, unmarked, and `0020` the text of the
+opened tooltip, marked.
+
+| First | Seconds | Second | Seconds | Same samples | Distance |
+| --- | --- | --- | --- | --- | --- |
+| utt-0006 (round 2) | 1.70 | ctl-sentence-words | 1.70 | no | 0.04 |
+| utt-0019 (round 2) | 1.37 | ctl-code-plain | 1.37 | no | 0.04 |
+| utt-0020 (round 2) | 1.37 | ctl-code-flutter | 1.37 | no | 0.04 |
+| utt-0012 | 2.38 | ctl-sentence-words_thousand | 2.38 | no | 0.07 |
+| utt-0117 | 2.38 | ctl-sentence-words_thousand | 2.38 | no | 0.08 |

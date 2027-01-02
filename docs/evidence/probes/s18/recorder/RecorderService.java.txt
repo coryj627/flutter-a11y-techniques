@@ -20,9 +20,19 @@ import java.util.Locale;
 public class RecorderService extends TextToSpeechService {
   private static int n = 0;
 
-  @Override protected int onIsLanguageAvailable(String l, String c, String v) { return TextToSpeech.LANG_COUNTRY_AVAILABLE; }
-  @Override protected String[] onGetLanguage() { return new String[] {"eng", "USA", ""}; }
-  @Override protected int onLoadLanguage(String l, String c, String v) { return TextToSpeech.LANG_COUNTRY_AVAILABLE; }
+  private volatile String[] language = {"eng", "USA", ""};
+
+  // The first round answered LANG_COUNTRY_AVAILABLE for every language, one
+  // with no country too, and every text came as eng-USA, TalkBack's French
+  // one among them. With this answer it comes as fra (round 2).
+  @Override protected int onIsLanguageAvailable(String l, String c, String v) {
+    return c == null || c.isEmpty() ? TextToSpeech.LANG_AVAILABLE : TextToSpeech.LANG_COUNTRY_AVAILABLE;
+  }
+  @Override protected String[] onGetLanguage() { return language; }
+  @Override protected int onLoadLanguage(String l, String c, String v) {
+    language = new String[] {l, c, v};
+    return onIsLanguageAvailable(l, c, v);
+  }
   @Override protected void onStop() {}
 
   @Override protected void onSynthesizeText(SynthesisRequest q, SynthesisCallback cb) {

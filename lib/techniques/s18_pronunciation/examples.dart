@@ -77,8 +77,8 @@ class BadUnmarked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Defect: nothing marks the code, so the speech engine reads it as it
-    // reads any number.
+    // Defect: nothing marks the code, so the speech engine has to guess
+    // whether it is a number.
     return const Text('Your code is 2525.');
   }
 }

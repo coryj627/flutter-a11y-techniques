@@ -34,6 +34,10 @@ public class ControlActivity extends Activity {
     }
     all.put("2525-words_digits", "two five two five");
     all.put("2525-words_numbers", "twenty five twenty five");
+    all.put("0001-words_zeros", "zero zero zero one");
+    all.put("0001-words_ohs", "oh oh oh one");
+    all.put("0001-words_triple", "triple zero one");
+    all.put("0001-words_one", "one");
     all.put("sentence-plain", "Your code is 2525.");
     all.put("sentence-flutter", span("Your code is ", "2525", ".", false));
     all.put("sentence-arg", span("Your code is ", "2525", ".", true));
@@ -41,16 +45,29 @@ public class ControlActivity extends Activity {
     all.put("sentence-nothing", "Your code is .");
     all.put("2525-words_thousand", "two thousand five hundred twenty five");
     all.put("sentence-words", "Your code is two five two five.");
+    all.put("sentence-words_thousand", "Your code is two thousand five hundred twenty five.");
+    // The probe's tooltip (p20, p36).
+    all.put("code-plain", "Code 2525");
+    all.put("code-flutter", span("Code ", "2525", "", false));
+    all.put("code-words", "Code two five two five");
+    all.put("code-words_thousand", "Code two thousand five hundred twenty five");
+    all.put("code-words_numbers", "Code twenty five twenty five");
     all.put("name__length_-words", "n a m e question mark dot l e n g t h semicolon");
     all.put("tile-plain", "Payment card\nEnding in 2525");
     all.put("tile-plain2", "Payment card\nEnding in 2525");
     all.put("tile-flutter", span("Payment card\nEnding in ", "2525", "", false));
     all.put("tile-words", "Payment card\nEnding in two five two five");
+    all.put("tile-words_thousand", "Payment card\nEnding in two thousand five hundred twenty five");
     all.put("json-plain", "JSON");
     all.put("json-words", "Jason");
     all.put("json-letters", "J S O N");
     all.put("bass-plain", "Bass workshop");
     all.put("bass-base", "Base workshop");
+    // One sound away from "Base" and "Jason": what the comparison makes of a small difference.
+    all.put("bass-pass", "Pass workshop");
+    all.put("bass-boss", "Boss workshop");
+    all.put("json-mason", "Mason");
+    all.put("json-jasper", "Jasper");
     all.put("bass-explained", "Bass (pronounced “base”) workshop");
     new Thread(() -> {
       for (Map.Entry<String, CharSequence> e : all.entrySet()) {
