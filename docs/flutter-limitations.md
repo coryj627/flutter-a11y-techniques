@@ -1360,12 +1360,12 @@ yet), **Fixed in x.y** (verified on that version).
   `meter`, a separator, a grid and a tree are in Chromium's accessibility
   tree with their roles, in order with the Flutter buttons round them. Those
   that are only read (`math`, `meter`) need no keyboard; the others cannot be
-  reached or used with it ([FL-070](#fl-070)). Decision D31 in [requirements.md](requirements.md) keeps
-  good examples to widgets and the `Semantics` API, the mechanisms Flutter's
-  web accessibility documentation names. Under D32 an entry may show
-  embedded HTML as a labelled workaround on web, a lesser option, once it
-  has been verified. None has been yet: no screen reader has
-  been run on one.
+  reached or used with it ([FL-070](#fl-070)). Decision D31 in
+  [requirements.md](requirements.md) keeps good examples to widgets and the
+  `Semantics` API, the mechanisms Flutter's web accessibility documentation
+  names. Under D32 an entry may show embedded HTML as a labelled workaround
+  on web, a lesser option, once it has been verified. None has been yet: no
+  screen reader has been run on one.
 - Workaround: none through `Semantics` that keeps the pattern. Each entry
   documents the closest achievable example.
 - What a card gets in place of `article`, measured in C18 (2026-11-22,
@@ -3211,8 +3211,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none in the SDK. For an email field, the email keyboard
   type is what gives it `autocomplete="email"`; an email field without it
   loses its purpose (`/t/F03/bad-default-keyboard`). A native `<input>`
-  through `HtmlElementView` would be a D32 workaround; the catalog has no
-  workaround kind yet, and none is built.
+  through `HtmlElementView` is no workaround: the keyboard does not reach
+  it ([FL-070](#fl-070), probed with a plain text field).
 - How to read this entry: Flutter has not yet kept a field's autofill
   hint on the web. Re-check when the pinned version changes.
 - F04 (`docs/evidence/probes/f04/web.txt`, asserted on every F04 field by
