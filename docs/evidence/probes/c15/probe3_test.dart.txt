@@ -1,0 +1,233 @@
+// C15 probe, round 5: how far a key reaches. Four ways to scope F10 to a page.
+import 'dart:ui' show Tristate;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'support/examples.dart' show semanticsNodes;
+
+enum D { bare, focus, focusSkip, scopeRoute, scopeClosed, scopeParent, appRegistry }
+
+const f10 = LogicalKeyboardKey.f10;
+
+class Keyed extends StatefulWidget {
+  const Keyed(this.d, {super.key, this.name = '', this.body, this.acc = false, this.bars = 1, this.registrar = true});
+  final D d;
+  final String name;
+  final Widget? body;
+  final bool acc, registrar;
+  final int bars;
+  @override
+  State<Keyed> createState() => _KeyedState();
+}
+
+class _KeyedState extends State<Keyed> {
+  final bar = MenuController(), file = MenuController();
+  final closed = FocusScopeNode(), route = FocusScopeNode();
+  final parent = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.parentScope);
+  ShortcutRegistryEntry? entry;
+  void toggle() => bar.isOpen ? bar.close() : file.open();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    route.traversalEdgeBehavior = FocusScope.of(context).traversalEdgeBehavior;
+    if (widget.d == D.appRegistry) {
+      entry?.dispose();
+      entry = ShortcutRegistry.of(context).addAll({const SingleActivator(f10, includeRepeats: false): VoidCallbackIntent(toggle)});
+    }
+  }
+  @override
+  void dispose() { entry?.dispose(); closed.dispose(); route.dispose(); parent.dispose(); super.dispose(); }
+  Widget label(String s) => widget.acc ? MenuAcceleratorLabel(s) : Text(s.replaceAll('&', ''));
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.name;
+    Widget w = Scaffold(
+      appBar: AppBar(title: Text('Page $n')),
+      body: Column(children: [
+        for (var i = 0; i < widget.bars; i++)
+          MenuBar(controller: i == 0 ? bar : null, children: [
+            SubmenuButton(controller: i == 0 ? file : null, menuChildren: [
+              MenuItemButton(onPressed: () => showDialog<void>(context: context, builder: (_) => const Ok()), child: label('&New$n')),
+              MenuItemButton(onPressed: () {}, child: label('P&rint$n')),
+            ], child: label('&File$n')),
+            SubmenuButton(menuChildren: [MenuItemButton(onPressed: () {}, child: label('&Grid$n'))], child: label('&View$n')),
+          ]),
+        TextButton(onPressed: () {}, child: Text('Share$n')),
+        ?widget.body,
+      ]),
+    );
+    w = switch (widget.d) {
+      D.focus => Focus(autofocus: true, child: w),
+      D.focusSkip => Focus(autofocus: true, skipTraversal: true, child: w),
+      D.scopeRoute => FocusScope(node: route, autofocus: true, child: w),
+      D.scopeClosed => FocusScope(node: closed, autofocus: true, child: w),
+      D.scopeParent => FocusScope(node: parent, autofocus: true, child: w),
+      _ => w,
+    };
+    if (widget.d != D.appRegistry) {
+      w = CallbackShortcuts(bindings: {const SingleActivator(f10, includeRepeats: false): toggle}, child: w);
+      if (widget.registrar) w = ShortcutRegistrar(child: w);
+    }
+    return w;
+  }
+}
+
+class Ok extends StatelessWidget {
+  const Ok({super.key});
+  @override
+  Widget build(BuildContext context) => AlertDialog(actions: [TextButton(autofocus: true, onPressed: () => Navigator.pop(context), child: const Text('OK'))]);
+}
+
+String focus(WidgetTester t) {
+  final l = semanticsNodes(t).where((d) => d.flagsCollection.isFocused == Tristate.isTrue).map((d) => d.label.isEmpty ? d.tooltip : d.label).join('+');
+  return l.isEmpty ? '-' : l;
+}
+String open(WidgetTester t) => [for (final x in ['New', 'NewA', 'NewB', 'Grid', 'GridA', 'GridB']) if (find.text(x, skipOffstage: false).evaluate().isNotEmpty) '$x${find.text(x).hitTestable().evaluate().isEmpty ? '(hidden)' : ''}'].join(',');
+Future<void> key(WidgetTester t, LogicalKeyboardKey k) async { await t.sendKeyEvent(k); await t.pumpAndSettle(); }
+Future<void> alt(WidgetTester t, LogicalKeyboardKey k) async {
+  await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft); await t.pump();
+  await t.sendKeyEvent(k); await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft); await t.pumpAndSettle();
+}
+Future<String> press(WidgetTester t) async {
+  await key(t, f10);
+  final e = t.takeException();
+  final s = 'menus[${open(t)}] focus ${focus(t)}${e == null ? '' : ' EXC ${e.toString().split('\n').first}'}';
+  return s;
+}
+void out(D d, String c, String s) => debugPrint('P5 ${defaultTargetPlatform.name.padRight(8)} ${d.name.padRight(12)} $c: $s');
+
+void main() {
+  const plats = TargetPlatformVariant({TargetPlatform.linux, TargetPlatform.android});
+  NavigatorState nav(WidgetTester t) => t.state<NavigatorState>(find.byType(Navigator).first);
+  Future<void> app(WidgetTester t, Widget home) async { await t.pumpWidget(MaterialApp(home: const Scaffold(body: Text('Home')))); nav(t).push(MaterialPageRoute<void>(builder: (_) => home)); await t.pumpAndSettle(); }
+  for (final d in D.values) {
+    testWidgets('open ${d.name}', (t) async {
+      await app(t, Keyed(d));
+      out(d, 'at open', await press(t));
+      await key(t, f10);
+      final s = <String>[];
+      await app(t, Keyed(d, key: UniqueKey()));
+      for (var i = 0; i < 6; i++) { await key(t, LogicalKeyboardKey.tab); s.add(focus(t)); }
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      s.add('|');
+      for (var i = 0; i < 5; i++) { await key(t, LogicalKeyboardKey.tab); s.add(focus(t)); }
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      out(d, 'tab round', s.join(' '));
+      for (var i = 0; i < 9 && focus(t) != 'Back'; i++) { await key(t, LogicalKeyboardKey.tab); }
+      out(d, 'from Back', await press(t)); await key(t, f10);
+      for (var i = 0; i < 9 && focus(t) != 'Share'; i++) { await key(t, LogicalKeyboardKey.tab); }
+      FocusManager.instance.primaryFocus!.unfocus(); await t.pumpAndSettle();
+      out(d, 'after unfocus', await press(t)); await key(t, f10);
+    }, variant: plats);
+    testWidgets('dialog ${d.name}', (t) async {
+      await app(t, Keyed(d));
+      showDialog<void>(context: t.element(find.text('Share')), builder: (_) => const Ok()); await t.pumpAndSettle();
+      out(d, 'behind dialog', await press(t));
+      if (focus(t) != 'OK') return;
+      await key(t, LogicalKeyboardKey.enter); await t.pumpAndSettle();
+      out(d, 'after dialog, nothing had focus', await press(t));
+      await key(t, LogicalKeyboardKey.arrowDown); await key(t, LogicalKeyboardKey.enter);
+      out(d, 'dialog from item', await press(t));
+      await key(t, LogicalKeyboardKey.escape);
+      out(d, 'after it', await press(t));
+    }, variant: plats);
+    testWidgets('nested ${d.name}', (t) async {
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => Keyed(d))), bottomNavigationBar: TextButton(onPressed: () {}, child: const Text('Outer')))));
+      await t.pumpAndSettle();
+      out(d, 'nested at open', await press(t)); await key(t, f10);
+      final s = <String>[];
+      for (var i = 0; i < 5; i++) { await key(t, LogicalKeyboardKey.tab); s.add(focus(t)); if (s.last == 'Outer') out(d, 'nested, on Outer', await press(t)); }
+      out(d, 'nested round', s.join(' '));
+      showDialog<void>(context: t.element(find.text('Share')), builder: (_) => const Ok()); await t.pumpAndSettle();
+      out(d, 'nested, root dialog', await press(t));
+    }, variant: plats);
+    testWidgets('tabs ${d.name}', (t) async {
+      late StateSetter set; var i = 0;
+      await t.pumpWidget(MaterialApp(home: StatefulBuilder(builder: (_, s) { set = s; return Scaffold(body: IndexedStack(index: i, children: [Keyed(d, name: 'A', acc: true), Keyed(d, name: 'B', acc: true)])); })));
+      await t.pumpAndSettle();
+      final e = t.takeException(); if (e != null) out(d, 'tabs build', e.toString().split('\n').first);
+      out(d, 'tab A at open', await press(t)); await key(t, f10);
+      await key(t, LogicalKeyboardKey.tab);
+      set(() => i = 1); await t.pumpAndSettle();
+      out(d, 'tab B after switch, focus was in A', await press(t));
+      await t.sendKeyEvent(LogicalKeyboardKey.escape); await t.pumpAndSettle();
+      await key(t, LogicalKeyboardKey.tab);
+      out(d, 'tab B after Tab (${focus(t)})', await press(t));
+    }, variant: plats);
+    testWidgets('screens ${d.name}', (t) async {
+      await app(t, Keyed(d, name: 'A', acc: true));
+      nav(t).push(MaterialPageRoute<void>(builder: (_) => Keyed(d, name: 'B', acc: true))); await t.pumpAndSettle();
+      final e = t.takeException(); if (e != null) out(d, '2nd build', e.toString().split('\n').first);
+      out(d, '2nd screen', await press(t));
+      await key(t, LogicalKeyboardKey.escape);
+      await alt(t, LogicalKeyboardKey.keyV); out(d, '2nd screen alt v', '${open(t)} ${t.takeException()?.toString().split('\n').first}');
+      await key(t, LogicalKeyboardKey.escape);
+      nav(t).pop(); await t.pumpAndSettle();
+      out(d, 'back on 1st', await press(t)); await key(t, LogicalKeyboardKey.escape);
+      nav(t).pushReplacement(MaterialPageRoute<void>(builder: (_) => Keyed(d, name: 'B'))); await t.pumpAndSettle(); t.takeException();
+      out(d, 'pushReplacement', await press(t)); await key(t, LogicalKeyboardKey.escape);
+      showDialog<void>(context: t.element(find.text('ShareB')), builder: (_) => const Ok()); await t.pumpAndSettle();
+    }, variant: plats);
+    testWidgets('accel ${d.name}', (t) async {
+      await app(t, Keyed(d, acc: true));
+      showDialog<void>(context: t.element(find.text('Share')), builder: (_) => const Ok()); await t.pumpAndSettle();
+      await alt(t, LogicalKeyboardKey.keyF); out(d, 'alt f behind dialog', '[${open(t)}] ${focus(t)}');
+      nav(t).pop(); await t.pumpAndSettle();
+      await key(t, LogicalKeyboardKey.escape);
+      await alt(t, LogicalKeyboardKey.keyV); out(d, 'alt v after', '[${open(t)}] ${focus(t)}');
+      await key(t, LogicalKeyboardKey.escape);
+      // Alt held while a screen opens
+      await t.sendKeyDownEvent(LogicalKeyboardKey.altLeft); await t.pump();
+      nav(t).push(MaterialPageRoute<void>(builder: (_) => Keyed(d, name: 'B', acc: true))); await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.keyF); await t.sendKeyUpEvent(LogicalKeyboardKey.altLeft); await t.pumpAndSettle();
+      out(d, 'alt held, new screen, f', '[${open(t)}] ${focus(t)} ${t.takeException()?.toString().split('\n').first}');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+    testWidgets('held ${d.name}', (t) async {
+      await app(t, Keyed(d));
+      await t.sendKeyDownEvent(f10); await t.pumpAndSettle(); final s = [open(t)];
+      for (var i = 0; i < 3; i++) { await t.sendKeyRepeatEvent(f10); await t.pumpAndSettle(); s.add(open(t)); }
+      await t.sendKeyUpEvent(f10); await t.pumpAndSettle(); s.add(open(t)); await key(t, f10); s.add(open(t));
+      out(d, 'held', s.toString());
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+    testWidgets('two bars ${d.name}', (t) async {
+      await app(t, Keyed(d, acc: true, bars: 2));
+      out(d, 'two bars F10', await press(t)); await key(t, LogicalKeyboardKey.escape);
+      await alt(t, LogicalKeyboardKey.keyV); out(d, 'two bars alt v', '${open(t)} ${t.takeException()?.toString().split('\n').first}');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  }
+
+  // One holder of the key over all the tabs.
+  for (final own in [true, false]) for (final acc in [true, false]) testWidgets('page over tabs own=$own acc=$acc', (t) async {
+    late StateSetter set; var i = 0;
+    final bars = [MenuController(), MenuController()], files = [MenuController(), MenuController()];
+    final node = FocusScopeNode(traversalEdgeBehavior: TraversalEdgeBehavior.parentScope); addTearDown(node.dispose);
+    Widget l(String s) => acc ? MenuAcceleratorLabel(s) : Text(s.replaceAll('&', ''));
+    Widget tab(int n) { final x = 'AB'[n]; final w = Column(children: [MenuBar(controller: bars[n], children: [SubmenuButton(controller: files[n], menuChildren: [MenuItemButton(onPressed: () {}, child: l('&New$x'))], child: l('&File$x'))]), TextButton(onPressed: () {}, child: Text('Share$x'))]); return own ? ShortcutRegistrar(child: w) : w; }
+    await t.pumpWidget(MaterialApp(home: StatefulBuilder(builder: (_, s) { set = s; return ShortcutRegistrar(child: CallbackShortcuts(bindings: {const SingleActivator(f10, includeRepeats: false): () => bars[i].isOpen ? bars[i].close() : files[i].open()}, child: FocusScope(node: node, autofocus: true, child: Scaffold(body: IndexedStack(index: i, children: [tab(0), tab(1)]), bottomNavigationBar: TextButton(onPressed: () {}, child: const Text('Tabs')))))); })));
+    await t.pumpAndSettle();
+    final c = 'page over tabs, registrar in each: $own, accelerators: $acc';
+    out(D.scopeParent, '$c, A', await press(t)); await key(t, LogicalKeyboardKey.escape);
+    await key(t, LogicalKeyboardKey.tab); out(D.scopeParent, '$c, focus', focus(t));
+    set(() => i = 1); await t.pumpAndSettle();
+    out(D.scopeParent, '$c, B, focus was in A', await press(t)); await key(t, LogicalKeyboardKey.escape);
+    await alt(t, LogicalKeyboardKey.keyF); out(D.scopeParent, '$c, B, alt f', '[${open(t)}] ${focus(t)}'); await key(t, LogicalKeyboardKey.escape);
+    await key(t, LogicalKeyboardKey.tab);
+    await alt(t, LogicalKeyboardKey.keyF); out(D.scopeParent, '$c, B, alt f from ${focus(t)}', '[${open(t)}]');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  // Accelerators alone, in the app's registrar and in one of the page's own.
+  for (final reg in [false, true]) testWidgets('accelerators alone, own registrar $reg', (t) async {
+    Widget page(String n, {int bars = 1}) { final w = FocusScope(autofocus: true, child: Scaffold(body: Column(children: [for (var i = 0; i < bars; i++) MenuBar(children: [SubmenuButton(menuChildren: [MenuItemButton(onPressed: () {}, child: MenuAcceleratorLabel('&New$n${i == 0 ? '' : i}'))], child: const MenuAcceleratorLabel('&File'))]), TextButton(onPressed: () {}, child: Text('Share$n'))]))); return reg ? ShortcutRegistrar(child: w) : w; }
+    void o(String c, String s) => debugPrint('P5 linux accelerators alone, own registrar $reg, $c: $s');
+    String items() => [for (final x in ['NewA', 'NewA1', 'NewB']) if (find.text(x, skipOffstage: false).evaluate().isNotEmpty) '$x${find.text(x).hitTestable().evaluate().isEmpty ? '(hidden)' : ''}'].join(',');
+    await app(t, page('A'));
+    await alt(t, LogicalKeyboardKey.keyF); o('first key on the page', items()); await key(t, LogicalKeyboardKey.escape);
+    showDialog<void>(context: t.element(find.text('ShareA')), builder: (_) => const Ok()); await t.pumpAndSettle();
+    await alt(t, LogicalKeyboardKey.keyF); o('behind a dialog', '[${items()}] ${focus(t)} ${t.takeException()}');
+    nav(t).pop(); await t.pumpAndSettle(); await key(t, LogicalKeyboardKey.escape);
+    nav(t).push(MaterialPageRoute<void>(builder: (_) => page('B'))); await t.pumpAndSettle();
+    await alt(t, LogicalKeyboardKey.keyF); o('a second page on top', '[${items()}] ${focus(t)} ${t.takeException()}');
+    await app(t, page('A', bars: 2));
+    await alt(t, LogicalKeyboardKey.keyF); o('two bars on one page', '[${items()}] ${t.takeException()}');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+}

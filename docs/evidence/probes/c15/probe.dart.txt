@@ -1,0 +1,454 @@
+// C15 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c15/probe.dart.txt): what Flutter's MenuBar gives
+// assistive technology, and what the keyboard does with it. One fixture per
+// route, `/b01` to `/b14`; `/` lists them all.
+//
+// Each fixture is a Scaffold with a button "Before", the menu bar, a text
+// field "Note", a button "After" and three lines: "chosen: …" (the item last
+// chosen), "open: …" (the menus now open, from the SubmenuButtons' own
+// callbacks) and "focus: …" (what has Flutter's keyboard focus).
+//
+// The bar: File (New; Save, with Ctrl+S shown; Export, a submenu of PDF and
+// Plain text; Print; Close, disabled), View (Zoom; Grid, a CheckboxMenuButton; Small and
+// Large, RadioMenuButtons) and Help, a MenuItemButton in the bar itself.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  // Round 3: every key as it reaches Flutter.
+  HardwareKeyboard.instance.addHandler((e) {
+    debugPrint(
+      'C15KEY ${e.runtimeType} ${e.logicalKey.debugName} character '
+      '"${e.character}" pressed ${HardwareKeyboard.instance.logicalKeysPressed.map((k) => k.debugName).toList()}',
+    );
+    return false;
+  });
+  // Round 3, the control: a shortcut by key, not by character.
+  HardwareKeyboard.instance.addHandler((e) {
+    if (const SingleActivator(
+      LogicalKeyboardKey.keyF,
+      alt: true,
+    ).accepts(e, HardwareKeyboard.instance)) {
+      debugPrint('C15KEY SingleActivator(keyF, alt) accepts it');
+    }
+    if (const CharacterActivator('f', alt: true).accepts(
+      e,
+      HardwareKeyboard.instance,
+    )) {
+      debugPrint('C15KEY CharacterActivator(f, alt) accepts it');
+    }
+    return false;
+  });
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+/// How F10 is wired, if at all.
+enum F10 { none, submenuController, barController, focusNode, registryOnly }
+
+class Fixture {
+  const Fixture(
+    this.title, {
+    this.accelerators = false,
+    this.f10 = F10.none,
+    this.autofocus = false,
+    this.name = false,
+    this.roles = false,
+    this.semanticsLabel = false,
+    this.many = false,
+    this.scroll = false,
+    this.callbackShortcuts = false,
+    this.popScope = false,
+    this.help = true,
+  });
+
+  final String title;
+  final bool accelerators;
+  final F10 f10;
+  final bool autofocus;
+  final bool name;
+  final bool roles;
+  final bool semanticsLabel;
+  final bool many;
+  final bool scroll;
+  final bool callbackShortcuts;
+  final bool popScope;
+
+  /// Whether Help, a MenuItemButton, is in the bar itself.
+  final bool help;
+}
+
+const Map<String, Fixture> fixtures = {
+  'b01': Fixture('MenuBar as its sample'),
+  'b02': Fixture('MenuAcceleratorLabel', accelerators: true),
+  'b03': Fixture(
+    'F10, ShortcutRegistry, SubmenuButton.controller',
+    f10: F10.submenuController,
+  ),
+  'b04': Fixture('F10, MenuBar.controller.open', f10: F10.barController),
+  'b05': Fixture('F10, SubmenuButton.focusNode', f10: F10.focusNode),
+  'b06': Fixture('named group', name: true),
+  'b07': Fixture(
+    'roles by hand, and F10',
+    roles: true,
+    f10: F10.submenuController,
+  ),
+  'b08': Fixture(
+    'semanticsLabel on Save, and F10',
+    semanticsLabel: true,
+    f10: F10.submenuController,
+  ),
+  'b09': Fixture('nine menus, and F10', many: true, f10: F10.submenuController),
+  'b10': Fixture(
+    'F10, first items autofocus',
+    autofocus: true,
+    f10: F10.submenuController,
+  ),
+  'b11': Fixture(
+    'F10 by CallbackShortcuts round the page',
+    f10: F10.submenuController,
+    callbackShortcuts: true,
+  ),
+  'b12': Fixture(
+    'F10, PopScope closes the menus',
+    f10: F10.submenuController,
+    popScope: true,
+  ),
+  'b13': Fixture(
+    'F10, no item in the bar itself',
+    f10: F10.submenuController,
+    help: false,
+  ),
+  'b14': Fixture(
+    'F10, no item in the bar, first items autofocus',
+    f10: F10.submenuController,
+    autofocus: true,
+    help: false,
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      onGenerateRoute: (settings) {
+        final name = (settings.name ?? '/').replaceFirst('/', '');
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => fixtures.containsKey(name)
+              ? FixtureScreen(id: name)
+              : const HomeScreen(),
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('C15 probe home')),
+      body: ListView(
+        children: [
+          for (final MapEntry(key: id, value: f) in fixtures.entries)
+            ListTile(
+              title: Text('$id ${f.title}'),
+              onTap: () => Navigator.pushNamed(context, '/$id'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class FixtureScreen extends StatefulWidget {
+  const FixtureScreen({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<FixtureScreen> createState() => FixtureState();
+}
+
+class FixtureState extends State<FixtureScreen> {
+  String chosen = 'none';
+  final List<String> openMenus = [];
+  String focus = '-';
+  bool grid = false;
+  String size = 'Small';
+  final MenuController bar = MenuController();
+  final MenuController first = MenuController();
+  final FocusNode firstFocus = FocusNode(debugLabel: 'File');
+  ShortcutRegistryEntry? entry;
+
+  Fixture get f => fixtures[widget.id]!;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (f.f10 != F10.none && !f.callbackShortcuts) {
+      entry?.dispose();
+      entry = ShortcutRegistry.of(context).addAll({
+        const SingleActivator(LogicalKeyboardKey.f10): VoidCallbackIntent(_f10),
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    entry?.dispose();
+    FocusManager.instance.removeListener(_onFocus);
+    firstFocus.dispose();
+    super.dispose();
+  }
+
+  void _f10() {
+    debugPrint('C15PROBE ${widget.id} F10 handled');
+    switch (f.f10) {
+      case F10.none:
+      case F10.registryOnly:
+        break;
+      case F10.submenuController:
+        first.open();
+      case F10.barController:
+        bar.open();
+      case F10.focusNode:
+        firstFocus.requestFocus();
+    }
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    var text = node?.debugLabel ?? node.runtimeType.toString();
+    final ctx = node?.context;
+    if (ctx != null) {
+      String? found;
+      void visit(Element e) {
+        if (found != null) return;
+        final w = e.widget;
+        if (w is Text) found = w.data;
+        if (w is RichText) found ??= w.text.toPlainText();
+        e.visitChildren(visit);
+      }
+
+      (ctx as Element).visitChildren(visit);
+      if (node is FocusScopeNode) {
+        text = 'scope ${node.debugLabel}';
+      } else if (ctx.findAncestorWidgetOfExactType<TextField>() != null) {
+        text = 'Note';
+      } else {
+        text = found ?? text;
+      }
+    }
+    if (!mounted) return;
+    setState(() => focus = text);
+    debugPrint('C15PROBE ${widget.id} focus: $text');
+  }
+
+  void choose(String item) {
+    setState(() => chosen = item);
+    debugPrint('C15PROBE ${widget.id} chosen: $item');
+  }
+
+  void _opened(String menu, bool open) {
+    openMenus.remove(menu);
+    if (open) openMenus.add(menu);
+    debugPrint(
+      'C15PROBE ${widget.id} open: ${openMenus.isEmpty ? 'none' : openMenus.join(', ')}',
+    );
+    if (mounted) setState(() {});
+  }
+
+  Widget _label(String s) =>
+      f.accelerators ? MenuAcceleratorLabel(s) : Text(s.replaceAll('&', ''));
+
+  Widget _role(SemanticsRole role, Widget child) => f.roles
+      ? MergeSemantics(
+          child: Semantics(role: role, child: child),
+        )
+      : child;
+
+  Widget submenu(
+    String label,
+    List<Widget> children, {
+    MenuController? controller,
+    FocusNode? focusNode,
+  }) {
+    final name = label.replaceAll('&', '');
+    return _role(
+      SemanticsRole.menuItem,
+      SubmenuButton(
+        controller: controller,
+        focusNode: focusNode,
+        onOpen: () => _opened(name, true),
+        onClose: () => _opened(name, false),
+        menuChildren: f.roles
+            ? [
+                Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  role: SemanticsRole.menu,
+                  label: name,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: children,
+                  ),
+                ),
+              ]
+            : children,
+        child: _label(label),
+      ),
+    );
+  }
+
+  Widget item(
+    String label, {
+    MenuSerializableShortcut? shortcut,
+    bool enabled = true,
+    bool autofocus = false,
+    String? semanticsLabel,
+  }) => _role(
+    SemanticsRole.menuItem,
+    MenuItemButton(
+      autofocus: autofocus && f.autofocus,
+      shortcut: shortcut,
+      semanticsLabel: semanticsLabel,
+      onPressed: enabled ? () => choose(label.replaceAll('&', '')) : null,
+      child: _label(label),
+    ),
+  );
+
+  List<Widget> menus() => [
+    submenu('&File', controller: first, focusNode: firstFocus, [
+      item('&New', autofocus: true),
+      item(
+        '&Save',
+        shortcut: const SingleActivator(LogicalKeyboardKey.keyS, control: true),
+        semanticsLabel: f.semanticsLabel ? 'Save, Control S' : null,
+      ),
+      submenu('&Export', [item('&PDF'), item('Plain &text')]),
+      item('P&rint'),
+      item('&Close', enabled: false),
+    ]),
+    submenu('&View', [
+      item('&Zoom', autofocus: true),
+      _role(
+        SemanticsRole.menuItemCheckbox,
+        CheckboxMenuButton(
+          value: grid,
+          onChanged: (v) {
+            setState(() => grid = v!);
+            choose('Grid $v');
+          },
+          child: _label('&Grid'),
+        ),
+      ),
+      for (final s in ['Small', 'Large'])
+        _role(
+          SemanticsRole.menuItemRadio,
+          RadioMenuButton<String>(
+            value: s,
+            groupValue: size,
+            onChanged: (v) {
+              setState(() => size = v!);
+              choose(v!);
+            },
+            child: _label(s == 'Small' ? 'S&mall' : '&Large'),
+          ),
+        ),
+    ]),
+    if (f.many)
+      for (final m in ['Insert', 'Format', 'Tools', 'Table', 'Window', 'Share'])
+        submenu(m, [item('$m one'), item('$m two')]),
+    if (f.help) item('&Help'),
+  ];
+
+  Widget menuBar() {
+    Widget w = MenuBar(controller: bar, children: menus());
+    if (f.name)
+      w = Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: 'Main menu',
+        child: w,
+      );
+    if (f.roles) {
+      w = Semantics(
+        container: true,
+        explicitChildNodes: true,
+        role: SemanticsRole.menuBar,
+        label: 'Main menu',
+        child: w,
+      );
+    }
+    return Row(children: [Expanded(child: w)]);
+  }
+
+  Widget _id(String suffix, Widget child) => MergeSemantics(
+    child: Semantics(identifier: '${widget.id}-$suffix', child: child),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.id;
+    Widget page = Scaffold(
+      appBar: AppBar(title: Text('$id ${f.title}')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            TextButton(onPressed: () {}, child: const Text('Before')),
+            menuBar(),
+            _id('focus', Text('focus: $focus')),
+            _id(
+              'open',
+              Text(
+                'open: ${openMenus.isEmpty ? 'none' : openMenus.join(', ')}',
+              ),
+            ),
+            _id('chosen', Text('chosen: $chosen')),
+            const SizedBox(height: 160),
+            const TextField(
+              decoration: InputDecoration(
+                labelText: 'Note',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            TextButton(onPressed: () {}, child: const Text('After')),
+          ],
+        ),
+      ),
+    );
+    if (f.callbackShortcuts) {
+      page = CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.f10): _f10},
+        child: page,
+      );
+    }
+    if (f.popScope) {
+      page = PopScope(
+        canPop: openMenus.isEmpty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) bar.close();
+        },
+        child: page,
+      );
+    }
+    return page;
+  }
+}

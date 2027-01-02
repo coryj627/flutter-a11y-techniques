@@ -1,0 +1,30 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+k1129024778-0-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back" | input focus dev.fluttera11y.flutter_a11y_techniques
+k1129024778-1-DPAD_DOWN -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back" | input focus dev.fluttera11y.flutter_a11y_techniques
+k1129024778-2-ESCAPE -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-0-TAB -> focus:  | open: none | chosen: none | TalkBack on android.widget.Button "Back" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-1-TAB -> focus: Before | open: none | chosen: none | TalkBack on android.widget.Button "Before" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-2-F10 -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-3-DPAD_DOWN -> focus: New | open: File | chosen: none | TalkBack on android.view.View "New" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-4-DPAD_DOWN -> focus: Save | open: File | chosen: none | TalkBack on android.view.View "Save
+Ctrl+S" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-5-DPAD_DOWN -> focus: Export | open: File, Export | chosen: none | TalkBack on android.view.View "Export" | input focus dev.fluttera11y.flutter_a11y_techniques
+k695768444-6-ESCAPE -> focus: Before | open: none | chosen: none | TalkBack on android.widget.Button "Before" | input focus dev.fluttera11y.flutter_a11y_techniques
+k3394203455-0-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before" | input focus dev.fluttera11y.flutter_a11y_techniques
+k3394203455-1-F10 -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k3394203455-2-TAB -> focus: View | open: View | chosen: none | TalkBack on android.view.View "View" | input focus dev.fluttera11y.flutter_a11y_techniques
+k3394203455-3-F10 -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k3394203455-4-DPAD_DOWN -> focus: New | open: File | chosen: none | TalkBack on android.view.View "New" | input focus dev.fluttera11y.flutter_a11y_techniques
+k698831586-0-act:File click: true
+k698831586-0-act:File after: TalkBack on android.view.View "File"
+k698831586-0-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k698831586-1-ESCAPE -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k698831586-2-F10 -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k4181547038-0-TAB -> focus:  | open: none | chosen: none | TalkBack on android.widget.Button "Back" | input focus dev.fluttera11y.flutter_a11y_techniques
+k4181547038-1-TAB -> focus: Before | open: none | chosen: none | TalkBack on android.widget.Button "Before" | input focus dev.fluttera11y.flutter_a11y_techniques
+k4181547038-2-act:File click: true
+k4181547038-2-act:File after: TalkBack on android.view.View "File"
+k4181547038-2-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k4181547038-3-ESCAPE -> focus: Before | open: none | chosen: none | TalkBack on android.widget.Button "Before" | input focus dev.fluttera11y.flutter_a11y_techniques
+k4181547038-4-F10 -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File" | input focus dev.fluttera11y.flutter_a11y_techniques
+k4181547038-5-DPAD_DOWN -> focus: New | open: File | chosen: none | TalkBack on android.view.View "New" | input focus dev.fluttera11y.flutter_a11y_techniques

@@ -1,0 +1,57 @@
+// C15 probe, round 5, on the web: another key than F10, and who gets Tab.
+// ?p=f2: F2 opens the bar. ?p=nested and ?p=plain: a page in a Navigator
+// inside the app's, with a button outside it; plain has no scope of the
+// page's own, so it is Flutter's behaviour alone.
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
+  final p = Uri.base.queryParameters['p'];
+  final page = P(scope: p != 'plain' && p != 'plaintop', edge: p == 'closed' ? TraversalEdgeBehavior.closedLoop : null);
+  runApp(MaterialApp(
+    home: p!.startsWith('nested') || p == 'plain'
+        ? Scaffold(
+            body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => page)),
+            bottomNavigationBar: TextButton(onPressed: () {}, child: const Text('Outer')))
+        : page));
+}
+
+class P extends StatefulWidget {
+  const P({super.key, required this.scope, this.edge});
+  final bool scope;
+  final TraversalEdgeBehavior? edge;
+  @override
+  State<P> createState() => _PState();
+}
+
+class _PState extends State<P> {
+  final bar = MenuController(), file = MenuController();
+  final node = FocusScopeNode();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    node.traversalEdgeBehavior = widget.edge ?? FocusScope.of(context).traversalEdgeBehavior;
+  }
+  @override
+  Widget build(BuildContext context) {
+    final w = Scaffold(
+      body: Column(children: [
+        TextButton(onPressed: () {}, child: const Text('Before')),
+        MenuBar(controller: bar, children: [
+          SubmenuButton(controller: file, menuChildren: [MenuItemButton(onPressed: () {}, child: const Text('New'))], child: const Text('File')),
+        ]),
+        TextButton(onPressed: () {}, child: const Text('After')),
+      ]),
+    );
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.f2, includeRepeats: false): () => bar.isOpen ? bar.close() : file.open(),
+        const SingleActivator(LogicalKeyboardKey.f2): () {},
+      },
+      child: widget.scope ? FocusScope(node: node, autofocus: true, child: w) : w,
+    );
+  }
+}

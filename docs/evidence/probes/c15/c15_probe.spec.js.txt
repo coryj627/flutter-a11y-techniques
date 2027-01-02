@@ -1,0 +1,188 @@
+// C15 probe on the web (throwaway, not committed; kept as
+// docs/evidence/probes/c15/c15_probe.spec.js.txt with c15probe.config.js.txt).
+// Each run prints, per reported platform (navigator.platform, which the
+// engine reads), the semantics elements of the bar and its menus, Chromium's
+// accessibility tree, and after each key where DOM focus and Flutter's focus
+// are, which menus are open and what was chosen.
+import { test } from '@playwright/test';
+
+const PLATFORMS = { mac: 'MacIntel', linux: 'Linux x86_64' };
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+
+async function fresh(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-focus`).waitFor();
+  await page.waitForTimeout(700);
+}
+
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e) return 'none';
+    const name = (e.getAttribute('aria-label') ?? ([...e.childNodes].some((n) => n.nodeType === 3) ? e.textContent : '') ?? '').trim();
+    return `${e.tagName.toLowerCase()}${e.getAttribute('role') ? `[${e.getAttribute('role')}]` : ''} "${name.slice(0, 30)}"`;
+  });
+
+const state = async (page, id) => {
+  if (!(await byId(page, `${id}-focus`).count())) return `SCREEN GONE ${page.url()}`;
+  const t = async (w) => ((await byId(page, `${id}-${w}`).textContent()) ?? '').trim();
+  return `DOM ${(await active(page)).replace(/\n/g, '\\n')} | ${await t('focus')} | ${await t('open')} | ${await t('chosen')}`.replace('_ModalScopeState<dynamic> ', '');
+};
+
+const elements = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    function walk(e, depth) {
+      for (const c of e.children) {
+        let d = depth;
+        if (c.tagName.toLowerCase() === 'flt-semantics') {
+          const own = [...c.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+          const attrs = [...c.attributes].filter((a) => !['style', 'id'].includes(a.name)).map((a) => `${a.name}=${a.value.replace(/\n/g, '\\n')}`).join(' ');
+          const r = c.getBoundingClientRect();
+          out.push(`${'  '.repeat(depth)}<${attrs}> "${own.replace(/\n/g, '\\n')}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+          d += 1;
+        }
+        walk(c, d);
+      }
+    }
+    walk(document.querySelector('flt-semantics-host') ?? document.body, 0);
+    return out;
+  });
+
+async function axTree(page) {
+  const client = await page.context().newCDPSession(page);
+  const { nodes } = await client.send('Accessibility.getFullAXTree');
+  const map = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, depth) => {
+    let d = depth;
+    if (!n.ignored && !/StaticText|InlineTextBox/.test(n.role?.value ?? '')) {
+      const props = (n.properties ?? []).filter((p) => !['focusable'].includes(p.name)).map((p) => `${p.name}=${JSON.stringify(p.value?.value)}`).join(' ');
+      out.push(`${'  '.repeat(depth)}${n.role?.value} "${(n.name?.value ?? '').replace(/\n/g, '\\n')}" ${props}`);
+      d += 1;
+    }
+    for (const c of n.childIds ?? []) if (map.has(c)) visit(map.get(c), d);
+  };
+  visit(nodes[0], 0);
+  await client.detach();
+  return out;
+}
+
+const seqs = [
+  // Round 2: a click after Alt and a letter with the browser reporting a Mac,
+  // and Alt with the letter 200 ms later ("Alt..f").
+  ['b02', 'click:Before click:File Down'],
+  ['b02', 'click:Before Alt..f click:File Down Down'],
+  ['b02', 'click:Before F10 click:File Down Down'],
+  ['b01', 'click:Before Alt..f click:File Down Down'],
+  ['b02', 'click:Before Alt..f Down Alt..s'],
+];
+const unusedSeqs = [
+  ['b01', 'Tab Tab Tab Tab Tab Tab Tab Tab'],
+  ['b01', 'click:Before Tab Tab Shift+Tab Shift+Tab'],
+  ['b01', 'click:File Down Down Down'],
+  ['b01', 'sem:File Tab Tab Tab Enter'],
+  ['b01', 'sem:File Esc Tab'],
+  ['b01', 'focusEl:File Enter Down'],
+  ['b01', 'focusEl:File Space'],
+  ['b01', 'focusEl:After Enter Shift+Tab'],
+  ['b02', 'click:Before Alt+f Down Alt+s'],
+  ['b02', 'click:Before Alt+f Alt+s'],
+  ['b02', 'Alt+h'],
+  ['b04', 'click:Before F10'],
+  ['b05', 'click:Before F10'],
+  ['b03', 'click:Before F10 Right Right'],
+  ['b13', 'F10 Down'],
+  ['b13', 'click:Before F10 Right Right Left'],
+  ['b13', 'click:Before F10 Left'],
+  ['b13', 'click:Before F10 Down Down Down Right Down Left Left'],
+  ['b13', 'click:Before F10 Down Down Down Down Up'],
+  ['b13', 'click:Before F10 Up'],
+  ['b13', 'click:Before F10 Down End Home s'],
+  ['b13', 'click:Before F10 Down Esc Tab'],
+  ['b13', 'click:Before F10 Esc'],
+  ['b13', 'click:Before F10 Down Enter'],
+  ['b13', 'click:Before F10 Down Space'],
+  ['b13', 'click:Before F10 Enter Enter'],
+  ['b13', 'click:Before F10 Right Down Down Enter F10 Right Down Down Space'],
+  ['b13', 'click:Before F10 Tab Tab Tab Tab'],
+  ['b13', 'click:Before F10 Down Tab Tab Tab Tab'],
+  ['b13', 'click:Before F10 Shift+Tab'],
+  ['b13', 'click:Before F10 F10'],
+  ['b13', 'click:Before F10 back'],
+  ['b13', 'click:Before sem:File Esc'],
+  ['b13', 'click:Before sem:File sem:New'],
+  ['b13', 'click:Before sem:File sem:Export sem:PDF'],
+  ['b13', 'click:Before F10 Down sem:Export'],
+  ['b14', 'click:Before sem:File sem:Export'],
+  ['b14', 'click:Before sem:File Right Esc'],
+  ['b13', 'click:Note F10 Down Esc'],
+  ['b12', 'click:Before F10 Down back'],
+];
+const keys = { Down: 'ArrowDown', Up: 'ArrowUp', Left: 'ArrowLeft', Right: 'ArrowRight', Esc: 'Escape', Space: ' ' };
+
+for (const [name, platform] of Object.entries(PLATFORMS)) {
+  test(`tree ${name}`, async ({ page, browserName }) => {
+    await page.addInitScript((p) => Object.defineProperty(navigator, 'platform', { get: () => p }), platform);
+    await page.setViewportSize({ width: 800, height: 900 });
+    const lines = [];
+    const dump = async (id, when) => {
+      for (const e of await elements(page)) lines.push(`${id} ${when} ${e}`);
+      if (browserName === 'chromium') for (const e of await axTree(page)) lines.push(`${id} ${when} AX ${e}`);
+    };
+    for (const id of ['b01', 'b06', 'b07', 'b08']) {
+      await fresh(page, id);
+      await dump(id, 'closed');
+      for (const m of ['File', 'View']) {
+        await fresh(page, id);
+        const b = await page.evaluate((m) => {
+          const e = [...document.querySelectorAll('flt-semantics')].find((e) =>
+            e.getAttribute('aria-label') === m || (!e.querySelector('flt-semantics') && e.textContent.trim() === m));
+          const r = e.getBoundingClientRect();
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        }, m);
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+        await page.waitForTimeout(600);
+        await dump(id, m);
+      }
+    }
+    console.log(lines.map((l) => `C15WEB ${browserName} ${name} ${l}`).join('\n'));
+  });
+
+  for (const [i, [id, s]] of seqs.entries()) {
+    test(`keys ${name} ${i} ${id} ${s}`, async ({ page, browserName }) => {
+      await page.addInitScript((p) => Object.defineProperty(navigator, 'platform', { get: () => p }), platform);
+      await page.setViewportSize({ width: 800, height: 900 });
+      await fresh(page, id);
+      const out = [];
+      const el = (n) => page.locator('flt-semantics').filter({ hasText: new RegExp(`^${n}$`) }).last();
+      for (const k of s.split(' ')) {
+        if (k.startsWith('click:')) {
+          // A real mouse click.
+          const n = k.slice(6);
+          const b = n === 'Note' ? await page.locator('input').first().boundingBox() : await el(n).boundingBox();
+          await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+        } else if (k.startsWith('sem:')) {
+          // What a screen reader's activation sends: a DOM click on the element.
+          await el(k.slice(4)).evaluate((e) => (e.closest('[flt-tappable]') ?? e).click());
+        } else if (k.startsWith('focusEl:')) {
+          await el(k.slice(8)).evaluate((e) => (e.closest('[tabindex]') ?? e).focus());
+        } else if (k === 'back') {
+          await page.goBack();
+          await page.waitForTimeout(700);
+        } else if (k.startsWith('Alt..')) {
+          await page.keyboard.down('Alt');
+          await page.waitForTimeout(200);
+          await page.keyboard.press(k.slice(5));
+          await page.keyboard.up('Alt');
+        } else {
+          await page.keyboard.press(k.split('+').map((x) => keys[x] ?? x).join('+'));
+        }
+        await page.waitForTimeout(450);
+        out.push(`    ${k} -> ${await state(page, id)}`);
+      }
+      console.log(`C15WEB ${browserName} ${name} ${id} [${s}]\n${out.join('\n')}`);
+    });
+  }
+}

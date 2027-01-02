@@ -1,0 +1,152 @@
+# Round 6, 2027-01-02, widget tests as Linux. Each line: what the route says,
+# the key, where focus was, and the stop after each of seven presses. Back and
+# Share (next) are on the page, Above and Below outside it, none is no control.
+
+## The page without a scope of its own (bad-no-shortcut), the control
+
+closedLoop Tab from Share: next back next back next back next back
+closedLoop Shift+Tab from Share: next back next back next back next back
+closedLoop Down from Share: next back next back next back next back
+closedLoop Up from Share: next back back back back next back next
+closedLoop Left from Share: next back next back next back next back
+closedLoop Right from Share: next back next back next back next back
+closedLoop Tab from back: back next back next back next back next
+closedLoop Shift+Tab from back: back next back next back next back next
+closedLoop Down from back: back next back next back next back next
+closedLoop Up from back: back back back back back next back next
+closedLoop Left from back: back next back next back next back next
+closedLoop Right from back: back next back next back next back next
+closedLoop Tab from start: none back next back next back next back
+closedLoop Shift+Tab from start: none next back next back next back next
+closedLoop Down from start: none back next back next back next back
+closedLoop Up from start: none next back back back back next back
+closedLoop Left from start: none next back next back next back next
+closedLoop Right from start: none back next back next back next back
+closedLoop Tab from Above: none back next back next back next back
+closedLoop Shift+Tab from Above: none Below back next back next back next
+closedLoop Down from Above: none next back next back next back next
+closedLoop Up from Above: none none none none none none none none
+closedLoop Left from Above: none back next back next back next back
+closedLoop Right from Above: none none none none none none none none
+closedLoop Tab from Below: other: Below  none back next back next back next
+closedLoop Shift+Tab from Below: other: Below  next back next back next back next
+closedLoop Down from Below: other: Below  Below Below Below Below Below Below Below
+closedLoop Up from Below: other: Below  next back next back next back next
+closedLoop Left from Below: other: Below  none none none none none none none
+closedLoop Right from Below: other: Below  Below Below Below Below Below Below Below
+leaveFlutterView Tab from Share: next none back next none back next none
+leaveFlutterView Shift+Tab from Share: next back none next back none next back
+leaveFlutterView Down from Share: next none back next none back next none
+leaveFlutterView Up from Share: next back back back none next back none
+leaveFlutterView Left from Share: next none next none next none next none
+leaveFlutterView Right from Share: next none back next none back next none
+leaveFlutterView Tab from back: back next none back next none back next
+leaveFlutterView Shift+Tab from back: back none next back none next back none
+leaveFlutterView Down from back: back next none back next none back next
+leaveFlutterView Up from back: back back back back none next back none
+leaveFlutterView Left from back: back none next none next none next none
+leaveFlutterView Right from back: back next none back next none back next
+leaveFlutterView Tab from start: none back next none back next none back
+leaveFlutterView Shift+Tab from start: none next back none next back none next
+leaveFlutterView Down from start: none back next none back next none back
+leaveFlutterView Up from start: none next back back back none next back
+leaveFlutterView Left from start: none next none next none next none next
+leaveFlutterView Right from start: none back next none back next none back
+leaveFlutterView Tab from Above: none back next none back next none back
+leaveFlutterView Shift+Tab from Above: none Below back none next back none next
+leaveFlutterView Down from Above: none next none back next none back next
+leaveFlutterView Up from Above: none none none none none none none none
+leaveFlutterView Left from Above: none back none next none next none next
+leaveFlutterView Right from Above: none none none none none none none none
+leaveFlutterView Tab from Below: other: Below  none next none back next none back
+leaveFlutterView Shift+Tab from Below: other: Below  back none next back none next back
+leaveFlutterView Down from Below: other: Below  Below Below Below Below Below Below Below
+leaveFlutterView Up from Below: other: Below  back none next back none next back
+leaveFlutterView Left from Below: other: Below  none none none none none none none
+leaveFlutterView Right from Below: other: Below  Below Below Below Below Below Below Below
+parentScope Tab from Share: next Below none back next Below none back
+parentScope Shift+Tab from Share: next back none Below next back none Below
+parentScope Down from Share: next none Below Below Below Below Below Below
+parentScope Up from Share: next back none none none none none none
+parentScope Left from Share: next next next next next next next next
+parentScope Right from Share: next next next next next next next next
+parentScope Tab from back: back next Below none back next Below none
+parentScope Shift+Tab from back: back none Below next back none Below next
+parentScope Down from back: back next none Below Below Below Below Below
+parentScope Up from back: back back none none none none none none
+parentScope Left from back: back back back back back back back back
+parentScope Right from back: back next next next next next next next
+parentScope Tab from start: none back next Below none back next Below
+parentScope Shift+Tab from start: none Below next back none Below next back
+parentScope Down from start: none back next none Below Below Below Below
+parentScope Up from start: none Below next back back none none none
+parentScope Left from start: none back back back back back back back
+parentScope Right from start: none back next next next next next next
+parentScope Tab from Above: none next Below none back next Below none
+parentScope Shift+Tab from Above: none Below next back none Below next back
+parentScope Down from Above: none back next none Below Below Below Below
+parentScope Up from Above: none none none none none none none none
+parentScope Left from Above: none back back back back back back back
+parentScope Right from Above: none none none none none none none none
+parentScope Tab from Below: other: Below  none back next Below none back next
+parentScope Shift+Tab from Below: other: Below  next back none Below next back none
+parentScope Down from Below: other: Below  Below Below Below Below Below Below Below
+parentScope Up from Below: other: Below  next back none none none none none
+parentScope Left from Below: other: Below  none none none none none none none
+parentScope Right from Below: other: Below  Below Below Below Below Below Below Below
+stop Tab from Share: next next next next next next next next
+stop Shift+Tab from Share: next back back back back back back back
+stop Down from Share: next next next next next next next next
+stop Up from Share: next back back back back back back back
+stop Left from Share: next next next next next next next next
+stop Right from Share: next next next next next next next next
+stop Tab from back: back next next next next next next next
+stop Shift+Tab from back: back back back back back back back back
+stop Down from back: back next next next next next next next
+stop Up from back: back back back back back back back back
+stop Left from back: back back back back back back back back
+stop Right from back: back next next next next next next next
+stop Tab from start: none back next next next next next next
+stop Shift+Tab from start: none next back back back back back back
+stop Down from start: none back next next next next next next
+stop Up from start: none next back back back back back back
+stop Left from start: none next next next next next next next
+stop Right from start: none back next next next next next next
+stop Tab from Above: none next next next next next next next
+stop Shift+Tab from Above: none Below next back back back back back
+stop Down from Above: none back next next next next next next
+stop Up from Above: none none none none none none none none
+stop Left from Above: none back back back back back back back
+stop Right from Above: none none none none none none none none
+stop Tab from Below: other: Below  none back next next next next next
+stop Shift+Tab from Below: other: Below  next back back back back back back
+stop Down from Below: other: Below  Below Below Below Below Below Below Below
+stop Up from Below: other: Below  back back back back back back back
+stop Left from Below: other: Below  none none none none none none none
+stop Right from Below: other: Below  Below Below Below Below Below Below Below
+
+## A FocusScope that asks the route each time (the example): 6 of 120 differ from the control
+
+parentScope Down from Share: next next next next next next next next
+parentScope Down from back: back next next next next next next next
+parentScope Down from start: none back next next next next next next
+parentScope Up from start: none next back back none none none none
+parentScope Down from Above: none back next next next next next next
+parentScope Up from Below: other: Below  none next back none none none none
+
+## Focus(autofocus: true, skipTraversal: true): 0 of 120 differ from the control
+
+
+## The same scope with skipTraversal: true: 11 of 120 differ from the control
+
+parentScope Tab from Share: next Below none none none none none none
+parentScope Shift+Tab from Share: next back none Below none none none none
+parentScope Tab from back: back next Below none none none none none
+parentScope Shift+Tab from back: back none Below none none none none none
+parentScope Tab from start: none back next Below none none none none
+parentScope Shift+Tab from start: none Below none none none none none none
+parentScope Down from start: none none back next none Below Below Below
+parentScope Tab from Above: none next Below none none none none none
+parentScope Shift+Tab from Above: none Below none none none none none none
+parentScope Tab from Below: other: Below  none back next Below none none none
+parentScope Shift+Tab from Below: other: Below  none none none none none none none

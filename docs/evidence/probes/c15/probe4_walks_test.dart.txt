@@ -1,0 +1,48 @@
+// The walks of round 6. The lines above `main` were those of
+// test/techniques/c15_menubar_test.dart, whose helpers it uses. Run three
+// times, each with another `_FocusInPage` in examples.dart: see README.md.
+void main() {
+  for (final slug in ['bad-no-shortcut', 'good-shortcut']) {
+    for (final edge in TraversalEdgeBehavior.values) {
+      testWidgets('walk $slug ${edge.name}', (tester) async {
+        await _openBetween(tester, slug, directional: edge);
+        final page = tester.element(byId(_id(slug, 'status')));
+        final route = FocusScope.of(page).ancestors
+            .followedBy([FocusScope.of(page)])
+            .whereType<FocusScopeNode>()
+            .singleWhere((n) => '${n.debugLabel}'.contains('_ModalScopeState') &&
+                  Navigator.maybeOf(n.context!) == Navigator.of(page));
+        route.traversalEdgeBehavior = edge;
+        Future<void> from(String where, String how, Future<void> Function() press) async {
+          if (where == 'start') {
+            FocusManager.instance.primaryFocus!.unfocus();
+          } else if (where == 'back') {
+            Focus.of(tester.element(find.byType(BackButtonIcon).last)).requestFocus();
+          } else {
+            Focus.of(tester.element(find.text(where))).requestFocus();
+          }
+          await tester.pumpAndSettle();
+          final out = <String>[_stop(tester, slug)];
+          for (var i = 0; i < 7; i++) {
+            await press();
+            out.add(_stop(tester, slug).replaceAll('other: ', '').trim());
+          }
+          debugPrint('WALK ${edge.name} $how from $where: ${out.join(' ')} #$slug');
+        }
+        Future<void> shiftTab() async {
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyEvent(_tab);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.pumpAndSettle();
+        }
+        for (final where in ['Share', 'back', 'start', 'Above', 'Below']) {
+          await from(where, 'Tab', () => _key(tester, _tab));
+          await from(where, 'Shift+Tab', shiftTab);
+          for (final (n, k) in [('Down', _down), ('Up', _up), ('Left', _left), ('Right', _right)]) {
+            await from(where, n, () => _key(tester, k));
+          }
+        }
+      }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+    }
+  }
+}

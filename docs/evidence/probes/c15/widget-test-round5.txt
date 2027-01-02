@@ -1,0 +1,346 @@
+P5 linux    bare         at open: menus[] focus -
+P5 linux    bare         tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 linux    bare         from Back: menus[New] focus File
+P5 linux    bare         after unfocus: menus[] focus -
+P5 android  bare         at open: menus[] focus -
+P5 android  bare         tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 android  bare         from Back: menus[New] focus File
+P5 android  bare         after unfocus: menus[] focus -
+P5 linux    bare         behind dialog: menus[] focus OK
+P5 linux    bare         after dialog, nothing had focus: menus[] focus -
+P5 linux    bare         dialog from item: menus[] focus -
+P5 linux    bare         after it: menus[] focus -
+P5 android  bare         behind dialog: menus[] focus OK
+P5 android  bare         after dialog, nothing had focus: menus[] focus -
+P5 android  bare         dialog from item: menus[] focus -
+P5 android  bare         after it: menus[] focus -
+P5 linux    bare         nested at open: menus[] focus -
+P5 linux    bare         nested, on Outer: menus[] focus Outer
+P5 linux    bare         nested, on Outer: menus[] focus Outer
+P5 linux    bare         nested round: Share Outer Share Outer Share
+P5 linux    bare         nested, root dialog: menus[] focus OK
+P5 android  bare         nested at open: menus[] focus -
+P5 android  bare         nested, on Outer: menus[] focus Outer
+P5 android  bare         nested, on Outer: menus[] focus Outer
+P5 android  bare         nested round: Share Outer Share Outer Share
+P5 android  bare         nested, root dialog: menus[] focus OK
+P5 linux    bare         tab A at open: menus[] focus -
+P5 linux    bare         tab B after switch, focus was in A: menus[] focus -
+P5 linux    bare         tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 android  bare         tab A at open: menus[] focus -
+P5 android  bare         tab B after switch, focus was in A: menus[] focus -
+P5 android  bare         tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 linux    bare         2nd screen: menus[] focus -
+P5 linux    bare         2nd screen alt v:  null
+P5 linux    bare         back on 1st: menus[] focus -
+P5 linux    bare         pushReplacement: menus[] focus -
+P5 android  bare         2nd screen: menus[] focus -
+P5 android  bare         2nd screen alt v:  null
+P5 android  bare         back on 1st: menus[] focus -
+P5 android  bare         pushReplacement: menus[] focus -
+P5 linux    bare         alt f behind dialog: [] OK
+P5 linux    bare         alt v after: [] -
+P5 linux    bare         alt held, new screen, f: [] - null
+P5 linux    bare         held: [, , , , , ]
+P5 linux    bare         two bars F10: menus[] focus -
+P5 linux    bare         two bars alt v:  null
+P5 linux    focus        at open: menus[New] focus File
+P5 linux    focus        tab round: Back Share - Back Share - | Share Back - Share Back
+P5 linux    focus        from Back: menus[New] focus File
+P5 linux    focus        after unfocus: menus[] focus -
+P5 android  focus        at open: menus[New] focus File
+P5 android  focus        tab round: Back Share - Back Share - | Share Back - Share Back
+P5 android  focus        from Back: menus[New] focus File
+P5 android  focus        after unfocus: menus[] focus -
+P5 linux    focus        behind dialog: menus[] focus OK
+P5 linux    focus        after dialog, nothing had focus: menus[New] focus File
+P5 linux    focus        dialog from item: menus[] focus OK
+P5 linux    focus        after it: menus[New] focus File
+P5 android  focus        behind dialog: menus[] focus OK
+P5 android  focus        after dialog, nothing had focus: menus[New] focus File
+P5 android  focus        dialog from item: menus[] focus OK
+P5 android  focus        after it: menus[New] focus File
+P5 linux    focus        nested at open: menus[New] focus File
+P5 linux    focus        nested, on Outer: menus[] focus Outer
+P5 linux    focus        nested, on Outer: menus[] focus Outer
+P5 linux    focus        nested round: Share Outer - Share Outer
+P5 linux    focus        nested, root dialog: menus[] focus OK
+P5 android  focus        nested at open: menus[New] focus File
+P5 android  focus        nested, on Outer: menus[] focus Outer
+P5 android  focus        nested, on Outer: menus[] focus Outer
+P5 android  focus        nested round: Share Outer - Share Outer
+P5 android  focus        nested, root dialog: menus[] focus OK
+P5 linux    focus        tab A at open: menus[NewA] focus FileA
+P5 linux    focus        tab B after switch, focus was in A: menus[] focus -
+P5 linux    focus        tab B after Tab (-): menus[NewB] focus FileB
+P5 android  focus        tab A at open: menus[NewA] focus FileA
+P5 android  focus        tab B after switch, focus was in A: menus[] focus -
+P5 android  focus        tab B after Tab (-): menus[NewB] focus FileB
+P5 linux    focus        2nd screen: menus[NewB] focus FileB
+P5 linux    focus        2nd screen alt v: GridB null
+P5 linux    focus        back on 1st: menus[NewA] focus FileA
+P5 linux    focus        pushReplacement: menus[NewB] focus FileB
+P5 android  focus        2nd screen: menus[NewB] focus FileB
+P5 android  focus        2nd screen alt v: GridB null
+P5 android  focus        back on 1st: menus[NewA] focus FileA
+P5 android  focus        pushReplacement: menus[NewB] focus FileB
+P5 linux    focus        alt f behind dialog: [] OK
+P5 linux    focus        alt v after: [Grid] View
+P5 linux    focus        alt held, new screen, f: [NewB] FileB null
+P5 linux    focus        held: [New, New, New, New, New, ]
+P5 linux    focus        two bars F10: menus[New] focus File
+P5 linux    focus        two bars alt v: Grid null
+P5 linux    focusSkip    at open: menus[New] focus File
+P5 linux    focusSkip    tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 linux    focusSkip    from Back: menus[New] focus File
+P5 linux    focusSkip    after unfocus: menus[] focus -
+P5 android  focusSkip    at open: menus[New] focus File
+P5 android  focusSkip    tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 android  focusSkip    from Back: menus[New] focus File
+P5 android  focusSkip    after unfocus: menus[] focus -
+P5 linux    focusSkip    behind dialog: menus[] focus OK
+P5 linux    focusSkip    after dialog, nothing had focus: menus[New] focus File
+P5 linux    focusSkip    dialog from item: menus[] focus OK
+P5 linux    focusSkip    after it: menus[New] focus File
+P5 android  focusSkip    behind dialog: menus[] focus OK
+P5 android  focusSkip    after dialog, nothing had focus: menus[New] focus File
+P5 android  focusSkip    dialog from item: menus[] focus OK
+P5 android  focusSkip    after it: menus[New] focus File
+P5 linux    focusSkip    nested at open: menus[New] focus File
+P5 linux    focusSkip    nested, on Outer: menus[] focus Outer
+P5 linux    focusSkip    nested, on Outer: menus[] focus Outer
+P5 linux    focusSkip    nested round: Share Outer Share Outer Share
+P5 linux    focusSkip    nested, root dialog: menus[] focus OK
+P5 android  focusSkip    nested at open: menus[New] focus File
+P5 android  focusSkip    nested, on Outer: menus[] focus Outer
+P5 android  focusSkip    nested, on Outer: menus[] focus Outer
+P5 android  focusSkip    nested round: Share Outer Share Outer Share
+P5 android  focusSkip    nested, root dialog: menus[] focus OK
+P5 linux    focusSkip    tab A at open: menus[NewA] focus FileA
+P5 linux    focusSkip    tab B after switch, focus was in A: menus[] focus -
+P5 linux    focusSkip    tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 android  focusSkip    tab A at open: menus[NewA] focus FileA
+P5 android  focusSkip    tab B after switch, focus was in A: menus[] focus -
+P5 android  focusSkip    tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 linux    focusSkip    2nd screen: menus[NewB] focus FileB
+P5 linux    focusSkip    2nd screen alt v: GridB null
+P5 linux    focusSkip    back on 1st: menus[NewA] focus FileA
+P5 linux    focusSkip    pushReplacement: menus[NewB] focus FileB
+P5 android  focusSkip    2nd screen: menus[NewB] focus FileB
+P5 android  focusSkip    2nd screen alt v: GridB null
+P5 android  focusSkip    back on 1st: menus[NewA] focus FileA
+P5 android  focusSkip    pushReplacement: menus[NewB] focus FileB
+P5 linux    focusSkip    alt f behind dialog: [] OK
+P5 linux    focusSkip    alt v after: [Grid] View
+P5 linux    focusSkip    alt held, new screen, f: [NewB] FileB null
+P5 linux    focusSkip    held: [New, New, New, New, New, ]
+P5 linux    focusSkip    two bars F10: menus[New] focus File
+P5 linux    focusSkip    two bars alt v: Grid null
+P5 linux    scopeRoute   at open: menus[New] focus File
+P5 linux    scopeRoute   tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 linux    scopeRoute   from Back: menus[New] focus File
+P5 linux    scopeRoute   after unfocus: menus[New] focus File
+P5 android  scopeRoute   at open: menus[New] focus File
+P5 android  scopeRoute   tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 android  scopeRoute   from Back: menus[New] focus File
+P5 android  scopeRoute   after unfocus: menus[New] focus File
+P5 linux    scopeRoute   behind dialog: menus[] focus OK
+P5 linux    scopeRoute   after dialog, nothing had focus: menus[New] focus File
+P5 linux    scopeRoute   dialog from item: menus[] focus OK
+P5 linux    scopeRoute   after it: menus[New] focus File
+P5 android  scopeRoute   behind dialog: menus[] focus OK
+P5 android  scopeRoute   after dialog, nothing had focus: menus[New] focus File
+P5 android  scopeRoute   dialog from item: menus[] focus OK
+P5 android  scopeRoute   after it: menus[New] focus File
+P5 linux    scopeRoute   nested at open: menus[New] focus File
+P5 linux    scopeRoute   nested, on Outer: menus[] focus Outer
+P5 linux    scopeRoute   nested, on Outer: menus[] focus Outer
+P5 linux    scopeRoute   nested round: Share Outer Share Outer Share
+P5 linux    scopeRoute   nested, root dialog: menus[] focus OK
+P5 android  scopeRoute   nested at open: menus[New] focus File
+P5 android  scopeRoute   nested, on Outer: menus[] focus Outer
+P5 android  scopeRoute   nested, on Outer: menus[] focus Outer
+P5 android  scopeRoute   nested round: Share Outer Share Outer Share
+P5 android  scopeRoute   nested, root dialog: menus[] focus OK
+P5 linux    scopeRoute   tab A at open: menus[NewA] focus FileA
+P5 linux    scopeRoute   tab B after switch, focus was in A: menus[] focus -
+P5 linux    scopeRoute   tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 android  scopeRoute   tab A at open: menus[NewA] focus FileA
+P5 android  scopeRoute   tab B after switch, focus was in A: menus[] focus -
+P5 android  scopeRoute   tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 linux    scopeRoute   2nd screen: menus[NewB] focus FileB
+P5 linux    scopeRoute   2nd screen alt v: GridB null
+P5 linux    scopeRoute   back on 1st: menus[NewA] focus FileA
+P5 linux    scopeRoute   pushReplacement: menus[NewB] focus FileB
+P5 android  scopeRoute   2nd screen: menus[NewB] focus FileB
+P5 android  scopeRoute   2nd screen alt v: GridB null
+P5 android  scopeRoute   back on 1st: menus[NewA] focus FileA
+P5 android  scopeRoute   pushReplacement: menus[NewB] focus FileB
+P5 linux    scopeRoute   alt f behind dialog: [] OK
+P5 linux    scopeRoute   alt v after: [Grid] View
+P5 linux    scopeRoute   alt held, new screen, f: [NewB] FileB null
+P5 linux    scopeRoute   held: [New, New, New, New, New, ]
+P5 linux    scopeRoute   two bars F10: menus[New] focus File
+P5 linux    scopeRoute   two bars alt v: Grid null
+P5 linux    scopeClosed  at open: menus[New] focus File
+P5 linux    scopeClosed  tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 linux    scopeClosed  from Back: menus[New] focus File
+P5 linux    scopeClosed  after unfocus: menus[New] focus File
+P5 android  scopeClosed  at open: menus[New] focus File
+P5 android  scopeClosed  tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 android  scopeClosed  from Back: menus[New] focus File
+P5 android  scopeClosed  after unfocus: menus[New] focus File
+P5 linux    scopeClosed  behind dialog: menus[] focus OK
+P5 linux    scopeClosed  after dialog, nothing had focus: menus[New] focus File
+P5 linux    scopeClosed  dialog from item: menus[] focus OK
+P5 linux    scopeClosed  after it: menus[New] focus File
+P5 android  scopeClosed  behind dialog: menus[] focus OK
+P5 android  scopeClosed  after dialog, nothing had focus: menus[New] focus File
+P5 android  scopeClosed  dialog from item: menus[] focus OK
+P5 android  scopeClosed  after it: menus[New] focus File
+P5 linux    scopeClosed  nested at open: menus[New] focus File
+P5 linux    scopeClosed  nested round: Share Share Share Share Share
+P5 linux    scopeClosed  nested, root dialog: menus[] focus OK
+P5 android  scopeClosed  nested at open: menus[New] focus File
+P5 android  scopeClosed  nested round: Share Share Share Share Share
+P5 android  scopeClosed  nested, root dialog: menus[] focus OK
+P5 linux    scopeClosed  tab A at open: menus[NewA] focus FileA
+P5 linux    scopeClosed  tab B after switch, focus was in A: menus[] focus -
+P5 linux    scopeClosed  tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 android  scopeClosed  tab A at open: menus[NewA] focus FileA
+P5 android  scopeClosed  tab B after switch, focus was in A: menus[] focus -
+P5 android  scopeClosed  tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 linux    scopeClosed  2nd screen: menus[NewB] focus FileB
+P5 linux    scopeClosed  2nd screen alt v: GridB null
+P5 linux    scopeClosed  back on 1st: menus[NewA] focus FileA
+P5 linux    scopeClosed  pushReplacement: menus[NewB] focus FileB
+P5 android  scopeClosed  2nd screen: menus[NewB] focus FileB
+P5 android  scopeClosed  2nd screen alt v: GridB null
+P5 android  scopeClosed  back on 1st: menus[NewA] focus FileA
+P5 android  scopeClosed  pushReplacement: menus[NewB] focus FileB
+P5 linux    scopeClosed  alt f behind dialog: [] OK
+P5 linux    scopeClosed  alt v after: [Grid] View
+P5 linux    scopeClosed  alt held, new screen, f: [NewB] FileB null
+P5 linux    scopeClosed  held: [New, New, New, New, New, ]
+P5 linux    scopeClosed  two bars F10: menus[New] focus File
+P5 linux    scopeClosed  two bars alt v: Grid null
+P5 linux    scopeParent  at open: menus[New] focus File
+P5 linux    scopeParent  tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 linux    scopeParent  from Back: menus[New] focus File
+P5 linux    scopeParent  after unfocus: menus[New] focus File
+P5 android  scopeParent  at open: menus[New] focus File
+P5 android  scopeParent  tab round: Back Share Back Share Back Share | Back Share Back Share Back
+P5 android  scopeParent  from Back: menus[New] focus File
+P5 android  scopeParent  after unfocus: menus[New] focus File
+P5 linux    scopeParent  behind dialog: menus[] focus OK
+P5 linux    scopeParent  after dialog, nothing had focus: menus[New] focus File
+P5 linux    scopeParent  dialog from item: menus[] focus OK
+P5 linux    scopeParent  after it: menus[New] focus File
+P5 android  scopeParent  behind dialog: menus[] focus OK
+P5 android  scopeParent  after dialog, nothing had focus: menus[New] focus File
+P5 android  scopeParent  dialog from item: menus[] focus OK
+P5 android  scopeParent  after it: menus[New] focus File
+P5 linux    scopeParent  nested at open: menus[New] focus File
+P5 linux    scopeParent  nested, on Outer: menus[] focus Outer
+P5 linux    scopeParent  nested, on Outer: menus[] focus Outer
+P5 linux    scopeParent  nested round: Share Outer Share Outer Share
+P5 linux    scopeParent  nested, root dialog: menus[] focus OK
+P5 android  scopeParent  nested at open: menus[New] focus File
+P5 android  scopeParent  nested, on Outer: menus[] focus Outer
+P5 android  scopeParent  nested, on Outer: menus[] focus Outer
+P5 android  scopeParent  nested round: Share Outer Share Outer Share
+P5 android  scopeParent  nested, root dialog: menus[] focus OK
+P5 linux    scopeParent  tab A at open: menus[NewA] focus FileA
+P5 linux    scopeParent  tab B after switch, focus was in A: menus[] focus -
+P5 linux    scopeParent  tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 android  scopeParent  tab A at open: menus[NewA] focus FileA
+P5 android  scopeParent  tab B after switch, focus was in A: menus[] focus -
+P5 android  scopeParent  tab B after Tab (ShareB): menus[NewB] focus FileB
+P5 linux    scopeParent  2nd screen: menus[NewB] focus FileB
+P5 linux    scopeParent  2nd screen alt v: GridB null
+P5 linux    scopeParent  back on 1st: menus[NewA] focus FileA
+P5 linux    scopeParent  pushReplacement: menus[NewB] focus FileB
+P5 android  scopeParent  2nd screen: menus[NewB] focus FileB
+P5 android  scopeParent  2nd screen alt v: GridB null
+P5 android  scopeParent  back on 1st: menus[NewA] focus FileA
+P5 android  scopeParent  pushReplacement: menus[NewB] focus FileB
+P5 linux    scopeParent  alt f behind dialog: [] OK
+P5 linux    scopeParent  alt v after: [Grid] View
+P5 linux    scopeParent  alt held, new screen, f: [NewB] FileB null
+P5 linux    scopeParent  held: [New, New, New, New, New, ]
+P5 linux    scopeParent  two bars F10: menus[New] focus File
+P5 linux    scopeParent  two bars alt v: Grid null
+P5 linux    appRegistry  at open: menus[New] focus File
+P5 linux    appRegistry  tab round: - - - - - - | - - - - -
+P5 linux    appRegistry  from Back: menus[New(hidden)] focus - EXC Multiple exceptions (3) were detected during the running of the current test, and at least one was unexpected.
+P5 linux    appRegistry  after unfocus: menus[New(hidden)] focus -
+P5 android  appRegistry  at open: menus[New] focus File
+P5 android  appRegistry  tab round: - - - - - - | - - - - -
+P5 android  appRegistry  from Back: menus[New(hidden)] focus - EXC Multiple exceptions (3) were detected during the running of the current test, and at least one was unexpected.
+P5 android  appRegistry  after unfocus: menus[New(hidden)] focus -
+P5 linux    appRegistry  behind dialog: menus[New(hidden)] focus -
+P5 android  appRegistry  behind dialog: menus[New(hidden)] focus -
+P5 linux    appRegistry  nested at open: menus[New] focus File
+P5 linux    appRegistry  nested, on Outer: menus[New] focus File
+P5 linux    appRegistry  nested round: Share Outer View File View
+P5 linux    appRegistry  nested, root dialog: menus[New(hidden)] focus -
+P5 android  appRegistry  nested at open: menus[New] focus File
+P5 android  appRegistry  nested, on Outer: menus[New] focus File
+P5 android  appRegistry  nested round: Share Outer View File View
+P5 android  appRegistry  nested, root dialog: menus[New(hidden)] focus -
+P5 linux    appRegistry  tabs build: Multiple exceptions (2) were detected during the running of the current test, and at least one was unexpected.
+P5 linux    appRegistry  tab A at open: menus[] focus - EXC 'package:flutter/src/widgets/raw_menu_anchor.dart': Failed assertion: line 1043 pos 12: '_anchor != null': is not true.
+P5 linux    appRegistry  tab B after switch, focus was in A: menus[] focus - EXC Multiple exceptions (9) were detected during the running of the current test, and at least one was unexpected.
+P5 linux    appRegistry  tab B after Tab (-): menus[] focus -
+P5 android  appRegistry  tabs build: Multiple exceptions (2) were detected during the running of the current test, and at least one was unexpected.
+P5 android  appRegistry  tab A at open: menus[] focus - EXC 'package:flutter/src/widgets/raw_menu_anchor.dart': Failed assertion: line 1043 pos 12: '_anchor != null': is not true.
+P5 android  appRegistry  tab B after switch, focus was in A: menus[] focus - EXC Multiple exceptions (9) were detected during the running of the current test, and at least one was unexpected.
+P5 android  appRegistry  tab B after Tab (-): menus[] focus -
+P5 linux    appRegistry  2nd build: Multiple exceptions (3) were detected during the running of the current test, and at least one was unexpected.
+P5 linux    appRegistry  2nd screen: menus[NewA(hidden)] focus -
+P5 linux    appRegistry  2nd screen alt v:  Multiple exceptions (8) were detected during the running of the current test, and at least one was unexpected.
+P5 linux    appRegistry  back on 1st: menus[NewA] focus FileA
+P5 linux    appRegistry  pushReplacement: menus[] focus - EXC 'package:flutter/src/widgets/raw_menu_anchor.dart': Failed assertion: line 1043 pos 12: '_anchor != null': is not true.
+P5 android  appRegistry  2nd build: Multiple exceptions (3) were detected during the running of the current test, and at least one was unexpected.
+P5 android  appRegistry  2nd screen: menus[NewA(hidden)] focus -
+P5 android  appRegistry  2nd screen alt v:  Multiple exceptions (8) were detected during the running of the current test, and at least one was unexpected.
+P5 android  appRegistry  back on 1st: menus[NewA] focus FileA
+P5 android  appRegistry  pushReplacement: menus[] focus - EXC 'package:flutter/src/widgets/raw_menu_anchor.dart': Failed assertion: line 1043 pos 12: '_anchor != null': is not true.
+P5 linux    appRegistry  alt f behind dialog: [New(hidden)] -
+P5 linux    appRegistry  alt v after: [Grid] View
+P5 linux    appRegistry  alt held, new screen, f: [New(hidden)] - Multiple exceptions (6) were detected during the running of the current test, and at least one was unexpected.
+P5 linux    appRegistry  held: [New, New, New, New, New, ]
+P5 linux    appRegistry  two bars F10: menus[New] focus File
+P5 linux    appRegistry  two bars alt v: Grid null
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: true, A: menus[NewA] focus FileA
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: true, focus: ShareA
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: true, B, focus was in A: menus[NewB] focus FileB
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: true, B, alt f: [] -
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: true, B, alt f from FileB: [NewB]
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: false, A: menus[NewA] focus FileA
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: false, focus: ShareA
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: false, B, focus was in A: menus[NewB] focus FileB
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: false, B, alt f: [] -
+P5 linux    scopeParent  page over tabs, registrar in each: true, accelerators: false, B, alt f from ShareB: []
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: true, A: menus[NewA] focus FileA
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: true, focus: ShareA
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: true, B, focus was in A: menus[NewB] focus FileB
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: true, B, alt f: [NewA(hidden)] -
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: true, B, alt f from FileB: [NewA(hidden),NewB]
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: false, A: menus[NewA] focus FileA
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: false, focus: ShareA
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: false, B, focus was in A: menus[NewB] focus FileB
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: false, B, alt f: [] -
+P5 linux    scopeParent  page over tabs, registrar in each: false, accelerators: false, B, alt f from ShareB: []
+P5 linux accelerators alone, own registrar false, first key on the page: NewA
+P5 linux accelerators alone, own registrar false, behind a dialog: [NewA(hidden)] - null
+P5 linux accelerators alone, own registrar false, a second page on top: [NewA(hidden)] - null
+P5 linux accelerators alone, own registrar false, two bars on one page: [NewA(hidden)] null
+P5 linux accelerators alone, own registrar true, first key on the page: NewA
+P5 linux accelerators alone, own registrar true, behind a dialog: [] OK null
+P5 linux accelerators alone, own registrar true, a second page on top: [NewB] File null
+P5 linux accelerators alone, own registrar true, two bars on one page: [NewA] null
+P5 first version, dialog of the outer Navigator, F10: the menu behind it is open: true
+P5 first version, two in an IndexedStack: ShortcutRegistry: Received a duplicate registration for the shortcut SingleActivator#040a5(keys: F10) in ShortcutRegistryEntry#a80ab and Instance of 'ShortcutRegistryEntry'.
+P5 first version, route changed: frame scheduled false
+P5 first version, route changed, one frame, F10: open: false

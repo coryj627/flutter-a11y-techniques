@@ -1,0 +1,346 @@
+// C15 probe (throwaway, not committed; kept as
+// docs/evidence/probes/c15/ProbeC15Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart). The app writes on screen the open menus,
+// the item last chosen and what has Flutter's keyboard focus.
+//
+// tree(): every named node of the screen, closed, with File open and with
+// View open. keys(): each key sequence with `input keyevent`, the app's
+// lines after each. talkBack(): with TalkBack on, TalkBack focus on the bar's
+// button, the click action, what is said then, the items, a submenu.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.accessibilityservice.AccessibilityService
+import android.content.Intent
+import android.graphics.Rect
+import android.os.Build
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeC15Test : TechniqueTest("C15") {
+    private val tag = "C15PROBE"
+
+    private fun log(s: String) = Log.i(tag, s)
+
+    private fun launch(fixture: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$fixture")
+        inst.targetContext.startActivity(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$fixture-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$fixture did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) collect(w.root, out)
+        return out
+    }
+
+    private fun byId(id: String): AccessibilityNodeInfo? = appNodes().firstOrNull { it.viewIdResourceName == id }
+
+    private fun textOf(id: String): String = byId(id)?.name() ?: "(no node $id)"
+
+    private fun state(id: String) = "${textOf("$id-focus")} | ${textOf("$id-open")} | ${textOf("$id-chosen")}"
+
+    private fun label(n: AccessibilityNodeInfo) = "${n.contentDescription ?: ""} ${n.text ?: ""} ${n.tooltipText ?: ""}"
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                AccessibilityNodeInfo.ACTION_DISMISS -> "dismiss"
+                AccessibilityNodeInfo.ACTION_EXPAND -> "expand"
+                AccessibilityNodeInfo.ACTION_COLLAPSE -> "collapse"
+                AccessibilityNodeInfo.ACTION_LONG_CLICK -> "longclick"
+                else -> a.id.toString()
+            }
+        }
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val expanded = if (Build.VERSION.SDK_INT >= 36) when (n.expandedState) {
+            AccessibilityNodeInfo.EXPANDED_STATE_UNDEFINED -> "-"
+            AccessibilityNodeInfo.EXPANDED_STATE_COLLAPSED -> "collapsed"
+            AccessibilityNodeInfo.EXPANDED_STATE_PARTIAL -> "partial"
+            AccessibilityNodeInfo.EXPANDED_STATE_FULL -> "full"
+            else -> "${n.expandedState}"
+        } else "n/a"
+        val role = n.extras?.getCharSequence("AccessibilityNodeInfo.roleDescription")
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" text=\"${q(n.text)}\" " +
+            "tooltip=\"${q(n.tooltipText)}\" state=\"${q(n.stateDescription)}\" roleDesc=\"${q(role)}\" pane=\"${q(n.paneTitle)}\" " +
+            "expanded=$expanded canOpenPopup=${n.canOpenPopup()} dismissable=${n.isDismissable} " +
+            "enabled=${n.isEnabled} checkable=${n.isCheckable} checked=${n.isChecked} selected=${n.isSelected} focusable=${n.isFocusable} focused=${n.isFocused} a11yFocused=${n.isAccessibilityFocused} " +
+            "window=${n.window?.type} $r [$actions]"
+    }
+
+    private fun dump(id: String, when_: String) {
+        for (n in appNodes()) if (n.window?.type == 1 && (label(n).isNotBlank() || n.type() != "android.view.View")) log("$id $when_ node: ${describe(n)}")
+    }
+
+    private fun item(name: String) = appNodes().firstOrNull { it.window?.type == 1 && it.name().substringBefore("\n").substringBefore(",") == name }
+
+    private fun click(name: String): Boolean {
+        val n = item(name) ?: return false
+        return n.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    @Test
+    fun tree() {
+        for (id in listOf("b01", "b06", "b07", "b08", "b09")) {
+            launch(id)
+            dump(id, "closed")
+            for (m in listOf("File", "View")) {
+                launch(id)
+                log("$id click $m: ${click(m)}")
+                Thread.sleep(1_200)
+                log("$id after click: ${state(id)}")
+                dump(id, m)
+            }
+        }
+    }
+
+    private fun key(name: String) {
+        if (name.startsWith("ALT+")) device.executeShellCommand("input keycombination ALT_LEFT ${name.substring(4)}")
+        else if (name.startsWith("SHIFT+")) device.executeShellCommand("input keycombination SHIFT_LEFT ${name.substring(6)}")
+        else device.executeShellCommand("input keyevent KEYCODE_$name")
+        Thread.sleep(700)
+    }
+
+    @Test
+    fun keys() {
+        val steps = listOf(
+            "b01" to "TAB TAB TAB TAB TAB TAB TAB",
+            "b01" to "F10",
+            "b02" to "TAB TAB ALT+F DPAD_DOWN ALT+S",
+            "b02" to "TAB TAB ALT+H",
+            "b04" to "TAB TAB F10",
+            "b05" to "TAB TAB F10",
+            "b03" to "TAB TAB F10 DPAD_RIGHT DPAD_RIGHT",
+            "b13" to "F10 DPAD_DOWN",
+            "b13" to "TAB TAB F10 DPAD_RIGHT DPAD_RIGHT DPAD_LEFT",
+            "b13" to "TAB TAB F10 DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_RIGHT DPAD_DOWN DPAD_LEFT DPAD_LEFT",
+            "b13" to "TAB TAB F10 DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_UP",
+            "b13" to "TAB TAB F10 DPAD_UP",
+            "b13" to "TAB TAB F10 DPAD_DOWN MOVE_END MOVE_HOME S",
+            "b13" to "TAB TAB F10 DPAD_DOWN ESCAPE TAB",
+            "b13" to "TAB TAB F10 DPAD_DOWN ENTER",
+            "b13" to "TAB TAB F10 DPAD_DOWN SPACE",
+            "b13" to "TAB TAB F10 ENTER",
+            "b13" to "TAB TAB F10 TAB TAB TAB",
+            "b13" to "TAB TAB F10 SHIFT+TAB",
+            "b13" to "TAB TAB F10 DPAD_DOWN TAB TAB TAB TAB",
+            "b13" to "TAB TAB F10 BACK",
+            "b12" to "TAB TAB F10 DPAD_DOWN BACK BACK",
+            "b13" to "TAB TAB TAB F10 ESCAPE",
+            "b13" to "TAB TAB click:File ESCAPE",
+            "b13" to "TAB TAB click:File click:Export click:PDF",
+            "b13" to "TAB TAB F10 DPAD_DOWN click:Export",
+            "b14" to "TAB TAB click:File click:Export",
+            "b14" to "TAB TAB click:File ESCAPE",
+            "b09" to "TAB TAB F10 DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT",
+        )
+        for ((id, s) in steps) {
+            launch(id)
+            val after = s.split(" ").map { k ->
+                if (k.startsWith("click:")) { click(k.substring(6)); Thread.sleep(900) } else key(k)
+                "    $k -> ${state(id)}"
+            }
+            log("$id [$s]\n${after.joinToString("\n")}")
+        }
+    }
+
+    /** Alt held for 300 ms before the letter goes down, as a hand does it. */
+    private fun altHeld(keyCode: Int) {
+        val t = android.os.SystemClock.uptimeMillis()
+        val meta = android.view.KeyEvent.META_ALT_ON or android.view.KeyEvent.META_ALT_LEFT_ON
+        fun send(action: Int, code: Int, m: Int) = automation.injectInputEvent(
+            android.view.KeyEvent(t, android.os.SystemClock.uptimeMillis(), action, code, 0, m, android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, android.view.InputDevice.SOURCE_KEYBOARD), true)
+        send(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ALT_LEFT, meta)
+        Thread.sleep(300)
+        send(android.view.KeyEvent.ACTION_DOWN, keyCode, meta)
+        send(android.view.KeyEvent.ACTION_UP, keyCode, meta)
+        send(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_ALT_LEFT, 0)
+        Thread.sleep(900)
+    }
+
+    @Test
+    fun alt() {
+        for (id in listOf("b02", "b01")) {
+            launch(id)
+            key("TAB"); key("TAB")
+            log("$id before Alt: ${state(id)}")
+            altHeld(android.view.KeyEvent.KEYCODE_F)
+            log("$id Alt held, F: ${state(id)}")
+            key("DPAD_DOWN")
+            log("$id Down: ${state(id)}")
+            altHeld(android.view.KeyEvent.KEYCODE_S)
+            log("$id Alt held, S: ${state(id)}")
+        }
+    }
+
+    /** Keys with TalkBack on: from the start, and after TalkBack focus was put on a control. */
+    @Test
+    fun talkBackKeys() {
+        assumeTalkBack()
+        for (keys in listOf("F10 DPAD_DOWN ESCAPE", "TAB TAB F10 DPAD_DOWN DPAD_DOWN DPAD_DOWN ESCAPE", "say:Before F10 TAB F10 DPAD_DOWN", "act:File ESCAPE F10", "TAB TAB act:File ESCAPE F10 DPAD_DOWN")) {
+            launch("b13")
+            Thread.sleep(6_000)
+            val n = keys.hashCode().toUInt()
+            for ((i, k) in keys.split(" ").withIndex()) {
+                val m = "k$n-$i-$k"
+                if (k.startsWith("say:")) say(m, k.substring(4))
+                else if (k.startsWith("act:")) act(m, k.substring(4))
+                else { Log.i("C15TB", "FOCUS $m"); key(k); Thread.sleep(3_000) }
+                log("$m -> ${state("b13")} | TalkBack on ${a11yFocus()} | input focus ${automation.rootInActiveWindow?.packageName}")
+            }
+        }
+        Log.i("C15TB", "END keys")
+    }
+
+    /** Round 3: what each keyboard's key map gives for F and for Alt with F, then Alt held on b02. */
+    @Test
+    fun alt3() {
+        for (d in android.view.InputDevice.getDeviceIds().toList() + android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) {
+            val map = try { android.view.KeyCharacterMap.load(d) } catch (e: Exception) { continue }
+            val name = android.view.InputDevice.getDevice(d)?.name
+            log("device $d \"$name\": F ${map.get(android.view.KeyEvent.KEYCODE_F, 0)}, Alt+F ${map.get(android.view.KeyEvent.KEYCODE_F, android.view.KeyEvent.META_ALT_ON or android.view.KeyEvent.META_ALT_LEFT_ON)}")
+        }
+        launch("b02")
+        key("TAB"); key("TAB")
+        altHeld(android.view.KeyEvent.KEYCODE_F)
+        log("b02 Alt held, F: ${state("b02")}")
+        for (i in 1..4) {
+            launch("b13")
+            key("F10")
+            log("b13 launch $i, F10 as the first key: ${state("b13")}")
+            key("F10")
+            log("b13 launch $i, F10 again: ${state("b13")}")
+        }
+    }
+
+    /** Round 3: F10 with TalkBack on and no keyboard focus, in several launches. */
+    @Test
+    fun talkBackKeys3() {
+        assumeTalkBack()
+        val runs = List(3) { "F10 F10" } + List(3) { "say:Before F10" } + List(3) { "act:File act:View act:Grid say:Before F10 F10" } + List(2) { "act:File act:View act:Grid F10" }
+        for ((r, keys) in runs.withIndex()) {
+            launch("b13")
+            Thread.sleep(6_000)
+            for ((i, k) in keys.split(" ").withIndex()) {
+                val m = "r$r-$i-$k"
+                if (k.startsWith("say:")) say(m, k.substring(4))
+                else if (k.startsWith("act:")) act(m, k.substring(4))
+                else { Log.i("C15TB", "FOCUS $m"); key(k); Thread.sleep(2_500) }
+                log("$m -> ${state("b13")} | TalkBack on ${a11yFocus()}")
+            }
+        }
+        Log.i("C15TB", "END keys3")
+    }
+
+    /** Which Android view has input focus, and whether the window is in touch mode. */
+    private fun viewFocus(): String {
+        var out = ""
+        inst.runOnMainSync {
+            val a = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).firstOrNull()
+            out = "view focus ${a?.currentFocus?.javaClass?.simpleName}, touch mode ${a?.window?.decorView?.isInTouchMode}, window focus ${a?.hasWindowFocus()}"
+        }
+        return out
+    }
+
+    private fun focusRuns(id: String) {
+        for ((r, keys) in (List(3) { "F10 TAB F10 ESCAPE F10" } + List(2) { "say:Before F10 TAB F10" }).withIndex()) {
+            launch("b13")
+            Thread.sleep(6_000)
+            log("$id$r start: ${viewFocus()}")
+            for ((i, k) in keys.split(" ").withIndex()) {
+                val m = "$id$r-$i-$k"
+                if (k.startsWith("say:")) { item(k.substring(4))?.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS); Thread.sleep(3_000) }
+                else { Log.i("C15TB", "FOCUS $m"); key(k); Thread.sleep(2_000) }
+                log("$m -> ${state("b13")} | ${viewFocus()}")
+            }
+        }
+        Log.i("C15TB", "END $id")
+    }
+
+    /** Round 4: whether keys reach Flutter with TalkBack off and on, and which view has focus. */
+    @Test
+    fun focus4() = focusRuns("off")
+
+    @Test
+    fun talkBackFocus4() {
+        assumeTalkBack()
+        focusRuns("on")
+    }
+
+    private fun a11yFocus() = appNodes().firstOrNull { it.isAccessibilityFocused }?.let { "${it.type()} \"${it.name()}\"" } ?: "(none)"
+
+    private fun say(marker: String, name: String) {
+        if (item(name) == null) { log("$marker: no node $name"); return }
+        Log.i("C15TB", "FOCUS $marker")
+        talkBackFocus(marker) { item(name)!! }
+        Thread.sleep(4_000)
+    }
+
+    private fun act(marker: String, name: String) {
+        Log.i("C15TB", "FOCUS $marker")
+        log("$marker click: ${click(name)}")
+        Thread.sleep(5_000)
+        log("$marker after: TalkBack on ${a11yFocus()}")
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in listOf("b13", "b14", "b06", "b07", "b08")) {
+            launch(id)
+            Thread.sleep(6_000)
+            if (id == "b06" || id == "b07") say("$id-bar", "Main menu")
+            say("$id-file-closed", "File")
+            act("$id-file-click", "File")
+            for (n in listOf("New", "Save", "Export", "Close")) say("$id-$n", n)
+            act("$id-export-click", "Export")
+            log("$id ${state(id)}")
+            say("$id-pdf", "PDF")
+            say("$id-file-open", "File")
+            say("$id-view", "View")
+            act("$id-view-click", "View")
+            for (n in listOf("Grid", "Small", "Large")) say("$id-$n", n)
+            act("$id-grid-click", "Grid")
+            log("$id ${state(id)}")
+            if (id == "b13") {
+                say("$id-before", "Before")
+                Log.i("C15TB", "FOCUS $id-f10")
+                key("F10")
+                Thread.sleep(4_000)
+                log("$id F10 TalkBack on ${a11yFocus()} ${state(id)}")
+                Log.i("C15TB", "FOCUS $id-f10-down")
+                key("DPAD_DOWN")
+                Thread.sleep(4_000)
+                log("$id F10 Down TalkBack on ${a11yFocus()} ${state(id)}")
+                Log.i("C15TB", "FOCUS $id-f10-escape")
+                key("ESCAPE")
+                Thread.sleep(4_000)
+                log("$id Escape TalkBack on ${a11yFocus()} ${state(id)}")
+            }
+            Log.i("C15TB", "END $id")
+        }
+    }
+}

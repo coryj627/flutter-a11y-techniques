@@ -1,0 +1,24 @@
+// C15 probe, round 5, web: F2 as the key, and whether Tab is left to the browser.
+import { test } from '@playwright/test';
+const listen = (page) => page.evaluate(() => { window.__k = []; window.addEventListener('keydown', (e) => setTimeout(() => window.__k.push(`${e.key}${e.repeat ? ' repeat' : ''}:${e.defaultPrevented ? 'taken' : 'left'}`), 30), true); });
+const at = (page) => page.evaluate(() => { const e = document.activeElement; return !e || e === document.body || e.tagName === 'FLUTTER-VIEW' ? 'outside' : e.textContent.trim() || e.tagName; });
+for (const p of ['f2', 'plaintop', 'closed', 'nested', 'plain']) test(p, async ({ page, browserName }) => {
+  await page.goto(`/?p=${p}`);
+  await page.getByText('After').first().waitFor();
+  await page.waitForTimeout(600);
+  await listen(page);
+  const out = [];
+  for (const [key, n] of [['Tab', 8], ['Shift+Tab', 8]]) { for (let i = 0; i < n; i++) { await page.keyboard.press(key); await page.waitForTimeout(250); out.push(await at(page)); } out.push('|'); }
+  const taken = (await page.evaluate(() => window.__k)).filter((k) => k.startsWith('Tab')).map((k) => k.slice(4)).join(' ');
+  let f2 = '';
+  if (p === 'f2') {
+    await page.evaluate(() => { window.__k = []; });
+    await page.keyboard.down('F2'); await page.waitForTimeout(300); await page.keyboard.down('F2'); await page.waitForTimeout(300); await page.keyboard.up('F2');
+    f2 = `F2 held: focus ${await at(page)}, New there: ${await page.getByText('New').count() > 0}; `;
+    await page.keyboard.press('F2'); await page.waitForTimeout(300);
+    f2 += `F2 again: New there: ${await page.getByText('New').count() > 0}; `;
+    await page.keyboard.press('F10'); await page.keyboard.press('Alt+f'); await page.waitForTimeout(300);
+    f2 += (await page.evaluate(() => window.__k)).join(', ');
+  }
+  console.log(`R5 ${browserName} ${p}: ${out.join(' ')} Tab keys ${taken}${f2 ? `\nR5 ${browserName} ${p}: ${f2}` : ''}`);
+});
