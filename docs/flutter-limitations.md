@@ -14509,8 +14509,10 @@ yet), **Fixed in x.y** (verified on that version).
   heading level of its own, and the controls go in `actions`, or `trailing`:
   `AppBar(title: Semantics(headingLevel: 1, child: Text(...)), actions: [...])`.
   Third probe round (`web-titles.txt`, `android-titles-tree.txt`,
-  `android-titles-talkback.md`), asserted by S07's widget tests ("a text with a
-  level"):
+  `android-titles-talkback.md`). Asserted by S07's widget tests ("a title with a
+  level and a button"), which have the button beside the heading, and inside it
+  for the two layouts below (q21, q51). No example has a bar with `actions` and
+  a level, so in the browser this rests on the probe:
   - Chromium: a level 1 heading that holds the text alone, the button beside it
     with its role, and no banner: `AppBar` (r01), `CupertinoNavigationBar`
     (r02), and the large title of `CupertinoSliverNavigationBar` while open

@@ -775,6 +775,77 @@ void main() {
       }, variant: _platforms);
     }
 
+    // FL-902's workaround, and the two layouts it is there to avoid. All have
+    // one heading and no landmark: what tells them apart is where the button
+    // is, and whether it is one.
+    final edit = <String, (Widget Function(Widget button), List<String>)>{
+      'AppBar, the button in actions': (
+        (button) => Scaffold(
+          appBar: AppBar(
+            title: Semantics(headingLevel: 1, child: text),
+            actions: [button],
+          ),
+        ),
+        ['In it heading 1', 'Edit button'],
+      ),
+      'CupertinoNavigationBar, the button in trailing': (
+        (button) => cupertino(
+          CupertinoNavigationBar(
+            middle: Semantics(headingLevel: 1, child: text),
+            trailing: button,
+          ),
+        ),
+        ['In it heading 1', 'Edit button'],
+      ),
+      'AppBar, the button in the title (q21)': (
+        (button) => Scaffold(
+          appBar: AppBar(
+            title: Row(
+              children: [
+                Semantics(headingLevel: 1, child: text),
+                button,
+              ],
+            ),
+          ),
+        ),
+        ['In it heading 1', '  Edit button'],
+      ),
+      'CupertinoNavigationBar, the button in middle (q51)': (
+        (button) => cupertino(
+          CupertinoNavigationBar(
+            middle: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(headingLevel: 1, child: text),
+                button,
+              ],
+            ),
+          ),
+        ),
+        ['In it heading 1', '  Edit button'],
+      ),
+    };
+    for (final MapEntry(key: what, value: (build, expected)) in edit.entries) {
+      testWidgets('a title with a level and a button, $what: the button is '
+          '${expected.last.startsWith(' ') ? 'inside' : 'beside'} the heading '
+          '(FL-902)', (tester) async {
+        final handle = tester.ensureSemantics();
+        var edited = 0;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: build(
+              TextButton(onPressed: () => edited++, child: const Text('Edit')),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(_tree(tester), expected);
+        tester.semantics.tap(find.semantics.byLabel('Edit'));
+        expect(edited, 1);
+        handle.dispose();
+      }, variant: _platforms);
+    }
+
     testWidgets('BottomAppBar and the search widgets have neither a landmark '
         'role nor the header flag (FL-900)', (tester) async {
       final handle = tester.ensureSemantics();
