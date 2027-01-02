@@ -1,0 +1,222 @@
+// S07 third probe: what happens to a title, a page or a form that is not the
+// one measured before (throwaway, never committed as code; kept as
+// docs/evidence/probes/s07/probe_titles.dart.txt). Every fixture is a route of
+// its own, /r01 to /r16, and a whole screen, as in the second probe.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) =>
+          screens[name]?.call() ??
+          const Scaffold(body: Center(child: Text('Probe start'))),
+    );
+  }
+}
+
+/// A container with the header flag.
+Widget banner(Widget child, {String? label, bool explicit = true}) => Semantics(
+  container: true,
+  explicitChildNodes: explicit,
+  header: true,
+  label: label,
+  child: child,
+);
+
+Widget mark(SemanticsRole role, Widget child, [String? label]) => Semantics(
+  container: true,
+  explicitChildNodes: true,
+  role: role,
+  label: label,
+  child: child,
+);
+
+Widget h1(String text) => Semantics(headingLevel: 1, child: Text(text));
+Widget h2(String text) => Semantics(headingLevel: 2, child: Text(text));
+Widget button(String text) => TextButton(onPressed: () {}, child: Text(text));
+Widget row(List<Widget> c) => Row(mainAxisSize: MainAxisSize.min, children: c);
+Widget col(List<Widget> c) => Column(
+  mainAxisSize: MainAxisSize.min,
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: c,
+);
+
+final action = IconButton(
+  tooltip: 'Account',
+  icon: const Icon(Icons.person),
+  onPressed: () {},
+);
+
+PreferredSizeWidget sized(Widget child) => PreferredSize(
+  preferredSize: const Size.fromHeight(kToolbarHeight),
+  child: child,
+);
+
+Widget app(Widget title) => AppBar(title: title, actions: [action]);
+
+Widget screen(PreferredSizeWidget? bar, [Widget? inBody]) => Scaffold(
+  appBar: bar,
+  body: col([const Text('Before'), ?inBody, const Text('After')]),
+);
+
+/// A plain AppBar with its own level-1 heading, and the fixture in the body.
+Widget body(String title, Widget child) =>
+    screen(AppBar(title: h1(title)), child);
+
+Widget slivers(Widget bar) => Scaffold(
+  body: CustomScrollView(
+    slivers: [
+      bar,
+      const SliverToBoxAdapter(child: Text('Before')),
+      const SliverToBoxAdapter(child: Text('After')),
+    ],
+  ),
+);
+
+Widget cupertino(ObstructingPreferredSizeWidget bar) => CupertinoPageScaffold(
+  navigationBar: bar,
+  child: SafeArea(child: col([const Text('Before'), const Text('After')])),
+);
+
+final picture = Semantics(
+  image: true,
+  label: 'A shelf of books',
+  child: const ColoredBox(color: Colors.teal),
+);
+final change = button('Change');
+Widget fields() =>
+    const TextField(decoration: InputDecoration(labelText: 'Email'));
+
+final Map<String, Widget Function()> screens = {
+  // The title is a plain text with a level; the button is beside it.
+  'r01': () => screen(AppBar(title: h1('r01 Title'), actions: [change])),
+  'r02': () => cupertino(
+    CupertinoNavigationBar(middle: h1('r02 Title'), trailing: change),
+  ),
+  'r03': () =>
+      slivers(SliverAppBar.large(title: h1('r03 Title'), actions: [change])),
+  'r04': () =>
+      slivers(SliverAppBar.medium(title: h1('r04 Title'), actions: [change])),
+  'r05': () => slivers(
+    CupertinoSliverNavigationBar(largeTitle: h1('r05 Title'), trailing: change),
+  ),
+  // A level on a title that is more than a text, or is no text.
+  'r06': () => slivers(
+    SliverAppBar(
+      expandedHeight: 160,
+      actions: [change],
+      flexibleSpace: FlexibleSpaceBar(
+        title: h1('r06 Title'),
+        background: picture,
+      ),
+    ),
+  ),
+  'r07': () => screen(
+    AppBar(
+      title: TextButton(onPressed: () {}, child: h1('r07 Title')),
+    ),
+  ),
+  'r08': () => screen(
+    AppBar(
+      title: Semantics(
+        headingLevel: 1,
+        child: TextButton(onPressed: () {}, child: const Text('r08 Title')),
+      ),
+    ),
+  ),
+  'r09': () =>
+      screen(AppBar(title: col([h1('r09 Title'), const Text('Subtitle')]))),
+  // A section's heading with a button beside it, in the main landmark.
+  'r10': () => body(
+    'r10 Title',
+    mark(
+      SemanticsRole.main,
+      row([
+        Semantics(
+          headingLevel: 2,
+          header: true,
+          child: const Text('New books'),
+        ),
+        button('See all'),
+      ]),
+    ),
+  ),
+  // The header container round other bars.
+  'r11': () => screen(
+    sized(banner(AppBar(title: row([const Text('r11 Title'), change])))),
+  ),
+  'r12': () => DefaultTabController(
+    length: 2,
+    child: screen(
+      PreferredSize(
+        preferredSize: const Size.fromHeight(
+          kToolbarHeight + kTextTabBarHeight,
+        ),
+        child: banner(
+          AppBar(
+            title: h1('r12 Title'),
+            bottom: const TabBar(
+              tabs: [
+                Tab(text: 'One'),
+                Tab(text: 'Two'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  'r13': () => slivers(
+    SliverSemantics(
+      container: true,
+      explicitChildNodes: true,
+      header: true,
+      sliver: SliverAppBar(title: h1('r13 Title'), actions: [action]),
+    ),
+  ),
+  // A main landmark round a list that scrolls, and what a Scaffold puts
+  // outside its body.
+  'r14': () => Scaffold(
+    appBar: AppBar(title: h1('r14 Title')),
+    body: mark(
+      SemanticsRole.main,
+      ListView(
+        children: [
+          for (var i = 1; i < 40; i++) ListTile(title: Text('Book $i')),
+        ],
+      ),
+    ),
+    floatingActionButton: FloatingActionButton(
+      tooltip: 'Add',
+      onPressed: () {},
+      child: const Icon(Icons.add),
+    ),
+    bottomNavigationBar: const BottomAppBar(child: Text('Below')),
+  ),
+  // A Form in the named form role, in the main landmark; one field.
+  'r15': () => body(
+    'r15 Title',
+    mark(
+      SemanticsRole.main,
+      mark(SemanticsRole.form, Form(child: fields()), 'Ask us'),
+    ),
+  ),
+  'r16': () =>
+      body('r16 Title', mark(SemanticsRole.main, Form(child: fields()))),
+};

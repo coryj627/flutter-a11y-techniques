@@ -1,0 +1,1008 @@
+S07 probe, third round: other titles, pages and forms. Chromium, headless, 2027-01-02, Flutter 3.47.5, release build.
+Each fixture twice: with navigator.platform MacIntel and Linux x86_64. 32 tests passed.
+
+npm notice run npx
+npm notice run 'playwright' test -c s07probe.config.js
+
+Running 32 tests using 1 worker
+
+S07WEB r01 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">r01 Title
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r01 Title"
+  StaticText "r01 Title"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r01 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓   1 s07_probe.spec.js:82:5 › r01 MacIntel (2.1s)
+S07WEB r02 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h1 tabindex="-1">r02 Title
+        <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r02 Title"
+  StaticText "r02 Title"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r02 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓   2 s07_probe.spec.js:82:5 › r02 MacIntel (2.1s)
+S07WEB r03 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r03 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "Change r03 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r03 Title"
+    StaticText "r03 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings ["H1 r03 Title"]
+HEADER ELEMENTS 1
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r03 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AFTER SCROLLING: AXTREE
+generic "Change r03 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r03 Title"
+    StaticText "r03 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+ERRORS none
+  ✓   3 s07_probe.spec.js:82:5 › r03 MacIntel (3.3s)
+S07WEB r04 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r04 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "Change r04 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r04 Title"
+    StaticText "r04 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings ["H1 r04 Title"]
+HEADER ELEMENTS 1
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r04 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AFTER SCROLLING: AXTREE
+generic "Change r04 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r04 Title"
+    StaticText "r04 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+ERRORS none
+  ✓   4 s07_probe.spec.js:82:5 › r04 MacIntel (3.3s)
+S07WEB r05 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+          <h1>r05 Title
+          <flt-semantics role="button" tabindex="0">Change
+AXTREE
+generic "r05 Title Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+  heading "r05 Title"
+    StaticText "r05 Title"
+  button "Change"
+    StaticText "Change"
+GETBYROLE no landmark; headings ["H1 r05 Title"]
+HEADER ELEMENTS 0
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+          <h1>r05 Title
+          <flt-semantics role="button" tabindex="0">Change
+AFTER SCROLLING: AXTREE
+generic "r05 Title Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+  heading "r05 Title"
+    StaticText "r05 Title"
+  button "Change"
+    StaticText "Change"
+ERRORS none
+  ✓   5 s07_probe.spec.js:82:5 › r05 MacIntel (3.3s)
+S07WEB r06 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1 aria-label="r06 Title">
+                <flt-semantics role="img" aria-label="A shelf of books">
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+button "Change"
+  StaticText "Change"
+heading "r06 Title"
+  image "A shelf of books"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H1 r06 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓   6 s07_probe.spec.js:82:5 › r06 MacIntel (2.1s)
+S07WEB r07 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <header>
+            <h1 tabindex="0">r07 Title
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "r07 Title"
+      StaticText "r07 Title"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 r07 Title"]
+HEADER ELEMENTS 1
+TAB H1 role=null "r07 Title" | BODY role=null "flutter typography measurementr07 TitleB"
+ERRORS none
+  ✓   7 s07_probe.spec.js:82:5 › r07 MacIntel (2.6s)
+S07WEB r08 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">
+            <flt-semantics role="button" tabindex="0">r08 Title
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r08 Title"
+  button "r08 Title"
+    StaticText "r08 Title"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r08 Title"]
+HEADER ELEMENTS 0
+TAB FLT-SEMANTICS role=button "r08 Title" | BODY role=null "flutter typography measurementr08 TitleB"
+ERRORS none
+  ✓   8 s07_probe.spec.js:82:5 › r08 MacIntel (2.6s)
+S07WEB r09 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">r09 Title
+Subtitle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r09 Title Subtitle"
+  StaticText "r09 Title Subtitle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r09 Title\nSubtitle"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓   9 s07_probe.spec.js:82:5 › r09 MacIntel (2.1s)
+S07WEB r10 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">r10 Title
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <h2>New books
+          <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "r10 Title"
+  StaticText "r10 Title"
+StaticText "Before"
+main ""
+  heading "New books"
+    StaticText "New books"
+  button "See all"
+    StaticText "See all"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 r10 Title","H2 New books"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  10 s07_probe.spec.js:82:5 › r10 MacIntel (2.1s)
+S07WEB r11 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <header aria-label="r11 Title">
+              <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    banner "r11 Title"
+      button "Change"
+        StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 2; headings []
+HEADER ELEMENTS 2
+ERRORS none
+  ✓  11 s07_probe.spec.js:82:5 › r11 MacIntel (2.1s)
+S07WEB r12 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <header>
+          <flt-semantics>
+            <h1>r12 Title
+            <flt-semantics role="tablist">
+              <flt-semantics role="tab" tabindex="0" aria-label="One" aria-selected="true">
+              <flt-semantics role="tab" tabindex="0" aria-label="Two" aria-selected="false">
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "r12 Title"
+      StaticText "r12 Title"
+    tablist ""
+      tab "One"
+      tab "Two"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 r12 Title"]
+HEADER ELEMENTS 1
+ERRORS none
+  ✓  12 s07_probe.spec.js:82:5 › r12 MacIntel (2.1s)
+S07WEB r13 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="group">
+            <header>
+              <flt-semantics>
+                <h1>r13 Title
+                <flt-semantics role="button" tabindex="0">Account
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+group ""
+  banner ""
+    heading "r13 Title"
+      StaticText "r13 Title"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 r13 Title"]
+HEADER ELEMENTS 1
+ERRORS none
+  ✓  13 s07_probe.spec.js:82:5 › r13 MacIntel (2.1s)
+S07WEB r14 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">r14 Title
+        <flt-semantics role="main">
+          <flt-semantics>
+            <flt-semantics role="group">
+              <flt-semantics-scroll-overflow>
+              <flt-semantics aria-current="false">Book 1
+              <flt-semantics aria-current="false">Book 2
+              <flt-semantics aria-current="false">Book 3
+              <flt-semantics aria-current="false">Book 4
+              <flt-semantics aria-current="false">Book 5
+              <flt-semantics aria-current="false">Book 6
+              <flt-semantics aria-current="false">Book 7
+              <flt-semantics aria-current="false">Book 8
+              <flt-semantics aria-current="false">Book 9
+              <flt-semantics aria-current="false">Book 10
+              <flt-semantics aria-current="false">Book 11
+              <flt-semantics aria-current="false">Book 12
+              <flt-semantics aria-current="false">Book 13
+              <flt-semantics aria-current="false">Book 14
+              <flt-semantics aria-current="false">Book 15
+              <flt-semantics aria-current="false">Book 16
+              <flt-semantics aria-current="false">Book 17
+              <flt-semantics aria-current="false">Book 18
+        <flt-semantics role="button" tabindex="0">Add
+        <flt-semantics>Below
+AXTREE
+heading "r14 Title"
+  StaticText "r14 Title"
+main ""
+  group ""
+    StaticText "Book 1"
+    StaticText "Book 2"
+    StaticText "Book 3"
+    StaticText "Book 4"
+    StaticText "Book 5"
+    StaticText "Book 6"
+    StaticText "Book 7"
+    StaticText "Book 8"
+    StaticText "Book 9"
+    StaticText "Book 10"
+    StaticText "Book 11"
+    StaticText "Book 12"
+    StaticText "Book 13"
+    StaticText "Book 14"
+    StaticText "Book 15"
+    StaticText "Book 16"
+    StaticText "Book 17"
+    StaticText "Book 18"
+button "Add"
+  StaticText "Add"
+StaticText "Below"
+GETBYROLE main 1; headings ["H1 r14 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  14 s07_probe.spec.js:82:5 › r14 MacIntel (2.1s)
+S07WEB r15 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">r15 Title
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <form aria-label="Ask us">
+            <form>
+              <flt-semantics>
+                <input aria-label="Email" type="text">
+        <flt-semantics>After
+AXTREE
+heading "r15 Title"
+  StaticText "r15 Title"
+StaticText "Before"
+main ""
+  form "Ask us"
+    form ""
+      textbox "Email"
+StaticText "After"
+GETBYROLE main 1, form 1; headings ["H1 r15 Title"]
+HEADER ELEMENTS 0
+ENTER same document: true
+ERRORS none
+  ✓  15 s07_probe.spec.js:82:5 › r15 MacIntel (4.6s)
+S07WEB r16 (MacIntel) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">r16 Title
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <form>
+            <flt-semantics>
+              <input aria-label="Email" type="text">
+        <flt-semantics>After
+AXTREE
+heading "r16 Title"
+  StaticText "r16 Title"
+StaticText "Before"
+main ""
+  form ""
+    textbox "Email"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 r16 Title"]
+HEADER ELEMENTS 0
+ENTER same document: true
+ERRORS none
+  ✓  16 s07_probe.spec.js:82:5 › r16 MacIntel (4.6s)
+S07WEB r01 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h1 tabindex="-1">r01 Title
+          <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r01 Title"
+  StaticText "r01 Title"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r01 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  17 s07_probe.spec.js:82:5 › r01 Linux x86_64 (2.1s)
+S07WEB r02 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <h1 tabindex="-1">r02 Title
+        <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r02 Title"
+  StaticText "r02 Title"
+button "Change"
+  StaticText "Change"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r02 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  18 s07_probe.spec.js:82:5 › r02 Linux x86_64 (2.1s)
+S07WEB r03 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r03 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "Change r03 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r03 Title"
+    StaticText "r03 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings ["H1 r03 Title"]
+HEADER ELEMENTS 1
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r03 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AFTER SCROLLING: AXTREE
+generic "Change r03 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r03 Title"
+    StaticText "r03 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+ERRORS none
+  ✓  19 s07_probe.spec.js:82:5 › r03 Linux x86_64 (3.3s)
+S07WEB r04 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r04 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+generic "Change r04 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r04 Title"
+    StaticText "r04 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+GETBYROLE banner 1; headings ["H1 r04 Title"]
+HEADER ELEMENTS 1
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <header>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1>r04 Title
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AFTER SCROLLING: AXTREE
+generic "Change r04 Title"
+  banner ""
+  button "Change"
+    StaticText "Change"
+  heading "r04 Title"
+    StaticText "r04 Title"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+ERRORS none
+  ✓  20 s07_probe.spec.js:82:5 › r04 Linux x86_64 (3.3s)
+S07WEB r05 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+          <h1>r05 Title
+          <flt-semantics role="button" tabindex="0">Change
+AXTREE
+generic "r05 Title Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+  heading "r05 Title"
+    StaticText "r05 Title"
+  button "Change"
+    StaticText "Change"
+GETBYROLE no landmark; headings ["H1 r05 Title"]
+HEADER ELEMENTS 0
+AFTER SCROLLING: ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+          <h1>r05 Title
+          <flt-semantics role="button" tabindex="0">Change
+AFTER SCROLLING: AXTREE
+generic "r05 Title Change"
+  group ""
+    StaticText "Before"
+    StaticText "After"
+  heading "r05 Title"
+    StaticText "r05 Title"
+  button "Change"
+    StaticText "Change"
+ERRORS none
+  ✓  21 s07_probe.spec.js:82:5 › r05 Linux x86_64 (3.3s)
+S07WEB r06 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <flt-semantics>
+            <flt-semantics>
+              <flt-semantics role="button" tabindex="0">Change
+            <flt-semantics>
+              <h1 aria-label="r06 Title">
+                <flt-semantics role="img" aria-label="A shelf of books">
+          <flt-semantics role="group">
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+button "Change"
+  StaticText "Change"
+heading "r06 Title"
+  image "A shelf of books"
+group ""
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE no landmark; headings ["H1 r06 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  22 s07_probe.spec.js:82:5 › r06 Linux x86_64 (2.1s)
+S07WEB r07 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <header>
+            <h1 tabindex="0">r07 Title
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "r07 Title"
+      StaticText "r07 Title"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 r07 Title"]
+HEADER ELEMENTS 1
+TAB H1 role=null "r07 Title" | BODY role=null "flutter typography measurementr07 TitleB"
+ERRORS none
+  ✓  23 s07_probe.spec.js:82:5 › r07 Linux x86_64 (2.6s)
+S07WEB r08 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h1 tabindex="-1">
+            <flt-semantics role="button" tabindex="0">r08 Title
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r08 Title"
+  button "r08 Title"
+    StaticText "r08 Title"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r08 Title"]
+HEADER ELEMENTS 0
+TAB FLT-SEMANTICS role=button "r08 Title" | BODY role=null "flutter typography measurementr08 TitleB"
+ERRORS none
+  ✓  24 s07_probe.spec.js:82:5 › r08 Linux x86_64 (2.6s)
+S07WEB r09 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-7">
+        <flt-semantics>
+          <h1 tabindex="-1">r09 Title
+Subtitle
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+heading "r09 Title Subtitle"
+  StaticText "r09 Title Subtitle"
+StaticText "Before"
+StaticText "After"
+GETBYROLE no landmark; headings ["H1 r09 Title\nSubtitle"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  25 s07_probe.spec.js:82:5 › r09 Linux x86_64 (2.1s)
+S07WEB r10 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-10">
+        <flt-semantics>
+          <h1 tabindex="-1">r10 Title
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <h2>New books
+          <flt-semantics role="button" tabindex="0">See all
+        <flt-semantics>After
+AXTREE
+heading "r10 Title"
+  StaticText "r10 Title"
+StaticText "Before"
+main ""
+  heading "New books"
+    StaticText "New books"
+  button "See all"
+    StaticText "See all"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 r10 Title","H2 New books"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  26 s07_probe.spec.js:82:5 › r10 Linux x86_64 (2.1s)
+S07WEB r11 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <header>
+          <flt-semantics>
+            <header aria-label="r11 Title">
+              <flt-semantics role="button" tabindex="0">Change
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    banner "r11 Title"
+      button "Change"
+        StaticText "Change"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 2; headings []
+HEADER ELEMENTS 2
+ERRORS none
+  ✓  27 s07_probe.spec.js:82:5 › r11 Linux x86_64 (2.1s)
+S07WEB r12 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-8">
+        <header>
+          <flt-semantics>
+            <h1>r12 Title
+            <flt-semantics role="tablist">
+              <flt-semantics role="tab" tabindex="0" aria-label="One" aria-selected="true">
+              <flt-semantics role="tab" tabindex="0" aria-label="Two" aria-selected="false">
+        <flt-semantics>Before
+        <flt-semantics>After
+AXTREE
+generic "Before After"
+  banner ""
+    heading "r12 Title"
+      StaticText "r12 Title"
+    tablist ""
+      tab "One"
+      tab "Two"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 r12 Title"]
+HEADER ELEMENTS 1
+ERRORS none
+  ✓  28 s07_probe.spec.js:82:5 › r12 Linux x86_64 (2.1s)
+S07WEB r13 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-9">
+        <flt-semantics>
+          <flt-semantics role="group">
+            <header>
+              <flt-semantics>
+                <h1>r13 Title
+                <flt-semantics role="button" tabindex="0">Account
+            <flt-semantics>Before
+            <flt-semantics>After
+AXTREE
+group ""
+  banner ""
+    heading "r13 Title"
+      StaticText "r13 Title"
+    button "Account"
+      StaticText "Account"
+  StaticText "Before"
+  StaticText "After"
+GETBYROLE banner 1; headings ["H1 r13 Title"]
+HEADER ELEMENTS 1
+ERRORS none
+  ✓  29 s07_probe.spec.js:82:5 › r13 Linux x86_64 (2.1s)
+S07WEB r14 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-26">
+        <flt-semantics>
+          <h1 tabindex="-1">r14 Title
+        <flt-semantics role="main">
+          <flt-semantics>
+            <flt-semantics role="group">
+              <flt-semantics-scroll-overflow>
+              <flt-semantics aria-current="false">Book 1
+              <flt-semantics aria-current="false">Book 2
+              <flt-semantics aria-current="false">Book 3
+              <flt-semantics aria-current="false">Book 4
+              <flt-semantics aria-current="false">Book 5
+              <flt-semantics aria-current="false">Book 6
+              <flt-semantics aria-current="false">Book 7
+              <flt-semantics aria-current="false">Book 8
+              <flt-semantics aria-current="false">Book 9
+              <flt-semantics aria-current="false">Book 10
+              <flt-semantics aria-current="false">Book 11
+              <flt-semantics aria-current="false">Book 12
+              <flt-semantics aria-current="false">Book 13
+              <flt-semantics aria-current="false">Book 14
+              <flt-semantics aria-current="false">Book 15
+              <flt-semantics aria-current="false">Book 16
+              <flt-semantics aria-current="false">Book 17
+              <flt-semantics aria-current="false">Book 18
+        <flt-semantics role="button" tabindex="0">Add
+        <flt-semantics>Below
+AXTREE
+heading "r14 Title"
+  StaticText "r14 Title"
+main ""
+  group ""
+    StaticText "Book 1"
+    StaticText "Book 2"
+    StaticText "Book 3"
+    StaticText "Book 4"
+    StaticText "Book 5"
+    StaticText "Book 6"
+    StaticText "Book 7"
+    StaticText "Book 8"
+    StaticText "Book 9"
+    StaticText "Book 10"
+    StaticText "Book 11"
+    StaticText "Book 12"
+    StaticText "Book 13"
+    StaticText "Book 14"
+    StaticText "Book 15"
+    StaticText "Book 16"
+    StaticText "Book 17"
+    StaticText "Book 18"
+button "Add"
+  StaticText "Add"
+StaticText "Below"
+GETBYROLE main 1; headings ["H1 r14 Title"]
+HEADER ELEMENTS 0
+ERRORS none
+  ✓  30 s07_probe.spec.js:82:5 › r14 Linux x86_64 (2.1s)
+S07WEB r15 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-11">
+        <flt-semantics>
+          <h1 tabindex="-1">r15 Title
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <form aria-label="Ask us">
+            <form>
+              <flt-semantics>
+                <input aria-label="Email" type="text">
+        <flt-semantics>After
+AXTREE
+heading "r15 Title"
+  StaticText "r15 Title"
+StaticText "Before"
+main ""
+  form "Ask us"
+    form ""
+      textbox "Email"
+StaticText "After"
+GETBYROLE main 1, form 1; headings ["H1 r15 Title"]
+HEADER ELEMENTS 0
+ENTER same document: true
+ERRORS none
+  ✓  31 s07_probe.spec.js:82:5 › r15 Linux x86_64 (4.6s)
+S07WEB r16 (Linux x86_64) ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics aria-describedby="flt-semantic-node-10">
+        <flt-semantics>
+          <h1 tabindex="-1">r16 Title
+        <flt-semantics>Before
+        <flt-semantics role="main">
+          <form>
+            <flt-semantics>
+              <input aria-label="Email" type="text">
+        <flt-semantics>After
+AXTREE
+heading "r16 Title"
+  StaticText "r16 Title"
+StaticText "Before"
+main ""
+  form ""
+    textbox "Email"
+StaticText "After"
+GETBYROLE main 1; headings ["H1 r16 Title"]
+HEADER ELEMENTS 0
+ENTER same document: true
+ERRORS none
+  ✓  32 s07_probe.spec.js:82:5 › r16 Linux x86_64 (4.6s)
+
+  32 passed (1.4m)

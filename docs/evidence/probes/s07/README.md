@@ -1,8 +1,10 @@
 # S07 probe: every landmark role Flutter has, the widgets that might set one, and the banner
 
-Two rounds. The first is the six roles, `p01` to `p29`. The second, added after
+Three rounds. The first is the six roles, `p01` to `p29`. The second, added after
 a review found that the first had missed the banner, is the header flag and the
-pickers, `q01` to `q51`, [below](#second-round-the-banner-and-the-pickers).
+pickers, `q01` to `q51`, [below](#second-round-the-banner-and-the-pickers). The third,
+after a second review, is titles, pages and forms unlike those measured before,
+`r01` to `r16`, [at the end](#third-round-other-titles-pages-and-forms).
 
 Run on 2027-01-02, Flutter 3.47.5, before the S07 examples were final. The
 fixture is `probe.dart.txt`, a second entry point and not part of the app:
@@ -80,7 +82,8 @@ Web:
   complementary landmarks with no name (p29) are both there in a release
   build.
 - Enter in a field of Flutter's `<form>` does not load the page again. In the
-  plain HTML form it does.
+  plain HTML form it does. Each had one text field and no submit button; with two
+  fields a browser does not send the HTML form either.
 
 Android:
 
@@ -189,3 +192,40 @@ Android:
   (q29).
 - Focus was sent to each named node, after "After", where a screen opens with
   TalkBack on its first node already. TalkBack's own "next" was not used.
+
+## Third round: other titles, pages and forms
+
+Run on 2027-01-02, Flutter 3.47.5. The advice after the second round was to give
+a compound title's text a heading level. This round measured what that does to
+other titles, and the arrangement with the button outside the title. The fixture
+is `probe_titles.dart.txt`, sixteen whole screens. "h1" is
+`Semantics(headingLevel: 1, child: Text(...))`.
+
+- **Web**: `s07_probe_titles.spec.js.txt`, `web-titles.txt`, run as the second
+  round was, reporting a Mac and reporting Linux. 32 tests passed, and no
+  landmark, heading or button differs between the two.
+- **Android**: `ProbeTitlesS07Test.kt.txt` on r01 to r13:
+  `android-titles-tree.txt`, `android-titles-talkback.md`,
+  `android-titles-talkback-markers.txt`. TalkBack was sent to each named node.
+- **iOS and VoiceOver on the web**: not run.
+
+| # | What | Chromium's tree | Android 17 |
+| --- | --- | --- | --- |
+| r01 | `AppBar`: h1, the button in `actions` | heading, and the button beside it; no banner | "r01 Title / Heading", "Change / Button"; pane title "r01 Title" |
+| r02 | `CupertinoNavigationBar`: h1, the button in `trailing` | the same | the same stops; pane title a space |
+| r03, r04 | `SliverAppBar.large`, `.medium`: h1, the button in `actions` | an empty banner, the button, the heading | "Change / Button", then the title, "Heading"; pane title a space |
+| r05 | `CupertinoSliverNavigationBar`: h1, `trailing` | as r02, both after the page's content in the tree | as r02 |
+| r06 | `flexibleSpace`: h1 over a picture with a label | heading "r06 Title" with the image inside | one node, "A shelf of books r06 Title / Image. Heading" |
+| r07 | `AppBar`: a button whose text is h1 | an empty banner with a heading in it that Tab stops on; **no button** | "r07 Title / Button. Heading" |
+| r08 | `AppBar`: the level round that button | a heading with the button inside; no banner | a heading with no name round the button, "r08 Title / Button" |
+| r09 | `AppBar`: h1 and a second text | one heading of both | "r09 Title Subtitle / Heading" |
+| r10 | A section's heading in main, "See all" beside it | heading and button, no banner | "New books / Heading", "See all / Button" |
+| r11 | The header container round a bar whose title is a text and a button | **two banners**, one in the other, and no heading | "r11 Title", "Change / Button" |
+| r12 | The header container round a bar with h1 and a `TabBar` | one banner with the heading and the tabs | the title, "Heading", and the tabs |
+| r13 | `SliverSemantics` with the header flag round a `SliverAppBar` | one banner with the heading and the button | the title, "Heading", and the button |
+| r14 | Main round a `ListView` that is the body; a floating action button and a `BottomAppBar` | main with the list; the two others in no landmark | not run |
+| r15 | A `Form` with one field in the named form role, in main | `form "Ask us"` with `form ""` inside; one form landmark; Enter loads nothing | not run |
+| r16 | A `Form` with one field in main | `form ""`, no form landmark; Enter loads nothing | not run |
+
+r03 to r05 had too little under the bar to scroll it together: the lines "AFTER
+SCROLLING" in `web-titles.txt` are of the open bar.

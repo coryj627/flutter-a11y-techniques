@@ -1,0 +1,100 @@
+// S07 probe, third round (throwaway, not committed as code; kept as
+// docs/evidence/probes/s07/ProbeTitlesS07Test.kt.txt). Runs against lib/probe.dart.
+//
+// tree(): every node of each fixture. talkBack(): with TalkBack on, its focus
+// moved to each node with a name from the first to "After", in the order of
+// the tree: a container with a name is a stop too, and one that refuses the
+// focus is logged as refused.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Rect
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private val FIXTURES = (1..13).map { "r%02d".format(it) }
+
+@RunWith(AndroidJUnit4::class)
+class ProbeS07Test : TechniqueTest("S07") {
+    private val tag = "S07PROBE"
+    private fun log(s: String) = Log.i(tag, s.replace("\n", "\\n"))
+
+    private fun collect(root: AccessibilityNodeInfo?, depth: Int, out: MutableList<Pair<Int, AccessibilityNodeInfo>>) {
+        if (root == null) return
+        out.add(depth to root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), depth + 1, out)
+    }
+
+    private fun nodes(): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, 0, out)
+        return out
+    }
+
+    private fun label(n: AccessibilityNodeInfo) = n.name().ifEmpty { n.text?.toString().orEmpty() }
+
+    private fun launch(id: String) {
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("route", "/$id"))
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.name().contains("$id ") }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_200)
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val role = n.extras?.getCharSequence("AccessibilityNodeInfo.roleDescription") ?: ""
+        val ci = n.collectionInfo?.let { " collection=${it.rowCount}x${it.columnCount}" } ?: ""
+        val ii = n.collectionItemInfo?.let { " item=${it.rowIndex},${it.columnIndex}" } ?: ""
+        val flags = listOf("clickable" to n.isClickable, "focusable" to n.isFocusable, "selected" to n.isSelected,
+            "heading" to n.isHeading).filter { it.second }.joinToString(" ") { it.first }
+        return "${n.type()} desc=\"${n.name()}\" text=\"${n.text ?: ""}\" state=\"${n.stateDescription ?: ""}\" " +
+            "roleDesc=\"$role\" pane=\"${n.paneTitle ?: ""}\" $flags$ci$ii $r"
+    }
+
+    @Test
+    fun tree() {
+        for (id in FIXTURES) {
+            launch(id)
+            log("==== $id")
+            for ((d, n) in nodes()) log("  ".repeat(d) + describe(n))
+        }
+    }
+
+    private fun between(): List<AccessibilityNodeInfo> {
+        val named = nodes().map { it.second }.filter { label(it).isNotEmpty() }
+        return named.subList(0, named.indexOfFirst { label(it) == "After" } + 1)
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        launch("r01")
+        Thread.sleep(12_000)
+        for (id in FIXTURES) try {
+            launch(id)
+            Thread.sleep(6_000)
+            val names = between().map { label(it) }
+            log("$id stops: $names")
+            // TalkBack is on the first node already when a screen opens, and
+            // says nothing when it is sent there again: off it first.
+            Log.i(talkBackTag, "FOCUS $id-away")
+            between().last().performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+            Thread.sleep(3_000)
+            for (i in names.indices) {
+                Log.i(talkBackTag, "FOCUS $id-$i-${names[i].replace(' ', '-').replace('/', 's')}")
+                if (!between()[i].performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) log("$id $i ${names[i]}: focus refused")
+                Thread.sleep(4_500)
+            }
+            Log.i(talkBackTag, "END $id")
+        } catch (e: Throwable) { log("$id stopped: $e"); Log.i(talkBackTag, "END $id") }
+    }
+}
