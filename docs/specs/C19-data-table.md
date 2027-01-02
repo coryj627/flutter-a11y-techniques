@@ -238,7 +238,8 @@ The probe is in [evidence/probes/c19](../evidence/probes/c19/README.md).
   there, and a label with `Semantics(button: true)` makes an `onSort` heading
   a button. Both are lost on the web, which gives an element one role.
 
-**Not done yet.** Everything on iOS: the class has not been compiled.
+**Not done yet.** iOS, but for the tree, a tap on a checkbox and the keyboard,
+which passed on CI's simulator (iOS 26.5) on 2027-01-02. VoiceOver on iOS.
 VoiceOver on the web, in any browser. Moving by row, column or table with a
 screen reader's own commands. Whether VoiceOver's press works on a heading with
 `onSort`. A screen reader on Windows, which reads row headings in tables.

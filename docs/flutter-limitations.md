@@ -1256,7 +1256,8 @@ yet), **Fixed in x.y** (verified on that version).
   (`docs/evidence/probes/c19/`). For iOS: observed in batch 0's probe
   (`docs/evidence/probes/batch-0/`) and in V06's committed VoiceOver
   transcript of a `DataTable`, which has each cell's text and nothing else
-  (`docs/evidence/V06/voiceover-ios.md`); C19's own iOS tests have not run.
+  (`docs/evidence/V06/voiceover-ios.md`); C19's own VoiceOver test on iOS has
+  not run.
 - WCAG: 1.3.1 Info and Relationships.
 - What happens: on web `DataTable` is `role="table"` with `row`,
   `columnheader`, and `cell`. The widgets-layer `Table` is `table`, `row`,

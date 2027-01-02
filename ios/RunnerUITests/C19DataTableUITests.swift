@@ -1,15 +1,16 @@
 // L3 (tree, keyboard) and L4 (VoiceOver) for C19 Data table on iOS.
 // Spec: docs/specs/C19-data-table.md.
 //
-// NOT YET COMPILED OR RUN (2027-01-02): written from I16's and F07's classes
-// while Xcode could not be used. What it expects comes from committed
-// transcripts of the same widgets: V06's DataTable (each cell its text and
-// nothing of the table), S09's named group (its name a stop of its own) and
-// F07's checkboxes (switches, FL-035). Of a heading with `onSort` there is
-// none: that VoiceOver says its words and no role is a guess. The type of each
-// element is from I16's probe: a group with a name `.other`, a text
-// `.staticText`, a text marked as a heading `.other`. Take this paragraph out
-// once the class has passed.
+// RUN ON CI ONLY (2027-01-02), on iOS 26.5, where testVoiceOverSpeech is
+// skipped: it has NOT YET RUN. There the tree, the tap on a checkbox and the
+// keyboard passed; the tap on a heading failed on the test's own query, which
+// has been mended since. Written from I16's and F07's classes while Xcode
+// could not be used here. What VoiceOver is expected to say comes from
+// committed transcripts of the same widgets: V06's DataTable (each cell its
+// text and nothing of the table), S09's named group (its name a stop of its
+// own) and F07's checkboxes (switches, FL-035). Of a heading with `onSort`
+// there is none: that VoiceOver says its words and no role is a guess. Take
+// this paragraph out once the whole class has passed.
 //
 // XCUITest cannot read Flutter's keyboard focus: the keyboard test shows where
 // it is by what Enter or Space then does.
@@ -156,7 +157,10 @@ final class C19DataTableUITests: XCTestCase, TechniqueUITest {
   }
 
   private func priceHeading() -> XCUIElement {
-    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Price' OR label BEGINSWITH 'Price\n'")).firstMatch
+    // The line break goes in as an argument: a format string with one in it
+    // does not parse.
+    app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", "Price", "Price\n")).firstMatch
   }
 
   func testATapOnAHeadingSortsAndItsWordsFollow() {
