@@ -1,0 +1,74 @@
+S18PROBE p01
+  label="Your code is 2525." [SpellOutStringAttribute(TextRange(start: 13, end: 17))]
+S18PROBE p02
+  label="Your code is 2525." []
+S18PROBE p03
+  label="GOOG" [SpellOutStringAttribute(TextRange(start: 0, end: 4))]
+S18PROBE p04
+  label="GOOG" []
+S18PROBE p05
+  label="Your code is 2525." [SpellOutStringAttribute(TextRange(start: 13, end: 17))]
+S18PROBE p06
+  label="Payment card\nEnding in 0001" [SpellOutStringAttribute(TextRange(start: 23, end: 27))]
+S18PROBE p07
+  label="Payment card\nEnding in 0001" [SpellOutStringAttribute(TextRange(start: 23, end: 27))]
+S18PROBE p08
+  label="Card ending in \n0001" [SpellOutStringAttribute(TextRange(start: 16, end: 20))]
+S18PROBE p09
+  label="Copy KX7Q" [SpellOutStringAttribute(TextRange(start: 5, end: 9))]
+S18PROBE p10
+  label="Seat row 12C is yours." [SpellOutStringAttribute(TextRange(start: 5, end: 12))]
+S18PROBE p11
+  label="Your code is 2525." []
+S18PROBE p12
+  label="Code ABCD" [SpellOutStringAttribute(TextRange(start: 5, end: 7)), SpellOutStringAttribute(TextRange(start: 7, end: 9))]
+S18PROBE p13
+  label="From SEA to PIT." [SpellOutStringAttribute(TextRange(start: 5, end: 8)), SpellOutStringAttribute(TextRange(start: 12, end: 15))]
+S18PROBE p14
+  label="Code" [] value="2525" [SpellOutStringAttribute(TextRange(start: 0, end: 4))]
+S18PROBE p15
+  label="Code" [] hint="Ends in 2525" [SpellOutStringAttribute(TextRange(start: 8, end: 12))]
+S18PROBE p16
+  value="Your code is 2525." [SpellOutStringAttribute(TextRange(start: 13, end: 17))]
+S18PROBE p17
+  label="Code" [] value="2525" [SpellOutStringAttribute(TextRange(start: 0, end: 4))]
+S18PROBE p18
+  label="Send" []
+  label="Your code is 2525." [SpellOutStringAttribute(TextRange(start: 13, end: 17))]
+S18PROBE p19
+  label="Announce" []
+S18PROBE p20
+  label="Ticket" [] tooltip="Code 2525"
+S18PROBE p21
+  label="Code É😀ß end." [SpellOutStringAttribute(TextRange(start: 5, end: 9))]
+S18PROBE p22
+  label="הקוד הוא 2525." [SpellOutStringAttribute(TextRange(start: 9, end: 13))]
+S18PROBE p23
+  label="名前は山田です" [SpellOutStringAttribute(TextRange(start: 3, end: 5))]
+S18PROBE p24
+  label="The code is TGV." [SpellOutStringAttribute(TextRange(start: 12, end: 15)), LocaleStringAttribute(TextRange(start: 12, end: 15), fr)]
+S18PROBE p25
+  label="Your code is ." []
+S18PROBE p26
+  label="Base workshop" []
+S18PROBE p27
+  label="Bass workshop" []
+S18PROBE p28
+  label="Bass (pronounced “base”) workshop" []
+S18PROBE p29
+  label="Code \nGOOG" [SpellOutStringAttribute(TextRange(start: 0, end: 5))]
+S18PROBE p30
+  label="Use " []
+  label="KX7Q" [SpellOutStringAttribute(TextRange(start: 0, end: 4))]
+  label=" at the door." []
+S18PROBE p31
+  label="Type name?.length;" []
+S18PROBE p32
+  label="Type name?.length;" [SpellOutStringAttribute(TextRange(start: 5, end: 18))]
+S18PROBE p33
+  label="Payment card" []
+  label="Ending in 0001" [SpellOutStringAttribute(TextRange(start: 10, end: 14))]
+S18PROBE p34
+  tooltip="Copy code 2525"
+S18PROBE p35
+  label="Gate B12" [SpellOutStringAttribute(TextRange(start: 5, end: 8))]

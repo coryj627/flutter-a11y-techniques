@@ -1,0 +1,174 @@
+// S18 probe (throwaway, not committed; kept as
+// docs/evidence/probes/s18/ProbeS18Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart).
+//
+// probe(): every node of each fixture with its description, text, hint and
+// tooltip, and every span on each. talkBack(): TalkBack focus on each node of
+// each fixture in turn; in p18 and p19 then a press of the button, with
+// TalkBack's focus left on the line before it, and the event that follows.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.text.Spanned
+import android.text.style.LocaleSpan
+import android.text.style.TtsSpan
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeS18Test : TechniqueTest("S18") {
+    private val tag = "S18PROBE"
+    private val ids = (1..35).map { "p%02d".format(it) }
+
+    private fun launch(route: String, waitId: String) {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$route")
+        inst.targetContext.startActivity(intent)
+        waitFor(waitId)
+    }
+
+    private fun waitFor(id: String) {
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$id-end" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_000)
+    }
+
+    private fun spans(s: CharSequence?): String {
+        if (s !is Spanned) return if (s == null) "" else "(no spans)"
+        return s.getSpans(0, s.length, Any::class.java).joinToString(",") { sp ->
+            val r = "[${s.getSpanStart(sp)}-${s.getSpanEnd(sp)}]"
+            when (sp) {
+                is LocaleSpan -> "LocaleSpan$r${sp.locales.toLanguageTags()}"
+                is TtsSpan -> "TtsSpan$r${sp.type}"
+                else -> "${sp.javaClass.simpleName}$r"
+            }
+        }
+    }
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        fun q(s: CharSequence?) = (s?.toString() ?: "").replace("\n", "\\n")
+        val actions = n.actionList.joinToString(",") { a ->
+            when (a.id) {
+                AccessibilityNodeInfo.ACTION_CLICK -> "click"
+                AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS -> "a11yfocus"
+                AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> "clra11y"
+                AccessibilityNodeInfo.ACTION_FOCUS -> "focus"
+                else -> a.id.toString()
+            }
+        }
+        return "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${q(n.contentDescription)}\" " +
+            "descSpans={${spans(n.contentDescription)}} text=\"${q(n.text)}\" textSpans={${spans(n.text)}} hint=\"${q(n.hintText)}\" hintSpans={${spans(n.hintText)}} " +
+            "tooltip=\"${q(n.tooltipText)}\" tooltipSpans={${spans(n.tooltipText)}} " +
+            "focusable=${n.isFocusable} [$actions]"
+    }
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, out)
+        return out
+    }
+
+    /** The nodes from "Before id" to "id end", in tree order. */
+    private fun fixtureNodes(id: String): List<AccessibilityNodeInfo> {
+        val all = appNodes()
+        val start = all.indexOfFirst { (it.contentDescription?.toString() ?: "") == "Before $id" }
+        val end = all.indexOfFirst { it.viewIdResourceName == "$id-end" }
+        if (start < 0 || end < 0) return emptyList()
+        return all.subList(start, end + 1)
+    }
+
+    private fun dump(id: String, label: String) {
+        Log.i(tag, "==== $id $label")
+        for (n in fixtureNodes(id)) Log.i(tag, "$id node ${describe(n)}")
+    }
+
+    @Test
+    fun probe() {
+        Log.i(tag, "device ${android.os.Build.VERSION.SDK_INT} default locale ${java.util.Locale.getDefault().toLanguageTag()}")
+        for (id in ids) {
+            launch(id, id)
+            dump(id, "start")
+        }
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in ids) {
+            launch(id, id)
+            Thread.sleep(5_000)
+            val count = fixtureNodes(id).size
+            for (i in 1 until count - 1) {
+                val n = fixtureNodes(id).getOrNull(i) ?: continue
+                if (n.contentDescription.isNullOrEmpty() && n.text.isNullOrEmpty() && n.tooltipText.isNullOrEmpty()) continue
+                val marker = "s18-$id-$i"
+                Log.i(tag, "$marker is ${describe(n)}")
+                Log.i(talkBackTag, "FOCUS $marker")
+                try {
+                    talkBackFocus(marker) { fixtureNodes(id)[i] }
+                } catch (e: Throwable) {
+                    Log.i(tag, "$marker: TalkBack focus refused: $e")
+                }
+                Thread.sleep(5_000)
+            }
+            if (id == "p18" || id == "p19") {
+                val marker = "s18-$id-press"
+                Log.i(talkBackTag, "FOCUS $marker")
+                talkBackFocus(marker) { fixtureNodes(id)[0] }
+                Thread.sleep(3_000)
+                Log.i(talkBackTag, "FOCUS $marker-after")
+                val b = fixtureNodes(id).first { it.hasClickAction() }
+                Log.i(tag, "$marker clicked ${b.performAction(AccessibilityNodeInfo.ACTION_CLICK)}")
+                Thread.sleep(5_000)
+                dump(id, "after the press")
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+    }
+
+    private fun words(n: AccessibilityNodeInfo) = (n.contentDescription ?: n.text ?: "").toString()
+
+    private fun focused(): String = automation.windows
+        .firstNotNullOfOrNull { it.root?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY) }
+        ?.let { describe(it) } ?: "(none)"
+
+    /** p24 again, with the recorder's language put right, and the tooltip held open (p36), each node focused in turn. */
+    @Test
+    fun round2() {
+        assumeTalkBack()
+        for (id in listOf("p01", "p24")) {
+            launch(id, id)
+            Thread.sleep(8_000)
+            Log.i(talkBackTag, "FOCUS s18-$id-1")
+            talkBackFocus("s18-$id-1") { fixtureNodes(id)[1] }
+            Thread.sleep(5_000)
+            Log.i(talkBackTag, "END $id")
+        }
+        launch("p36", "p36")
+        Thread.sleep(5_000)
+        for (n in appNodes()) if (words(n).isNotEmpty()) Log.i(tag, "p36 node ${describe(n)}")
+        // `input swipe`, tried first, did not move TalkBack's focus.
+        for (word in listOf("Before p36", "Ticket", "Code 2525")) {
+            Log.i(talkBackTag, "FOCUS s18-p36 $word")
+            talkBackFocus("s18-p36 $word") { appNodes().first { words(it) == word } }
+            Thread.sleep(5_000)
+            Log.i(tag, "p36 TalkBack focus on ${focused()}")
+        }
+        Log.i(talkBackTag, "END p36")
+    }
+}

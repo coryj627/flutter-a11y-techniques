@@ -1,0 +1,88 @@
+S18WEB chromium p01 <span>Your code is 2525.</span>
+S18WEB chromium p02 <span>Your code is 2525.</span>
+S18WEB chromium p03 <span>GOOG</span>
+S18WEB chromium p04 <span>GOOG</span>
+S18WEB chromium p05 <span>Your code is 2525.</span>
+S18WEB chromium p06 <span>Payment card\nEnding in 0001</span>
+S18WEB chromium p07 <flt-semantics role="button" tabindex="0" aria-current="false" flt-tappable="">Payment card\nEnding in 0001</flt-semantics>
+S18WEB chromium p08 <span>Card ending in \n0001</span>
+S18WEB chromium p09 <flt-semantics role="button" tabindex="0" flt-tappable="">Copy KX7Q</flt-semantics>
+S18WEB chromium p10 <span>Seat row 12C is yours.</span>
+S18WEB chromium p11 <span>Your code is 2525.</span>
+S18WEB chromium p12 <span>Code ABCD</span>
+S18WEB chromium p13 <span>From SEA to PIT.</span>
+S18WEB chromium p14 <span>Code 2525</span>
+S18WEB chromium p15 <span>Code</span>
+S18WEB chromium p16 <textarea disabled="" spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field"></textarea>
+S18WEB chromium p17 <input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Code" type="text">
+S18WEB chromium p18 <flt-semantics role="button" tabindex="0" flt-tappable="">Send</flt-semantics>
+S18WEB chromium p18 <span>Your code is .</span>
+S18WEB chromium p19 <flt-semantics role="button" tabindex="0" flt-tappable="">Announce</flt-semantics>
+S18WEB chromium p20 <span>Code 2525\nTicket</span>
+S18WEB chromium p21 <span>Code É😀ß end.</span>
+S18WEB chromium p22 <span>הקוד הוא 2525.</span>
+S18WEB chromium p23 <span>名前は山田です</span>
+S18WEB chromium p24 <span>The code is TGV.</span>
+S18WEB chromium p25 <span>Your code is .</span>
+S18WEB chromium p26 <span>Base workshop</span>
+S18WEB chromium p27 <span>Bass workshop</span>
+S18WEB chromium p28 <span>Bass (pronounced “base”) workshop</span>
+S18WEB chromium p29 <span>Code \nGOOG</span>
+S18WEB chromium p30 <span>Use </span>
+S18WEB chromium p30 <a flt-tappable="">KX7Q</a>
+S18WEB chromium p30 <span> at the door.</span>
+S18WEB chromium p31 <span>Type name?.length;</span>
+S18WEB chromium p32 <span>Type name?.length;</span>
+S18WEB chromium p33 <span>Payment card</span>
+S18WEB chromium p33 <span>Ending in 0001</span>
+S18WEB chromium p34 <flt-semantics aria-label="Copy code 2525"><flt-semantics role="button" tabindex="0" flt-tappable=""></flt-semantics></flt-semantics>
+S18WEB chromium p34 <flt-semantics role="button" tabindex="0" flt-tappable=""></flt-semantics>
+S18WEB chromium p35 <h2>Gate B12</h2>
+S18WEB chromium p01 and p02 have the same markup: true
+S18WEB chromium p03 and p04 have the same markup: true
+S18WEB chromium p01 and p05 have the same markup: true
+S18WEB chromium p31 and p32 have the same markup: true
+S18WEB webkit p01 <span>Your code is 2525.</span>
+S18WEB webkit p02 <span>Your code is 2525.</span>
+S18WEB webkit p03 <span>GOOG</span>
+S18WEB webkit p04 <span>GOOG</span>
+S18WEB webkit p05 <span>Your code is 2525.</span>
+S18WEB webkit p06 <span>Payment card\nEnding in 0001</span>
+S18WEB webkit p07 <flt-semantics role="button" tabindex="0" aria-current="false" flt-tappable="">Payment card\nEnding in 0001</flt-semantics>
+S18WEB webkit p08 <span>Card ending in \n0001</span>
+S18WEB webkit p09 <flt-semantics role="button" tabindex="0" flt-tappable="">Copy KX7Q</flt-semantics>
+S18WEB webkit p10 <span>Seat row 12C is yours.</span>
+S18WEB webkit p11 <span>Your code is 2525.</span>
+S18WEB webkit p12 <span>Code ABCD</span>
+S18WEB webkit p13 <span>From SEA to PIT.</span>
+S18WEB webkit p14 <span>Code 2525</span>
+S18WEB webkit p15 <span>Code</span>
+S18WEB webkit p16 <textarea disabled="" spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field"></textarea>
+S18WEB webkit p17 <input spellcheck="false" autocorrect="off" autocomplete="off" data-semantics-role="text-field" aria-label="Code" type="text">
+S18WEB webkit p18 <flt-semantics role="button" tabindex="0" flt-tappable="">Send</flt-semantics>
+S18WEB webkit p18 <span>Your code is .</span>
+S18WEB webkit p19 <flt-semantics role="button" tabindex="0" flt-tappable="">Announce</flt-semantics>
+S18WEB webkit p20 <span>Code 2525\nTicket</span>
+S18WEB webkit p21 <span>Code É😀ß end.</span>
+S18WEB webkit p22 <span>הקוד הוא 2525.</span>
+S18WEB webkit p23 <span>名前は山田です</span>
+S18WEB webkit p24 <span>The code is TGV.</span>
+S18WEB webkit p25 <span>Your code is .</span>
+S18WEB webkit p26 <span>Base workshop</span>
+S18WEB webkit p27 <span>Bass workshop</span>
+S18WEB webkit p28 <span>Bass (pronounced “base”) workshop</span>
+S18WEB webkit p29 <span>Code \nGOOG</span>
+S18WEB webkit p30 <span>Use </span>
+S18WEB webkit p30 <a flt-tappable="">KX7Q</a>
+S18WEB webkit p30 <span> at the door.</span>
+S18WEB webkit p31 <span>Type name?.length;</span>
+S18WEB webkit p32 <span>Type name?.length;</span>
+S18WEB webkit p33 <span>Payment card</span>
+S18WEB webkit p33 <span>Ending in 0001</span>
+S18WEB webkit p34 <flt-semantics aria-label="Copy code 2525"><flt-semantics role="button" tabindex="0" flt-tappable=""></flt-semantics></flt-semantics>
+S18WEB webkit p34 <flt-semantics role="button" tabindex="0" flt-tappable=""></flt-semantics>
+S18WEB webkit p35 <h2>Gate B12</h2>
+S18WEB webkit p01 and p02 have the same markup: true
+S18WEB webkit p03 and p04 have the same markup: true
+S18WEB webkit p01 and p05 have the same markup: true
+S18WEB webkit p31 and p32 have the same markup: true

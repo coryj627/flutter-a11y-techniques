@@ -1,0 +1,58 @@
+// S18 probe (throwaway; kept as docs/evidence/probes/s18/probe_test.dart.txt):
+// each fixture of lib/probe.dart under `flutter test`, as Android, its nodes
+// with the attributes of label, value and hint, and the tooltip.
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final id in fixtures.keys) {
+    testWidgets('S18PROBE $id', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(const ProbeApp());
+      tester.state<NavigatorState>(find.byType(Navigator)).pushNamed('/$id');
+      await tester.pumpAndSettle();
+      if (id == 'p18') {
+        await tester.tap(find.text('Send'));
+        await tester.pumpAndSettle();
+      }
+      final out = <String>[];
+      void walk(SemanticsNode n) {
+        final d = n.getSemanticsData();
+        final parts = [
+          if (d.label.isNotEmpty)
+            'label="${d.label}" ${d.attributedLabel.attributes}',
+          if (d.value.isNotEmpty)
+            'value="${d.value}" ${d.attributedValue.attributes}',
+          if (d.hint.isNotEmpty)
+            'hint="${d.hint}" ${d.attributedHint.attributes}',
+          if (d.tooltip.isNotEmpty) 'tooltip="${d.tooltip}"',
+        ];
+        if (parts.isNotEmpty)
+          out.add('  ${parts.join(' ')}'.replaceAll('\n', r'\n'));
+        if (!n.mergeAllDescendantsIntoThisNode) {
+          n.visitChildren((c) {
+            walk(c);
+            return true;
+          });
+        }
+      }
+
+      walk(
+        tester
+            .binding
+            .renderViews
+            .first
+            .owner!
+            .semanticsOwner!
+            .rootSemanticsNode!,
+      );
+      final start = out.indexWhere((l) => l.contains('Before $id'));
+      final end = out.indexWhere((l) => l.contains('"$id end"'));
+      // ignore: avoid_print
+      print('S18PROBE $id\n${out.sublist(start + 1, end).join('\n')}');
+      handle.dispose();
+    });
+  }
+}

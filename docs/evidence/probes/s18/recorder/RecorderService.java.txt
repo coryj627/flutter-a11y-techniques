@@ -1,0 +1,58 @@
+package dev.probe.ttsrecorder;
+
+import android.media.AudioFormat;
+import android.speech.tts.SynthesisCallback;
+import android.speech.tts.SynthesisRequest;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.TextToSpeechService;
+import android.util.Log;
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.util.Locale;
+
+/**
+ * A speech engine that logs what it is given, with its spans, has Google's
+ * engine make a file of the very same CharSequence, keeps the file, and
+ * plays it.
+ */
+public class RecorderService extends TextToSpeechService {
+  private static int n = 0;
+
+  private volatile String[] language = {"eng", "USA", ""};
+
+  // The first round answered LANG_COUNTRY_AVAILABLE for every language, one
+  // with no country too, and every text came as eng-USA, TalkBack's French
+  // one among them. With this answer it comes as fra (round 2).
+  @Override protected int onIsLanguageAvailable(String l, String c, String v) {
+    return c == null || c.isEmpty() ? TextToSpeech.LANG_AVAILABLE : TextToSpeech.LANG_COUNTRY_AVAILABLE;
+  }
+  @Override protected String[] onGetLanguage() { return language; }
+  @Override protected int onLoadLanguage(String l, String c, String v) {
+    language = new String[] {l, c, v};
+    return onIsLanguageAvailable(l, c, v);
+  }
+  @Override protected void onStop() {}
+
+  @Override protected void onSynthesizeText(SynthesisRequest q, SynthesisCallback cb) {
+    int id = ++n;
+    CharSequence t = q.getCharSequenceText();
+    String name = String.format(Locale.ROOT, "utt-%04d.wav", id);
+    Log.i(Google.TAG, name + " text=\"" + t.toString().replace("\n", "\\n") + "\" spans={" + Google.spans(t) + "} lang=" + q.getLanguage() + "-" + q.getCountry());
+    try {
+      File f = new File(getFilesDir(), name);
+      String r = Google.toFile(this, t, q.getLanguage().startsWith("fr") ? Locale.FRANCE : Locale.US, f);
+      Log.i(Google.TAG, name + " google: " + r + " bytes=" + f.length());
+      byte[] b = Files.readAllBytes(f.toPath());
+      int rate = ByteBuffer.wrap(b, 24, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
+      cb.start(rate, AudioFormat.ENCODING_PCM_16BIT, 1);
+      int max = cb.getMaxBufferSize();
+      for (int i = 44; i < b.length; i += max) cb.audioAvailable(b, i, Math.min(max, b.length - i));
+      cb.done();
+    } catch (Exception e) {
+      Log.i(Google.TAG, name + " failed " + e);
+      cb.error();
+    }
+  }
+}

@@ -1,0 +1,190 @@
+06:28:48.481 talkback: SpeechControllerImpl: Speaking fragment text="TalkBack on", utteranceId=talkback_0, TtsSpan=null, locale=null
+06:28:48.486 TTSREC  : utt-0001.wav text="TalkBack on" spans={} lang=eng-USA
+06:28:50.682 talkback: SpeechControllerImpl: Speaking fragment text="Home", utteranceId=talkback_1, TtsSpan=null, locale=null
+06:28:50.684 TTSREC  : utt-0002.wav text="Home" spans={} lang=eng-USA
+06:28:57.479 S18TB   : FOCUS s18-p01-1
+06:28:57.519 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_5, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:28:57.522 TTSREC  : utt-0007.wav text="Your code is 2525." spans={TtsSpan[13-17]android.type.verbatim{}} lang=eng-USA
+06:29:02.483 S18TB   : END p01
+06:29:10.468 S18TB   : FOCUS s18-p02-1
+06:29:10.509 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_9, TtsSpan=null, locale=en_US
+06:29:10.511 TTSREC  : utt-0012.wav text="Your code is 2525." spans={} lang=eng-USA
+06:29:15.471 S18TB   : END p02
+06:29:23.451 S18TB   : FOCUS s18-p03-1
+06:29:23.486 talkback: SpeechControllerImpl: Speaking fragment text="GOOG", utteranceId=talkback_13, TtsSpan={TtsSpan 'GOOG' ttsType=android.type.verbatim}, locale=en_US
+06:29:23.488 TTSREC  : utt-0017.wav text="GOOG" spans={TtsSpan[0-4]android.type.verbatim{}} lang=eng-USA
+06:29:28.455 S18TB   : END p03
+06:29:36.096 S18TB   : FOCUS s18-p04-1
+06:29:36.133 talkback: SpeechControllerImpl: Speaking fragment text="GOOG", utteranceId=talkback_17, TtsSpan=null, locale=en_US
+06:29:36.134 TTSREC  : utt-0022.wav text="GOOG" spans={} lang=eng-USA
+06:29:41.098 S18TB   : END p04
+06:29:48.747 S18TB   : FOCUS s18-p05-1
+06:29:48.781 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_21, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:29:48.782 TTSREC  : utt-0027.wav text="Your code is 2525." spans={TtsSpan[13-17]android.type.verbatim{}} lang=eng-USA
+06:29:53.749 S18TB   : END p05
+06:30:01.380 S18TB   : FOCUS s18-p06-1
+06:30:01.419 talkback: SpeechControllerImpl: Speaking fragment text="Payment card
+06:30:01.420 TTSREC  : utt-0032.wav text="Payment card\nEnding in 0001" spans={TtsSpan[23-27]android.type.verbatim{}} lang=eng-USA
+06:30:06.383 S18TB   : END p06
+06:30:14.133 S18TB   : FOCUS s18-p07-1
+06:30:14.165 talkback: SpeechControllerImpl: Speaking fragment text="Payment card
+06:30:14.166 TTSREC  : utt-0037.wav text="Payment card\nEnding in 0001" spans={TtsSpan[23-27]android.type.verbatim{}} lang=eng-USA
+06:30:19.136 S18TB   : END p07
+06:30:26.830 S18TB   : FOCUS s18-p08-1
+06:30:26.866 talkback: SpeechControllerImpl: Speaking fragment text="Card ending in 
+06:30:26.867 TTSREC  : utt-0044.wav text="Card ending in \n0001" spans={TtsSpan[16-20]android.type.verbatim{}} lang=eng-USA
+06:30:31.833 S18TB   : END p08
+06:30:39.547 S18TB   : FOCUS s18-p09-1
+06:30:39.586 talkback: SpeechControllerImpl: Speaking fragment text="Copy KX7Q", utteranceId=talkback_38, TtsSpan={TtsSpan 'KX7Q' ttsType=android.type.verbatim}, locale=en_US
+06:30:39.587 TTSREC  : utt-0049.wav text="Copy KX7Q" spans={TtsSpan[5-9]android.type.verbatim{}} lang=eng-USA
+06:30:44.549 S18TB   : END p09
+06:30:52.179 S18TB   : FOCUS s18-p10-1
+06:30:52.222 talkback: SpeechControllerImpl: Speaking fragment text="Seat row 12C is yours.", utteranceId=talkback_43, TtsSpan={TtsSpan 'row 12C' ttsType=android.type.verbatim}, locale=en_US
+06:30:52.223 TTSREC  : utt-0056.wav text="Seat row 12C is yours." spans={TtsSpan[5-12]android.type.verbatim{}} lang=eng-USA
+06:30:57.182 S18TB   : END p10
+06:31:04.812 S18TB   : FOCUS s18-p11-1
+06:31:04.853 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_47, TtsSpan=null, locale=en_US
+06:31:04.854 TTSREC  : utt-0061.wav text="Your code is 2525." spans={} lang=eng-USA
+06:31:09.815 S18TB   : END p11
+06:31:17.434 S18TB   : FOCUS s18-p12-1
+06:31:17.471 talkback: SpeechControllerImpl: Speaking fragment text="Code ABCD", utteranceId=talkback_51, TtsSpan={TtsSpan 'AB' ttsType=android.type.verbatim}{TtsSpan 'CD' ttsType=android.type.verbatim}, locale=en_US
+06:31:17.474 TTSREC  : utt-0066.wav text="Code ABCD" spans={TtsSpan[5-7]android.type.verbatim{}, TtsSpan[7-9]android.type.verbatim{}} lang=eng-USA
+06:31:22.439 S18TB   : END p12
+06:31:30.180 S18TB   : FOCUS s18-p13-1
+06:31:30.220 talkback: SpeechControllerImpl: Speaking fragment text="From SEA to PIT.", utteranceId=talkback_55, TtsSpan={TtsSpan 'SEA' ttsType=android.type.verbatim}{TtsSpan 'PIT' ttsType=android.type.verbatim}, locale=en_US
+06:31:30.221 TTSREC  : utt-0071.wav text="From SEA to PIT." spans={TtsSpan[5-8]android.type.verbatim{}, TtsSpan[12-15]android.type.verbatim{}} lang=eng-USA
+06:31:35.184 S18TB   : END p13
+06:31:42.837 S18TB   : FOCUS s18-p14-1
+06:31:42.869 talkback: SpeechControllerImpl: Speaking fragment text="2525,", utteranceId=talkback_59, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:31:42.871 TTSREC  : utt-0076.wav text="2525," spans={TtsSpan[0-4]android.type.verbatim{}} lang=eng-USA
+06:31:44.297 talkback: SpeechControllerImpl: Speaking fragment text=" ", utteranceId=talkback_59, TtsSpan=null, locale=null
+06:31:44.298 TTSREC  : utt-0077.wav text=" " spans={} lang=eng-USA
+06:31:44.332 talkback: SpeechControllerImpl: Speaking fragment text="Code", utteranceId=talkback_59, TtsSpan=null, locale=en_US
+06:31:44.333 TTSREC  : utt-0078.wav text="Code" spans={} lang=eng-USA
+06:31:47.839 S18TB   : END p14
+06:31:55.497 S18TB   : FOCUS s18-p15-1
+06:31:55.535 talkback: SpeechControllerImpl: Speaking fragment text="Code,", utteranceId=talkback_63, TtsSpan=null, locale=en_US
+06:31:55.536 TTSREC  : utt-0083.wav text="Code," spans={} lang=eng-USA
+06:31:56.209 talkback: SpeechControllerImpl: Speaking fragment text=" ", utteranceId=talkback_63, TtsSpan=null, locale=null
+06:31:56.210 TTSREC  : utt-0084.wav text=" " spans={} lang=eng-USA
+06:31:56.245 talkback: SpeechControllerImpl: Speaking fragment text="Ends in 2525", utteranceId=talkback_63, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:31:56.247 TTSREC  : utt-0085.wav text="Ends in 2525" spans={TtsSpan[8-12]android.type.verbatim{}} lang=eng-USA
+06:32:00.499 S18TB   : END p15
+06:32:08.198 S18TB   : FOCUS s18-p16-1
+06:32:08.237 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_67, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:32:08.238 TTSREC  : utt-0090.wav text="Your code is 2525." spans={TtsSpan[13-17]android.type.verbatim{}} lang=eng-USA
+06:32:10.815 talkback: SpeechControllerImpl: Speaking fragment text="Double-tap and hold to long press", utteranceId=talkback_68, TtsSpan=null, locale=null, event=null
+06:32:10.816 TTSREC  : utt-0091.wav text="Double-tap and hold to long press" spans={} lang=eng-USA
+06:32:13.201 S18TB   : END p16
+06:32:20.863 S18TB   : FOCUS s18-p17-1
+06:32:20.969 talkback: SpeechControllerImpl: Speaking fragment text="2525", utteranceId=talkback_72, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:32:20.971 TTSREC  : utt-0096.wav text="2525" spans={TtsSpan[0-4]android.type.verbatim{}} lang=eng-USA
+06:32:22.425 talkback: SpeechControllerImpl: Speaking fragment text="Edit box", utteranceId=talkback_72, TtsSpan=null, locale=null
+06:32:22.426 TTSREC  : utt-0097.wav text="Edit box" spans={} lang=eng-USA
+06:32:23.896 talkback: SpeechControllerImpl: Speaking fragment text="Double-tap to edit text. Actions available, use Tap with 3 fingers to view", utteranceId=talkback_73, TtsSpan=null, locale=null, event=null
+06:32:23.896 TTSREC  : utt-0098.wav text="Double-tap to edit text. Actions available, use Tap with 3 fingers to view" spans={} lang=eng-USA
+06:32:25.865 S18TB   : END p17
+06:32:29.200 talkback: SpeechControllerImpl: Speaking fragment text="Your code is .", utteranceId=talkback_74, TtsSpan=null, locale=en_US
+06:32:29.200 TTSREC  : utt-0099.wav text="Your code is ." spans={} lang=eng-USA
+06:32:33.446 S18TB   : FOCUS s18-p18-1
+06:32:33.483 talkback: SpeechControllerImpl: Speaking fragment text="Send", utteranceId=talkback_77, TtsSpan=null, locale=en_US
+06:32:33.485 TTSREC  : utt-0103.wav text="Send" spans={} lang=eng-USA
+06:32:38.449 S18TB   : FOCUS s18-p18-2
+06:32:38.488 talkback: SpeechControllerImpl: Speaking fragment text="Your code is .", utteranceId=talkback_79, TtsSpan=null, locale=en_US
+06:32:38.489 TTSREC  : utt-0106.wav text="Your code is ." spans={} lang=eng-USA
+06:32:43.451 S18TB   : FOCUS s18-p18-press
+06:32:43.491 talkback: SpeechControllerImpl: Speaking fragment text="Before p18", utteranceId=talkback_80, TtsSpan=null, locale=en_US
+06:32:43.494 TTSREC  : utt-0107.wav text="Before p18" spans={} lang=eng-USA
+06:32:46.454 S18TB   : FOCUS s18-p18-press-after
+06:32:46.493 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_81, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:32:46.494 TTSREC  : utt-0108.wav text="Your code is 2525." spans={TtsSpan[13-17]android.type.verbatim{}} lang=eng-USA
+06:32:51.467 S18TB   : END p18
+06:32:59.145 S18TB   : FOCUS s18-p19-1
+06:32:59.186 talkback: SpeechControllerImpl: Speaking fragment text="Announce", utteranceId=talkback_85, TtsSpan=null, locale=en_US
+06:32:59.187 TTSREC  : utt-0113.wav text="Announce" spans={} lang=eng-USA
+06:33:04.147 S18TB   : FOCUS s18-p19-press
+06:33:04.188 talkback: SpeechControllerImpl: Speaking fragment text="Before p19", utteranceId=talkback_87, TtsSpan=null, locale=en_US
+06:33:04.190 TTSREC  : utt-0116.wav text="Before p19" spans={} lang=eng-USA
+06:33:07.151 S18TB   : FOCUS s18-p19-press-after
+06:33:07.165 talkback: SpeechControllerImpl: Speaking fragment text="Your code is 2525.", utteranceId=talkback_88, TtsSpan=null, locale=null
+06:33:07.166 TTSREC  : utt-0117.wav text="Your code is 2525." spans={} lang=eng-USA
+06:33:12.162 S18TB   : END p19
+06:33:19.795 S18TB   : FOCUS s18-p20-1
+06:33:19.830 talkback: SpeechControllerImpl: Speaking fragment text="Ticket", utteranceId=talkback_92, TtsSpan=null, locale=en_US
+06:33:19.831 TTSREC  : utt-0122.wav text="Ticket" spans={} lang=eng-USA
+06:33:20.527 talkback: SpeechControllerImpl: Speaking fragment text="Code 2525", utteranceId=talkback_92, TtsSpan=null, locale=null
+06:33:20.528 TTSREC  : utt-0123.wav text="Code 2525" spans={} lang=eng-USA
+06:33:24.799 S18TB   : END p20
+06:33:32.427 S18TB   : FOCUS s18-p21-1
+06:33:32.463 talkback: SpeechControllerImpl: Speaking fragment text="Code É😀ß end.", utteranceId=talkback_96, TtsSpan={TtsSpan 'É😀ß' ttsType=android.type.verbatim}, locale=en_US
+06:33:32.465 TTSREC  : utt-0128.wav text="Code É😀ß end." spans={TtsSpan[5-9]android.type.verbatim{}} lang=eng-USA
+06:33:37.430 S18TB   : END p21
+06:33:45.047 S18TB   : FOCUS s18-p22-1
+06:33:45.086 talkback: SpeechControllerImpl: Speaking fragment text="הקוד הוא 2525.", utteranceId=talkback_100, TtsSpan={TtsSpan '2525' ttsType=android.type.verbatim}, locale=en_US
+06:33:45.087 TTSREC  : utt-0133.wav text="הקוד הוא 2525." spans={TtsSpan[9-13]android.type.verbatim{}} lang=eng-USA
+06:33:50.049 S18TB   : END p22
+06:33:57.998 S18TB   : FOCUS s18-p23-1
+06:33:58.030 talkback: SpeechControllerImpl: Speaking fragment text="名前は山田です", utteranceId=talkback_104, TtsSpan={TtsSpan '山田' ttsType=android.type.verbatim}, locale=en_US
+06:33:58.031 TTSREC  : utt-0138.wav text="名前は山田です" spans={TtsSpan[3-5]android.type.verbatim{}} lang=eng-USA
+06:34:02.999 S18TB   : END p23
+06:34:10.983 S18TB   : FOCUS s18-p24-1
+06:34:11.019 talkback: SpeechControllerImpl: Speaking fragment text="The code is ", utteranceId=talkback_108, TtsSpan=null, locale=en_US
+06:34:11.020 TTSREC  : utt-0143.wav text="The code is " spans={} lang=eng-USA
+06:34:12.170 talkback: SpeechControllerImpl: Speaking fragment text="TGV.", utteranceId=talkback_108, TtsSpan={TtsSpan 'TGV' ttsType=android.type.verbatim}, locale=fr
+06:34:12.171 TTSREC  : utt-0144.wav text="TGV." spans={TtsSpan[0-3]android.type.verbatim{}} lang=eng-USA
+06:34:15.986 S18TB   : END p24
+06:34:23.735 S18TB   : FOCUS s18-p25-1
+06:34:23.771 talkback: SpeechControllerImpl: Speaking fragment text="Your code is .", utteranceId=talkback_112, TtsSpan=null, locale=en_US
+06:34:23.773 TTSREC  : utt-0149.wav text="Your code is ." spans={} lang=eng-USA
+06:34:28.739 S18TB   : END p25
+06:34:36.345 S18TB   : FOCUS s18-p26-1
+06:34:36.381 talkback: SpeechControllerImpl: Speaking fragment text="Base workshop", utteranceId=talkback_116, TtsSpan=null, locale=en_US
+06:34:36.386 TTSREC  : utt-0154.wav text="Base workshop" spans={} lang=eng-USA
+06:34:41.352 S18TB   : END p26
+06:34:48.968 S18TB   : FOCUS s18-p27-1
+06:34:48.998 talkback: SpeechControllerImpl: Speaking fragment text="Bass workshop", utteranceId=talkback_120, TtsSpan=null, locale=en_US
+06:34:49.006 TTSREC  : utt-0159.wav text="Bass workshop" spans={} lang=eng-USA
+06:34:53.974 S18TB   : END p27
+06:35:01.564 S18TB   : FOCUS s18-p28-1
+06:35:01.597 talkback: SpeechControllerImpl: Speaking fragment text="Bass (pronounced “base”) workshop", utteranceId=talkback_124, TtsSpan=null, locale=en_US
+06:35:01.598 TTSREC  : utt-0164.wav text="Bass (pronounced “base”) workshop" spans={} lang=eng-USA
+06:35:06.566 S18TB   : END p28
+06:35:14.264 S18TB   : FOCUS s18-p29-1
+06:35:14.298 talkback: SpeechControllerImpl: Speaking fragment text="Code 
+06:35:14.301 TTSREC  : utt-0169.wav text="Code \nGOOG" spans={TtsSpan[0-5]android.type.verbatim{}} lang=eng-USA
+06:35:19.267 S18TB   : END p29
+06:35:26.980 S18TB   : FOCUS s18-p30-2
+06:35:27.023 talkback: SpeechControllerImpl: Speaking fragment text="Use ", utteranceId=talkback_132, TtsSpan=null, locale=en_US
+06:35:27.026 TTSREC  : utt-0174.wav text="Use " spans={} lang=eng-USA
+06:35:31.991 S18TB   : FOCUS s18-p30-3
+06:35:32.032 talkback: SpeechControllerImpl: Speaking fragment text="KX7Q", utteranceId=talkback_133, TtsSpan={TtsSpan 'KX7Q' ttsType=android.type.verbatim}, locale=en_US
+06:35:32.035 TTSREC  : utt-0175.wav text="KX7Q" spans={TtsSpan[0-4]android.type.verbatim{}} lang=eng-USA
+06:35:36.998 S18TB   : FOCUS s18-p30-4
+06:35:37.035 talkback: SpeechControllerImpl: Speaking fragment text=" at the door.", utteranceId=talkback_135, TtsSpan=null, locale=en_US
+06:35:37.037 TTSREC  : utt-0178.wav text=" at the door." spans={} lang=eng-USA
+06:35:42.007 S18TB   : END p30
+06:35:49.635 S18TB   : FOCUS s18-p31-1
+06:35:49.673 talkback: SpeechControllerImpl: Speaking fragment text="Type name?.length;", utteranceId=talkback_139, TtsSpan=null, locale=en_US
+06:35:49.674 TTSREC  : utt-0183.wav text="Type name?.length;" spans={} lang=eng-USA
+06:35:54.641 S18TB   : END p31
+06:36:02.315 S18TB   : FOCUS s18-p32-1
+06:36:02.354 talkback: SpeechControllerImpl: Speaking fragment text="Type name?.length;", utteranceId=talkback_143, TtsSpan={TtsSpan 'name?.length;' ttsType=android.type.verbatim}, locale=en_US
+06:36:02.356 TTSREC  : utt-0188.wav text="Type name?.length;" spans={TtsSpan[5-18]android.type.verbatim{}} lang=eng-USA
+06:36:07.318 S18TB   : END p32
+06:36:14.950 S18TB   : FOCUS s18-p33-1
+06:36:14.990 talkback: SpeechControllerImpl: Speaking fragment text="Payment card", utteranceId=talkback_147, TtsSpan=null, locale=en_US
+06:36:14.991 TTSREC  : utt-0193.wav text="Payment card" spans={} lang=eng-USA
+06:36:19.961 S18TB   : FOCUS s18-p33-2
+06:36:20.000 talkback: SpeechControllerImpl: Speaking fragment text="Ending in 0001", utteranceId=talkback_148, TtsSpan={TtsSpan '0001' ttsType=android.type.verbatim}, locale=en_US
+06:36:20.006 TTSREC  : utt-0194.wav text="Ending in 0001" spans={TtsSpan[10-14]android.type.verbatim{}} lang=eng-USA
+06:36:24.965 S18TB   : END p33
+06:36:32.616 S18TB   : FOCUS s18-p34-1
+06:36:32.634 talkback: SpeechControllerImpl: Speaking fragment text="Copy code 2525", utteranceId=talkback_150, TtsSpan=null, locale=null
+06:36:32.635 TTSREC  : utt-0196.wav text="Copy code 2525" spans={} lang=eng-USA
+06:36:37.624 S18TB   : END p34
+06:36:45.266 S18TB   : FOCUS s18-p35-1
+06:36:45.301 talkback: SpeechControllerImpl: Speaking fragment text="Gate B12", utteranceId=talkback_154, TtsSpan={TtsSpan 'B12' ttsType=android.type.verbatim}, locale=en_US
+06:36:45.302 TTSREC  : utt-0201.wav text="Gate B12" spans={TtsSpan[5-8]android.type.verbatim{}} lang=eng-USA
+06:36:50.278 S18TB   : END p35
+06:36:50.594 talkback: SpeechControllerImpl: Speaking fragment text="Allow Android Accessibility Suite to send you notifications?", utteranceId=talkback_155, TtsSpan=null, locale=null
+06:36:50.596 TTSREC  : utt-0202.wav text="Allow Android Accessibility Suite to send you notifications?" spans={} lang=eng-USA

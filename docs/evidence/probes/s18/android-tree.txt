@@ -1,0 +1,147 @@
+device 37 default locale en-US
+==== p01 start
+p01 node  | android.view.View | desc="Before p01" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p01 node  | android.view.View | desc="Your code is 2525." descSpans={TtsSpan[13-17]android.type.verbatim,LocaleSpan[0-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p01 node p01-end | android.view.View | desc="p01 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p02 start
+p02 node  | android.view.View | desc="Before p02" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p02 node  | android.view.View | desc="Your code is 2525." descSpans={LocaleSpan[0-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p02 node p02-end | android.view.View | desc="p02 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p03 start
+p03 node  | android.view.View | desc="Before p03" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p03 node  | android.view.View | desc="GOOG" descSpans={TtsSpan[0-4]android.type.verbatim,LocaleSpan[0-4]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p03 node p03-end | android.view.View | desc="p03 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p04 start
+p04 node  | android.view.View | desc="Before p04" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p04 node  | android.view.View | desc="GOOG" descSpans={LocaleSpan[0-4]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p04 node p04-end | android.view.View | desc="p04 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p05 start
+p05 node  | android.view.View | desc="Before p05" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p05 node  | android.view.View | desc="Your code is 2525." descSpans={TtsSpan[13-17]android.type.verbatim,LocaleSpan[0-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p05 node p05-end | android.view.View | desc="p05 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p06 start
+p06 node  | android.view.View | desc="Before p06" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p06 node  | android.view.View | desc="Payment card\nEnding in 0001" descSpans={TtsSpan[23-27]android.type.verbatim,LocaleSpan[0-27]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p06 node p06-end | android.view.View | desc="p06 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p07 start
+p07 node  | android.view.View | desc="Before p07" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p07 node  | android.widget.Button | desc="Payment card\nEnding in 0001" descSpans={TtsSpan[23-27]android.type.verbatim,LocaleSpan[0-27]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p07 node p07-end | android.view.View | desc="p07 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p08 start
+p08 node  | android.view.View | desc="Before p08" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p08 node  | android.view.View | desc="Card ending in \n0001" descSpans={TtsSpan[16-20]android.type.verbatim,LocaleSpan[0-20]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p08 node p08-end | android.view.View | desc="p08 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p09 start
+p09 node  | android.view.View | desc="Before p09" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p09 node  | android.widget.Button | desc="Copy KX7Q" descSpans={TtsSpan[5-9]android.type.verbatim,LocaleSpan[0-9]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p09 node p09-end | android.view.View | desc="p09 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p10 start
+p10 node  | android.view.View | desc="Before p10" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p10 node  | android.view.View | desc="Seat row 12C is yours." descSpans={TtsSpan[5-12]android.type.verbatim,LocaleSpan[0-22]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p10 node p10-end | android.view.View | desc="p10 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p11 start
+p11 node  | android.view.View | desc="Before p11" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p11 node  | android.view.View | desc="Your code is 2525." descSpans={LocaleSpan[0-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p11 node p11-end | android.view.View | desc="p11 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p12 start
+p12 node  | android.view.View | desc="Before p12" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p12 node  | android.view.View | desc="Code ABCD" descSpans={TtsSpan[5-7]android.type.verbatim,TtsSpan[7-9]android.type.verbatim,LocaleSpan[0-9]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p12 node p12-end | android.view.View | desc="p12 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p13 start
+p13 node  | android.view.View | desc="Before p13" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p13 node  | android.view.View | desc="From SEA to PIT." descSpans={TtsSpan[5-8]android.type.verbatim,TtsSpan[12-15]android.type.verbatim,LocaleSpan[0-16]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p13 node p13-end | android.view.View | desc="p13 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p14 start
+p14 node  | android.view.View | desc="Before p14" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p14 node  | android.view.View | desc="2525, Code" descSpans={TtsSpan[0-4]android.type.verbatim,LocaleSpan[0-4]en-US,LocaleSpan[6-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p14 node p14-end | android.view.View | desc="p14 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p15 start
+p15 node  | android.view.View | desc="Before p15" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p15 node  | android.view.View | desc="Code, Ends in 2525" descSpans={LocaleSpan[0-4]en-US,TtsSpan[14-18]android.type.verbatim,LocaleSpan[6-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p15 node p15-end | android.view.View | desc="p15 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p16 start
+p16 node  | android.view.View | desc="Before p16" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p16 node  | android.view.View | desc="" descSpans={} text="Your code is 2525." textSpans={TtsSpan[13-17]android.type.verbatim,LocaleSpan[0-18]en-US} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,32]
+p16 node p16-end | android.view.View | desc="p16 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p17 start
+p17 node  | android.view.View | desc="Before p17" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p17 node  | android.widget.EditText | desc="" descSpans={} text="2525" textSpans={TtsSpan[0-4]android.type.verbatim,LocaleSpan[0-4]en-US} hint="Code" hintSpans={LocaleSpan[0-4]en-US} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p17 node p17-end | android.view.View | desc="p17 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p18 start
+p18 node  | android.view.View | desc="Before p18" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p18 node  | android.widget.Button | desc="Send" descSpans={LocaleSpan[0-4]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p18 node  | android.view.View | desc="Your code is ." descSpans={LocaleSpan[0-14]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p18 node p18-end | android.view.View | desc="p18 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p19 start
+p19 node  | android.view.View | desc="Before p19" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p19 node  | android.widget.Button | desc="Announce" descSpans={LocaleSpan[0-8]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p19 node p19-end | android.view.View | desc="p19 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p20 start
+p20 node  | android.view.View | desc="Before p20" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p20 node  | android.view.View | desc="Ticket" descSpans={LocaleSpan[0-6]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="Code 2525" tooltipSpans={(no spans)} focusable=true [a11yfocus]
+p20 node p20-end | android.view.View | desc="p20 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p21 start
+p21 node  | android.view.View | desc="Before p21" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p21 node  | android.view.View | desc="Code É😀ß end." descSpans={TtsSpan[5-9]android.type.verbatim,LocaleSpan[0-14]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p21 node p21-end | android.view.View | desc="p21 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p22 start
+p22 node  | android.view.View | desc="Before p22" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p22 node  | android.view.View | desc="הקוד הוא 2525." descSpans={TtsSpan[9-13]android.type.verbatim,LocaleSpan[0-14]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p22 node p22-end | android.view.View | desc="p22 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p23 start
+p23 node  | android.view.View | desc="Before p23" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p23 node  | android.view.View | desc="名前は山田です" descSpans={TtsSpan[3-5]android.type.verbatim,LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p23 node p23-end | android.view.View | desc="p23 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p24 start
+p24 node  | android.view.View | desc="Before p24" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p24 node  | android.view.View | desc="The code is TGV." descSpans={TtsSpan[12-15]android.type.verbatim,LocaleSpan[12-15]fr,LocaleSpan[0-16]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p24 node p24-end | android.view.View | desc="p24 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p25 start
+p25 node  | android.view.View | desc="Before p25" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p25 node  | android.view.View | desc="Your code is ." descSpans={LocaleSpan[0-14]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p25 node p25-end | android.view.View | desc="p25 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p26 start
+p26 node  | android.view.View | desc="Before p26" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p26 node  | android.view.View | desc="Base workshop" descSpans={LocaleSpan[0-13]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p26 node p26-end | android.view.View | desc="p26 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p27 start
+p27 node  | android.view.View | desc="Before p27" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p27 node  | android.view.View | desc="Bass workshop" descSpans={LocaleSpan[0-13]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p27 node p27-end | android.view.View | desc="p27 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p28 start
+p28 node  | android.view.View | desc="Before p28" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p28 node  | android.view.View | desc="Bass (pronounced “base”) workshop" descSpans={LocaleSpan[0-33]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p28 node p28-end | android.view.View | desc="p28 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p29 start
+p29 node  | android.view.View | desc="Before p29" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p29 node  | android.view.View | desc="Code \nGOOG" descSpans={TtsSpan[0-5]android.type.verbatim,LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p29 node p29-end | android.view.View | desc="p29 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p30 start
+p30 node  | android.view.View | desc="Before p30" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p30 node  | android.view.View | desc="" descSpans={} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=false [a11yfocus]
+p30 node  | android.view.View | desc="Use " descSpans={LocaleSpan[0-4]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p30 node  | android.widget.Button | desc="KX7Q" descSpans={TtsSpan[0-4]android.type.verbatim,LocaleSpan[0-4]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p30 node  | android.view.View | desc=" at the door." descSpans={LocaleSpan[0-13]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p30 node p30-end | android.view.View | desc="p30 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p31 start
+p31 node  | android.view.View | desc="Before p31" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p31 node  | android.view.View | desc="Type name?.length;" descSpans={LocaleSpan[0-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p31 node p31-end | android.view.View | desc="p31 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p32 start
+p32 node  | android.view.View | desc="Before p32" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p32 node  | android.view.View | desc="Type name?.length;" descSpans={TtsSpan[5-18]android.type.verbatim,LocaleSpan[0-18]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p32 node p32-end | android.view.View | desc="p32 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p33 start
+p33 node  | android.view.View | desc="Before p33" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p33 node  | android.view.View | desc="Payment card" descSpans={LocaleSpan[0-12]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p33 node  | android.view.View | desc="Ending in 0001" descSpans={TtsSpan[10-14]android.type.verbatim,LocaleSpan[0-14]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p33 node p33-end | android.view.View | desc="p33 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p34 start
+p34 node  | android.view.View | desc="Before p34" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p34 node  | android.view.View | desc="Copy code 2525" descSpans={(no spans)} text="" textSpans={} hint="" hintSpans={} tooltip="Copy code 2525" tooltipSpans={(no spans)} focusable=false [a11yfocus]
+p34 node  | android.widget.Button | desc="" descSpans={} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus,click]
+p34 node p34-end | android.view.View | desc="p34 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+==== p35 start
+p35 node  | android.view.View | desc="Before p35" descSpans={LocaleSpan[0-10]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p35 node  | android.view.View | desc="Gate B12" descSpans={TtsSpan[5-8]android.type.verbatim,LocaleSpan[0-8]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
+p35 node p35-end | android.view.View | desc="p35 end" descSpans={LocaleSpan[0-7]en-US} text="" textSpans={} hint="" hintSpans={} tooltip="" tooltipSpans={} focusable=true [a11yfocus]
