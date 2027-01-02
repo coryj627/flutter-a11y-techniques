@@ -82,6 +82,22 @@ class B {}
       expect(result, contains('### `good-a`\n\n```dart\nclass A {}'));
     });
 
+    test('labels the code of a workaround, known by its slug, and only '
+        'that', () {
+      const source =
+          '// #region good-a\nclass A {}\n// #endregion\n'
+          '// #region workaround-b\nclass B {}\n// #endregion\n';
+      final result = sync('$startMarker\n$endMarker', source, path);
+      expect(
+        result,
+        contains(
+          '### `workaround-b`\n\n_${Workaround.firstSentence}_\n\n'
+          '```dart\nclass B {}',
+        ),
+      );
+      expect(result, contains('### `good-a`\n\n```dart\nclass A {}'));
+    });
+
     test('puts shared regions first, under one heading', () {
       const source =
           '// #region good-a\nclass A {}\n// #endregion\n'

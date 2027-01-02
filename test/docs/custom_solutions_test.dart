@@ -61,6 +61,17 @@ void main() {
       }
     });
 
+    test('reads a row for a bad example or a workaround, so that the check '
+        'below can refuse it', () {
+      const source =
+          '## C01 Button\n\n| `bad-a` | a | custom |\n'
+          '| `workaround-a` | a | custom |\n';
+      expect(
+        [for (final r in parseRegister(source)['C01']!) r.slug],
+        ['bad-a', 'workaround-a'],
+      );
+    });
+
     test('compares rows without their link targets', () {
       expect(
         withoutLinkTargets('| [FL-002](../flutter-limitations.md#fl-002) |'),

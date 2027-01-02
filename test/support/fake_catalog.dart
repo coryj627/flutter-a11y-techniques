@@ -7,6 +7,9 @@ const fakeCustomSolution =
     'A button put together by hand for the shell tests, with no real-world '
     'example.';
 
+/// The gap that the fake catalog's `workaround-html` fills.
+const fakeGap = 'Flutter has no role for a fake button.';
+
 /// A stand-in catalog so the shell can be tested before real techniques exist.
 TechniqueRegistry fakeRegistry() => TechniqueRegistry([
   Technique(
@@ -53,6 +56,15 @@ TechniqueRegistry fakeRegistry() => TechniqueRegistry([
         variant: ExampleVariant.material,
         defect: 'It is broken.',
         builder: (_) => const Text('Not a button'),
+      ),
+      // Stands in for embedded HTML, which a widget test cannot build: where
+      // the tests run, HtmlElementView throws.
+      TechniqueExample.workaround(
+        slug: 'workaround-html',
+        title: 'Embedded button',
+        variant: ExampleVariant.widgets,
+        gap: fakeGap,
+        builder: (_) => const Text('Embedded HTML'),
       ),
     ],
   ),

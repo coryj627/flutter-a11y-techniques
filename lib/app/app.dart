@@ -131,7 +131,11 @@ class _A11yTechniquesAppState extends State<A11yTechniquesApp> {
         if (technique == null || example == null) {
           return const NotFoundScreen();
         }
-        return ExampleScreen(technique: technique, example: example);
+        return ExampleScreen(
+          technique: technique,
+          example: example,
+          platform: platform,
+        );
       case NotFoundRoute():
         return const NotFoundScreen();
     }

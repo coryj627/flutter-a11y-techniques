@@ -81,10 +81,8 @@ pushing. S01 failed CI here: the tests had passed against a stale build.
 ## Examples
 
 - **Slugs** start with `good-` or `bad-` and are stable; they are routes and
-  test locators. A workaround (D32) is a third kind and will start with
-  `workaround-`; the catalog model, app, Widgetbook, and doc tests do not
-  support that kind yet, and it must be added before the first one is
-  written.
+  test locators. A workaround (D32) is a third kind and starts with
+  `workaround-`; see "Workarounds" below.
 - **Good examples use SDK APIs only**, and every mechanism traces to a source
   in the spec.
 - **Do not invent a mechanism or a solution.** Flutter's own widget for the
@@ -119,6 +117,35 @@ pushing. S01 failed CI here: the tests had passed against a stale build.
   workaround has no defect to demonstrate; it is kept only if the tests show
   it does what it claims, and is otherwise recorded in the entry as tried
   and why it failed.
+
+## Workarounds
+
+A workaround is native HTML embedded with `HtmlElementView` in a limitation
+entry (D32): `TechniqueExample.workaround`, with a `gap:`, one sentence on
+what Flutter has not added. The app and the Widgetbook list it last, call it
+neither good nor bad, and show `Workaround.label` and the gap before it.
+
+- **Only for HTML that is read, not operated**, such as `del`, `blockquote`,
+  `math` or `meter`. The keyboard does not reach embedded HTML
+  ([FL-070](flutter-limitations.md#fl-070)); for a grid, a tree or a splitter
+  the entry says that it was tried and why it fails. The measurements are in
+  [the probe](evidence/probes/html-view/README.md).
+- Put `ExcludeFocus` round the view, or Tab stops on an empty element. Size
+  the text in `rem` and set its colour for light and dark: the HTML follows
+  neither by itself. Give the view room for 200% text.
+- **It runs on the web only.** `HtmlElementView` throws on Android and iOS, so
+  there the example is listed and labelled as on the web, its builder is not
+  called, and its page says that there is nothing to try
+  (`Workaround.notOnThisPlatform`). The same happens in a widget test, unless
+  the app is pumped with `platform: AppPlatform.web`, and then the view
+  throws: an L1 test covers the label and the line, and Playwright the HTML.
+- `dart:js_interop`, needed to fill the element, does not compile for
+  Android, iOS or `flutter test`, so it needs a conditional import. Where that
+  code goes, so that the doc still shows all the code an example runs, is to
+  be settled with the first workaround.
+- The technique's web status is a limitation, its doc has a "## Workarounds"
+  section with the label's first sentence and a row for each, and the register
+  of custom solutions does not list it. `flutter test` checks all four.
 
 ## Locators
 

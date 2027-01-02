@@ -20,6 +20,9 @@ behind each one is in [the technique guide](technique-guide.md).
       [custom-solutions.md](custom-solutions.md); a hand-built one that is
       kept has `customSolution:`, the note near the top of the doc and the
       label on its row, and the "Custom solutions" section in the spec
+- [ ] A workaround (D32) is only in an entry that is a limitation on the web,
+      holds HTML that is read and not operated, and passes the same tests as
+      an example; its doc has a "Workarounds" section
 - [ ] Each good example works on every platform that could be checked
 - [ ] Each bad example has one defect, stated as what the user experiences
 - [ ] Material, Cupertino, and widgets-layer variants are covered, or the spec
