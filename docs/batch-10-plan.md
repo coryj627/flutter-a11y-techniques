@@ -27,7 +27,7 @@ entry is still probed before anything is asserted, and a measurement wins.
 | G9 | S18: iOS to verify | S16 measured that VoiceOver takes a marked part out of its sentence, not whether it sounds different ([FL-020](flutter-limitations.md#fl-020)). 3.1.6 is AAA | Say what was heard in words only. If the sound cannot be captured, iOS is "not verified" |
 | G10 | C24's nearest control is slider semantics; C25's is a progress role | The rule since 2026-11-21 is Flutter's own widget first. C26 measured the default progress value ([FL-027](flutter-limitations.md#fl-027)) | C24 uses `Slider`, C25 `LinearProgressIndicator` |
 | G11 | A limitation entry is "a short doc" | Limitation on all three platforms is common by now (C14, F12 to F17), and each of those has good and bad examples and the full evidence. TEC-4 and the checklist make no exception | The doc may be short. The checklist applies in full |
-| G12 | No limits on CI | The iPhone shards took 83 to 117 minutes of 140 on 2026-12-31, the slowest Android shard 50 of 85, with 75 classes | Seven more classes should fit. Add a shard to each before the 18 entries: at 100 classes the iPhone ones would pass 140 |
+| G12 | No limits on CI | The iPhone shards took 83 to 117 minutes of 140 on 2026-12-31, the slowest Android shard 50 of 85, with 75 classes | Seven more classes should fit. Add a shard to each before the 18 entries: at 100 classes the iPhone ones would pass 140 (done, section 4) |
 | G13 | Nothing on the merge rule | Codoki's "Safe to merge" is needed again from 2027-01-01 | `parallel-work.md` corrected |
 | G14 | Nothing on test tools | Wave 8 left shared web VoiceOver listeners, a rule against one-read focus checks on Android, and a `defer` for VoiceOver on iOS | New tests use those, and are not copied from techniques older than wave 8 |
 
@@ -108,7 +108,12 @@ statuses, the full device and transcript run on `main`, and the epic.
 
 - Each "limitation" platform status of the seven techniques, before its
   merge (rule 2). The eighteen entries were settled by D7 and D30 to D32.
-- One more shard for iPhone and for Android before stage C (G12). GitHub
-  runs at most five macOS jobs at once here, so with five iPhone shards
-  only one pull request at a time gets its iPhone tests. Moving CI to
-  Namespace (issue 194) is the other way out.
+
+Settled on 2027-01-02:
+
+- One more shard for iPhone and for Android (G12), and not a move to
+  Namespace (issue 194). GitHub runs at most five macOS jobs at once here,
+  so the iPhone shards of one pull request can take them all, and the next
+  one's wait for whichever end first.
+- I05's good examples keep each row's own buttons within the screen
+  reader's reach, beside the row's actions.
