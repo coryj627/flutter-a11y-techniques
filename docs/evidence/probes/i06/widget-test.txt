@@ -1,0 +1,27 @@
+I06PROBE p10 start: tree [resume, hold while off]; sent in this update "Control p10" [0, 1] {0: resume (overrides 1), 1: hold while off (overrides 2)}
+I06PROBE p10 tap: tree [pause, hold while on]; sent in this update nothing for the node {}
+I06PROBE p10 tap again: tree [resume, hold while off]; sent in this update nothing for the node {}
+I06PROBE p11 start: tree [resume, hold while off]; sent in this update "Control p11" [0, 1] {0: resume (overrides 1), 1: hold while off (overrides 2)}
+I06PROBE p11 tap: tree [pause, hold while on]; sent in this update nothing for the node {}
+I06PROBE p11 tap again: tree [resume, hold while off]; sent in this update nothing for the node {}
+I06PROBE p12 start: tree [resume, hold while off]; sent in this update "Control p12\nPaused" [0, 1] {0: resume (overrides 1), 1: hold while off (overrides 2)}
+I06PROBE p12 tap: tree [pause, hold while on]; sent in this update "Control p12\nRunning" [2, 3] {2: pause (overrides 1), 3: hold while on (overrides 2)}
+I06PROBE p12 tap again: tree [resume, hold while off]; sent in this update "Control p12\nPaused" [0, 1] {0: resume (overrides 1), 1: hold while off (overrides 2)}
+I06PROBE p13 start: tree [resume]; sent in this update "Control p13" [0] {0: resume (overrides 1)}
+I06PROBE p13 tap: tree [pause]; sent in this update "Control p13" [1] {1: pause (overrides 1)}
+I06PROBE p13 tap again: tree [resume]; sent in this update "Control p13" [0] {0: resume (overrides 1)}
+I06PROBE p14 start: tree [resume, hold while off]; sent in this update "Control p14\nPaused" [0, 1] {0: resume (overrides 1), 1: hold while off (overrides 2)}
+I06PROBE p14 tap: tree []; sent in this update "Control p14\nRunning" [] {}
+I06PROBE p14 tap again: tree [resume, hold while off]; sent in this update "Control p14\nPaused" [0, 1] {0: resume (overrides 1), 1: hold while off (overrides 2)}
+I06PROBE p22 start: tree [show details]; sent in this update "Control p22" [0] {0: show details (overrides 1)}
+I06PROBE p22 tap: tree [show details]; sent in this update nothing for the node {}
+I06PROBE p22 tap again: tree [show details]; sent in this update nothing for the node {}
+I06PROBE p25 start: tree [Expand]; sent in this update "Control p25, hidden" [0] {0: Expand (overrides 1)}
+I06PROBE p25 tap: tree [Collapse]; sent in this update "Control p25, shown" [1] {1: Collapse (overrides 1)}
+I06PROBE p25 tap again: tree [Expand]; sent in this update "Control p25, hidden" [0] {0: Expand (overrides 1)}
+
+probe_ids_test.dart.txt: the node that acts (its id, its text, the ids of its labels) with its labels, with one or both taken away, and with them again
+I06IDS merged=false keepsTap=false | 4 T Paused [0, 1] | 5 T Running [] | 4 T Paused [0, 1]
+I06IDS merged=false keepsTap=true | 4 T Paused [0, 1] | 4 T Running [0] | 4 T Paused [0, 1]
+I06IDS merged=true keepsTap=false | 4 T Paused [0, 1] | 4 T Running [] | 4 T Paused [0, 1]
+I06IDS merged=true keepsTap=true | 4 T Paused [0, 1] | 4 T Running [0] | 4 T Paused [0, 1]

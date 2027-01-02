@@ -152,7 +152,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-266](#fl-266) | On the web `controlsNodes` becomes `aria-controls` only if the controlled node is there when `controlsNodes` is set | Web | Confirmed |
 | [FL-267](#fl-267) | `ExpansionPanelList`'s expand buttons are named "Expand" or "Collapse" whatever their panel, and have no expanded state; an `ExpandIcon` on its own has no state in any words | All | Observed (`ExpansionPanelList`); Confirmed (`ExpandIcon` on its own, C06) |
 | [FL-269](#fl-269) | A `Card` left at its default joins all its text into one node, and a heading in it makes all of that one heading | All | Confirmed |
-| [FL-280](#fl-280) | On Android an `ExpandIcon` merged with its label keeps the click label "Expand" once it is open | Android | Confirmed; cause not found |
+| [FL-280](#fl-280) | On Android a tap or long press label that changes with nothing else on its node is never sent: an `ExpandIcon` keeps the click label "Expand" once it is open | Android | Confirmed |
 | [FL-290](#fl-290) | A SnackBar's time limit is the app's alone: a screen reader, Android's accessibility timeout, a pointer resting on it, and keyboard focus on its action do not change it | All | Confirmed |
 | [FL-291](#fl-291) | Escape closes no SnackBar or MaterialBanner; Back pops the screen under it, and the message stays on the screen before | All (Escape: Android and the web, and widget tests; not sent on iOS) | Confirmed |
 | [FL-292](#fl-292) | When a SnackBar times out with keyboard focus on its action, focus goes back to the button that showed it on Android and the web, but to no control in widget tests, and once to the page for a floating one on the web | Android, Web, widget tests (iOS not measured) | Confirmed |
@@ -356,6 +356,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-910](#fl-910) | No button, tile or `InkWell` has a parameter for the label of its tap or long press | All | Confirmed (source read) |
+| [FL-911](#fl-911) | iOS and the web have no label for a tap or a long press: `onTapHint` and `onLongPressHint` are ignored there | iOS, Web | Confirmed on the web; iOS source read, not measured |
+| [FL-912](#fl-912) | On Android a tap or long press label that is taken away stays on the control | Android | Confirmed |
 
 ---
 
@@ -2123,6 +2126,17 @@ yet), **Fixed in x.y** (verified on that version).
   read the outer node's tooltip and then "Button"; VoiceOver on iOS passed
   over the outer node ([FL-252](#fl-252)). Inside `MergeSemantics` the
   tooltip joins the button (t03, t05, t06; C12 `good-description`).
+- Also seen in I06 (2027-01-02), the same mechanism for the labels of a tap
+  and a long press: `Semantics(onTapHint:)` round a `FilledButton`, a
+  `SwitchListTile` or a `Card` stays on a node that has no action, so
+  Android never uses it, and the control's click action has no label
+  (`docs/evidence/probes/i06`, fixtures p02, p23, p28; I06
+  `bad-label-lost`, in the widget, Android and TalkBack tests). In a
+  `MergeSemantics` it reaches the button (p01). It reaches a `ListTile`, an
+  `InkWell`, a `CupertinoButton` and a `CupertinoListTile` with no merge
+  (p03, p05, p07, p08). The framework's own `ExpandIcon` is caught by it
+  too: it puts its "Expand" round an `IconButton`, and alone, in no merge,
+  the button has no click label (p26).
 - Upstream issue: not searched yet (D25). The container is deliberate; a
   `hint` (or `semanticHint`) parameter on the buttons has not been added.
 
@@ -5220,37 +5234,48 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-280
 
-**On Android an `ExpandIcon` merged with its label keeps the click label "Expand" once it is open.**
+**On Android a tap or long press label that changes with nothing else on its node is never sent: an `ExpandIcon` keeps the click label "Expand" once it is open.**
 
-- Status: Confirmed, Flutter 3.47.5, Android 17 (emulator); cause not
-  found. Found in the C06 probe (fixture d03, `android-tree.txt` and
-  `android-talkback.md`) and asserted by C06 `bad-expand-icon` in the
-  Android tests (`badExpandIconHasNoStateInAnyWords`, which reads the
-  label for two seconds after the click has opened it) and heard in its
-  TalkBack transcript. Not measured below Android 17. Framework source
-  read: `material/expand_icon.dart` sets `onTapHint` to "Expand" or
-  "Collapse" (`collapsedIconTapHint`, `expandedIconTapHint`) from
-  `isExpanded` on every build.
-- What happens: `ExpandIcon` beside a `Text` in a `MergeSemantics`, as its
-  documentation says: closed, the merged `Button` "Details" has the click
-  label "Expand"; once its click has opened the panel, the click label is
-  still "Expand", and TalkBack says "Details / Button / Double-tap to
-  Expand" with the panel open. In the widget tests the same node's tap
-  hint changes to "Collapse" and back (`probe_d03_test.txt`, and C06's
-  widget test), so the framework's semantics change and Android's node
-  does not show it; where it is lost was not found. `ExpansionTile`'s
-  click label, also set with `onTapHint` but on a node that is not merged
-  into a parent (source read), does change on the same device ("Expand for
-  more details", then "Collapse").
-- WCAG: not counted by itself: the example has no state at all
-  ([FL-267](#fl-267)), which fails 4.1.2 whatever its click label says. A
-  label that says what a double tap does, and says the wrong thing once
-  open, adds to that.
-- Workaround: none found with `ExpandIcon`'s own parameters. Not tried:
-  leaving out the `MergeSemantics` (the button then has no name, as the
-  documentation warns).
-- How to read this entry: Flutter has not passed a changed tap hint on a
-  merged node to Android yet, in this case.
+- Status: Confirmed, Flutter 3.47.5, Android 17 (emulator). Found in the
+  C06 probe with `ExpandIcon` (fixture d03, `android-tree.txt` and
+  `android-talkback.md`); the cause was found in I06 (2027-01-02, framework
+  source and `docs/evidence/probes/i06/`). Asserted by I06
+  `bad-stale-label` in the widget tests (what is sent to the engine), the
+  Android tests (`badStaleLabel_theLabelStaysResumeDownloadsWithDownloadsRunning`)
+  and its TalkBack transcript, and by C06 `bad-expand-icon` in the same
+  layers. Not measured below Android 17.
+- What happens: `Semantics(onTapHint:)` or `onLongPressHint:` is given a new
+  text, and the tree the framework holds has it, so a widget test that reads
+  `getSemanticsData()` sees it change. The engine is not told: the Android
+  node keeps the label it had, and TalkBack goes on saying it. In I06's
+  example downloads are running, TalkBack says "Double-tap to resume
+  downloads", and the double tap pauses them.
+- Cause (source read, `semantics/semantics.dart`): a node is sent when
+  `SemanticsNode._isDifferentFromCurrentSemanticAnnotation` finds a
+  difference, and that method compares the label, the value, the flags, the
+  actions and more, but not `hintOverrides`, which holds the two labels. It
+  is not the merge, as this entry first supposed: a `ListTile` that is merged
+  with nothing does the same (probe p11), as does a `FilledButton` inside a
+  `MergeSemantics` (p10).
+- When it is sent: with the next change of anything else on the node, or on
+  a node merged into it. Measured: the text of the row (p12), a `toggled`
+  state (p13), and in a widget test keyboard focus coming to it.
+  Taking both labels away is sent too when the text changes with it (p14).
+  `ExpansionTile`'s label follows its state because its `expanded` flag
+  changes in the same frame.
+- Who else: `ExpandIcon` sets "Expand" or "Collapse" from `isExpanded` and
+  nothing else on its node changes, so merged with its label as its
+  documentation says it still has the click label "Expand" with the panel
+  open, and TalkBack says "Details / Button / Double-tap to Expand".
+- WCAG: 4.1.2 is not failed by it alone, as what an action does is neither
+  name, role nor value. It tells the user the wrong thing all the same.
+- Workaround: change the control's name, value or state in the same frame as
+  the label. That is right in itself: a control whose action depends on a
+  state should say the state (I06 `good-state`, `good-long-press`). An
+  `ExpandIcon` merged with a text that changes too has the right label
+  (p25).
+- How to read this entry: a widget test that finds the new label on the node
+  does not show that Android has it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-290
@@ -14286,5 +14311,91 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-910
+
+**No button, tile or `InkWell` has a parameter for the label of its tap or long press.**
+
+- Status: Confirmed, Flutter 3.47.5 (source read). Found in I06
+  (2027-01-02).
+- What happens: TalkBack says "Double-tap to activate" for any control, and
+  an app can give its own words for what comes after "to". Compose has a
+  parameter for them on `clickable` (`onClickLabel`), though not on its
+  Material buttons. In Flutter neither the widgets of a tap (`InkWell`,
+  `ListTile`, `FilledButton` and the other `ButtonStyleButton`s,
+  `IconButton`, `CupertinoButton`, `CupertinoListTile`) nor those with a
+  long press as well have one. The words are given with
+  `Semantics(onTapHint:, onLongPressHint:)` round the widget.
+- The exceptions set words of their own: `ExpansionTile` ("Expand for more
+  details", "Collapse"), `CupertinoExpansionTile`, `ExpandIcon` and
+  `ExpansionPanelList` ("Expand", "Collapse"), and `ModalBarrier`
+  (`semanticsOnTapHint`). Labels put round an `ExpansionTile` do not replace
+  its own (probe p21); round an `ExpandIcon` they do (p22).
+- Why it matters: the developer has to know of two `Semantics` properties
+  whose names say "hint", and has to put a `MergeSemantics` round some
+  widgets and not round others ([FL-040](#fl-040)). Nothing warns when the
+  label is lost.
+- Workaround: I06's good examples:
+  `MergeSemantics(child: Semantics(onTapHint: ..., child: FilledButton(...)))`.
+  With the merge it works for every widget named here.
+- WCAG: none by itself; the default words are true.
+- Upstream issue: not searched yet (D25).
+
+## FL-911
+
+**iOS and the web have no label for a tap or a long press: `onTapHint` and `onLongPressHint` are ignored there.**
+
+- Status: the web confirmed, Flutter 3.47.5, Chromium
+  (`docs/evidence/probes/i06/web.txt`, `web_tests/i06_action_labels.spec.js`).
+  iOS by source read only: I06's iOS tests are written and have not been run
+  (2027-01-02). S15's probe on iOS, a button with an `onTapHint` and nothing
+  else, was read by VoiceOver with no hint.
+- What happens on iOS: the documentation of `SemanticsHintOverrides` says
+  the values are always ignored there. The engine skips them
+  (`accessibility_bridge.mm`: iOS does not support overriding standard
+  actions), and UIKit has no label for an element's activation. VoiceOver
+  says what a control does only in a hint.
+- What happens on the web: nothing of either text is in the page, in no
+  element and no attribute, and the web engine does not read them. ARIA has
+  no label for an action either. A long press is not in the page at all: no
+  element says that it can be held.
+- What the user gets: the control's name and role. What a tap does has to be
+  in the name or in a hint, and what a long press does is not said at all.
+- Workaround: none for the label itself. The closest is `Semantics(hint:)`
+  ([S15](techniques/S15.md)), a hint on iOS and a description on the web. On
+  Android the same hint is read with the name, so a control with a hint and a
+  label would say what it does twice. What a long press does needs a control of
+  its own there, as I06 `good-long-press` has.
+- WCAG: none by itself. A long press with no other way to do the same fails
+  2.1.1, since the keyboard has none.
+- Upstream issue: none to report: the platforms have no such thing.
+
+## FL-912
+
+**On Android a tap or long press label that is taken away stays on the control.**
+
+- Status: Confirmed, Flutter 3.47.5, Android 17 (emulator), in the I06 probe
+  (2027-01-02, `docs/evidence/probes/i06/android-taken.txt`, fixtures p30 and
+  p31). No technique's test asserts it. Not measured below Android 17.
+- What happens: a control has `onLongPressHint: 'hold while off'`, and a
+  rebuild gives it null. The node is sent, since its text changed with it,
+  and its new text is there; its long-click action still has the label "hold
+  while off". The same with both labels taken away while a `toggled` state
+  changes (p31).
+- Cause (source read, the Android engine's `AccessibilityBridge.java`): when
+  a node is updated, `onTapOverride` and `onLongPressOverride` are set from
+  the labels that came, and nothing sets them back to null when none came.
+- Where it does not happen: both labels of a `ListTile` outside a
+  `MergeSemantics` were taken away and were gone (p14). There the framework
+  made a new node (the id changes, `widget-test.txt`), because the
+  `Semantics` with neither label adds nothing to the tree.
+- How it differs from [FL-280](#fl-280): there the node is not sent at all;
+  here it is sent and the engine keeps the old label.
+- Workaround: never take a label away from a control that keeps its action;
+  give the next one, as I06 `good-state` does. An action that goes takes its
+  label with it: a label is used only where the action is (source read, and
+  p16: a label with no action adds none).
+- WCAG: none by itself, as FL-280.
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

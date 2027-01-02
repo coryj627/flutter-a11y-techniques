@@ -1,0 +1,13 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+p14 start: android.widget.Button desc="Control p14\nPaused" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 0, holds: 0
+p14 click performed=true: android.widget.Button desc="Control p14\nRunning" tooltip="" click=no label long=no label; nodes=10; taps: 1, holds: 0
+p14 hold performed=true: android.widget.Button desc="Control p14\nRunning" tooltip="" click=no label long=no label; nodes=10; taps: 1, holds: 1
+p14 click2 performed=true: android.widget.Button desc="Control p14\nPaused" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 2, holds: 1
+p30 start: android.widget.Button desc="Control p30\nPaused" tooltip="" click="open message" long="hold while off"; nodes=10; taps: 0, holds: 0
+p30 click performed=true: android.widget.Button desc="Control p30\nRunning" tooltip="" click="open message" long="hold while off"; nodes=10; taps: 1, holds: 0
+p30 hold performed=true: android.widget.Button desc="Control p30\nRunning" tooltip="" click="open message" long="hold while off"; nodes=10; taps: 1, holds: 1
+p30 click2 performed=true: android.widget.Button desc="Control p30\nPaused" tooltip="" click="open message" long="hold while off"; nodes=10; taps: 2, holds: 1
+p31 start: android.widget.Switch desc="Control p31" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 0, holds: 0
+p31 click performed=true: android.widget.Switch desc="Control p31" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 1, holds: 0
+p31 hold performed=true: android.widget.Switch desc="Control p31" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 1, holds: 1
+p31 click2 performed=true: android.widget.Switch desc="Control p31" tooltip="" click="resume" long="hold while off"; nodes=10; taps: 2, holds: 1

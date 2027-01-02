@@ -1,0 +1,326 @@
+// I06 probe (throwaway, not committed; kept as
+// docs/evidence/probes/i06/probe.dart.txt): where a label for the tap and
+// the long-press action goes, and when it is lost or out of date.
+//
+// One fixture per route, `/p01` and on. Each has one control, identified
+// "pNN-control" (by a TestId-like merge only where the fixture says
+// "merged"; elsewhere the tests find it by its name "Control pNN"), and a
+// line "pNN taps: N, holds: N".
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+typedef Build = Widget Function(_FixtureState s);
+
+Widget hints(
+  Widget child, {
+  String? tap = 'open message',
+  String? hold = 'select message',
+}) => Semantics(onTapHint: tap, onLongPressHint: hold, child: child);
+
+final Map<String, (String, Build)> fixtures = {
+  'p01': (
+    'FilledButton, labels round it, merged',
+    (s) => MergeSemantics(child: hints(s.filled())),
+  ),
+  'p02': (
+    'FilledButton, labels round it, not merged',
+    (s) => hints(s.filled()),
+  ),
+  'p03': ('ListTile, labels round it, not merged', (s) => hints(s.tile())),
+  'p04': (
+    'ListTile, labels round it, merged',
+    (s) => MergeSemantics(child: hints(s.tile())),
+  ),
+  'p05': ('InkWell, labels round it, not merged', (s) => hints(s.ink())),
+  'p06': (
+    'InkWell, labels round it, merged',
+    (s) => MergeSemantics(child: hints(s.ink())),
+  ),
+  'p07': (
+    'CupertinoButton, labels round it, not merged',
+    (s) => hints(s.cupertino()),
+  ),
+  'p08': (
+    'CupertinoListTile, tap label round it, not merged',
+    (s) =>
+        hints(CupertinoListTile(title: Text(s.name), onTap: s.tap), hold: null),
+  ),
+  'p09': (
+    'IconButton with a tooltip, labels round it, merged',
+    (s) => MergeSemantics(
+      child: hints(
+        IconButton(
+          tooltip: s.name,
+          onPressed: s.tap,
+          onLongPress: s.hold,
+          icon: const Icon(Icons.star),
+        ),
+      ),
+    ),
+  ),
+  'p10': (
+    'FilledButton merged; only the labels change',
+    (s) => MergeSemantics(
+      child: hints(
+        s.filled(),
+        tap: s.on ? 'pause' : 'resume',
+        hold: s.on ? 'hold while on' : 'hold while off',
+      ),
+    ),
+  ),
+  'p11': (
+    'ListTile not merged; only the labels change',
+    (s) => hints(
+      s.tile(),
+      tap: s.on ? 'pause' : 'resume',
+      hold: s.on ? 'hold while on' : 'hold while off',
+    ),
+  ),
+  'p12': (
+    'ListTile not merged; the subtitle changes too',
+    (s) => hints(
+      s.tile(subtitle: s.on ? 'Running' : 'Paused'),
+      tap: s.on ? 'pause' : 'resume',
+      hold: s.on ? 'hold while on' : 'hold while off',
+    ),
+  ),
+  'p13': (
+    'FilledButton merged; a toggled state changes too',
+    (s) => MergeSemantics(
+      child: Semantics(
+        toggled: s.on,
+        child: hints(s.filled(), tap: s.on ? 'pause' : 'resume', hold: null),
+      ),
+    ),
+  ),
+  'p14': (
+    'ListTile not merged; the labels are taken away when on, the subtitle changes too',
+    (s) => hints(
+      s.tile(subtitle: s.on ? 'Running' : 'Paused'),
+      tap: s.on ? null : 'resume',
+      hold: s.on ? null : 'hold while off',
+    ),
+  ),
+  'p15': (
+    'Text with labels and no action',
+    (s) => MergeSemantics(child: hints(Text(s.name))),
+  ),
+  'p16': (
+    'FilledButton with onPressed only and both labels, merged',
+    (s) => MergeSemantics(
+      child: hints(FilledButton(onPressed: s.tap, child: Text(s.name))),
+    ),
+  ),
+  'p17': (
+    'Disabled FilledButton with both labels, merged',
+    (s) => MergeSemantics(
+      child: hints(FilledButton(onPressed: null, child: Text(s.name))),
+    ),
+  ),
+  'p18': (
+    'ListTile; labels that name the gesture',
+    (s) => hints(
+      s.tile(),
+      tap: 'double-tap to open message',
+      hold: 'double-tap and hold to select message',
+    ),
+  ),
+  'p19': (
+    'ListTile; labels that are sentences',
+    (s) => hints(
+      s.tile(),
+      tap: 'Opens the message.',
+      hold: 'Selects the message.',
+    ),
+  ),
+  'p20': ('ListTile; no labels (control)', (s) => s.tile()),
+  'p21': (
+    'ExpansionTile with another tap label round it',
+    (s) => hints(
+      ExpansionTile(title: Text(s.name), children: const [Text('Body')]),
+      tap: 'show details',
+      hold: null,
+    ),
+  ),
+  'p22': (
+    'ExpandIcon merged with its text, another tap label outside',
+    (s) => MergeSemantics(
+      child: hints(
+        Row(
+          children: [
+            Text(s.name),
+            ExpandIcon(isExpanded: s.on, onPressed: (_) => s.tap()),
+          ],
+        ),
+        tap: 'show details',
+        hold: null,
+      ),
+    ),
+  ),
+  'p23': (
+    'SwitchListTile with a tap label',
+    (s) => hints(
+      SwitchListTile(
+        title: Text(s.name),
+        value: s.on,
+        onChanged: (_) => s.tap(),
+      ),
+      tap: 'change Wi-Fi',
+      hold: null,
+    ),
+  ),
+  'p24': (
+    'Semantics(button, onTap, onLongPress) with labels on the one node',
+    (s) => Semantics(
+      button: true,
+      onTap: s.tap,
+      onLongPress: s.hold,
+      onTapHint: 'open message',
+      onLongPressHint: 'select message',
+      child: Text(s.name),
+    ),
+  ),
+  'p25': (
+    'ExpandIcon merged with its text, in which the text changes too',
+    (s) => MergeSemantics(
+      child: Row(
+        children: [
+          Text('${s.name}, ${s.on ? 'shown' : 'hidden'}'),
+          ExpandIcon(isExpanded: s.on, onPressed: (_) => s.tap()),
+        ],
+      ),
+    ),
+  ),
+  'p26': (
+    'ExpandIcon, not merged, with no name',
+    (s) => ExpandIcon(isExpanded: s.on, onPressed: (_) => s.tap()),
+  ),
+  'p27': (
+    'ListTile; a label in capitals as the docs sample writes it',
+    (s) =>
+        hints(s.tile(), tap: 'Open this message', hold: 'Select this message'),
+  ),
+  'p28': (
+    'Card with InkWell, labels outside the Card',
+    (s) => hints(Card(child: s.ink())),
+  ),
+  'p29': (
+    'PopupMenuButton with a tap label, merged',
+    (s) => MergeSemantics(
+      child: hints(
+        PopupMenuButton<int>(
+          tooltip: s.name,
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 1, child: Text('One')),
+          ],
+        ),
+        tap: 'show menu',
+        hold: null,
+      ),
+    ),
+  ),
+  'p30': (
+    'ListTile; only the hold label is taken away when on, the subtitle changes too',
+    (s) => hints(
+      s.tile(subtitle: s.on ? 'Running' : 'Paused'),
+      hold: s.on ? null : 'hold while off',
+    ),
+  ),
+  'p31': (
+    'FilledButton merged; both labels are taken away when on, a toggled state changes too',
+    (s) => MergeSemantics(
+      child: Semantics(
+        toggled: s.on,
+        child: hints(
+          s.filled(),
+          tap: s.on ? null : 'resume',
+          hold: s.on ? null : 'hold while off',
+        ),
+      ),
+    ),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(name)],
+    onGenerateRoute: (settings) => _route(settings.name ?? '/'),
+  );
+
+  Route<void> _route(String name) {
+    final id = name.replaceAll('/', '');
+    return MaterialPageRoute<void>(
+      builder: (_) => fixtures.containsKey(id)
+          ? Fixture(key: ValueKey(id), id: id)
+          : const Scaffold(body: Center(child: Text('No fixture'))),
+    );
+  }
+}
+
+class Fixture extends StatefulWidget {
+  const Fixture({super.key, required this.id});
+
+  final String id;
+
+  @override
+  State<Fixture> createState() => _FixtureState();
+}
+
+class _FixtureState extends State<Fixture> {
+  int taps = 0;
+  int holds = 0;
+
+  bool get on => taps.isOdd;
+  String get name => 'Control ${widget.id}';
+
+  void tap() => setState(() => taps++);
+  void hold() => setState(() => holds++);
+
+  Widget filled() =>
+      FilledButton(onPressed: tap, onLongPress: hold, child: Text(name));
+  Widget tile({String? subtitle}) => ListTile(
+    title: Text(name),
+    subtitle: subtitle == null ? null : Text(subtitle),
+    onTap: tap,
+    onLongPress: hold,
+  );
+  Widget ink() => InkWell(
+    onTap: tap,
+    onLongPress: hold,
+    child: Padding(padding: const EdgeInsets.all(16), child: Text(name)),
+  );
+  Widget cupertino() =>
+      CupertinoButton(onPressed: tap, onLongPress: hold, child: Text(name));
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              Material(child: fixtures[widget.id]!.$2(this)),
+              Semantics(
+                container: true,
+                identifier: '${widget.id}-count',
+                child: Text('taps: $taps, holds: $holds'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,30 @@
+// I06 probe on the web (throwaway; kept as
+// docs/evidence/probes/i06/i06_probe.spec.js.txt): for each fixture of
+// lib/probe.dart, every element but the styles, and whether any label text
+// is anywhere in the page, before and after a click.
+import { test } from '@playwright/test';
+const ids = Array.from({ length: 29 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+const WORDS = /open message|select message|pause|resume|hold while|show details|show menu|change Wi-Fi|Opens the|Open this|Expand|Collapse/gi;
+for (const id of ids) {
+  test(id, async ({ page }) => {
+    await page.goto(`/#/${id}`);
+    await page.locator(`[flt-semantics-identifier="${id}-count"]`).waitFor();
+    await page.waitForTimeout(900);
+    const dump = () => page.evaluate(() => {
+      const host = document.querySelector('flt-semantics-host');
+      return [...host.querySelectorAll('*')].map((e) => {
+        const attrs = [...e.attributes].filter((a) => /^(role|aria-.*|title|href|tabindex|type|flt-tappable)$/.test(a.name)).map((a) => `${a.name}="${a.value}"`).join(' ');
+        const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+        return attrs || own ? `<${e.tagName.toLowerCase()} ${attrs}>${own}` : '';
+      }).filter(Boolean).join(' ').replace(/\n/g, '\\n');
+    });
+    const words = async () => JSON.stringify([...new Set((await page.evaluate(() => document.querySelector('flt-semantics-host').outerHTML)).match(WORDS) ?? [])]);
+    console.log('I06WEB', id, 'start', await dump(), '| label words in the page:', await words());
+    const c = page.locator('flt-semantics[flt-tappable]').first();
+    if (await c.count()) {
+      await c.click();
+      await page.waitForTimeout(600);
+      console.log('I06WEB', id, 'click', await dump(), '| label words in the page:', await words());
+    }
+  });
+}
