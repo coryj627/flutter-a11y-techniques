@@ -1,0 +1,121 @@
+opaque orange on white | Image | off c87828ff on 3787d7ff
+opaque orange on white | RawImage param | off c87828ff on 3787d7ff
+opaque orange on white | DecorationImage param | off c87828ff on 3787d7ff
+opaque orange on white | ColorFiltered+off | off c87828ff on 3787d7ff
+opaque orange on white | DecorationImage colorFilter | off c87828ff on 3787d7ff
+opaque orange on white | Opacity(Image) | off e3bb93ff on 9ac2eaff
+opaque orange on white | Image.opacity | off e4bc94ff on 000758ff
+opaque orange on white | Image color black srcIn | off 000000ff on ffffffff
+opaque orange on white | ImageIcon black | off 000000ff on ffffffff
+opaque orange on white | ImageIcon original | off c87828ff on 3787d7ff
+opaque orange on black | Image | off c87828ff on 3787d7ff
+opaque orange on black | RawImage param | off c87828ff on 3787d7ff
+opaque orange on black | DecorationImage param | off c87828ff on 3787d7ff
+opaque orange on black | ColorFiltered+off | off c87828ff on 3787d7ff
+opaque orange on black | DecorationImage colorFilter | off c87828ff on 3787d7ff
+opaque orange on black | Opacity(Image) | off 643c14ff on 1b446cff
+opaque orange on black | Image.opacity | off 643c14ff on 000758ff
+opaque orange on black | Image color black srcIn | off 000000ff on ffffffff
+opaque orange on black | ImageIcon black | off 000000ff on ffffffff
+opaque orange on black | ImageIcon original | off c87828ff on 3787d7ff
+half orange on white | Image | off e3bb93ff on 000858ff
+half orange on white | RawImage param | off e3bb93ff on 000858ff
+half orange on white | DecorationImage param | off e3bb93ff on 000858ff
+half orange on white | ColorFiltered+off | off e3bb93ff on 9bc3ebff
+half orange on white | DecorationImage colorFilter | off e3bb93ff on 9bc3ebff
+half orange on white | Opacity(Image) | off f1ddc9ff on 7e82aaff
+half orange on white | Image.opacity | off f1ddc9ff on 000018ff
+half orange on white | Image color black srcIn | off 7f7f7fff on bfbfbfff
+half orange on white | ImageIcon black | off 7f7f7fff on bfbfbfff
+half orange on white | ImageIcon original | off e3bb93ff on 000858ff
+half orange on black | Image | off 643c14ff on 000858ff
+half orange on black | RawImage param | off 643c14ff on 000858ff
+half orange on black | DecorationImage param | off 643c14ff on 000858ff
+half orange on black | ColorFiltered+off | off 643c14ff on 1c446cff
+half orange on black | DecorationImage colorFilter | off 643c14ff on 1c446cff
+half orange on black | Opacity(Image) | off 321e0aff on 00042cff
+half orange on black | Image.opacity | off 321e0aff on 000018ff
+half orange on black | Image color black srcIn | off 000000ff on 404040ff
+half orange on black | ImageIcon black | off 000000ff on 404040ff
+half orange on black | ImageIcon original | off 643c14ff on 000858ff
+half black on white | Image | off 7f7f7fff on bfbfbfff
+half black on white | RawImage param | off 7f7f7fff on bfbfbfff
+half black on white | DecorationImage param | off 7f7f7fff on bfbfbfff
+half black on white | ColorFiltered+off | off 7f7f7fff on ffffffff
+half black on white | DecorationImage colorFilter | off 7f7f7fff on ffffffff
+half black on white | Opacity(Image) | off bfbfbfff on dfdfdfff
+half black on white | Image.opacity | off bfbfbfff on cfcfcfff
+half black on white | Image color black srcIn | off 7f7f7fff on bfbfbfff
+half black on white | ImageIcon black | off 7f7f7fff on bfbfbfff
+half black on white | ImageIcon original | off 7f7f7fff on bfbfbfff
+half black on black | Image | off 000000ff on 404040ff
+half black on black | RawImage param | off 000000ff on 404040ff
+half black on black | DecorationImage param | off 000000ff on 404040ff
+half black on black | ColorFiltered+off | off 000000ff on 808080ff
+half black on black | DecorationImage colorFilter | off 000000ff on 808080ff
+half black on black | Opacity(Image) | off 000000ff on 202020ff
+half black on black | Image.opacity | off 000000ff on 101010ff
+half black on black | Image color black srcIn | off 000000ff on 404040ff
+half black on black | ImageIcon black | off 000000ff on 404040ff
+half black on black | ImageIcon original | off 000000ff on 404040ff
+quarter red on white | Image | off ffbfbfff on 004040ff
+quarter red on white | RawImage param | off ffbfbfff on 004040ff
+quarter red on white | DecorationImage param | off ffbfbfff on 004040ff
+quarter red on white | ColorFiltered+off | off ffbfbfff on bfffffff
+quarter red on white | DecorationImage colorFilter | off ffbfbfff on bfffffff
+quarter red on white | Opacity(Image) | off ffdfdfff on 7e9e9eff
+quarter red on white | Image.opacity | off ffdfdfff on 002020ff
+quarter red on white | Image color black srcIn | off bfbfbfff on cfcfcfff
+quarter red on white | ImageIcon black | off bfbfbfff on cfcfcfff
+quarter red on white | ImageIcon original | off ffbfbfff on 004040ff
+quarter red on black | Image | off 400000ff on 004040ff
+quarter red on black | RawImage param | off 400000ff on 004040ff
+quarter red on black | DecorationImage param | off 400000ff on 004040ff
+quarter red on black | ColorFiltered+off | off 400000ff on 004040ff
+quarter red on black | DecorationImage colorFilter | off 400000ff on 004040ff
+quarter red on black | Opacity(Image) | off 200000ff on 002020ff
+quarter red on black | Image.opacity | off 200000ff on 002020ff
+quarter red on black | Image color black srcIn | off 000000ff on 101010ff
+quarter red on black | ImageIcon black | off 000000ff on 101010ff
+quarter red on black | ImageIcon original | off 400000ff on 004040ff
+half white on white | Image | off ffffffff on 000000ff
+half white on white | RawImage param | off ffffffff on 000000ff
+half white on white | DecorationImage param | off ffffffff on 000000ff
+half white on white | ColorFiltered+off | off ffffffff on 7f7f7fff
+half white on white | DecorationImage colorFilter | off ffffffff on 7f7f7fff
+half white on white | Opacity(Image) | off ffffffff on 7e7e7eff
+half white on white | Image.opacity | off ffffffff on 000000ff
+half white on white | Image color black srcIn | off 7f7f7fff on bfbfbfff
+half white on white | ImageIcon black | off 7f7f7fff on bfbfbfff
+half white on white | ImageIcon original | off ffffffff on 000000ff
+half white on black | Image | off 808080ff on 000000ff
+half white on black | RawImage param | off 808080ff on 000000ff
+half white on black | DecorationImage param | off 808080ff on 000000ff
+half white on black | ColorFiltered+off | off 808080ff on 000000ff
+half white on black | DecorationImage colorFilter | off 808080ff on 000000ff
+half white on black | Opacity(Image) | off 404040ff on 000000ff
+half white on black | Image.opacity | off 404040ff on 000000ff
+half white on black | Image color black srcIn | off 000000ff on 404040ff
+half white on black | ImageIcon black | off 000000ff on 404040ff
+half white on black | ImageIcon original | off 808080ff on 000000ff
+clear on white | Image | off ffffffff on ffffffff
+clear on white | RawImage param | off ffffffff on ffffffff
+clear on white | DecorationImage param | off ffffffff on ffffffff
+clear on white | ColorFiltered+off | off ffffffff on ffffffff
+clear on white | DecorationImage colorFilter | off ffffffff on ffffffff
+clear on white | Opacity(Image) | off ffffffff on ffffffff
+clear on white | Image.opacity | off ffffffff on ffffffff
+clear on white | Image color black srcIn | off ffffffff on ffffffff
+clear on white | ImageIcon black | off ffffffff on ffffffff
+clear on white | ImageIcon original | off ffffffff on ffffffff
+clear on black | Image | off 000000ff on 000000ff
+clear on black | RawImage param | off 000000ff on 000000ff
+clear on black | DecorationImage param | off 000000ff on 000000ff
+clear on black | ColorFiltered+off | off 000000ff on 000000ff
+clear on black | DecorationImage colorFilter | off 000000ff on 000000ff
+clear on black | Opacity(Image) | off 000000ff on 000000ff
+clear on black | Image.opacity | off 000000ff on 000000ff
+clear on black | Image color black srcIn | off 000000ff on 000000ff
+clear on black | ImageIcon black | off 000000ff on 000000ff
+clear on black | ImageIcon original | off 000000ff on 000000ff
+00:13 +1: All tests passed!

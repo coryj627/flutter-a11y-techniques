@@ -1,0 +1,330 @@
+Android 17 API 37 sdk_gphone16k_arm64 inversion before: null
+PART 1, the probe app
+Success
+== off: setting 0, the app's flag false ratio=2.625 platform=AccessibilityFeatures[autoPlayAnimatedImages, autoPlayVideos]
+   host capture 1 used
+   host bytes in threes: first three quarters through the matrix 0.2%, unchanged 98.7%; last quarter through the matrix 0.2%, unchanged 98.6%
+-- off, screencap: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff8080 80ff80 8080ff e4bc94 f0d6c6 8f94ad 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Image-half-filter        ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Dec-half-filter          ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Ink-decoration-flag      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+-- off, screenrecord: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff8080 80ff80 8080ff e4bc94 f0d6c6 8f94ad 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Image-half-filter        ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Dec-half-filter          ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Ink-decoration-flag      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+-- off, host: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff8080 80ff80 8080ff e4bc94 f0d6c6 8f94ad 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Image-half-filter        ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Dec-half-filter          ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Ink-decoration-flag      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+== on: setting 1, the app's flag true ratio=2.625 platform=AccessibilityFeatures[invertColors, autoPlayAnimatedImages, autoPlayVideos]
+   host capture 1 used
+   host bytes in threes: first three quarters through the matrix 98.8%, unchanged 0.0%; last quarter through the matrix 0.0%, unchanged 99.6%
+   colorTransformMatrix=[[0.402,-1.174,-0.228,1.000][-0.598,-0.174,-0.228,1.000][-0.599,-1.175,0.772,1.000][0.000,0.000,0.000,1.000]]
+-- on, screencap: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Opacity-Image            7fffff ff7fff ffff7f 9bc3eb 8fa9b9 f0ebd2 e5e5e5 909090
+   Image-opacity            008080 800080 808000 000758 000000 625825 4c4c4c 000000
+   Image-half               008080 800080 808000 000858 000000 625826 4c4c4c 000000
+   Image-half-filter        7fffff ff7fff ffff7f 9bc3eb 8fa9b9 f0ebd2 e5e5e5 919191
+   Dec-half-filter          7fffff ff7fff ffff7f 9bc3eb 8fa9b9 f0ebd2 e5e5e5 919191
+   Ink-decoration-flag      00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   ColorFiltered-Image      00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   region-filter            00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff6767 00d300 c5c5ff b96919 6f3b1b c8d2ff cccccc 222222
+   logo-Image               ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-ImageIcon           ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+-- on, screenrecord: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Opacity-Image            7fffff ff7fff ffff7f 9bc3eb 8fa9b9 f0ebd2 e5e5e5 909090
+   Image-opacity            008080 800080 808000 000758 000000 625825 4c4c4c 000000
+   Image-half               008080 800080 808000 000858 000000 625826 4c4c4c 000000
+   Image-half-filter        7fffff ff7fff ffff7f 9bc3eb 8fa9b9 f0ebd2 e5e5e5 919191
+   Dec-half-filter          7fffff ff7fff ffff7f 9bc3eb 8fa9b9 f0ebd2 e5e5e5 919191
+   Ink-decoration-flag      00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   ColorFiltered-Image      00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   region-filter            00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff6767 00d300 c5c5ff b96919 6f3b1b c8d2ff cccccc 222222
+   logo-Image               ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-ImageIcon           ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+-- on, host: page 000000
+   boxes                    ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   Image                    009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   RawImage                 ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   RawImage-flag            009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   DecorationImage          ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   DecorationImage-flag     009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   DecorationImage-true     009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   Ink.image                ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   FadeInImage              009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   CircleAvatar-bg          b96919 b96919 b96919 b96919 6f3b1a 6f3b1a 6f3b1a 6f3b1a
+   CircleAvatar-child       009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   Opacity-Image            004c4c 961695 1d1d00 224a72 476171 1b1600 191a19 6e6e6e
+   Image-opacity            4bcbcb ff95ff 9c9c1b e2e9ff ffffff b6ac79 b3b3b2 ffffff
+   Image-half               4bcbcb ff95ff 9c9c1b e1e9ff ffffff b6ac7a b3b3b2 ffffff
+   Image-half-filter        004c4c 961695 1d1d00 224a72 476171 1b1600 191a19 6d6d6d
+   Dec-half-filter          004c4c 961695 1d1d00 224a72 476171 1b1600 191a19 6d6d6d
+   Ink-decoration-flag      009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   ColorFiltered-Image      009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   CustomPaint-image        ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   CustomPaint-flag         009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   region-filter            009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   region-filter-Image      ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   region-filter-Image-off  009898 ff2cff 3a3a00 4595e5 8fc3e3 372d00 323332 dddddc
+   Image-off                ff6666 00d200 c4c4ff b96919 6f3b1a c7d1ff cccccb 212121
+   androidfilter-off        d53d3c 07da07 2c2c66 c87828 e0ac8c 1e2855 323332 dddddc
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff
+== off again: setting 0, the app's flag false ratio=2.625 platform=AccessibilityFeatures[autoPlayAnimatedImages, autoPlayVideos]
+   host capture 1 used
+   host bytes in threes: first three quarters through the matrix 0.2%, unchanged 98.7%; last quarter through the matrix 0.2%, unchanged 98.6%
+-- off again, screencap: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff8080 80ff80 8080ff e4bc94 f0d6c6 8f94ad 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Image-half-filter        ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Dec-half-filter          ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Ink-decoration-flag      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+-- off again, screenrecord: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff8080 80ff80 8080ff e4bc94 f0d6c6 8f94ad 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Image-half-filter        ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Dec-half-filter          ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Ink-decoration-flag      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+-- off again, host: page ffffff
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff8080 80ff80 8080ff e4bc94 f0d6c6 8f94ad 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Image-half-filter        ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Dec-half-filter          ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 ededed
+   Ink-decoration-flag      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon-off       000000 000000 000000 000000 000000 000000 000000 000000
+PART 2, the app's examples
+Success
+== good-photo: picture at 42,594 to 546,930
+   off       screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   off       host      page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   on        screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle a88042 0029bf d9abc7; from the photo with the setting off: channels by 85.4 of 255, luminance by 0.240
+   on        host      page 06030a, photo at 1/8, 1/2, 7/8 down its middle 9d7536 a3ccff 60324d; from the photo with the setting off: channels by 41.1 of 255, luminance by 0.015
+   off again screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   off again host      page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+== good-background: picture at 42,594 to 546,930
+   off       screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   off       host      page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   on        screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle a88042 0029bf d9abc7; from the photo with the setting off: channels by 85.4 of 255, luminance by 0.240
+   on        host      page 06030a, photo at 1/8, 1/2, 7/8 down its middle 9d7536 a3ccff 60324d; from the photo with the setting off: channels by 41.1 of 255, luminance by 0.015
+   off again screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   off again host      page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+== good-one-colour: picture at 42,594 to 168,720
+   off       screencap page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+   off       host      page fbf8ff, icon where it is solid (56 points) 1b1b21, 15.95 to 16.30:1, highest of all points 16.30:1
+   on        screencap page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+   on        host      page 06030a, icon where it is solid (56 points) e2e2e8, 15.58 to 15.88:1, highest of all points 15.88:1
+   off again screencap page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+   off again host      page fbf8ff, icon where it is solid (56 points) 1b1b21, 15.95 to 16.30:1, highest of all points 16.30:1
+== bad-background: picture at 42,741 to 546,1077
+   off       screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   off       host      page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   on        screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   on        host      page 06030a, photo at 1/8, 1/2, 7/8 down its middle 618ac8 5b3200 9eccb0; from the photo with the setting off: channels by 65.4 of 255, luminance by 0.252
+   off again screencap page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+   off again host      page fbf8ff, photo at 1/8, 1/2, 7/8 down its middle 567fbe ffd640 265438; from the photo with the setting off: channels by 0.0 of 255, luminance by 0.000
+== bad-one-colour: picture at 42,741 to 168,867
+   off       screencap page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+   off       host      page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+   on        screencap page fbf8ff, icon where it is solid (56 points) e4e4de, 1.21 to 1.21:1, highest of all points 4.38:1
+   on        host      page 06030a, icon where it is solid (56 points) 1c1c15, 1.20 to 1.20:1, highest of all points 5.86:1
+   off again screencap page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+   off again host      page fbf8ff, icon where it is solid (56 points) 1b1b21, 16.30 to 16.30:1, highest of all points 16.30:1
+inversion after: null

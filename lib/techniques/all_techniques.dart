@@ -69,6 +69,7 @@ import 's22_semantics_identifiers/s22_semantics_identifiers.dart';
 import 'v01_colour_contrast/v01_colour_contrast.dart';
 import 'v02_high_contrast/v02_high_contrast.dart';
 import 'v03_dark_light_themes/v03_dark_light_themes.dart';
+import 'v04_inverted_colours/v04_inverted_colours.dart';
 import 'v05_text_scaling/v05_text_scaling.dart';
 import 'v06_reflow_adaptive_layout/v06_reflow_adaptive_layout.dart';
 import 'v07_device_orientation/v07_device_orientation.dart';
@@ -148,6 +149,7 @@ final List<Technique> allTechniques = [
   v01ColourContrast,
   v02HighContrast,
   v03DarkLightThemes,
+  v04InvertedColours,
   v05TextScaling,
   v06ReflowAdaptiveLayout,
   v07DeviceOrientation,

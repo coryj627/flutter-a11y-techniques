@@ -1,0 +1,83 @@
+// V04 probe on the web (throwaway; kept as docs/evidence/probes/v04/probe_v04.spec.js.txt).
+// What the browser knows of inverted-colors, what the engine asks the
+// browser, and what the app is told and draws: plain, with colours forced,
+// and with a page that answers that its colours are inverted.
+import { test } from '@playwright/test';
+import zlib from 'node:zlib';
+
+function png(b) {
+  let pos = 8, w, h, ch; const idat = [];
+  while (pos < b.length) {
+    const n = b.readUInt32BE(pos), t = b.toString('ascii', pos + 4, pos + 8), d = b.subarray(pos + 8, pos + 8 + n);
+    if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ch = d[9] === 2 ? 3 : 4; }
+    if (t === 'IDAT') idat.push(d);
+    pos += n + 12;
+  }
+  const raw = zlib.inflateSync(Buffer.concat(idat)), s = w * ch, out = Buffer.alloc(h * s);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (s + 1)];
+    for (let i = 0; i < s; i++) {
+      const a = i >= ch ? out[y * s + i - ch] : 0, u = y ? out[(y - 1) * s + i] : 0, c = y && i >= ch ? out[(y - 1) * s + i - ch] : 0;
+      const p = a + u - c, pa = Math.abs(p - a), pb = Math.abs(p - u), pc = Math.abs(p - c);
+      const add = [0, a, u, (a + u) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? u : c][f];
+      out[y * s + i] = raw[y * (s + 1) + 1 + i] + add;
+    }
+  }
+  return (x, y) => out.subarray(Math.floor(y) * s + Math.floor(x) * ch).subarray(0, 3).toString('hex');
+}
+
+const state = (page) => page.evaluate(() => ({
+  media: matchMedia('(inverted-colors: inverted)').media,
+  matches: matchMedia('(inverted-colors: inverted)').matches,
+  none: matchMedia('(inverted-colors: none)').matches,
+  forced: matchMedia('(forced-colors: active)').matches,
+}));
+
+async function run(page, browser, step) {
+  const lines = [];
+  const on = (m) => { if (m.text().startsWith('V04')) lines.push(m.text()); };
+  page.on('console', on);
+  await page.goto('about:blank');
+  await page.goto('/');
+  for (let i = 0; i < 60 && !lines.includes('V04 end'); i++) await page.waitForTimeout(500);
+  await page.waitForTimeout(1500);
+  console.log(`== ${browser} ${step}: page ${JSON.stringify(await state(page))} app ${lines.findLast((l) => l.includes('flag='))}`);
+  const at = png(await page.screenshot());
+  const last = lines.slice(lines.findLastIndex((l) => l.includes('flag=')));
+  for (const l of last) {
+    const m = /^V04 row (\S+) (\S+) (\S+) (\S+) (\S+)/.exec(l);
+    if (!m) continue;
+    const [x, y, w, h] = m.slice(2).map(Number);
+    console.log(`   ${m[1].padEnd(24)} ${[...Array(8).keys()].map((i) => at(x + w * (i + .5) / 8, y + h / 2)).join(' ')}`);
+  }
+  console.log(`   queries asked: ${JSON.stringify(await page.evaluate(() => window.__asked ?? null))}`);
+  page.off('console', on);
+}
+
+test('probe', async ({ page, browserName }) => {
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window);
+    window.__asked = [];
+    window.matchMedia = (q) => { window.__asked.push(q); return real(q); };
+  });
+  await run(page, browserName, 'plain');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await run(page, browserName, 'forced colours');
+  await page.emulateMedia({ forcedColors: 'none' });
+  if (browserName === 'chromium') {
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'inverted-colors', value: 'inverted' }] });
+      console.log('   CDP inverted-colors: accepted');
+    } catch (e) { console.log(`   CDP inverted-colors: ${e.message}`); }
+    await run(page, browserName, 'CDP inverted-colors');
+  }
+  // A page that answers as an inverted one would, whatever the browser knows.
+  await page.addInitScript(() => {
+    const spy = window.matchMedia;
+    window.matchMedia = (q) => (/inverted-colors: *inverted|inverted-colors\)/.test(q)
+      ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }
+      : spy(q));
+  });
+  await run(page, browserName, 'a page that says it is inverted');
+});

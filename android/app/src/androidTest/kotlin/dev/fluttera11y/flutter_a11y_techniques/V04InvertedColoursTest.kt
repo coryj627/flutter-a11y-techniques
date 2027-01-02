@@ -1,0 +1,266 @@
+// L3 (tree and pixels) and L4 (TalkBack walk) for V04 Inverted colours on
+// Android. Spec: docs/specs/V04-inverted-colours.md.
+//
+// Colour inversion is turned on and off while an example is open, through the
+// device's own setting, as V12 does it, and put back whatever the test found
+// (withInversionOff). A watcher in the device's shell puts it back too if the
+// test's process is ended before it can: the emulator is shared.
+//
+// What these tests read is what the app draws, and not what the display
+// shows. Android inverts the colours when it puts the display together, and
+// UiAutomation.takeScreenshot does not have that in it: each test checks it,
+// by the page, which the app leaves as it is and which stays as it is in the
+// screenshot. What the display shows was read from the emulator's own
+// screenshot, taken on the host, which a test on the device cannot ask for:
+// docs/evidence/probes/v04/README.md.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.graphics.Bitmap
+import android.graphics.Rect
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.pow
+
+private const val INVERSION = "secure accessibility_display_inversion_enabled"
+private const val PHOTO = "Sunrise over two hills"
+private const val CAPTION = "The view from the hut at six."
+
+private val v04Titles = linkedMapOf(
+    "good-photo" to "Photo in an Image",
+    "good-background" to "Photo as a background",
+    "good-one-colour" to "One-colour icon",
+    "bad-background" to "Background not told",
+    "bad-one-colour" to "Icon inverted twice",
+)
+
+/** What one screenshot has of an example: its picture's pixels, a grid of 16 by 16, and the page beside it. */
+private class Seen(val picture: List<Int>, val page: Int)
+
+private fun channels(c: Int) = listOf((c shr 16) and 255, (c shr 8) and 255, c and 255)
+
+private fun hex(c: Int) = "%06x".format(c and 0xffffff)
+
+/** The largest difference in a channel between [a] and [b]. */
+private fun apart(a: Int, b: Int) = channels(a).zip(channels(b)).maxOf { (x, y) -> abs(x - y) }
+
+private fun inverted(c: Int) = c.inv() and 0xffffff
+
+private fun luminance(c: Int): Double {
+    val (r, g, b) = channels(c).map { v -> (v / 255.0).let { if (it <= 0.04045) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) } }
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+private fun contrast(a: Int, b: Int): Double {
+    val x = luminance(a) + 0.05
+    val y = luminance(b) + 0.05
+    return max(x, y) / min(x, y)
+}
+
+@RunWith(AndroidJUnit4::class)
+class V04InvertedColoursTest : TechniqueTest("V04") {
+    private fun open(slug: String) = openExample(slug, By.desc(v04Titles.getValue(slug)), settleMillis = 500)
+
+    private fun shell(command: String): String = device.executeShellCommand(command).trim()
+
+    private fun setting(): String = shell("settings get $INVERSION")
+
+    /**
+     * Runs [body] with colour inversion off to begin with, and afterwards
+     * puts the setting back to what it was, and checks it, however [body]
+     * ends. If this process is ended first, the watcher puts it back.
+     */
+    private fun withInversionOff(body: () -> Unit) {
+        val original = setting()
+        val putBack = if (original == "null") "settings delete $INVERSION" else "settings put $INVERSION $original"
+        // While the file is there and this process runs, the watcher waits;
+        // if the process is gone and the file is not, it puts the setting back.
+        val watcher = File(inst.targetContext.getExternalFilesDir(null), "v04-put-back.sh")
+        watcher.writeText(
+            "(while [ -f $watcher ] && [ -d /proc/${android.os.Process.myPid()} ]; do sleep 1; done; " +
+                "if [ -f $watcher ]; then $putBack; rm $watcher; fi) </dev/null >/dev/null 2>&1 &\n")
+        // Its output is not read: reading would wait for as long as the watcher runs.
+        automation.executeShellCommand("setsid sh $watcher").close()
+        try {
+            invert(false)
+            body()
+        } finally {
+            shell(putBack)
+            watcher.delete()
+            assertEquals("the setting put back", original, setting())
+        }
+    }
+
+    /** Turns colour inversion on or off and checks that the setting reads so. */
+    private fun invert(on: Boolean) {
+        val value = if (on) "1" else "0"
+        shell("settings put $INVERSION $value")
+        assertEquals("the setting", value, setting())
+    }
+
+    /** Waits up to 8 seconds for the example to say that it was told the setting is [on]. */
+    private fun expectTold(slug: String, on: Boolean) {
+        val want = "Inverted colours: ${if (on) "on" else "off"}"
+        val end = System.currentTimeMillis() + 8_000
+        var said = ""
+        while (said != want && System.currentTimeMillis() < end) {
+            said = try { node("v04-$slug-setting").name() } catch (e: AssertionError) { "(${e.message})" }
+            if (said != want) Thread.sleep(200)
+        }
+        assertEquals(slug, want, said)
+        // The frame with the picture is the one with the text.
+        Thread.sleep(500)
+    }
+
+    /** What the app has drawn of [slug] now. */
+    private fun look(slug: String): Seen {
+        val at = Rect().also { node("v04-$slug-picture").getBoundsInScreen(it) }
+        val shot = automation.takeScreenshot()
+        val readable = if (shot.config == Bitmap.Config.HARDWARE) shot.copy(Bitmap.Config.ARGB_8888, false) else shot
+        try {
+            val grid = (0 until 256).map {
+                readable.getPixel(at.left + at.width() * (2 * (it % 16) + 1) / 32, at.top + at.height() * (2 * (it / 16) + 1) / 32)
+            }
+            // Right of the picture, at its middle: nothing but the page.
+            return Seen(grid, readable.getPixel(readable.width - readable.width / 20, at.centerY()))
+        } finally {
+            if (readable !== shot) readable.recycle()
+            shot.recycle()
+        }
+    }
+
+    /** Opens [slug] with the setting off, and turns it on and off again; what was drawn each time. */
+    private fun offOnOff(slug: String): List<Seen> {
+        open(slug)
+        return listOf(false, true, false).map {
+            invert(it)
+            expectTold(slug, it)
+            look(slug)
+        }.also { (off, on, again) ->
+            // The control. The app draws its page the same in all three, so a
+            // screenshot with the system's inversion in it would differ here.
+            assertEquals("$slug: the page with the setting on", hex(off.page), hex(on.page))
+            assertEquals("$slug: the page with the setting off again", hex(off.page), hex(again.page))
+            assertTrue("$slug: a light page, ${hex(off.page)}", luminance(off.page) > 0.8)
+        }
+    }
+
+    /** The largest difference in a channel between [a]'s pixels and [b]'s, each taken through [by] first. */
+    private fun furthest(a: Seen, b: Seen, by: (Int) -> Int = { it }) =
+        a.picture.zip(b.picture).maxOf { (x, y) -> apart(by(x), y) }
+
+    /** That [seen] is the photo and no flat colour, so that the checks on it can fail. */
+    private fun expectPhoto(slug: String, seen: Seen) {
+        val lights = seen.picture.map { luminance(it) }
+        assertTrue("$slug: a picture with light and dark in it", lights.max() - lights.min() > 0.4)
+    }
+
+    @Test
+    fun whatIsInTheTreeIsTheSameWithTheSettingOnAndOff() = withInversionOff {
+        for (slug in v04Titles.keys) {
+            open(slug)
+            for (on in listOf(false, true, false)) {
+                invert(on)
+                expectTold(slug, on)
+                val icon = slug.endsWith("one-colour")
+                val picture = node("v04-$slug-picture")
+                assertEquals(slug, if (icon) "Uploaded" else PHOTO, picture.name())
+                // ImageIcon leaves its picture out of the tree and gives the name alone.
+                assertEquals(slug, if (icon) "android.view.View" else "android.widget.ImageView", picture.type())
+                val said = all().map { it.name() }.filter { it.isNotEmpty() }
+                assertEquals(
+                    slug,
+                    listOf(picture.name(), if (icon) "holiday.zip" else CAPTION, "Inverted colours: ${if (on) "on" else "off"}"),
+                    said.drop(said.indexOf("Example") + 1).map { it.replace("\n", " ") })
+            }
+        }
+    }
+
+    @Test
+    fun goodPhotosAreDrawnInvertedWhileTheSettingIsOn() = withInversionOff {
+        for (slug in listOf("good-photo", "good-background")) {
+            val (off, on, again) = offOnOff(slug)
+            expectPhoto(slug, off)
+            assertTrue("$slug: every channel turned round, off by ${furthest(off, on, ::inverted)}", furthest(off, on, ::inverted) <= 3)
+            assertTrue("$slug: and back, off by ${furthest(off, again)}", furthest(off, again) <= 3)
+        }
+    }
+
+    /** The defect: the photo is drawn as before, so the system's inversion makes a negative of it. */
+    @Test
+    fun badBackgroundIsDrawnTheSameWhileTheSettingIsOn() = withInversionOff {
+        val (off, on, _) = offOnOff("bad-background")
+        expectPhoto("bad-background", off)
+        assertTrue("the same, off by ${furthest(off, on)}", furthest(off, on) <= 3)
+    }
+
+    /**
+     * The contrasts with the page, in [seen], of the points where the icon is
+     * solid in [off]: those with more than 13:1 there. Its soft edges are left
+     * out: while it is inverted they are drawn wrong (FL-963).
+     */
+    private fun solid(off: Seen, seen: Seen): List<Double> {
+        val at = off.picture.indices.filter { contrast(off.picture[it], off.page) > 13 }
+        assertTrue("an icon is there: ${at.size} points", at.size > 20)
+        return at.map { contrast(seen.picture[it], seen.page) }
+    }
+
+    @Test
+    fun goodIconIsDrawnInItsOwnColourWhileTheSettingIsOn() = withInversionOff {
+        val shots = offOnOff("good-one-colour")
+        for (seen in shots) assertTrue("${solid(shots[0], seen).min()}:1", solid(shots[0], seen).min() > 13)
+    }
+
+    /**
+     * The defect: a dark icon is drawn light on the light page that the app
+     * leaves as it is, so that nothing but a thin edge of it can be seen.
+     */
+    @Test
+    fun badIconIsDrawnInNearlyThePagesColourWhileTheSettingIsOn() = withInversionOff {
+        val (off, on, again) = offOnOff("bad-one-colour")
+        assertTrue("on: ${solid(off, on).max()}:1", solid(off, on).max() < 1.5)
+        assertTrue("off again: ${solid(off, again).min()}:1", solid(off, again).min() > 13)
+    }
+
+    /** The setting on before the app starts: no change while it runs is needed. */
+    @Test
+    fun anExampleOpenedWithTheSettingOnIsDrawnForIt() = withInversionOff {
+        open("good-photo")
+        expectTold("good-photo", false)
+        val off = look("good-photo")
+        expectPhoto("good-photo", off)
+        invert(true)
+        open("good-photo")
+        expectTold("good-photo", true)
+        val on = look("good-photo")
+        assertEquals("the page", hex(off.page), hex(on.page))
+        assertTrue("turned round, off by ${furthest(off, on, ::inverted)}", furthest(off, on, ::inverted) <= 3)
+    }
+
+    /**
+     * L4. TalkBack is on before each example opens, and colour inversion off:
+     * the words are the same with it on but for the last line
+     * (whatIsInTheTreeIsTheSameWithTheSettingOnAndOff). Skips unless TalkBack
+     * is running.
+     */
+    @Test
+    fun talkBackWalk() {
+        assumeTalkBack()
+        withInversionOff {
+            talkBackWalk(
+                v04Titles.keys.map { slug ->
+                    slug to listOf("picture", "setting").map { part -> Stop("v04-$slug-$part") { node("v04-$slug-$part") } }
+                },
+                open = { slug -> open(slug) },
+                dwellMillis = { 5_000 },
+            )
+        }
+    }
+}

@@ -1,0 +1,210 @@
+npm notice run npx
+npm notice run 'playwright' test -c probe_v04.config.js
+Running 2 tests using 1 worker
+== chromium plain: page {"media":"(inverted-colors: inverted)","matches":false,"none":false,"forced":false} app V04 flag=false ratio=1 platform=AccessibilityFeatures[supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: inverted)","(inverted-colors: inverted)","(inverted-colors: none)","(forced-colors: active)"]
+== chromium forced colours: page {"media":"(inverted-colors: inverted)","matches":false,"none":false,"forced":true} app V04 flag=false ratio=1 platform=AccessibilityFeatures[highContrast, supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: inverted)","(inverted-colors: inverted)","(inverted-colors: none)","(forced-colors: active)"]
+   CDP inverted-colors: accepted
+== chromium CDP inverted-colors: page {"media":"(inverted-colors: inverted)","matches":false,"none":false,"forced":false} app V04 flag=false ratio=1 platform=AccessibilityFeatures[supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: inverted)","(inverted-colors: inverted)","(inverted-colors: none)","(forced-colors: active)"]
+== chromium a page that says it is inverted: page {"media":"(inverted-colors: inverted)","matches":true,"none":false,"forced":false} app V04 flag=false ratio=1 platform=AccessibilityFeatures[supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c 0c0c0c
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: none)","(forced-colors: active)"]
+  ✓  1 [chromium] › probe_v04.spec.js:57:1 › probe (8.3s)
+== webkit plain: page {"media":"(inverted-colors: inverted)","matches":false,"none":true,"forced":false} app V04 flag=false ratio=1 platform=AccessibilityFeatures[supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: inverted)","(inverted-colors: inverted)","(inverted-colors: none)","(forced-colors: active)"]
+== webkit forced colours: page {"media":"(inverted-colors: inverted)","matches":false,"none":true,"forced":true} app V04 flag=false ratio=1 platform=AccessibilityFeatures[highContrast, supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: inverted)","(inverted-colors: inverted)","(inverted-colors: none)","(forced-colors: active)"]
+== webkit a page that says it is inverted: page {"media":"(inverted-colors: inverted)","matches":true,"none":true,"forced":false} app V04 flag=false ratio=1 platform=AccessibilityFeatures[supportsAnnounce, autoPlayAnimatedImages, autoPlayVideos]
+   boxes                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image                    ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage                 ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   RawImage-flag            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage          ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-flag     ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   DecorationImage-true     00ffff ff00ff ffff00 3787d7 1f5373 e1d7a5 cccccc 222222
+   Ink.image                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   FadeInImage              ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CircleAvatar-bg          c87828 c87828 c87828 c87828 e0ac8c e0ac8c e0ac8c e0ac8c
+   CircleAvatar-child       ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Opacity-Image            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-opacity            ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   Image-half               ff7f7f 7fff7f 7f7fff e3bb93 efd5c5 8e93ac 999999 eeeeee
+   ColorFiltered-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-image        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   CustomPaint-flag         ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter            ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image      ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   region-filter-Image-off  ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   Image-off                ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   androidfilter-off        ff0000 00ff00 0000ff c87828 e0ac8c 1e285a 333333 dddddd
+   logo-Image               000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-off           000000 000000 000000 000000 000000 000000 000000 000000
+   logo-Image-color         000000 000000 000000 000000 000000 000000 000000 000000
+   logo-ImageIcon           0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d 0d0d0d
+   Text-Icon                000000 000000 000000 000000 000000 000000 000000 000000
+   queries asked: ["(prefers-color-scheme: dark)","(prefers-reduced-motion: reduce)","(forced-colors: active)","(inverted-colors: none)","(forced-colors: active)"]
+  ✓  2 [webkit] › probe_v04.spec.js:57:1 › probe (6.1s)
+  2 passed (15.2s)

@@ -1,0 +1,235 @@
+// V04 probe: one picture drawn in every way Flutter has, for reading pixels.
+// Each row's rectangle is logged in physical pixels, so that a script can
+// read the eight stripes of each row out of any capture.
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+/// The picture's eight stripes.
+const List<Color> stripes = [
+  Color(0xFFFF0000),
+  Color(0xFF00FF00),
+  Color(0xFF0000FF),
+  Color(0xFFC87828),
+  Color(0xFFE0AC8C),
+  Color(0xFF1E285A),
+  Color(0xFF333333),
+  Color(0xFFDDDDDD),
+];
+const double stripe = 16;
+const double rowHeight = 14;
+
+/// The matrix in the API page of ColorFilter.matrix, "An inversion color matrix".
+const ColorFilter invert = ColorFilter.matrix(<double>[
+  -1, 0, 0, 0, 255, //
+  0, -1, 0, 0, 255, //
+  0, 0, -1, 0, 255, //
+  0, 0, 0, 1, 0, //
+]);
+
+/// The hue-keeping matrix of Android's own inversion (c + 1 - 2Y).
+const ColorFilter androidInvert = ColorFilter.matrix(<double>[
+  0.402, -1.174, -0.228, 0, 255, //
+  -0.598, -0.174, -0.228, 0, 255, //
+  -0.598, -1.174, 0.772, 0, 255, //
+  0, 0, 0, 1, 0, //
+]);
+const ColorFilter identity = ColorFilter.matrix(<double>[
+  1, 0, 0, 0, 0, //
+  0, 1, 0, 0, 0, //
+  0, 0, 1, 0, 0, //
+  0, 0, 0, 1, 0, //
+]);
+
+Future<ui.Image> draw(void Function(Canvas) paint) {
+  final recorder = ui.PictureRecorder();
+  paint(Canvas(recorder));
+  return recorder.endRecording().toImage((stripe * stripes.length).round(), rowHeight.round());
+}
+
+Future<Uint8List> png(ui.Image image) async =>
+    (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+
+void paintStripes(Canvas canvas, [double alpha = 1]) {
+  for (final (i, c) in stripes.indexed) {
+    canvas.drawRect(
+      Rect.fromLTWH(i * stripe, 0, stripe, rowHeight),
+      Paint()..color = c.withValues(alpha: alpha),
+    );
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final raw = await draw(paintStripes);
+  final half = await draw((c) => paintStripes(c, 0.5));
+  // A black drawing on nothing: a monochrome logo with no background.
+  final logo = await draw(
+    (c) => c.drawRect(const Rect.fromLTWH(0, 4, stripe * 8, 12), Paint()..color = const Color(0xFF000000)),
+  );
+  runApp(ProbeApp(raw: raw, photo: await png(raw), half: await png(half), logo: await png(logo)));
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key, required this.raw, required this.photo, required this.half, required this.logo});
+  final ui.Image raw;
+  final Uint8List photo, half, logo;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    home: Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Probe(raw: raw, photo: MemoryImage(photo), half: MemoryImage(half), logo: MemoryImage(logo)),
+      ),
+    ),
+  );
+}
+
+class BoxesPainter extends CustomPainter {
+  const BoxesPainter({this.image, this.invertColors = false});
+  final ui.Image? image;
+  final bool invertColors;
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (image case final i?) {
+      canvas.drawImage(i, Offset.zero, Paint()..invertColors = invertColors);
+    } else {
+      paintStripes(canvas);
+    }
+  }
+
+  @override
+  bool shouldRepaint(BoxesPainter old) => old.invertColors != invertColors;
+}
+
+class Probe extends StatefulWidget {
+  const Probe({super.key, required this.raw, required this.photo, required this.half, required this.logo});
+  final ui.Image raw;
+  final ImageProvider photo, half, logo;
+  @override
+  State<Probe> createState() => _ProbeState();
+}
+
+class _ProbeState extends State<Probe> {
+  final Map<String, GlobalKey> keys = {};
+  bool byHand = false;
+
+  Widget dec(ImageProvider i, {bool inv = false}) => DecoratedBox(
+    decoration: BoxDecoration(image: DecorationImage(image: i, fit: BoxFit.fill, invertColors: inv)),
+    child: const SizedBox.expand(),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final on = MediaQuery.invertColorsOf(context);
+    final mq = MediaQuery.of(context);
+    Widget off(Widget child) => MediaQuery(data: mq.copyWith(invertColors: false), child: child);
+    final ph = widget.photo;
+    const boxes = CustomPaint(painter: BoxesPainter(), child: SizedBox.expand());
+    Image img(ImageProvider p, {Color? color, BlendMode? mode, Animation<double>? opacity}) =>
+        Image(image: p, fit: BoxFit.fill, color: color, colorBlendMode: mode, opacity: opacity);
+
+    final rows = <String, Widget>{
+      'boxes': Row(children: [for (final c in stripes) Container(width: stripe, color: c)]),
+      'Image': img(ph),
+      'RawImage': RawImage(image: widget.raw, fit: BoxFit.fill),
+      'RawImage-flag': RawImage(image: widget.raw, fit: BoxFit.fill, invertColors: on),
+      'DecorationImage': dec(ph),
+      'DecorationImage-flag': dec(ph, inv: on),
+      'DecorationImage-true': dec(ph, inv: true),
+      'Ink.image': Ink.image(image: ph, fit: BoxFit.fill),
+      'FadeInImage': FadeInImage(placeholder: ph, image: ph, fit: BoxFit.fill),
+      'CircleAvatar-bg': OverflowBox(
+        maxHeight: stripe * 8,
+        child: ClipRect(
+          clipper: const _Mid(),
+          child: CircleAvatar(radius: stripe * 4, backgroundImage: ph),
+        ),
+      ),
+      'CircleAvatar-child': CircleAvatar(radius: stripe * 4, child: img(ph)),
+      'Opacity-Image': Opacity(opacity: 0.5, child: img(ph)),
+      'Image-opacity': img(ph, opacity: const AlwaysStoppedAnimation(0.5)),
+      'Image-half': img(widget.half),
+      'Image-half-filter': on ? ColorFiltered(colorFilter: invert, child: off(img(widget.half))) : img(widget.half),
+      'Dec-half-filter': DecoratedBox(
+        decoration: BoxDecoration(
+          image: DecorationImage(image: widget.half, fit: BoxFit.fill, colorFilter: on ? invert : null),
+        ),
+      ),
+      'Ink-decoration-flag': Ink(
+        decoration: BoxDecoration(image: DecorationImage(image: ph, fit: BoxFit.fill, invertColors: on)),
+      ),
+      'ColorFiltered-Image': ColorFiltered(colorFilter: identity, child: img(ph)),
+      'CustomPaint-image': CustomPaint(painter: BoxesPainter(image: widget.raw), child: const SizedBox.expand()),
+      'CustomPaint-flag': CustomPaint(
+        painter: BoxesPainter(image: widget.raw, invertColors: on),
+        child: const SizedBox.expand(),
+      ),
+      'region-filter': on ? const ColorFiltered(colorFilter: invert, child: boxes) : boxes,
+      'region-filter-Image': on ? ColorFiltered(colorFilter: invert, child: img(ph)) : img(ph),
+      'region-filter-Image-off': on ? ColorFiltered(colorFilter: invert, child: off(img(ph))) : img(ph),
+      'Image-off': off(img(ph)),
+      'androidfilter-off': on ? ColorFiltered(colorFilter: androidInvert, child: off(img(ph))) : img(ph),
+      'logo-Image': img(widget.logo),
+      'logo-Image-off': off(img(widget.logo)),
+      'logo-Image-color': img(widget.logo, color: Colors.black),
+      'logo-ImageIcon': ClipRect(
+        child: OverflowBox(
+          maxHeight: 128,
+          child: ImageIcon(widget.logo, size: 128, color: Colors.black),
+        ),
+      ),
+      'logo-ImageIcon-off': ClipRect(
+        child: OverflowBox(
+          maxHeight: 128,
+          child: off(ImageIcon(widget.logo, size: 128, color: Colors.black)),
+        ),
+      ),
+      'black box': const ColoredBox(color: Colors.black),
+    };
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ratio = View.of(context).devicePixelRatio;
+      debugPrint('V04 flag=$on ratio=$ratio platform=${WidgetsBinding.instance.platformDispatcher.accessibilityFeatures}');
+      for (final e in keys.entries) {
+        final box = e.value.currentContext!.findRenderObject()! as RenderBox;
+        final p = box.localToGlobal(Offset.zero) * ratio;
+        debugPrint('V04 row ${e.key} ${p.dx.toStringAsFixed(1)} ${p.dy.toStringAsFixed(1)} '
+            '${(box.size.width * ratio).toStringAsFixed(1)} ${(box.size.height * ratio).toStringAsFixed(1)}');
+      }
+      debugPrint('V04 end');
+    });
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('invertColors: $on', style: const TextStyle(color: Colors.black)),
+        for (final e in rows.entries)
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 2),
+            child: Row(
+              children: [
+                SizedBox(
+                  key: keys.putIfAbsent(e.key, GlobalKey.new),
+                  width: stripe * stripes.length,
+                  height: rowHeight,
+                  child: Material(type: MaterialType.transparency, child: e.value),
+                ),
+                const SizedBox(width: 8),
+                Text(e.key, style: const TextStyle(fontSize: 10, color: Colors.black)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Mid extends CustomClipper<Rect> {
+  const _Mid();
+  @override
+  Rect getClip(Size size) => Rect.fromCenter(center: size.center(Offset.zero), width: size.width, height: rowHeight);
+  @override
+  bool shouldReclip(_Mid old) => false;
+}

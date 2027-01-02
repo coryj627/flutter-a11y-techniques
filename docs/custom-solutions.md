@@ -129,6 +129,7 @@ example is added without a decision.
 | [V01 Colour contrast](#v01-colour-contrast) | 4 | 0 | 0 | 4 |
 | [V02 High contrast preference](#v02-high-contrast-preference) | 2 | 0 | 1 | 1 |
 | [V03 Dark and light themes](#v03-dark-and-light-themes) | 4 | 0 | 0 | 4 |
+| [V04 Inverted colours](#v04-inverted-colours) | 3 | 0 | 0 | 3 |
 | [V05 Text scaling](#v05-text-scaling) | 3 | 0 | 0 | 3 |
 | [V06 Reflow and adaptive layout](#v06-reflow-and-adaptive-layout) | 5 | 0 | 0 | 5 |
 | [V07 Device orientation](#v07-device-orientation) | 1 | 0 | 0 | 1 |
@@ -136,7 +137,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 224 | 56 | 19 | 149 |
+| All | 227 | 56 | 19 | 152 |
 
 ## C01 Button
 
@@ -842,6 +843,21 @@ behaviour.
 | `good-cupertino` | Nothing: a `CupertinoListTile`, and a `Text` in `CupertinoColors.label.resolveFrom(context)` | `CupertinoListTile`, `CupertinoDynamicColor.resolveFrom` | none | R1, R2, R4: iOS Dark Mode | not custom |
 | `good-tinted-image` | Nothing: `Image.memory(color:, colorBlendMode: BlendMode.srcIn)` with the scheme's `onSurface` | `Image.color` | none | R2, R5: iOS Dark Mode, Understanding 1.4.11 | not custom |
 | `good-section-theme` | Nothing: a `Theme` whose `ThemeData` takes its `brightness` from `Theme.brightnessOf(context)` | `Theme`, `ThemeData.brightness` | A section's theme of another brightness does not reach its Cupertino widgets ([FL-530](flutter-limitations.md#fl-530)), avoided by keeping the app's brightness | R1, R2, R6: Android View Dark Theme, Flutter's `Theme` documentation | not custom |
+
+## V04 Inverted colours
+
+Nothing flagged. Each example is a framework widget that draws the picture,
+with its documented parameter where the widget does not read the setting by
+itself. The `ColorFiltered` and Android's own matrix that
+[FL-961](flutter-limitations.md#fl-961) and
+[FL-962](flutter-limitations.md#fl-962) record were measured and are not built
+as examples.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-photo` | Nothing: `Image.memory` with `semanticLabel` | `Image` | none | R1: iOS Smart Invert, Media Queries 5 | not custom |
+| `good-background` | Nothing: a `Container` whose `DecorationImage` is given `invertColors: MediaQuery.invertColorsOf(context)` | `DecorationImage.invertColors` | none | R1: iOS Smart Invert, Media Queries 5 | not custom |
+| `good-one-colour` | Nothing: an `ImageIcon` under a `MediaQuery` that says the setting is off | `ImageIcon`, `MediaQuery` | `Image` inverts a one-colour picture too ([FL-960](flutter-limitations.md#fl-960)) | R2: Apple's `accessibilityIgnoresInvertColors` | not custom |
 
 ## V05 Text scaling
 
