@@ -1,0 +1,64 @@
+dark density 1.0 page 121318: off 704 solid points; on: median of them 1.10:1; best within 3 px of 202 edge points: 1.10 to 1.10, 3:1 or more at 0%; highest anywhere 1.10:1
+dark density 2.0 page 121318: off 2336 solid points; on: median of them 1.10:1; best within 3 px of 424 edge points: 1.13 to 1.13, 3:1 or more at 0%; highest anywhere 1.13:1
+dark density 2.625 page 121318: off 4140 solid points; on: median of them 1.10:1; best within 3 px of 560 edge points: 1.13 to 1.13, 3:1 or more at 0%; highest anywhere 1.13:1
+dark density 3.0 page 121318: off 5612 solid points; on: median of them 1.10:1; best within 3 px of 670 edge points: 1.13 to 1.13, 3:1 or more at 0%; highest anywhere 1.13:1
+light density 1.0 page fbf8ff: off 704 solid points; on: median of them 1.21:1; best within 3 px of 202 edge points: 1.21 to 1.21, 3:1 or more at 0%; highest anywhere 1.21:1
+light density 2.0 page fbf8ff: off 2370 solid points; on: median of them 1.21:1; best within 3 px of 394 edge points: 4.02 to 4.15, 3:1 or more at 100%; highest anywhere 4.15:1
+light density 2.625 page fbf8ff: off 4166 solid points; on: median of them 1.21:1; best within 3 px of 558 edge points: 3.85 to 4.21, 3:1 or more at 100%; highest anywhere 4.21:1
+light density 3.0 page fbf8ff: off 5612 solid points; on: median of them 1.21:1; best within 3 px of 670 edge points: 4.19 to 4.19, 3:1 or more at 100%; highest anywhere 4.19:1
+opaque orange at half on white: wanted off e3bc93 on 9bc3eb
+   Opacity(Image)                         off e3bb93 on 9ac2ea
+   Image.opacity                          off e4bc94 on 000758
+   Opacity(matrix(Image told off))        off e3bb93 on 9bc3eb
+   matrix(Opacity(Image told off))        off e3bb93 on 9bc3eb
+   matrix(Image.opacity told off)         off e4bc94 on 9bc3eb
+   Opacity(DecorationImage colorFilter)   off e3bb93 on 9ac2ea
+opaque orange at half on black: wanted off 643c14 on 1c446c
+   Opacity(Image)                         off 643c14 on 1b446c
+   Image.opacity                          off 643c14 on 000758
+   Opacity(matrix(Image told off))        off 643c14 on 1c446c
+   matrix(Opacity(Image told off))        off 643c14 on 1c446c
+   matrix(Image.opacity told off)         off 643c14 on 1c446c
+   Opacity(DecorationImage colorFilter)   off 643c14 on 1b446c
+half orange at half on white: wanted off f1ddc9 on cde1f5
+   Opacity(Image)                         off f1ddc9 on 7e82aa
+   Image.opacity                          off f1ddc9 on 000018
+   Opacity(matrix(Image told off))        off f1ddc9 on cde1f5
+   matrix(Opacity(Image told off))        off f1ddc9 on cde1f5
+   matrix(Image.opacity told off)         off f1ddc9 on cde1f5
+   Opacity(DecorationImage colorFilter)   off f1ddc9 on cde1f5
+half orange at half on black: wanted off 321e0a on 0e2236
+   Opacity(Image)                         off 321e0a on 00042c
+   Image.opacity                          off 321e0a on 000018
+   Opacity(matrix(Image told off))        off 321e0a on 0e2236
+   matrix(Opacity(Image told off))        off 321e0a on 0e2236
+   matrix(Image.opacity told off)         off 321e0a on 0e2236
+   Opacity(DecorationImage colorFilter)   off 321e0a on 0e2236
+quarter red at half on white: wanted off ffdfdf on dfffff
+   Opacity(Image)                         off ffdfdf on 7e9e9e
+   Image.opacity                          off ffdfdf on 002020
+   Opacity(matrix(Image told off))        off ffdfdf on dfffff
+   matrix(Opacity(Image told off))        off ffdfdf on dfffff
+   matrix(Image.opacity told off)         off ffdfdf on dfffff
+   Opacity(DecorationImage colorFilter)   off ffdfdf on dfffff
+quarter red at half on black: wanted off 200000 on 002020
+   Opacity(Image)                         off 200000 on 002020
+   Image.opacity                          off 200000 on 002020
+   Opacity(matrix(Image told off))        off 200000 on 002020
+   matrix(Opacity(Image told off))        off 200000 on 002020
+   matrix(Image.opacity told off)         off 200000 on 002020
+   Opacity(DecorationImage colorFilter)   off 200000 on 002020
+half black at half on white: wanted off bfbfbf on ffffff
+   Opacity(Image)                         off bfbfbf on dfdfdf
+   Image.opacity                          off bfbfbf on cfcfcf
+   Opacity(matrix(Image told off))        off bfbfbf on ffffff
+   matrix(Opacity(Image told off))        off bfbfbf on ffffff
+   matrix(Image.opacity told off)         off bfbfbf on ffffff
+   Opacity(DecorationImage colorFilter)   off bfbfbf on ffffff
+half black at half on black: wanted off 000000 on 404040
+   Opacity(Image)                         off 000000 on 202020
+   Image.opacity                          off 000000 on 101010
+   Opacity(matrix(Image told off))        off 000000 on 404040
+   matrix(Opacity(Image told off))        off 000000 on 404040
+   matrix(Image.opacity told off)         off 000000 on 404040
+   Opacity(DecorationImage colorFilter)   off 000000 on 404040

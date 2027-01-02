@@ -159,6 +159,14 @@ class _ProbeState extends State<Probe> {
           image: DecorationImage(image: widget.half, fit: BoxFit.fill, colorFilter: on ? invert : null),
         ),
       ),
+      'Opacity-half': Opacity(opacity: 0.5, child: img(widget.half)),
+      'Opacity-half-filter': Opacity(
+        opacity: 0.5,
+        child: on ? ColorFiltered(colorFilter: invert, child: off(img(widget.half))) : img(widget.half),
+      ),
+      'half-opacity-filter': on
+          ? ColorFiltered(colorFilter: invert, child: off(img(widget.half, opacity: const AlwaysStoppedAnimation(0.5))))
+          : img(widget.half, opacity: const AlwaysStoppedAnimation(0.5)),
       'Ink-decoration-flag': Ink(
         decoration: BoxDecoration(image: DecorationImage(image: ph, fit: BoxFit.fill, invertColors: on)),
       ),

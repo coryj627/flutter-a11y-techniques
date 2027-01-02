@@ -21,17 +21,21 @@ const ALL = [...PHOTOS, ...ICONS];
 
 const setting = (page, slug) => byId(page, `v04-${slug}-setting`);
 
-/** Keeps every media query the page asks; with `inverted`, answers that its colours are. */
-const spyOnMedia = (page, inverted) => page.addInitScript((yes) => {
+/**
+ * Keeps every media query the page asks, and answers that its colours are
+ * inverted. Once for a page: Playwright does not say in which order two
+ * init scripts of one page run.
+ */
+const spyOnMedia = (page) => page.addInitScript(() => {
   const real = window.matchMedia.bind(window);
   window.__asked = [];
   window.matchMedia = (query) => {
     window.__asked.push(query);
-    return yes && /inverted-colors(?!: *none)/.test(query)
+    return /inverted-colors(?!: *none)/.test(query)
       ? { matches: true, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }
       : real(query);
   };
-}, inverted);
+});
 
 /** The pixels of the example's picture, row by row. */
 async function picture(page, slug) {
@@ -71,20 +75,22 @@ test.describe('the tree', () => {
 test.describe('a page whose browser says that its colours are inverted', () => {
   for (const slug of ALL) {
     test(`${slug}: is not told, and draws what it draws in any other`, async ({ page }) => {
-      await spyOnMedia(page, false);
       await open(page, slug);
       const plain = await picture(page, slug);
       expect(colours(plain)).toBeGreaterThan(1);
 
-      await spyOnMedia(page, true);
-      await open(page, slug);
-      // The controls: the page does answer so, and the engine asks it other things.
-      expect(await page.evaluate(() => matchMedia('(inverted-colors: inverted)').matches)).toBe(true);
-      const asked = await page.evaluate(() => window.__asked.slice(0, -1));
+      const inverted = await page.context().newPage();
+      await spyOnMedia(inverted);
+      await open(inverted, slug);
+      // What the engine asked, read before the control below asks its own.
+      const asked = await inverted.evaluate(() => [...window.__asked]);
+      // The controls: the engine's questions are seen, and the page does answer so.
       expect(asked).toContain('(prefers-color-scheme: dark)');
+      expect(await inverted.evaluate(() => matchMedia('(inverted-colors: inverted)').matches)).toBe(true);
+      expect(await inverted.evaluate(() => window.__asked.at(-1))).toBe('(inverted-colors: inverted)');
       expect(asked.filter((q) => q.includes('inverted-colors'))).toEqual([]);
-      await expect(setting(page, slug)).toHaveText('Inverted colours: off');
-      expect(await picture(page, slug)).toEqual(plain);
+      await expect(setting(inverted, slug)).toHaveText('Inverted colours: off');
+      expect(await picture(inverted, slug)).toEqual(plain);
     });
   }
 

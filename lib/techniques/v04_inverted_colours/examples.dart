@@ -10,7 +10,8 @@ import '../v03_dark_light_themes/upload_glyph.dart' show uploadPng;
 // a photo comes out as a negative unless the app has inverted it first.
 // `MediaQuery.invertColorsOf` says whether the setting is on. What ends up on
 // the display is the system's doing. On Android a photo that the app has
-// inverted gets its light and dark back and not its hues (limitation FL-962).
+// inverted does not get its colours back, only its greys: the hues come out
+// opposite (limitation FL-962).
 
 // #region shared
 /// What the app was told of the setting, one line of text, so that the

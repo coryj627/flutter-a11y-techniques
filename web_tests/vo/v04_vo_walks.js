@@ -43,7 +43,7 @@ export const EXPECTED = {
   'good-background': good('Photo as a background', ...PHOTO),
   'good-one-colour': good('One-colour icon', ...ICON),
   'bad-background': bad('Background not told', 'With inverted colours on, the photo is a negative: its light and dark are swapped.', ...PHOTO),
-  'bad-one-colour': bad('Icon inverted twice', 'With inverted colours on, only a thin outline of the icon can be seen.', ...ICON),
+  'bad-one-colour': bad('Icon inverted twice', 'With inverted colours on, the icon is drawn in nearly the page\'s own colour.', ...ICON),
 };
 
 export const ALL = Object.keys(EXPECTED);

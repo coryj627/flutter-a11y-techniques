@@ -19,7 +19,12 @@ those alone.
 
 Part 1 is the probe app: the picture drawn in each way, eight stripes a row.
 Part 2 is the app itself, each example of V04: its picture's rectangle from
-uiautomator, and what is in the plain and in the host's screenshot there."""
+uiautomator, and what is in the plain and in the host's screenshot there. The
+two icons are read in the dark theme too, and of each icon also its whole edge:
+for every point where it ends, the best contrast with the page within 3 pixels.
+
+Colour inversion and night mode are put back at the end, each again until it
+reads as it did before."""
 import glob, os, re, struct, subprocess, sys, time, zlib
 
 OUT, PROBE_APK, APP_APK = sys.argv[1:4]
@@ -182,7 +187,10 @@ def part1():
             at = shown if name == "host" else pixel
             print(f"-- {step}, {name}: page {hexes([pixel(img, 1060, 1200)])}")
             for r, x, y, w, h in rs:
-                print(f"   {r:24s}", hexes(at(img, x + w * (i + .5) / 8, y + h / 2) for i in range(8)))
+                px = [at(img, x + w * (i + .5) / 8, y + h / 2) for i in range(8)]
+                print(f"   {r:24s}", hexes(px))
+                if r in ("boxes", "Image") and name != "screenrecord":
+                    print(f"   {'  relative luminance':24s}", " ".join(f"{lum(p):6.4f}" for p in px))
 
 
 def lum(p):
@@ -195,23 +203,50 @@ def ratio(a, b):
     return (a + .05) / (b + .05)
 
 
+def edge(off, img, whole, box, page_off, page):
+    """Of the icon in `img`: the best contrast within 3 pixels of each point where it ends, and the best anywhere."""
+    x0, y0, x1, y1 = box
+    solid = {(x, y) for y in range(y0, y1) for x in range(x0, x1) if ratio(pixel(off, x, y), page_off) > 13}
+    ends = [p for p in solid if any((p[0] + a, p[1] + b) not in solid for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    def best(x, y): return max(ratio(pixel(img, i, j), page) for i in range(x - 3, x + 4) for j in range(y - 3, y + 4) if whole(i))
+    b = sorted(best(x, y) for x, y in ends)
+    top = max(ratio(pixel(img, x, y), page) for y in range(y0, y1) for x in range(x0, x1) if whole(x))
+    print(f"      its edge, {len(b)} points: best within 3 pixels {b[0]:.2f} to {b[-1]:.2f}:1, median {b[len(b) // 2]:.2f}:1, "
+          f"3:1 or more at {sum(v >= 3 for v in b) / len(b):.0%}; highest of every pixel of the picture {top:.2f}:1")
+
+
+def night(value):
+    adb("shell", "cmd", "uimode", "night", value)
+    time.sleep(2)
+    assert adb("shell", "cmd", "uimode", "night") == "Night mode: " + value
+
+
 def part2():
     print("PART 2, the app's examples")
     print(adb("install", "-r", APP_APK).splitlines()[-1])
+    night("no")
     for slug in ("good-photo", "good-background", "good-one-colour", "bad-background", "bad-one-colour"):
+        example(slug, False)
+    night("yes")
+    for slug in ("good-one-colour", "bad-one-colour"):
+        example(slug, True)
+
+
+def example(slug, is_dark):
+    if True:
         setting("0")
         adb("shell", "am", "start", "-S", "-n", PKG + "/.MainActivity", "--es", "route", "/t/V04/" + slug)
         time.sleep(8)
         xml = adb("exec-out", "uiautomator", "dump", "/dev/tty")
         node = next(n for n in re.findall(r"<node [^>]*>", xml) if f'resource-id="v04-{slug}-picture"' in n)
         x0, y0, x1, y1 = map(int, re.findall(r"\d+", re.search(r'bounds="([^"]*)"', node)[1]))
-        print(f"== {slug}: picture at {x0},{y0} to {x1},{y1}")
+        print(f"== {slug}{', dark theme' if is_dark else ''}: picture at {x0},{y0} to {x1},{y1}")
         photo = "one-colour" not in slug
         grid = [(x0 + (x1 - x0) * (i + .5) / 16, y0 + (y1 - y0) * (j + .5) / 16) for i in range(16) for j in range(16)]
         shots, shots_page = {}, {}
         for step, value in (("off", "0"), ("on", "1"), ("off again", "0")):
             setting(value)
-            tag = slug + "-" + step.replace(" ", "-")
+            tag = slug + ("-dark" if is_dark else "") + "-" + step.replace(" ", "-")
             c = cap(tag)
             page = pixel(c, 1060, y1 + 20)
             # The page's own colour as the display shows it: measured, not worked out.
@@ -224,12 +259,12 @@ def part2():
                 h = png(open(f[0], "rb").read())
                 seen = {shown(h, 1060, y) for y in range(y0, 1800, 50)}
                 dark = lum(next(iter(seen))) < .2
-                if len(seen) == 1 and dark == (value == "1"): break
+                if len(seen) == 1 and dark == ((value == "1") != is_dark): break
                 print(f"   host capture {n + 1} not whole: {seen}")
             else:
                 raise SystemExit("no whole host capture")
             if step != "off again":
-                crop3(h, (0, y0 - 21, 660, y1 + 171), f"{OUT}/display-{slug}-{step}.png")
+                crop3(h, (0, y0 - 21, 660, y1 + 171), f"{OUT}/display-{slug}{'-dark' if is_dark else ''}-{step}.png")
             for name, img in (("screencap", c), ("host", h)):
                 at = shown if name == "host" else pixel
                 # The same points in both.
@@ -246,19 +281,33 @@ def part2():
                     # Where the icon was solid with the setting off, and every point of it.
                     page0 = at(shots_page["off", name], 1060, y1 + 20) if ("off", name) in shots_page else bg
                     shots_page.setdefault((step, name), img)
-                    solid = [i for i, p in enumerate(before) if ratio(p, page0) > 15]
+                    solid = [i for i, p in enumerate(before) if ratio(p, page0) > 13]
                     rs = sorted(ratio(px[i], bg) for i in solid)
                     line += (f", icon where it is solid ({len(solid)} points) {hexes([px[solid[len(solid) // 2]]])}, "
                              f"{rs[0]:.2f} to {rs[-1]:.2f}:1, highest of all points {max(ratio(p, bg) for p in px):.2f}:1")
                 print(line)
+                if not photo and step == "on":
+                    edge(shots_page["off", "screencap"], img, (lambda x: x % 3 == 0) if name == "host" else (lambda x: True),
+                         (x0, y0, x1, y1), pixel(shots_page["off", "screencap"], 1060, y1 + 20), bg)
 
 
-before = adb("shell", "settings", "get", "secure", KEY)
+def put_back(what, read, write, before):
+    for n in range(20):
+        adb("shell", *write)
+        now = adb("shell", *read)
+        if now == before: break
+        time.sleep(1)
+    print(f"{what} after: {now}" + ("" if now == before else f", NOT PUT BACK, it was {before}"))
+
+
+READ, READ_NIGHT = ("settings", "get", "secure", KEY), ("cmd", "uimode", "night")
+before, night_before = adb("shell", *READ), adb("shell", *READ_NIGHT)
+assert before in ("null", "0", "1") and night_before in ("Night mode: yes", "Night mode: no", "Night mode: auto"), (before, night_before)
 print("Android", adb("shell", "getprop", "ro.build.version.release"), "API", adb("shell", "getprop", "ro.build.version.sdk"),
-      adb("shell", "getprop", "ro.product.model"), "inversion before:", before)
+      adb("shell", "getprop", "ro.product.model"), "inversion before:", before, "|", night_before)
 try:
     part1()
     part2()
 finally:
-    adb("shell", "settings", *(["delete", "secure", KEY] if before == "null" else ["put", "secure", KEY, before]))
-    print("inversion after:", adb("shell", "settings", "get", "secure", KEY))
+    put_back("inversion", READ, ("settings", *(("delete", "secure", KEY) if before == "null" else ("put", "secure", KEY, before))), before)
+    put_back("night mode", READ_NIGHT, (*READ_NIGHT, night_before.split(": ")[1]), night_before)

@@ -13,9 +13,9 @@ final v04InvertedColours = Technique(
   platforms: const {
     AppPlatform.android: PlatformStatus.limitation(
       'A photo does not keep its colours. Flutter inverts it channel by '
-      'channel and Android\'s colour inversion keeps hues, so the photo\'s '
-      'light and dark come out right and its hues do not: red is teal '
-      '(limitation FL-962).',
+      'channel and Android\'s colour inversion keeps hues, so the two do not '
+      'undo each other: greys come back, and colours come out with the '
+      'opposite hue, orange as blue (limitation FL-962).',
     ),
     AppPlatform.ios: PlatformStatus.applies(
       note:
@@ -28,7 +28,9 @@ final v04InvertedColours = Technique(
       'follow (limitation FL-501).',
     ),
   },
-  wcag: const [],
+  wcag: const [
+    WcagCriterion('1.4.11', 'Non-text Contrast', 'non-text-contrast'),
+  ],
   sources: const [
     SourceLink(
       'iOS SwiftUI: Smart Invert',
@@ -49,6 +51,10 @@ final v04InvertedColours = Technique(
     SourceLink(
       'MDN: inverted-colors',
       'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/inverted-colors',
+    ),
+    SourceLink(
+      'Understanding 1.4.11 Non-text Contrast',
+      'https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html',
     ),
     SourceLink(
       'Flutter API: MediaQueryData.invertColors',
@@ -96,8 +102,8 @@ final v04InvertedColours = Technique(
       title: 'Icon inverted twice',
       variant: ExampleVariant.widgets,
       defect:
-          'With inverted colours on, only a thin outline of the icon can be '
-          'seen.',
+          'With inverted colours on, the icon is drawn in nearly the page\'s '
+          'own colour.',
       builder: (_) => const BadOneColour(),
     ),
   ],

@@ -33,6 +33,14 @@ const _invert = ColorFilter.matrix(<double>[
   0, 0, 0, 1, 0, //
 ]);
 
+/// Android's own inversion, AOSP's MATRIX_INVERT_COLOR (FL-962).
+const _androidInvert = ColorFilter.matrix(<double>[
+  0.402, -1.174, -0.228, 0, 255, //
+  -0.598, -0.174, -0.228, 0, 255, //
+  -0.599, -1.175, 0.772, 0, 255, //
+  0, 0, 0, 1, 0, //
+]);
+
 Future<void> _open(
   WidgetTester tester,
   String slug, {
@@ -149,6 +157,19 @@ List<double> _solid(_Seen off, _Seen seen) {
   return found;
 }
 
+/// The highest contrast with the page of any pixel of the example's picture.
+Future<double> _highest(WidgetTester tester, String slug) async {
+  final rect = tester.getRect(byId('v04-$slug-picture'));
+  final step = 1 / tester.view.devicePixelRatio;
+  final found = await _colours(tester, [
+    _points(tester, rect).last,
+    for (var y = rect.top + step / 2; y < rect.bottom; y += step)
+      for (var x = rect.left + step / 2; x < rect.right; x += step)
+        Offset(x, y),
+  ]);
+  return found.skip(1).map((c) => _contrast(c, found.first)).reduce(math.max);
+}
+
 /// That the picture has light and dark in it, so that a check on it can fail.
 void _expectPhoto(_Seen seen) {
   final lights = seen.picture.map(_luminance);
@@ -233,6 +254,12 @@ void main() {
         await _set(tester, _on);
         final on = await _look(tester, 'bad-one-colour');
         expect(_solid(off, on).last, lessThan(1.5));
+        // 1.4.11: in the dark theme nothing of the icon has 3:1. In the light
+        // one a thin dark edge is left (FL-963), which has.
+        expect(
+          await _highest(tester, 'bad-one-colour'),
+          brightness == Brightness.dark ? lessThan(1.5) : greaterThan(3),
+        );
         await _set(tester, _off);
         expect(
           _solid(off, await _look(tester, 'bad-one-colour')).first,
@@ -630,8 +657,8 @@ void _otherWidgets() {
       }
     });
 
-    testWidgets('so does Image.opacity, and an Opacity round the Image does '
-        'not', (tester) async {
+    testWidgets('so does Image.opacity with an opaque picture, and an Opacity '
+        'round its Image does not', (tester) async {
       final (_, p) = await _ofColour(tester, const Color(0xffc87828));
       final opacity = Image(
         image: p,
@@ -664,6 +691,101 @@ void _otherWidgets() {
         near(await _drawn(tester, widget, on: false), 0xe3bb93);
         near(await _drawn(tester, widget, on: true), 0x9bc3eb);
       }
+    });
+  });
+
+  // FL-963. Half orange at half its opacity is f1ddc9 on white and 321e0a on
+  // black; turned round before it is laid on the page, cde1f5 and 0e2236.
+  group('a picture that is half transparent and fades:', () {
+    Widget half(Widget child) => Opacity(opacity: .5, child: child);
+    Widget turned(Widget child) =>
+        ColorFiltered(colorFilter: _invert, child: _asIfOff(child));
+    final cases =
+        <String, (Widget Function(ImageProvider), int onWhite, int onBlack)>{
+          'an Opacity round the Image is not enough': (
+            (p) => half(Image(image: p, fit: BoxFit.fill)),
+            0x7e82aa,
+            0x00042c,
+          ),
+          'nor is Image.opacity': (
+            (p) => Image(
+              image: p,
+              fit: BoxFit.fill,
+              opacity: const AlwaysStoppedAnimation(.5),
+            ),
+            0x000018,
+            0x000018,
+          ),
+          'an Opacity round the documented matrix round the Image told that the '
+              'setting is off is right': (
+            (p) => _withSetting((on) {
+              final image = Image(image: p, fit: BoxFit.fill);
+              return half(on ? turned(image) : image);
+            }),
+            0xcde1f5,
+            0x0e2236,
+          ),
+          'and so is the matrix round Image.opacity told the same': (
+            (p) => _withSetting((on) {
+              final image = Image(
+                image: p,
+                fit: BoxFit.fill,
+                opacity: const AlwaysStoppedAnimation(.5),
+              );
+              return on ? turned(image) : image;
+            }),
+            0xcde1f5,
+            0x0e2236,
+          ),
+        };
+    for (final MapEntry(key: name, value: (build, white, black))
+        in cases.entries) {
+      testWidgets(name, (tester) async {
+        final (_, p) = await _ofColour(tester, const Color(0x80c87828));
+        for (final (page, off, on) in [
+          (const Color(0xffffffff), 0xf1ddc9, white),
+          (_black, 0x321e0a, black),
+        ]) {
+          final widget = build(p);
+          final plain = await _drawn(tester, widget, on: false, page: page);
+          expect(_furthest([plain], [off]), lessThanOrEqualTo(2));
+          final seen = await _drawn(tester, widget, on: true, page: page);
+          expect(_furthest([seen], [on]), lessThanOrEqualTo(2));
+        }
+      });
+    }
+  });
+
+  // FL-962: what an app would write to get a photo's hues back on Android.
+  // With the setting on it draws what Android's own matrix makes of the
+  // picture; that the display then shows its colours was measured in the probe.
+  group('Android\'s own matrix round an Image:', () {
+    Widget build(ImageProvider p, {required bool conditional}) =>
+        // The setting is read outside the MediaQuery that says it is off.
+        _withSetting((on) {
+          final image = Image(image: p, fit: BoxFit.fill);
+          return on || !conditional
+              ? ColorFiltered(
+                  colorFilter: _androidInvert,
+                  child: _asIfOff(image),
+                )
+              : image;
+        });
+
+    testWidgets('only while the setting is on, it leaves the picture alone '
+        'with the setting off', (tester) async {
+      final (_, p) = await _ofColour(tester, const Color(0xffc87828));
+      final widget = build(p, conditional: true);
+      expect(await _drawn(tester, widget, on: false), orange);
+      final on = await _drawn(tester, widget, on: true);
+      expect(_furthest([on], [0xb96919]), lessThanOrEqualTo(1));
+    });
+
+    testWidgets('without that condition it changes the picture with the '
+        'setting off', (tester) async {
+      final (_, p) = await _ofColour(tester, const Color(0xffc87828));
+      final off = await _drawn(tester, build(p, conditional: false), on: false);
+      expect(_furthest([off], [0xb96919]), lessThanOrEqualTo(1));
     });
   });
 

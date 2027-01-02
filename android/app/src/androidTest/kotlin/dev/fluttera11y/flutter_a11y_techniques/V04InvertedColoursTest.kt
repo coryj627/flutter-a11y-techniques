@@ -2,9 +2,10 @@
 // Android. Spec: docs/specs/V04-inverted-colours.md.
 //
 // Colour inversion is turned on and off while an example is open, through the
-// device's own setting, as V12 does it, and put back whatever the test found
-// (withInversionOff). A watcher in the device's shell puts it back too if the
-// test's process is ended before it can: the emulator is shared.
+// device's own setting, as V12 does it, and put back to whatever the test
+// found (kept). A watcher in the device's shell puts it back if the test's
+// process is ended before it can: the emulator is shared. So is night mode,
+// for the one test that needs the dark theme.
 //
 // What these tests read is what the app draws, and not what the display
 // shows. Android inverts the colours when it puts the display together, and
@@ -17,6 +18,7 @@ package dev.fluttera11y.flutter_a11y_techniques
 
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.junit.Assert.assertEquals
@@ -29,7 +31,21 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-private const val INVERSION = "secure accessibility_display_inversion_enabled"
+private const val INVERSION_KEY = "secure accessibility_display_inversion_enabled"
+
+/**
+ * A setting of the device: the shell command that reads it, and the one that
+ * sets it to a value that [read] gave.
+ */
+private class DeviceSetting(val name: String, val read: String, val write: (String) -> String)
+
+private val INVERSION = DeviceSetting("inversion", "settings get $INVERSION_KEY") {
+    if (it == "null") "settings delete $INVERSION_KEY" else "settings put $INVERSION_KEY $it"
+}
+private val NIGHT = DeviceSetting("night", "cmd uimode night") { "cmd uimode night ${it.removePrefix("Night mode: ")}" }
+
+/** In the device's shell's own folder, which outlives the app and its files. */
+private const val MARKERS = "/data/local/tmp"
 private const val PHOTO = "Sunrise over two hills"
 private const val CAPTION = "The view from the hut at six."
 
@@ -44,9 +60,9 @@ private val v04Titles = linkedMapOf(
 /**
  * What one screenshot has of an example: its picture's pixels, a grid of 16 by
  * 16; which of them are [flat], the same colour 6 pixels away on each side;
- * and the page beside it.
+ * the page beside it; and every colour that is anywhere in the picture.
  */
-private class Seen(val picture: List<Int>, val flat: List<Boolean>, val page: Int)
+private class Seen(val picture: List<Int>, val flat: List<Boolean>, val page: Int, val every: Set<Int>)
 
 private fun channels(c: Int) = listOf((c shr 16) and 255, (c shr 8) and 255, c and 255)
 
@@ -74,39 +90,94 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
 
     private fun shell(command: String): String = device.executeShellCommand(command).trim()
 
-    private fun setting(): String = shell("settings get $INVERSION")
-
     /**
-     * Runs [body] with colour inversion off to begin with, and afterwards
-     * puts the setting back to what it was, and checks it, however [body]
-     * ends. If this process is ended first, the watcher puts it back.
+     * Runs [body], and afterwards puts [setting] back to what it was, however
+     * [body] ends, and fails if it does not read so.
+     *
+     * Each call has a marker file and a watcher of its own, in the device's
+     * shell. While the marker is there and this process runs, the watcher
+     * waits. If the process is gone and the marker is not, it puts the setting
+     * back, again until it reads so. The marker is taken away, by whoever put
+     * the setting back, only after the setting was read and found right; that
+     * ends the watcher.
      */
-    private fun withInversionOff(body: () -> Unit) {
-        val original = setting()
-        val putBack = if (original == "null") "settings delete $INVERSION" else "settings put $INVERSION $original"
-        // While the file is there and this process runs, the watcher waits;
-        // if the process is gone and the file is not, it puts the setting back.
-        val watcher = File(inst.targetContext.getExternalFilesDir(null), "v04-put-back.sh")
-        watcher.writeText(
-            "(while [ -f $watcher ] && [ -d /proc/${android.os.Process.myPid()} ]; do sleep 1; done; " +
-                "if [ -f $watcher ]; then $putBack; rm $watcher; fi) </dev/null >/dev/null 2>&1 &\n")
+    private fun kept(setting: DeviceSetting, body: () -> Unit) {
+        // A process that was ended left its marker: its watcher is still to
+        // put the setting back, and what is read before that is not the
+        // user's own.
+        val family = "v04-put-back-${setting.name}-"
+        fun left() = shell("ls $MARKERS").lines().filter { it.startsWith(family) }
+        waitUpTo(15_000) { left().isEmpty() }
+        assertEquals("markers of earlier runs in $MARKERS, whose setting was not put back", emptyList<String>(), left())
+
+        val original = shell(setting.read)
+        val putBack = setting.write(original)
+        val id = "$family${android.os.Process.myPid()}-${System.nanoTime()}"
+        val marker = "$MARKERS/$id"
+        val script = File(inst.targetContext.getExternalFilesDir(null), "$id.sh")
+        script.writeText(
+            """
+            (
+              echo "$original" > $marker
+              while [ -f $marker ] && grep -q ${inst.targetContext.packageName} /proc/${android.os.Process.myPid()}/cmdline; do sleep 1; done
+              n=0
+              while [ -f $marker ] && [ ${'$'}n -lt 60 ]; do
+                $putBack
+                if [ "${'$'}(${setting.read})" = "$original" ]; then rm $marker; else n=${'$'}((n+1)); sleep 1; fi
+              done
+            ) </dev/null >/dev/null 2>&1 &
+            """.trimIndent() + "\n")
         // Its output is not read: reading would wait for as long as the watcher runs.
-        automation.executeShellCommand("setsid sh $watcher").close()
+        automation.executeShellCommand("setsid sh $script").close()
+        // Nothing is changed before the watcher is there.
+        assertTrue("the watcher of ${setting.name} started", waitUpTo(10_000) { id in left() })
+        script.delete()
+
+        var failure: Throwable? = null
         try {
-            invert(false)
             body()
+        } catch (t: Throwable) {
+            failure = t
+            throw t
         } finally {
-            shell(putBack)
-            watcher.delete()
-            assertEquals("the setting put back", original, setting())
+            val back = waitUpTo(10_000) {
+                shell(putBack)
+                shell(setting.read) == original
+            }
+            // If it is not back the marker stays, and the watcher goes on with it when this process ends.
+            if (back) shell("rm $marker")
+            val ended = back && waitUpTo(10_000) { shell("pgrep -f $id").isEmpty() }
+            val problem = when {
+                !back -> "${setting.name} not put back to $original: ${shell(setting.read)}"
+                !ended -> "the watcher $id did not end"
+                else -> null
+            }
+            Log.i("V04", "${setting.name} put back to ${shell(setting.read)} (was $original), watcher ended: $ended")
+            if (problem != null) AssertionError(problem).let { failure?.addSuppressed(it) ?: throw it }
         }
+    }
+
+    /** Whether [done] came true within [millis]; asked at least once. */
+    private fun waitUpTo(millis: Long, done: () -> Boolean): Boolean {
+        val end = System.currentTimeMillis() + millis
+        while (!done()) {
+            if (System.currentTimeMillis() > end) return false
+            Thread.sleep(300)
+        }
+        return true
+    }
+
+    /** Runs [body] with colour inversion off to begin with, and puts it back ([kept]). */
+    private fun withInversionOff(body: () -> Unit) = kept(INVERSION) {
+        invert(false)
+        body()
     }
 
     /** Turns colour inversion on or off and checks that the setting reads so. */
     private fun invert(on: Boolean) {
         val value = if (on) "1" else "0"
-        shell("settings put $INVERSION $value")
-        assertEquals("the setting", value, setting())
+        shell(INVERSION.write(value))
+        assertEquals("the setting", value, shell(INVERSION.read))
     }
 
     /** Waits up to 8 seconds for the example to say that it was told the setting is [on]. */
@@ -137,7 +208,9 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
                 listOf(-6 to 0, 6 to 0, 0 to -6, 0 to 6).all { (dx, dy) -> apart(readable.getPixel(x + dx, y + dy), grid[i]) <= 12 }
             }
             // Right of the picture, at its middle: nothing but the page.
-            return Seen(grid, flat, readable.getPixel(readable.width - readable.width / 20, at.centerY()))
+            val all = IntArray(at.width() * at.height())
+            readable.getPixels(all, 0, at.width(), at.left, at.top, at.width(), at.height())
+            return Seen(grid, flat, readable.getPixel(readable.width - readable.width / 20, at.centerY()), all.toSet())
         } finally {
             if (readable !== shot) readable.recycle()
             shot.recycle()
@@ -145,7 +218,7 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
     }
 
     /** Opens [slug] with the setting off, and turns it on and off again; what was drawn each time. */
-    private fun offOnOff(slug: String): List<Seen> {
+    private fun offOnOff(slug: String, dark: Boolean = false): List<Seen> {
         open(slug)
         return listOf(false, true, false).map {
             invert(it)
@@ -156,7 +229,8 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
             // screenshot with the system's inversion in it would differ here.
             assertEquals("$slug: the page with the setting on", hex(off.page), hex(on.page))
             assertEquals("$slug: the page with the setting off again", hex(off.page), hex(again.page))
-            assertTrue("$slug: a light page, ${hex(off.page)}", luminance(off.page) > 0.8)
+            val light = luminance(off.page)
+            assertTrue("$slug: a ${if (dark) "dark" else "light"} page, ${hex(off.page)}", if (dark) light < 0.05 else light > 0.8)
         }
     }
 
@@ -249,14 +323,34 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
     }
 
     /**
-     * The defect: a dark icon is drawn light on the light page that the app
-     * leaves as it is, so that nothing but a thin edge of it can be seen.
+     * The defect: the icon is turned round and the page is not, so that it is
+     * drawn in nearly the page's own colour. In the light theme its soft edge
+     * is left as a thin dark line (FL-963), which is not looked at here.
      */
     @Test
     fun badIconIsDrawnInNearlyThePagesColourWhileTheSettingIsOn() = withInversionOff {
         val (off, on, again) = offOnOff("bad-one-colour")
         assertTrue("on: ${solid(off, on).max()}:1", solid(off, on).max() < 1.5)
         assertTrue("off again: ${solid(off, again).min()}:1", solid(off, again).min() > 13)
+    }
+
+    /**
+     * The same in the dark theme, where no edge is left either: no point of
+     * the picture has 3:1 with the page (1.4.11). The good icon is the control.
+     */
+    @Test
+    fun inTheDarkThemeNothingOfTheBadIconHas3To1WhileTheSettingIsOn() = kept(NIGHT) {
+        shell("cmd uimode night yes")
+        assertTrue("night mode took", waitUpTo(5_000) { shell(NIGHT.read) == "Night mode: yes" })
+        withInversionOff {
+            val (off, on, again) = offOnOff("bad-one-colour", dark = true)
+            fun highest(seen: Seen) = seen.every.maxOf { contrast(it, seen.page) }
+            assertTrue("off: ${solid(off, off).min()}:1", solid(off, off).min() > 13)
+            assertTrue("on: ${solid(off, on).max()}:1 where it is solid, ${highest(on)}:1 at most", highest(on) < 1.5)
+            assertTrue("off again: ${solid(off, again).min()}:1", solid(off, again).min() > 13)
+            val good = offOnOff("good-one-colour", dark = true)
+            for (seen in good) assertTrue("good: ${solid(good[0], seen).min()}:1", solid(good[0], seen).min() > 13)
+        }
     }
 
     /** The setting on before the app starts: no change while it runs is needed. */

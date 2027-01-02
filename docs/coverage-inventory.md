@@ -72,7 +72,7 @@ no material connection to CVS Health.
 | V01 | Colour contrast | ✓ | ✓ | ✓ | 1.4.3, 1.4.11, 1.4.1 | Contrast | — | — | — | — |
 | V02 | High contrast preference | ✓ | ✓ | ✓ | 1.4.3 | IncreaseContrast | — | — | — | — |
 | V03 | Dark and light themes | ✓ | ✓ | ✓ | 1.4.3, 1.4.11 | DarkMode | DarkTheme | DarkAndLightThemes | — | — |
-| V04 | Inverted colours | ✗ | ? | ✗ | — | SmartInvert | — | — | — | — |
+| V04 | Inverted colours | ✗ | ? | ✗ | 1.4.11 | SmartInvert | — | — | — | — |
 | V05 | Text scaling | ✓ | ✓ | ✓ | 1.4.4 | DynamicType | TextResizingAndReflow | — | — | — |
 | V06 | Reflow and adaptive layout | ✓ | ✓ | ✓ | 1.4.10, 1.4.12 | ResponsiveLayouts | TextResizingAndReflow | AdaptiveLayouts | — | — |
 | V07 | Device orientation | ✓ | ✓ | ✓ | 1.3.4 | DeviceOrientation | DeviceOrientation | — | — | — |
@@ -257,7 +257,7 @@ gets its full spec and tests, and may change again.
 | S19 | Inline text semantics | Limitation entry (`Semantics` API) | A `Text.rich` with bold and struck-through spans is one plain string on every platform. No SDK mechanism for emphasis, deletion, sub or superscript, code. FL-021 |
 | S20 | Block text structure | Limitation entry (`Semantics` API) | No SDK mechanism for paragraph, quotation, preformatted text, or a separator. `Divider` exposes an empty node. FL-021 |
 | S21 | Custom content (extra detail on demand) | Limitation entry | No Flutter API, and the iOS engine does not implement `accessibilityCustomContent`. FL-025 |
-| V04 | Inverted colours | Build, small | `MediaQuery.invertColors` follows the setting on Android as well as on iOS, though its documentation says iOS only. `Image` reads it and inverts its own picture once more; `DecorationImage` has a parameter. On Android the hues come out wrong, because the system's inversion keeps them (FL-962); on the web the flag is never set (FL-501). iOS has not been measured. No success criterion: 1.4.1 was wrong here. FL-960 to FL-964 |
+| V04 | Inverted colours | Build, small | `MediaQuery.invertColors` follows the setting on Android as well as on iOS, though its documentation says iOS only. `Image` reads it and inverts its own picture once more; `DecorationImage` has a parameter. On Android a photo's greys come back and its colours have the opposite hue, because the system's inversion keeps hues and Flutter's does not (FL-962); on the web the flag is never set (FL-501). iOS has not been measured. No success criterion asks for it: 1.4.1 was wrong here. 1.4.11 is for an icon that the app inverts and its page not. FL-960 to FL-964 |
 | V08 | Large content viewer | Limitation entry | No Flutter API for the iOS large content viewer. FL-025 |
 | V10 | Reduced transparency | Limitation entry | `AccessibilityFeatures` has no reduce-transparency flag. FL-025 |
 | V11 | Button shapes and borders | Limitation entry | `AccessibilityFeatures` has no button-shapes flag. FL-025 |

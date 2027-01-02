@@ -23,8 +23,8 @@ inverted with the page.
 | Limitation | Applies, not verified | Limitation |
 
 - **Android.** The photo's colours are not its own (R1). Flutter inverts it
-  channel by channel, and Android's inversion keeps hues, so its light and dark
-  come out right and its hues do not
+  channel by channel, and Android's inversion keeps hues, so its greys come back
+  and its colours have the opposite hue
   ([FL-962](../flutter-limitations.md#fl-962)). Seen on the emulator's display
   (section 7.1).
 - **iOS.** Measured: Smart Invert sets `MediaQuery.invertColors` while the app
@@ -40,12 +40,39 @@ Proposed by the build; the owner confirms the two limitations.
 
 ## 3. WCAG 2.2 success criteria
 
-None. The iOS reference's page says "N/A", and the coverage inventory's 1.4.1
-Use of Color was wrong:
-[Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
-is about colour as the only way something is said, and does not name a system
-that changes the colours. No other criterion asks an app to follow this
-setting.
+| Criterion | Why it applies |
+| --- | --- |
+| [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast) | Two examples have an icon that is the only thing to show that a file was uploaded |
+
+No criterion asks an app to follow this setting: the iOS reference's page says
+"N/A". 1.4.11 is here for what the app itself draws while the setting is on.
+
+- **1.4.11.** 3:1 for the parts of a graphic that are needed to understand the
+  content ([Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+  The icon is one, as V03 found: "holiday.zip" does not say that the file was
+  uploaded, and the name "Uploaded" is not on the screen. The criterion has no
+  exception for a setting of the system, and a failure is claimed for the
+  state it is measured in, as V03 does for the dark theme. Here the app
+  turns the icon round and leaves its own page as it is.
+  - Dark theme: a failure. No pixel of the icon has more than 1.13:1 with the
+    page in what the app draws, in the widget tests and on Android, or 1.19:1 on
+    the emulator's display.
+  - Light theme: not claimed. The icon is 1.21:1 in its own colour. What is
+    left is a dark line along its edge, two pixels wide on the emulator and
+    unbroken: 3.86:1 or more all the way round in what the app draws. Two
+    passages of the Understanding page point in different directions. An
+    outline is enough if the graphic can be understood from it alone. And a
+    graphic is to be judged by the colours it is given and not by what
+    anti-aliasing makes of them: this line is nothing but the anti-aliased edge,
+    drawn wrong ([FL-963](../flutter-limitations.md#fl-963)), and it is not there
+    at a density of 1. The project does not decide between them.
+- **The photo.** No criterion was found that `bad-background` fails. A photo's
+  parts are not held to 3:1 here: what is needed to understand it is not
+  measured.
+- **1.4.1 Use of Color**, which the coverage inventory had, was wrong:
+  [Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+  is about colour as the only way something is said, and does not name a system
+  that changes the colours.
 
 ## 4. Source requirements
 
@@ -103,10 +130,10 @@ inverted, so that someone who opens it knows whether there is anything to see.
 | Slug | Defect | Violates | Fails |
 | --- | --- | --- | --- |
 | `bad-background` | The photo is a negative: its light and dark are swapped | R1 | none |
-| `bad-one-colour` | Only a thin outline of the icon can be seen | R2 | none |
+| `bad-one-colour` | The icon is drawn in nearly the page's own colour | R2 | 1.4.11, Android, inverted colours, dark theme. In the light theme the icon is 1.21:1 with a thin dark line round it, and no failure is claimed (section 3) |
 
 By the owner's rule of 2026-11-23 a platform with a limitation has no good
-example. On Android the two photos called good have R3 and half of R1; the
+example. On Android the two photos called good have R3 and not R1; the
 icon has all it should. On the web none of the examples does anything, and the
 good and the bad look the same.
 
@@ -123,8 +150,8 @@ has no transparent pixel, which a test holds, so
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | In light and dark: each good photo is drawn with every channel turned round while the setting is on, and as before when it is off again; `bad-background` the same throughout; the solid part of the icon drawn the same throughout in `good-one-colour`, and under 1.5:1 with the page in `bad-one-colour` while it is on. What each example says. Every other way to draw a picture that a limitation entry names, with the setting off and on |
-| L3 Android | The same pixels with the device's own setting turned on and off while the example is open, and once with it on at the start; the tree, the same with it on and off. The page's colour in each screenshot shows that the system's inversion is not in it |
+| L1 widget tests | In light and dark: each good photo is drawn with every channel turned round while the setting is on, and as before when it is off again; `bad-background` the same throughout; the solid part of the icon drawn the same throughout in `good-one-colour`, and under 1.5:1 with the page in `bad-one-colour` while it is on; in the dark theme that is every pixel of it, and in the light theme some have over 3:1. What each example says. Every other way to draw a picture that a limitation entry names, with the setting off and on |
+| L3 Android | The same pixels with the device's own setting turned on and off while the example is open, and once with it on at the start; the tree, the same with it on and off. `bad-one-colour` and `good-one-colour` in the dark theme too. The page's colour in each screenshot shows that the system's inversion is not in it. The device's settings are read first and put back, each test by itself, and the put-back was tried with a test ended by force ([put_back.txt](../evidence/probes/v04/put_back.txt)) |
 | L3 web | On a page that answers that its colours are inverted: the engine never asks, the line says off, and every example is drawn as in any other page. The tree |
 | L3 iOS | Written, not run: the tree, and the pixels with Smart Invert turned on and off in the Settings app |
 | L4 | The picture and the last line of each example, colours not inverted. TalkBack: run. VoiceOver on iOS and the web: written, not run |
@@ -157,10 +184,10 @@ in three right, in the upper three quarters; the probe reads those.
 | | Android | Web | iOS |
 | --- | --- | --- | --- |
 | The app is told | yes, while it runs and at the start | never, in Chromium and WebKit | yes, while it runs (V12) |
-| `good-photo`, `good-background` | the app draws them with every channel turned round; on the display their luminance is right (0.015 off on average) and their hues are not | drawn as always | not run |
-| `bad-background` | drawn as always; on the display a negative (0.252 off) | drawn as always | not run |
-| `good-one-colour` | on the display 15.58:1 or more with the page | drawn as always | not run |
-| `bad-one-colour` | on the display 1.20:1, with an edge of up to 5.86:1 | drawn as always | not run |
+| `good-photo`, `good-background` | the app draws them with every channel turned round; on the display their hues are opposite; their luminance is 0.015 off on average, which holds for this photo and not for strong colours (FL-962) | drawn as always | not run |
+| `bad-background` | drawn as always; on the display a negative (luminance 0.252 off on average) | drawn as always | not run |
+| `good-one-colour` | on the display 14.72:1 or more with the page, 13.17:1 or more in the dark theme | drawn as always | not run |
+| `bad-one-colour` | on the display 1.20 to 1.44:1 where it is solid, with a thin line round it that has 3:1 or more at 91% of its points; in the dark theme no pixel has more than 1.19:1 | drawn as always | not run |
 
 ### 7.3 What was wrong before
 
@@ -170,8 +197,8 @@ in three right, in the upper three quarters; the probe reads those.
 - The forecast was that Android applies if it is told. It is told, and the
   photo still comes out in wrong colours
   ([FL-962](../flutter-limitations.md#fl-962)).
-- `bad-one-colour` was planned as an icon that cannot be seen. A thin outline
-  is left, because its half transparent edge is drawn wrong
+- `bad-one-colour` was planned as an icon that cannot be seen. In the light
+  theme a thin line is left, because its half transparent edge is drawn wrong
   ([FL-963](../flutter-limitations.md#fl-963)).
 
 ### 7.4 Limitations

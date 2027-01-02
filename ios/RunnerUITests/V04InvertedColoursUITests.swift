@@ -121,6 +121,7 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
   // --- The tree -------------------------------------------------------------
 
   func testTheTreeWithTheSettingOff() {
+    guard savedThenOff() else { return }
     for (slug, _) in Self.titles {
       open(slug)
       expectTold(slug, false)
@@ -133,9 +134,11 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
 
   // --- Pixels ---------------------------------------------------------------
 
-  /// A picture's colours, a grid of 16 by 16, and the page's beside it.
+  /// A picture's colours, a grid of 16 by 16; which of them are `flat`, the
+  /// same colour 2 points away on each side; and the page's beside it.
   private struct Seen {
     let picture: [[Int]]
+    let flat: [Bool]
     let page: [Int]
   }
 
@@ -157,12 +160,18 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
       return [Int(data[i]), Int(data[i + 1]), Int(data[i + 2])]
     }
     var grid: [[Int]] = []
+    var flat: [Bool] = []
     for j in 0..<16 {
       for i in 0..<16 {
-        grid.append(at(frame.minX + frame.width * (CGFloat(i) + 0.5) / 16, frame.minY + frame.height * (CGFloat(j) + 0.5) / 16))
+        let x = frame.minX + frame.width * (CGFloat(i) + 0.5) / 16
+        let y = frame.minY + frame.height * (CGFloat(j) + 0.5) / 16
+        let here = at(x, y)
+        let around = [at(x - 2, y), at(x + 2, y), at(x, y - 2), at(x, y + 2)]
+        grid.append(here)
+        flat.append(around.allSatisfy { beside in zip(beside, here).allSatisfy { abs($0 - $1) <= 12 } })
       }
     }
-    return Seen(picture: grid, page: at(app.frame.width - 8, frame.midY))
+    return Seen(picture: grid, flat: flat, page: at(app.frame.width - 8, frame.midY))
   }
 
   private static func luminance(_ c: [Int]) -> Double {
@@ -186,9 +195,13 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
       .map { contrast(seen.picture[$0], seen.page) }
   }
 
-  /// The largest difference in a channel, `a` taken through `by` first.
+  /// The largest difference in a channel, `a` taken through `by` first, where
+  /// `a` is flat. At the edges in the picture Android draws the two unlike
+  /// (FL-964), by code that iOS has too.
   private static func furthest(_ a: Seen, _ b: Seen, by: (Int) -> Int = { $0 }) -> Int {
-    zip(a.picture, b.picture).flatMap { x, y in zip(x, y).map { abs(by($0) - $1) } }.max()!
+    let points = a.picture.indices.filter { a.flat[$0] }
+    XCTAssertGreaterThan(points.count, 150, "points that are not at an edge")
+    return points.flatMap { i in zip(a.picture[i], b.picture[i]).map { abs(by($0) - $1) } }.max() ?? 255
   }
 
   /// Every example with Smart Invert off, on and off again while it is open.
@@ -248,7 +261,13 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
     #if compiler(>=6.4)
     guard #available(iOS 27.0, *) else { throw XCTSkip("XCUIVoiceOverService needs iOS 27") }
     let voiceOver = XCUIDevice.shared.voiceOverService
-    // V12's: VoiceOver's state is read, and put back whatever happens.
+    // V12's: VoiceOver's state is read, and put back whatever happens. Twice:
+    // the switch in Settings is tapped with VoiceOver off, before the walk and
+    // after it. Teardown blocks run last in, first out, so the second of these
+    // turns VoiceOver off, savedThenOff's puts Smart Invert back, and the
+    // first puts VoiceOver back to what the test found.
+    try voiceOverOffBaseline(voiceOver)
+    guard savedThenOff() else { return }
     try voiceOverOffBaseline(voiceOver)
     for (slug, _) in Self.titles {
       open(slug)

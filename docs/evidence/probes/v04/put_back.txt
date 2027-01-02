@@ -1,14 +1,31 @@
 before: null
-build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 Success
-build/app/outputs/apk/debug/app-debug.apk
 Success
-runner dev.fluttera11y.flutter_a11y_techniques.test/androidx.test.runner.AndroidJUnitRunner
-while the test runs: 1
-processes after the stop: 
-1 s later: null
-2 s later: null
-3 s later: null
-4 s later: null
-5 s later: null
-at the end: null
+1. Two tests, one after the other, in one run
+   while they run: setting null, markers [], watchers 0
+   while they run: setting 0, markers [inversion-9995-24141497978636 ], watchers 1
+   while they run: setting 1, markers [inversion-9995-24141497978636 ], watchers 1
+   while they run: setting null, markers [], watchers 1
+   while they run: setting null, markers [], watchers 0
+   while they run: setting 0, markers [inversion-9995-24147772118722 ], watchers 1
+   while they run: setting 1, markers [inversion-9995-24147772118722 ], watchers 1
+   while they run: setting null, markers [], watchers 0
+   result: OK (2 tests)
+   after: setting null, markers [], watchers 0
+2. The same with the setting at 0, not unset, before
+   result: OK (1 test)
+   after: setting 0, markers [], watchers 0
+3. The app stopped by force with the setting on, and the next test started at once
+   before the stop: setting 1, markers [inversion-10845-24162605460188 ], watchers 1
+   result: dev.fluttera11y.flutter_a11y_techniques.V04InvertedColoursTest:INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+   the next test started: setting 1, markers [inversion-10845-24162605460188 ], watchers 1
+   result: OK (1 test)
+   after: setting null, markers [], watchers 0
+4. Stopped by force with the setting on, and the app and its files removed at once
+   before the stop: setting 1, markers [inversion-12103-24174968723777 ], watchers 1
+Success
+   1 s later: setting null, markers [], watchers 0
+   2 s later: setting null, markers [], watchers 0
+   3 s later: setting null, markers [], watchers 0
+   4 s later: setting null, markers [], watchers 0
+   at the end: setting null, markers [], watchers 0
