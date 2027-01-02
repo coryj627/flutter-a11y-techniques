@@ -1,5 +1,7 @@
 import 'package:flutter_a11y_techniques/catalog/technique.dart';
 
+import 'doc_sections.dart';
+
 /// What is wrong with the workarounds of [technique] (D32), given the part
 /// of its doc that a person wrote; empty when nothing is. Every technique's
 /// slugs are checked too, because the slug is how `tool/doc_code.dart` and
@@ -22,8 +24,11 @@ List<String> workaroundProblems(Technique technique, String written) {
       problems.add('${e.slug}: the gap is one sentence');
     }
   }
-  final found = technique.examples.any((e) => e.kind == ExampleKind.workaround);
-  if (found) {
+  final registered = [
+    for (final e in technique.examples)
+      if (e.kind == ExampleKind.workaround) e.slug,
+  ]..sort();
+  if (registered.isNotEmpty) {
     final web = technique.statusFor(AppPlatform.web).applicability;
     if (web != Applicability.limitation) {
       problems.add(
@@ -31,17 +36,35 @@ List<String> workaroundProblems(Technique technique, String written) {
         'the web, and this one is ${web.name}',
       );
     }
-    if (!written.contains('\n## Workarounds\n')) {
+  }
+  final section = docSection(written, '## Workarounds');
+  if (section == null) {
+    if (registered.isNotEmpty) {
       problems.add('the doc has no "## Workarounds" section');
     }
-    if (!written.contains(Workaround.firstSentence)) {
-      problems.add('the doc does not carry the label');
-    }
-  } else if (written.contains('\n## Workarounds\n')) {
+  } else if (registered.isEmpty) {
     problems.add(
       'the doc has a "## Workarounds" section and the catalog has '
       'no workaround',
     );
+  } else {
+    if (!section.contains(Workaround.firstSentence)) {
+      problems.add('the "## Workarounds" section does not carry the label');
+    }
+    final rows = slugRows(section)..sort();
+    if (rows.join(', ') != registered.join(', ')) {
+      problems.add(
+        'the rows of the "## Workarounds" section are [${rows.join(', ')}] '
+        'and the workarounds in the catalog are [${registered.join(', ')}]',
+      );
+    }
+  }
+  for (final heading in ['## Good examples', '## Bad examples']) {
+    for (final slug in slugRows(docSection(written, heading) ?? '')) {
+      if (slug.startsWith(Workaround.slugPrefix) || registered.contains(slug)) {
+        problems.add('$slug: a workaround is not a row of "$heading"');
+      }
+    }
   }
   return problems;
 }
