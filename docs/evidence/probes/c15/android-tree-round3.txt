@@ -1,0 +1,48 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+device -1 "Virtual": F 102, Alt+F 0
+device 0 "qwerty2": F 102, Alt+F 0
+device 2 "gpio-keys": F 102, Alt+F 0
+device 3 "virtio_input_multi_touch_1": F 102, Alt+F 0
+device 4 "virtio_input_multi_touch_2": F 102, Alt+F 0
+device 5 "virtio_input_multi_touch_3": F 102, Alt+F 0
+device 6 "virtio_input_multi_touch_4": F 102, Alt+F 0
+device 7 "virtio_input_multi_touch_5": F 102, Alt+F 0
+device 8 "virtio_input_multi_touch_6": F 102, Alt+F 0
+device 9 "virtio_input_multi_touch_7": F 102, Alt+F 0
+device 10 "virtio_input_multi_touch_8": F 102, Alt+F 0
+device 11 "virtio_input_multi_touch_9": F 102, Alt+F 0
+device 12 "virtio_input_multi_touch_10": F 102, Alt+F 0
+device 13 "virtio_input_multi_touch_11": F 102, Alt+F 0
+device -1 "Virtual": F 102, Alt+F 0
+C15KEY KeyDownEvent Tab character "	" pressed [Tab]
+C15KEY KeyUpEvent Tab character "null" pressed []
+C15KEY KeyDownEvent Alt Left character "null" pressed [Alt Left]
+C15KEY KeyDownEvent Key F character "null" pressed [Alt Left, Key F]
+C15KEY SingleActivator(keyF, alt) accepts it
+C15KEY KeyUpEvent Key F character "null" pressed [Alt Left]
+C15KEY KeyUpEvent Alt Left character "null" pressed []
+b02 Alt held, F: focus:  | open: none | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 1, F10 as the first key: focus: File | open: File | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 1, F10 again: focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 2, F10 as the first key: focus: File | open: File | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 2, F10 again: focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 3, F10 as the first key: focus: File | open: File | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 3, F10 again: focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 4, F10 as the first key: focus: File | open: File | chosen: none
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+b13 launch 4, F10 again: focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none

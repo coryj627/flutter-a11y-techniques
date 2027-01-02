@@ -1,0 +1,10 @@
+C15R2 screen: New in the tree 1, on the screen 0; focus SubmenuButton(Text("File")) in a SubmenuButton_MenuItemLabel(hasSubmenu: true, showDecoration: false)
+C15R2 dialog: New in the tree 1, on the screen 0; focus SubmenuButton(Text("File")) in a SubmenuButton_MenuItemLabel(hasSubmenu: true, showDecoration: false)
+C15R2 rtl: File at 326.5999984741211, View at 246.1999969482422
+C15R2 rtl F10 -> File
+C15R2 rtl Arrow Left -> View
+C15R2 rtl Arrow Right -> File
+C15R2 rtl Arrow Down -> New
+C15R2 rtl Arrow Down -> Export
+C15R2 rtl Arrow Left -> PDF
+C15R2 rtl Arrow Right -> Export

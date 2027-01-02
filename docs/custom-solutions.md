@@ -75,6 +75,7 @@ example is added without a decision.
 | [C12 Tooltip](#c12-tooltip) | 3 | 1 | 0 | 2 |
 | [C13 Snackbar and transient messages](#c13-snackbar-and-transient-messages) | 3 | 0 | 0 | 3 |
 | [C14 Menu and menu button](#c14-menu-and-menu-button) | 3 | 0 | 0 | 3 |
+| [C15 Menubar](#c15-menubar) | 2 | 0 | 2 | 0 |
 | [C16 Toolbar](#c16-toolbar) | 2 | 1 | 0 | 1 |
 | [C17 Carousel](#c17-carousel) | 2 | 0 | 0 | 2 |
 | [C18 Card](#c18-card) | 3 | 0 | 0 | 3 |
@@ -136,7 +137,7 @@ example is added without a decision.
 | [V12 Detecting accessibility settings](#v12-detecting-accessibility-settings) | 2 | 0 | 0 | 2 |
 | [V13 Minimum touch target size](#v13-minimum-touch-target-size) | 4 | 3 | 0 | 1 |
 | [V14 Focus indicators](#v14-focus-indicators) | 4 | 2 | 0 | 2 |
-| All | 224 | 56 | 19 | 149 |
+| All | 226 | 56 | 21 | 149 |
 
 ## C01 Button
 
@@ -273,6 +274,20 @@ Nothing flagged.
 | `good-anchor` | Nothing: `MenuAnchor` with `childFocusNode`, as Flutter's own sample, and `MenuItemButton`s with `autofocus` on the first, a documented parameter | `MenuAnchor` | none: what it lacks is not filled ([FL-775](flutter-limitations.md#fl-775), [FL-776](flutter-limitations.md#fl-776)) | R4, R5, R6: APG Menu Button, APG Menu and Menubar | not custom |
 | `good-popup` | Nothing: `PopupMenuButton` with `icon:` and `tooltip:`, and `PopupMenuItem`s | `PopupMenuButton` | none ([FL-775](flutter-limitations.md#fl-775), [FL-777](flutter-limitations.md#fl-777)) | R2, R3, R6, R7: APG Menu Button, Android Compose Dropdown menus | not custom |
 | `good-cupertino` | Nothing: `CupertinoMenuAnchor` with `childFocusNode`, as Flutter's own sample, and `CupertinoMenuItem`s with `autofocus` on the first | `CupertinoMenuAnchor` | none ([FL-775](flutter-limitations.md#fl-775), [FL-776](flutter-limitations.md#fl-776)) | R4, R5, R6: APG Menu Button, APG Menu and Menubar | not custom |
+
+## C15 Menubar
+
+Nothing flagged. Both are borderline. For "not custom": `MenuBar`'s own
+documentation names `ShortcutRegistry` for shortcuts of a menu, and
+`SubmenuButton.controller` is its documented way to open a menu from code. For
+"custom": neither says that the bar cannot be reached without such a key, and
+the key, the line that names it, and letting go of it under another route are
+this project's choices. The owner decides.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-shortcut` | One key: F10, registered with `ShortcutRegistry.addAll` while the screen is the one on top and let go of by a `PopScope` on the way out, calls `SubmenuButton.controller`'s `open()`. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
+| `good-accelerators` | The same key; `MenuAcceleratorLabel`, a documented widget, for every label | `MenuBar` | The same, and accelerators do nothing on iOS, macOS and Android | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
 
 ## C16 Toolbar
 

@@ -1,0 +1,1070 @@
+npm notice run npx
+npm notice run 'playwright' test -c c15probe.config.js
+
+Running 164 tests using 3 workers
+
+C15WEB chromium mac b01 [click:Before Tab Tab Shift+Tab Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓    3 [chromium] › c15_probe.spec.js:141:5 › keys mac 1 b01 click:Before Tab Tab Shift+Tab Shift+Tab (3.6s)
+C15WEB chromium mac b01 [Tab Tab Tab Tab Tab Tab Tab Tab]
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Tab -> DOM body "flutter typography measurement" | focus: minified:iy | open: none | chosen: none
+    Tab -> DOM flutter-view "" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓    2 [chromium] › c15_probe.spec.js:141:5 › keys mac 0 b01 Tab Tab Tab Tab Tab Tab Tab Tab (5.0s)
+C15WEB chromium mac b01 [click:File Down Down Down]
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓    4 [chromium] › c15_probe.spec.js:141:5 › keys mac 2 b01 click:File Down Down Down (3.0s)
+C15WEB chromium mac b01 [sem:File Tab Tab Tab Enter]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "Help" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "Back" | focus: scope null | open: none | chosen: none
+  ✓    5 [chromium] › c15_probe.spec.js:141:5 › keys mac 3 b01 sem:File Tab Tab Tab Enter (3.6s)
+C15WEB chromium mac b01 [sem:File Esc Tab]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+  ✓    6 [chromium] › c15_probe.spec.js:141:5 › keys mac 4 b01 sem:File Esc Tab (2.6s)
+C15WEB chromium mac b01 [focusEl:File Enter Down]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓    7 [chromium] › c15_probe.spec.js:141:5 › keys mac 5 b01 focusEl:File Enter Down (2.5s)
+C15WEB chromium mac b01 [focusEl:File Space]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Space -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓    8 [chromium] › c15_probe.spec.js:141:5 › keys mac 6 b01 focusEl:File Space (2.1s)
+C15WEB chromium mac b01 [focusEl:After Enter Shift+Tab]
+    focusEl:After -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓    9 [chromium] › c15_probe.spec.js:141:5 › keys mac 7 b01 focusEl:After Enter Shift+Tab (2.7s)
+C15WEB chromium mac b02 [click:Before Alt+f Down Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   10 [chromium] › c15_probe.spec.js:141:5 › keys mac 8 b02 click:Before Alt+f Down Alt+s (3.0s)
+C15WEB chromium mac b02 [Alt+h]
+    Alt+h -> DOM flt-semantics[button] "Back" | focus: scope null | open: none | chosen: none
+  ✓   12 [chromium] › c15_probe.spec.js:141:5 › keys mac 10 b02 Alt+h (1.6s)
+C15WEB chromium mac b02 [click:Before Alt+f Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   11 [chromium] › c15_probe.spec.js:141:5 › keys mac 9 b02 click:Before Alt+f Alt+s (2.5s)
+C15WEB chromium mac b04 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   13 [chromium] › c15_probe.spec.js:141:5 › keys mac 11 b04 click:Before F10 (2.2s)
+C15WEB chromium mac b05 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   14 [chromium] › c15_probe.spec.js:141:5 › keys mac 12 b05 click:Before F10 (2.2s)
+C15WEB chromium mac b13 [F10 Down]
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   16 [chromium] › c15_probe.spec.js:141:5 › keys mac 14 b13 F10 Down (2.2s)
+C15WEB chromium mac b03 [click:Before F10 Right Right]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   15 [chromium] › c15_probe.spec.js:141:5 › keys mac 13 b03 click:Before F10 Right Right (3.2s)
+C15WEB chromium mac b13 [click:Before F10 Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   18 [chromium] › c15_probe.spec.js:141:5 › keys mac 16 b13 click:Before F10 Left (2.7s)
+C15WEB chromium mac b13 [click:Before F10 Right Right Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   17 [chromium] › c15_probe.spec.js:141:5 › keys mac 15 b13 click:Before F10 Right Right Left (3.6s)
+C15WEB chromium mac b13 [click:Before F10 Down Down Down Down Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓   20 [chromium] › c15_probe.spec.js:141:5 › keys mac 18 b13 click:Before F10 Down Down Down Down Up (4.5s)
+C15WEB chromium mac b13 [click:Before F10 Down Down Down Right Down Left Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Right -> DOM flt-semantics[button] "PDF" | focus: PDF | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Plain text" | focus: Plain text | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   19 [chromium] › c15_probe.spec.js:141:5 › keys mac 17 b13 click:Before F10 Down Down Down Right Down Left Left (5.5s)
+C15WEB chromium mac b13 [click:Before F10 Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+  ✓   21 [chromium] › c15_probe.spec.js:141:5 › keys mac 19 b13 click:Before F10 Up (2.7s)
+C15WEB chromium mac b13 [click:Before F10 Down End Home s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    End -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Home -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    s -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   22 [chromium] › c15_probe.spec.js:141:5 › keys mac 20 b13 click:Before F10 Down End Home s (4.0s)
+C15WEB chromium mac b13 [click:Before F10 Down Esc Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓   23 [chromium] › c15_probe.spec.js:141:5 › keys mac 21 b13 click:Before F10 Down Esc Tab (3.6s)
+C15WEB chromium mac b13 [click:Before F10 Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   24 [chromium] › c15_probe.spec.js:141:5 › keys mac 22 b13 click:Before F10 Esc (2.6s)
+C15WEB chromium mac b13 [click:Before F10 Down Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓   25 [chromium] › c15_probe.spec.js:141:5 › keys mac 23 b13 click:Before F10 Down Enter (3.1s)
+C15WEB chromium mac b13 [click:Before F10 Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓   26 [chromium] › c15_probe.spec.js:141:5 › keys mac 24 b13 click:Before F10 Down Space (3.1s)
+C15WEB chromium mac b13 [click:Before F10 Enter Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   27 [chromium] › c15_probe.spec.js:141:5 › keys mac 25 b13 click:Before F10 Enter Enter (3.1s)
+C15WEB chromium mac b13 [click:Before F10 Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+  ✓   29 [chromium] › c15_probe.spec.js:141:5 › keys mac 27 b13 click:Before F10 Tab Tab Tab Tab (4.1s)
+C15WEB chromium mac b13 [click:Before F10 Right Down Down Enter F10 Right Down Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid true
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: Grid true
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: Grid true
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid false
+  ✓   28 [chromium] › c15_probe.spec.js:141:5 › keys mac 26 b13 click:Before F10 Right Down Down Enter F10 Right Down Down Space (6.6s)
+C15WEB chromium mac b13 [click:Before F10 Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   31 [chromium] › c15_probe.spec.js:141:5 › keys mac 29 b13 click:Before F10 Shift+Tab (2.7s)
+C15WEB chromium mac b13 [click:Before F10 Down Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Tab -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   30 [chromium] › c15_probe.spec.js:141:5 › keys mac 28 b13 click:Before F10 Down Tab Tab Tab Tab (4.5s)
+C15WEB chromium mac b13 [click:Before F10 F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   32 [chromium] › c15_probe.spec.js:141:5 › keys mac 30 b13 click:Before F10 F10 (2.6s)
+C15WEB chromium mac b13 [click:Before F10 back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    back -> SCREEN GONE http://127.0.0.1:29915/
+  ✓   33 [chromium] › c15_probe.spec.js:141:5 › keys mac 31 b13 click:Before F10 back (3.3s)
+C15WEB chromium mac b13 [click:Before sem:File Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   34 [chromium] › c15_probe.spec.js:141:5 › keys mac 32 b13 click:Before sem:File Esc (2.6s)
+C15WEB chromium mac b13 [click:Before sem:File sem:New]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:New -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓   35 [chromium] › c15_probe.spec.js:141:5 › keys mac 33 b13 click:Before sem:File sem:New (2.6s)
+C15WEB chromium mac b13 [click:Before sem:File sem:Export sem:PDF]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    sem:PDF -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: PDF
+  ✓   36 [chromium] › c15_probe.spec.js:141:5 › keys mac 34 b13 click:Before sem:File sem:Export sem:PDF (3.1s)
+C15WEB chromium mac b13 [click:Before F10 Down sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓   37 [chromium] › c15_probe.spec.js:141:5 › keys mac 35 b13 click:Before F10 Down sem:Export (3.1s)
+C15WEB chromium mac b14 [click:Before sem:File sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓   38 [chromium] › c15_probe.spec.js:141:5 › keys mac 36 b14 click:Before sem:File sem:Export (2.6s)
+  ✘    1 [chromium] › c15_probe.spec.js:117:3 › tree mac (1.0m)
+C15WEB chromium mac b14 [click:Before sem:File Right Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   39 [chromium] › c15_probe.spec.js:141:5 › keys mac 37 b14 click:Before sem:File Right Esc (3.1s)
+C15WEB chromium mac b13 [click:Note F10 Down Esc]
+    click:Note -> DOM input "Note" | focus: Note | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓   40 [chromium] › c15_probe.spec.js:141:5 › keys mac 38 b13 click:Note F10 Down Esc (3.1s)
+C15WEB chromium mac b12 [click:Before F10 Down back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    back -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   41 [chromium] › c15_probe.spec.js:141:5 › keys mac 39 b12 click:Before F10 Down back (3.9s)
+C15WEB chromium linux b01 [Tab Tab Tab Tab Tab Tab Tab Tab]
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Tab -> DOM body "flutter typography measurement" | focus: minified:iy | open: none | chosen: none
+    Tab -> DOM flutter-view "" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   43 [chromium] › c15_probe.spec.js:141:5 › keys linux 0 b01 Tab Tab Tab Tab Tab Tab Tab Tab (5.0s)
+C15WEB chromium linux b01 [click:Before Tab Tab Shift+Tab Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   44 [chromium] › c15_probe.spec.js:141:5 › keys linux 1 b01 click:Before Tab Tab Shift+Tab Shift+Tab (3.6s)
+C15WEB chromium linux b01 [click:File Down Down Down]
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓   45 [chromium] › c15_probe.spec.js:141:5 › keys linux 2 b01 click:File Down Down Down (3.1s)
+C15WEB chromium linux b01 [sem:File Tab Tab Tab Enter]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "Help" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Enter -> SCREEN GONE http://127.0.0.1:29915/
+  ✓   46 [chromium] › c15_probe.spec.js:141:5 › keys linux 3 b01 sem:File Tab Tab Tab Enter (3.6s)
+C15WEB chromium linux b01 [sem:File Esc Tab]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+  ✓   47 [chromium] › c15_probe.spec.js:141:5 › keys linux 4 b01 sem:File Esc Tab (2.6s)
+C15WEB chromium linux b01 [focusEl:File Enter Down]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓   48 [chromium] › c15_probe.spec.js:141:5 › keys linux 5 b01 focusEl:File Enter Down (2.5s)
+C15WEB chromium linux b01 [focusEl:File Space]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Space -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓   49 [chromium] › c15_probe.spec.js:141:5 › keys linux 6 b01 focusEl:File Space (2.1s)
+C15WEB chromium linux b01 [focusEl:After Enter Shift+Tab]
+    focusEl:After -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓   50 [chromium] › c15_probe.spec.js:141:5 › keys linux 7 b01 focusEl:After Enter Shift+Tab (2.7s)
+C15WEB chromium linux b02 [click:Before Alt+f Down Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   51 [chromium] › c15_probe.spec.js:141:5 › keys linux 8 b02 click:Before Alt+f Down Alt+s (3.0s)
+C15WEB chromium linux b02 [click:Before Alt+f Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   52 [chromium] › c15_probe.spec.js:141:5 › keys linux 9 b02 click:Before Alt+f Alt+s (2.6s)
+C15WEB chromium linux b02 [Alt+h]
+    Alt+h -> DOM flt-semantics[button] "Back" | focus: scope null | open: none | chosen: Help
+  ✓   53 [chromium] › c15_probe.spec.js:141:5 › keys linux 10 b02 Alt+h (1.7s)
+C15WEB chromium linux b04 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   54 [chromium] › c15_probe.spec.js:141:5 › keys linux 11 b04 click:Before F10 (2.1s)
+C15WEB chromium linux b05 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   55 [chromium] › c15_probe.spec.js:141:5 › keys linux 12 b05 click:Before F10 (2.1s)
+C15WEB chromium linux b13 [F10 Down]
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   57 [chromium] › c15_probe.spec.js:141:5 › keys linux 14 b13 F10 Down (2.1s)
+C15WEB chromium linux b03 [click:Before F10 Right Right]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   56 [chromium] › c15_probe.spec.js:141:5 › keys linux 13 b03 click:Before F10 Right Right (3.1s)
+C15WEB chromium linux b13 [click:Before F10 Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   59 [chromium] › c15_probe.spec.js:141:5 › keys linux 16 b13 click:Before F10 Left (2.6s)
+C15WEB chromium linux b13 [click:Before F10 Right Right Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   58 [chromium] › c15_probe.spec.js:141:5 › keys linux 15 b13 click:Before F10 Right Right Left (3.5s)
+C15WEB chromium linux b13 [click:Before F10 Down Down Down Down Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓   61 [chromium] › c15_probe.spec.js:141:5 › keys linux 18 b13 click:Before F10 Down Down Down Down Up (4.4s)
+C15WEB chromium linux b13 [click:Before F10 Down Down Down Right Down Left Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Right -> DOM flt-semantics[button] "PDF" | focus: PDF | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Plain text" | focus: Plain text | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   60 [chromium] › c15_probe.spec.js:141:5 › keys linux 17 b13 click:Before F10 Down Down Down Right Down Left Left (5.4s)
+C15WEB chromium linux b13 [click:Before F10 Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+  ✓   62 [chromium] › c15_probe.spec.js:141:5 › keys linux 19 b13 click:Before F10 Up (2.5s)
+C15WEB chromium linux b13 [click:Before F10 Down End Home s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    End -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Home -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    s -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   63 [chromium] › c15_probe.spec.js:141:5 › keys linux 20 b13 click:Before F10 Down End Home s (3.9s)
+C15WEB chromium linux b13 [click:Before F10 Down Esc Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓   64 [chromium] › c15_probe.spec.js:141:5 › keys linux 21 b13 click:Before F10 Down Esc Tab (3.5s)
+C15WEB chromium linux b13 [click:Before F10 Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   65 [chromium] › c15_probe.spec.js:141:5 › keys linux 22 b13 click:Before F10 Esc (2.6s)
+C15WEB chromium linux b13 [click:Before F10 Down Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓   66 [chromium] › c15_probe.spec.js:141:5 › keys linux 23 b13 click:Before F10 Down Enter (3.0s)
+C15WEB chromium linux b13 [click:Before F10 Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓   67 [chromium] › c15_probe.spec.js:141:5 › keys linux 24 b13 click:Before F10 Down Space (3.0s)
+C15WEB chromium linux b13 [click:Before F10 Enter Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   68 [chromium] › c15_probe.spec.js:141:5 › keys linux 25 b13 click:Before F10 Enter Enter (3.0s)
+C15WEB chromium linux b13 [click:Before F10 Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+  ✓   70 [chromium] › c15_probe.spec.js:141:5 › keys linux 27 b13 click:Before F10 Tab Tab Tab Tab (4.0s)
+C15WEB chromium linux b13 [click:Before F10 Right Down Down Enter F10 Right Down Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid true
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: Grid true
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: Grid true
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid false
+  ✓   69 [chromium] › c15_probe.spec.js:141:5 › keys linux 26 b13 click:Before F10 Right Down Down Enter F10 Right Down Down Space (6.4s)
+C15WEB chromium linux b13 [click:Before F10 Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   72 [chromium] › c15_probe.spec.js:141:5 › keys linux 29 b13 click:Before F10 Shift+Tab (2.6s)
+C15WEB chromium linux b13 [click:Before F10 Down Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Tab -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   71 [chromium] › c15_probe.spec.js:141:5 › keys linux 28 b13 click:Before F10 Down Tab Tab Tab Tab (4.4s)
+C15WEB chromium linux b13 [click:Before F10 F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   73 [chromium] › c15_probe.spec.js:141:5 › keys linux 30 b13 click:Before F10 F10 (2.5s)
+C15WEB chromium linux b13 [click:Before F10 back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    back -> SCREEN GONE http://127.0.0.1:29915/
+  ✓   74 [chromium] › c15_probe.spec.js:141:5 › keys linux 31 b13 click:Before F10 back (3.3s)
+C15WEB chromium linux b13 [click:Before sem:File Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   75 [chromium] › c15_probe.spec.js:141:5 › keys linux 32 b13 click:Before sem:File Esc (2.5s)
+C15WEB chromium linux b13 [click:Before sem:File sem:New]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:New -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓   76 [chromium] › c15_probe.spec.js:141:5 › keys linux 33 b13 click:Before sem:File sem:New (2.5s)
+C15WEB chromium linux b13 [click:Before sem:File sem:Export sem:PDF]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    sem:PDF -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: PDF
+  ✓   77 [chromium] › c15_probe.spec.js:141:5 › keys linux 34 b13 click:Before sem:File sem:Export sem:PDF (3.0s)
+C15WEB chromium linux b13 [click:Before F10 Down sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓   78 [chromium] › c15_probe.spec.js:141:5 › keys linux 35 b13 click:Before F10 Down sem:Export (3.0s)
+C15WEB chromium linux b14 [click:Before sem:File sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓   79 [chromium] › c15_probe.spec.js:141:5 › keys linux 36 b14 click:Before sem:File sem:Export (2.5s)
+  ✘   42 [chromium] › c15_probe.spec.js:117:3 › tree linux (1.0m)
+C15WEB chromium linux b14 [click:Before sem:File Right Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   80 [chromium] › c15_probe.spec.js:141:5 › keys linux 37 b14 click:Before sem:File Right Esc (3.0s)
+C15WEB chromium linux b13 [click:Note F10 Down Esc]
+    click:Note -> DOM input "Note" | focus: Note | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓   81 [chromium] › c15_probe.spec.js:141:5 › keys linux 38 b13 click:Note F10 Down Esc (3.0s)
+C15WEB chromium linux b12 [click:Before F10 Down back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    back -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   82 [chromium] › c15_probe.spec.js:141:5 › keys linux 39 b12 click:Before F10 Down back (3.8s)
+C15WEB webkit mac b01 [click:Before Tab Tab Shift+Tab Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   85 [webkit] › c15_probe.spec.js:141:5 › keys mac 1 b01 click:Before Tab Tab Shift+Tab Shift+Tab (3.7s)
+C15WEB webkit mac b01 [Tab Tab Tab Tab Tab Tab Tab Tab]
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Tab -> DOM body "flutter typography measurement" | focus: minified:iy | open: none | chosen: none
+    Tab -> DOM flutter-view "" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   84 [webkit] › c15_probe.spec.js:141:5 › keys mac 0 b01 Tab Tab Tab Tab Tab Tab Tab Tab (6.3s)
+C15WEB webkit mac b01 [click:File Down Down Down]
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓   86 [webkit] › c15_probe.spec.js:141:5 › keys mac 2 b01 click:File Down Down Down (3.1s)
+C15WEB webkit mac b01 [sem:File Tab Tab Tab Enter]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "Help" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "Back" | focus: scope null | open: none | chosen: none
+  ✓   87 [webkit] › c15_probe.spec.js:141:5 › keys mac 3 b01 sem:File Tab Tab Tab Enter (3.5s)
+C15WEB webkit mac b01 [sem:File Esc Tab]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+  ✓   88 [webkit] › c15_probe.spec.js:141:5 › keys mac 4 b01 sem:File Esc Tab (2.6s)
+C15WEB webkit mac b01 [focusEl:File Enter Down]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓   89 [webkit] › c15_probe.spec.js:141:5 › keys mac 5 b01 focusEl:File Enter Down (2.5s)
+C15WEB webkit mac b01 [focusEl:File Space]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Space -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓   90 [webkit] › c15_probe.spec.js:141:5 › keys mac 6 b01 focusEl:File Space (2.1s)
+C15WEB webkit mac b01 [focusEl:After Enter Shift+Tab]
+    focusEl:After -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓   91 [webkit] › c15_probe.spec.js:141:5 › keys mac 7 b01 focusEl:After Enter Shift+Tab (2.5s)
+C15WEB webkit mac b02 [click:Before Alt+f Down Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   92 [webkit] › c15_probe.spec.js:141:5 › keys mac 8 b02 click:Before Alt+f Down Alt+s (3.0s)
+C15WEB webkit mac b02 [Alt+h]
+    Alt+h -> DOM flt-semantics[button] "Back" | focus: scope null | open: none | chosen: none
+  ✓   94 [webkit] › c15_probe.spec.js:141:5 › keys mac 10 b02 Alt+h (1.6s)
+C15WEB webkit mac b02 [click:Before Alt+f Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   93 [webkit] › c15_probe.spec.js:141:5 › keys mac 9 b02 click:Before Alt+f Alt+s (2.5s)
+C15WEB webkit mac b04 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   95 [webkit] › c15_probe.spec.js:141:5 › keys mac 11 b04 click:Before F10 (2.1s)
+C15WEB webkit mac b05 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   96 [webkit] › c15_probe.spec.js:141:5 › keys mac 12 b05 click:Before F10 (2.1s)
+C15WEB webkit mac b13 [F10 Down]
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   98 [webkit] › c15_probe.spec.js:141:5 › keys mac 14 b13 F10 Down (2.1s)
+C15WEB webkit mac b03 [click:Before F10 Right Right]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   97 [webkit] › c15_probe.spec.js:141:5 › keys mac 13 b03 click:Before F10 Right Right (3.0s)
+C15WEB webkit mac b13 [click:Before F10 Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  100 [webkit] › c15_probe.spec.js:141:5 › keys mac 16 b13 click:Before F10 Left (2.6s)
+C15WEB webkit mac b13 [click:Before F10 Right Right Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓   99 [webkit] › c15_probe.spec.js:141:5 › keys mac 15 b13 click:Before F10 Right Right Left (3.5s)
+C15WEB webkit mac b13 [click:Before F10 Down Down Down Down Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓  102 [webkit] › c15_probe.spec.js:141:5 › keys mac 18 b13 click:Before F10 Down Down Down Down Up (4.4s)
+C15WEB webkit mac b13 [click:Before F10 Down Down Down Right Down Left Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Right -> DOM flt-semantics[button] "PDF" | focus: PDF | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Plain text" | focus: Plain text | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  101 [webkit] › c15_probe.spec.js:141:5 › keys mac 17 b13 click:Before F10 Down Down Down Right Down Left Left (5.4s)
+C15WEB webkit mac b13 [click:Before F10 Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+  ✓  103 [webkit] › c15_probe.spec.js:141:5 › keys mac 19 b13 click:Before F10 Up (2.5s)
+C15WEB webkit mac b13 [click:Before F10 Down End Home s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    End -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Home -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    s -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓  104 [webkit] › c15_probe.spec.js:141:5 › keys mac 20 b13 click:Before F10 Down End Home s (3.9s)
+C15WEB webkit mac b13 [click:Before F10 Down Esc Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓  105 [webkit] › c15_probe.spec.js:141:5 › keys mac 21 b13 click:Before F10 Down Esc Tab (3.5s)
+C15WEB webkit mac b13 [click:Before F10 Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  106 [webkit] › c15_probe.spec.js:141:5 › keys mac 22 b13 click:Before F10 Esc (2.6s)
+C15WEB webkit mac b13 [click:Before F10 Down Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓  107 [webkit] › c15_probe.spec.js:141:5 › keys mac 23 b13 click:Before F10 Down Enter (3.0s)
+C15WEB webkit mac b13 [click:Before F10 Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓  108 [webkit] › c15_probe.spec.js:141:5 › keys mac 24 b13 click:Before F10 Down Space (3.0s)
+C15WEB webkit mac b13 [click:Before F10 Enter Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  109 [webkit] › c15_probe.spec.js:141:5 › keys mac 25 b13 click:Before F10 Enter Enter (3.0s)
+C15WEB webkit mac b13 [click:Before F10 Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+  ✓  111 [webkit] › c15_probe.spec.js:141:5 › keys mac 27 b13 click:Before F10 Tab Tab Tab Tab (4.0s)
+C15WEB webkit mac b13 [click:Before F10 Right Down Down Enter F10 Right Down Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid true
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: Grid true
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: Grid true
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid false
+  ✓  110 [webkit] › c15_probe.spec.js:141:5 › keys mac 26 b13 click:Before F10 Right Down Down Enter F10 Right Down Down Space (6.3s)
+C15WEB webkit mac b13 [click:Before F10 Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  113 [webkit] › c15_probe.spec.js:141:5 › keys mac 29 b13 click:Before F10 Shift+Tab (2.5s)
+C15WEB webkit mac b13 [click:Before F10 Down Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Tab -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓  112 [webkit] › c15_probe.spec.js:141:5 › keys mac 28 b13 click:Before F10 Down Tab Tab Tab Tab (4.4s)
+C15WEB webkit mac b13 [click:Before F10 F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  114 [webkit] › c15_probe.spec.js:141:5 › keys mac 30 b13 click:Before F10 F10 (2.5s)
+C15WEB webkit mac b13 [click:Before F10 back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    back -> SCREEN GONE http://127.0.0.1:29915/
+  ✓  115 [webkit] › c15_probe.spec.js:141:5 › keys mac 31 b13 click:Before F10 back (3.3s)
+C15WEB webkit mac b13 [click:Before sem:File Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  116 [webkit] › c15_probe.spec.js:141:5 › keys mac 32 b13 click:Before sem:File Esc (2.5s)
+C15WEB webkit mac b13 [click:Before sem:File sem:New]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:New -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓  117 [webkit] › c15_probe.spec.js:141:5 › keys mac 33 b13 click:Before sem:File sem:New (2.5s)
+C15WEB webkit mac b13 [click:Before sem:File sem:Export sem:PDF]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    sem:PDF -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: PDF
+  ✓  118 [webkit] › c15_probe.spec.js:141:5 › keys mac 34 b13 click:Before sem:File sem:Export sem:PDF (3.0s)
+C15WEB webkit mac b13 [click:Before F10 Down sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓  119 [webkit] › c15_probe.spec.js:141:5 › keys mac 35 b13 click:Before F10 Down sem:Export (3.0s)
+C15WEB webkit mac b14 [click:Before sem:File sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓  120 [webkit] › c15_probe.spec.js:141:5 › keys mac 36 b14 click:Before sem:File sem:Export (2.5s)
+  ✘   83 [webkit] › c15_probe.spec.js:117:3 › tree mac (1.0m)
+C15WEB webkit mac b14 [click:Before sem:File Right Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  121 [webkit] › c15_probe.spec.js:141:5 › keys mac 37 b14 click:Before sem:File Right Esc (3.0s)
+C15WEB webkit mac b13 [click:Note F10 Down Esc]
+    click:Note -> DOM input "Note" | focus: Note | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓  122 [webkit] › c15_probe.spec.js:141:5 › keys mac 38 b13 click:Note F10 Down Esc (3.0s)
+C15WEB webkit mac b12 [click:Before F10 Down back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    back -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  123 [webkit] › c15_probe.spec.js:141:5 › keys mac 39 b12 click:Before F10 Down back (3.9s)
+C15WEB webkit linux b01 [Tab Tab Tab Tab Tab Tab Tab Tab]
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Tab -> DOM body "flutter typography measurement" | focus: minified:iy | open: none | chosen: none
+    Tab -> DOM flutter-view "" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  125 [webkit] › c15_probe.spec.js:141:5 › keys linux 0 b01 Tab Tab Tab Tab Tab Tab Tab Tab (4.9s)
+C15WEB webkit linux b01 [click:Before Tab Tab Shift+Tab Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  126 [webkit] › c15_probe.spec.js:141:5 › keys linux 1 b01 click:Before Tab Tab Shift+Tab Shift+Tab (3.5s)
+C15WEB webkit linux b01 [click:File Down Down Down]
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓  127 [webkit] › c15_probe.spec.js:141:5 › keys linux 2 b01 click:File Down Down Down (3.0s)
+C15WEB webkit linux b01 [sem:File Tab Tab Tab Enter]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "Help" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+    Enter -> SCREEN GONE http://127.0.0.1:29915/
+  ✓  128 [webkit] › c15_probe.spec.js:141:5 › keys linux 3 b01 sem:File Tab Tab Tab Enter (3.5s)
+C15WEB webkit linux b01 [sem:File Esc Tab]
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Tab -> DOM flt-semantics[button] "Back" | focus:  | open: none | chosen: none
+  ✓  129 [webkit] › c15_probe.spec.js:141:5 › keys linux 4 b01 sem:File Esc Tab (2.5s)
+C15WEB webkit linux b01 [focusEl:File Enter Down]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓  130 [webkit] › c15_probe.spec.js:141:5 › keys linux 5 b01 focusEl:File Enter Down (2.5s)
+C15WEB webkit linux b01 [focusEl:File Space]
+    focusEl:File -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+    Space -> DOM flt-semantics[button] "File" | focus: scope null | open: none | chosen: none
+  ✓  131 [webkit] › c15_probe.spec.js:141:5 › keys linux 6 b01 focusEl:File Space (2.1s)
+C15WEB webkit linux b01 [focusEl:After Enter Shift+Tab]
+    focusEl:After -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "After" | focus: After | open: none | chosen: none
+    Shift+Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓  132 [webkit] › c15_probe.spec.js:141:5 › keys linux 7 b01 focusEl:After Enter Shift+Tab (2.6s)
+C15WEB webkit linux b02 [click:Before Alt+f Down Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Save
+  ✓  133 [webkit] › c15_probe.spec.js:141:5 › keys linux 8 b02 click:Before Alt+f Down Alt+s (3.1s)
+C15WEB webkit linux b02 [click:Before Alt+f Alt+s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt+f -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Alt+s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Save
+  ✓  134 [webkit] › c15_probe.spec.js:141:5 › keys linux 9 b02 click:Before Alt+f Alt+s (2.6s)
+C15WEB webkit linux b02 [Alt+h]
+    Alt+h -> DOM flt-semantics[button] "Back" | focus: scope null | open: none | chosen: none
+  ✓  135 [webkit] › c15_probe.spec.js:141:5 › keys linux 10 b02 Alt+h (1.6s)
+C15WEB webkit linux b04 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  136 [webkit] › c15_probe.spec.js:141:5 › keys linux 11 b04 click:Before F10 (2.1s)
+C15WEB webkit linux b05 [click:Before F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  137 [webkit] › c15_probe.spec.js:141:5 › keys linux 12 b05 click:Before F10 (2.1s)
+C15WEB webkit linux b13 [F10 Down]
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓  139 [webkit] › c15_probe.spec.js:141:5 › keys linux 14 b13 F10 Down (2.1s)
+C15WEB webkit linux b03 [click:Before F10 Right Right]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  138 [webkit] › c15_probe.spec.js:141:5 › keys linux 13 b03 click:Before F10 Right Right (3.1s)
+C15WEB webkit linux b13 [click:Before F10 Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  141 [webkit] › c15_probe.spec.js:141:5 › keys linux 16 b13 click:Before F10 Left (2.6s)
+C15WEB webkit linux b13 [click:Before F10 Right Right Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Right -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  140 [webkit] › c15_probe.spec.js:141:5 › keys linux 15 b13 click:Before F10 Right Right Left (3.5s)
+C15WEB webkit linux b13 [click:Before F10 Down Down Down Down Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+  ✓  143 [webkit] › c15_probe.spec.js:141:5 › keys linux 18 b13 click:Before F10 Down Down Down Down Up (4.5s)
+C15WEB webkit linux b13 [click:Before F10 Down Down Down Right Down Left Left]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Right -> DOM flt-semantics[button] "PDF" | focus: PDF | open: File, Export | chosen: none
+    Down -> DOM flt-semantics[button] "Plain text" | focus: Plain text | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Left -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  142 [webkit] › c15_probe.spec.js:141:5 › keys linux 17 b13 click:Before F10 Down Down Down Right Down Left Left (5.4s)
+C15WEB webkit linux b13 [click:Before F10 Up]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Up -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+  ✓  144 [webkit] › c15_probe.spec.js:141:5 › keys linux 19 b13 click:Before F10 Up (2.6s)
+C15WEB webkit linux b13 [click:Before F10 Down End Home s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    End -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Home -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    s -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓  145 [webkit] › c15_probe.spec.js:141:5 › keys linux 20 b13 click:Before F10 Down End Home s (3.9s)
+C15WEB webkit linux b13 [click:Before F10 Down Esc Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Tab -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓  146 [webkit] › c15_probe.spec.js:141:5 › keys linux 21 b13 click:Before F10 Down Esc Tab (3.5s)
+C15WEB webkit linux b13 [click:Before F10 Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  147 [webkit] › c15_probe.spec.js:141:5 › keys linux 22 b13 click:Before F10 Esc (2.5s)
+C15WEB webkit linux b13 [click:Before F10 Down Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓  148 [webkit] › c15_probe.spec.js:141:5 › keys linux 23 b13 click:Before F10 Down Enter (3.0s)
+C15WEB webkit linux b13 [click:Before F10 Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓  149 [webkit] › c15_probe.spec.js:141:5 › keys linux 24 b13 click:Before F10 Down Space (3.0s)
+C15WEB webkit linux b13 [click:Before F10 Enter Enter]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  150 [webkit] › c15_probe.spec.js:141:5 › keys linux 25 b13 click:Before F10 Enter Enter (3.0s)
+C15WEB webkit linux b13 [click:Before F10 Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Tab -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+  ✓  152 [webkit] › c15_probe.spec.js:141:5 › keys linux 27 b13 click:Before F10 Tab Tab Tab Tab (4.0s)
+C15WEB webkit linux b13 [click:Before F10 Right Down Down Enter F10 Right Down Down Space]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: none
+    Enter -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid true
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: Grid true
+    Right -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: Grid true
+    Down -> DOM flt-semantics[checkbox] "Grid" | focus: Grid | open: View | chosen: Grid true
+    Space -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Grid false
+  ✓  151 [webkit] › c15_probe.spec.js:141:5 › keys linux 26 b13 click:Before F10 Right Down Down Enter F10 Right Down Down Space (6.3s)
+C15WEB webkit linux b13 [click:Before F10 Shift+Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Shift+Tab -> DOM flt-semantics[button] "View" | focus: View | open: View | chosen: none
+  ✓  154 [webkit] › c15_probe.spec.js:141:5 › keys linux 29 b13 click:Before F10 Shift+Tab (2.6s)
+C15WEB webkit linux b13 [click:Before F10 Down Tab Tab Tab Tab]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    Tab -> DOM flt-semantics[button] "Print" | focus: Print | open: File | chosen: none
+    Tab -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓  153 [webkit] › c15_probe.spec.js:141:5 › keys linux 28 b13 click:Before F10 Down Tab Tab Tab Tab (4.5s)
+C15WEB webkit linux b13 [click:Before F10 F10]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  155 [webkit] › c15_probe.spec.js:141:5 › keys linux 30 b13 click:Before F10 F10 (2.6s)
+C15WEB webkit linux b13 [click:Before F10 back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    back -> SCREEN GONE http://127.0.0.1:29915/
+  ✓  156 [webkit] › c15_probe.spec.js:141:5 › keys linux 31 b13 click:Before F10 back (3.3s)
+C15WEB webkit linux b13 [click:Before sem:File Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  157 [webkit] › c15_probe.spec.js:141:5 › keys linux 32 b13 click:Before sem:File Esc (2.6s)
+C15WEB webkit linux b13 [click:Before sem:File sem:New]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:New -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: New
+  ✓  158 [webkit] › c15_probe.spec.js:141:5 › keys linux 33 b13 click:Before sem:File sem:New (2.6s)
+C15WEB webkit linux b13 [click:Before sem:File sem:Export sem:PDF]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File, Export | chosen: none
+    sem:PDF -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: PDF
+  ✓  159 [webkit] › c15_probe.spec.js:141:5 › keys linux 34 b13 click:Before sem:File sem:Export sem:PDF (3.0s)
+C15WEB webkit linux b13 [click:Before F10 Down sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓  160 [webkit] › c15_probe.spec.js:141:5 › keys linux 35 b13 click:Before F10 Down sem:Export (3.0s)
+C15WEB webkit linux b14 [click:Before sem:File sem:Export]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    sem:Export -> DOM flt-semantics[button] "Export" | focus: Export | open: File | chosen: none
+  ✓  161 [webkit] › c15_probe.spec.js:141:5 › keys linux 36 b14 click:Before sem:File sem:Export (2.6s)
+  ✘  124 [webkit] › c15_probe.spec.js:117:3 › tree linux (1.0m)
+C15WEB webkit linux b14 [click:Before sem:File Right Esc]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    sem:File -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Right -> DOM flt-semantics[button] "Zoom" | focus: Zoom | open: View | chosen: none
+    Esc -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  162 [webkit] › c15_probe.spec.js:141:5 › keys linux 37 b14 click:Before sem:File Right Esc (3.1s)
+C15WEB webkit linux b13 [click:Note F10 Down Esc]
+    click:Note -> DOM input "Note" | focus: Note | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Esc -> DOM input "Note" | focus: Note | open: none | chosen: none
+  ✓  163 [webkit] › c15_probe.spec.js:141:5 › keys linux 38 b13 click:Note F10 Down Esc (3.3s)
+C15WEB webkit linux b12 [click:Before F10 Down back]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    back -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓  164 [webkit] › c15_probe.spec.js:141:5 › keys linux 39 b12 click:Before F10 Down back (3.9s)
+
+
+  1) [chromium] › c15_probe.spec.js:117:3 › tree mac ───────────────────────────────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.boundingBox: Target page, context or browser has been closed
+
+      129 |         await fresh(page, id);
+      130 |         const b = await page.locator('flt-semantics').filter({ hasText: new RegExp(`^${m}$`) }).last().boundingBox().catch(() => null)
+    > 131 |           ?? await page.locator(`flt-semantics[aria-label="${m}"]`).first().boundingBox();
+          |                                                                             ^
+      132 |         await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      133 |         await page.waitForTimeout(600);
+      134 |         await dump(id, m);
+        at web_tests/c15_probe.spec.js:131:77
+
+    Error Context: test-results/c15_probe-tree-mac-chromium/error-context.md
+
+  2) [chromium] › c15_probe.spec.js:117:3 › tree linux ─────────────────────────────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.boundingBox: Target page, context or browser has been closed
+
+      129 |         await fresh(page, id);
+      130 |         const b = await page.locator('flt-semantics').filter({ hasText: new RegExp(`^${m}$`) }).last().boundingBox().catch(() => null)
+    > 131 |           ?? await page.locator(`flt-semantics[aria-label="${m}"]`).first().boundingBox();
+          |                                                                             ^
+      132 |         await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      133 |         await page.waitForTimeout(600);
+      134 |         await dump(id, m);
+        at web_tests/c15_probe.spec.js:131:77
+
+    Error Context: test-results/c15_probe-tree-linux-chromium/error-context.md
+
+  3) [webkit] › c15_probe.spec.js:117:3 › tree mac ─────────────────────────────────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.boundingBox: Target page, context or browser has been closed
+
+      129 |         await fresh(page, id);
+      130 |         const b = await page.locator('flt-semantics').filter({ hasText: new RegExp(`^${m}$`) }).last().boundingBox().catch(() => null)
+    > 131 |           ?? await page.locator(`flt-semantics[aria-label="${m}"]`).first().boundingBox();
+          |                                                                             ^
+      132 |         await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      133 |         await page.waitForTimeout(600);
+      134 |         await dump(id, m);
+        at web_tests/c15_probe.spec.js:131:77
+
+    Error Context: test-results/c15_probe-tree-mac-webkit/error-context.md
+
+  4) [webkit] › c15_probe.spec.js:117:3 › tree linux ───────────────────────────────────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.boundingBox: Target page, context or browser has been closed
+
+      129 |         await fresh(page, id);
+      130 |         const b = await page.locator('flt-semantics').filter({ hasText: new RegExp(`^${m}$`) }).last().boundingBox().catch(() => null)
+    > 131 |           ?? await page.locator(`flt-semantics[aria-label="${m}"]`).first().boundingBox();
+          |                                                                             ^
+      132 |         await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      133 |         await page.waitForTimeout(600);
+      134 |         await dump(id, m);
+        at web_tests/c15_probe.spec.js:131:77
+
+    Error Context: test-results/c15_probe-tree-linux-webkit/error-context.md
+
+  4 failed
+    [chromium] › c15_probe.spec.js:117:3 › tree mac ────────────────────────────────────────────────
+    [chromium] › c15_probe.spec.js:117:3 › tree linux ──────────────────────────────────────────────
+    [webkit] › c15_probe.spec.js:117:3 › tree mac ──────────────────────────────────────────────────
+    [webkit] › c15_probe.spec.js:117:3 › tree linux ────────────────────────────────────────────────
+  160 passed (4.2m)
+done

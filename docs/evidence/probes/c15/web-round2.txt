@@ -1,0 +1,71 @@
+npm notice run npx
+npm notice run 'playwright' test -c c15probe.config.js --project=chromium -g keys
+
+Running 10 tests using 3 workers
+
+C15WEB chromium mac b02 [click:Before click:File Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+  ✓   2 [chromium] › c15_probe.spec.js:154:5 › keys mac 0 b02 click:Before click:File Down (2.6s)
+C15WEB chromium mac b02 [click:Before F10 click:File Down Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+  ✓   1 [chromium] › c15_probe.spec.js:154:5 › keys mac 2 b02 click:Before F10 click:File Down Down (3.6s)
+C15WEB chromium mac b02 [click:Before Alt..f click:File Down Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+  ✓   3 [chromium] › c15_probe.spec.js:154:5 › keys mac 1 b02 click:Before Alt..f click:File Down Down (3.7s)
+C15WEB chromium linux b02 [click:Before click:File Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+C15WEB chromium mac b01 [click:Before Alt..f click:File Down Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\n⌃ S" | focus: Save | open: File | chosen: none
+  ✓   6 [chromium] › c15_probe.spec.js:154:5 › keys linux 0 b02 click:Before click:File Down (2.6s)
+  ✓   4 [chromium] › c15_probe.spec.js:154:5 › keys mac 3 b01 click:Before Alt..f click:File Down Down (3.7s)
+C15WEB chromium mac b02 [click:Before Alt..f Down Alt..s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   5 [chromium] › c15_probe.spec.js:154:5 › keys mac 4 b02 click:Before Alt..f Down Alt..s (3.4s)
+C15WEB chromium linux b02 [click:Before F10 click:File Down Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    F10 -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+  ✓   8 [chromium] › c15_probe.spec.js:154:5 › keys linux 2 b02 click:Before F10 click:File Down Down (3.5s)
+C15WEB chromium linux b02 [click:Before Alt..f click:File Down Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..f -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    click:File -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Down -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+  ✓   7 [chromium] › c15_probe.spec.js:154:5 › keys linux 1 b02 click:Before Alt..f click:File Down Down (3.7s)
+C15WEB chromium linux b01 [click:Before Alt..f click:File Down Down]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..f -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    click:File -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "Save\nCtrl+S" | focus: Save | open: File | chosen: none
+  ✓   9 [chromium] › c15_probe.spec.js:154:5 › keys linux 3 b01 click:Before Alt..f click:File Down Down (3.7s)
+C15WEB chromium linux b02 [click:Before Alt..f Down Alt..s]
+    click:Before -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: none
+    Alt..f -> DOM flt-semantics[button] "File" | focus: File | open: File | chosen: none
+    Down -> DOM flt-semantics[button] "New" | focus: New | open: File | chosen: none
+    Alt..s -> DOM flt-semantics[button] "Before" | focus: Before | open: none | chosen: Save
+  ✓  10 [chromium] › c15_probe.spec.js:154:5 › keys linux 4 b02 click:Before Alt..f Down Alt..s (3.4s)
+
+  10 passed (13.7s)

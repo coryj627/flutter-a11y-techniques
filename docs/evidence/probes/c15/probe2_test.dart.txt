@@ -1,0 +1,90 @@
+// C15 probe, widget tests, round 2 (throwaway, not committed; kept as
+// docs/evidence/probes/c15/probe2_test.dart.txt): F10 in the ShortcutRegistry
+// while another screen, or a dialog, is over the one with the bar; and the
+// good examples in a right-to-left layout.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/techniques/c15_menubar/examples.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  for (final over in ['screen', 'dialog']) {
+    testWidgets('F10 with a $over on top', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: GoodShortcut())),
+      );
+      final context = tester.element(find.byType(GoodShortcut));
+      if (over == 'screen') {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              body: TextButton(
+                autofocus: true,
+                onPressed: () {},
+                child: const Text('Top'),
+              ),
+            ),
+          ),
+        );
+      } else {
+        showDialog<void>(
+          context: context,
+          builder: (_) => AlertDialog(
+            actions: [
+              TextButton(
+                autofocus: true,
+                onPressed: () {},
+                child: const Text('Top'),
+              ),
+            ],
+          ),
+        );
+      }
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+      await tester.pumpAndSettle();
+      final f = FocusManager.instance.primaryFocus;
+      debugPrint(
+        'C15R2 $over: New in the tree ${find.text('New', skipOffstage: false).evaluate().length}, '
+        'on the screen ${find.text('New').hitTestable().evaluate().length}; focus ${f?.debugLabel} '
+        '${f?.context?.findAncestorWidgetOfExactType<SubmenuButton>() != null ? 'in a SubmenuButton' : ''}'
+        '${f?.context?.findAncestorWidgetOfExactType<TextButton>()?.child}',
+      );
+    });
+  }
+  testWidgets('right to left', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(body: GoodShortcut()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    debugPrint(
+      'C15R2 rtl: File at ${tester.getRect(find.text('File')).left}, View at ${tester.getRect(find.text('View')).left}',
+    );
+    for (final k in [
+      LogicalKeyboardKey.f10,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+    ]) {
+      await tester.sendKeyEvent(k);
+      await tester.pumpAndSettle();
+      final f = FocusManager.instance.primaryFocus;
+      String? found;
+      void visit(Element e) {
+        if (found == null && e.widget is Text) found = (e.widget as Text).data;
+        e.visitChildren(visit);
+      }
+
+      (f!.context as Element?)?.visitChildren(visit);
+      debugPrint('C15R2 rtl ${k.keyLabel} -> $found');
+    }
+  });
+}

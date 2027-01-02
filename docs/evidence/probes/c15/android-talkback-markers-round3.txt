@@ -1,0 +1,69 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+r0-0-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back"
+r0-1-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back"
+r1-0-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back"
+r1-1-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back"
+r2-0-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back"
+r2-1-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Back"
+r3-0-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before"
+r3-1-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before"
+r4-0-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before"
+r4-1-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before"
+r5-0-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before"
+r5-1-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | TalkBack on android.widget.Button "Before"
+r6-0-act:File click: true
+r6-0-act:File after: TalkBack on android.view.View "File"
+r6-0-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File"
+r6-1-act:View click: true
+r6-1-act:View after: TalkBack on android.view.View "View"
+r6-1-act:View -> focus: View | open: View | chosen: none | TalkBack on android.view.View "View"
+r6-2-act:Grid click: true
+r6-2-act:Grid after: TalkBack on android.view.View "View"
+r6-2-act:Grid -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"
+r6-3-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r6-4-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r6-5-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r7-0-act:File click: true
+r7-0-act:File after: TalkBack on android.view.View "File"
+r7-0-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File"
+r7-1-act:View click: true
+r7-1-act:View after: TalkBack on android.view.View "View"
+r7-1-act:View -> focus: View | open: View | chosen: none | TalkBack on android.view.View "View"
+r7-2-act:Grid click: true
+r7-2-act:Grid after: TalkBack on android.view.View "View"
+r7-2-act:Grid -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"
+r7-3-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r7-4-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r7-5-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r8-0-act:File click: true
+r8-0-act:File after: TalkBack on android.view.View "File"
+r8-0-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File"
+r8-1-act:View click: true
+r8-1-act:View after: TalkBack on android.view.View "View"
+r8-1-act:View -> focus: View | open: View | chosen: none | TalkBack on android.view.View "View"
+r8-2-act:Grid click: true
+r8-2-act:Grid after: TalkBack on android.view.View "View"
+r8-2-act:Grid -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"
+r8-3-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r8-4-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r8-5-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.widget.Button "Before"
+r9-0-act:File click: true
+r9-0-act:File after: TalkBack on android.view.View "File"
+r9-0-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File"
+r9-1-act:View click: true
+r9-1-act:View after: TalkBack on android.view.View "View"
+r9-1-act:View -> focus: View | open: View | chosen: none | TalkBack on android.view.View "View"
+r9-2-act:Grid click: true
+r9-2-act:Grid after: TalkBack on android.view.View "View"
+r9-2-act:Grid -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"
+r9-3-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"
+r10-0-act:File click: true
+r10-0-act:File after: TalkBack on android.view.View "File"
+r10-0-act:File -> focus: File | open: File | chosen: none | TalkBack on android.view.View "File"
+r10-1-act:View click: true
+r10-1-act:View after: TalkBack on android.view.View "View"
+r10-1-act:View -> focus: View | open: View | chosen: none | TalkBack on android.view.View "View"
+r10-2-act:Grid click: true
+r10-2-act:Grid after: TalkBack on android.view.View "View"
+r10-2-act:Grid -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"
+r10-3-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true | TalkBack on android.view.View "View"

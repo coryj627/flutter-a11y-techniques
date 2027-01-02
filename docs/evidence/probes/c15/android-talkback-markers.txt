@@ -1,0 +1,55 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+b13-file-click click: true
+b13-file-click after: TalkBack on android.view.View "File"
+b13-export-click click: true
+b13-export-click after: TalkBack on android.view.View "Export"
+b13 focus: Export | open: File, Export | chosen: none
+b13-view-click click: true
+b13-view-click after: TalkBack on android.view.View "View"
+b13-grid-click click: true
+b13-grid-click after: TalkBack on android.view.View "View"
+b13 focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b13 F10 TalkBack on android.widget.Button "Before" focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b13 F10 Down TalkBack on android.widget.Button "Before" focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b13 Escape TalkBack on android.widget.Button "Before" focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b14-file-click click: true
+b14-file-click after: TalkBack on android.view.View "New"
+b14-export-click click: true
+b14-export-click after: TalkBack on android.view.View "Export"
+b14 focus: Export | open: File | chosen: none
+b14-pdf: no node PDF
+b14-view-click click: true
+b14-view-click after: TalkBack on android.view.View "Zoom"
+b14-grid-click click: true
+b14-grid-click after: TalkBack on android.widget.Button "Back"
+b14 focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b06-file-click click: true
+b06-file-click after: TalkBack on android.view.View "File"
+b06-export-click click: true
+b06-export-click after: TalkBack on android.view.View "Export"
+b06 focus: Export | open: File, Export | chosen: none
+b06-view-click click: true
+b06-view-click after: TalkBack on android.view.View "View"
+b06-grid-click click: true
+b06-grid-click after: TalkBack on android.view.View "View"
+b06 focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b07-file-click click: true
+b07-file-click after: TalkBack on android.view.MenuItem "File"
+b07-export-click click: true
+b07-export-click after: TalkBack on android.view.MenuItem "Export"
+b07 focus: Export | open: File, Export | chosen: none
+b07-view-click click: true
+b07-view-click after: TalkBack on android.view.MenuItem "View"
+b07-grid-click click: true
+b07-grid-click after: TalkBack on android.view.MenuItem "File"
+b07 focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true
+b08-file-click click: true
+b08-file-click after: TalkBack on android.view.View "File"
+b08-export-click click: true
+b08-export-click after: TalkBack on android.view.View "Export"
+b08 focus: Export | open: File, Export | chosen: none
+b08-view-click click: true
+b08-view-click after: TalkBack on android.view.View "View"
+b08-grid-click click: true
+b08-grid-click after: TalkBack on android.view.View "View"
+b08 focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: Grid true

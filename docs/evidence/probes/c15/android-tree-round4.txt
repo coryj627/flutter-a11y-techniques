@@ -1,0 +1,67 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+off0 start: view focus null, touch mode true, window focus true
+off0-0-F10 -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus null, touch mode true, window focus true
+off0-1-TAB -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off0-2-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Escape character "null" pressed [Escape]
+C15KEY KeyUpEvent Escape character "null" pressed []
+off0-3-ESCAPE -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off0-4-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+off1 start: view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off1-0-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Tab character "	" pressed [Tab]
+C15KEY KeyUpEvent Tab character "null" pressed []
+off1-1-TAB -> focus: View | open: View | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off1-2-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Escape character "null" pressed [Escape]
+C15KEY KeyUpEvent Escape character "null" pressed []
+off1-3-ESCAPE -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off1-4-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+off2 start: view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off2-0-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Tab character "	" pressed [Tab]
+C15KEY KeyUpEvent Tab character "null" pressed []
+off2-1-TAB -> focus: View | open: View | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off2-2-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Escape character "null" pressed [Escape]
+C15KEY KeyUpEvent Escape character "null" pressed []
+off2-3-ESCAPE -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off2-4-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+off3 start: view focus FlutterView, touch mode false, window focus true
+off3-0-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off3-1-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Tab character "	" pressed [Tab]
+C15KEY KeyUpEvent Tab character "null" pressed []
+off3-2-TAB -> focus: View | open: View | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off3-3-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+off4 start: view focus FlutterView, touch mode false, window focus true
+off4-0-say:Before -> focus: scope _ModalScopeState<dynamic> Focus Scope | open: none | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off4-1-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent Tab character "	" pressed [Tab]
+C15KEY KeyUpEvent Tab character "null" pressed []
+off4-2-TAB -> focus: View | open: View | chosen: none | view focus FlutterView, touch mode false, window focus true
+C15KEY KeyDownEvent F10 character "null" pressed [F10]
+C15KEY KeyUpEvent F10 character "null" pressed []
+off4-3-F10 -> focus: File | open: File | chosen: none | view focus FlutterView, touch mode false, window focus true

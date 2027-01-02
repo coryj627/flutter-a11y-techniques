@@ -1,0 +1,258 @@
+// C15 probe in widget tests (throwaway, not committed; kept as
+// docs/evidence/probes/c15/probe_test.dart.txt). Runs lib/probe.dart's
+// fixtures and prints one line per reading, prefixed C15FT.
+import 'dart:ui' show Tristate, CheckedState;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void log(String s) =>
+    debugPrint('C15FT ${defaultTargetPlatform.name} $s', wrapWidth: 4000);
+
+String flags(SemanticsData d) {
+  final f = d.flagsCollection;
+  return [
+    if (f.isButton) 'button',
+    if (f.isChecked != CheckedState.none) 'checked=${f.isChecked.name}',
+    if (f.isInMutuallyExclusiveGroup) 'exclusive',
+    if (f.isExpanded != Tristate.none) 'expanded=${f.isExpanded.name}',
+    if (f.isFocused != Tristate.none) 'focused=${f.isFocused.name}',
+    if (f.isEnabled != Tristate.none) 'enabled=${f.isEnabled.name}',
+    if (f.scopesRoute) 'scopesRoute',
+    if (f.hasImplicitScrolling) 'implicitScrolling',
+  ].join(',');
+}
+
+void dump(WidgetTester tester, String id, String when) {
+  void visit(SemanticsNode n, int depth) {
+    if (n.isMergedIntoParent) return;
+    final d = n.getSemanticsData();
+    log(
+      '$id $when ${'  ' * depth}${d.role.name} "${d.label.replaceAll('\n', '\\n')}" '
+      '[${flags(d)}] {${[for (final a in SemanticsAction.values)
+        if (d.hasAction(a)) a.name].join(',')}} ${d.rect.width.round()}x${d.rect.height.round()}',
+    );
+    for (final c in n.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      visit(c, depth + 1);
+    }
+  }
+
+  visit(
+    tester.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
+    0,
+  );
+}
+
+FixtureState state(WidgetTester tester) =>
+    tester.state(find.byType(FixtureScreen));
+
+String now(WidgetTester tester) {
+  if (find.byType(FixtureScreen).evaluate().isEmpty) return 'SCREEN GONE';
+  final s = state(tester);
+  return 'focus=${s.focus} open=${s.openMenus.join('+')} chosen=${s.chosen}';
+}
+
+Future<void> show(WidgetTester tester, String id) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpWidget(
+    KeyedSubtree(key: UniqueKey(), child: const ProbeApp()),
+  );
+  await tester.pumpAndSettle();
+  Navigator.of(tester.element(find.byType(HomeScreen))).pushNamed('/$id');
+  await tester.pumpAndSettle();
+}
+
+final names = {
+  'Tab': LogicalKeyboardKey.tab,
+  'Enter': LogicalKeyboardKey.enter,
+  'Space': LogicalKeyboardKey.space,
+  'Esc': LogicalKeyboardKey.escape,
+  'Down': LogicalKeyboardKey.arrowDown,
+  'Up': LogicalKeyboardKey.arrowUp,
+  'Left': LogicalKeyboardKey.arrowLeft,
+  'Right': LogicalKeyboardKey.arrowRight,
+  'Home': LogicalKeyboardKey.home,
+  'End': LogicalKeyboardKey.end,
+  'F10': LogicalKeyboardKey.f10,
+  's': LogicalKeyboardKey.keyS,
+  'e': LogicalKeyboardKey.keyE,
+  'Alt': LogicalKeyboardKey.altLeft,
+};
+
+Future<void> press(WidgetTester tester, String k) async {
+  if (k.startsWith('Shift+')) {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(names[k.substring(6)]!);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  } else if (k.startsWith('Alt+')) {
+    final c = k.substring(4);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.pump();
+    await tester.sendKeyEvent(
+      LogicalKeyboardKey(c.codeUnitAt(0)),
+      character: c,
+    );
+    await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+  } else {
+    await tester.sendKeyEvent(names[k]!);
+  }
+  await tester.pumpAndSettle();
+}
+
+Future<void> seq(WidgetTester tester, String id, String keys) async {
+  await show(tester, id);
+  final out = <String>[];
+  for (final k in keys.split(' ')) {
+    if (k.startsWith('tap:')) {
+      await tester.tap(find.text(k.substring(4).replaceAll('_', ' ')).first);
+      await tester.pumpAndSettle();
+    } else if (k.startsWith('sem:')) {
+      final node = tester.semantics.find(
+        find.text(k.substring(4).replaceAll('_', ' ')).first,
+      );
+      tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
+        node.id,
+        SemanticsAction.tap,
+      );
+      await tester.pumpAndSettle();
+    } else if (k == 'pop') {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    } else {
+      await press(tester, k);
+    }
+    out.add('$k -> ${now(tester)}');
+  }
+  log('$id [$keys]\n    ${out.join('\n    ')}');
+}
+
+void main() {
+  final v = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+    TargetPlatform.linux,
+  });
+  final two = TargetPlatformVariant({
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  });
+
+  testWidgets('tree', (tester) async {
+    final h = tester.ensureSemantics();
+    for (final id in ['b01', 'b06', 'b07', 'b08']) {
+      await show(tester, id);
+      dump(tester, id, 'closed');
+      await tester.tap(find.text('File'));
+      await tester.pumpAndSettle();
+      dump(tester, id, 'File');
+      if (id == 'b08') continue;
+      await tester.tap(find.text('Export'));
+      await tester.pumpAndSettle();
+      dump(tester, id, 'Export');
+      await show(tester, id);
+      await tester.tap(find.text('View'));
+      await tester.pumpAndSettle();
+      dump(tester, id, 'View');
+    }
+    h.dispose();
+  }, variant: two);
+
+  // The bar on a narrow screen and at 200% text, with the keys: whether the
+  // button with focus is in view.
+  testWidgets('narrow', (tester) async {
+    for (final (w, scale) in [(320.0, 1.0), (320.0, 2.0), (411.0, 1.0)]) {
+      for (final id in ['b13', 'b09']) {
+        tester.view.physicalSize = Size(w, 640);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await show(tester, id);
+        final e = tester.takeException();
+        log('$id ${w.round()} x$scale exception: $e');
+        Rect at(String t) => tester.getRect(find.text(t));
+        log('$id ${w.round()} x$scale File ${at('File')} View ${at('View')}');
+        if (id == 'b09') {
+          await press(tester, 'F10');
+          for (final m in ['View', 'Insert', 'Format', 'Tools', 'Table', 'Window', 'Share']) {
+            await press(tester, 'Right');
+            log('  Right -> ${now(tester)} at ${at(m)} exc ${tester.takeException()}');
+          }
+        } else {
+          await press(tester, 'F10');
+          for (var i = 0; i < 4; i++) {
+            await press(tester, 'Down');
+          }
+          log('  ${now(tester)} exc ${tester.takeException()} ${[for (final t in ['New', 'Save', 'Export', 'Print', 'Close']) '$t ${at(t)}']}');
+        }
+      }
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('keys', (tester) async {
+    final h = tester.ensureSemantics();
+    await seq(tester, 'b01', 'Tab Tab Tab Tab Tab Tab Tab');
+    await seq(tester, 'b01', 'Tab Tab Enter Down Up Left Right');
+    await seq(tester, 'b01', 'F10');
+    await seq(tester, 'b02', 'Tab Tab Alt Alt+f Alt+s');
+    await seq(tester, 'b02', 'Tab Tab Alt+f Down Alt+e Alt+p');
+    await seq(tester, 'b02', 'Alt+h');
+    await seq(tester, 'b04', 'Tab Tab F10 Tab');
+    await seq(tester, 'b05', 'Tab Tab F10 Down Tab');
+    await seq(tester, 'b11', 'F10 Tab Tab F10');
+    for (final id in ['b03', 'b13', 'b14']) {
+      await seq(tester, id, 'F10');
+      await seq(tester, id, 'Tab Tab F10 Right Right Right Left Left');
+      await seq(tester, id, 'Tab Tab F10 Left');
+      await seq(tester, id, 'Tab Tab F10 Down Down Down Down Down Up Up');
+      await seq(tester, id, 'Tab Tab F10 Up Down');
+      await seq(tester, id, 'Tab Tab F10 Down End Home s e');
+      await seq(tester, id, 'Tab Tab F10 Esc Tab');
+      await seq(tester, id, 'Tab Tab F10 Down Esc');
+      await seq(tester, id, 'Tab Tab F10 Down Down Down Right Esc');
+      await seq(tester, id, 'Tab Tab F10 Down Down Down Right Left Left');
+      await seq(tester, id, 'Tab Tab F10 Down Down Down Enter Down');
+      await seq(tester, id, 'Tab Tab F10 Down Right Down Right');
+      await seq(tester, id, 'Tab Tab F10 Right Down Left');
+      await seq(tester, id, 'Tab Tab F10 Enter Enter');
+      await seq(tester, id, 'Tab Tab F10 Space Space');
+      await seq(tester, id, 'Tab Tab F10 Down Enter');
+      await seq(tester, id, 'Tab Tab F10 Down Space');
+      await seq(
+        tester,
+        id,
+        'Tab Tab F10 Right Down Enter F10 Right Down Space',
+      );
+      await seq(tester, id, 'Tab Tab F10 Tab Tab Tab Tab');
+      await seq(tester, id, 'Tab Tab F10 Shift+Tab');
+      await seq(tester, id, 'Tab Tab F10 Down Tab Tab Tab Tab');
+      await seq(tester, id, 'Tab Tab F10 Right Right Enter');
+      await seq(tester, id, 'Tab Tab F10 F10');
+      await seq(tester, id, 'Tab Tab F10 pop');
+      await seq(tester, id, 'Tab Tab Tab F10 Esc');
+      await seq(tester, id, 'tap:File Esc');
+      await seq(tester, id, 'tap:File tap:After');
+      await seq(tester, id, 'tap:File tap:New');
+      await seq(tester, id, 'sem:File sem:New');
+      await seq(tester, id, 'Tab Tab sem:File Esc');
+      await seq(tester, id, 'sem:File sem:Export');
+      await seq(tester, id, 'F10 Right Right Right Left Left Left');
+      await seq(tester, id, 'tap:View');
+      await seq(tester, id, 'tap:File tap:Export');
+      await seq(tester, id, 'tap:File tap:Export tap:Export');
+      await seq(tester, id, 'F10 Down tap:Export');
+      await seq(tester, id, 'F10 Down sem:Export');
+      await seq(tester, id, 'F10 Right Down Down Enter F10 Right');
+    }
+    await seq(tester, 'b12', 'Tab Tab F10 Down pop pop');
+    h.dispose();
+  }, variant: v);
+}

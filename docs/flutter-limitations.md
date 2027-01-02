@@ -66,7 +66,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
-| [FL-023](#fl-023) | Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS | All | Observed |
+| [FL-023](#fl-023) | Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS | All | Confirmed |
 | [FL-024](#fl-024) | Tables have structure on web only, and a plain `Table` marks no headers by itself | Android, iOS, Web | Observed |
 | [FL-025](#fl-025) | iOS accessibility APIs and settings with no Flutter counterpart | iOS | Confirmed |
 | [FL-026](#fl-026) | No semantics roles for grid, tree, treegrid, feed, separator, meter, or math | All | Confirmed |
@@ -356,6 +356,14 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-945](#fl-945) | A closed `MenuBar` takes no keyboard focus: Tab goes past it, and no key opens it unless the app registers one | All | Confirmed |
+| [FL-946](#fl-946) | An arrow key that goes to an item directly in a `MenuBar` closes the bar and loses the place | All | Confirmed |
+| [FL-947](#fl-947) | A tap on a menu in a menu closes it again at once while another item has keyboard focus | All | Confirmed |
+| [FL-948](#fl-948) | Escape in a `MenuBar` closes every menu at once and leaves the bar | All | Confirmed |
+| [FL-949](#fl-949) | A disabled menu item takes no keyboard focus | All | Confirmed |
+| [FL-950](#fl-950) | Down on a submenu's button that is last in its menu goes into the submenu | All | Confirmed |
+| [FL-951](#fl-951) | Enter on a `MenuBar` button closes its open menu instead of going into it | All | Confirmed |
+| [FL-952](#fl-952) | `MenuAcceleratorLabel`'s letters do nothing on Android: with Alt held the letter has no character | Android | Confirmed |
 
 ---
 
@@ -1216,8 +1224,11 @@ yet), **Fixed in x.y** (verified on that version).
 
 **Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS.**
 
-- Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`);
-  `material/menu_anchor.dart` contains no `SemanticsRole`.
+- Status: Confirmed, Flutter 3.47.5, for a `MenuBar` on the web and on
+  Android by C15's web spec, Android test and TalkBack walk; on iOS seen in
+  the batch 0 probe (`docs/evidence/probes/batch-0/`), and C15's iOS test is
+  written and has not run. `material/menu_anchor.dart` contains no
+  `SemanticsRole`.
 - WCAG: 4.1.2 Name, Role, Value.
 - What happens: a `MenuBar` with a `SubmenuButton` and a `MenuItemButton` is
   `role="group"` holding two `role="button"` elements on web, with
@@ -1225,12 +1236,32 @@ yet), **Fixed in x.y** (verified on that version).
   `checkbox`, and a `radio`; nothing has `menubar`, `menu`, or `menuitem`. On
   Android "File" and "Help" are clickable `android.view.View` nodes, and on
   iOS VoiceOver reads "File" and "Help" with no "Button".
-  `SemanticsRole.menuBar`, `menu`, `menuItem`, `menuItemCheckbox`, and
-  `menuItemRadio` exist in the SDK; what they do when applied by hand was not
-  probed.
+- More from C15 (2027-01-02, `docs/evidence/probes/c15/`): the bar's own
+  `group` on the web has no name. A `CheckboxMenuButton` and a
+  `RadioMenuButton` do have their roles and states, on Android too
+  (`CheckBox` and `RadioButton`; TalkBack "Grid / Check box", "checked. /
+  Small / Radio button"). `SubmenuButton` has an expanded state on the web
+  and on Android (TalkBack "collapsed. / File"), which an anchor's own
+  button lacks ([FL-776](#fl-776)).
+- The roles do exist: `SemanticsRole.menuBar`, `menu`, `menuItem`,
+  `menuItemCheckbox`, and `menuItemRadio`. `PopupMenuButton` and
+  `DropdownButton` use some of them; `menu_anchor.dart` does not.
 - Effect: a menu bar is not announced as one, and on mobile its items are
   not announced as buttons.
-- Workaround: none found yet. To be worked out in C15.
+- Workaround: none through the widgets' parameters. What was tried:
+  - A name for the bar: `Semantics(container: true, explicitChildNodes:
+    true, label:)` round it. Works, and is documented use: a named `group` in
+    Chromium, and in TalkBack a stop of its own before the bar ("Plan
+    menus"). It gives no role. C15's examples have it.
+  - The roles by hand, `Semantics(role:)` round the bar, each menu and each
+    item (probe b07). In Chromium's tree it works: a `menubar` with its name,
+    `menuitem`s with `aria-haspopup=menu` and the expanded state, `menu`,
+    `menuitemcheckbox` and `menuitemradio`. No screen reader was listened to
+    on the web. On Android it makes things worse: the items' class becomes
+    `android.view.MenuItem`, for which TalkBack says nothing more, the menu
+    is a `Spinner`, and "Check box" and "Radio button" are no longer said. On
+    iOS nothing can come of it: the iOS engine's source has nothing for these
+    roles. It would be a mechanism of the app's own, so no example has it.
 - Upstream issue: not searched yet.
 
 ## FL-024
@@ -7511,6 +7542,13 @@ yet), **Fixed in x.y** (verified on that version).
   layer.
 - How to read this entry: Flutter has not given these controls a focus
   indicator of 3:1 yet. Re-check when the pinned version changes.
+- The same in C15 (2027-01-02) for a `MenuBar`'s `SubmenuButton` and a
+  `MenuItemButton`: in light mode a tint of 1.64:1 on File, whose menu is
+  then open, and of 1.22:1 on an item, against the panel under it; with
+  `useMaterial3: false` 1.88:1 and 1.26:1. Asserted by C15's widget test. A
+  line from `ButtonStyle.side`, given to the bar and all its menus at once by
+  a `MenuButtonTheme`, is 12:1 or more, light and dark, on every button and
+  item, the checkbox and radio items included (C15's examples).
 - Upstream issue: not searched yet (D25).
 
 ## FL-431
@@ -8363,6 +8401,16 @@ yet), **Fixed in x.y** (verified on that version).
   widget test, Android test (both Backs, in every example) and web spec,
   with Escape as the positive control. Neither widget has a parameter
   for Back.
+- The same in C15 (2027-01-02) for a `MenuBar`: with a menu open, Android's
+  Back key and global Back action, the browser's Back and the widget test's
+  `popRoute` leave the screen. Asserted for every C15 example by its widget
+  test, Android test and web spec. A `PopScope` round the page that calls
+  the bar's `controller.close()` while `isOpen` is true was probed (b12):
+  the first Back closes the menus, with keyboard focus back on the control
+  before, and the second leaves, in the widget test, in Chromium and on
+  Android. Its cost: the app has to rebuild `canPop` as the menus open and
+  close (`SubmenuButton.onOpen` and `onClose`). C15 does not apply it, as
+  C14 does not.
 - Upstream issue: not searched yet (D25).
 
 ## FL-482
@@ -11036,6 +11084,14 @@ yet), **Fixed in x.y** (verified on that version).
   an overlay. F15 puts the test identifier on a semantics container
   round each field (`Semantics(container: true, explicitChildNodes:
   true, identifier:)`) instead of `TestId`.
+- The same in C15 (2027-01-02) for a `SubmenuButton` in a `MenuBar`: with
+  `TestId` round it, File had keyboard focus and was expanded on the Android
+  emulator, and no item of its menu was in the tree for TalkBack. The web spec
+  and the other widget tests passed all the same. A `MergeSemantics` with no
+  `Semantics` between it and the `SubmenuButton` did no harm in the widget
+  test: the merged node is then the one the overlay hangs from. C15 puts the
+  identifier on the label, inside the button, and its widget test ("no menu
+  hangs from a node that is merged away") now looks for it.
 - Upstream issue: not searched yet (D25).
 
 ## FL-670
@@ -12209,6 +12265,9 @@ yet), **Fixed in x.y** (verified on that version).
 - Reproduce: any of the three widgets; C14's examples.
 - Workaround: none through the widgets' parameters. This is why C14 is a
   limitation on every platform.
+- The same in C15 (2027-01-02) for a `MenuBar`'s `SubmenuButton`s, in the
+  bar and in a menu: no `aria-haspopup`, no `canOpenPopup`. They do have an
+  expanded state. Asserted by C15's web spec and Android test.
 - Upstream issue: not searched yet (D25).
 
 ## FL-776
@@ -12320,6 +12379,10 @@ yet), **Fixed in x.y** (verified on that version).
   `MenuItemButton`s with no role: on Android plain `View`s with the click
   action, not buttons; on iOS static text; on the web buttons (F15's
   Android, iOS and web tests). `Autocomplete`'s are buttons everywhere.
+- C15 (2027-01-02): a `MenuBar`'s `SubmenuButton` does give an expanded
+  state, on the web and on Android (TalkBack "collapsed. / File", and "fully
+  expanded" once activated). Its menus and its items are as here
+  ([FL-023](#fl-023)).
 - Upstream issue: not searched yet (D25).
 
 ## FL-777
@@ -12506,6 +12569,10 @@ yet), **Fixed in x.y** (verified on that version).
   like `PopupMenuButton`'s) Tab moves to the next item and the menu stays
   open. Asserted by the F13 widget test, Android test and web spec for
   `good-form-field` and `bad-no-label`.
+- The same in C15 (2027-01-02) in an open `MenuBar`: Tab and Shift+Tab go
+  round the bar's buttons, and in a menu round its items, and the menus stay
+  open; APG has Tab leave the bar. Asserted by C15's widget test, Android
+  test and web spec.
 - Upstream issue: not searched yet (D25).
 
 ## FL-782
@@ -12530,6 +12597,11 @@ yet), **Fixed in x.y** (verified on that version).
   `DropdownButton`'s menu either. Asserted by the F13 widget test, Android
   test and web spec, with Down as the positive control in the same test;
   no type-ahead either ([FL-645](#fl-645)).
+- The same in C15 (2027-01-02) in a `MenuBar`, in its menus; no letter goes
+  to an item either (probed on the web and in widget tests), where APG makes
+  the letters optional. Right and Left do go round the bar's ends; Down and
+  Up stop at a menu's. Asserted by C15's widget test, Android test and web
+  spec.
 - Upstream issue: not searched yet (D25).
 
 ## FL-783
@@ -14291,5 +14363,212 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-945
+
+**A closed `MenuBar` takes no keyboard focus: Tab goes past it, and no key opens it unless the app registers one.**
+
+- Status: Confirmed, Flutter 3.47.5: on the web and on Android by C15's web
+  spec (Chromium, reporting a Mac and reporting Linux) and Android test; as
+  iOS, macOS, Android and Linux by its widget tests. On an iOS simulator it
+  has not been measured: C15's iOS test is written and has not run. The probe
+  saw the same in WebKit. SDK source read: `_MenuBarAnchorState.build`
+  (`material/menu_anchor.dart`) puts the bar in `ExcludeFocus(excluding:
+  !isOpen)` and a `FocusScope` with `canRequestFocus: isOpen`. The widget
+  tests of `MenuBar` by itself ran with Material 3 and with `useMaterial3:
+  false`, with the same result.
+- WCAG: 2.1.1 Keyboard (A). A bar used as it comes fails it where its commands
+  are nowhere else on the screen.
+- What happens: Tab and Shift+Tab go from the control before the bar to the
+  one after it. On the web the bar's buttons have `tabindex="0"`, but the Tab
+  key never lands on one, and with DOM focus put on File by a script Enter and
+  Space do nothing. A tap, a click, and a screen reader's activation open a
+  menu, and then the keys work. `MenuBar`'s API text says the same: "The menus
+  can be opened with a click or tap."
+- Effect: someone who uses only a keyboard cannot open a menu, and nothing
+  tells them that the bar can be used at all.
+- Reproduce: C15 `bad-no-shortcut`.
+- Workarounds, each measured:
+  - **A key in the `ShortcutRegistry` that calls
+    `SubmenuButton.controller.open()`** (C15 `good-shortcut`, with F10). Works
+    in Chromium and WebKit, on Android and in the widget tests as all four
+    platforms, also before anything has focus; keyboard focus lands on the
+    menu's button. Costs: the key is the app's choice and has to be told to
+    the user; it must not be one the system or the browser needs, and on many
+    laptops F10 is typed with Fn; the registry is the whole app's, so the
+    entry has to be dropped while another screen or a dialog is on top, or the
+    key opens the menus behind it and takes focus there (both measured in
+    widget tests); two screens, one over the other, that both register it at
+    once fail a debug check, on the way in and on the way back, so each has to
+    let go as soon as it is covered or popped (C15's examples do, and its
+    widget test goes there with a push and comes back with Back; a screen
+    taken away in another way was not tried); and Tab still goes past the bar.
+    On Android the key does nothing while the window is in touch mode and the
+    app's view has no input focus: it does not reach Flutter until a Tab has
+    left touch mode. Measured with TalkBack off and on (round 4 of the probe).
+    Out of touch mode F10 worked at once, in all 24 presses.
+  - **`MenuAcceleratorLabel`**: Alt and the letter opens a menu. Works in
+    Chromium reporting Linux and in the widget tests as Linux; Windows was not
+    measured, nor a real browser whose own menus use Alt and a letter. Not on
+    iOS or macOS, nor in a browser reporting a Mac, where Flutter turns
+    accelerators off, and not on Android ([FL-952](#fl-952)). So it is not
+    enough alone (C15 `bad-accelerators-only`). A letter that arrives in the
+    same frame as Alt is lost.
+  - **`CallbackShortcuts` round the page**, calling the same controller: works
+    only while something inside it has focus (widget tests).
+  - Opens nothing: `MenuBar.controller.open()` (the group's `open` does
+    nothing, in the source too; its `close()` and `isOpen` work), and
+    `requestFocus()` on a `SubmenuButton`'s `focusNode`.
+- Upstream issue: not searched yet (D25).
+
+## FL-946
+
+**An arrow key that goes to an item directly in a `MenuBar` closes the bar and loses the place.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget tests ("an arrow key that
+  goes to an item in the bar itself closes the bar") as Android, iOS, macOS
+  and Linux, and seen in the C15 probe in Chromium, in WebKit and on Android.
+  Not run on iOS. The widget tests of `MenuBar` by itself ran with Material 3
+  and with `useMaterial3: false`, with the same result.
+- WCAG: none claimed: a command in the bar itself can be put in a menu.
+- What happens: in a bar of File, View and a `MenuItemButton` Help, with a
+  menu open, Right from View goes to Help. That closes View's menu, and with
+  no menu open the bar takes no focus ([FL-945](#fl-945)), so focus drops back
+  to the control used before the bar.
+- Effect: Help cannot be reached with the arrow keys, and the user is out of
+  the bar without having asked for it.
+- Reproduce: C15's widget test.
+- Workaround: put menus only in the bar, as C15's examples do. A command that
+  stood alone in the bar then takes one step more.
+- Upstream issue: not searched yet (D25).
+
+## FL-947
+
+**A tap on a menu in a menu closes it again at once while another item has keyboard focus.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget test ("a tap on a menu in
+  a menu closes it again while another item has focus") as Android, iOS, macOS
+  and Linux, and seen in the C15 probe in Chromium and on Android, by touch
+  and through TalkBack's activation. Not run on iOS. SDK source read:
+  `MenuItemButton._handleFocusChange` closes the other open menus when the
+  item loses focus. The widget tests of `MenuBar` by itself ran with Material
+  3 and with `useMaterial3: false`, with the same result.
+- WCAG: none claimed: a second tap opens it.
+- What happens: with keyboard focus on New, a tap on Export opens PDF and
+  Plain text; focus then moves from New to Export, and New closes what was
+  just opened. A second tap opens it, now that focus is on Export.
+- Effect: where the first item has `autofocus`, as C14 recommends for a menu,
+  the first tap on every menu in that menu seems to do nothing; TalkBack says
+  "fully expanded" and then "collapsed. / Export".
+- Reproduce: C15's widget test; probe b14.
+- Workaround: no `autofocus` on the items of a menu that has a menu in it (C15
+  does this): with focus still on the bar's button the first tap opens it,
+  which C15's widget test has as its control. Someone who has moved into the
+  menu with the keys and then taps still meets this. Its cost: a screen reader
+  then stays on the bar's button when the menu opens, and the user moves on to
+  find the items.
+- Upstream issue: not searched yet (D25).
+
+## FL-948
+
+**Escape in a `MenuBar` closes every menu at once and leaves the bar.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget test, web spec and
+  Android test. Not run on iOS. SDK source read: `_MenuBarAnchorState` maps
+  `DismissIntent` to a `DismissMenuAction` of the whole bar.
+- WCAG: none failed. APG has Escape close the menu that has focus and go back
+  to the item it was opened from.
+- What happens: with File and Export open and focus on PDF, one Escape closes
+  both, and focus goes to the control used before the bar, not to Export or
+  File. The Left arrow does go back one level, from PDF to Export.
+- Effect: a user who wants to go up one level has to open the bar again.
+- Reproduce: C15 `good-shortcut`.
+- Workaround: none through the widgets' parameters; the Left arrow goes back
+  from a menu in a menu.
+- Upstream issue: not searched yet (D25).
+
+## FL-949
+
+**A disabled menu item takes no keyboard focus.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget test, web spec and
+  Android test, for a `MenuItemButton` with `onPressed: null`. Not run on iOS.
+- WCAG: none failed. APG and MDN have disabled items take focus, so that a
+  user can find out that they are there.
+- What happens: Down stops on Print, the item before the disabled Close, and
+  Up from File goes to the last item that is enabled.
+- Effect: someone who uses the keyboard with a screen reader does not come to
+  the item. It is in the tree, as disabled: TalkBack's own focus reaches it,
+  "Close / disabled".
+- Reproduce: C15 `good-shortcut`, Close.
+- Workaround: none through the widgets' parameters. An enabled item whose
+  `onPressed` says why it cannot be used would take focus, but would not be
+  announced as disabled; not tried.
+- Upstream issue: not searched yet (D25).
+
+## FL-950
+
+**Down on a submenu's button that is last in its menu goes into the submenu.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget test ("Down from Export,
+  the last item, goes into its open menu") as Android, iOS, macOS and Linux,
+  and seen in the C15 probe. Not run on iOS. The widget tests of `MenuBar` by
+  itself ran with Material 3 and with `useMaterial3: false`, with the same
+  result.
+- WCAG: none failed. APG has the Right arrow go into a menu in a menu, and
+  Down go to the next item or round to the first.
+- What happens: focus on Export opens its menu beside it. With no item under
+  Export, Down goes by the screen's geometry to an item of that menu, Plain
+  text, past PDF.
+- Effect: a user going down a menu ends up in another one, on its second item.
+- Reproduce: C15's widget test.
+- Workaround: put an enabled item after it in the menu (C15 has Print there).
+  The cost is that the menu's order has to allow it.
+- Upstream issue: not searched yet (D25).
+
+## FL-951
+
+**Enter on a `MenuBar` button closes its open menu instead of going into it.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget test ("Enter on File,
+  which is open, closes it") as Android, iOS, macOS and Linux, and seen in the
+  C15 probe. Not run on iOS.
+- WCAG: none failed. APG has Enter open the menu and put focus on its first
+  item.
+- What happens: a bar button that takes focus opens its menu, so a user on
+  File always finds it open, and Enter closes it, and with it the bar. Down
+  goes to the first item and Up to the last that is enabled.
+- Effect: a user who presses Enter to go into the menu is back where they were
+  before the bar.
+- Reproduce: C15 `good-shortcut`: F10, then Enter.
+- Workaround: none through the widgets' parameters; Down goes into the menu.
+- Upstream issue: not searched yet (D25).
+
+## FL-952
+
+**`MenuAcceleratorLabel`'s letters do nothing on Android: with Alt held the letter has no character.**
+
+- Status: Confirmed, Flutter 3.47.5, on the Android 17 emulator, by C15's
+  Android test ("altAndALetterOpenNothing") and its probe (fixture b02,
+  `docs/evidence/probes/c15/android-tree-round3.txt`). SDK and engine source
+  read: the label registers a `CharacterActivator(letter, alt: true)`, which
+  compares `KeyEvent.character`; the engine's `KeyEmbedderResponder` takes
+  that from Android's `KeyEvent.getUnicodeChar()`, which counts Alt in.
+- WCAG: 2.1.1 Keyboard, where the accelerators are the only way into a menu
+  bar ([FL-945](#fl-945)).
+- What happens: with Alt held, F reaches Flutter as Key F with no character,
+  and the accelerator for "f" does not match. Android's key maps give no
+  character for Alt and F on any of the emulator's input devices, its
+  keyboard "qwerty2" included. A `SingleActivator(LogicalKeyboardKey.keyF,
+  alt: true)` does accept the same event. `MenuAcceleratorLabel` is switched
+  on for Android all the same, so its letters are registered and cannot work.
+  A physical keyboard with a key map of its own was not tried.
+- A widget test does not show this: `sendKeyEvent` gives the event the
+  character "f" by itself. C15's widget test sends none as Android.
+- Reproduce: C15 `bad-accelerators-only`, Alt and F.
+- Workaround: register a key by its `LogicalKeyboardKey` with a
+  `SingleActivator`, as C15's F10 is. F10 was measured; for Alt and F only
+  that the activator accepts the event.
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

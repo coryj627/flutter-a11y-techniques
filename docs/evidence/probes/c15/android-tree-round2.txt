@@ -1,0 +1,9 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+b02 before Alt: focus:  | open: none | chosen: none
+b02 Alt held, F: focus:  | open: none | chosen: none
+b02 Down: focus: Before | open: none | chosen: none
+b02 Alt held, S: focus: Before | open: none | chosen: none
+b01 before Alt: focus: Before | open: none | chosen: none
+b01 Alt held, F: focus: Before | open: none | chosen: none
+b01 Down: focus: Note | open: none | chosen: none
+b01 Alt held, S: focus: Note | open: none | chosen: none
