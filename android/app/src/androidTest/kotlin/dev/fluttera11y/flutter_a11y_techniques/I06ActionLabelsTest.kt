@@ -22,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
+private const val BUTTON = "android.widget.Button"
 private const val CLICK = AccessibilityNodeInfo.ACTION_CLICK
 private const val HOLD = AccessibilityNodeInfo.ACTION_LONG_CLICK
 
@@ -253,8 +254,11 @@ class I06ActionLabelsTest : TechniqueTest("I06") {
             // Let TalkBack finish announcing the new screen first.
             Thread.sleep(8_000)
             val what = CONTROLS.getValue(slug).part ?: "order"
-            focus("i06-$slug-$what") { control(slug) }
+            // The state before the row, as on the screen: TalkBack's focus must
+            // be on the row when it acts, or the state, focused, would not be
+            // read again after the change.
             if (slug == "bad-stale-label") focus("i06-$slug-state") { node("i06-$slug-state") }
+            focus("i06-$slug-$what") { control(slug) }
             val action = when (slug) {
                 "good-long-press" -> HOLD
                 "good-state", "bad-stale-label" -> CLICK

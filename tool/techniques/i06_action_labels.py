@@ -44,8 +44,8 @@ TALKBACK_EXPECT = {
     "i06-bad-sentence-label-order": ([f"{_ORDER} Shows the order details."], []),
     "i06-bad-sentence-label-count": (["== Actions: 0"], []),
     # Downloads are running, and the label still says resume (FL-280).
-    "i06-bad-stale-label-downloads": (["== Downloads / Button / Double-tap to resume downloads"], []),
     "i06-bad-stale-label-state": (["== Paused"], []),
+    "i06-bad-stale-label-downloads": (["== Downloads / Button / Double-tap to resume downloads"], []),
     "i06-bad-stale-label-state-again": (["== Running"], []),
     "i06-bad-stale-label-downloads-again": (["== Downloads / Button / Double-tap to resume downloads"], []),
     "i06-bad-stale-label-count": (["== Actions: 1"], []),

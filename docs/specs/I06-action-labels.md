@@ -127,7 +127,7 @@ missing state (S14), a hint with the gesture in it (S15 `bad-gesture`).
 | L3 web | Chromium. Each control a button with its name and no description, and no label of any example in any text or attribute of the page, before and after a click (FL-911). Tab, Space and Enter on the good ones; Enter does nothing on `good-cupertino` (FL-002); a long press with the mouse pins. The defects are not visible here |
 | L3 Android | Each control a `Button` with its name and the exact labels of `ACTION_CLICK` and `ACTION_LONG_CLICK`, and no label on another node; each action performed, and what it did; a long press by touch; both changing labels, there and back. `bad-stale-label`: three changes of state by the action and three by touch, the label read three seconds after each: "resume downloads" every time. Tab, Space and Enter on the good ones |
 | L3 iOS | **Not compiled, not run.** Each control a button with its name, no label in the tree, a tap, a long press, Tab and Space |
-| L4 TalkBack | Whole utterances ("=="): each control; after the change of state the control again; in `bad-stale-label` the state before it; the count |
+| L4 TalkBack | Whole utterances ("=="): each control; where a label changes, what the action did or the new state, and the control again; the count |
 | L4 VoiceOver iOS | **Not compiled, not run.** The whole walk from the heading to the count: names and roles, nothing of a label |
 | L4 VoiceOver web | **Not recorded.** Chromium. The first button given DOM focus, then VO-Right to the count; every phrase must be one of the listed ones (`EXPECTED` in `web_tests/vo/i06_vo_walks.js`), which were worked out and not heard. Tests of the walk with stand-ins: `tool/test_voiceover_web_i06.py` |
 

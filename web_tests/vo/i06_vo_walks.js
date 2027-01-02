@@ -23,8 +23,8 @@ import { withListener } from './listener.js';
 import { speechEnd } from './speech_end.js';
 import { abortReason, heardOf, isNotification, mixedNotification, speech } from './i16_vo_walks.js';
 
-/** slug -> the names of its buttons, in order; the walk starts on the first. */
 const ROW = 'Ana Ruiz Lunch on Friday?';
+/** slug -> the names of its buttons, in order; the walk starts on the first. */
 const NAMES = {
   'good-button': ['Order 1042'],
   'good-long-press': [ROW, 'Pin message'],
