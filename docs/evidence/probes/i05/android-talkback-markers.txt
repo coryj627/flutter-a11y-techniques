@@ -1,0 +1,245 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+TB p01-row: TalkBack's focus on "Mill path\n4 km"
+TB p02-row: TalkBack's focus on "Mill path\n4 km"
+TB p02-outer: TalkBack's focus on "(no name) android.view.View"
+TB p04-row: TalkBack's focus on "Mill path\n4 km"
+TB p07-row: TalkBack's focus on "Mill path\n4 km"
+TB p07-outer: TalkBack's focus on "(no name) android.view.View"
+TB p08-row: TalkBack's focus on "Mill path\n4 km"
+TB p13-row: TalkBack's focus on "Mill path\n4 km"
+TB p15-row: TalkBack's focus on "Mill path\n4 km"
+TB p16-row: TalkBack's focus on "Mill path\n4 km"
+TB p10-row: TalkBack's focus on "Mill path"
+TB p12-row: TalkBack's focus on "Mill path"
+TB p22-row: TalkBack's focus on "Mill path\n4 km"
+TB p22-outer: TalkBack's focus on "(no name) android.view.View"
+TB p04-do-4096-on: TalkBack's focus on "Mill path\n4 km"
+p04-do-4096 returned true
+TB p04-do-4096: TalkBack's focus on "Before p04"
+TB p04-do-4096: status="Mill path removed by swipe endToStart" p04 order: Lake loop, Fern walk
+TB p04-do-8192-on: TalkBack's focus on "Mill path\n4 km"
+p04-do-8192 returned true
+TB p04-do-8192: TalkBack's focus on "Before p04"
+TB p04-do-8192: status="Mill path removed by swipe startToEnd" p04 order: Lake loop, Fern walk
+TB p08-do-4096-on: TalkBack's focus on "Mill path\n4 km"
+p08-do-4096 returned true
+TB p08-do-4096: TalkBack's focus on "Before p08"
+TB p08-do-4096: status="Mill path removed by swipe endToStart" p08 order: Lake loop, Fern walk
+TB p08-do-Save-on: TalkBack's focus on "Mill path\n4 km"
+p08-do-Save returned true
+TB p08-do-Save: TalkBack's focus on "Mill path\n4 km"
+TB p08-do-Save: status="Mill path saved by action" p08 order: Lake loop, Mill path, Fern walk
+TB p08-do-Remove-on: TalkBack's focus on "Mill path\n4 km"
+p08-do-Remove returned true
+TB p08-do-Remove: TalkBack's focus on "Before p08"
+TB p08-do-Remove: status="Mill path removed by action" p08 order: Lake loop, Fern walk
+TB p01-do-Save-on: TalkBack's focus on "Mill path\n4 km"
+p01-do-Save returned true
+TB p01-do-Save: TalkBack's focus on "Mill path\n4 km"
+TB p01-do-Save: status="Mill path saved by action" p01 order: Lake loop, Mill path, Fern walk
+TB p01-do-Remove-on: TalkBack's focus on "Mill path\n4 km"
+p01-do-Remove returned true
+TB p01-do-Remove: TalkBack's focus on "Before p01"
+TB p01-do-Remove: status="Mill path removed by action" p01 order: Lake loop, Fern walk
+TB p09-do-4096-on: TalkBack's focus on "Mill path\n4 km"
+p09-do-4096 returned true
+TB p09-do-4096: TalkBack's focus on "Mill path\n4 km"
+TB p09-do-4096: status="Mill path saved by swipe endToStart" p09 order: Lake loop, Mill path, Fern walk
+TB p01-do-button-Save-Mill-path-on: TalkBack's focus on "Save Mill path"
+p01-do-button-Save-Mill-path returned true
+TB p01-do-button-Save-Mill-path: TalkBack's focus on "Save Mill path"
+TB p01-do-button-Save-Mill-path: status="Mill path saved by button" p01 order: Lake loop, Mill path, Fern walk
+TB p01-do-button-Remove-Mill-path-on: TalkBack's focus on "Remove Mill path"
+p01-do-button-Remove-Mill-path returned true
+TB p01-do-button-Remove-Mill-path: TalkBack's focus on "Before p01"
+TB p01-do-button-Remove-Mill-path: status="Mill path removed by button" p01 order: Lake loop, Fern walk
+TB p04-next-0: TalkBack's focus on "(none)"
+TB p04-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p04-next-2: TalkBack's focus on "Mill path\n4 km"
+TB p04-next-3: TalkBack's focus on "Fern walk\n4 km"
+TB p04-next-4: TalkBack's focus on "After p04"
+TB p04 next: status="Nothing changed yet" p04 order: Lake loop, Mill path, Fern walk
+TB p04-prev-1: TalkBack's focus on "Fern walk\n4 km"
+TB p04-prev-2: TalkBack's focus on "Mill path\n4 km"
+TB p04-prev-3: TalkBack's focus on "Lake loop\n4 km"
+TB p04-prev-4: TalkBack's focus on "Before p04"
+TB p04-prev-5: TalkBack's focus on "Before p04"
+TB p04 prev: status="Nothing changed yet" p04 order: Lake loop, Mill path, Fern walk
+TB p08-next-0: TalkBack's focus on "(none)"
+TB p08-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p08-next-2: TalkBack's focus on "Save Lake loop"
+TB p08-next-3: TalkBack's focus on "Remove Lake loop"
+TB p08-next-4: TalkBack's focus on "Mill path\n4 km"
+TB p08-next-5: TalkBack's focus on "Save Mill path"
+TB p08-next-6: TalkBack's focus on "Remove Mill path"
+TB p08-next-7: TalkBack's focus on "Fern walk\n4 km"
+TB p08-next-8: TalkBack's focus on "Save Fern walk"
+TB p08-next-9: TalkBack's focus on "Remove Fern walk"
+TB p08-next-10: TalkBack's focus on "After p08"
+TB p08 next: status="Nothing changed yet" p08 order: Lake loop, Mill path, Fern walk
+TB p08-prev-1: TalkBack's focus on "Remove Fern walk"
+TB p08-prev-2: TalkBack's focus on "Save Fern walk"
+TB p08-prev-3: TalkBack's focus on "Fern walk\n4 km"
+TB p08-prev-4: TalkBack's focus on "Remove Mill path"
+TB p08-prev-5: TalkBack's focus on "Save Mill path"
+TB p08 prev: status="Nothing changed yet" p08 order: Lake loop, Mill path, Fern walk
+TB p07-next-0: TalkBack's focus on "(none)"
+TB p07-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p07-next-2: TalkBack's focus on "Save Lake loop"
+TB p07-next-3: TalkBack's focus on "Remove Lake loop"
+TB p07-next-4: TalkBack's focus on "Mill path\n4 km"
+TB p07-next-5: TalkBack's focus on "Save Mill path"
+TB p07-next-6: TalkBack's focus on "Remove Mill path"
+TB p07-next-7: TalkBack's focus on "Fern walk\n4 km"
+TB p07-next-8: TalkBack's focus on "Save Fern walk"
+TB p07-next-9: TalkBack's focus on "Remove Fern walk"
+TB p07-next-10: TalkBack's focus on "After p07"
+TB p07 next: status="Nothing changed yet" p07 order: Lake loop, Mill path, Fern walk
+TB p07-prev-1: TalkBack's focus on "Remove Fern walk"
+TB p07-prev-2: TalkBack's focus on "Save Fern walk"
+TB p07-prev-3: TalkBack's focus on "Fern walk\n4 km"
+TB p07-prev-4: TalkBack's focus on "Remove Mill path"
+TB p07-prev-5: TalkBack's focus on "Save Mill path"
+TB p07 prev: status="Nothing changed yet" p07 order: Lake loop, Mill path, Fern walk
+TB p02-next-0: TalkBack's focus on "(none)"
+TB p02-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p02-next-2: TalkBack's focus on "Save Lake loop"
+TB p02-next-3: TalkBack's focus on "Remove Lake loop"
+TB p02-next-4: TalkBack's focus on "Mill path\n4 km"
+TB p02-next-5: TalkBack's focus on "Save Mill path"
+TB p02-next-6: TalkBack's focus on "Remove Mill path"
+TB p02-next-7: TalkBack's focus on "Fern walk\n4 km"
+TB p02-next-8: TalkBack's focus on "Save Fern walk"
+TB p02-next-9: TalkBack's focus on "Remove Fern walk"
+TB p02-next-10: TalkBack's focus on "After p02"
+TB p02 next: status="Nothing changed yet" p02 order: Lake loop, Mill path, Fern walk
+TB p02-prev-1: TalkBack's focus on "Remove Fern walk"
+TB p02-prev-2: TalkBack's focus on "Save Fern walk"
+TB p02-prev-3: TalkBack's focus on "Fern walk\n4 km"
+TB p02-prev-4: TalkBack's focus on "Remove Mill path"
+TB p02-prev-5: TalkBack's focus on "Save Mill path"
+TB p02 prev: status="Nothing changed yet" p02 order: Lake loop, Mill path, Fern walk
+TB p01-next-0: TalkBack's focus on "(none)"
+TB p01-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p01-next-2: TalkBack's focus on "Save Lake loop"
+TB p01-next-3: TalkBack's focus on "Remove Lake loop"
+TB p01-next-4: TalkBack's focus on "Mill path\n4 km"
+TB p01-next-5: TalkBack's focus on "Save Mill path"
+TB p01-next-6: TalkBack's focus on "Remove Mill path"
+TB p01-next-7: TalkBack's focus on "Fern walk\n4 km"
+TB p01-next-8: TalkBack's focus on "Save Fern walk"
+TB p01-next-9: TalkBack's focus on "Remove Fern walk"
+TB p01-next-10: TalkBack's focus on "After p01"
+TB p01 next: status="Nothing changed yet" p01 order: Lake loop, Mill path, Fern walk
+TB p01-prev-1: TalkBack's focus on "Remove Fern walk"
+TB p01-prev-2: TalkBack's focus on "Save Fern walk"
+TB p01-prev-3: TalkBack's focus on "Fern walk\n4 km"
+TB p01-prev-4: TalkBack's focus on "Remove Mill path"
+TB p01-prev-5: TalkBack's focus on "Save Mill path"
+TB p01 prev: status="Nothing changed yet" p01 order: Lake loop, Mill path, Fern walk
+TB p16-next-0: TalkBack's focus on "(none)"
+TB p16-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p16-next-2: TalkBack's focus on "Mill path\n4 km"
+TB p16-next-3: TalkBack's focus on "Fern walk\n4 km"
+TB p16-next-4: TalkBack's focus on "After p16"
+TB p16 next: status="Nothing changed yet" p16 order: Lake loop, Mill path, Fern walk
+TB p16-prev-1: TalkBack's focus on "Fern walk\n4 km"
+TB p16-prev-2: TalkBack's focus on "Mill path\n4 km"
+TB p16-prev-3: TalkBack's focus on "Lake loop\n4 km"
+TB p16-prev-4: TalkBack's focus on "Before p16"
+TB p16-prev-5: TalkBack's focus on "Before p16"
+TB p16 prev: status="Nothing changed yet" p16 order: Lake loop, Mill path, Fern walk
+TB p13-next-0: TalkBack's focus on "(none)"
+TB p13-next-1: TalkBack's focus on "Lake loop\n4 km"
+TB p13-next-2: TalkBack's focus on "Mill path\n4 km"
+TB p13-next-3: TalkBack's focus on "Fern walk\n4 km"
+TB p13-next-4: TalkBack's focus on "After p13"
+TB p13 next: status="Nothing changed yet" p13 order: Lake loop, Mill path, Fern walk
+TB p13-prev-1: TalkBack's focus on "Fern walk\n4 km"
+TB p13-prev-2: TalkBack's focus on "Mill path\n4 km"
+TB p13-prev-3: TalkBack's focus on "Lake loop\n4 km"
+TB p13-prev-4: TalkBack's focus on "Before p13"
+TB p13-prev-5: TalkBack's focus on "Before p13"
+TB p13 prev: status="Nothing changed yet" p13 order: Lake loop, Mill path, Fern walk
+TB p11-tab-1: TalkBack's focus on "Before p11"
+TB p11 Tab 1: Flutter's p11 focus: _ModalScopeState<dynamic> Focus Scope
+TB p11-tab-2: TalkBack's focus on "Before p11"
+TB p11 Tab 2: Flutter's p11 focus: p11-before
+TB p11-tab-3: TalkBack's focus on "Save Lake loop"
+TB p11 Tab 3: Flutter's p11 focus: p11-lake-save
+TB p11-tab-4: TalkBack's focus on "Remove Lake loop"
+TB p11 Tab 4: Flutter's p11 focus: p11-lake-remove
+TB p11-tab-5: TalkBack's focus on "Save Mill path"
+TB p11 Tab 5: Flutter's p11 focus: p11-mill-save
+TB p11-tab-6: TalkBack's focus on "Remove Mill path"
+TB p11 Tab 6: Flutter's p11 focus: p11-mill-remove
+TB p11-tab-7: TalkBack's focus on "Save Fern walk"
+TB p11 Tab 7: Flutter's p11 focus: p11-fern-save
+TB p11-tab-8: TalkBack's focus on "Remove Fern walk"
+TB p11 Tab 8: Flutter's p11 focus: p11-fern-remove
+TB p11-tab-9: TalkBack's focus on "After p11"
+TB p11 Tab 9: Flutter's p11 focus: p11-after
+TB p12-tab-1: TalkBack's focus on "Before p12"
+TB p12 Tab 1: Flutter's p12 focus: p12-before
+TB p12-tab-2: TalkBack's focus on "Before p12"
+TB p12 Tab 2: Flutter's p12 focus: p12-lake-save
+TB p12-tab-3: TalkBack's focus on "Before p12"
+TB p12 Tab 3: Flutter's p12 focus: p12-lake-remove
+TB p12-tab-4: TalkBack's focus on "Before p12"
+TB p12 Tab 4: Flutter's p12 focus: p12-mill-save
+TB p12-tab-5: TalkBack's focus on "Before p12"
+TB p12 Tab 5: Flutter's p12 focus: p12-mill-remove
+TB p12-tab-6: TalkBack's focus on "Before p12"
+TB p12 Tab 6: Flutter's p12 focus: p12-fern-save
+TB p12-tab-7: TalkBack's focus on "Before p12"
+TB p12 Tab 7: Flutter's p12 focus: p12-fern-remove
+TB p12-tab-8: TalkBack's focus on "After p12"
+TB p12 Tab 8: Flutter's p12 focus: p12-after
+TB p12-tab-9: TalkBack's focus on "Before p12"
+TB p12 Tab 9: Flutter's p12 focus: p12-before
+TB p21-on: TalkBack's focus on "Mill path\n4 km"
+p21 1 has [Save]
+TB p21-action-1: TalkBack's focus on "Mill path\n4 km"
+p21 2 has [Do not save]
+TB p21-action-2: TalkBack's focus on "Mill path\n4 km"
+p21 after: [Save] status="Mill path not saved by action" p21 order: Lake loop, Mill path, Fern walk
+TB p21-scroll: TalkBack's focus on "Mill path\n4 km"
+p21 after the scroll: status="Mill path saved by swipe endToStart" p21 order: Lake loop, Mill path, Fern walk
+TB touch-control-0: TalkBack's focus on "Lake loop\n4 km"
+TB touch-control-right: TalkBack's focus on "Mill path\n4 km"
+TB touch-p04-rightLeft-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p04-rightLeft: TalkBack's focus on "Before p04"
+TB touch p04 rightLeft: status="Mill path removed by swipe endToStart" p04 order: Lake loop, Fern walk
+TB touch-p04-leftRight-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p04-leftRight: TalkBack's focus on "Before p04"
+TB touch p04 leftRight: status="Mill path removed by swipe startToEnd" p04 order: Lake loop, Fern walk
+TB touch-p08-rightLeft-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p08-rightLeft: TalkBack's focus on "Before p08"
+TB touch p08 rightLeft: status="Mill path removed by swipe endToStart" p08 order: Lake loop, Fern walk
+TB touch-p16-rightLeft-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p16-rightLeft: TalkBack's focus on "Before p16"
+TB touch p16 rightLeft: status="Mill path removed by swipe up" p16 order: Lake loop, Fern walk
+TB touch-p13-rightLeft-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p13-rightLeft: TalkBack's focus on "Mill path\n4 km"
+TB touch p13 rightLeft: status="Nothing changed yet" p13 order: Lake loop, Mill path, Fern walk
+TB touch-p08-menu-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p08-menu: TalkBack's focus on "(none)"
+touch p08 menu shows: TalkBack menu | Actions | Describe image | Describe screen | Read from focused item | Copy last spoken phrase | Spoken language | Screen search | Hide screen | Voice commands | Keyboard shortcuts | TalkBack settings | Text-to-speech | Braille display settings | Close
+TB touch-p08-menu-next1: TalkBack's focus on "(none)"
+TB touch-p08-menu-next2: TalkBack's focus on "(none)"
+TB touch-p08-menu-next3: TalkBack's focus on "(none)"
+TB touch-p08-menu-next4: TalkBack's focus on "(none)"
+TB touch-p04-menu-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p04-menu: TalkBack's focus on "(none)"
+touch p04 menu shows: TalkBack menu | Describe image | Describe screen | Read from focused item | Copy last spoken phrase | Spoken language | Screen search | Hide screen | Voice commands | Keyboard shortcuts | TalkBack settings | Text-to-speech | Braille display settings | Close
+TB touch-p04-menu-next1: TalkBack's focus on "(none)"
+TB touch-p04-menu-next2: TalkBack's focus on "(none)"
+TB touch-p04-menu-next3: TalkBack's focus on "(none)"
+TB touch-p04-menu-next4: TalkBack's focus on "(none)"
+TB touch-p01-menu-0: TalkBack's focus on "Mill path\n4 km"
+TB touch-p01-menu: TalkBack's focus on "(none)"
+touch p01 menu shows: TalkBack menu | Actions | Describe image | Describe screen | Read from focused item | Copy last spoken phrase | Spoken language | Screen search | Hide screen | Voice commands | Keyboard shortcuts | TalkBack settings | Text-to-speech | Braille display settings | Close
+TB touch-p01-menu-next1: TalkBack's focus on "(none)"
+TB touch-p01-menu-next2: TalkBack's focus on "(none)"
+TB touch-p01-menu-next3: TalkBack's focus on "(none)"
+TB touch-p01-menu-next4: TalkBack's focus on "(none)"

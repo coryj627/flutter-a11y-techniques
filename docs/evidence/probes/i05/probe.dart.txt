@@ -1,0 +1,332 @@
+// I05 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/i05/probe.dart.txt). Each fixture is at /<id>.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+
+import 'catalog/test_id.dart';
+
+const trails = ['Lake loop', 'Mill path', 'Fern walk'];
+
+typedef Build = Widget Function(FixtureState s, String t);
+
+final Map<String, (String, Build)> fixtures = {
+  'p01': (
+    'Semantics(container, customSemanticsActions) round a ListTile, buttons in trailing',
+    (s, t) => s.actions(t, child: s.tile(t, buttons: true)),
+  ),
+  'p02': (
+    'The same round a Card with a ListTile that has an onTap',
+    (s, t) =>
+        s.actions(t, child: Card(child: s.tile(t, buttons: true, tap: true))),
+  ),
+  'p03': (
+    'No container: Semantics(customSemanticsActions) round the title Text only',
+    (s, t) => ListTile(
+      title: s.actions(t, container: false, child: Text(t)),
+      trailing: s.buttons(t),
+    ),
+  ),
+  'p04': (
+    'Dismissible as it comes, ListTile',
+    (s, t) => s.dismiss(t, child: s.tile(t)),
+  ),
+  'p05': (
+    'Dismissible, a remove button in trailing',
+    (s, t) => s.dismiss(t, child: s.tile(t, buttons: true)),
+  ),
+  'p06': (
+    'Dismissible(direction: endToStart)',
+    (s, t) =>
+        s.dismiss(t, direction: DismissDirection.endToStart, child: s.tile(t)),
+  ),
+  'p07': (
+    'Dismissible round Semantics(customSemanticsActions) round a ListTile, buttons',
+    (s, t) =>
+        s.dismiss(t, child: s.actions(t, child: s.tile(t, buttons: true))),
+  ),
+  'p08': (
+    'Semantics(container, customSemanticsActions) round a Dismissible round a ListTile, buttons',
+    (s, t) =>
+        s.actions(t, child: s.dismiss(t, child: s.tile(t, buttons: true))),
+  ),
+  'p09': (
+    'Dismissible with confirmDismiss that saves the trail and returns false',
+    (s, t) => s.dismiss(t, child: s.tile(t), confirm: true),
+  ),
+  'p10': (
+    'Semantics(customSemanticsActions) round a CupertinoListTile, CupertinoButtons in trailing',
+    (s, t) => s.actions(
+      t,
+      child: CupertinoListTile(title: Text(t), trailing: s.cupertino(t)),
+    ),
+  ),
+  'p11': (
+    'Semantics(container, customSemanticsActions) round a Row of Text and buttons',
+    (s, t) => s.actions(
+      t,
+      child: Row(
+        children: [
+          Expanded(child: Text(t)),
+          s.buttons(t),
+        ],
+      ),
+    ),
+  ),
+  'p12': (
+    'p11 with the buttons in ExcludeSemantics, the Android reference pattern',
+    (s, t) => s.actions(
+      t,
+      child: Row(
+        children: [
+          Expanded(child: Text(t)),
+          ExcludeSemantics(child: s.buttons(t)),
+        ],
+      ),
+    ),
+  ),
+  'p13': (
+    'Control: Dismissible(direction: none)',
+    (s, t) => s.dismiss(t, direction: DismissDirection.none, child: s.tile(t)),
+  ),
+  'p14': (
+    'Semantics(customSemanticsActions) round a Dismissible whose row is a Row, MergeSemantics none',
+    (s, t) => s.dismiss(
+      t,
+      child: Row(
+        children: [
+          Expanded(child: Text(t)),
+          s.buttons(t),
+        ],
+      ),
+    ),
+  ),
+  'p15': (
+    'Actions round a ListTile with an onTap (a button), no other control',
+    (s, t) => s.actions(t, child: s.tile(t, tap: true)),
+  ),
+  'p16': (
+    'Dismissible(direction: vertical)',
+    (s, t) =>
+        s.dismiss(t, direction: DismissDirection.vertical, child: s.tile(t)),
+  ),
+  'p17': (
+    'Dismissible round Semantics(customSemanticsActions) round a ListTile, no buttons',
+    (s, t) => s.dismiss(t, child: s.actions(t, child: s.tile(t))),
+  ),
+  'p18': (
+    'Dismissible in a ListTile with an onTap',
+    (s, t) => s.dismiss(t, child: s.tile(t, tap: true)),
+  ),
+  'p19': (
+    'Dismissible(dismissThresholds: 0.9)',
+    (s, t) => s.dismiss(t, child: s.tile(t), threshold: 0.9),
+  ),
+  'p21': (
+    'p08 with confirmDismiss, and an action whose label changes',
+    (s, t) => Semantics(
+      container: true,
+      customSemanticsActions: {
+        s.saved.contains(t)
+            ? const CustomSemanticsAction(label: 'Do not save')
+            : const CustomSemanticsAction(label: 'Save'): () =>
+            s.save(t, 'action'),
+      },
+      child: s.dismiss(t, child: s.tile(t, buttons: true), confirm: true),
+    ),
+  ),
+  'p22': (
+    'Actions round a Card with a ListTile that has no onTap',
+    (s, t) => s.actions(t, child: Card(child: s.tile(t, buttons: true))),
+  ),
+  'p20': (
+    'Actions alone, with no visible control',
+    (s, t) => s.actions(t, child: s.tile(t)),
+  ),
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.indigo),
+    onGenerateRoute: (settings) {
+      final name = (settings.name ?? '/').replaceFirst('/', '');
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => fixtures.containsKey(name)
+            ? Fixture(id: name)
+            : const Scaffold(body: Text('I05 probe home')),
+      );
+    },
+  );
+}
+
+class Fixture extends StatefulWidget {
+  const Fixture({super.key, required this.id});
+  final String id;
+  @override
+  State<Fixture> createState() => FixtureState();
+}
+
+class FixtureState extends State<Fixture> {
+  final List<String> order = [...trails];
+  final Set<String> saved = {};
+  String status = 'Nothing changed yet';
+  String focus = '-';
+  String get id => widget.id;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_onFocus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_onFocus);
+    super.dispose();
+  }
+
+  void _onFocus() {
+    final node = FocusManager.instance.primaryFocus;
+    final testId = node?.context?.findAncestorWidgetOfExactType<TestId>();
+    final label = testId?.id ?? node?.debugLabel ?? '${node.runtimeType}';
+    if (mounted && label != focus) setState(() => focus = label);
+  }
+
+  void remove(String t, String how) => setState(() {
+    order.remove(t);
+    status = '$t removed by $how';
+  });
+
+  void save(String t, String how) => setState(() {
+    saved.contains(t) ? saved.remove(t) : saved.add(t);
+    status = '$t ${saved.contains(t) ? 'saved' : 'not saved'} by $how';
+  });
+
+  String slug(String t) => t.split(' ').first.toLowerCase();
+
+  Widget actions(String t, {required Widget child, bool container = true}) =>
+      Semantics(
+        key: ValueKey('a $t'),
+        container: container,
+        customSemanticsActions: {
+          const CustomSemanticsAction(label: 'Save'): () => save(t, 'action'),
+          const CustomSemanticsAction(label: 'Remove'): () =>
+              remove(t, 'action'),
+        },
+        child: child,
+      );
+
+  Widget tile(String t, {bool buttons = false, bool tap = false}) => ListTile(
+    title: Text(t),
+    subtitle: const Text('4 km'),
+    onTap: tap ? () => setState(() => status = '$t opened') : null,
+    trailing: buttons ? this.buttons(t) : null,
+  );
+
+  Widget buttons(String t) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TestId(
+        '$id-${slug(t)}-save',
+        child: IconButton(
+          tooltip: 'Save $t',
+          onPressed: () => save(t, 'button'),
+          icon: Icon(saved.contains(t) ? Icons.star : Icons.star_border),
+        ),
+      ),
+      TestId(
+        '$id-${slug(t)}-remove',
+        child: IconButton(
+          tooltip: 'Remove $t',
+          onPressed: () => remove(t, 'button'),
+          icon: const Icon(Icons.delete_outline),
+        ),
+      ),
+    ],
+  );
+
+  Widget cupertino(String t) => TestId(
+    '$id-${slug(t)}-remove',
+    child: CupertinoButton(
+      onPressed: () => remove(t, 'button'),
+      child: Icon(CupertinoIcons.delete, semanticLabel: 'Remove $t'),
+    ),
+  );
+
+  Widget dismiss(
+    String t, {
+    required Widget child,
+    DismissDirection direction = DismissDirection.horizontal,
+    bool confirm = false,
+    double? threshold,
+  }) => Dismissible(
+    key: ValueKey(t),
+    direction: direction,
+    dismissThresholds: {
+      if (threshold != null)
+        for (final d in DismissDirection.values) d: threshold,
+    },
+    background: Container(
+      color: Colors.red,
+      alignment: Alignment.centerLeft,
+      child: const Icon(Icons.delete),
+    ),
+    confirmDismiss: confirm
+        ? (d) async {
+            save(t, 'swipe ${d.name}');
+            return false;
+          }
+        : null,
+    onDismissed: (d) => remove(t, 'swipe ${d.name}'),
+    child: child,
+  );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(8),
+        children: [
+          TestId(
+            '$id-before',
+            child: TextButton(onPressed: () {}, child: Text('Before $id')),
+          ),
+          Column(
+            children: [
+              for (final t in order)
+                KeyedSubtree(
+                  key: ValueKey('k $t'),
+                  child: fixtures[id]!.$2(this, t),
+                ),
+            ],
+          ),
+          TestId(
+            '$id-after',
+            child: TextButton(onPressed: () {}, child: Text('After $id')),
+          ),
+          Semantics(
+            identifier: '$id-status',
+            liveRegion: true,
+            child: Text(status),
+          ),
+          Semantics(
+            identifier: '$id-order',
+            child: Text('$id order: ${order.join(', ')}'),
+          ),
+          Semantics(identifier: '$id-focus', child: Text('$id focus: $focus')),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
+  runApp(const ProbeApp());
+}

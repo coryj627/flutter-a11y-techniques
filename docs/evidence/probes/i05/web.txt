@@ -1,0 +1,1581 @@
+npm notice run npx
+npm notice run 'playwright' test -c i05probe.config.js
+
+Running 40 tests using 3 workers
+
+I05PROBE ==== p03 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-before"> overflow=visible/visible "Before p03"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-after"> overflow=visible/visible "After p03"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p03-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p03-order"> overflow=visible/visible 
+                <span > "p03 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p03-focus"> overflow=visible/visible 
+                <span > "p03 focus: minified:i_"
+p03 Tab stops: p03-before -> p03-lake-save -> p03-lake-remove -> p03-mill-save -> p03-mill-remove -> p03-fern-save -> p03-fern-remove -> p03-after -> 
+  
+  
+
+
+flutter typ
+  ✓   2 [chromium] › i05_probe.spec.js:19:3 › p03 (2.4s)
+I05PROBE ==== p02 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-before"> overflow=visible/visible "Before p02"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="button" aria-label="Lake loop
+4 km" tabindex="0" flt-tappable=""> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-lake-save"> overflow=visible/visible "Save Lake loop"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="button" aria-label="Mill path
+4 km" tabindex="0" flt-tappable=""> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-mill-save"> overflow=visible/visible "Save Mill path"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="button" aria-label="Fern walk
+4 km" tabindex="0" flt-tappable=""> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-fern-save"> overflow=visible/visible "Save Fern walk"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-after"> overflow=visible/visible "After p02"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p02-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p02-order"> overflow=visible/visible 
+                <span > "p02 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p02-focus"> overflow=visible/visible 
+                <span > "p02 focus: minified:i_"
+p02 Tab stops: p02-before -> Save Lake loopRemove -> p02-lake-save -> p02-lake-remove -> Save Mill pathRemove -> p02-mill-save -> p02-mill-remove -> Save Fern walkRemove -> p02-fern-save
+  ✓   1 [chromium] › i05_probe.spec.js:19:3 › p02 (2.5s)
+I05PROBE ==== p01 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-before"> overflow=visible/visible "Before p01"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-after"> overflow=visible/visible "After p01"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p01-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p01-order"> overflow=visible/visible 
+                <span > "p01 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p01-focus"> overflow=visible/visible 
+                <span > "p01 focus: minified:i_"
+p01 Tab stops: p01-before -> p01-lake-save -> p01-lake-remove -> p01-mill-save -> p01-mill-remove -> p01-fern-save -> p01-fern-remove -> p01-after -> 
+  
+  
+
+
+flutter typ
+p01 Enter on Remove Mill path: Mill path removed by button; DOM focus on p01-lake-remove; p01 focus: p01-lake-remove
+  ✓   3 [chromium] › i05_probe.spec.js:19:3 › p01 (5.0s)
+I05PROBE ==== p04 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p04-before"> overflow=visible/visible "Before p04"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p04-after"> overflow=visible/visible "After p04"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p04-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p04-order"> overflow=visible/visible 
+                <span > "p04 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p04-focus"> overflow=visible/visible 
+                <span > "p04 focus: minified:i_"
+p04 Tab stops: p04-before -> p04-after -> 
+  
+  
+
+
+flutter typ -> Before p04Lake loop
+ -> p04-before -> p04-after -> 
+  
+  
+
+
+flutter typ -> Before p04Lake loop
+ -> p04-before
+p04 after Delete and arrows: Nothing changed yet; p04 order: Lake loop, Mill path, Fern walk
+p04 after a mouse drag: Mill path removed by swipe startToEnd; p04 order: Lake loop, Fern walk
+  ✓   4 [chromium] › i05_probe.spec.js:19:3 › p04 (4.8s)
+I05PROBE ==== p06 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p06-before"> overflow=visible/visible "Before p06"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p06-after"> overflow=visible/visible "After p06"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p06-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p06-order"> overflow=visible/visible 
+                <span > "p06 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p06-focus"> overflow=visible/visible 
+                <span > "p06 focus: minified:i_"
+p06 Tab stops: p06-before -> p06-after -> 
+  
+  
+
+
+flutter typ -> Before p06Lake loop
+ -> p06-before -> p06-after -> 
+  
+  
+
+
+flutter typ -> Before p06Lake loop
+ -> p06-before
+  ✓   6 [chromium] › i05_probe.spec.js:19:3 › p06 (2.2s)
+I05PROBE ==== p05 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-before"> overflow=visible/visible "Before p05"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-after"> overflow=visible/visible "After p05"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p05-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p05-order"> overflow=visible/visible 
+                <span > "p05 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p05-focus"> overflow=visible/visible 
+                <span > "p05 focus: minified:i_"
+p05 Tab stops: p05-before -> p05-lake-save -> p05-lake-remove -> p05-mill-save -> p05-mill-remove -> p05-fern-save -> p05-fern-remove -> p05-after -> 
+  
+  
+
+
+flutter typ
+p05 Enter on Remove Mill path: Mill path removed by button; DOM focus on p05-lake-remove; p05 focus: p05-lake-remove
+  ✓   5 [chromium] › i05_probe.spec.js:19:3 › p05 (4.8s)
+I05PROBE ==== p07 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-before"> overflow=visible/visible "Before p07"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-lake-save"> overflow=visible/visible "Save Lake loop"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-mill-save"> overflow=visible/visible "Save Mill path"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-fern-save"> overflow=visible/visible "Save Fern walk"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-after"> overflow=visible/visible "After p07"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p07-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p07-order"> overflow=visible/visible 
+                <span > "p07 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p07-focus"> overflow=visible/visible 
+                <span > "p07 focus: minified:i_"
+p07 Tab stops: p07-before -> p07-lake-save -> p07-lake-remove -> p07-mill-save -> p07-mill-remove -> p07-fern-save -> p07-fern-remove -> p07-after -> 
+  
+  
+
+
+flutter typ
+  ✓   7 [chromium] › i05_probe.spec.js:19:3 › p07 (2.3s)
+I05PROBE ==== p09 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p09-before"> overflow=visible/visible "Before p09"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p09-after"> overflow=visible/visible "After p09"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p09-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p09-order"> overflow=visible/visible 
+                <span > "p09 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p09-focus"> overflow=visible/visible 
+                <span > "p09 focus: minified:i_"
+p09 Tab stops: p09-before -> p09-after -> 
+  
+  
+
+
+flutter typ -> Before p09Lake loop
+ -> p09-before -> p09-after -> 
+  
+  
+
+
+flutter typ -> Before p09Lake loop
+ -> p09-before
+  ✓   9 [chromium] › i05_probe.spec.js:19:3 › p09 (2.2s)
+I05PROBE ==== p10 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-before"> overflow=visible/visible "Before p10"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-after"> overflow=visible/visible "After p10"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p10-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p10-order"> overflow=visible/visible 
+                <span > "p10 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p10-focus"> overflow=visible/visible 
+                <span > "p10 focus: minified:i_"
+p10 Tab stops: p10-before -> p10-lake-remove -> p10-mill-remove -> p10-after -> p10-fern-remove -> p10-after -> p10-fern-remove -> p10-after -> p10-fern-remove
+  ✓  10 [chromium] › i05_probe.spec.js:19:3 › p10 (2.4s)
+I05PROBE ==== p08 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-before"> overflow=visible/visible "Before p08"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-after"> overflow=visible/visible "After p08"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p08-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p08-order"> overflow=visible/visible 
+                <span > "p08 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p08-focus"> overflow=visible/visible 
+                <span > "p08 focus: minified:i_"
+p08 Tab stops: p08-before -> p08-lake-save -> p08-lake-remove -> p08-mill-save -> p08-mill-remove -> p08-fern-save -> p08-fern-remove -> p08-after -> 
+  
+  
+
+
+flutter typ
+p08 after Delete and arrows: Nothing changed yet; p08 order: Lake loop, Mill path, Fern walk
+p08 after a mouse drag: Mill path removed by swipe startToEnd; p08 order: Lake loop, Fern walk
+  ✓   8 [chromium] › i05_probe.spec.js:19:3 › p08 (4.8s)
+I05PROBE ==== p12 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p12-before"> overflow=visible/visible "Before p12"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p12-after"> overflow=visible/visible "After p12"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p12-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p12-order"> overflow=visible/visible 
+                <span > "p12 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p12-focus"> overflow=visible/visible 
+                <span > "p12 focus: minified:i_"
+p12 Tab stops: p12-before -> p12-before -> p12-before -> p12-before -> p12-before -> p12-before -> p12-before -> p12-after -> 
+  
+  
+
+
+flutter typ
+  ✓  12 [chromium] › i05_probe.spec.js:19:3 › p12 (2.3s)
+I05PROBE ==== p11 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-before"> overflow=visible/visible "Before p11"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-after"> overflow=visible/visible "After p11"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p11-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p11-order"> overflow=visible/visible 
+                <span > "p11 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p11-focus"> overflow=visible/visible 
+                <span > "p11 focus: minified:i_"
+p11 Tab stops: p11-before -> p11-lake-save -> p11-lake-remove -> p11-mill-save -> p11-mill-remove -> p11-fern-save -> p11-fern-remove -> p11-after -> 
+  
+  
+
+
+flutter typ
+p11 Enter on Remove Mill path: Mill path removed by button; DOM focus on p11-lake-remove; p11 focus: p11-lake-remove
+  ✓  11 [chromium] › i05_probe.spec.js:19:3 › p11 (4.8s)
+I05PROBE ==== p14 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-before"> overflow=visible/visible "Before p14"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-after"> overflow=visible/visible "After p14"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p14-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p14-order"> overflow=visible/visible 
+                <span > "p14 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p14-focus"> overflow=visible/visible 
+                <span > "p14 focus: minified:i_"
+p14 Tab stops: p14-before -> p14-lake-save -> p14-lake-remove -> p14-mill-save -> p14-mill-remove -> p14-fern-save -> p14-fern-remove -> p14-after -> 
+  
+  
+
+
+flutter typ
+  ✓  14 [chromium] › i05_probe.spec.js:19:3 › p14 (2.3s)
+I05PROBE ==== p15 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p15-before"> overflow=visible/visible "Before p15"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Lake loop\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Mill path\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p15-after"> overflow=visible/visible "After p15"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p15-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p15-order"> overflow=visible/visible 
+                <span > "p15 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p15-focus"> overflow=visible/visible 
+                <span > "p15 focus: minified:i_"
+p15 Tab stops: p15-before -> Lake loop
+4 km -> Mill path
+4 km -> Fern walk
+4 km -> p15-after -> 
+  
+  
+
+
+flutter typ -> Before p15Lake loop
+ -> p15-before -> Lake loop
+4 km
+  ✓  15 [chromium] › i05_probe.spec.js:19:3 › p15 (2.2s)
+I05PROBE ==== p13 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p13-before"> overflow=visible/visible "Before p13"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p13-after"> overflow=visible/visible "After p13"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p13-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p13-order"> overflow=visible/visible 
+                <span > "p13 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p13-focus"> overflow=visible/visible 
+                <span > "p13 focus: minified:i_"
+p13 Tab stops: p13-before -> p13-after -> 
+  
+  
+
+
+flutter typ -> Before p13Lake loop
+ -> p13-before -> p13-after -> 
+  
+  
+
+
+flutter typ -> Before p13Lake loop
+ -> p13-before
+p13 after Delete and arrows: Nothing changed yet; p13 order: Lake loop, Mill path, Fern walk
+p13 after a mouse drag: Nothing changed yet; p13 order: Lake loop, Mill path, Fern walk
+  ✓  13 [chromium] › i05_probe.spec.js:19:3 › p13 (4.7s)
+I05PROBE ==== p16 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p16-before"> overflow=visible/visible "Before p16"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p16-after"> overflow=visible/visible "After p16"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p16-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p16-order"> overflow=visible/visible 
+                <span > "p16 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p16-focus"> overflow=visible/visible 
+                <span > "p16 focus: minified:i_"
+p16 Tab stops: p16-before -> p16-after -> 
+  
+  
+
+
+flutter typ -> Before p16Lake loop
+ -> p16-before -> p16-after -> 
+  
+  
+
+
+flutter typ -> Before p16Lake loop
+ -> p16-before
+  ✓  16 [chromium] › i05_probe.spec.js:19:3 › p16 (2.2s)
+I05PROBE ==== p17 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p17-before"> overflow=visible/visible "Before p17"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics > overflow=visible/visible 
+                  <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics > overflow=visible/visible 
+                  <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics > overflow=visible/visible 
+                  <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p17-after"> overflow=visible/visible "After p17"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p17-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p17-order"> overflow=visible/visible 
+                <span > "p17 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p17-focus"> overflow=visible/visible 
+                <span > "p17 focus: minified:i_"
+p17 Tab stops: p17-before -> p17-after -> 
+  
+  
+
+
+flutter typ -> Before p17Lake loop
+ -> p17-before -> p17-after -> 
+  
+  
+
+
+flutter typ -> Before p17Lake loop
+ -> p17-before
+  ✓  17 [chromium] › i05_probe.spec.js:19:3 › p17 (2.2s)
+I05PROBE ==== p18 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p18-before"> overflow=visible/visible "Before p18"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Lake loop\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Mill path\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p18-after"> overflow=visible/visible "After p18"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p18-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p18-order"> overflow=visible/visible 
+                <span > "p18 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p18-focus"> overflow=visible/visible 
+                <span > "p18 focus: minified:i_"
+p18 Tab stops: p18-before -> Lake loop
+4 km -> Mill path
+4 km -> Fern walk
+4 km -> p18-after -> 
+  
+  
+
+
+flutter typ -> Before p18Lake loop
+ -> p18-before -> Lake loop
+4 km
+  ✓  18 [chromium] › i05_probe.spec.js:19:3 › p18 (2.2s)
+I05PROBE ==== p19 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p19-before"> overflow=visible/visible "Before p19"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p19-after"> overflow=visible/visible "After p19"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p19-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p19-order"> overflow=visible/visible 
+                <span > "p19 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p19-focus"> overflow=visible/visible 
+                <span > "p19 focus: minified:i_"
+p19 Tab stops: p19-before -> p19-after -> 
+  
+  
+
+
+flutter typ -> Before p19Lake loop
+ -> p19-before -> p19-after -> 
+  
+  
+
+
+flutter typ -> Before p19Lake loop
+ -> p19-before
+  ✓  19 [chromium] › i05_probe.spec.js:19:3 › p19 (2.2s)
+I05PROBE ==== p20 chromium
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p20-before"> overflow=visible/visible "Before p20"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p20-after"> overflow=visible/visible "After p20"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p20-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p20-order"> overflow=visible/visible 
+                <span > "p20 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p20-focus"> overflow=visible/visible 
+                <span > "p20 focus: minified:i_"
+p20 Tab stops: p20-before -> p20-after -> 
+  
+  
+
+
+flutter typ -> Before p20Lake loop
+ -> p20-before -> p20-after -> 
+  
+  
+
+
+flutter typ -> Before p20Lake loop
+ -> p20-before
+  ✓  20 [chromium] › i05_probe.spec.js:19:3 › p20 (2.3s)
+I05PROBE ==== p02 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-before"> overflow=visible/visible "Before p02"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="button" aria-label="Lake loop
+4 km" tabindex="0" flt-tappable=""> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-lake-save"> overflow=visible/visible "Save Lake loop"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="button" aria-label="Mill path
+4 km" tabindex="0" flt-tappable=""> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-mill-save"> overflow=visible/visible "Save Mill path"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="button" aria-label="Fern walk
+4 km" tabindex="0" flt-tappable=""> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-fern-save"> overflow=visible/visible "Save Fern walk"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p02-after"> overflow=visible/visible "After p02"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p02-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p02-order"> overflow=visible/visible 
+                <span > "p02 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p02-focus"> overflow=visible/visible 
+                <span > "p02 focus: minified:i_"
+p02 Tab stops: p02-before -> Save Lake loopRemove -> p02-lake-save -> p02-lake-remove -> Save Mill pathRemove -> p02-mill-save -> p02-mill-remove -> Save Fern walkRemove -> p02-fern-save
+  ✓  22 [webkit] › i05_probe.spec.js:19:3 › p02 (2.5s)
+I05PROBE ==== p03 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-before"> overflow=visible/visible "Before p03"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p03-after"> overflow=visible/visible "After p03"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p03-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p03-order"> overflow=visible/visible 
+                <span > "p03 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p03-focus"> overflow=visible/visible 
+                <span > "p03 focus: minified:i_"
+p03 Tab stops: p03-before -> p03-lake-save -> p03-lake-remove -> p03-mill-save -> p03-mill-remove -> p03-fern-save -> p03-fern-remove -> p03-after -> 
+  
+  
+
+
+flutter typ
+  ✓  23 [webkit] › i05_probe.spec.js:19:3 › p03 (2.5s)
+I05PROBE ==== p01 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-before"> overflow=visible/visible "Before p01"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p01-after"> overflow=visible/visible "After p01"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p01-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p01-order"> overflow=visible/visible 
+                <span > "p01 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p01-focus"> overflow=visible/visible 
+                <span > "p01 focus: minified:i_"
+p01 Tab stops: p01-before -> p01-lake-save -> p01-lake-remove -> p01-mill-save -> p01-mill-remove -> p01-fern-save -> p01-fern-remove -> p01-after -> 
+  
+  
+
+
+flutter typ
+p01 Enter on Remove Mill path: Mill path removed by button; DOM focus on p01-lake-remove; p01 focus: p01-lake-remove
+  ✓  21 [webkit] › i05_probe.spec.js:19:3 › p01 (5.2s)
+I05PROBE ==== p06 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p06-before"> overflow=visible/visible "Before p06"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p06-after"> overflow=visible/visible "After p06"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p06-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p06-order"> overflow=visible/visible 
+                <span > "p06 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p06-focus"> overflow=visible/visible 
+                <span > "p06 focus: minified:i_"
+p06 Tab stops: p06-before -> p06-after -> 
+  
+  
+
+
+flutter typ -> Before p06Lake loop
+ -> p06-before -> p06-after -> 
+  
+  
+
+
+flutter typ -> Before p06Lake loop
+ -> p06-before
+  ✓  26 [webkit] › i05_probe.spec.js:19:3 › p06 (2.3s)
+I05PROBE ==== p04 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p04-before"> overflow=visible/visible "Before p04"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p04-after"> overflow=visible/visible "After p04"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p04-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p04-order"> overflow=visible/visible 
+                <span > "p04 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p04-focus"> overflow=visible/visible 
+                <span > "p04 focus: minified:i_"
+p04 Tab stops: p04-before -> p04-after -> 
+  
+  
+
+
+flutter typ -> Before p04Lake loop
+ -> p04-before -> p04-after -> 
+  
+  
+
+
+flutter typ -> Before p04Lake loop
+ -> p04-before
+p04 after Delete and arrows: Nothing changed yet; p04 order: Lake loop, Mill path, Fern walk
+p04 after a mouse drag: Mill path removed by swipe startToEnd; p04 order: Lake loop, Fern walk
+  ✓  24 [webkit] › i05_probe.spec.js:19:3 › p04 (4.5s)
+I05PROBE ==== p05 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-before"> overflow=visible/visible "Before p05"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p05-after"> overflow=visible/visible "After p05"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p05-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p05-order"> overflow=visible/visible 
+                <span > "p05 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p05-focus"> overflow=visible/visible 
+                <span > "p05 focus: minified:i_"
+p05 Tab stops: p05-before -> p05-lake-save -> p05-lake-remove -> p05-mill-save -> p05-mill-remove -> p05-fern-save -> p05-fern-remove -> p05-after -> 
+  
+  
+
+
+flutter typ
+p05 Enter on Remove Mill path: Mill path removed by button; DOM focus on p05-lake-remove; p05 focus: p05-lake-remove
+  ✓  25 [webkit] › i05_probe.spec.js:19:3 › p05 (4.9s)
+I05PROBE ==== p07 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-before"> overflow=visible/visible "Before p07"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-lake-save"> overflow=visible/visible "Save Lake loop"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-mill-save"> overflow=visible/visible "Save Mill path"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-fern-save"> overflow=visible/visible "Save Fern walk"
+                  <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p07-after"> overflow=visible/visible "After p07"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p07-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p07-order"> overflow=visible/visible 
+                <span > "p07 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p07-focus"> overflow=visible/visible 
+                <span > "p07 focus: minified:i_"
+p07 Tab stops: p07-before -> p07-lake-save -> p07-lake-remove -> p07-mill-save -> p07-mill-remove -> p07-fern-save -> p07-fern-remove -> p07-after -> 
+  
+  
+
+
+flutter typ
+  ✓  27 [webkit] › i05_probe.spec.js:19:3 › p07 (2.3s)
+I05PROBE ==== p09 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p09-before"> overflow=visible/visible "Before p09"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p09-after"> overflow=visible/visible "After p09"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p09-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p09-order"> overflow=visible/visible 
+                <span > "p09 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p09-focus"> overflow=visible/visible 
+                <span > "p09 focus: minified:i_"
+p09 Tab stops: p09-before -> p09-after -> 
+  
+  
+
+
+flutter typ -> Before p09Lake loop
+ -> p09-before -> p09-after -> 
+  
+  
+
+
+flutter typ -> Before p09Lake loop
+ -> p09-before
+  ✓  29 [webkit] › i05_probe.spec.js:19:3 › p09 (2.3s)
+I05PROBE ==== p10 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-before"> overflow=visible/visible "Before p10"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p10-after"> overflow=visible/visible "After p10"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p10-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p10-order"> overflow=visible/visible 
+                <span > "p10 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p10-focus"> overflow=visible/visible 
+                <span > "p10 focus: minified:i_"
+p10 Tab stops: p10-before -> p10-lake-remove -> p10-mill-remove -> p10-after -> p10-fern-remove -> p10-after -> p10-fern-remove -> p10-after -> p10-fern-remove
+  ✓  30 [webkit] › i05_probe.spec.js:19:3 › p10 (2.3s)
+I05PROBE ==== p08 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-before"> overflow=visible/visible "Before p08"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk
+4 km"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p08-after"> overflow=visible/visible "After p08"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p08-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p08-order"> overflow=visible/visible 
+                <span > "p08 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p08-focus"> overflow=visible/visible 
+                <span > "p08 focus: minified:i_"
+p08 Tab stops: p08-before -> p08-lake-save -> p08-lake-remove -> p08-mill-save -> p08-mill-remove -> p08-fern-save -> p08-fern-remove -> p08-after -> 
+  
+  
+
+
+flutter typ
+p08 after Delete and arrows: Nothing changed yet; p08 order: Lake loop, Mill path, Fern walk
+p08 after a mouse drag: Nothing changed yet; p08 order: Lake loop, Mill path, Fern walk
+  ✓  28 [webkit] › i05_probe.spec.js:19:3 › p08 (4.5s)
+I05PROBE ==== p12 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p12-before"> overflow=visible/visible "Before p12"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p12-after"> overflow=visible/visible "After p12"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p12-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p12-order"> overflow=visible/visible 
+                <span > "p12 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p12-focus"> overflow=visible/visible 
+                <span > "p12 focus: minified:i_"
+p12 Tab stops: p12-before -> p12-before -> p12-before -> p12-before -> p12-before -> p12-before -> p12-before -> p12-after -> 
+  
+  
+
+
+flutter typ
+  ✓  32 [webkit] › i05_probe.spec.js:19:3 › p12 (2.3s)
+I05PROBE ==== p11 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-before"> overflow=visible/visible "Before p11"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p11-after"> overflow=visible/visible "After p11"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p11-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p11-order"> overflow=visible/visible 
+                <span > "p11 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p11-focus"> overflow=visible/visible 
+                <span > "p11 focus: minified:i_"
+p11 Tab stops: p11-before -> p11-lake-save -> p11-lake-remove -> p11-mill-save -> p11-mill-remove -> p11-fern-save -> p11-fern-remove -> p11-after -> 
+  
+  
+
+
+flutter typ
+p11 Enter on Remove Mill path: Mill path removed by button; DOM focus on p11-lake-remove; p11 focus: p11-lake-remove
+  ✓  31 [webkit] › i05_probe.spec.js:19:3 › p11 (4.9s)
+I05PROBE ==== p14 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-before"> overflow=visible/visible "Before p14"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="group" aria-label="Lake loop"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-lake-save"> overflow=visible/visible "Save Lake loop"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-lake-remove"> overflow=visible/visible "Remove Lake loop"
+              <flt-semantics role="group" aria-label="Mill path"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-mill-save"> overflow=visible/visible "Save Mill path"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-mill-remove"> overflow=visible/visible "Remove Mill path"
+              <flt-semantics role="group" aria-label="Fern walk"> overflow=visible/visible 
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-fern-save"> overflow=visible/visible "Save Fern walk"
+                <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-fern-remove"> overflow=visible/visible "Remove Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p14-after"> overflow=visible/visible "After p14"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p14-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p14-order"> overflow=visible/visible 
+                <span > "p14 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p14-focus"> overflow=visible/visible 
+                <span > "p14 focus: minified:i_"
+p14 Tab stops: p14-before -> p14-lake-save -> p14-lake-remove -> p14-mill-save -> p14-mill-remove -> p14-fern-save -> p14-fern-remove -> p14-after -> 
+  
+  
+
+
+flutter typ
+  ✓  34 [webkit] › i05_probe.spec.js:19:3 › p14 (2.3s)
+I05PROBE ==== p13 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p13-before"> overflow=visible/visible "Before p13"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p13-after"> overflow=visible/visible "After p13"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p13-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p13-order"> overflow=visible/visible 
+                <span > "p13 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p13-focus"> overflow=visible/visible 
+                <span > "p13 focus: minified:i_"
+p13 Tab stops: p13-before -> p13-after -> 
+  
+  
+
+
+flutter typ -> Before p13Lake loop
+ -> p13-before -> p13-after -> 
+  
+  
+
+
+flutter typ -> Before p13Lake loop
+ -> p13-before
+p13 after Delete and arrows: Nothing changed yet; p13 order: Lake loop, Mill path, Fern walk
+p13 after a mouse drag: Nothing changed yet; p13 order: Lake loop, Mill path, Fern walk
+  ✓  33 [webkit] › i05_probe.spec.js:19:3 › p13 (4.4s)
+I05PROBE ==== p15 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p15-before"> overflow=visible/visible "Before p15"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Lake loop\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Mill path\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p15-after"> overflow=visible/visible "After p15"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p15-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p15-order"> overflow=visible/visible 
+                <span > "p15 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p15-focus"> overflow=visible/visible 
+                <span > "p15 focus: minified:i_"
+p15 Tab stops: p15-before -> Lake loop
+4 km -> Mill path
+4 km -> Fern walk
+4 km -> p15-after -> 
+  
+  
+
+
+flutter typ -> Before p15Lake loop
+ -> p15-before -> Lake loop
+4 km
+  ✓  35 [webkit] › i05_probe.spec.js:19:3 › p15 (2.3s)
+I05PROBE ==== p16 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p16-before"> overflow=visible/visible "Before p16"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p16-after"> overflow=visible/visible "After p16"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p16-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p16-order"> overflow=visible/visible 
+                <span > "p16 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p16-focus"> overflow=visible/visible 
+                <span > "p16 focus: minified:i_"
+p16 Tab stops: p16-before -> p16-after -> 
+  
+  
+
+
+flutter typ -> Before p16Lake loop
+ -> p16-before -> p16-after -> 
+  
+  
+
+
+flutter typ -> Before p16Lake loop
+ -> p16-before
+  ✓  36 [webkit] › i05_probe.spec.js:19:3 › p16 (2.3s)
+I05PROBE ==== p17 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p17-before"> overflow=visible/visible "Before p17"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics > overflow=visible/visible 
+                  <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics > overflow=visible/visible 
+                  <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <flt-semantics > overflow=visible/visible 
+                  <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p17-after"> overflow=visible/visible "After p17"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p17-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p17-order"> overflow=visible/visible 
+                <span > "p17 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p17-focus"> overflow=visible/visible 
+                <span > "p17 focus: minified:i_"
+p17 Tab stops: p17-before -> p17-after -> 
+  
+  
+
+
+flutter typ -> Before p17Lake loop
+ -> p17-before -> p17-after -> 
+  
+  
+
+
+flutter typ -> Before p17Lake loop
+ -> p17-before
+  ✓  37 [webkit] › i05_probe.spec.js:19:3 › p17 (2.3s)
+I05PROBE ==== p18 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p18-before"> overflow=visible/visible "Before p18"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Lake loop\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Mill path\n4 km"
+              <flt-semantics role="button" tabindex="0" flt-tappable=""> overflow=visible/visible "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p18-after"> overflow=visible/visible "After p18"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p18-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p18-order"> overflow=visible/visible 
+                <span > "p18 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p18-focus"> overflow=visible/visible 
+                <span > "p18 focus: minified:i_"
+p18 Tab stops: p18-before -> Lake loop
+4 km -> Mill path
+4 km -> Fern walk
+4 km -> p18-after -> 
+  
+  
+
+
+flutter typ -> Before p18Lake loop
+ -> p18-before -> Lake loop
+4 km
+  ✓  38 [webkit] › i05_probe.spec.js:19:3 › p18 (2.3s)
+I05PROBE ==== p19 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p19-before"> overflow=visible/visible "Before p19"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p19-after"> overflow=visible/visible "After p19"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p19-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p19-order"> overflow=visible/visible 
+                <span > "p19 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p19-focus"> overflow=visible/visible 
+                <span > "p19 focus: minified:i_"
+p19 Tab stops: p19-before -> p19-after -> 
+  
+  
+
+
+flutter typ -> Before p19Lake loop
+ -> p19-before -> p19-after -> 
+  
+  
+
+
+flutter typ -> Before p19Lake loop
+ -> p19-before
+  ✓  39 [webkit] › i05_probe.spec.js:19:3 › p19 (2.3s)
+I05PROBE ==== p20 webkit
+<flt-semantics > overflow=visible/visible 
+  <flt-semantics > overflow=visible/visible 
+    <flt-semantics > overflow=visible/visible 
+      <flt-semantics > overflow=visible/visible 
+        <flt-semantics > overflow=visible/visible 
+          <flt-semantics role="group"> 
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p20-before"> overflow=visible/visible "Before p20"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics > overflow=visible/visible 
+                <span > "Lake loop\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Mill path\n4 km"
+              <flt-semantics > overflow=visible/visible 
+                <span > "Fern walk\n4 km"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics role="button" tabindex="0" flt-tappable="" flt-semantics-identifier="p20-after"> overflow=visible/visible "After p20"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p20-status"> overflow=visible/visible 
+                <span > "Nothing changed yet"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p20-order"> overflow=visible/visible 
+                <span > "p20 order: Lake loop, Mill path, Fern walk"
+            <flt-semantics > overflow=visible/visible 
+              <flt-semantics flt-semantics-identifier="p20-focus"> overflow=visible/visible 
+                <span > "p20 focus: minified:i_"
+p20 Tab stops: p20-before -> p20-after -> 
+  
+  
+
+
+flutter typ -> Before p20Lake loop
+ -> p20-before -> p20-after -> 
+  
+  
+
+
+flutter typ -> Before p20Lake loop
+ -> p20-before
+  ✓  40 [webkit] › i05_probe.spec.js:19:3 › p20 (2.3s)
+
+  40 passed (42.1s)

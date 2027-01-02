@@ -102,6 +102,7 @@ example is added without a decision.
 | [I02 Keyboard focus order](#i02-keyboard-focus-order) | 3 | 0 | 2 | 1 |
 | [I03 Focus management](#i03-focus-management) | 3 | 3 | 0 | 0 |
 | [I04 Keyboard actions and shortcuts](#i04-keyboard-actions-and-shortcuts) | 3 | 3 | 0 | 0 |
+| [I05 Custom accessibility actions](#i05-custom-accessibility-actions) | 2 | 0 | 0 | 2 |
 | [I07 Adjustable (increase / decrease)](#i07-adjustable-increase--decrease) | 2 | 0 | 0 | 2 |
 | [I08 Dismiss and escape](#i08-dismiss-and-escape) | 3 | 1 | 0 | 2 |
 | [I12 Announcements and live regions](#i12-announcements-and-live-regions) | 3 | 0 | 0 | 3 |
@@ -547,6 +548,15 @@ Flagged: `good-on-focus`, `good-turn-off`, `good-remap`.
 | `good-on-focus` | The keys of a thumbnail strip: a `Shortcuts` mapping Left, Right, Home, End, and F to intents, and `Actions` for them | None: no widget has a strip with keys of its own | none | R1, R2, R3, R4, R5, R6: Android Compose: Keyboard Actions, MDN: Keyboard-navigable JavaScript widgets, APG: Toolbar, WCAG 2.2: 2.1.4, Understanding 2.1.4, WCAG 2.2 glossary, EditableText's documentation on shortcuts and text input | custom |
 | `good-turn-off` | A `CallbackShortcuts` for F that a switch turns off; the strip's keys in a `Focus(onKeyEvent:)`; a `Shortcuts` that keeps F for the text field | None | A shortcut above a text field takes its key ([FL-460](flutter-limitations.md#fl-460)); [FL-464](flutter-limitations.md#fl-464) | R1, R2, R3, R4, R5, R6: Android Compose: Keyboard Actions, MDN: Keyboard-navigable JavaScript widgets, APG: Toolbar, WCAG 2.2: 2.1.4, Understanding 2.1.4, WCAG 2.2 glossary, EditableText's documentation on shortcuts and text input | custom |
 | `good-remap` | A `CallbackShortcuts` bound to F or to Control+F; the strip's keys in a `CallbackShortcuts` | None | [FL-460](flutter-limitations.md#fl-460); [FL-464](flutter-limitations.md#fl-464) | R1, R2, R3, R4, R5, R6: Android Compose: Keyboard Actions, MDN: Keyboard-navigable JavaScript widgets, APG: Toolbar, WCAG 2.2: 2.1.4, Understanding 2.1.4, WCAG 2.2 glossary, EditableText's documentation on shortcuts and text input | custom |
+
+## I05 Custom accessibility actions
+
+Nothing flagged.
+
+| Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `good-material` | Nothing: `Semantics(container: true, customSemanticsActions:)` round a `Dismissible` with its own `confirmDismiss`, a `ListTile` and two `IconButton`s, and a live region | `Dismissible`, `ListTile`, `IconButton` | The swipe has no name, no control and no key ([FL-920](flutter-limitations.md#fl-920)), filled with the named actions and the buttons; a focus tint too faint to see, filled with the button's own `style` ([FL-430](flutter-limitations.md#fl-430)) | R1, R2, R3, R4, R5: iOS Swipe Actions and Accessibility Actions, Android Compose and Views Custom Accessibility Actions, Understanding 2.1.1, 2.5.1 and 2.5.7 | not custom |
+| `good-cupertino` | Nothing: the same with `CupertinoListTile` and `CupertinoButton` | `Dismissible`; Cupertino has no widget for swipe actions | The same; a default focus ring too faint on a light page ([FL-431](flutter-limitations.md#fl-431)), filled with `focusColor`, and a faint subtitle ([FL-517](flutter-limitations.md#fl-517)), with its `style` | R1, R2 (on the web with Space only), R3, R4, R5: the same | not custom |
 
 ## I07 Adjustable (increase / decrease)
 

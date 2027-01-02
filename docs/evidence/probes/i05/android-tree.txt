@@ -1,0 +1,319 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420
+==== p01
+p01                       "Before p01" widget.Button id=p01-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p01                       "Lake loop\n4 km" view.View id= scrollable=false focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p01                         "Save Lake loop" widget.Button id=p01-lake-save scrollable=false focusable=true important=true [744,321][870,447] [A11Y_FOCUS,CLICK]
+p01                         "Remove Lake loop" widget.Button id=p01-lake-remove scrollable=false focusable=true important=true [870,321][996,447] [A11Y_FOCUS,CLICK]
+p01                       "Mill path\n4 km" view.View id= scrollable=false focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p01                         "Save Mill path" widget.Button id=p01-mill-save scrollable=false focusable=true important=true [744,510][870,636] [A11Y_FOCUS,CLICK]
+p01                         "Remove Mill path" widget.Button id=p01-mill-remove scrollable=false focusable=true important=true [870,510][996,636] [A11Y_FOCUS,CLICK]
+p01                       "Fern walk\n4 km" view.View id= scrollable=false focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p01                         "Save Fern walk" widget.Button id=p01-fern-save scrollable=false focusable=true important=true [744,699][870,825] [A11Y_FOCUS,CLICK]
+p01                         "Remove Fern walk" widget.Button id=p01-fern-remove scrollable=false focusable=true important=true [870,699][996,825] [A11Y_FOCUS,CLICK]
+p01                       "After p01" widget.Button id=p01-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p01                       "Nothing changed yet" view.View id=p01-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p01                       "p01 order: Lake loop, Mill path, Fern walk" view.View id=p01-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p01                       "p01 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p01-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p02
+p02                       "Before p02" widget.Button id=p02-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p02                       "" view.View id= scrollable=false focusable=true important=true [21,289][1059,499] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p02                         "Lake loop\n4 km" widget.Button id= scrollable=false focusable=true important=true [21,289][1059,499] [A11Y_FOCUS,CLICK]
+p02                           "Save Lake loop" widget.Button id=p02-lake-save scrollable=false focusable=true important=true [733,331][859,457] [A11Y_FOCUS,CLICK]
+p02                           "Remove Lake loop" widget.Button id=p02-lake-remove scrollable=false focusable=true important=true [859,331][985,457] [A11Y_FOCUS,CLICK]
+p02                       "" view.View id= scrollable=false focusable=true important=true [21,499][1059,709] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p02                         "Mill path\n4 km" widget.Button id= scrollable=false focusable=true important=true [21,499][1059,709] [A11Y_FOCUS,CLICK]
+p02                           "Save Mill path" widget.Button id=p02-mill-save scrollable=false focusable=true important=true [733,541][859,667] [A11Y_FOCUS,CLICK]
+p02                           "Remove Mill path" widget.Button id=p02-mill-remove scrollable=false focusable=true important=true [859,541][985,667] [A11Y_FOCUS,CLICK]
+p02                       "" view.View id= scrollable=false focusable=true important=true [21,709][1059,919] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p02                         "Fern walk\n4 km" widget.Button id= scrollable=false focusable=true important=true [21,709][1059,919] [A11Y_FOCUS,CLICK]
+p02                           "Save Fern walk" widget.Button id=p02-fern-save scrollable=false focusable=true important=true [733,751][859,877] [A11Y_FOCUS,CLICK]
+p02                           "Remove Fern walk" widget.Button id=p02-fern-remove scrollable=false focusable=true important=true [859,751][985,877] [A11Y_FOCUS,CLICK]
+p02                       "After p02" widget.Button id=p02-after scrollable=false focusable=true important=true [21,919][1059,1045] [A11Y_FOCUS,CLICK]
+p02                       "Nothing changed yet" view.View id=p02-status scrollable=false focusable=true important=true [21,1045][1059,1098] [A11Y_FOCUS]
+p02                       "p02 order: Lake loop, Mill path, Fern walk" view.View id=p02-order scrollable=false focusable=true important=true [21,1098][1059,1150] [A11Y_FOCUS]
+p02                       "p02 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p02-focus scrollable=false focusable=true important=true [21,1150][1059,1203] [A11Y_FOCUS]
+==== p03
+p03                       "Before p03" widget.Button id=p03-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p03                       "Lake loop" view.View id= scrollable=false focusable=true important=true [21,289][1059,436] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p03                         "Save Lake loop" widget.Button id=p03-lake-save scrollable=false focusable=true important=true [744,300][870,426] [A11Y_FOCUS,CLICK]
+p03                         "Remove Lake loop" widget.Button id=p03-lake-remove scrollable=false focusable=true important=true [870,300][996,426] [A11Y_FOCUS,CLICK]
+p03                       "Mill path" view.View id= scrollable=false focusable=true important=true [21,436][1059,583] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p03                         "Save Mill path" widget.Button id=p03-mill-save scrollable=false focusable=true important=true [744,447][870,573] [A11Y_FOCUS,CLICK]
+p03                         "Remove Mill path" widget.Button id=p03-mill-remove scrollable=false focusable=true important=true [870,447][996,573] [A11Y_FOCUS,CLICK]
+p03                       "Fern walk" view.View id= scrollable=false focusable=true important=true [21,583][1059,730] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p03                         "Save Fern walk" widget.Button id=p03-fern-save scrollable=false focusable=true important=true [744,594][870,720] [A11Y_FOCUS,CLICK]
+p03                         "Remove Fern walk" widget.Button id=p03-fern-remove scrollable=false focusable=true important=true [870,594][996,720] [A11Y_FOCUS,CLICK]
+p03                       "After p03" widget.Button id=p03-after scrollable=false focusable=true important=true [21,730][1059,856] [A11Y_FOCUS,CLICK]
+p03                       "Nothing changed yet" view.View id=p03-status scrollable=false focusable=true important=true [21,856][1059,909] [A11Y_FOCUS]
+p03                       "p03 order: Lake loop, Mill path, Fern walk" view.View id=p03-order scrollable=false focusable=true important=true [21,909][1059,961] [A11Y_FOCUS]
+p03                       "p03 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p03-focus scrollable=false focusable=true important=true [21,961][1059,1014] [A11Y_FOCUS]
+==== p04
+p04                       "Before p04" widget.Button id=p04-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p04                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p04                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p04                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p04                       "After p04" widget.Button id=p04-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p04                       "Nothing changed yet" view.View id=p04-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p04                       "p04 order: Lake loop, Mill path, Fern walk" view.View id=p04-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p04                       "p04 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p04-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p05
+p05                       "Before p05" widget.Button id=p05-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p05                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p05                         "Save Lake loop" widget.Button id=p05-lake-save scrollable=false focusable=true important=true [744,321][870,447] [A11Y_FOCUS,CLICK]
+p05                         "Remove Lake loop" widget.Button id=p05-lake-remove scrollable=false focusable=true important=true [870,321][996,447] [A11Y_FOCUS,CLICK]
+p05                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p05                         "Save Mill path" widget.Button id=p05-mill-save scrollable=false focusable=true important=true [744,510][870,636] [A11Y_FOCUS,CLICK]
+p05                         "Remove Mill path" widget.Button id=p05-mill-remove scrollable=false focusable=true important=true [870,510][996,636] [A11Y_FOCUS,CLICK]
+p05                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p05                         "Save Fern walk" widget.Button id=p05-fern-save scrollable=false focusable=true important=true [744,699][870,825] [A11Y_FOCUS,CLICK]
+p05                         "Remove Fern walk" widget.Button id=p05-fern-remove scrollable=false focusable=true important=true [870,699][996,825] [A11Y_FOCUS,CLICK]
+p05                       "After p05" widget.Button id=p05-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p05                       "Nothing changed yet" view.View id=p05-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p05                       "p05 order: Lake loop, Mill path, Fern walk" view.View id=p05-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p05                       "p05 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p05-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p06
+p06                       "Before p06" widget.Button id=p06-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p06                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p06                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p06                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p06                       "After p06" widget.Button id=p06-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p06                       "Nothing changed yet" view.View id=p06-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p06                       "p06 order: Lake loop, Mill path, Fern walk" view.View id=p06-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p06                       "p06 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p06-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p07
+p07                       "Before p07" widget.Button id=p07-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p07                       "" view.View id= scrollable=true focusable=false important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p07                         "Lake loop\n4 km" view.View id= scrollable=false focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p07                           "Save Lake loop" widget.Button id=p07-lake-save scrollable=false focusable=true important=true [744,321][870,447] [A11Y_FOCUS,CLICK]
+p07                           "Remove Lake loop" widget.Button id=p07-lake-remove scrollable=false focusable=true important=true [870,321][996,447] [A11Y_FOCUS,CLICK]
+p07                       "" view.View id= scrollable=true focusable=false important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p07                         "Mill path\n4 km" view.View id= scrollable=false focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p07                           "Save Mill path" widget.Button id=p07-mill-save scrollable=false focusable=true important=true [744,510][870,636] [A11Y_FOCUS,CLICK]
+p07                           "Remove Mill path" widget.Button id=p07-mill-remove scrollable=false focusable=true important=true [870,510][996,636] [A11Y_FOCUS,CLICK]
+p07                       "" view.View id= scrollable=true focusable=false important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p07                         "Fern walk\n4 km" view.View id= scrollable=false focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p07                           "Save Fern walk" widget.Button id=p07-fern-save scrollable=false focusable=true important=true [744,699][870,825] [A11Y_FOCUS,CLICK]
+p07                           "Remove Fern walk" widget.Button id=p07-fern-remove scrollable=false focusable=true important=true [870,699][996,825] [A11Y_FOCUS,CLICK]
+p07                       "After p07" widget.Button id=p07-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p07                       "Nothing changed yet" view.View id=p07-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p07                       "p07 order: Lake loop, Mill path, Fern walk" view.View id=p07-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p07                       "p07 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p07-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p08
+p08                       "Before p08" widget.Button id=p08-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p08                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,267386881="Save",267386882="Remove",SCROLL_FORWARD,SCROLL_BACKWARD]
+p08                         "Save Lake loop" widget.Button id=p08-lake-save scrollable=false focusable=true important=true [744,321][870,447] [A11Y_FOCUS,CLICK]
+p08                         "Remove Lake loop" widget.Button id=p08-lake-remove scrollable=false focusable=true important=true [870,321][996,447] [A11Y_FOCUS,CLICK]
+p08                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove",SCROLL_FORWARD,SCROLL_BACKWARD]
+p08                         "Save Mill path" widget.Button id=p08-mill-save scrollable=false focusable=true important=true [744,510][870,636] [A11Y_FOCUS,CLICK]
+p08                         "Remove Mill path" widget.Button id=p08-mill-remove scrollable=false focusable=true important=true [870,510][996,636] [A11Y_FOCUS,CLICK]
+p08                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,267386881="Save",267386882="Remove",SCROLL_FORWARD,SCROLL_BACKWARD]
+p08                         "Save Fern walk" widget.Button id=p08-fern-save scrollable=false focusable=true important=true [744,699][870,825] [A11Y_FOCUS,CLICK]
+p08                         "Remove Fern walk" widget.Button id=p08-fern-remove scrollable=false focusable=true important=true [870,699][996,825] [A11Y_FOCUS,CLICK]
+p08                       "After p08" widget.Button id=p08-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p08                       "Nothing changed yet" view.View id=p08-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p08                       "p08 order: Lake loop, Mill path, Fern walk" view.View id=p08-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p08                       "p08 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p08-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p09
+p09                       "Before p09" widget.Button id=p09-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p09                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p09                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p09                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p09                       "After p09" widget.Button id=p09-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p09                       "Nothing changed yet" view.View id=p09-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p09                       "p09 order: Lake loop, Mill path, Fern walk" view.View id=p09-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p09                       "p09 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p09-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p10
+p10                       "Before p10" widget.Button id=p10-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p10                       "Lake loop" view.View id= scrollable=false focusable=true important=true [21,289][1059,427] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p10                         "Remove Lake loop" widget.Button id=p10-lake-remove scrollable=false focusable=true important=true [864,289][1022,427] [A11Y_FOCUS,CLICK]
+p10                       "Mill path" view.View id= scrollable=false focusable=true important=true [21,427][1059,564] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p10                         "Remove Mill path" widget.Button id=p10-mill-remove scrollable=false focusable=true important=true [864,427][1022,564] [A11Y_FOCUS,CLICK]
+p10                       "Fern walk" view.View id= scrollable=false focusable=true important=true [21,564][1059,702] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p10                         "Remove Fern walk" widget.Button id=p10-fern-remove scrollable=false focusable=true important=true [864,564][1022,702] [A11Y_FOCUS,CLICK]
+p10                       "After p10" widget.Button id=p10-after scrollable=false focusable=true important=true [21,702][1059,828] [A11Y_FOCUS,CLICK]
+p10                       "Nothing changed yet" view.View id=p10-status scrollable=false focusable=true important=true [21,828][1059,880] [A11Y_FOCUS]
+p10                       "p10 order: Lake loop, Mill path, Fern walk" view.View id=p10-order scrollable=false focusable=true important=true [21,880][1059,933] [A11Y_FOCUS]
+p10                       "p10 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p10-focus scrollable=false focusable=true important=true [21,933][1059,985] [A11Y_FOCUS]
+==== p11
+p11                       "Before p11" widget.Button id=p11-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p11                       "Lake loop" view.View id= scrollable=false focusable=true important=true [21,289][1059,415] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p11                         "Save Lake loop" widget.Button id=p11-lake-save scrollable=false focusable=true important=true [807,289][933,415] [A11Y_FOCUS,CLICK]
+p11                         "Remove Lake loop" widget.Button id=p11-lake-remove scrollable=false focusable=true important=true [933,289][1059,415] [A11Y_FOCUS,CLICK]
+p11                       "Mill path" view.View id= scrollable=false focusable=true important=true [21,415][1059,541] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p11                         "Save Mill path" widget.Button id=p11-mill-save scrollable=false focusable=true important=true [807,415][933,541] [A11Y_FOCUS,CLICK]
+p11                         "Remove Mill path" widget.Button id=p11-mill-remove scrollable=false focusable=true important=true [933,415][1059,541] [A11Y_FOCUS,CLICK]
+p11                       "Fern walk" view.View id= scrollable=false focusable=true important=true [21,541][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p11                         "Save Fern walk" widget.Button id=p11-fern-save scrollable=false focusable=true important=true [807,541][933,667] [A11Y_FOCUS,CLICK]
+p11                         "Remove Fern walk" widget.Button id=p11-fern-remove scrollable=false focusable=true important=true [933,541][1059,667] [A11Y_FOCUS,CLICK]
+p11                       "After p11" widget.Button id=p11-after scrollable=false focusable=true important=true [21,667][1059,793] [A11Y_FOCUS,CLICK]
+p11                       "Nothing changed yet" view.View id=p11-status scrollable=false focusable=true important=true [21,793][1059,846] [A11Y_FOCUS]
+p11                       "p11 order: Lake loop, Mill path, Fern walk" view.View id=p11-order scrollable=false focusable=true important=true [21,846][1059,898] [A11Y_FOCUS]
+p11                       "p11 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p11-focus scrollable=false focusable=true important=true [21,898][1059,951] [A11Y_FOCUS]
+==== p12
+p12                       "Before p12" widget.Button id=p12-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p12                       "Lake loop" view.View id= scrollable=false focusable=true important=true [21,289][1059,415] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p12                       "Mill path" view.View id= scrollable=false focusable=true important=true [21,415][1059,541] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p12                       "Fern walk" view.View id= scrollable=false focusable=true important=true [21,541][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p12                       "After p12" widget.Button id=p12-after scrollable=false focusable=true important=true [21,667][1059,793] [A11Y_FOCUS,CLICK]
+p12                       "Nothing changed yet" view.View id=p12-status scrollable=false focusable=true important=true [21,793][1059,846] [A11Y_FOCUS]
+p12                       "p12 order: Lake loop, Mill path, Fern walk" view.View id=p12-order scrollable=false focusable=true important=true [21,846][1059,898] [A11Y_FOCUS]
+p12                       "p12 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p12-focus scrollable=false focusable=true important=true [21,898][1059,951] [A11Y_FOCUS]
+==== p13
+p13                       "Before p13" widget.Button id=p13-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p13                       "Lake loop\n4 km" view.View id= scrollable=false focusable=true important=true [21,289][1059,478] [A11Y_FOCUS]
+p13                       "Mill path\n4 km" view.View id= scrollable=false focusable=true important=true [21,478][1059,667] [A11Y_FOCUS]
+p13                       "Fern walk\n4 km" view.View id= scrollable=false focusable=true important=true [21,667][1059,856] [A11Y_FOCUS]
+p13                       "After p13" widget.Button id=p13-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p13                       "Nothing changed yet" view.View id=p13-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p13                       "p13 order: Lake loop, Mill path, Fern walk" view.View id=p13-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p13                       "p13 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p13-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p14
+p14                       "Before p14" widget.Button id=p14-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p14                       "Lake loop" view.View id= scrollable=true focusable=true important=true [21,289][1059,415] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p14                         "Save Lake loop" widget.Button id=p14-lake-save scrollable=false focusable=true important=true [807,289][933,415] [A11Y_FOCUS,CLICK]
+p14                         "Remove Lake loop" widget.Button id=p14-lake-remove scrollable=false focusable=true important=true [933,289][1059,415] [A11Y_FOCUS,CLICK]
+p14                       "Mill path" view.View id= scrollable=true focusable=true important=true [21,415][1059,541] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p14                         "Save Mill path" widget.Button id=p14-mill-save scrollable=false focusable=true important=true [807,415][933,541] [A11Y_FOCUS,CLICK]
+p14                         "Remove Mill path" widget.Button id=p14-mill-remove scrollable=false focusable=true important=true [933,415][1059,541] [A11Y_FOCUS,CLICK]
+p14                       "Fern walk" view.View id= scrollable=true focusable=true important=true [21,541][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p14                         "Save Fern walk" widget.Button id=p14-fern-save scrollable=false focusable=true important=true [807,541][933,667] [A11Y_FOCUS,CLICK]
+p14                         "Remove Fern walk" widget.Button id=p14-fern-remove scrollable=false focusable=true important=true [933,541][1059,667] [A11Y_FOCUS,CLICK]
+p14                       "After p14" widget.Button id=p14-after scrollable=false focusable=true important=true [21,667][1059,793] [A11Y_FOCUS,CLICK]
+p14                       "Nothing changed yet" view.View id=p14-status scrollable=false focusable=true important=true [21,793][1059,846] [A11Y_FOCUS]
+p14                       "p14 order: Lake loop, Mill path, Fern walk" view.View id=p14-order scrollable=false focusable=true important=true [21,846][1059,898] [A11Y_FOCUS]
+p14                       "p14 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p14-focus scrollable=false focusable=true important=true [21,898][1059,951] [A11Y_FOCUS]
+==== p15
+p15                       "Before p15" widget.Button id=p15-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p15                       "Lake loop\n4 km" widget.Button id= scrollable=false focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,CLICK,267386881="Save",267386882="Remove"]
+p15                       "Mill path\n4 km" widget.Button id= scrollable=false focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,CLICK,267386881="Save",267386882="Remove"]
+p15                       "Fern walk\n4 km" widget.Button id= scrollable=false focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,CLICK,267386881="Save",267386882="Remove"]
+p15                       "After p15" widget.Button id=p15-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p15                       "Nothing changed yet" view.View id=p15-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p15                       "p15 order: Lake loop, Mill path, Fern walk" view.View id=p15-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p15                       "p15 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p15-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p16
+p16                       "Before p16" widget.Button id=p16-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p16                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p16                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p16                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p16                       "After p16" widget.Button id=p16-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p16                       "Nothing changed yet" view.View id=p16-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p16                       "p16 order: Lake loop, Mill path, Fern walk" view.View id=p16-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p16                       "p16 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p16-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p17
+p17                       "Before p17" widget.Button id=p17-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p17                       "" view.View id= scrollable=true focusable=false important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p17                         "Lake loop\n4 km" view.View id= scrollable=false focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p17                       "" view.View id= scrollable=true focusable=false important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p17                         "Mill path\n4 km" view.View id= scrollable=false focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p17                       "" view.View id= scrollable=true focusable=false important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p17                         "Fern walk\n4 km" view.View id= scrollable=false focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p17                       "After p17" widget.Button id=p17-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p17                       "Nothing changed yet" view.View id=p17-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p17                       "p17 order: Lake loop, Mill path, Fern walk" view.View id=p17-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p17                       "p17 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p17-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p18
+p18                       "Before p18" widget.Button id=p18-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p18                       "Lake loop\n4 km" widget.Button id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,CLICK,SCROLL_FORWARD,SCROLL_BACKWARD]
+p18                       "Mill path\n4 km" widget.Button id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,CLICK,SCROLL_FORWARD,SCROLL_BACKWARD]
+p18                       "Fern walk\n4 km" widget.Button id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,CLICK,SCROLL_FORWARD,SCROLL_BACKWARD]
+p18                       "After p18" widget.Button id=p18-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p18                       "Nothing changed yet" view.View id=p18-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p18                       "p18 order: Lake loop, Mill path, Fern walk" view.View id=p18-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p18                       "p18 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p18-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p19
+p19                       "Before p19" widget.Button id=p19-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p19                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p19                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p19                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,SCROLL_FORWARD,SCROLL_BACKWARD]
+p19                       "After p19" widget.Button id=p19-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p19                       "Nothing changed yet" view.View id=p19-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p19                       "p19 order: Lake loop, Mill path, Fern walk" view.View id=p19-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p19                       "p19 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p19-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p20
+p20                       "Before p20" widget.Button id=p20-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p20                       "Lake loop\n4 km" view.View id= scrollable=false focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p20                       "Mill path\n4 km" view.View id= scrollable=false focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p20                       "Fern walk\n4 km" view.View id= scrollable=false focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p20                       "After p20" widget.Button id=p20-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p20                       "Nothing changed yet" view.View id=p20-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p20                       "p20 order: Lake loop, Mill path, Fern walk" view.View id=p20-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p20                       "p20 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p20-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p21
+p21                       "Before p21" widget.Button id=p21-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p21                       "Lake loop\n4 km" view.View id= scrollable=true focusable=true important=true [21,289][1059,478] [A11Y_FOCUS,267386881="Save",SCROLL_FORWARD,SCROLL_BACKWARD]
+p21                         "Save Lake loop" widget.Button id=p21-lake-save scrollable=false focusable=true important=true [744,321][870,447] [A11Y_FOCUS,CLICK]
+p21                         "Remove Lake loop" widget.Button id=p21-lake-remove scrollable=false focusable=true important=true [870,321][996,447] [A11Y_FOCUS,CLICK]
+p21                       "Mill path\n4 km" view.View id= scrollable=true focusable=true important=true [21,478][1059,667] [A11Y_FOCUS,267386881="Save",SCROLL_FORWARD,SCROLL_BACKWARD]
+p21                         "Save Mill path" widget.Button id=p21-mill-save scrollable=false focusable=true important=true [744,510][870,636] [A11Y_FOCUS,CLICK]
+p21                         "Remove Mill path" widget.Button id=p21-mill-remove scrollable=false focusable=true important=true [870,510][996,636] [A11Y_FOCUS,CLICK]
+p21                       "Fern walk\n4 km" view.View id= scrollable=true focusable=true important=true [21,667][1059,856] [A11Y_FOCUS,267386881="Save",SCROLL_FORWARD,SCROLL_BACKWARD]
+p21                         "Save Fern walk" widget.Button id=p21-fern-save scrollable=false focusable=true important=true [744,699][870,825] [A11Y_FOCUS,CLICK]
+p21                         "Remove Fern walk" widget.Button id=p21-fern-remove scrollable=false focusable=true important=true [870,699][996,825] [A11Y_FOCUS,CLICK]
+p21                       "After p21" widget.Button id=p21-after scrollable=false focusable=true important=true [21,856][1059,982] [A11Y_FOCUS,CLICK]
+p21                       "Nothing changed yet" view.View id=p21-status scrollable=false focusable=true important=true [21,982][1059,1035] [A11Y_FOCUS]
+p21                       "p21 order: Lake loop, Mill path, Fern walk" view.View id=p21-order scrollable=false focusable=true important=true [21,1035][1059,1087] [A11Y_FOCUS]
+p21                       "p21 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p21-focus scrollable=false focusable=true important=true [21,1087][1059,1140] [A11Y_FOCUS]
+==== p22
+p22                       "Before p22" widget.Button id=p22-before scrollable=false focusable=true important=true [21,163][1059,289] [A11Y_FOCUS,CLICK]
+p22                       "" view.View id= scrollable=false focusable=true important=true [21,289][1059,499] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p22                         "Lake loop\n4 km" view.View id= scrollable=false focusable=true important=true [21,289][1059,499] [A11Y_FOCUS]
+p22                           "Save Lake loop" widget.Button id=p22-lake-save scrollable=false focusable=true important=true [733,331][859,457] [A11Y_FOCUS,CLICK]
+p22                           "Remove Lake loop" widget.Button id=p22-lake-remove scrollable=false focusable=true important=true [859,331][985,457] [A11Y_FOCUS,CLICK]
+p22                       "" view.View id= scrollable=false focusable=true important=true [21,499][1059,709] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p22                         "Mill path\n4 km" view.View id= scrollable=false focusable=true important=true [21,499][1059,709] [A11Y_FOCUS]
+p22                           "Save Mill path" widget.Button id=p22-mill-save scrollable=false focusable=true important=true [733,541][859,667] [A11Y_FOCUS,CLICK]
+p22                           "Remove Mill path" widget.Button id=p22-mill-remove scrollable=false focusable=true important=true [859,541][985,667] [A11Y_FOCUS,CLICK]
+p22                       "" view.View id= scrollable=false focusable=true important=true [21,709][1059,919] [A11Y_FOCUS,267386881="Save",267386882="Remove"]
+p22                         "Fern walk\n4 km" view.View id= scrollable=false focusable=true important=true [21,709][1059,919] [A11Y_FOCUS]
+p22                           "Save Fern walk" widget.Button id=p22-fern-save scrollable=false focusable=true important=true [733,751][859,877] [A11Y_FOCUS,CLICK]
+p22                           "Remove Fern walk" widget.Button id=p22-fern-remove scrollable=false focusable=true important=true [859,751][985,877] [A11Y_FOCUS,CLICK]
+p22                       "After p22" widget.Button id=p22-after scrollable=false focusable=true important=true [21,919][1059,1045] [A11Y_FOCUS,CLICK]
+p22                       "Nothing changed yet" view.View id=p22-status scrollable=false focusable=true important=true [21,1045][1059,1098] [A11Y_FOCUS]
+p22                       "p22 order: Lake loop, Mill path, Fern walk" view.View id=p22-order scrollable=false focusable=true important=true [21,1098][1059,1150] [A11Y_FOCUS]
+p22                       "p22 focus: _ModalScopeState<dynamic> Focus Scope" view.View id=p22-focus scrollable=false focusable=true important=true [21,1150][1059,1203] [A11Y_FOCUS]
+p01 row action Save returned true: status="Mill path saved by action" p01 order: Lake loop, Mill path, Fern walk
+p01 row action Remove returned true: status="Mill path removed by action" p01 order: Lake loop, Fern walk
+p02 outer action Save returned true: status="Mill path saved by action" p02 order: Lake loop, Mill path, Fern walk
+p02 outer action Remove returned true: status="Mill path removed by action" p02 order: Lake loop, Fern walk
+p03 row action Save returned true: status="Mill path saved by action" p03 order: Lake loop, Mill path, Fern walk
+p03 row action Remove returned true: status="Mill path removed by action" p03 order: Lake loop, Fern walk
+p04 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe endToStart" p04 order: Lake loop, Fern walk
+p04 row action SCROLL_BACKWARD returned true: status="Mill path removed by swipe startToEnd" p04 order: Lake loop, Fern walk
+p05 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe endToStart" p05 order: Lake loop, Fern walk
+p05 row action SCROLL_BACKWARD returned true: status="Mill path removed by swipe startToEnd" p05 order: Lake loop, Fern walk
+p06 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe endToStart" p06 order: Lake loop, Fern walk
+p06 row action SCROLL_BACKWARD returned true: status="Nothing changed yet" p06 order: Lake loop, Mill path, Fern walk
+p07 row action Save returned true: status="Mill path saved by action" p07 order: Lake loop, Mill path, Fern walk
+p07 row action Remove returned true: status="Mill path removed by action" p07 order: Lake loop, Fern walk
+p08 row action Save returned true: status="Mill path saved by action" p08 order: Lake loop, Mill path, Fern walk
+p08 row action Remove returned true: status="Mill path removed by action" p08 order: Lake loop, Fern walk
+p08 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe endToStart" p08 order: Lake loop, Fern walk
+p08 row action SCROLL_BACKWARD returned true: status="Mill path removed by swipe startToEnd" p08 order: Lake loop, Fern walk
+p09 row action SCROLL_FORWARD returned true: status="Mill path saved by swipe endToStart" p09 order: Lake loop, Mill path, Fern walk
+p09 row action SCROLL_BACKWARD returned true: status="Mill path saved by swipe startToEnd" p09 order: Lake loop, Mill path, Fern walk
+p10 row action Save returned true: status="Mill path saved by action" p10 order: Lake loop, Mill path, Fern walk
+p10 row action Remove returned true: status="Mill path removed by action" p10 order: Lake loop, Fern walk
+p11 row action Save returned true: status="Mill path saved by action" p11 order: Lake loop, Mill path, Fern walk
+p11 row action Remove returned true: status="Mill path removed by action" p11 order: Lake loop, Fern walk
+p12 row action Save returned true: status="Mill path saved by action" p12 order: Lake loop, Mill path, Fern walk
+p12 row action Remove returned true: status="Mill path removed by action" p12 order: Lake loop, Fern walk
+p14 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe endToStart" p14 order: Lake loop, Fern walk
+p14 row action SCROLL_BACKWARD returned true: status="Mill path removed by swipe startToEnd" p14 order: Lake loop, Fern walk
+p15 row action Save returned true: status="Mill path saved by action" p15 order: Lake loop, Mill path, Fern walk
+p15 row action Remove returned true: status="Mill path removed by action" p15 order: Lake loop, Fern walk
+p16 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe up" p16 order: Lake loop, Fern walk
+p16 row action SCROLL_BACKWARD returned true: status="Mill path removed by swipe down" p16 order: Lake loop, Fern walk
+p17 row action Save returned true: status="Mill path saved by action" p17 order: Lake loop, Mill path, Fern walk
+p17 row action Remove returned true: status="Mill path removed by action" p17 order: Lake loop, Fern walk
+p18 row action SCROLL_FORWARD returned true: status="Mill path removed by swipe endToStart" p18 order: Lake loop, Fern walk
+p18 row action SCROLL_BACKWARD returned true: status="Mill path removed by swipe startToEnd" p18 order: Lake loop, Fern walk
+p19 row action SCROLL_FORWARD returned true: status="Nothing changed yet" p19 order: Lake loop, Mill path, Fern walk
+p19 row action SCROLL_BACKWARD returned true: status="Nothing changed yet" p19 order: Lake loop, Mill path, Fern walk
+p20 row action Save returned true: status="Mill path saved by action" p20 order: Lake loop, Mill path, Fern walk
+p20 row action Remove returned true: status="Mill path removed by action" p20 order: Lake loop, Fern walk
+p21 row action Save returned true: status="Mill path saved by action" p21 order: Lake loop, Mill path, Fern walk
+p21 row action SCROLL_FORWARD returned true: status="Mill path saved by swipe endToStart" p21 order: Lake loop, Mill path, Fern walk
+p21 row action SCROLL_BACKWARD returned true: status="Mill path saved by swipe startToEnd" p21 order: Lake loop, Mill path, Fern walk
+p22 outer action Save returned true: status="Mill path saved by action" p22 order: Lake loop, Mill path, Fern walk
+p22 outer action Remove returned true: status="Mill path removed by action" p22 order: Lake loop, Fern walk

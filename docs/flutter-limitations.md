@@ -65,7 +65,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-019](#fl-019) | Landmark roles have an effect on web only | Android, iOS | Confirmed (navigation); Observed (the others) |
 | [FL-020](#fl-020) | Spell-out and language attributes do not reach the web, and `localeForSubtree` writes an invalid `lang` | Web | Confirmed (language); Observed (spell-out) |
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
-| [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
+| [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Confirmed |
 | [FL-023](#fl-023) | Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS | All | Observed |
 | [FL-024](#fl-024) | Tables have structure on web only, and a plain `Table` marks no headers by itself | Android, iOS, Web | Observed |
 | [FL-025](#fl-025) | iOS accessibility APIs and settings with no Flutter counterpart | iOS | Confirmed |
@@ -356,6 +356,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-920](#fl-920) | A `Dismissible` names nothing it does: on Android and iOS its node has two scroll actions, one of which dismisses the item; on the web it has nothing | All | Confirmed |
 
 ---
 
@@ -1184,7 +1185,9 @@ yet), **Fixed in x.y** (verified on that version).
 
 **Custom semantics actions are not exposed on web.**
 
-- Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`).
+- Status: Confirmed, Flutter 3.47.5: I05's web spec, written to fail when an
+  action reaches the page, in Chromium, and run by hand in WebKit. First seen in the batch 0
+  probe (`docs/evidence/probes/batch-0/`).
 - WCAG: 2.1.1 Keyboard, 2.5.1 Pointer Gestures, 2.5.7 Dragging Movements.
 - What happens: `Semantics(customSemanticsActions: …)` with "Archive" and
   "Delete" gives two labelled actions on the Android node, and VoiceOver on
@@ -1192,8 +1195,12 @@ yet), **Fixed in x.y** (verified on that version).
   element holding the label; the actions are not in the DOM.
 - Effect: an alternative to a swipe or drag that is offered only as a custom
   action does not exist on web.
-- Workaround: also offer the actions as visible controls or a menu. To be
-  worked out in I05.
+- Workaround: none that gives the actions. Everything they do can be done by
+  visible controls, as in I05's good examples: two buttons in each row, named
+  after it. `bad-actions-only` leaves them out, and on the web nobody then
+  learns what the actions are. The buttons have to stay in the tree: hidden
+  from assistive technology, as the Android reference has it, they are not in
+  the page at all.
 - Seen again in the S10 probe (2026-11-26,
   `docs/evidence/probes/s10/`, fixture p14: a rating replaced with
   `Semantics(label:, excludeSemantics: true, customSemanticsActions:)`
@@ -12821,6 +12828,14 @@ yet), **Fixed in x.y** (verified on that version).
   `good-cupertino` a `CupertinoListTile` with no `onTap`; the tap on the
   name is a `GestureDetector` with `excludeFromSemantics: true`. Each row is
   then one node: name, radio button, state and actions.
+- The same with an app's own actions, whatever the list (I05, 2027-01-02):
+  `Semantics(container: true, customSemanticsActions:)` round a `Card` or a
+  `ListTile` with an `onTap` is two nodes in the same way: I05's
+  `bad-unnamed-stop`, in its widget and Android tests. Walking with TalkBack's
+  next and previous keys in the I05 probe (p02) never stopped on the unnamed
+  node, and the name was read without "Actions available", so on Android
+  nobody is told of the actions. Workaround: a `ListTile` with no `onTap`, or
+  a `Row`, inside the `Semantics`.
 - Upstream issue: not searched yet (D25).
 
 ## FL-812
@@ -14286,5 +14301,51 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-920
+
+**A `Dismissible` names nothing it does: on Android and iOS its node has two scroll actions, one of which dismisses the item; on the web it has nothing.**
+
+- Status: Confirmed, Flutter 3.47.5: I05's `bad-swipe-only` in the widget
+  tests, as Android and as iOS, and in the web and Android tests, each written
+  to fail when Flutter names the action or stops dismissing on a scroll; and
+  the I05 probe (`docs/evidence/probes/i05/`). On an iOS simulator: not run.
+- WCAG: 2.1.1 Keyboard; 2.5.1 Pointer Gestures; 2.5.7 Dragging Movements.
+- What happens: a `Dismissible` has no control, no key, no hint and no custom
+  action, and its documentation does not say that one is needed. It is built
+  on a `GestureDetector`, which gives a widget that is dragged semantic scroll
+  actions, here left and right, or up and down with
+  `DismissDirection.vertical`. On Android they are the node's scroll forward
+  and scroll backward, with no label.
+- One of them is enough to dismiss the item. Source read: a semantic scroll
+  drags by 80% of the width (`RenderSemanticsGestureHandler.scrollFactor`,
+  `rendering/proxy_box.dart`), and an item is dismissed past 40%
+  (`_kDismissThreshold`, `widgets/dismissible.dart`).
+- Effect with TalkBack on Android 17 (`android-talkback.md`): it reads the
+  item exactly as one that cannot be swiped, with no "Actions available", and
+  its menu has no "Actions". But its gesture for scrolling a list, one finger
+  right and then left, made while its focus is on the item, dismisses the
+  item. Nothing says so beforehand. TalkBack's focus then goes to the first
+  control on the screen, as it does when a button removes the item.
+- On iOS, by source only: the engine performs the same two actions from
+  `accessibilityScroll`, which VoiceOver calls for a swipe with three fingers.
+  Whether that dismisses the item was not measured.
+- On the web neither action is in the page, in Chromium or WebKit: there is
+  nothing to hear and nothing to press.
+- Both actions are there also where only one way dismisses
+  (`direction: DismissDirection.endToStart`); the other does nothing. With
+  `DismissDirection.none` there are none. With a threshold over 0.8 in
+  `dismissThresholds` they are there and do nothing.
+- Workaround, in the SDK: a visible button for what the swipe does, in the
+  item, and on Android and iOS
+  `Semantics(container: true, customSemanticsActions:)` round the
+  `Dismissible`, as I05's `good-material`. Round it and not inside it: inside,
+  the scroll actions stay on an outer node with no name. The scroll actions
+  are not taken away by this. What limits the damage is `confirmDismiss`: the
+  good examples make a change that the same gesture takes back, and keep the
+  item.
+- Not a workaround: `Semantics(onDismiss:)`, which a `SnackBar` adds to its own
+  `Dismissible`. It was not tried here.
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

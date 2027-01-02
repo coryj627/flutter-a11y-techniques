@@ -1,0 +1,124 @@
+// I05 probe (kept as docs/evidence/probes/i05/i05_probe_test.dart.txt): each
+// fixture's semantics tree as Android and as iOS, and what each action of the
+// row's nodes does when it is performed through the semantics owner.
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_a11y_techniques/probe.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+SemanticsNode root(WidgetTester t) =>
+    t.binding.rootPipelineOwner.semanticsOwner?.rootSemanticsNode ??
+    t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!;
+
+List<(int, SemanticsNode)> all(WidgetTester t) {
+  final out = <(int, SemanticsNode)>[];
+  void visit(SemanticsNode n, int depth) {
+    out.add((depth, n));
+    if (n.mergeAllDescendantsIntoThisNode) return;
+    for (final c in n.debugListChildrenInOrder(
+      DebugSemanticsDumpOrder.traversalOrder,
+    )) {
+      visit(c, depth + 1);
+    }
+  }
+
+  visit(root(t), 0);
+  return out;
+}
+
+String describe(SemanticsNode n) {
+  final d = n.getSemanticsData();
+  final actions = [
+    for (final a in SemanticsAction.values)
+      if (a != SemanticsAction.customAction && d.hasAction(a)) a.name,
+    for (final id in d.customSemanticsActionIds ?? const <int>[])
+      '"${CustomSemanticsAction.getAction(id)?.label}"',
+  ];
+  return '"${d.label.replaceAll('\n', '\\n')}"'
+      '${d.tooltip.isEmpty ? '' : ' tooltip="${d.tooltip}"'}'
+      ' ${d.flagsCollection.toStrings()} $actions';
+}
+
+String line(WidgetTester t, String part) =>
+    t.widget<Text>(find.textContaining(part)).data!;
+
+Future<void> open(WidgetTester tester, String id) async {
+  await tester.pumpWidget(const SizedBox());
+  await tester.pumpWidget(MaterialApp(home: Fixture(key: UniqueKey(), id: id)));
+  await tester.pumpAndSettle();
+}
+
+String state(WidgetTester t, String id) {
+  final s = t.state<FixtureState>(find.byType(Fixture));
+  return 'status="${s.status}" order=${s.order}';
+}
+
+void main() {
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    for (final id in fixtures.keys) {
+      testWidgets('$id ${platform.name}', (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        tester.view.physicalSize = const Size(500, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final handle = tester.ensureSemantics();
+        await open(tester, id);
+        debugPrint('==== $id ${platform.name}: ${fixtures[id]!.$1}');
+        for (final (depth, n) in all(tester)) {
+          final d = n.getSemanticsData();
+          if (d.label.isNotEmpty || d.tooltip.isNotEmpty || d.actions != 0) {
+            debugPrint('${'  ' * depth}${describe(n)}');
+          }
+        }
+        // Each action of each node between Before and After that is not a
+        // button's tap, on a fresh screen.
+        Iterable<SemanticsNode> rows() => all(tester).map((e) => e.$2).where(
+          (n) {
+            final d = n.getSemanticsData();
+            return d.label.startsWith('Mill path') ||
+                (d.label.isEmpty &&
+                    d.tooltip.isEmpty &&
+                    (d.actions &
+                            (SemanticsAction.scrollLeft.index |
+                                SemanticsAction.customAction.index |
+                                SemanticsAction.scrollDown.index)) !=
+                        0);
+          },
+        );
+        final count = rows().length;
+        for (var i = 0; i < count; i++) {
+          await open(tester, id);
+          final data = rows().elementAt(i).getSemanticsData();
+          for (final a in [
+            SemanticsAction.scrollLeft,
+            SemanticsAction.scrollRight,
+            SemanticsAction.scrollUp,
+            SemanticsAction.scrollDown,
+          ]) {
+            if (!data.hasAction(a)) continue;
+            await open(tester, id);
+            final n = rows().elementAt(i);
+            final name = describe(n);
+            n.owner!.performAction(n.id, a);
+            await tester.pumpAndSettle();
+            debugPrint('  ${a.name} on $name -> ${state(tester, id)}');
+          }
+          for (final cid in data.customSemanticsActionIds ?? const <int>[]) {
+            await open(tester, id);
+            final n = rows().elementAt(i);
+            n.owner!.performAction(n.id, SemanticsAction.customAction, cid);
+            await tester.pumpAndSettle();
+            debugPrint(
+              '  "${CustomSemanticsAction.getAction(cid)?.label}" on '
+              '"${data.label.replaceAll('\n', '\\n')}" -> ${state(tester, id)}',
+            );
+          }
+        }
+        handle.dispose();
+        debugDefaultTargetPlatformOverride = null;
+      });
+    }
+  }
+}

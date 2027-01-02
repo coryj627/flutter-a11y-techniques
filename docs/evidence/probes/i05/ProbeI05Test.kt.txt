@@ -1,0 +1,307 @@
+// I05 probe (throwaway, not committed as code; kept as
+// docs/evidence/probes/i05/ProbeI05Test.kt.txt). Runs against lib/probe.dart.
+//
+// tree(): the rows' nodes and their actions. actions(): each action performed
+// on "Mill path", on a fresh screen each time. talkBack(): what TalkBack says
+// of a row; the row's actions performed with TalkBack's focus on it, and where
+// its focus is afterwards. talkBackNext(): TalkBack's own "next" (Search and
+// Right on a uinput keyboard) from Before to After: does a Dismissible on the
+// way scroll, and so go? talkBackTouch(): gestures on a uinput touch screen,
+// which TalkBack gets as it gets a finger: a swipe right then left ("scroll
+// forward") and a tap with three fingers (the menu of actions).
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.app.UiAutomation
+import android.content.Intent
+import android.graphics.Rect
+import android.os.ParcelFileDescriptor
+import android.util.Log
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import android.view.accessibility.AccessibilityWindowInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private class Uinput(automation: UiAutomation, private val name: String, register: String, dumpsys: () -> String) : AutoCloseable {
+    private val fds: Array<ParcelFileDescriptor> = automation.executeShellCommandRw("uinput -")
+    private val stdin = ParcelFileDescriptor.AutoCloseOutputStream(fds[1])
+
+    init {
+        send(register)
+        val end = System.currentTimeMillis() + 10_000
+        while (!dumpsys().contains(name)) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$name was not registered")
+            Thread.sleep(200)
+        }
+        Thread.sleep(1_500)
+    }
+
+    fun send(json: String) {
+        stdin.write((json + "\n").toByteArray())
+        stdin.flush()
+    }
+
+    fun press(vararg keys: String) {
+        val down = keys.joinToString(",") { "\"EV_KEY\",\"$it\",1,\"EV_SYN\",\"SYN_REPORT\",0" }
+        val up = keys.reversed().joinToString(",") { "\"EV_KEY\",\"$it\",0,\"EV_SYN\",\"SYN_REPORT\",0" }
+        send("""{"id":1,"command":"inject","events":[$down,$up]}""")
+    }
+
+    private fun inject(events: List<String>) = send("""{"id":1,"command":"inject","events":[${events.joinToString(",")},"EV_SYN","SYN_REPORT",0]}""")
+    private fun wait(ms: Int) = send("""{"id":1,"command":"delay","duration":$ms}""")
+
+    /** Fingers down at [starts], all moved by each of [moves] in turn, then up. */
+    fun touch(starts: List<Pair<Int, Int>>, moves: List<Pair<Int, Int>>, stepMs: Int) {
+        val ev = mutableListOf<String>()
+        fun a(code: String, v: Int) { ev += listOf("\"EV_ABS\"", "\"$code\"", "$v") }
+        starts.forEachIndexed { i, (x, y) -> a("ABS_MT_SLOT", i); a("ABS_MT_TRACKING_ID", i + 1); a("ABS_MT_POSITION_X", x); a("ABS_MT_POSITION_Y", y) }
+        ev += listOf("\"EV_KEY\"", "\"BTN_TOUCH\"", "1")
+        inject(ev); wait(stepMs)
+        for ((dx, dy) in moves) {
+            ev.clear()
+            starts.forEachIndexed { i, (x, y) -> a("ABS_MT_SLOT", i); a("ABS_MT_POSITION_X", x + dx); a("ABS_MT_POSITION_Y", y + dy) }
+            inject(ev); wait(stepMs)
+        }
+        ev.clear()
+        starts.indices.forEach { i -> a("ABS_MT_SLOT", i); a("ABS_MT_TRACKING_ID", -1) }
+        ev += listOf("\"EV_KEY\"", "\"BTN_TOUCH\"", "0")
+        inject(ev)
+    }
+
+    override fun close() {
+        stdin.close()
+        ParcelFileDescriptor.AutoCloseInputStream(fds[0]).use { it.readBytes() }
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+class ProbeI05Test : TechniqueTest("I05") {
+    private val tag = "I05PROBE"
+    private val ids = (1..22).map { "p%02d".format(it) }
+    private fun log(s: String) = Log.i(tag, s.replace("\n", "\\n"))
+
+    private fun keyboard() = Uinput(automation, "I05 test keyboard",
+        """{"id":1,"command":"register","name":"I05 test keyboard","vid":4660,"pid":22146,"bus":"usb",""" +
+            """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_SYN"]},""" +
+            """{"type":"UI_SET_KEYBIT","data":["KEY_TAB","KEY_ENTER","KEY_LEFTMETA","KEY_RIGHT","KEY_LEFT"]}]}""",
+        { device.executeShellCommand("dumpsys input") })
+
+    private fun touchScreen(): Uinput {
+        val w = device.displayWidth - 1
+        val h = device.displayHeight - 1
+        fun abs(code: String, max: Int) = """{"code":"$code","info":{"value":0,"minimum":0,"maximum":$max,"fuzz":0,"flat":0,"resolution":0}}"""
+        return Uinput(automation, "I05 test touch",
+            """{"id":1,"command":"register","name":"I05 test touch","vid":4661,"pid":22147,"bus":"usb",""" +
+                """"configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_ABS","EV_SYN"]},""" +
+                """{"type":"UI_SET_KEYBIT","data":["BTN_TOUCH"]},""" +
+                """{"type":"UI_SET_ABSBIT","data":["ABS_MT_SLOT","ABS_MT_TRACKING_ID","ABS_MT_POSITION_X","ABS_MT_POSITION_Y"]},""" +
+                """{"type":"UI_SET_PROPBIT","data":["INPUT_PROP_DIRECT"]}],""" +
+                """"abs_info":[${abs("ABS_MT_SLOT", 9)},${abs("ABS_MT_TRACKING_ID", 65535)},${abs("ABS_MT_POSITION_X", w)},${abs("ABS_MT_POSITION_Y", h)}]}""",
+            { device.executeShellCommand("dumpsys input") })
+    }
+
+    private fun collect(n: AccessibilityNodeInfo?, depth: Int, out: MutableList<Pair<Int, AccessibilityNodeInfo>>) {
+        if (n == null) return
+        out.add(depth to n)
+        for (i in 0 until n.childCount) collect(n.getChild(i), depth + 1, out)
+    }
+
+    private fun nodes(): List<Pair<Int, AccessibilityNodeInfo>> {
+        val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, 0, out)
+        return out
+    }
+
+    private fun label(n: AccessibilityNodeInfo) = n.name().ifEmpty { n.text?.toString().orEmpty() }
+        .ifEmpty { n.tooltipText?.toString().orEmpty() }
+
+    private fun find(what: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo {
+        val end = System.currentTimeMillis() + 8_000
+        while (System.currentTimeMillis() < end) {
+            nodes().map { it.second }.firstOrNull(what)?.let { return it }
+            Thread.sleep(250)
+        }
+        throw AssertionError("not found")
+    }
+
+    private fun row(t: String = "Mill path") = find { label(it).startsWith(t) }
+    private fun outer() = find { label(it).isEmpty() && it.actionList.any { a -> a.label != null || a == AccessibilityAction.ACTION_SCROLL_FORWARD } && it.childCount in 1..3 && it.getChild(0)?.let { c -> label(c).startsWith("Mill") } == true }
+
+    private fun launch(id: String) {
+        inst.targetContext.startActivity(Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("route", "/$id"))
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$id-focus" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        device.waitForIdle()
+        Thread.sleep(1_200)
+    }
+
+    private fun line(id: String, suffix: String) = nodes().map { it.second }.lastOrNull { it.viewIdResourceName == "$id-$suffix" }?.let { label(it) } ?: "?"
+    private fun state(id: String) = "status=\"${line(id, "status")}\" ${line(id, "order")}"
+
+    private fun describe(n: AccessibilityNodeInfo): String {
+        val r = Rect().also { n.getBoundsInScreen(it) }
+        val names = mapOf(16 to "CLICK", 64 to "A11Y_FOCUS", 128 to "CLEAR_A11Y_FOCUS", 4096 to "SCROLL_FORWARD", 8192 to "SCROLL_BACKWARD", 1 to "FOCUS")
+        val actions = n.actionList.joinToString(",") { a -> a.label?.let { "${names[a.id] ?: a.id}=\"$it\"" } ?: names[a.id] ?: a.id.toString() }
+        return "\"${label(n)}\" ${n.type().removePrefix("android.")} id=${n.viewIdResourceName ?: "-"} scrollable=${n.isScrollable} focusable=${n.isFocusable} important=${n.isImportantForAccessibility} ${r.toShortString()} [$actions]"
+    }
+
+    @Test
+    fun tree() {
+        for (id in ids) {
+            launch(id)
+            log("==== $id")
+            for ((d, n) in nodes()) if (label(n).isNotEmpty() || n.actionList.any { it.label != null || it == AccessibilityAction.ACTION_SCROLL_FORWARD }) {
+                log("$id ${"  ".repeat(d)}${describe(n)}")
+            }
+        }
+    }
+
+    @Test
+    fun actions() {
+        for (id in ids) {
+            launch(id)
+            for (which in listOf("row", "outer")) {
+                val n = if (which == "row") row() else try { outer() } catch (e: AssertionError) { continue }
+                val list = n.actionList.filter { it.label != null || it.id == 4096 || it.id == 8192 }
+                    .filter { it.label != "open" }.map { it.id to (it.label ?: if (it.id == 4096) "SCROLL_FORWARD" else "SCROLL_BACKWARD") }
+                for ((a, name) in list) {
+                    launch(id)
+                    val ok = (if (which == "row") row() else outer()).performAction(a)
+                    Thread.sleep(1_800)
+                    log("$id $which action $name returned $ok: ${state(id)}")
+                }
+            }
+        }
+    }
+
+    private fun a11yFocused(): String = nodes().map { it.second }.firstOrNull { it.isAccessibilityFocused }
+        ?.let { label(it).ifEmpty { "(no name) ${it.type()}" } } ?: "(none)"
+
+    private fun step(marker: String, millis: Long = 6_000, action: () -> Unit) {
+        Log.i(talkBackTag, "FOCUS i05-$marker")
+        try { action() } catch (e: AssertionError) { log("TB $marker: ${e.message}") }
+        Thread.sleep(millis)
+        log("TB $marker: TalkBack's focus on \"${a11yFocused()}\"")
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        launch("p01"); Thread.sleep(10_000)
+        for (id in listOf("p01", "p02", "p04", "p07", "p08", "p13", "p15", "p16", "p10", "p12", "p22")) {
+            launch(id)
+            Thread.sleep(6_000)
+            step("$id-row") { talkBackFocus("row") { row() } }
+            if (id in listOf("p02", "p07", "p22")) step("$id-outer") { talkBackFocus("outer") { outer() } }
+            Log.i(talkBackTag, "END $id")
+        }
+        // Each action with TalkBack's focus on the row; the control is a click
+        // on the button that does the same.
+        for ((id, what) in listOf("p04" to "4096", "p04" to "8192", "p08" to "4096", "p08" to "Save", "p08" to "Remove", "p01" to "Save",
+            "p01" to "Remove", "p09" to "4096", "p01" to "button Save Mill path", "p01" to "button Remove Mill path")) {
+            launch(id)
+            Thread.sleep(6_000)
+            val m = "$id-do-${what.replace(' ', '-')}"
+            val button = what.startsWith("button ")
+            step("$m-on") { talkBackFocus("row") { if (button) find { label(it) == what.removePrefix("button ") } else row() } }
+            step(m, 8_000) {
+                val ok = if (button) find { label(it) == what.removePrefix("button ") }.performAction(16)
+                else row().let { n -> n.performAction(what.toIntOrNull() ?: n.actionList.first { it.label == what }.id) }
+                log("$m returned $ok")
+            }
+            log("TB $m: ${state(id)}")
+            Log.i(talkBackTag, "END $m")
+        }
+    }
+
+    @Test
+    fun talkBackNext() {
+        assumeTalkBack()
+        keyboard().use { k ->
+            for (id in listOf("p04", "p08", "p07", "p02", "p01", "p16", "p13")) {
+                launch(id)
+                Thread.sleep(6_000)
+                step("$id-next-0", 3_000) { talkBackFocus("before") { find { label(it) == "Before $id" } } }
+                for (i in 1..14) {
+                    step("$id-next-$i", 3_500) { k.press("KEY_LEFTMETA", "KEY_RIGHT") }
+                    if (a11yFocused() == "After $id") break
+                }
+                log("TB $id next: ${state(id)}")
+                // And back again.
+                for (i in 1..5) step("$id-prev-$i", 3_000) { k.press("KEY_LEFTMETA", "KEY_LEFT") }
+                log("TB $id prev: ${state(id)}")
+                Log.i(talkBackTag, "END $id")
+            }
+        }
+    }
+
+    /** Tab with TalkBack on, through buttons that are out of the tree (p12) and, the control, in it (p11). */
+    @Test
+    fun talkBackTab() {
+        assumeTalkBack()
+        keyboard().use { k ->
+            for (id in listOf("p11", "p12")) {
+                launch(id)
+                Thread.sleep(6_000)
+                for (i in 1..9) {
+                    step("$id-tab-$i", 3_500) { k.press("KEY_TAB") }
+                    log("TB $id Tab $i: Flutter's ${line(id, "focus")}")
+                }
+                Log.i(talkBackTag, "END $id")
+            }
+            // An action whose label changes, performed twice with TalkBack's focus on the row.
+            launch("p21")
+            Thread.sleep(6_000)
+            step("p21-on") { talkBackFocus("row") { row() } }
+            for (i in 1..2) step("p21-action-$i", 6_000) {
+                row().let { n -> log("p21 $i has ${n.actionList.mapNotNull { it.label }}"); n.performAction(n.actionList.first { it.label != null }.id) }
+            }
+            log("p21 after: ${row().actionList.mapNotNull { it.label }} ${state("p21")}")
+            step("p21-scroll", 6_000) { row().performAction(4096) }
+            log("p21 after the scroll: ${state("p21")}")
+            Log.i(talkBackTag, "END p21")
+        }
+    }
+
+    @Test
+    fun talkBackTouch() {
+        assumeTalkBack()
+        val w = device.displayWidth
+        val y = device.displayHeight * 3 / 5
+        touchScreen().use { t ->
+            fun line(from: Int, to: Int) = (1..8).map { from + (to - from) * it / 8 }
+            val right = { t.touch(listOf(w / 4 to y), line(0, w / 2).map { it to 0 }, 12) }
+            val rightLeft = { t.touch(listOf(w / 4 to y), (line(0, w / 2) + line(w / 2, 0)).map { it to 0 }, 12) }
+            val leftRight = { t.touch(listOf(3 * w / 4 to y), (line(0, -w / 2) + line(-w / 2, 0)).map { it to 0 }, 12) }
+            val threeTap = { t.touch(listOf(w / 4 to y, w / 2 to y, 3 * w / 4 to y), emptyList(), 60) }
+            val doubleTap = { t.touch(listOf(w / 2 to y), emptyList(), 40); Thread.sleep(90); t.touch(listOf(w / 2 to y), emptyList(), 40) }
+            // The control: one swipe to the right is "next".
+            launch("p04"); Thread.sleep(8_000)
+            step("touch-control-0", 4_000) { talkBackFocus("row") { row("Lake loop") } }
+            step("touch-control-right", 5_000) { right() }
+            for ((id, gesture) in listOf("p04" to "rightLeft", "p04" to "leftRight", "p08" to "rightLeft", "p16" to "rightLeft", "p13" to "rightLeft")) {
+                launch(id); Thread.sleep(6_000)
+                step("touch-$id-$gesture-0", 5_000) { talkBackFocus("row") { row() } }
+                step("touch-$id-$gesture", 7_000) { if (gesture == "rightLeft") rightLeft() else leftRight() }
+                log("TB touch $id $gesture: ${state(id)}")
+            }
+            for (id in listOf("p08", "p04", "p01")) {
+                launch(id); Thread.sleep(6_000)
+                step("touch-$id-menu-0", 6_000) { talkBackFocus("row") { row() } }
+                step("touch-$id-menu", 6_000) { threeTap() }
+                log("touch $id menu shows: " + automation.windows.flatMap { win ->
+                    val out = mutableListOf<Pair<Int, AccessibilityNodeInfo>>(); collect(win.root, 0, out)
+                    out.map { it.second }.filter { it.packageName?.contains("talkback") == true }.map { label(it) }.filter { it.isNotEmpty() }
+                }.joinToString(" | "))
+                for (i in 1..4) step("touch-$id-menu-next$i", 3_500) { right() }
+                device.pressBack(); Thread.sleep(1_500)
+            }
+            Log.i(talkBackTag, "END touch")
+        }
+    }
+}
