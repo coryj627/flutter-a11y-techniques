@@ -32,8 +32,9 @@ These are proposals: the owner confirms them.
 
 **The keyboard is not the reason.** No button of a closed `MenuBar` takes
 keyboard focus ([FL-945](../flutter-limitations.md#fl-945)), so a bar used as it comes fails 2.1.1. There is a way
-in through documented parts of the framework: a key in the `ShortcutRegistry`
-that opens the first menu through its `SubmenuButton.controller`. It works in
+in through documented parts of the framework: a key in a `CallbackShortcuts`
+round the page that opens the first menu through its
+`SubmenuButton.controller`. It works in
 Chromium, in WebKit (the probe) and on Android, and in the widget tests as
 iOS. What is left has no workaround through the widgets' parameters:
 
@@ -131,11 +132,13 @@ Flutter references for the mechanisms:
 [CheckboxMenuButton](https://api.flutter.dev/flutter/material/CheckboxMenuButton-class.html),
 [RadioMenuButton](https://api.flutter.dev/flutter/material/RadioMenuButton-class.html),
 [MenuAcceleratorLabel](https://api.flutter.dev/flutter/material/MenuAcceleratorLabel-class.html),
+[CallbackShortcuts](https://api.flutter.dev/flutter/widgets/CallbackShortcuts-class.html),
+[ShortcutRegistrar](https://api.flutter.dev/flutter/widgets/ShortcutRegistrar-class.html),
 [ShortcutRegistry](https://api.flutter.dev/flutter/widgets/ShortcutRegistry-class.html).
 
 ## 5. Examples
 
-One plan of a garden: a bar named "Plan menus" with File (New; Export, a menu
+Each example is a button that opens a page, one plan of a garden: a bar named "Plan menus" with File (New; Export, a menu
 of PDF and Plain text; Print; Close, disabled) and View (Grid, a checkbox
 item; Small and Large, radio items), a line that says what was last chosen,
 and a button, Share.
@@ -144,8 +147,8 @@ and a button, Share.
 
 | Slug | What it shows | Mechanism | Reqs |
 | --- | --- | --- | --- |
-| `good-shortcut` | F10 opens File with keyboard focus on it, and closes the bar again; a line of text says so | `ShortcutRegistry.addAll` while this screen is the one on top, a `PopScope` that lets go of it on the way out, `SubmenuButton.controller`, `MenuBar.controller` to close; a name from `Semantics(label:)`; a focus line from a `MenuButtonTheme` ([FL-430](../flutter-limitations.md#fl-430)) | R1 (the name), R3 (the state), R4, R5, R6, R8 and R9 in part |
-| `good-accelerators` | The same, and Alt with a letter on Windows and Linux | `MenuAcceleratorLabel` for every label, and F10 | the same |
+| `good-shortcut` | F10 opens File with keyboard focus on it, and closes the bar again; a line of text says so | `CallbackShortcuts` round the page, a `FocusScope` with `autofocus` in it, `SubmenuButton.controller`, `MenuBar.controller` to close; a name from `Semantics(label:)`; a focus line from a `MenuButtonTheme` ([FL-430](../flutter-limitations.md#fl-430)) | R1 (the name), R3 (the state), R4, R5, R6, R8 and R9 in part |
+| `good-accelerators` | The same, and Alt with a letter on Windows and Linux | `MenuAcceleratorLabel` for every label, a `ShortcutRegistrar` round the page ([FL-953](../flutter-limitations.md#fl-953)), and F10 | the same |
 
 They are good in that they fill the gap that has a documented filling. On every
 platform they fall short where section 4 says "no".
@@ -157,7 +160,8 @@ platform they fall short where section 4 says "no".
 | `bad-no-shortcut` | No key opens the bar. This is what `MenuBar` does by default | 2.1.1 |
 | `bad-accelerators-only` | Alt and a letter are the only keys. Flutter turns them off on iOS and macOS, and on Android they never match ([FL-952](../flutter-limitations.md#fl-952)) | 2.1.1 on Android and iOS, and on the web in a browser on a Mac; none in a browser on Linux |
 
-Each differs from its good twin in the F10 key and the line that names it, and
+Each differs from its good twin in the F10 key, what is round the page to hear
+it, and the line that names it, and
 in nothing else: the tree of the bar is the same, which every layer asserts, and
 so is the line that shows keyboard focus.
 
@@ -180,9 +184,9 @@ so is the line that shows keyboard focus.
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | As Android, iOS, macOS and Linux: the guidelines in light and dark, closed and with each menu open (but for the disabled Close's contrast, [FL-009](../flutter-limitations.md#fl-009)); at 200% text on 320 by 640 nothing overflows and every item can be tapped; the whole bar's tree; Tab past the closed bar both ways; F10, also before anything has focus, behind a dialog, and after the screen is gone; Alt and a letter, as Android with no character, as the emulator sends it; every key of R8 to R10; the tap action, a tap outside, Back. What focus draws on File, every item and Share, in pixels, 3:1 or more, light and dark. `MenuBar` by itself, under Material 3 and Material 2: the focus tint ([FL-430](../flutter-limitations.md#fl-430)), [FL-945](../flutter-limitations.md#fl-945), [FL-946](../flutter-limitations.md#fl-946), [FL-947](../flutter-limitations.md#fl-947), [FL-950](../flutter-limitations.md#fl-950) |
-| L3 web (Chromium) | The same, with the browser reporting a Mac and reporting Linux for the way in. No `menubar`, `menu` or `menuitem` role and no `aria-haspopup`, so that the test fails when Flutter gives them. A click with no pointer, as a screen reader makes. Browser Back |
-| L3 Android | Class, name, state and click action of every part; Tab, F10; that Alt held and a letter does nothing (written to fail when it does); the keys; both Backs |
+| L1 widget tests | As Android, iOS, macOS and Linux: the guidelines in light and dark, closed and with each menu open (but for the disabled Close's contrast, [FL-009](../flutter-limitations.md#fl-009)); at 200% text on 320 by 640 nothing overflows and every item can be tapped; the whole bar's tree; two rounds of Tab and of Shift+Tab past the closed bar, and rounds of both in the open bar and in a menu; F10, also before anything has focus, after focus was given up, held, behind a dialog, behind a dialog of an outer `Navigator`, with a second page on top (push, Back, `pushReplacement`), with both pages in an `IndexedStack`, and after the page is gone; Alt and F or V in the same places; Alt and a letter, as Android with no character, as the emulator sends it; every key of R8 to R10; the tap action, a tap outside, Back. What focus draws on the button that opens the page, Back, File, every item and Share, in pixels, 3:1 or more, light and dark. `MenuBar` by itself, under Material 3 and Material 2: the focus tint ([FL-430](../flutter-limitations.md#fl-430)), [FL-945](../flutter-limitations.md#fl-945), [FL-946](../flutter-limitations.md#fl-946), [FL-947](../flutter-limitations.md#fl-947), [FL-950](../flutter-limitations.md#fl-950). `MenuAcceleratorLabel` with and without a registrar of the page's own ([FL-953](../flutter-limitations.md#fl-953)) |
+| L3 web (Chromium) | The same, with the browser reporting a Mac and reporting Linux for the way in. No `menubar`, `menu` or `menuitem` role and no `aria-haspopup`, so that the test fails when Flutter gives them. Which keys the page takes from the browser. A click with no pointer, as a screen reader makes. Browser Back |
+| L3 Android | Class, name, state and click action of every part; rounds of Tab and Shift+Tab, every stop in order; F10, and F10 held; that Alt held and a letter does nothing (written to fail when it does); the keys; both Backs |
 | L3 iOS | **Written, never compiled or run.** The tree, F10, the arrow keys, Escape, and that no key opens the bad examples |
 | L4 TalkBack | The bar, its buttons before and after the click action, and every item, as whole utterances. The bad examples' defect is of the keyboard and is not heard |
 | L4 VoiceOver iOS | **Written, never run.** File, File once opened, and its items |
@@ -231,10 +235,30 @@ Mine as the builder, 2027-01-02, for the principal and the owner to confirm:
 - F10, because it is the key that Windows and Linux programs use for their
   menu bar. The APG names Shift+F10 and Alt+F10 in an example only, and leaves
   the key open.
-- The entry in the registry is held only while the screen is the one on top.
-  Without that, F10 opened the menus behind a dialog and took focus, and a
-  second screen with the same key failed the registry's debug check, going
-  there and coming back.
+- On the web F10 and Alt+F are then not Chrome's, whose they are on Windows and
+  Linux ([Google's list of Chrome shortcuts](https://support.google.com/chrome/answer/157179)).
+  No real browser there was tried: what was read is that the page takes the
+  key. F2 was measured as a key that leaves both alone. F10 is kept because it
+  is the key of menu bars.
+- **How far the key reaches.** Five ways were measured
+  ([the probe, round 5](../evidence/probes/c15/README.md)):
+
+  | Way | Key on a page just opened | After focus is given up | Behind a dialog, a second page, a hidden tab | Tab out to the browser |
+  | --- | --- | --- | --- | --- |
+  | The app's `ShortcutRegistry` (the first version) | works | works | **opens the covered bar; two pages fail a debug check** | yes |
+  | `CallbackShortcuts` round the page, nothing more | **dead until Tab** | **dead until Tab** | nothing | yes |
+  | and `Focus(autofocus, skipTraversal)` | works | **dead until Tab** | nothing | not measured |
+  | and `FocusScope(autofocus)` | works | works | nothing | **no** |
+  | and `FocusScope(autofocus)` with the route's `traversalEdgeBehavior` | works | works | nothing | yes |
+
+  The last is used. The first needed bookkeeping of the route's state, and that
+  still missed a dialog of an outer `Navigator` and tabs that stay built, and
+  after another change to the route F10 was dead until something drew. What
+  the last does not serve: a key pressed with focus outside the page, and, in
+  an `IndexedStack` of such pages, the time from a change of tab to the next
+  Tab.
+- The example opens a page of its own, because what hears the key has to be
+  round the page's `Scaffold`, and the app's example screen has its own.
 - Statuses: limitation on all three platforms (section 2).
 
 ## 9. Custom solutions
@@ -245,5 +269,5 @@ is the app's own, and the owner decides:
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-shortcut` | One key: F10, registered with `ShortcutRegistry.addAll` while the screen is the one on top and let go of by a `PopScope` on the way out, calls `SubmenuButton.controller`'s `open()`. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](../flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
-| `good-accelerators` | The same key; `MenuAcceleratorLabel`, a documented widget, for every label | `MenuBar` | The same, and accelerators do nothing on iOS, macOS and Android | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
+| `good-shortcut` | One key: `CallbackShortcuts` round the page has F10 call `SubmenuButton.controller`'s `open()`; a `FocusScope` of the page's own puts focus in the page, and takes its `traversalEdgeBehavior` from the route's. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](../flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
+| `good-accelerators` | The same; `MenuAcceleratorLabel`, a documented widget, for every label, and a `ShortcutRegistrar` round the page | `MenuBar` | The same; accelerators do nothing on iOS, macOS and Android, and reach covered bars ([FL-953](../flutter-limitations.md#fl-953)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |

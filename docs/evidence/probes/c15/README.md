@@ -53,5 +53,27 @@ How each platform was looked at, and the raw output:
   - Round 4 (`-round4`): which Android view has input focus, with TalkBack off
     and on. F10 was lost where the window was in touch mode and no view had
     focus, in both, and worked everywhere else. TalkBack was not the cause.
+- **Round 5** (2027-01-02, after the first review): how far F10 and the Alt
+  letters reach. Seven ways to put F10 on a page, in widget tests as Linux and
+  Android: `probe3_test.dart.txt`, output `widget-test-round5.txt`. In each
+  line, `menus[New]` is an open menu, and `(hidden)` one behind something. The
+  names: `bare`, `focus`, `focusSkip`, `scopeClosed`, `scopeParent` and
+  `scopeRoute` are `CallbackShortcuts` with nothing more, with a `Focus`, with
+  one that Tab skips, and with a `FocusScope` whose edge is the default,
+  `parentScope`, or the route's; `appRegistry` is the app's
+  `ShortcutRegistry`, with nothing that lets go of the key. Two of its tests
+  end as failed: that is the registry's debug check.
+  The example's first version, which did let go of it by the route's state,
+  under a dialog of an outer `Navigator` and in two tabs:
+  `probe3-first-version_test.dart.txt`, the last lines of the same output.
+  On the web (`probe-round5.dart.txt`, `c15_probe5.spec.js.txt`, output
+  `web-round5.txt`; Chromium and WebKit): F2 as the key, and whether a press of
+  Tab is left to the browser. `closed` is the default scope: it never is.
+  `f2` (the route's edge) is as `plaintop` (no scope). `nested` and `plain`,
+  a page in a `Navigator` inside the app's with and without the scope, are
+  alike too, and in both Shift+Tab is never left to the browser: that is
+  Flutter's, and not of the menu bar.
+  A `FocusScope` with `parentScope` was the example for one build: in Chromium
+  it took every Tab.
 
 Not covered: iOS, and any screen reader on the web.

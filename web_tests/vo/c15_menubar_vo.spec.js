@@ -24,7 +24,10 @@ for (const slug of ALL) {
     test.setTimeout(4 * 60 * 1000);
     const log = begin(browserName, slug);
     const control = (part) => byId(page, `c15-${slug}-${part}`);
-    await openExample(page, 'C15', slug, control('status'), { settle: 600 });
+    await openExample(page, 'C15', slug, control('open'), { settle: 600 });
+    await control('open').click();
+    await control('status').waitFor();
+    await page.waitForTimeout(600);
     await activateBrowser(browserName);
     await page.bringToFront();
     const press = (key) => () => page.keyboard.press(key);

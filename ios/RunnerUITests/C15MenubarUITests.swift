@@ -36,12 +36,16 @@ final class C15MenubarUITests: XCTestCase, TechniqueUITest {
 
   private func control(_ slug: String, _ part: String) -> XCUIElement { element("c15-\(slug)-\(part)") }
 
+  /// Opens the example and, with its button, the page that has the bar.
   private func open(_ slug: String, warm: Bool = false) {
     if warm {
-      openWarmedUp(slug, waitingFor: control(slug, "status"), shift: false)
+      openWarmedUp(slug, waitingFor: control(slug, "open"), shift: false)
     } else {
-      open(slug, waitingFor: control(slug, "status"))
+      open(slug, waitingFor: control(slug, "open"), settle: 500_000)
     }
+    control(slug, "open").tap()
+    XCTAssertTrue(control(slug, "status").waitForExistence(timeout: 10), "\(slug): the page opened")
+    usleep(700_000)
   }
 
   private func press(_ keys: String...) {

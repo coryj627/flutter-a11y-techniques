@@ -34,9 +34,6 @@ private const val MENU_ITEM = "android.view.MenuItem"
 private val GOOD = listOf("good-shortcut", "good-accelerators")
 private val ALL = GOOD + listOf("bad-no-shortcut", "bad-accelerators-only")
 
-// The technique's own screen, by its title in the app bar.
-private const val TECHNIQUE_SCREEN = "Menubar"
-
 // How long the walk listens after a step.
 private const val STEP_MILLIS = 5_000L
 
@@ -45,14 +42,18 @@ class C15MenubarTest : TechniqueTest("C15") {
     private fun id(slug: String, part: String) = "c15-$slug-$part"
 
     /**
-     * Opens [slug] out of touch mode. In touch mode Flutter's view can be
+     * Opens the example [slug], and with its button the page that has the
+     * bar, out of touch mode. In touch mode Flutter's view can be
      * without input focus, and then no key but Tab gets to the app
      * (docs/evidence/probes/c15/android-tree-round4.txt).
      */
     private fun open(slug: String) {
         inst.setInTouchMode(false)
-        openExample(slug, By.res(id(slug, "status")))
-        revealed(id(slug, "file"))
+        openExample(slug, By.res(id(slug, "open")))
+        revealed(id(slug, "open"))
+        click(slug, "open")
+        expect(slug, "the page opens", "none []")
+        settled(slug)
     }
 
     private fun nodesOf(root: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> {
@@ -68,7 +69,7 @@ class C15MenubarTest : TechniqueTest("C15") {
 
     /**
      * One read of the app's window: every node of the first window that
-     * holds a node of this example, or the technique's own screen. Fails
+     * holds a node of this example. Fails
      * after five seconds when none does, so that a read that found nothing
      * never passes for a menu that is closed.
      */
@@ -77,7 +78,7 @@ class C15MenubarTest : TechniqueTest("C15") {
         while (true) {
             for (root in listOfNotNull(automation.rootInActiveWindow) + automation.windows.mapNotNull { it.root }) {
                 val nodes = nodesOf(root)
-                if (nodes.any { it.viewIdResourceName?.startsWith(id(slug, "")) == true || it.name() == TECHNIQUE_SCREEN }) return nodes
+                if (nodes.any { it.viewIdResourceName?.startsWith(id(slug, "")) == true }) return nodes
             }
             if (System.currentTimeMillis() > end) throw AssertionError("no window holds the example $slug")
             Thread.sleep(250)
@@ -91,12 +92,13 @@ class C15MenubarTest : TechniqueTest("C15") {
      * What one read of the screen shows: the control with keyboard focus
      * ("back", a part of the example, "none", or both of two found in the
      * middle of a move) and the open menus, by an item of each; or
-     * "technique" once the example is gone.
+     * "example" while the screen with the button that opens the page is
+     * shown.
      */
     private fun state(slug: String): String {
         val nodes = screen(slug)
         val here = parts(nodes, slug)
-        if (here.isEmpty()) return "technique"
+        if ("open" in here) return "example"
         val focus = nodes.filter { it.isFocused && (it.viewIdResourceName != null || it.name().isNotEmpty()) }
             .map { if (it.name() == "Back") "back" else parts(listOf(it), slug).firstOrNull() ?: it.name() }
         val menus = listOf("file" to "new", "export" to "pdf", "view" to "grid").filter { it.second in here }.map { it.first }
@@ -122,23 +124,50 @@ class C15MenubarTest : TechniqueTest("C15") {
         assertEquals("$slug: last command", command, last())
     }
 
+    /** What is on the screen once two reads in a row, a third of a second apart, agree. */
+    private fun settled(slug: String): String {
+        var now = state(slug)
+        for (read in 0 until 15) {
+            Thread.sleep(300)
+            val again = state(slug)
+            if (again == now && read > 0) return now
+            now = again
+        }
+        throw AssertionError("$slug: focus did not settle, last $now")
+    }
+
+    /** What is on the screen after each of [count] presses of [name], a press that leaves focus nowhere included. */
+    private fun stops(slug: String, name: String, count: Int) = List(count) {
+        key(name)
+        settled(slug)
+    }
+
+    private fun send(action: Int, code: Int, meta: Int = 0, repeat: Int = 0) {
+        val now = SystemClock.uptimeMillis()
+        assertTrue("key event", automation.injectInputEvent(
+            KeyEvent(now, now, action, code, repeat, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0,
+                InputDevice.SOURCE_KEYBOARD), true))
+    }
+
+    /** Presses a key by its Android name; "ALT+F" and "SHIFT+TAB" with the other key held first. */
     private fun key(name: String) {
-        if (!name.startsWith("ALT+")) {
+        val held = name.substringBefore('+', "")
+        if (held.isEmpty()) {
             device.executeShellCommand("input keyevent KEYCODE_$name")
             Thread.sleep(300)
             return
         }
-        val down = SystemClock.uptimeMillis()
-        fun send(action: Int, code: Int, meta: Int) = assertTrue("key event", automation.injectInputEvent(
-            KeyEvent(down, SystemClock.uptimeMillis(), action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0,
-                InputDevice.SOURCE_KEYBOARD), true))
-        val alt = KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
-        val letter = KeyEvent.keyCodeFromString("KEYCODE_${name.removePrefix("ALT+")}")
-        send(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ALT_LEFT, alt)
+        val (modifier, meta) = when (held) {
+            "ALT" -> KeyEvent.KEYCODE_ALT_LEFT to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON)
+            "SHIFT" -> KeyEvent.KEYCODE_SHIFT_LEFT to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON)
+            else -> throw IllegalArgumentException(name)
+        }
+        val code = KeyEvent.keyCodeFromString("KEYCODE_${name.substringAfter('+')}")
+        send(KeyEvent.ACTION_DOWN, modifier, meta)
         Thread.sleep(300)
-        send(KeyEvent.ACTION_DOWN, letter, alt)
-        send(KeyEvent.ACTION_UP, letter, alt)
-        send(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ALT_LEFT, 0)
+        send(KeyEvent.ACTION_DOWN, code, meta)
+        send(KeyEvent.ACTION_UP, code, meta)
+        send(KeyEvent.ACTION_UP, modifier)
         Thread.sleep(300)
     }
 
@@ -171,10 +200,10 @@ class C15MenubarTest : TechniqueTest("C15") {
             key("TAB")
             Thread.sleep(500)
             val now = state(slug)
-            if (now != seen.lastOrNull() && '+' !in now) seen.add(now)
+            if (now != seen.lastOrNull() && '+' !in now && (seen.isNotEmpty() || now != "none []")) seen.add(now)
             if (now == "next []") break
         }
-        assertEquals("$slug: Tab stops up to Share", listOf("back []", "next []"), seen.filter { it != "none []" })
+        assertEquals("$slug: Tab stops up to Share", listOf("back []", "next []"), seen)
     }
 
     private fun byF10(slug: String) {
@@ -272,26 +301,30 @@ class C15MenubarTest : TechniqueTest("C15") {
         walk("bad-accelerators-only", "DPAD_DOWN" to "new [file]")
     }
 
-    // From Share, Tab goes round: Back, and Share again. The closed bar is
-    // no stop on the way in any example (FL-945).
+    // From Share, Tab goes round both ways: Back and Share, and nothing
+    // between, neither the closed bar (FL-945) nor a press that leaves focus
+    // nowhere.
     @Test
     fun tabGoesRoundPastTheClosedBar() {
-        for (slug in GOOD + listOf("bad-no-shortcut", "bad-accelerators-only")) {
+        for (slug in ALL) {
             onShare(slug)
-            val stops = mutableListOf<String>()
-            for (i in 0 until 6) {
-                key("TAB")
-                var now = state(slug)
-                for (read in 0 until 10) {
-                    Thread.sleep(300)
-                    val again = state(slug)
-                    if (again == now && read > 0) break
-                    now = again
-                }
-                stops.add(now)
-                if (now == "next []") break
+            assertEquals("$slug: Tab", listOf("back []", "next []", "back []", "next []"), stops(slug, "TAB", 4))
+            assertEquals("$slug: Shift+Tab", listOf("back []", "next []", "back []", "next []"), stops(slug, "SHIFT+TAB", 4))
+        }
+    }
+
+    // F10 held: Android repeats the key, and the menus open once.
+    @Test
+    fun f10HeldOpensTheMenusOnce() {
+        for (slug in GOOD) {
+            onShare(slug)
+            for (repeat in 0..3) {
+                send(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_F10, repeat = repeat)
+                assertEquals("$slug: down, repeat $repeat", "file [file]", settled(slug))
             }
-            assertEquals("$slug: Tab stops after Share", listOf("back []", "next []"), stops.filter { it != "none []" })
+            send(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_F10)
+            assertEquals("$slug: up", "file [file]", settled(slug))
+            walk(slug, "F10" to "next []")
         }
     }
 
@@ -342,11 +375,18 @@ class C15MenubarTest : TechniqueTest("C15") {
     fun escapeTabHomeAndEnd() {
         for (slug in GOOD) {
             byF10(slug)
-            walk(slug, "TAB" to "view [view]", "TAB" to "file [file]", "DPAD_DOWN" to "new [file]",
-                "TAB" to "export [file, export]", "TAB" to "print [file]", "TAB" to "new [file]")
-            nothing(slug, "MOVE_END", "new [file]")
-            nothing(slug, "MOVE_HOME", "new [file]")
-            walk(slug, "DPAD_DOWN" to "export [file, export]", "DPAD_RIGHT" to "pdf [file, export]", "ESCAPE" to "next []")
+            assertEquals("$slug: Tab in the bar", listOf("view [view]", "file [file]", "view [view]"), stops(slug, "TAB", 3))
+            assertEquals("$slug: Shift+Tab in the bar", listOf("file [file]", "view [view]", "file [file]"), stops(slug, "SHIFT+TAB", 3))
+            walk(slug, "DPAD_DOWN" to "new [file]")
+            assertEquals("$slug: Tab in File", listOf("export [file, export]", "print [file]", "new [file]", "export [file, export]"),
+                stops(slug, "TAB", 4))
+            assertEquals("$slug: Shift+Tab in File", listOf("new [file]", "print [file]", "export [file, export]", "new [file]"),
+                stops(slug, "SHIFT+TAB", 4))
+            // From the middle item, so that either would be seen to move.
+            walk(slug, "DPAD_DOWN" to "export [file, export]")
+            nothing(slug, "MOVE_HOME", "export [file, export]")
+            nothing(slug, "MOVE_END", "export [file, export]")
+            walk(slug, "DPAD_DOWN" to "print [file]", "DPAD_UP" to "export [file, export]", "DPAD_RIGHT" to "pdf [file, export]", "ESCAPE" to "next []")
             expectLast(slug, "none")
         }
     }
@@ -361,7 +401,7 @@ class C15MenubarTest : TechniqueTest("C15") {
                 click(slug, "file")
                 expect(slug, "a click on File", "file [file]")
                 back()
-                expect(slug, "Back", "technique")
+                expect(slug, "Back", "example")
             }
         }
     }
@@ -378,7 +418,9 @@ class C15MenubarTest : TechniqueTest("C15") {
     fun talkBackWalk() {
         assumeTalkBack()
         for (slug in ALL) {
-            openExampleInAnyWindow(slug) { it.viewIdResourceName == id(slug, "status") }
+            openExampleInAnyWindow(slug) { it.viewIdResourceName == id(slug, "open") }
+            click(slug, "open")
+            nodeInAnyWindow(id(slug, "status"))
             Thread.sleep(8_000)
             fun step(row: String, action: () -> Unit) {
                 Log.i(talkBackTag, "FOCUS c15-$slug-$row")

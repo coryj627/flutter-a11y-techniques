@@ -11,7 +11,7 @@ final c15Menubar = Technique(
       'and View. It can be reached and opened from the keyboard, the arrow '
       'keys move along the bar and in its menus, and on the web it has the '
       'menubar role and a name. Flutter\'s MenuBar takes no keyboard focus '
-      'while it is closed: the app has to register a key that opens it, '
+      'while it is closed: the page needs a key of its own that opens it, '
       'such as F10. It has no role of a menu bar, and its items are not '
       'menu items.',
   platforms: const {
@@ -71,8 +71,16 @@ final c15Menubar = Technique(
       'https://api.flutter.dev/flutter/material/SubmenuButton-class.html',
     ),
     SourceLink(
-      'Flutter API: ShortcutRegistry',
-      'https://api.flutter.dev/flutter/widgets/ShortcutRegistry-class.html',
+      'Flutter API: CallbackShortcuts',
+      'https://api.flutter.dev/flutter/widgets/CallbackShortcuts-class.html',
+    ),
+    SourceLink(
+      'Flutter API: ShortcutRegistrar',
+      'https://api.flutter.dev/flutter/widgets/ShortcutRegistrar-class.html',
+    ),
+    SourceLink(
+      'Google Chrome Help: Chrome keyboard shortcuts',
+      'https://support.google.com/chrome/answer/157179',
     ),
     SourceLink(
       'Flutter API: MenuAcceleratorLabel',

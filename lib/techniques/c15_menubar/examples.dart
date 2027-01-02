@@ -11,6 +11,10 @@ import '../../catalog/test_id.dart';
 // which leaves the screen with a menu open (FL-481). The probe that chose
 // these examples is in docs/evidence/probes/c15.
 //
+// Each example is a button that opens the plan on a page of its own, because
+// the key that opens the bar is the page's: what listens for it is round the
+// page's whole `Scaffold`, its Back button included.
+//
 // The bar holds menus only. A `MenuItemButton` in the bar itself loses
 // keyboard focus and closes the bar when an arrow key goes to it (FL-946).
 
@@ -36,7 +40,30 @@ ButtonStyle _focusLine(BuildContext context) {
 Widget _plain(String label) =>
     Text(MenuAcceleratorLabel.stripAcceleratorMarkers(label));
 
-/// A plan of a garden: its title, a menu bar named "Plan menus", a line
+/// The example: a button, `c15-<slug>-open`, that opens [page].
+class _OpenPlan extends StatelessWidget {
+  const _OpenPlan({required this.slug, required this.page});
+
+  final String slug;
+  final Widget page;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TestId(
+      'c15-$slug-open',
+      child: FilledButton(
+        style: _focusLine(context),
+        onPressed: () =>
+            Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => page)),
+        child: const Text('Open the garden plan'),
+      ),
+    ),
+  );
+}
+
+/// The page, a plan of a garden: a menu bar named "Plan menus", a line
 /// that says what was last chosen ("Last command: none"), so that people
 /// and tests can see what a key reached, and a button, Share, for the rest
 /// of the screen. [hint] is a line of text before the bar that says which
@@ -144,58 +171,121 @@ class _PlanState extends State<_Plan> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Text('Garden plan', style: Theme.of(context).textTheme.titleMedium),
-        if (widget.hint case final hint?)
-          Semantics(identifier: id('hint'), child: Text(hint)),
-        Semantics(
-          key: ValueKey<String>(id('bar')),
-          identifier: id('bar'),
-          container: true,
-          explicitChildNodes: true,
-          label: 'Plan menus',
-          child: MenuButtonTheme(
-            data: MenuButtonThemeData(style: _focusLine(context)),
-            child: _menuBar(),
+    const title = 'Garden plan';
+    return Title(
+      title: title,
+      color: Theme.of(context).colorScheme.primary,
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButtonTheme(
+            data: IconButtonThemeData(style: _focusLine(context)),
+            child: const BackButton(),
+          ),
+          title: Semantics(headingLevel: 1, child: const Text(title)),
+        ),
+        body: SafeArea(
+          // Keeps the app bar's Back out of the body's focus order once the
+          // body has scrolled (FL-422).
+          child: FocusTraversalGroup(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 8,
+                children: [
+                  if (widget.hint case final hint?)
+                    Semantics(identifier: id('hint'), child: Text(hint)),
+                  Semantics(
+                    key: ValueKey<String>(id('bar')),
+                    identifier: id('bar'),
+                    container: true,
+                    explicitChildNodes: true,
+                    label: 'Plan menus',
+                    child: MenuButtonTheme(
+                      data: MenuButtonThemeData(style: _focusLine(context)),
+                      child: _menuBar(),
+                    ),
+                  ),
+                  Semantics(
+                    key: ValueKey<String>(id('status')),
+                    identifier: id('status'),
+                    child: Text('Last command: $_last'),
+                  ),
+                  TestId(
+                    id('next'),
+                    child: TextButton(
+                      style: _focusLine(context),
+                      onPressed: () {},
+                      child: const Text('Share'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        Semantics(
-          key: ValueKey<String>(id('status')),
-          identifier: id('status'),
-          child: Text('Last command: $_last'),
-        ),
-        TestId(
-          id('next'),
-          child: TextButton(
-            style: _focusLine(context),
-            onPressed: () {},
-            child: const Text('Share'),
-          ),
-        ),
-      ],
+      ),
     );
   }
+}
+
+/// Puts keyboard focus inside [child], a whole page, as the page opens, and
+/// keeps it there when no control has it. Keys that are listened for round
+/// this widget then work from the start: without it the page's route has
+/// focus until the first Tab, and the route is outside the page's widgets.
+class _FocusInPage extends StatefulWidget {
+  const _FocusInPage({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FocusInPage> createState() => _FocusInPageState();
+}
+
+class _FocusInPageState extends State<_FocusInPage> {
+  final FocusScopeNode _page = FocusScopeNode();
+
+  /// After the last control Tab does what it does on the page's route: on the
+  /// web it goes out to the browser. A `FocusScope` would go round by itself,
+  /// and hold a keyboard user in the page.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _page.traversalEdgeBehavior = FocusScope.of(context).traversalEdgeBehavior;
+  }
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FocusScope(node: _page, autofocus: true, child: widget.child);
 }
 // #endregion
 
 // #region good-shortcut
 /// A menu bar that F10 opens. The bar's buttons take no keyboard focus
 /// while it is closed, so Tab goes past it; a key of the app's own has to
-/// open it. F10 is registered with the app's `ShortcutRegistry`, which the
-/// `MenuBar` documentation names for a menu's shortcuts, and opens the
-/// first menu with its `SubmenuButton`'s `controller`. That puts keyboard
-/// focus on File, and from there the arrow keys reach every item. F10
-/// again, or Escape, closes the menus and puts focus back where it was. A
-/// line of text says which key it is.
+/// open it. F10 opens the first menu with its `SubmenuButton`'s
+/// `controller`. That puts keyboard focus on File, and from there the arrow
+/// keys reach every item. F10 again, or Escape, closes the menus and puts
+/// focus back where it was. A line of text says which key it is.
+///
+/// `CallbackShortcuts` hears a key while keyboard focus is inside it. So it
+/// is round the whole page: F10 works wherever focus is on the page, and a
+/// dialog or another page over it, which has focus of its own, does not
+/// open the menus behind it.
 class GoodShortcut extends StatelessWidget {
   const GoodShortcut({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const _F10Plan(slug: 'good-shortcut', label: _plain);
+  Widget build(BuildContext context) => const _OpenPlan(
+    slug: 'good-shortcut',
+    page: _F10Plan(slug: 'good-shortcut', label: _plain),
+  );
 }
 
 class _F10Plan extends StatefulWidget {
@@ -211,54 +301,29 @@ class _F10Plan extends StatefulWidget {
 class _F10PlanState extends State<_F10Plan> {
   final MenuController _bar = MenuController();
   final MenuController _file = MenuController();
-  ShortcutRegistryEntry? _shortcut;
-
-  void _letGo() {
-    _shortcut?.dispose();
-    _shortcut = null;
-  }
-
-  /// Registers F10 while this screen is the one on top. A shortcut in the
-  /// registry is the whole app's, and would open the menus behind a dialog
-  /// or another screen and take keyboard focus there. The registry takes a
-  /// key only once, so this waits for the end of the frame, when a screen
-  /// that had it before has let go of it.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _letGo();
-    if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
-    final registry = ShortcutRegistry.of(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _shortcut != null) return;
-      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-      _shortcut = registry.addAll({
-        const SingleActivator(LogicalKeyboardKey.f10): VoidCallbackIntent(
-          () => _bar.isOpen ? _bar.close() : _file.open(),
-        ),
-      });
-    });
-  }
 
   @override
-  void dispose() {
-    _letGo();
-    super.dispose();
-  }
-
-  /// The `PopScope` lets go of F10 as soon as the screen is popped, and not
-  /// when it has moved out of sight, so that the screen under it can have it.
-  @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    onPopInvokedWithResult: (didPop, _) {
-      if (didPop) _letGo();
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {
+      // Without `includeRepeats: false` a key that is held opens and closes
+      // the menus in turn. The line after it takes those repeats and does
+      // nothing: in a browser they would go to the browser, which has an F10
+      // of its own.
+      const SingleActivator(
+        LogicalKeyboardKey.f10,
+        includeRepeats: false,
+      ): () =>
+          _bar.isOpen ? _bar.close() : _file.open(),
+      const SingleActivator(LogicalKeyboardKey.f10): () {},
     },
-    child: _Plan(
-      slug: widget.slug,
-      label: widget.label,
-      hint: 'Press F10 to open the menus.',
-      bar: _bar,
-      file: _file,
+    child: _FocusInPage(
+      child: _Plan(
+        slug: widget.slug,
+        label: widget.label,
+        hint: 'Press F10 to open the menus.',
+        bar: _bar,
+        file: _file,
+      ),
     ),
   );
 }
@@ -271,13 +336,23 @@ class _F10PlanState extends State<_F10Plan> {
 /// while Alt is held. On iOS and macOS Flutter turns accelerators off, and
 /// on Android the letter never matches (FL-952), so F10 is still needed
 /// (`bad-accelerators-only`).
+///
+/// The labels give their letters to the nearest `ShortcutRegistrar`. The
+/// one that every app has is round all its pages, and with it alone Alt and
+/// F opens these menus from behind a dialog (FL-953). One of the page's own
+/// keeps the letters to the page.
 class GoodAccelerators extends StatelessWidget {
   const GoodAccelerators({super.key});
 
   @override
-  Widget build(BuildContext context) => const _F10Plan(
+  Widget build(BuildContext context) => const _OpenPlan(
     slug: 'good-accelerators',
-    label: MenuAcceleratorLabel.new,
+    page: ShortcutRegistrar(
+      child: _F10Plan(
+        slug: 'good-accelerators',
+        label: MenuAcceleratorLabel.new,
+      ),
+    ),
   );
 }
 // #endregion
@@ -290,8 +365,10 @@ class BadNoShortcut extends StatelessWidget {
   const BadNoShortcut({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const _Plan(slug: 'bad-no-shortcut', label: _plain);
+  Widget build(BuildContext context) => const _OpenPlan(
+    slug: 'bad-no-shortcut',
+    page: _Plan(slug: 'bad-no-shortcut', label: _plain),
+  );
 }
 // #endregion
 
@@ -303,9 +380,16 @@ class BadAcceleratorsOnly extends StatelessWidget {
   const BadAcceleratorsOnly({super.key});
 
   @override
-  Widget build(BuildContext context) => const _Plan(
+  Widget build(BuildContext context) => const _OpenPlan(
     slug: 'bad-accelerators-only',
-    label: MenuAcceleratorLabel.new,
+    page: ShortcutRegistrar(
+      child: _FocusInPage(
+        child: _Plan(
+          slug: 'bad-accelerators-only',
+          label: MenuAcceleratorLabel.new,
+        ),
+      ),
+    ),
   );
 }
 // #endregion

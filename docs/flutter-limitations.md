@@ -367,6 +367,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-950](#fl-950) | Down on a submenu's button that is last in its menu goes into the submenu | All | Confirmed |
 | [FL-951](#fl-951) | Enter on a `MenuBar` button closes its open menu instead of going into it | All | Confirmed |
 | [FL-952](#fl-952) | `MenuAcceleratorLabel`'s letters do nothing on Android: with Alt held the letter has no character | Android | Confirmed |
+| [FL-953](#fl-953) | `MenuAcceleratorLabel`'s letters open a menu bar that a dialog, another page or another tab covers | Linux, Windows, web there | Confirmed |
 
 ---
 
@@ -14484,33 +14485,60 @@ yet), **Fixed in x.y** (verified on that version).
   tells them that the bar can be used at all.
 - Reproduce: C15 `bad-no-shortcut`.
 - Workarounds, each measured:
-  - **A key in the `ShortcutRegistry` that calls
-    `SubmenuButton.controller.open()`** (C15 `good-shortcut`, with F10). Works
-    in Chromium and WebKit, on Android and in the widget tests as all four
-    platforms, also before anything has focus; keyboard focus lands on the
-    menu's button. Costs: the key is the app's choice and has to be told to
-    the user; it must not be one the system or the browser needs, and on many
-    laptops F10 is typed with Fn; the registry is the whole app's, so the
-    entry has to be dropped while another screen or a dialog is on top, or the
-    key opens the menus behind it and takes focus there (both measured in
-    widget tests); two screens, one over the other, that both register it at
-    once fail a debug check, on the way in and on the way back, so each has to
-    let go as soon as it is covered or popped (C15's examples do, and its
-    widget test goes there with a push and comes back with Back; a screen
-    taken away in another way was not tried); and Tab still goes past the bar.
-    On Android the key does nothing while the window is in touch mode and the
-    app's view has no input focus: it does not reach Flutter until a Tab has
-    left touch mode. Measured with TalkBack off and on (round 4 of the probe).
-    Out of touch mode F10 worked at once, in all 24 presses.
+  - **`CallbackShortcuts` round the whole page, with a key that calls
+    `SubmenuButton.controller.open()`** (C15 `good-shortcut`, with F10).
+    Keyboard focus lands on the menu's button. Measured in Chromium, on
+    Android, and in the widget tests as all four platforms; the same key in
+    the registry (below) in WebKit too. It hears the key only while focus is
+    inside it, so:
+    - It has to be round the `Scaffold`, the app bar's Back included, and focus
+      has to be put in the page as it opens. Without that the page's route has
+      focus until the first Tab, and F10 does nothing. C15 uses a `FocusScope`
+      with `autofocus` for it. That scope has to take its
+      `traversalEdgeBehavior` from the route's: with the default, or with
+      `parentScope`, Tab never left the page for the browser (measured in
+      Chromium; the default in WebKit too), which fails 2.1.2. A
+      `Focus(autofocus: true, skipTraversal: true)` is shorter and did as
+      well, but for one case: after focus was given up (`unfocus()`, as a
+      click outside a text field does) F10 did nothing until the next Tab.
+    - Measured in widget tests: a dialog, a dialog of the app's own
+      `Navigator` over a page in one inside it, a dialog opened from a menu
+      item, a second page with the same key (push, Back, `pushReplacement`)
+      and two pages kept in an `IndexedStack`. The covered or hidden bar never
+      opened, and nothing was registered twice.
+    - Not served: with focus outside the page, on a navigation bar beside a
+      `Navigator` inside the app, the key does nothing; and after a change of
+      tab in an `IndexedStack` of such pages it does nothing until a Tab.
+      Put round the page that holds the tabs, with the callback opening the
+      bar of the tab that is shown, it worked at once (probe, round 5).
+    - With two bars on a page it opens the one whose controller it is given.
+  - **The same key in the app's `ShortcutRegistry`**: works too, also before
+    anything has focus. C15 had it first and gave it up. The registry is the
+    whole app's: the key opened the bar behind a dialog and took focus there,
+    and two pages that had it, one over the other or in two tabs, failed a
+    debug check. Letting go of it by the route's state (`ModalRoute
+    .isCurrentOf`) did not see a dialog of an outer `Navigator`, nor tabs.
+  - Costs of any such key: it is the app's choice, and has to be told to the
+    user. Tab still goes past the bar. On many laptops F10 is typed with Fn.
+    `includeRepeats: false` is needed, or a key that is held opens and closes
+    the menus in turn. **The browser does not get the key**: F10 and Alt+F
+    are Chrome's own on Windows and Linux (F10 goes to its toolbar, Alt+F
+    opens its menu: [Google's list of Chrome shortcuts](https://support.google.com/chrome/answer/157179)),
+    and Flutter takes a key that it handles (`defaultPrevented`, measured).
+    To leave them to the browser, use another key and no accelerators: F2,
+    which is not on that list, opened and closed a bar in Chromium and WebKit,
+    with F10 and Alt+F left alone (probe, round 5). No real browser on Windows
+    or Linux was tried. On Android the key does nothing while the window is in
+    touch mode and the app's view has no input focus: it does not reach
+    Flutter until a Tab has left touch mode. Measured with TalkBack off and on
+    (round 4). Out of touch mode F10 worked at once, in all 24 presses.
   - **`MenuAcceleratorLabel`**: Alt and the letter opens a menu. Works in
     Chromium reporting Linux and in the widget tests as Linux; Windows was not
-    measured, nor a real browser whose own menus use Alt and a letter. Not on
-    iOS or macOS, nor in a browser reporting a Mac, where Flutter turns
-    accelerators off, and not on Android ([FL-952](#fl-952)). So it is not
-    enough alone (C15 `bad-accelerators-only`). A letter that arrives in the
-    same frame as Alt is lost.
-  - **`CallbackShortcuts` round the page**, calling the same controller: works
-    only while something inside it has focus (widget tests).
+    measured. Not on iOS or macOS, nor in a browser reporting a Mac, where
+    Flutter turns accelerators off, and not on Android ([FL-952](#fl-952)). So
+    it is not enough alone (C15 `bad-accelerators-only`). A letter that
+    arrives in the same frame as Alt is lost. The letters reach bars that are
+    covered ([FL-953](#fl-953)).
   - Opens nothing: `MenuBar.controller.open()` (the group's `open` does
     nothing, in the source too; its `close()` and `isOpen` work), and
     `requestFocus()` on a `SubmenuButton`'s `focusNode`.
@@ -14667,3 +14695,36 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->
+
+## FL-953
+
+**`MenuAcceleratorLabel`'s letters open a menu bar that a dialog, another page or another tab covers.**
+
+- Status: Confirmed, Flutter 3.47.5, by C15's widget tests as Linux
+  ("MenuAcceleratorLabels by themselves"); not measured on a Linux or Windows
+  machine, nor in a browser. SDK source read: `_MenuAcceleratorLabelState` in
+  `material/menu_anchor.dart` listens to every key, and while Alt is down gives
+  its letter to the nearest `ShortcutRegistrar`. `WidgetsApp` has one round
+  every page. Nothing looks at the route.
+- WCAG: 2.4.3 Focus Order, where it happens: focus goes behind what is on
+  top.
+- What happens: with a dialog open, Alt and F opens File of the bar behind it,
+  and keyboard focus leaves the dialog. With a second page on top that has an
+  F too, the covered page's menu opens and the one on top does not: the letter
+  registered first has it. No debug check says so, unlike for other shortcuts,
+  because two `CharacterActivator`s are never equal. In the same way two bars
+  on one page with the same letter open only the first, and with two tabs kept
+  in an `IndexedStack` the hidden one's.
+- Effect: a keyboard user in a dialog is sent to a menu that they may not see,
+  and on the second page cannot open its menu with the letter that is
+  underlined.
+- Reproduce: C15's widget test.
+- Workaround: a `ShortcutRegistrar` of the page's own, round its `Scaffold`
+  (C15 `good-accelerators`). The labels take the nearest one, and it hears keys
+  only while focus is inside it. Measured for a dialog, a dialog of an outer
+  `Navigator`, a second page by push, Back and `pushReplacement`, and a page
+  opened while Alt was held. The cost is the same as for a key of the page's
+  own ([FL-945](#fl-945)): focus has to be put in the page as it opens. With
+  tabs each tab needs a registrar, and its letters work once focus is in the
+  tab. It does not help two bars on one page: give them different letters.
+- Upstream issue: not searched yet (D25).

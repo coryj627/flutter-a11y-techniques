@@ -1,0 +1,32 @@
+// C15 probe, round 5: the first version of good-shortcut (commit 13471fb2),
+// F10 in the app's ShortcutRegistry, let go of by ModalRoute.isCurrentOf and a PopScope.
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_a11y_techniques/techniques/c15_old/examples.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+bool get open => find.text('New', skipOffstage: false).evaluate().isNotEmpty;
+void main() {
+  testWidgets('a dialog of the outer Navigator', (t) async {
+    await t.pumpWidget(MaterialApp(home: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const Scaffold(body: GoodShortcut())))));
+    await t.pumpAndSettle();
+    showDialog<void>(context: t.element(find.text('Share')), builder: (_) => const AlertDialog(content: Text('A dialog')));
+    await t.pumpAndSettle();
+    await t.sendKeyEvent(LogicalKeyboardKey.f10); await t.pumpAndSettle();
+    debugPrint('P5 first version, dialog of the outer Navigator, F10: the menu behind it is open: $open');
+  });
+  testWidgets('tabs', (t) async {
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: IndexedStack(children: [GoodShortcut(), GoodShortcut()]))));
+    await t.pumpAndSettle();
+    debugPrint('P5 first version, two in an IndexedStack: ${t.takeException().toString().split('\n').first}');
+  });
+  testWidgets('local history, no frame asked for', (t) async {
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: GoodShortcut())));
+    await t.pumpAndSettle();
+    ModalRoute.of(t.element(find.text('Share')))!.addLocalHistoryEntry(LocalHistoryEntry());
+    await t.pump();
+    debugPrint('P5 first version, route changed: frame scheduled ${t.binding.hasScheduledFrame}');
+    await t.sendKeyEvent(LogicalKeyboardKey.f10); await t.pumpAndSettle();
+    debugPrint('P5 first version, route changed, one frame, F10: open: $open');
+  });
+}

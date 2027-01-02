@@ -16,12 +16,17 @@ const PLATFORMS = { mac: 'MacIntel', linux: 'Linux x86_64' };
 const GOOD = ['good-shortcut', 'good-accelerators'];
 
 const control = (page, slug, part) => byId(page, `c15-${slug}-${part}`);
-const { open: openPage } = technique('C15', { ready: (page, slug) => control(page, slug, 'status'), settle: 600 });
+const { open: openScreen } = technique('C15', { ready: (page, slug) => control(page, slug, 'open'), settle: 600 });
 
-/** Opens the example in a browser that reports `platform` ('mac' or 'linux'). */
+/** Opens the example, and with its button the page that has the bar, in a browser that reports `platform` ('mac' or 'linux'). */
 async function open(page, slug, platform = 'mac') {
   await page.addInitScript((p) => Object.defineProperty(navigator, 'platform', { get: () => p }), PLATFORMS[platform]);
-  await openPage(page, slug);
+  await openScreen(page, slug);
+  await control(page, slug, 'open').click();
+  await control(page, slug, 'status').waitFor();
+  // The page slides in, and the one under it goes from the tree after that.
+  await expect(control(page, slug, 'open')).toHaveCount(0);
+  await page.waitForTimeout(600);
 }
 
 /** The element with DOM focus: 'back', a part of the example, 'outside', or what else it is. */
@@ -57,6 +62,17 @@ async function go(page, slug, key, expected) {
 /** Presses each [key, stop] in turn. */
 async function walk(page, slug, steps) {
   for (const [key, expected] of steps) await go(page, slug, key, expected);
+}
+
+/** The stop after each of `count` presses of `key`, read once it has settled. */
+async function stops(page, slug, key, count) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    await press(page, key);
+    await page.waitForTimeout(300);
+    out.push(await stop(page, slug));
+  }
+  return out;
 }
 
 /** The menus on the page, by an item of each. */
@@ -163,17 +179,14 @@ for (const platform of Object.keys(PLATFORMS)) {
       // FL-945: written to fail when the closed bar is a Tab stop.
       test(`${slug}: Tab goes past the closed bar (FL-945)`, async ({ page }) => {
         await onShare(page, slug, platform);
-        await go(page, slug, 'Shift+Tab', 'back');
+        // A whole round each way, and a stop or two more: out of the page
+        // (two presses going on, one going back) and in again. Nothing else
+        // takes focus, and the page does not hold Tab.
+        expect(await stops(page, slug, 'Tab', 5)).toEqual(['outside', 'outside', 'back', 'next', 'outside']);
+        await open(page, slug, platform);
+        await walk(page, slug, [['Tab', 'back'], ['Tab', 'next']]);
+        expect(await stops(page, slug, 'Shift+Tab', 5)).toEqual(['back', 'outside', 'next', 'back', 'outside']);
         expect(await openMenus(page, slug)).toEqual([]);
-        // A whole round, and two stops more: Share, out of the page (twice),
-        // and Back and Share again. Nothing else takes focus.
-        const round = [];
-        for (let i = 0; i < 5; i++) {
-          await press(page, 'Tab');
-          await page.waitForTimeout(300);
-          round.push(await stop(page, slug));
-        }
-        expect(round).toEqual(['next', 'outside', 'outside', 'back', 'next']);
       });
     }
 
@@ -182,6 +195,19 @@ for (const platform of Object.keys(PLATFORMS)) {
         await byF10(page, slug, platform);
         await go(page, slug, 'F10', 'next');
         await expectMenus(page, slug, [], 'F10 again');
+      });
+
+      test(`${slug}: F10 held opens the menus once, and the next press closes them`, async ({ page }) => {
+        await onShare(page, slug, platform);
+        // A second `down` with no `up` between is a repeat, as of a held key.
+        for (let i = 0; i < 4; i++) {
+          await page.keyboard.down('F10');
+          await page.waitForTimeout(400);
+          expect(await openMenus(page, slug), `press ${i}, the later ones repeats`).toEqual(['file']);
+        }
+        await page.keyboard.up('F10');
+        await go(page, slug, 'F10', 'next');
+        await expectMenus(page, slug, [], 'the next press');
       });
 
       test(`${slug}: F10 works before anything on the page has focus`, async ({ page }) => {
@@ -269,12 +295,52 @@ test.describe('the keyboard in the open menus', () => {
       await expectLast(page, slug, 'none');
     });
 
-    test(`${slug}: Tab stays in the bar and in a menu (FL-781); Home and End do nothing (FL-782)`, async ({ page }) => {
+    test(`${slug}: Tab and Shift+Tab stay in the bar and in a menu (FL-781); Home and End do nothing (FL-782)`, async ({ page }) => {
       await byF10(page, slug);
-      await walk(page, slug, [['Tab', 'view'], ['Tab', 'file'], ['ArrowDown', 'new'], ['Tab', 'export'], ['Tab', 'print'], ['Tab', 'new']]);
-      for (const key of ['End', 'Home']) await nothing(page, slug, key, 'new', ['file']);
+      expect(await stops(page, slug, 'Tab', 3)).toEqual(['view', 'file', 'view']);
+      expect(await stops(page, slug, 'Shift+Tab', 3)).toEqual(['file', 'view', 'file']);
+      await go(page, slug, 'ArrowDown', 'new');
+      expect(await stops(page, slug, 'Tab', 4)).toEqual(['export', 'print', 'new', 'export']);
+      expect(await stops(page, slug, 'Shift+Tab', 4)).toEqual(['new', 'print', 'export', 'new']);
+      // From the middle item, so that either would be seen to move.
       await go(page, slug, 'ArrowDown', 'export');
+      await expectMenus(page, slug, ['file', 'export'], 'on Export');
+      for (const key of ['Home', 'End']) await nothing(page, slug, key, 'export', ['file', 'export']);
+      await go(page, slug, 'ArrowDown', 'print');
     });
+  }
+});
+
+// What the browser is left with (FL-945's costs). Chrome on Windows and Linux
+// has an F10 and an Alt+F of its own, and does not do them when the page has
+// taken the key. No real Windows or Linux browser was tried: this reads only
+// whether the key was taken (`defaultPrevented`).
+test.describe('keys the page takes from the browser', () => {
+  for (const platform of Object.keys(PLATFORMS)) {
+    for (const slug of ALL) {
+      test(`${slug}, the browser reporting ${platform}: F10 and its repeats are taken where F10 is the page's key, Alt and F where accelerators work, and no other`, async ({ page }) => {
+        await onShare(page, slug, platform);
+        await page.evaluate(() => {
+          window.keysSeen = [];
+          window.addEventListener('keydown', (e) => {
+            setTimeout(() => window.keysSeen.push(`${e.key}${e.repeat ? ' again' : ''} ${e.defaultPrevented ? 'taken' : 'left'}`), 50);
+          }, true);
+        });
+        await page.keyboard.down('F10');
+        await page.waitForTimeout(300);
+        await page.keyboard.down('F10');
+        await page.keyboard.up('F10');
+        await page.waitForTimeout(300);
+        await page.keyboard.press('F10');
+        await page.waitForTimeout(300);
+        await press(page, 'Alt+f');
+        await page.keyboard.press('F2');
+        await page.waitForTimeout(300);
+        const f10 = GOOD.includes(slug) ? 'taken' : 'left';
+        const alt = slug.includes('accelerators') && platform === 'linux' ? 'taken' : 'left';
+        expect(await page.evaluate(() => window.keysSeen)).toEqual([`F10 ${f10}`, `F10 again ${f10}`, `F10 ${f10}`, 'Alt left', `f ${alt}`, 'F2 left']);
+      });
+    }
   }
 });
 
@@ -298,6 +364,7 @@ test.describe('a screen reader\'s click, and Back', () => {
       await expectMenus(page, slug, ['file'], 'a click');
       await page.goBack();
       await expect(control(page, slug, 'status')).toHaveCount(0);
+      await expect(control(page, slug, 'open')).toBeVisible();
     });
   }
 });

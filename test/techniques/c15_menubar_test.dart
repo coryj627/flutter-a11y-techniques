@@ -16,7 +16,27 @@ import '../support/examples.dart';
 /// the items on the screen. The keyboard is checked as Android, iOS, macOS
 /// and Linux, since accelerators depend on the platform. What Back does is
 /// stood in for by `handlePopRoute`, the message the engines send (I08).
-final _open = exampleOpener(c15Menubar);
+final _openScreen = exampleOpener(c15Menubar);
+
+/// Opens the example [slug] and, with its button, the page that has the bar.
+Future<void> _open(
+  WidgetTester tester,
+  String slug, {
+  Brightness brightness = Brightness.light,
+  double textScale = 1,
+}) async {
+  await _openScreen(tester, slug, brightness: brightness, textScale: textScale);
+  await _openPage(tester, slug);
+}
+
+Future<void> _openPage(WidgetTester tester, String slug) async {
+  final button = byId(_id(slug, 'open')).hitTestable();
+  await tester.ensureVisible(byId(_id(slug, 'open')).last);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+  expect(byId(_id(slug, 'status')).hitTestable(), findsWidgets);
+}
 
 const _good = ['good-shortcut', 'good-accelerators'];
 const _bad = ['bad-no-shortcut', 'bad-accelerators-only'];
@@ -107,6 +127,18 @@ Future<void> _alt(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.pumpAndSettle();
 }
 
+/// The stop after each of [count] presses of Tab with Shift held.
+Future<List<String>> _backStops(
+  WidgetTester tester,
+  String slug,
+  int count,
+) async {
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  final stops = await _stops(tester, slug, List.filled(count, _tab));
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  return stops;
+}
+
 /// The stop after each of [keys].
 Future<List<String>> _stops(
   WidgetTester tester,
@@ -154,7 +186,9 @@ Future<List<Color>> _pixels(WidgetTester tester, Finder finder) async {
   final box = button.isEmpty
       ? find.descendant(of: finder, matching: find.byType(TextButton))
       : find.ancestor(of: finder, matching: find.byType(TextButton)).first;
-  final rect = tester.getRect(box).inflate(2);
+  final rect = tester
+      .getRect(button.isEmpty && box.evaluate().isEmpty ? finder : box)
+      .inflate(2);
   final view = tester.binding.renderViews.single;
   final layer = view.debugLayer! as OffsetLayer;
   return (await tester.runAsync(() async {
@@ -399,17 +433,21 @@ void main() {
         tester,
       ) async {
         await _open(tester, slug);
-        // The whole round: the next Tab is Back again.
-        expect(await _stops(tester, slug, [_tab, _tab, _tab, _tab]), [
+        // Two whole rounds each way: nothing else takes focus.
+        expect(await _stops(tester, slug, List.filled(5, _tab)), [
+          'back',
+          'next',
+          'back',
+          'next',
+          'back',
+        ]);
+        expect(await _backStops(tester, slug, 5), [
+          'next',
           'back',
           'next',
           'back',
           'next',
         ]);
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-        await _key(tester, _tab);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-        expect(_stop(tester, slug), 'back');
         expect(_openMenus(slug), isEmpty);
       }, variant: _platforms);
     }
@@ -440,19 +478,53 @@ void main() {
         expect(_openMenus(slug), isEmpty);
       }, variant: _platforms);
 
-      testWidgets('$slug: F10 is let go with the screen', (tester) async {
-        await _open(tester, slug);
-        final context = tester.element(byId(_id(slug, 'status')));
-        final registry = ShortcutRegistry.of(context);
-        bool hasF10() => registry.shortcuts.keys.any(
-          (a) => a is SingleActivator && a.trigger == _f10,
-        );
-        expect(hasF10(), isTrue);
-        await tester.binding.handlePopRoute();
+      testWidgets('$slug: F10 works on the page after focus was given up, '
+          'after Escape, and after the route changed with no frame asked for; '
+          'once the page is gone it does nothing', (tester) async {
+        await _openOnShare(tester, slug);
+        // As a tap outside a text field does.
+        FocusManager.instance.primaryFocus!.unfocus();
+        await tester.pumpAndSettle();
+        expect(_stop(tester, slug), 'none');
+        await _key(tester, _f10);
+        expect(_stop(tester, slug), 'file');
+        await _key(tester, _escape);
+        expect(_stop(tester, slug), 'none');
+        final route = ModalRoute.of(tester.element(byId(_id(slug, 'status'))))!;
+        route.addLocalHistoryEntry(LocalHistoryEntry());
+        await tester.pump();
+        // No frame between here and the key.
+        expect(tester.binding.hasScheduledFrame, isFalse);
+        await tester.sendKeyEvent(_f10);
+        await tester.pumpAndSettle();
+        expect(_openMenus(slug), ['file']);
+        await _key(tester, _f10);
+        await tester.binding.handlePopRoute(); // The entry.
+        await tester.binding.handlePopRoute(); // The page.
         await tester.pumpAndSettle();
         expect(byId(_id(slug, 'status')), findsNothing);
-        expect(hasF10(), isFalse);
-      });
+        await _key(tester, _f10);
+        expect(_openMenus(slug), isEmpty);
+        expect(byId(_id(slug, 'open')).hitTestable(), findsOneWidget);
+      }, variant: _platforms);
+
+      testWidgets('$slug: F10 held opens the menus once; the next press '
+          'closes them', (tester) async {
+        await _openOnShare(tester, slug);
+        await tester.sendKeyDownEvent(_f10);
+        await tester.pumpAndSettle();
+        expect(_openMenus(slug), ['file'], reason: 'down');
+        for (var i = 0; i < 3; i++) {
+          await tester.sendKeyRepeatEvent(_f10);
+          await tester.pumpAndSettle();
+          expect(_openMenus(slug), ['file'], reason: 'repeat $i');
+        }
+        await tester.sendKeyUpEvent(_f10);
+        await tester.pumpAndSettle();
+        expect(_openMenus(slug), ['file'], reason: 'up');
+        await _key(tester, _f10);
+        expect(_openMenus(slug), isEmpty);
+      }, variant: _platforms);
     }
 
     for (final slug in _good) {
@@ -475,6 +547,11 @@ void main() {
         final focused = FocusManager.instance.primaryFocus;
         await _key(tester, _f10);
         expect(find.text('New', skipOffstage: false), findsNothing);
+        // FL-953 is what these do without the page's own registrar.
+        await _alt(tester, LogicalKeyboardKey.keyF);
+        expect(find.text('New', skipOffstage: false), findsNothing);
+        await _alt(tester, LogicalKeyboardKey.keyV);
+        expect(find.text('Grid', skipOffstage: false), findsNothing);
         expect(FocusManager.instance.primaryFocus, focused);
         await _key(tester, _escape);
         expect(find.byType(AlertDialog), findsNothing);
@@ -484,31 +561,239 @@ void main() {
       }, variant: _platforms);
     }
 
-    // Two screens with the same key, one over the other: the registry takes
-    // a key once, so each has to let go of it in time.
+    // Two pages with the same keys, one over the other, by push and Back and
+    // by pushReplacement. `hitTestable` tells the page on top from the one it
+    // covers, which `skipOffstage: false` finds too.
     for (final slug in _good) {
-      testWidgets('$slug: a second screen with its own bar over this one: F10 '
-          'opens the one on top, and this one again after Back', (
-        tester,
-      ) async {
+      Finder anywhere(String part) =>
+          find.byKey(ValueKey<String>(_id(slug, part)), skipOffstage: false);
+      testWidgets('$slug: a second page with its own bar over this one: F10, '
+          'and Alt with F and V, open the one on top, and this one again after '
+          'Back', (tester) async {
         await _openOnShare(tester, slug);
         final example = c15Menubar.examples.firstWhere((e) => e.slug == slug);
-        Navigator.of(tester.element(byId(_id(slug, 'status')))).push(
+        final navigator = Navigator.of(
+          tester.element(byId(_id(slug, 'status'))),
+        );
+        Future<void> onTop(String how) async {
+          await _key(tester, _f10);
+          expect(anywhere('new'), findsOneWidget, reason: how);
+          expect(byId(_id(slug, 'new')).hitTestable(), findsOneWidget);
+          await _key(tester, _f10);
+          expect(anywhere('new'), findsNothing, reason: how);
+          if (slug == 'good-accelerators' && _hasAccelerators) {
+            for (final (key, item) in [
+              (LogicalKeyboardKey.keyF, 'new'),
+              (LogicalKeyboardKey.keyV, 'grid'),
+            ]) {
+              await _alt(tester, key);
+              expect(anywhere(item), findsOneWidget, reason: how);
+              expect(byId(_id(slug, item)).hitTestable(), findsOneWidget);
+              await _key(tester, _escape);
+            }
+          }
+        }
+
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (context) => Scaffold(body: example.builder(context)),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _openPage(tester, slug);
+        await onTop('pushed');
+        navigator.pop();
+        navigator.pop();
+        await tester.pumpAndSettle();
+        await onTop('after Back');
+        navigator.pushReplacement(
           MaterialPageRoute<void>(
             builder: (context) => Scaffold(body: example.builder(context)),
           ),
         );
         await tester.pumpAndSettle();
         await _key(tester, _f10);
-        expect(byId(_id(slug, 'new')).hitTestable(), findsOneWidget);
-        await _key(tester, _f10);
-        expect(byId(_id(slug, 'new')), findsNothing);
-        await tester.binding.handlePopRoute();
-        await tester.pumpAndSettle();
+        expect(anywhere('new'), findsNothing, reason: 'the page is replaced');
+        await _openPage(tester, slug);
+        await onTop('after pushReplacement');
+      }, variant: _platforms);
+
+      testWidgets('$slug: in a Navigator inside the app, F10 and Alt with F do '
+          'nothing behind a dialog of the app\'s own Navigator, nor from a '
+          'control outside the page', (tester) async {
+        final example = c15Menubar.examples.firstWhere((e) => e.slug == slug);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (context) =>
+                      Scaffold(body: example.builder(context)),
+                ),
+              ),
+              bottomNavigationBar: TextButton(
+                onPressed: () {},
+                child: const Text('Outside'),
+              ),
+            ),
+          ),
+        );
+        await _openPage(tester, slug);
         await _key(tester, _f10);
         expect(_openMenus(slug), ['file']);
-        expect(_stop(tester, slug), 'file');
+        await _key(tester, _f10);
+        final context = tester.element(byId(_id(slug, 'status')));
+        expect(
+          Navigator.of(context),
+          isNot(Navigator.of(context, rootNavigator: true)),
+        );
+        showDialog<void>(
+          context: context,
+          builder: (_) => const AlertDialog(content: Text('A dialog')),
+        );
+        await tester.pumpAndSettle();
+        await _key(tester, _f10);
+        await _alt(tester, LogicalKeyboardKey.keyF);
+        expect(anywhere('new'), findsNothing);
+        await _key(tester, _escape);
+        expect(find.text('A dialog'), findsNothing);
+        await _key(tester, _f10);
+        expect(_openMenus(slug), ['file']);
+        await _key(tester, _f10);
+        // Tab is not held in the page: from Share it goes to Outside.
+        await tabTo(tester, _id(slug, 'next'));
+        await _key(tester, _tab);
+        expect(_stop(tester, slug), 'other: Outside ');
+        await _key(tester, _f10);
+        await _alt(tester, LogicalKeyboardKey.keyF);
+        expect(anywhere('new'), findsNothing);
       }, variant: _platforms);
+    }
+
+    // Both pages stay built. What the doc says of tabs: a hidden page's bar
+    // does not open, and the page that comes into view hears F10 once focus
+    // is in it, here after one Tab.
+    testWidgets('both good pages kept in an IndexedStack: F10 opens the bar of '
+        'the tab that has focus, never the hidden one', (tester) async {
+      late StateSetter set;
+      var index = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StatefulBuilder(
+            builder: (_, setState) {
+              set = setState;
+              return IndexedStack(
+                index: index,
+                children: [
+                  for (final slug in _good)
+                    Navigator(
+                      onGenerateRoute: (_) => MaterialPageRoute<void>(
+                        builder: (context) => Scaffold(
+                          body: c15Menubar.examples
+                              .firstWhere((e) => e.slug == slug)
+                              .builder(context),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      List<String> open() => [
+        for (final slug in _good)
+          if (find
+              .byKey(ValueKey<String>(_id(slug, 'new')), skipOffstage: false)
+              .evaluate()
+              .isNotEmpty)
+            slug,
+      ];
+      await _openPage(tester, _good[0]);
+      await _key(tester, _f10);
+      expect(open(), [_good[0]]);
+      await _key(tester, _escape);
+      set(() => index = 1);
+      await tester.pumpAndSettle();
+      await _openPage(tester, _good[1]);
+      await _key(tester, _f10);
+      expect(open(), [_good[1]]);
+      await _key(tester, _escape);
+      set(() => index = 0);
+      await tester.pumpAndSettle();
+      await _key(tester, _f10);
+      expect(open(), isEmpty);
+      await _key(tester, _tab);
+      await _key(tester, _f10);
+      expect(open(), [_good[0]]);
+    }, variant: _platforms);
+
+    // FL-953, Flutter's own: the labels give their letters to the app's
+    // registrar, which is round every page. Written to fail when a covered
+    // bar no longer takes them. With a registrar of the page's own it does
+    // not, which is the control and the workaround.
+    for (final own in [false, true]) {
+      testWidgets(
+        'MenuAcceleratorLabels ${own ? 'in a registrar of the '
+                  'page\'s own: Alt and F do not open' : 'by themselves: Alt '
+                  'and F open'} the bar behind a dialog and under another page '
+        '(FL-953)',
+        (tester) async {
+          Widget page(String item) {
+            final body = FocusScope(
+              autofocus: true,
+              child: Scaffold(
+                body: MenuBar(
+                  children: [
+                    SubmenuButton(
+                      menuChildren: [
+                        MenuItemButton(
+                          onPressed: () {},
+                          child: MenuAcceleratorLabel(item),
+                        ),
+                      ],
+                      child: const MenuAcceleratorLabel('&File'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+            return own ? ShortcutRegistrar(child: body) : body;
+          }
+
+          List<String> open() => [
+            for (final item in ['First', 'Second'])
+              if (find.text(item, skipOffstage: false).evaluate().isNotEmpty)
+                item,
+          ];
+          await tester.pumpWidget(MaterialApp(home: page('First')));
+          await tester.pumpAndSettle();
+          await _alt(tester, LogicalKeyboardKey.keyF);
+          expect(open(), ['First']);
+          await _key(tester, _escape);
+          final navigator = tester.state<NavigatorState>(
+            find.byType(Navigator),
+          );
+          showDialog<void>(
+            context: navigator.context,
+            builder: (_) => const AlertDialog(content: Text('A dialog')),
+          );
+          await tester.pumpAndSettle();
+          await _alt(tester, LogicalKeyboardKey.keyF);
+          expect(open(), own ? isEmpty : ['First'], reason: 'behind a dialog');
+          navigator.pop();
+          await tester.pumpAndSettle();
+          await _key(tester, _escape);
+          navigator.push(
+            MaterialPageRoute<void>(builder: (_) => page('Second')),
+          );
+          await tester.pumpAndSettle();
+          await _alt(tester, LogicalKeyboardKey.keyF);
+          expect(open(), [own ? 'Second' : 'First'], reason: 'two pages');
+          expect(tester.takeException(), isNull);
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.linux),
+      );
     }
 
     testWidgets('good-accelerators: Alt and F, Alt and V open a menu where '
@@ -564,11 +849,31 @@ void main() {
   group('keyboard focus can be seen (FL-430)', () {
     for (final slug in _all) {
       for (final brightness in Brightness.values) {
-        testWidgets('$slug (${brightness.name}): what focus draws on File, '
-            'each kind of item and Share is 3:1 or more', (tester) async {
+        testWidgets('$slug (${brightness.name}): what focus draws on the '
+            'button that opens the page, Back, File, each kind of item and '
+            'Share is 3:1 or more', (tester) async {
           await _realShadows(() async {
-            await _open(tester, slug, brightness: brightness);
             Finder at(String part) => byId(_id(slug, part));
+            await _openScreen(tester, slug, brightness: brightness);
+            await tester.ensureVisible(at('open'));
+            await tester.pumpAndSettle();
+            final openButton = await _pixels(tester, at('open'));
+            await tabTo(tester, _id(slug, 'open'));
+            await tester.pumpAndSettle();
+            expect(
+              _contrast(openButton, await _pixels(tester, at('open'))),
+              greaterThanOrEqualTo(3),
+              reason: 'the button that opens the page',
+            );
+            await _openPage(tester, slug);
+            final back = await _pixels(tester, find.byType(BackButton));
+            await _key(tester, _tab);
+            expect(_stop(tester, slug), 'back');
+            expect(
+              _contrast(back, await _pixels(tester, find.byType(BackButton))),
+              greaterThanOrEqualTo(3),
+              reason: 'Back',
+            );
             await tester.ensureVisible(at('file'));
             await tester.pumpAndSettle();
             final share = await _pixels(tester, at('next'));
@@ -701,24 +1006,36 @@ void main() {
       testWidgets('$slug: Tab stays in the bar and in an open menu (FL-781); '
           'Home and End do nothing (FL-782)', (tester) async {
         await _openMenusByF10(tester, slug);
-        expect(await _stops(tester, slug, [_tab, _tab]), ['view', 'file']);
+        expect(await _stops(tester, slug, [_tab, _tab, _tab]), [
+          'view',
+          'file',
+          'view',
+        ]);
+        expect(_openMenus(slug), ['view']);
+        expect(await _backStops(tester, slug, 3), ['file', 'view', 'file']);
         expect(_openMenus(slug), ['file']);
-        expect(await _stops(tester, slug, [_down, _tab, _tab, _tab]), [
-          'new',
+        await _key(tester, _down);
+        expect(await _stops(tester, slug, List.filled(4, _tab)), [
           'export',
           'print',
           'new',
+          'export',
         ]);
-        expect(
-          await _stops(tester, slug, [
-            LogicalKeyboardKey.end,
-            LogicalKeyboardKey.home,
-            _down,
-            LogicalKeyboardKey.home,
-          ]),
-          ['new', 'new', 'export', 'export'],
-        );
-        expect(_openMenus(slug), contains('file'));
+        expect(await _backStops(tester, slug, 4), [
+          'new',
+          'print',
+          'export',
+          'new',
+        ]);
+        // From the middle item, so that either would be seen to move.
+        await _key(tester, _down);
+        for (final key in [LogicalKeyboardKey.home, LogicalKeyboardKey.end]) {
+          await _key(tester, key);
+          expect(_stop(tester, slug), 'export', reason: key.keyLabel);
+          expect(_openMenus(slug), ['file', 'export'], reason: key.keyLabel);
+        }
+        await _key(tester, _down);
+        expect(_stop(tester, slug), 'print');
       }, variant: _platforms);
 
       // APG: Enter on a menu of the bar opens it on its first item.
@@ -782,6 +1099,7 @@ void main() {
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(byId(_id(slug, 'status')), findsNothing);
+        expect(byId(_id(slug, 'open')).hitTestable(), findsOneWidget);
       }, variant: _phones);
     }
   });
@@ -889,6 +1207,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('New'), findsOneWidget);
         expect(focus(tester), 'File');
+        // The node is File's own, and takes focus once the bar is open.
+        expect(node.hasFocus, isTrue);
       }, variant: _platforms);
 
       testWidgets('an arrow key that goes to an item in the bar itself closes '
