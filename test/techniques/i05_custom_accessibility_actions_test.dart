@@ -622,28 +622,29 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('past a threshold of 0.8 they are there and do nothing', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      final gone = <DismissDirection>[];
-      await _pump(
-        tester,
-        swipe(
-          gone,
-          thresholds: const {
-            DismissDirection.startToEnd: 0.9,
-            DismissDirection.endToStart: 0.9,
-          },
-        ),
-      );
-      for (final action in _scrolls) {
-        expect(_row('Row').getSemanticsData().hasAction(action), isTrue);
-        await _perform(tester, _row('Row'), action);
-      }
-      expect(gone, isEmpty);
-      handle.dispose();
-    });
+    testWidgets(
+      'past a threshold of 0.8 they are there and one by itself does nothing',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        final gone = <DismissDirection>[];
+        await _pump(
+          tester,
+          swipe(
+            gone,
+            thresholds: const {
+              DismissDirection.startToEnd: 0.9,
+              DismissDirection.endToStart: 0.9,
+            },
+          ),
+        );
+        for (final action in _scrolls) {
+          expect(_row('Row').getSemanticsData().hasAction(action), isTrue);
+          await _perform(tester, _row('Row'), action);
+        }
+        expect(gone, isEmpty);
+        handle.dispose();
+      },
+    );
 
     testWidgets('past a threshold of 0.8 a slow swipe over most of the row '
         'does nothing, and a fast one still dismisses', (tester) async {
@@ -697,6 +698,52 @@ void main() {
         await _pump(tester, const SizedBox());
       }
     });
+
+    for (final (what, threshold, confirm, apart, dismissed) in [
+      ('a threshold of 0.9, one after the other', 0.9, null, 1000, false),
+      ('a threshold of 0.9, 50 ms apart', 0.9, null, 50, true),
+      ('confirmDismiss that says no, 50 ms apart', 0.4, false, 50, false),
+    ]) {
+      testWidgets('two scroll actions the same way, $what: '
+          '${dismissed ? 'dismissed' : 'kept'}', (tester) async {
+        final handle = tester.ensureSemantics();
+        final gone = <DismissDirection>[];
+        var asked = 0;
+        await _pump(
+          tester,
+          Dismissible(
+            key: const ValueKey('row'),
+            dismissThresholds: {DismissDirection.endToStart: threshold},
+            confirmDismiss: confirm == null
+                ? null
+                : (_) async {
+                    asked++;
+                    return confirm;
+                  },
+            onDismissed: gone.add,
+            child: const SizedBox(
+              height: 60,
+              width: double.infinity,
+              child: Text('Row'),
+            ),
+          ),
+        );
+        for (var i = 0; i < 2; i++) {
+          final row = _row('Row');
+          row.owner!.performAction(row.id, SemanticsAction.scrollLeft);
+          await tester.pump();
+          await tester.pump(Duration(milliseconds: apart));
+        }
+        // Not pumpAndSettle: a dismissed row that is still built is an error.
+        for (var i = 0; i < 40 && gone.isEmpty; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(gone, dismissed ? [DismissDirection.endToStart] : isEmpty);
+        expect(asked, confirm == null ? 0 : greaterThan(0));
+        await _pump(tester, const SizedBox());
+        handle.dispose();
+      });
+    }
 
     testWidgets('with direction none there are none', (tester) async {
       final handle = tester.ensureSemantics();

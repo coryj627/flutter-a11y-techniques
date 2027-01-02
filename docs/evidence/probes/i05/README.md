@@ -52,7 +52,7 @@ trails that are left, and what has Flutter's keyboard focus.
    three fingers, has no "Actions" on p04 and has it, first, on p01 and p08.
    The entry was not opened.
 4. **Both actions are there when one way only dismisses** (p06), and past a
-   threshold of 0.8 (p19), where performing them does nothing.
+   threshold of 0.8 (p19), where performing them, one at a time, does nothing.
 5. **With the named actions outside (p08, p21) the row is one node**: name,
    named actions and scroll actions. With the `Dismissible` outside (p07,
    p17) the scroll actions stay on an outer node with no name, on which

@@ -14339,20 +14339,25 @@ yet), **Fixed in x.y** (verified on that version).
 - Both actions are there also where only one way dismisses
   (`direction: DismissDirection.endToStart`); the other does nothing. With
   `DismissDirection.none` there are none. With a threshold over 0.8 in
-  `dismissThresholds` they are there and do nothing.
+  `dismissThresholds` they are there, and one by itself does nothing.
 - Workaround, in the SDK: a visible button for what the swipe does, in the
   item, and on Android and iOS
   `Semantics(container: true, customSemanticsActions:)` round the
   `Dismissible`, as I05's `good-material`. Round it and not inside it: inside,
   the scroll actions stay on an outer node with no name. The scroll actions
   are not taken away by this, and two parameters limit what they do:
-  - `confirmDismiss`: the good examples make a change that the same gesture
-    takes back, and keep the item.
-  - `dismissThresholds` over 0.8, such as 0.9, given for both directions: the
-    scroll actions are still there and no longer dismiss the item (probe p19
-    on Android, each performed by the test, and I05's widget tests; TalkBack's
-    gesture itself was not made on it). The price is that a slow swipe has to
-    go nearly the whole width. A fast one dismisses as before (widget tests).
+  - `confirmDismiss` is the one to rely on: it is asked before anything goes,
+    however the row was moved, and an answer of no keeps the item (widget
+    tests, two scroll actions 50 ms apart included). The good examples use it
+    to make a change that the same gesture takes back. Where a swipe removes
+    something for good, ask there.
+  - `dismissThresholds` over 0.8, such as 0.9, given for both directions, makes
+    an accident less likely and does not prevent it. One scroll action no
+    longer dismisses the item (probe p19 on Android, performed by the test, and
+    widget tests). A second one the same way, before the row has slid back,
+    adds to the first and does (widget tests, 50 ms apart). TalkBack's gesture
+    itself was not made on it. The price is that a slow swipe has to go nearly
+    the whole width; a fast one dismisses as before (widget tests).
 - Not tried: `Semantics(onDismiss:)`, which a `SnackBar` adds to its own
   `Dismissible`.
 - Upstream issue: not searched yet (D25).
