@@ -56,7 +56,15 @@ read others as well, and took the unchanged quarter for a slow redraw.
   of its own, and none left after; with the setting at 0 before and not unset;
   a test ended by force with the setting on and the next one started at once,
   which waits for the first one's watcher; and ended by force with the app
-  uninstalled at once. The setting was as before each time.
+  uninstalled at once. Then what is left when the watcher is gone too, which
+  the next test takes over: after a restart (not a real one: the watcher and
+  the app were ended, and the marker and the setting left), after a watcher
+  that used up its tries (not run for its sixty tries: the marker was written
+  by the script), two markers, an empty one, and night mode's. The setting was
+  as before each time. Until that next test nothing puts it back. A marker
+  with a value the setting cannot have fails the test, which changes nothing.
+  And a watcher that is alive and slow, made by the script: the test waits for
+  it, twelve seconds, and leaves its marker alone.
 - `widget_probe_test.dart.txt`, output `widget.txt`: what the app draws for
   opaque, partly and wholly transparent pictures, on white and on black.
 - `widget_probe_2_test.dart.txt`, output `widget2.txt`: the whole edge of

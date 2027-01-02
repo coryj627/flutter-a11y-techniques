@@ -9,16 +9,17 @@ IOS_TEST = "V04InvertedColoursUITests"
 WEB_VO_SPEC = "v04_inverted_colours_vo.spec.js"
 
 
-def _whole(*utterances):
+def _static(*utterances):
     """Exactly these utterances, in this order ("== A / B", said() in
-    tool/talkback.py)."""
-    return ([f"== {' / '.join(utterances)}"], [])
+    tool/talkback.py). That form lets TalkBack's usage hint come after them,
+    and nothing of V04 can be acted on, so the hint is forbidden."""
+    return ([f"== {' / '.join(utterances)}"], ["Double-tap to activate"])
 
 
-_PHOTO = _whole("Sunrise over two hills", "Image")
+_PHOTO = _static("Sunrise over two hills", "Image")
 # ImageIcon gives a name and not that it is an image.
-_ICON = _whole("Uploaded")
-_SETTING = _whole("Inverted colours: off")
+_ICON = _static("Uploaded")
+_SETTING = _static("Inverted colours: off")
 
 # tool/talkback.py: identifier -> (phrases that must be spoken, phrases that
 # must not be). The walk (V04InvertedColoursTest.talkBackWalk) opens each
@@ -60,6 +61,6 @@ VOICEOVER_WEB_METHOD = (
     "setting. VoiceOver's last phrase is read over AppleScript all the time beside the walk "
     "(web_tests/vo/listener.js), and after each command the walk waits for VoiceOver's hint or for "
     "a limit (web_tests/vo/speech_end.js). A row is everything said from its move to the next one, "
-    "judged whole, VoiceOver's hints and macOS notifications left out (judge, "
-    "web_tests/vo/v04_vo_walks.js). Chromium only"
+    "judged whole, macOS notifications and VoiceOver's hints left out, but for a hint that is not "
+    "true of the stop, which is wrong (judge, web_tests/vo/v04_vo_walks.js). Chromium only"
 )

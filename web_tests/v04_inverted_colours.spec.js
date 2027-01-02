@@ -68,6 +68,14 @@ test.describe('the tree', () => {
       const from = shown.indexOf('Example');
       expect(shown.slice(from, from + 4)).toEqual(
         rowsOf(slug).slice(-4).map((row) => EXPECTED[slug][row].replace(/^heading level 2 | image$/g, '')));
+      // And what it takes a hint to be true of: a group with no name holds all of it but the title, and no stop is a control.
+      const group = page.getByRole('group');
+      await expect(group).toHaveCount(1);
+      await expect(group).not.toHaveAttribute('aria-label', /./);
+      await expect(group.getByRole('heading', { name: 'Example' })).toHaveCount(1);
+      await expect(group.locator(`[flt-semantics-identifier="v04-${slug}-picture"]`)).toHaveCount(1);
+      await expect(group.getByRole('heading', { level: 1 })).toHaveCount(0);
+      await expect(group.getByRole('button').or(group.getByRole('link'))).toHaveCount(0);
     });
   }
 });

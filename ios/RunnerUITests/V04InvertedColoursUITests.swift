@@ -14,6 +14,9 @@
 //   that turns out not to happen is then to be taken out.
 // - If it has: whether a photo that Flutter has inverted gets its own colours
 //   back. On Android it does not (FL-962).
+// - A run that is ended by force leaves the switch as it was then, and the
+//   next run takes that for what it found: as in V12, nothing outside the
+//   test puts it back. Look at the switch after such a run.
 // - Classic Invert. Its switch was not on the page V12 recorded, so nothing
 //   here turns it on.
 import XCTest
@@ -187,6 +190,15 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
     return max(x, y) / min(x, y)
   }
 
+  /// How far apart the lightest and the darkest point of the picture are, in
+  /// luminance. The photo has a pale sun and dark hills; where nothing was
+  /// painted it is 0, and every check below on what was turned round, or was
+  /// not, would say nothing.
+  private static func spread(_ seen: Seen) -> Double {
+    let lights = seen.picture.map { luminance($0) }
+    return (lights.max() ?? 0) - (lights.min() ?? 0)
+  }
+
   /// The contrasts with the page, in `seen`, of the points where the icon is
   /// solid in `off`: those with more than 13:1 there. Its soft edges are left
   /// out: while it is inverted they are drawn wrong (FL-963).
@@ -224,7 +236,9 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
 
   private func expectPictures(_ slug: String, _ off: Seen, _ on: Seen) {
     XCTAssertGreaterThan(Self.luminance(off.page), 0.8, "\(slug): a light page")
-    let systemIsInTheScreenshot = Self.luminance(on.page) < 0.2
+    let pageOn = Self.luminance(on.page)
+    XCTAssertTrue(pageOn < 0.2 || pageOn > 0.8, "\(slug): the page with the setting on, \(on.page)")
+    let systemIsInTheScreenshot = pageOn < 0.2
     if Self.isIcon(slug) {
       let drawn = Self.solid(off, on)
       XCTAssertGreaterThan(drawn.count, 20, "\(slug): an icon is there")
@@ -236,6 +250,7 @@ final class V04InvertedColoursUITests: XCTestCase, TechniqueUITest {
       }
       return
     }
+    XCTAssertGreaterThan(Self.spread(off), 0.4, "\(slug): a photo is there with the setting off")
     let turnedRound = Self.furthest(off, on, by: { 255 - $0 })
     let same = Self.furthest(off, on)
     print("V04 \(slug) system's inversion in the screenshot: \(systemIsInTheScreenshot); "

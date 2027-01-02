@@ -1,20 +1,29 @@
-# Is colour inversion put back, by V04InvertedColoursTest's own cleanup and by
-# its watchers? Run under the device lock, with the two APKs built.
+# Is colour inversion put back, by V04InvertedColoursTest's own cleanup, by its
+# watchers, and by the next test where a watcher is gone? Run under the device
+# lock, with the two APKs built. The emulator is not restarted: what a restart
+# leaves (the setting and the marker, no watcher, no app) is made by ending the
+# watcher and the app. A watcher that used up its sixty tries leaves the same,
+# with the setting not put back; that is made by writing the marker here.
 K=accessibility_display_inversion_enabled; A=dev.fluttera11y.flutter_a11y_techniques; M=/data/local/tmp
 ONE=$A.V04InvertedColoursTest#goodIconIsDrawnInItsOwnColourWhileTheSettingIsOn
 TWO=$A.V04InvertedColoursTest#badIconIsDrawnInNearlyThePagesColourWhileTheSettingIsOn
+DARK=$A.V04InvertedColoursTest#inTheDarkThemeNothingOfTheBadIconHas3To1WhileTheSettingIsOn
 RUN=$A.test/androidx.test.runner.AndroidJUnitRunner
 get() { adb shell settings get secure $K | tr -d '\r'; }
+night() { adb shell cmd uimode night | tr -d '\r'; }
 markers() { adb shell ls $M | tr -d '\r' | grep '^v04-put-back' | sed 's/v04-put-back-//' | tr '\n' ' '; }
 watchers() { adb shell 'pgrep -f "^sh .*v04-put-back" | wc -l' | tr -d '\r '; }
 state() { echo "   $1: setting $(get), markers [$(markers)], watchers $(watchers)"; }
+mark() { printf "$2" | adb shell "cat > $M/v04-put-back-$1"; sleep 1; }
 put() { if [ "$1" = null ]; then adb shell settings delete secure $K >/dev/null; else adb shell settings put secure $K "$1"; fi; }
 install() { for a in build/app/outputs/apk/debug/app-debug.apk build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk; do adb install -r -t $a | tail -1; done; }
 start() { adb shell am instrument -w -e class "$1" $RUN > "$T" 2>&1 & W=$!; }
 result() { wait $W; grep -E "^OK|^FAILURES|^Tests run|AssertionError|crashed|Process" "$T" | head -3 | sed 's/^/   result: /'; }
-until_on() { for i in $(seq 1 200); do [ "$(get)" = 1 ] && return; done; echo "   never on"; }
-T=$(mktemp); B=$(get); echo "before: $B"
-trap 'for i in $(seq 1 20); do [ "$(get)" = "$B" ] && break; echo "PUT BACK BY THIS SCRIPT"; put "$B"; sleep 1; done; rm -f "$T"; state "at the end"' EXIT
+why() { wait $W; grep -E "^OK|^FAILURES|AssertionError" "$T" | head -2 | cut -c1-330 | sed 's/^/   result: /'; }
+until_on() { local end=$((SECONDS + 60)); while [ $SECONDS -lt $end ]; do [ "$(get)" = 1 ] && return; done; echo "   NEVER ON: the case was not made"; exit 1; }
+T=$(mktemp); B=$(get); N=$(night); echo "before: $B, $N"
+trap 'for i in $(seq 1 20); do [ "$(get)" = "$B" ] && break; echo "PUT BACK BY THIS SCRIPT"; put "$B"; sleep 1; done; [ "$(night)" = "$N" ] || { echo "NIGHT PUT BACK BY THIS SCRIPT"; adb shell cmd uimode night "${N#Night mode: }"; }
+for m in $(adb shell ls $M | tr -d '\r' | grep '^v04-put-back'); do echo "REMOVED BY THIS SCRIPT: $m"; adb shell rm "$M/$m"; done; rm -f "$T"; echo "   $(night)"; state "at the end"' EXIT
 install; put null
 
 echo "1. Two tests, one after the other, in one run"
@@ -32,3 +41,33 @@ start "$TWO"; state "the next test started"; result; state "after"
 echo "4. Stopped by force with the setting on, and the app and its files removed at once"
 start "$ONE"; until_on; state "before the stop"; adb shell am force-stop $A; adb uninstall $A | tail -1
 for i in 1 2 3 4; do sleep 1; state "$i s later"; done
+install; put null
+
+echo "5. As after a restart: the watcher ended, then the app, with the setting on. The next test takes the marker over"
+start "$ONE"; until_on; state "before"; adb shell 'pkill -9 -f "^sh .*v04-put-back"'; adb shell am force-stop $A; result
+sleep 5; state "5 s later, nobody puts it back"
+start "$TWO"; result; state "after"
+
+echo "6. As after a watcher that used up its tries, where the setting was 0 before"
+put 1; mark inversion-1-1 '0\n'; state "before"; start "$TWO"; result; state "after"
+
+echo "7. Two markers, the older 0 and the newer 1"
+put 1; mark inversion-9-9 '0\n'; mark inversion-1-1 '1\n'; state "before"; start "$TWO"; result; state "after"
+
+echo "8. An empty marker: its test had changed nothing"
+put 0; mark inversion-1-1 ''; state "before"; start "$TWO"; result; state "after"; put null
+
+echo "9. A marker with what the setting cannot be: nothing is changed, and the test says so"
+put 1; mark inversion-1-1 '1; echo x\n'; state "before"; start "$TWO"; why; state "after"
+adb shell rm $M/v04-put-back-inversion-1-1; put null
+
+echo "10. Night mode, left dark by a test whose watcher is gone"
+adb shell cmd uimode night yes; mark night-1-1 'Night mode: no\n'; state "before"; start "$DARK"; result; echo "   $(night)"; state "after"
+
+echo "11. A watcher that is still alive, twelve seconds slow: the next test waits for it and leaves its marker alone"
+put 1; mark inversion-1-1 'null\n'; L=$M/v04-put-back-inversion-1-1
+printf "sleep 12; settings delete secure $K; rm $L\n" | adb shell "cat > $L.sh"
+adb shell "sh $L.sh" </dev/null >/dev/null 2>&1 & sleep 1
+adb shell mv $L.sh $M/v04-probe.sh; state "before"; start "$TWO"
+while kill -0 $W 2>/dev/null; do state "while it runs"; sleep 1; done | uniq -c
+result; state "after"; adb shell rm $M/v04-probe.sh

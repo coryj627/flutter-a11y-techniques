@@ -4,8 +4,9 @@
 // Colour inversion is turned on and off while an example is open, through the
 // device's own setting, as V12 does it, and put back to whatever the test
 // found (kept). A watcher in the device's shell puts it back if the test's
-// process is ended before it can: the emulator is shared. So is night mode,
-// for the one test that needs the dark theme.
+// process is ended before it can: the emulator is shared. If the watcher is
+// gone too, the next test here does it. So is night mode, for the one test
+// that needs the dark theme.
 //
 // What these tests read is what the app draws, and not what the display
 // shows. Android inverts the colours when it puts the display together, and
@@ -34,15 +35,18 @@ import kotlin.math.pow
 private const val INVERSION_KEY = "secure accessibility_display_inversion_enabled"
 
 /**
- * A setting of the device: the shell command that reads it, and the one that
- * sets it to a value that [read] gave.
+ * A setting of the device: the shell command that reads it, every answer that
+ * can be put back, and the command that sets it to one of them.
  */
-private class DeviceSetting(val name: String, val read: String, val write: (String) -> String)
+private class DeviceSetting(val name: String, val read: String, val values: Set<String>, val write: (String) -> String)
 
-private val INVERSION = DeviceSetting("inversion", "settings get $INVERSION_KEY") {
+private val INVERSION = DeviceSetting("inversion", "settings get $INVERSION_KEY", setOf("null", "0", "1")) {
     if (it == "null") "settings delete $INVERSION_KEY" else "settings put $INVERSION_KEY $it"
 }
-private val NIGHT = DeviceSetting("night", "cmd uimode night") { "cmd uimode night ${it.removePrefix("Night mode: ")}" }
+private const val NIGHT_SAYS = "Night mode: "
+private val NIGHT = DeviceSetting(
+    "night", "cmd uimode night", setOf("yes", "no", "auto", "custom_schedule", "custom_bedtime").map { NIGHT_SAYS + it }.toSet(),
+) { "cmd uimode night ${it.removePrefix(NIGHT_SAYS)}" }
 
 /** In the device's shell's own folder, which outlives the app and its files. */
 private const val MARKERS = "/data/local/tmp"
@@ -94,23 +98,21 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
      * Runs [body], and afterwards puts [setting] back to what it was, however
      * [body] ends, and fails if it does not read so.
      *
-     * Each call has a marker file and a watcher of its own, in the device's
-     * shell. While the marker is there and this process runs, the watcher
-     * waits. If the process is gone and the marker is not, it puts the setting
-     * back, again until it reads so. The marker is taken away, by whoever put
-     * the setting back, only after the setting was read and found right; that
-     * ends the watcher.
+     * Each call has a marker file, which holds what the setting was, and a
+     * watcher of its own, in the device's shell. While the marker is there and
+     * this process runs, the watcher waits. If the process is gone and the
+     * marker is not, it puts the setting back, again until it reads so, sixty
+     * times at most. The marker is taken away, by whoever put the setting
+     * back, only after the setting was read and found right; that ends the
+     * watcher. A marker that no watcher has any more, since the device was
+     * restarted or the watcher gave up, is the next call's ([takeOver]).
      */
     private fun kept(setting: DeviceSetting, body: () -> Unit) {
-        // A process that was ended left its marker: its watcher is still to
-        // put the setting back, and what is read before that is not the
-        // user's own.
         val family = "v04-put-back-${setting.name}-"
-        fun left() = shell("ls $MARKERS").lines().filter { it.startsWith(family) }
-        waitUpTo(15_000) { left().isEmpty() }
-        assertEquals("markers of earlier runs in $MARKERS, whose setting was not put back", emptyList<String>(), left())
+        takeOver(setting, family)
 
         val original = shell(setting.read)
+        assertTrue("${setting.name} reads \"$original\", which cannot be put back", original in setting.values)
         val putBack = setting.write(original)
         val id = "$family${android.os.Process.myPid()}-${System.nanoTime()}"
         val marker = "$MARKERS/$id"
@@ -129,8 +131,10 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
             """.trimIndent() + "\n")
         // Its output is not read: reading would wait for as long as the watcher runs.
         automation.executeShellCommand("setsid sh $script").close()
-        // Nothing is changed before the watcher is there.
-        assertTrue("the watcher of ${setting.name} started", waitUpTo(10_000) { id in left() })
+        // Nothing is changed before the watcher is there and its marker is
+        // whole and on the disk: takeOver counts on it.
+        assertTrue("the watcher of ${setting.name} started", waitUpTo(10_000) { id in markers(family) && shell("cat $marker") == original })
+        shell("fsync $marker")
         script.delete()
 
         var failure: Throwable? = null
@@ -155,6 +159,45 @@ class V04InvertedColoursTest : TechniqueTest("V04") {
             Log.i("V04", "${setting.name} put back to ${shell(setting.read)} (was $original), watcher ended: $ended")
             if (problem != null) AssertionError(problem).let { failure?.addSuppressed(it) ?: throw it }
         }
+    }
+
+    /** The markers whose names begin with [family], the oldest first. */
+    private fun markers(family: String) = shell("ls -tr $MARKERS").lines().filter { it.startsWith(family) }
+
+    /**
+     * Sees to it that no marker and no watcher of an earlier call is left, so
+     * that what is read next is the user's own setting.
+     *
+     * A watcher that is still there is waited for, for longer than its sixty
+     * tries take. Nothing starts one meanwhile: only this process does, and
+     * the device runs one process of this app. After that a marker is an
+     * orphan, and its value is put back here. The value is used only if the
+     * setting can have it. Should there be several, the oldest counts: the
+     * others were written while its setting was still to be put back. They are
+     * taken away the newest first, so that a call ended in the middle leaves
+     * the oldest. An empty marker is one whose call was ended before it had
+     * changed anything (kept), so it says nothing. Anything else in one was
+     * not written here: the test fails and leaves it to a person.
+     */
+    private fun takeOver(setting: DeviceSetting, family: String) {
+        assertTrue("a watcher of an earlier call is still there", waitUpTo(120_000) { shell("pgrep -f $family").isEmpty() })
+        val orphans = markers(family)
+        if (orphans.isEmpty()) return
+        val saved = orphans.filter { shell("stat -c %s $MARKERS/$it") != "0" }.associateWith { shell("cat $MARKERS/$it") }
+        val unknown = saved.filterValues { it !in setting.values }
+        assertTrue(
+            "$MARKERS has $unknown, which is not a value of ${setting.name}: set it by hand (it reads \"${shell(setting.read)}\") and remove the file",
+            unknown.isEmpty())
+        saved.values.firstOrNull()?.let { value ->
+            val back = waitUpTo(10_000) {
+                shell(setting.write(value))
+                shell(setting.read) == value
+            }
+            assertTrue("${setting.name} not put back to $value, as $orphans has it: ${shell(setting.read)}", back)
+        }
+        for (orphan in orphans.reversed()) shell("rm $MARKERS/$orphan")
+        assertEquals("markers that could not be removed", emptyList<String>(), markers(family))
+        Log.i("V04", "${setting.name} put back from $saved, left by an earlier call; it reads ${shell(setting.read)}")
     }
 
     /** Whether [done] came true within [millis]; asked at least once. */
