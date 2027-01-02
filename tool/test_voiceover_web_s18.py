@@ -70,11 +70,12 @@ class WhatEachRowMayHave(unittest.TestCase):
         for slug, row in EVERY_ROW:
             own, help_ = EXPECTED[slug][row], hint(row)
             cases += [[slug, row, p, "right"] for p in
-                      ([own], [own, help_], [f"{own} {help_}"], [f"{own}. {help_}"], [help_, own], [BUTTON, own],
+                      ([own], [own, help_], [f"{own} {help_}"], [f"{own}. {help_}"], [help_, own], [f"{help_} {own}"], [BUTTON, own],
                        [own, NOTIFICATION], [NOTIFICATION, own])]
             cases += [[slug, row, p, "wrong"] for p in
                       ([], ["Wrong words"], [own, "Wrong words"], ["Wrong words", own], [own, own], [f"{own}."],
-                       [f"{own} button"], [own, BUTTON], [f"{own} {BUTTON}"], [MIXED, "Wrong words"],
+                       [f"{own} button"], [own, BUTTON], [f"{own} {BUTTON}"], [f"{BUTTON} {own}"],
+                       [f"{help_} {BUTTON} {own}"], [MIXED, "Wrong words"],
                        ["Wrong words", MIXED], [own, MIXED, own])]
             cases += [[slug, row, p, "incomplete"] for p in ([help_], [BUTTON], [NOTIFICATION])]
             cases += [[slug, row, p, "incomplete-notification"] for p in ([MIXED], [own, MIXED], [MIXED, own])]

@@ -82,16 +82,16 @@ function fits(row, sentence) {
 }
 
 /**
- * The first hint sentence in `phrases`, after the row's own words, that is
- * not true of the row, or null. One before them can be the row before's.
+ * The first hint sentence in `phrases` that is not true of the row, or null:
+ * in the phrase that has the row's own words, before them or after, and in any
+ * later one. One in an earlier phrase can be the row before's.
  */
 function strayHint(row, phrases) {
   let own = false;
   for (const phrase of phrases.filter((p) => !isNotification(p))) {
-    for (const { 0: sentence, index } of HINT_SENTENCES.flatMap((re) => [...phrase.matchAll(re)])) {
-      if (!fits(row, sentence) && (own || speech(phrase.slice(0, index)) !== '')) return sentence;
-    }
     own ||= speech(phrase) !== '';
+    const stray = own && HINT_SENTENCES.flatMap((re) => phrase.match(re) ?? []).find((sentence) => !fits(row, sentence));
+    if (stray) return stray;
   }
   return null;
 }
