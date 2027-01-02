@@ -113,7 +113,7 @@ Settled on 2027-01-02:
 
 - One more shard for iPhone and for Android (G12), and not a move to
   Namespace (issue 194). GitHub runs at most five macOS jobs at once here,
-  so with five iPhone shards only one pull request at a time gets its iPhone
-  tests.
+  so the iPhone shards of one pull request can take them all, and the next
+  one's wait for whichever end first.
 - I05's good examples keep each row's own buttons within the screen
   reader's reach, beside the row's actions.

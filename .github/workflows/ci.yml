@@ -277,9 +277,9 @@ jobs:
   # 100 in all: the 76 class times of run 53267914740, with their mean of 4.5
   # minutes for each class still to come, add up to 141 minutes in the
   # slowest of four shards, past the job's whole limit, and 97 in the slowest
-  # of five. GitHub runs at most five macOS jobs at once here, so five shards
-  # take them all: one run at a time gets its iOS tests, a second waits, and
-  # a sixth shard would wait for one of the five.
+  # of five. GitHub runs at most five macOS jobs at once here, so the shards
+  # of one run can take them all, and a second run's wait for whichever end
+  # first. A sixth shard would wait in the same way.
   #
   # The number of shards is set once, in ios-plan, and the matrix, the
   # class list and the final ios check all take it from there. To add a
