@@ -1,0 +1,59 @@
+// Throwaway: the app and the Widgetbook's use case, with one workaround in
+// a stand-in catalog, to see the third kind run on the web. Not committed as
+// code (kept as docs/evidence/probes/html-view/probe_kind.dart.txt).
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+import 'app/app.dart';
+import 'catalog/registry.dart';
+import 'catalog/technique.dart';
+
+void main() {
+  runApp(
+    A11yTechniquesApp(
+      registry: TechniqueRegistry([
+        Technique(
+          id: 'S19',
+          title: 'Stand-in',
+          group: TechniqueGroup.semantics,
+          summary: 'A stand-in.',
+          platforms: const {
+            AppPlatform.web: PlatformStatus.limitation('No such semantics.'),
+          },
+          wcag: const [],
+          sources: const [],
+          examples: [
+            TechniqueExample.good(
+              slug: 'good-words',
+              title: 'In words',
+              variant: ExampleVariant.material,
+              builder: (_) => const Text('Was 20 dollars, now 15 dollars'),
+            ),
+            TechniqueExample.workaround(
+              slug: 'workaround-html',
+              title: 'Embedded HTML',
+              variant: ExampleVariant.widgets,
+              gap: 'Flutter has no semantics for deleted and inserted text.',
+              builder: (_) => SizedBox(
+                height: 60,
+                child: ExcludeFocus(
+                  child: HtmlElementView.fromTagName(
+                    tagName: 'p',
+                    onElementCreated: (e) => (e as JSObject)['innerHTML'] =
+                        'Price <del>20 dollars</del> <ins>15 dollars</ins>'
+                            .toJS,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ]),
+      platform: currentAppPlatform(),
+    ),
+  );
+  SemanticsBinding.instance.ensureSemantics();
+}

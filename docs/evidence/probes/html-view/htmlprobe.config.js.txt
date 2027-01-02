@@ -1,0 +1,19 @@
+// Throwaway D32 probe config; not committed as code (kept as
+// docs/evidence/probes/html-view/htmlprobe.config.js.txt).
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const { app: port } = ports();
+export default defineConfig({
+  testDir: '.',
+  testMatch: /html_probe\.spec\.js$/,
+  reporter: 'list',
+  workers: 3,
+  timeout: 180_000,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  projects: [
+    { name: 'chromium', use: { browserName: 'chromium' } },
+    { name: 'webkit', use: { browserName: 'webkit' } },
+  ],
+  webServer: webServer('build/web_probe', port),
+});

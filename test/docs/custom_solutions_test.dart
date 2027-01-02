@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/custom_solutions.dart';
 import '../../tool/doc_code.dart';
 
+import '../support/doc_sections.dart';
+
 /// The register of custom solutions (docs/custom-solutions.md), the catalog's
 /// `customSolution` fields, the technique docs, and the specs must agree, and
 /// every good example must have a decision in the register, so that a
@@ -59,6 +61,17 @@ void main() {
       ]) {
         expect(() => parseRegister(bad), throwsFormatException, reason: bad);
       }
+    });
+
+    test('reads a row for a bad example or a workaround, so that the check '
+        'below can refuse it', () {
+      const source =
+          '## C01 Button\n\n| `bad-a` | a | custom |\n'
+          '| `workaround-a` | a | custom |\n';
+      expect(
+        [for (final r in parseRegister(source)['C01']!) r.slug],
+        ['bad-a', 'workaround-a'],
+      );
     });
 
     test('compares rows without their link targets', () {
@@ -129,7 +142,7 @@ void main() {
       final written = handwritten(doc);
 
       test('the technique doc notes its custom solutions near the top', () {
-        final section = _section(written, '## Custom solutions');
+        final section = docSection(written, '## Custom solutions');
         if (flagged.isEmpty) {
           expect(section, isNull, reason: 'nothing is flagged');
           return;
@@ -142,7 +155,7 @@ void main() {
           lessThan(written.indexOf('\n## Good examples\n')),
           reason: 'before the examples',
         );
-        final table = _section(written, '## Good examples')!;
+        final table = docSection(written, '## Good examples')!;
         for (final slug in flagged) {
           final row = table
               .split('\n')
@@ -158,7 +171,7 @@ void main() {
             .whereType<File>()
             .singleWhere((f) => f.uri.pathSegments.last.startsWith('$id-'))
             .readAsStringSync();
-        final section = _section(spec, '### Custom solutions');
+        final section = docSection(spec, '### Custom solutions');
         if (flagged.isEmpty) {
           expect(section, isNull, reason: 'nothing is flagged');
           return;
@@ -176,19 +189,6 @@ void main() {
       });
     });
   }
-}
-
-/// The text of the section of [source] that starts with the line [heading],
-/// to the next heading of the same level or higher; null if there is none.
-String? _section(String source, String heading) {
-  final start = source.indexOf('\n$heading\n');
-  if (start < 0) return null;
-  final level = heading.indexOf(' ');
-  final next = RegExp(
-    '^#{1,$level} ',
-    multiLine: true,
-  ).allMatches(source).map((m) => m.start).where((i) => i > start + 1);
-  return source.substring(start + 1, next.isEmpty ? null : next.first);
 }
 
 /// The example slugs named in [text].

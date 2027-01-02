@@ -5,6 +5,7 @@ import 'package:flutter_a11y_techniques/techniques/all_techniques.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/doc_code.dart';
+import '../support/workarounds.dart';
 
 /// DOC-3: the Markdown doc and the registered technique must not drift apart.
 void main() {
@@ -75,11 +76,16 @@ void main() {
       test('names every example, and no example that does not exist', () {
         // Only what a person wrote counts: the generated code section names
         // every example by itself, and must not stand in for an explanation.
-        final inDoc = RegExp(r'`((?:good|bad)-[a-z-]+)`')
+        final inDoc = RegExp(r'`((?:good|bad|workaround)-[a-z-]+)`')
             .allMatches(handwritten(source))
             .map((m) => m.group(1)!)
             .toSet();
         expect(inDoc, {for (final e in technique.examples) e.slug});
+      });
+
+      test('labels its workarounds, if it has any, and its slugs say what '
+          'kind each example is', () {
+        expect(workaroundProblems(technique, handwritten(source)), isEmpty);
       });
 
       test('links to every WCAG criterion and every non-Flutter source', () {
