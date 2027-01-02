@@ -1,0 +1,334 @@
+// D32 probe (throwaway, never committed as code; kept as
+// docs/evidence/probes/html-view/probe.dart.txt): native HTML embedded with
+// HtmlElementView, SDK only. Every fixture is a route of its own:
+//   /?sem=1&scroll=0#/button
+// Each screen has a title, a Flutter button "Before", the embedded HTML, a
+// Flutter button "After" and "Pressed", which counts what Flutter was told.
+// sem=0 leaves the semantics tree off; scroll=1 puts the page in a
+// SingleChildScrollView; glue=1 adds the hand-written focus code (Glue);
+// exf=1 puts Flutter's ExcludeFocus round the view.
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+
+final _q = Uri.base.queryParameters;
+final bool sem = _q['sem'] != '0';
+final bool scroll = _q['scroll'] == '1';
+final bool glue = _q['glue'] == '1';
+final bool exf = _q['exf'] == '1';
+
+extension type El(JSObject _) implements JSObject {
+  external set innerHTML(String v);
+  external String get id;
+  external set id(String v);
+  external El? querySelector(String s);
+  external bool contains(El? other);
+  external void focus();
+  external void addEventListener(String t, JSFunction f);
+}
+
+El? get activeElement =>
+    (globalContext['document']! as JSObject)['activeElement'] as El?;
+
+void main() {
+  runApp(const ProbeApp());
+  if (sem) SemanticsBinding.instance.ensureSemantics();
+  // What Flutter thinks has the focus, for the spec to read.
+  FocusManager.instance.addListener(() {
+    final f = FocusManager.instance.primaryFocus;
+    globalContext['flutterFocus'] = _focusName(f).toJS;
+  });
+}
+
+String _focusName(FocusNode? f) {
+  final c = f?.context;
+  if (c == null) return 'nothing';
+  if (c.findAncestorWidgetOfExactType<HtmlElementView>() != null) {
+    return 'the HTML view';
+  }
+  final b = c.findAncestorWidgetOfExactType<TextButton>();
+  if (b != null) return 'button ${(b.child as Text?)?.data}';
+  return f is FocusScopeNode ? 'a scope' : 'other';
+}
+
+/// The fixtures. Inline handlers, because innerHTML runs no script element.
+const grid = '''
+<div role="grid" aria-label="Seats" onkeydown="
+  const c=[...this.querySelectorAll('[tabindex]')], i=c.indexOf(event.target);
+  const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[event.key];
+  if(d&&c[i+d]){c[i].tabIndex=-1;c[i+d].tabIndex=0;c[i+d].focus();event.preventDefault();}">
+  <div role="row"><span role="columnheader" tabindex="0">Aisle</span> <span role="columnheader" tabindex="-1">Window</span></div>
+  <div role="row"><span role="gridcell" tabindex="-1">1A</span> <span role="gridcell" tabindex="-1">1B</span></div>
+</div>''';
+const tree = '''
+<ul role="tree" aria-label="Plants" onkeydown="
+  const c=[...this.querySelectorAll('[role=treeitem]')].filter(e=>e.offsetParent), i=c.indexOf(event.target);
+  const go=e=>{if(e){c[i].tabIndex=-1;e.tabIndex=0;e.focus();}};
+  const k=event.key, g=c[i].querySelector('ul');
+  if(k=='ArrowDown')go(c[i+1]); else if(k=='ArrowUp')go(c[i-1]);
+  else if(k=='ArrowRight'&&g){c[i].setAttribute('aria-expanded','true');g.hidden=false;}
+  else if(k=='ArrowLeft'&&g){c[i].setAttribute('aria-expanded','false');g.hidden=true;}
+  else return; event.preventDefault();">
+  <li role="treeitem" aria-expanded="false" tabindex="0">Fruit<ul role="group" hidden><li role="treeitem" tabindex="-1">Apple</li></ul></li>
+  <li role="treeitem" tabindex="-1">Herbs</li>
+</ul>''';
+const separator = '''
+<div role="separator" tabindex="0" aria-label="Panel width" aria-orientation="vertical"
+  aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" style="width:24px;height:60px;background:gray"
+  onkeydown="const d={ArrowRight:5,ArrowLeft:-5}[event.key];
+  if(d){this.ariaValueNow=+this.ariaValueNow+d;event.preventDefault();}"></div>''';
+const button = '''
+<button type="button" style="width:200px;height:48px"
+  onclick="this.dataset.n=1+(+this.dataset.n||0);this.textContent='Native '+this.dataset.n">Native 0</button>''';
+const Map<String, String> html = {
+  'button': button,
+  'input': '<input aria-label="Native field">',
+  'link': '<a href="#/linked">Native link</a>',
+  'text': '<p>Price <del>20 dollars</del> <ins>15 dollars</ins>, <em>today</em> only</p><p id="rem" style="font-size:1rem">In rem</p>',
+  'quote': '<blockquote>To be or not to be</blockquote><hr><pre>line one\n  line two</pre>',
+  'math':
+      '<math><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>',
+  'meter': '<label for="m">Disk used</label> <meter id="m" min="0" max="100" value="60">60%</meter>',
+  'separator': separator,
+  'grid': grid,
+  'tree': tree,
+  // Under or near Flutter controls.
+  'menu': button,
+  'dialog': button,
+  'dialogtext': '<p>Price <del>20 dollars</del></p>',
+  'stack': button,
+  'stackfix': button,
+  'fold': button,
+  'exclude': button,
+};
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    darkTheme: ThemeData.dark(),
+    onGenerateInitialRoutes: (n) => [_route(RouteSettings(name: n))],
+    onGenerateRoute: _route,
+  );
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => html.containsKey(name)
+          ? Screen(id: name)
+          : Scaffold(body: Text('Start $name')),
+    );
+  }
+}
+
+class Html extends StatelessWidget {
+  const Html(this.id, {super.key});
+  final String id;
+  @override
+  Widget build(BuildContext context) {
+    void fill(Object e) => El(e as JSObject)
+      ..id = 'native'
+      ..innerHTML = html[id]!;
+    return SizedBox(
+      height: 130,
+      width: 400,
+      child: glue
+          ? Glue(fill: fill)
+          : ExcludeFocus(
+              excluding: exf,
+              child: HtmlElementView.fromTagName(
+                tagName: 'div',
+                onElementCreated: fill,
+              ),
+            ),
+    );
+  }
+}
+
+/// Hand-written focus code, to see what it would take. Flutter's focus
+/// reaching the platform view moves the page's focus into the HTML, to where
+/// it last was or to the first tab stop; the page's focus reaching the HTML
+/// gives Flutter's focus to the platform view; and while it has it every key
+/// but Tab is left to the browser.
+class Glue extends StatefulWidget {
+  const Glue({super.key, required this.fill});
+  final void Function(Object) fill;
+  @override
+  State<Glue> createState() => _GlueState();
+}
+
+class _GlueState extends State<Glue> {
+  final _node = FocusNode(canRequestFocus: false, skipTraversal: true);
+  El? _el, _last;
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  void _created(Object e) {
+    widget.fill(e);
+    _el = El(e as JSObject)
+      ..addEventListener(
+        'focusin',
+        (JSObject event) {
+          _last = event['target']! as El;
+          final inner = _node.descendants.firstOrNull;
+          if (inner != null && !inner.hasFocus) inner.requestFocus();
+        }.toJS,
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    focusNode: _node,
+    onFocusChange: (has) {
+      if (!has) return;
+      // After the frame in which the engine focuses its own element.
+      Future<void>.delayed(const Duration(milliseconds: 50), () {
+        if (_node.hasFocus && !_el!.contains(activeElement)) {
+          (_last ?? _el!.querySelector('button,a,input,[tabindex="0"]'))
+              ?.focus();
+        }
+      });
+    },
+    onKeyEvent: (_, e) => e.logicalKey == LogicalKeyboardKey.tab
+        ? KeyEventResult.ignored
+        : KeyEventResult.skipRemainingHandlers,
+    child: HtmlElementView.fromTagName(
+      tagName: 'div',
+      onElementCreated: _created,
+    ),
+  );
+}
+
+class Screen extends StatefulWidget {
+  const Screen({super.key, required this.id});
+  final String id;
+  @override
+  State<Screen> createState() => _ScreenState();
+}
+
+class _ScreenState extends State<Screen> {
+  String _last = 'none';
+  int _n = 0;
+  void press(String s) => setState(() {
+    _last = s;
+    _n++;
+  });
+
+  Widget _middle(BuildContext context) {
+    final view = Html(widget.id);
+    return switch (widget.id) {
+      // The menu opens over the embedded button.
+      'menu' => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MenuAnchor(
+            menuChildren: [
+              for (final s in ['One', 'Two'])
+                MenuItemButton(
+                  onPressed: () => press(s),
+                  child: SizedBox(width: 160, child: Text('Item $s')),
+                ),
+            ],
+            builder: (_, c, _) => TextButton(
+              onPressed: () => c.isOpen ? c.close() : c.open(),
+              child: const Text('Open menu'),
+            ),
+          ),
+          view,
+        ],
+      ),
+      'dialog' || 'dialogtext' => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextButton(
+            onPressed: () => showDialog<void>(
+              context: context,
+              barrierDismissible: false,
+              builder: (c) => Dialog(
+                alignment: Alignment.topLeft,
+                insetPadding: const EdgeInsets.only(top: 120),
+                child: SizedBox(
+                  width: 300,
+                  height: 250,
+                  child: Center(
+                    child: FilledButton(
+                      onPressed: () {
+                        press('In dialog');
+                        Navigator.pop(c);
+                      },
+                      child: const SizedBox(
+                        width: 200,
+                        height: 200,
+                        child: Center(child: Text('In dialog')),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('Open dialog'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pushNamed(context, '/next'),
+            child: const Text('Open page'),
+          ),
+          view,
+        ],
+      ),
+      'stack' || 'stackfix' => Stack(
+        children: [
+          view,
+          SizedBox(
+            width: 120,
+            height: 48,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // What pointer_interceptor does, from the SDK alone: an
+                // empty element between the two.
+                if (widget.id == 'stackfix')
+                  HtmlElementView.fromTagName(tagName: 'div'),
+                FilledButton(
+                  onPressed: () => press('Over'),
+                  child: const Text('Over'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      'fold' => Column(children: [const SizedBox(height: 1200), view]),
+      'exclude' => ExcludeSemantics(child: view),
+      _ => view,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextButton(
+          onPressed: () => press('Before'),
+          child: const Text('Before'),
+        ),
+        _middle(context),
+        TextButton(onPressed: () => press('After'), child: const Text('After')),
+        Text('Pressed: $_last $_n'),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text('Probe ${widget.id}')),
+      body: scroll || widget.id == 'fold'
+          ? SingleChildScrollView(child: body)
+          : body,
+    );
+  }
+}

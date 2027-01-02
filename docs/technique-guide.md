@@ -81,10 +81,8 @@ pushing. S01 failed CI here: the tests had passed against a stale build.
 ## Examples
 
 - **Slugs** start with `good-` or `bad-` and are stable; they are routes and
-  test locators. A workaround (D32) is a third kind and will start with
-  `workaround-`; the catalog model, app, Widgetbook, and doc tests do not
-  support that kind yet, and it must be added before the first one is
-  written.
+  test locators. A workaround (D32) is a third kind and starts with
+  `workaround-`; see "Workarounds" below.
 - **Good examples use SDK APIs only**, and every mechanism traces to a source
   in the spec.
 - **Do not invent a mechanism or a solution.** Flutter's own widget for the
@@ -119,6 +117,46 @@ pushing. S01 failed CI here: the tests had passed against a stale build.
   workaround has no defect to demonstrate; it is kept only if the tests show
   it does what it claims, and is otherwise recorded in the entry as tried
   and why it failed.
+
+## Workarounds
+
+A workaround is native HTML embedded with `HtmlElementView` in a limitation
+entry (D32): `TechniqueExample.workaround`, with a `gap:`, one sentence on
+what Flutter has not added. The app and the Widgetbook list it last, call it
+neither good nor bad, and show `Workaround.label` and the gap before it.
+
+- **Only for HTML that is read, not operated**, such as `del`, `blockquote`,
+  `math` or `meter`. Tab does not reach embedded HTML in order
+  ([FL-070](flutter-limitations.md#fl-070)); for a grid, a tree or a splitter
+  the entry says that it was tried and why it fails. The measurements are in
+  [the probe](evidence/probes/html-view/README.md).
+- **No hand-written focus code.** The probe's code made operated HTML work,
+  but Flutter neither offers nor documents it.
+- Put `ExcludeFocus` round the view: it takes away the empty Tab stop that
+  Flutter gives the view. It does not keep the keyboard out of HTML that can
+  take focus: Shift+Tab from the first Flutter button can still land on it,
+  out of order. So the HTML has nothing in it that can take focus.
+- Size the text in `rem` and set its colour for light and dark: the HTML
+  follows neither by itself. Give the view room for 200% text.
+- **Behind an open dialog the HTML stays in the accessibility tree**
+  ([FL-071](flutter-limitations.md#fl-071)). That is acceptable in a
+  workaround that is only read if the entry's doc names FL-071 and the
+  example's page opens no dialog over the HTML.
+- **It runs on the web only.** `HtmlElementView` throws on Android and iOS, so
+  there the example is listed and labelled as on the web, its builder is not
+  called, and its page says that there is nothing to try
+  (`Workaround.notOnThisPlatform`). The same happens in a widget test, unless
+  the app is pumped with `platform: AppPlatform.web`, and then the view
+  throws: an L1 test covers the label and the line, and Playwright the HTML.
+- `dart:js_interop`, needed to fill the element, does not compile for Android
+  or `flutter test` (iOS was not tried), so it needs a conditional import.
+  Where that code goes, so that the doc still shows all the code an example
+  runs, is to be settled with the first workaround.
+- The technique's web status is a limitation, its doc has a "## Workarounds"
+  section with the label's first sentence and exactly one row for each, no
+  workaround is a row under "## Good examples" or "## Bad examples", and the
+  register of custom solutions does not list it. `flutter test` checks these.
+  It does not check that the doc names FL-071: a reviewer does.
 
 ## Locators
 
