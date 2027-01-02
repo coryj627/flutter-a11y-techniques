@@ -8,7 +8,7 @@ reader, makes the same moves with ordinary controls.
 
 | Left out | Owner |
 | --- | --- |
-| Swiping an item away (`Dismissible`) | I05 Custom actions and gesture alternatives (not built yet) |
+| Swiping an item away (`Dismissible`) | [I05 Custom accessibility actions](I05-custom-accessibility-actions.md) |
 | A value picked by dragging along a track | [F10 Slider](F10-slider.md) |
 | A change that is not announced at all | [F12](F12-stepper-spinbutton.md) `bad-silent-value` and [I12](I12-announcements.md) `bad-silent-update` show it; no example repeats it here |
 | Where focus goes in general | [I03 Focus management](I03-focus-management.md) |

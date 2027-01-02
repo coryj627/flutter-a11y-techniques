@@ -1,0 +1,15 @@
+import { defineConfig } from '@playwright/test';
+import { ports, webServer } from './support/ports.js';
+
+const port = ports().app;
+export default defineConfig({
+  testDir: '.',
+  testMatch: /i05_probe\.spec\.js$/,
+  reporter: 'list',
+  workers: 3,
+  fullyParallel: true,
+  timeout: 120_000,
+  projects: [{ name: 'chromium', use: { browserName: 'chromium' } }, { name: 'webkit', use: { browserName: 'webkit' } }],
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  webServer: webServer('build/i05_probe_web', port),
+});

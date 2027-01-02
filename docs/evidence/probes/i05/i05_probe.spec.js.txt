@@ -1,0 +1,71 @@
+// I05 probe on the web (kept as docs/evidence/probes/i05/i05_probe.spec.js.txt):
+// each fixture's elements between Before and After, the Tab stops, and a real
+// mouse drag across a Dismissible. Prints; asserts nothing.
+import { test } from '@playwright/test';
+
+const say = (s) => console.log(`I05PROBE ${s}`);
+const byId = (page, id) => page.locator(`[flt-semantics-identifier="${id}"]`);
+const text = async (page, id) => (await byId(page, id).textContent()) ?? '?';
+
+async function open(page, id) {
+  await page.goto('about:blank');
+  await page.goto(`/#/${id}`);
+  await byId(page, `${id}-order`).waitFor();
+  await page.waitForTimeout(700);
+}
+
+const ids = Array.from({ length: 20 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`);
+for (const id of ids) {
+  test(id, async ({ page, browserName }) => {
+    await open(page, id);
+    const out = [`==== ${id} ${browserName}`];
+    out.push(await page.evaluate(() => {
+      const lines = [];
+      const walk = (e, d) => {
+        if (!e.tagName.toLowerCase().startsWith('flt-semantics') && !['SPAN', 'INPUT', 'A'].includes(e.tagName)) return;
+        const keep = ['role', 'aria-label', 'aria-description', 'tabindex', 'flt-tappable', 'aria-actions', 'aria-roledescription', 'flt-semantics-identifier', 'aria-live', 'aria-disabled']
+          .filter((a) => e.hasAttribute(a)).map((a) => `${a}="${e.getAttribute(a)}"`);
+        const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+        const ov = e.style.overflowX || e.style.overflowY ? ` overflow=${e.style.overflowX}/${e.style.overflowY}` : '';
+        if (keep.length || own || ov) lines.push(`${'  '.repeat(d)}<${e.tagName.toLowerCase()} ${keep.join(' ')}>${ov} ${own ? JSON.stringify(own) : ''}`);
+        for (const c of e.children) walk(c, d + 1);
+      };
+      const host = document.querySelector('flt-semantics-host') ?? document.querySelector('flutter-view');
+      for (const c of host.children) walk(c, 0);
+      return lines.join('\n');
+    }));
+    const stops = [];
+    for (let i = 0; i < 9; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(120);
+      stops.push(await page.evaluate(() => {
+        const a = document.activeElement;
+        return a?.getAttribute('flt-semantics-identifier') ?? a?.textContent?.slice(0, 20) ?? a?.tagName;
+      }));
+    }
+    out.push(`${id} Tab stops: ${stops.join(' -> ')}`);
+    if (['p04', 'p08', 'p13'].includes(id)) {
+      // The keys a person could try on the row, and a drag.
+      const row = page.getByText('Mill path', { exact: false }).first();
+      const box = await row.boundingBox();
+      for (const k of ['Delete', 'ArrowLeft', 'ArrowRight']) await page.keyboard.press(k);
+      await page.waitForTimeout(600);
+      out.push(`${id} after Delete and arrows: ${await text(page, `${id}-status`)}; ${await text(page, `${id}-order`)}`);
+      await page.mouse.move(box.x + 60, box.y + 10);
+      await page.mouse.down();
+      for (let x = 60; x <= 900; x += 40) await page.mouse.move(box.x + x, box.y + 10);
+      await page.mouse.up();
+      await page.waitForTimeout(1500);
+      out.push(`${id} after a mouse drag: ${await text(page, `${id}-status`)}; ${await text(page, `${id}-order`)}`);
+    }
+    if (['p05', 'p01', 'p11'].includes(id)) {
+      await open(page, id);
+      const b = byId(page, `${id}-mill-remove`);
+      for (let i = 0; i < 12 && !(await b.evaluate((e) => e === document.activeElement)); i++) { await page.keyboard.press('Tab'); await page.waitForTimeout(120); }
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(1000);
+      out.push(`${id} Enter on Remove Mill path: ${await text(page, `${id}-status`)}; DOM focus on ${await page.evaluate(() => document.activeElement?.getAttribute('flt-semantics-identifier') ?? document.activeElement?.tagName)}; ${await text(page, `${id}-focus`)}`);
+    }
+    say(out.join('\n'));
+  });
+}
