@@ -1,0 +1,99 @@
+// Throwaway C19 web probe; not committed as code (kept as
+// docs/evidence/probes/c19/c19_probe.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('C19WEB', ...a);
+const active = (page) =>
+  page.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return 'body';
+    return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+  });
+
+async function open(page, p) {
+  await page.goto('about:blank');
+  await page.goto(p.includes('html') ? `/${p}` : `/#/${p}`);
+  await page.waitForTimeout(2000);
+}
+
+/** The page's elements, nested, with their roles and `aria-` attributes. */
+const dump = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    const plainSpan = (n) => n.tagName === 'SPAN' && !n.hasAttribute('aria-current');
+    const visit = (e, depth) => {
+      const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|href|flt-tappable|scope)/.test(x.name)).map((x) => ` ${x.name}="${x.value}"`).join('');
+      const text = [...e.childNodes].filter((n) => n.nodeType === 3 || plainSpan(n)).map((n) => n.textContent).join('').trim();
+      const tag = e.tagName.toLowerCase();
+      const plain = tag === 'flt-semantics-container' || tag === 'body' || tag === 'flt-semantics-host';
+      if (!plain) out.push(`${'  '.repeat(depth)}<${tag}${a}>${text}`);
+      for (const c of e.children) if (!plainSpan(c) && c.tagName !== 'SCRIPT') visit(c, plain ? depth : depth + 1);
+    };
+    const host = document.querySelector('flt-semantics-host') ?? document.body;
+    visit(host, 0);
+    return out;
+  });
+
+/** Chromium's accessibility tree: role, name and properties of each node. */
+async function ax(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const by = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, d) => {
+    if (!n) return;
+    const keep = !n.ignored && !/^(InlineTextBox|none|RootWebArea)$/.test(n.role?.value ?? '');
+    if (keep) {
+      const props = (n.properties ?? []).filter((x) => /^(focusable|selected|checked|disabled|level|sort)$/.test(x.name)).map((x) => ` ${x.name}=${x.value.value}`).join('');
+      out.push(`${'  '.repeat(d)}${n.role.value} "${n.name?.value ?? ''}"${props}`);
+    }
+    for (const id of n.childIds ?? []) visit(by.get(id), keep ? d + 1 : d);
+  };
+  visit(nodes.find((n) => !n.parentId), 0);
+  return out;
+}
+
+const ids = ['table_control.html', ...Array.from({ length: 34 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`)];
+for (const p of ids) {
+  test(p, async ({ page }) => {
+    await open(page, p);
+    log(p, 'ELEMENTS\n' + (await dump(page)).join('\n'));
+    log(p, 'AXTREE\n' + (await ax(page)).join('\n'));
+    log(p, 'ARIA SNAPSHOT\n' + (await page.locator('body').ariaSnapshot()));
+    const stops = [];
+    for (let i = 0; i < 9; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(200);
+      stops.push(await active(page));
+    }
+    log(p, 'TAB', stops.join(' | '));
+  });
+}
+
+// What works a heading that sorts: a mouse click, a DOM click with no
+// pointer events (what a screen reader sends), Enter and Space after Tab.
+const pressed = (page) =>
+  page.evaluate(() => (document.body.textContent.match(/Pressed: \D+[\d\w ]*/) ?? ['?'])[0]);
+const PRICE = `[...document.querySelectorAll('[role=button],[role=columnheader]')].filter((x) => /Price/.test(x.getAttribute('aria-label') ?? x.textContent)).pop()`;
+const act = {
+  'mouse click': async (page) => {
+    const b = await page.evaluate(`(() => { const r = ${PRICE}.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    await page.mouse.click(b.x, b.y);
+  },
+  'DOM click': (page) => page.evaluate(`${PRICE}.click()`),
+  Enter: async (page) => { await page.evaluate(`${PRICE}.focus()`); await page.waitForTimeout(300); await page.keyboard.press('Enter'); },
+  Space: async (page) => { await page.evaluate(`${PRICE}.focus()`); await page.waitForTimeout(300); await page.keyboard.press('Space'); },
+};
+for (const p of ['p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17']) {
+  test(`${p} worked`, async ({ page }) => {
+    for (const [name, run] of Object.entries(act)) {
+      await open(page, p);
+      await page.evaluate(() => { const s = window; s.__seen = []; new MutationObserver((ms) => ms.forEach((m) => s.__seen.push(m.target.textContent))).observe(document.querySelector('flt-announcement-polite') ?? document.body, { childList: true, characterData: true, subtree: true }); });
+      const before = await active(page);
+      await run(page);
+      await page.waitForTimeout(900);
+      const heads = await page.evaluate(() => [...document.querySelectorAll('[role=columnheader]')].map((e) => e.outerHTML.replace(/ (id|style)="[^"]*"/g, '')));
+      log(p, 'WORKED', `${name}: ${before} -> ${await pressed(page)}; focus ${await active(page)}; headings ${heads.join(' ')}`);
+    }
+  });
+}

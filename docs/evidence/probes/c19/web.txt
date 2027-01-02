@@ -1,0 +1,3453 @@
+npm notice run npx
+npm notice run 'playwright' test -c c19probe.config.js
+
+Running 43 tests using 1 worker
+
+C19WEB table_control.html ELEMENTS
+<h1>Plain HTML table, read beside the probe
+<table>
+  <caption>Fruit in stock
+  <tbody>
+    <tr>
+      <th scope="col" aria-sort="ascending">
+        <button>Fruit
+      <th scope="col">
+        <button>Price
+      <th scope="col">Left
+    <tr>
+      <th scope="row">Apples
+      <td>0.50
+      <td>12
+    <tr>
+      <th scope="row">Pears
+      <td>0.75
+      <td>
+C19WEB table_control.html AXTREE
+heading "Plain HTML table, read beside the probe" level=1
+  StaticText "Plain HTML table, read beside the probe"
+table "Fruit in stock"
+  caption ""
+    StaticText "Fruit in stock"
+  row ""
+    columnheader "Fruit"
+      button "Fruit" focusable=true
+        StaticText "Fruit"
+    columnheader "Price"
+      button "Price" focusable=true
+        StaticText "Price"
+    columnheader "Left"
+      StaticText "Left"
+  row ""
+    rowheader "Apples"
+      StaticText "Apples"
+    cell "0.50"
+      StaticText "0.50"
+    cell "12"
+      StaticText "12"
+  row ""
+    rowheader "Pears"
+      StaticText "Pears"
+    cell "0.75"
+      StaticText "0.75"
+    cell ""
+C19WEB table_control.html ARIA SNAPSHOT
+- heading "Plain HTML table, read beside the probe" [level=1]
+- table "Fruit in stock":
+  - caption: Fruit in stock
+  - rowgroup:
+    - row "Fruit Price Left":
+      - columnheader "Fruit":
+        - button "Fruit"
+      - columnheader "Price":
+        - button "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - rowheader "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75":
+      - rowheader "Pears"
+      - cell "0.75"
+      - cell
+C19WEB table_control.html TAB button "Fruit" | button "Price" | body | button "Fruit" | button "Price" | body | button "Fruit" | button "Price" | body
+  ✓   1 c19_probe.spec.js:58:3 › table_control.html (4.0s)
+C19WEB p01 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p01 DataTable
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p01 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p01 DataTable" focusable=true level=1
+                  StaticText "p01 DataTable"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p01 ARIA SNAPSHOT
+- heading "p01 DataTable" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p01 TAB body | flutter-view "p01 DataTableBeforeApples0.5012Pears0.75" | body | flutter-view "p01 DataTableBeforeApples0.5012Pears0.75" | body | flutter-view "p01 DataTableBeforeApples0.5012Pears0.75" | body | flutter-view "p01 DataTableBeforeApples0.5012Pears0.75" | body
+  ✓   2 c19_probe.spec.js:58:3 › p01 (4.0s)
+C19WEB p02 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p02 Table of Text
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Fruit
+              <flt-semantics role="cell">
+                <flt-semantics>Price
+              <flt-semantics role="cell">
+                <flt-semantics>Left
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Apples
+              <flt-semantics role="cell">
+                <flt-semantics>0.50
+              <flt-semantics role="cell">
+                <flt-semantics>12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Pears
+              <flt-semantics role="cell">
+                <flt-semantics>0.75
+              <flt-semantics role="cell">
+                <flt-semantics>3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p02 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p02 Table of Text" focusable=true level=1
+                  StaticText "p02 Table of Text"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    cell "Fruit"
+                      generic ""
+                        StaticText "Fruit"
+                    cell "Price"
+                      generic ""
+                        StaticText "Price"
+                    cell "Left"
+                      generic ""
+                        StaticText "Left"
+                  row ""
+                    cell "Apples"
+                      generic ""
+                        StaticText "Apples"
+                    cell "0.50"
+                      generic ""
+                        StaticText "0.50"
+                    cell "12"
+                      generic ""
+                        StaticText "12"
+                  row ""
+                    cell "Pears"
+                      generic ""
+                        StaticText "Pears"
+                    cell "0.75"
+                      generic ""
+                        StaticText "0.75"
+                    cell "3"
+                      generic ""
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p02 ARIA SNAPSHOT
+- heading "p02 Table of Text" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - cell "Fruit"
+      - cell "Price"
+      - cell "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p02 TAB body | flutter-view "p02 Table of TextBeforeFruitPriceLeftApp" | body | flutter-view "p02 Table of TextBeforeFruitPriceLeftApp" | body | flutter-view "p02 Table of TextBeforeFruitPriceLeftApp" | body | flutter-view "p02 Table of TextBeforeFruitPriceLeftApp" | body
+  ✓   3 c19_probe.spec.js:58:3 › p02 (3.9s)
+C19WEB p03 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p03 Table, role round Text
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Apples
+              <flt-semantics role="cell">
+                <flt-semantics>0.50
+              <flt-semantics role="cell">
+                <flt-semantics>12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Pears
+              <flt-semantics role="cell">
+                <flt-semantics>0.75
+              <flt-semantics role="cell">
+                <flt-semantics>3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p03 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p03 Table, role round Text" focusable=true level=1
+                  StaticText "p03 Table, role round Text"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      generic ""
+                        StaticText "Apples"
+                    cell "0.50"
+                      generic ""
+                        StaticText "0.50"
+                    cell "12"
+                      generic ""
+                        StaticText "12"
+                  row ""
+                    cell "Pears"
+                      generic ""
+                        StaticText "Pears"
+                    cell "0.75"
+                      generic ""
+                        StaticText "0.75"
+                    cell "3"
+                      generic ""
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p03 ARIA SNAPSHOT
+- heading "p03 Table, role round Text" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p03 TAB body | flutter-view "p03 Table, role round TextBeforeApples0." | body | flutter-view "p03 Table, role round TextBeforeApples0." | body | flutter-view "p03 Table, role round TextBeforeApples0." | body | flutter-view "p03 Table, role round TextBeforeApples0." | body
+  ✓   4 c19_probe.spec.js:58:3 › p03 (4.0s)
+C19WEB p04 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p04 Table, role in TableCell
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="cell">
+                <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="cell">
+                <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Apples
+              <flt-semantics role="cell">
+                <flt-semantics>0.50
+              <flt-semantics role="cell">
+                <flt-semantics>12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Pears
+              <flt-semantics role="cell">
+                <flt-semantics>0.75
+              <flt-semantics role="cell">
+                <flt-semantics>3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p04 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p04 Table, role in TableCell" focusable=true level=1
+                  StaticText "p04 Table, role in TableCell"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    cell "Fruit"
+                      columnheader "Fruit"
+                    cell "Price"
+                      columnheader "Price"
+                    cell "Left"
+                      columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      generic ""
+                        StaticText "Apples"
+                    cell "0.50"
+                      generic ""
+                        StaticText "0.50"
+                    cell "12"
+                      generic ""
+                        StaticText "12"
+                  row ""
+                    cell "Pears"
+                      generic ""
+                        StaticText "Pears"
+                    cell "0.75"
+                      generic ""
+                        StaticText "0.75"
+                    cell "3"
+                      generic ""
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p04 ARIA SNAPSHOT
+- heading "p04 Table, role in TableCell" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - cell "Fruit":
+        - columnheader "Fruit"
+      - cell "Price":
+        - columnheader "Price"
+      - cell "Left":
+        - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p04 TAB body | flutter-view "p04 Table, role in TableCellBeforeApples" | body | flutter-view "p04 Table, role in TableCellBeforeApples" | body | flutter-view "p04 Table, role in TableCellBeforeApples" | body | flutter-view "p04 Table, role in TableCellBeforeApples" | body
+  ✓   5 c19_probe.spec.js:58:3 › p04 (4.0s)
+C19WEB p05 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p05 Table, TableCell in role
+        <flt-semantics role="group">
+          <flt-semantics-scroll-overflow>
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader">
+              <flt-semantics role="columnheader">
+              <flt-semantics role="columnheader">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Apples
+              <flt-semantics role="cell">
+                <flt-semantics>0.50
+              <flt-semantics role="cell">
+                <flt-semantics>12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics>Pears
+              <flt-semantics role="cell">
+                <flt-semantics>0.75
+              <flt-semantics role="cell">
+                <flt-semantics>3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p05 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p05 Table, TableCell in role" focusable=true level=1
+                  StaticText "p05 Table, TableCell in role"
+              group ""
+                generic ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader ""
+                    columnheader ""
+                    columnheader ""
+                  row ""
+                    cell "Apples"
+                      generic ""
+                        StaticText "Apples"
+                    cell "0.50"
+                      generic ""
+                        StaticText "0.50"
+                    cell "12"
+                      generic ""
+                        StaticText "12"
+                  row ""
+                    cell "Pears"
+                      generic ""
+                        StaticText "Pears"
+                    cell "0.75"
+                      generic ""
+                        StaticText "0.75"
+                    cell "3"
+                      generic ""
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p05 ARIA SNAPSHOT
+- heading "p05 Table, TableCell in role" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row:
+      - columnheader
+      - columnheader
+      - columnheader
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p05 TAB group "BeforeApples0.5012Pears0.753AfterPressed" | body | flutter-view "p05 Table, TableCell in roleBeforeApples" | group "BeforeApples0.5012Pears0.753AfterPressed" | body | flutter-view "p05 Table, TableCell in roleBeforeApples" | group "BeforeApples0.5012Pears0.753AfterPressed" | body | flutter-view "p05 Table, TableCell in roleBeforeApples"
+  ✓   6 c19_probe.spec.js:58:3 › p05 (3.9s)
+C19WEB p06 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p06 Table, column header role on the first cell of each row
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Apples">
+              <flt-semantics role="cell">
+                <flt-semantics>0.50
+              <flt-semantics role="cell">
+                <flt-semantics>12
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Pears">
+              <flt-semantics role="cell">
+                <flt-semantics>0.75
+              <flt-semantics role="cell">
+                <flt-semantics>3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p06 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p06 Table, column header role on the first cell of each row" focusable=true level=1
+                  StaticText "p06 Table, column header role on the first cell of each row"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    columnheader "Apples"
+                    cell "0.50"
+                      generic ""
+                        StaticText "0.50"
+                    cell "12"
+                      generic ""
+                        StaticText "12"
+                  row ""
+                    columnheader "Pears"
+                    cell "0.75"
+                      generic ""
+                        StaticText "0.75"
+                    cell "3"
+                      generic ""
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p06 ARIA SNAPSHOT
+- heading "p06 Table, column header role on the first cell of each row" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - columnheader "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - columnheader "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p06 TAB body | flutter-view "p06 Table, column header role on the fir" | body | flutter-view "p06 Table, column header role on the fir" | body | flutter-view "p06 Table, column header role on the fir" | body | flutter-view "p06 Table, column header role on the fir" | body
+  ✓   7 c19_probe.spec.js:58:3 › p06 (3.9s)
+C19WEB p07 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p07 DataTable, column header role on the first cell of each row
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics role="columnheader" aria-label="Apples">
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics role="columnheader" aria-label="Pears">
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p07 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p07 DataTable, column header role on the first cell of each row" focusable=true level=1
+                  StaticText "p07 DataTable, column header role on the first cell of each row"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      columnheader "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      columnheader "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p07 ARIA SNAPSHOT
+- heading "p07 DataTable, column header role on the first cell of each row" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples":
+        - columnheader "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears":
+        - columnheader "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p07 TAB body | flutter-view "p07 DataTable, column header role on the" | body | flutter-view "p07 DataTable, column header role on the" | body | flutter-view "p07 DataTable, column header role on the" | body | flutter-view "p07 DataTable, column header role on the" | body
+  ✓   8 c19_probe.spec.js:58:3 › p07 (3.9s)
+C19WEB p08 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p08 DataTable, header true on the first cell of each row
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <h2>Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <h2>Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p08 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p08 DataTable, header true on the first cell of each row" focusable=true level=1
+                  StaticText "p08 DataTable, header true on the first cell of each row"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      heading "Apples" level=2
+                        StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      heading "Pears" level=2
+                        StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p08 ARIA SNAPSHOT
+- heading "p08 DataTable, header true on the first cell of each row" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples":
+        - heading "Apples" [level=2]
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears":
+        - heading "Pears" [level=2]
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p08 TAB body | flutter-view "p08 DataTable, header true on the first " | body | flutter-view "p08 DataTable, header true on the first " | body | flutter-view "p08 DataTable, header true on the first " | body | flutter-view "p08 DataTable, header true on the first " | body
+  ✓   9 c19_probe.spec.js:58:3 › p08 (4.0s)
+C19WEB p09 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p09 DataTable, heading level on the first cell of each row
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p09 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p09 DataTable, heading level on the first cell of each row" focusable=true level=1
+                  StaticText "p09 DataTable, heading level on the first cell of each row"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p09 ARIA SNAPSHOT
+- heading "p09 DataTable, heading level on the first cell of each row" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p09 TAB body | flutter-view "p09 DataTable, heading level on the firs" | body | flutter-view "p09 DataTable, heading level on the firs" | body | flutter-view "p09 DataTable, heading level on the firs" | body | flutter-view "p09 DataTable, heading level on the firs" | body
+  ✓  10 c19_probe.spec.js:58:3 › p09 (4.0s)
+C19WEB p10 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p10 DataTable onSort
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p10 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p10 DataTable onSort" focusable=true level=1
+                  StaticText "p10 DataTable onSort"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit" focusable=true
+                    columnheader "Price" focusable=true
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p10 ARIA SNAPSHOT
+- heading "p10 DataTable onSort" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p10 TAB columnheader "Fruit" | columnheader "Price" | body | flutter-view "p10 DataTable onSortBeforeApples0.5012Pe" | columnheader "Fruit" | columnheader "Price" | body | flutter-view "p10 DataTable onSortBeforeApples0.5012Pe" | columnheader "Fruit"
+  ✓  11 c19_probe.spec.js:58:3 › p10 (3.9s)
+C19WEB p11 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p11 DataTable onSort, tooltip
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Fruit
+Fruit">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Price
+Price">
+              <flt-semantics role="columnheader" aria-label="How many are left
+Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p11 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p11 DataTable onSort, tooltip" focusable=true level=1
+                  StaticText "p11 DataTable onSort, tooltip"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Sort by Fruit Fruit" focusable=true
+                    columnheader "Sort by Price Price" focusable=true
+                    columnheader "How many are left Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p11 ARIA SNAPSHOT
+- heading "p11 DataTable onSort, tooltip" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Sort by Fruit Fruit Sort by Price Price How many are left Left":
+      - columnheader "Sort by Fruit Fruit"
+      - columnheader "Sort by Price Price"
+      - columnheader "How many are left Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p11 TAB columnheader "Sort by Fruit
+Fruit" | columnheader "Sort by Price
+Price" | body | flutter-view "p11 DataTable onSort, tooltipBeforeApple" | columnheader "Sort by Fruit
+Fruit" | columnheader "Sort by Price
+Price" | body | flutter-view "p11 DataTable onSort, tooltipBeforeApple" | columnheader "Sort by Fruit
+Fruit"
+  ✓  12 c19_probe.spec.js:58:3 › p11 (4.0s)
+C19WEB p12 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p12 DataTable onSort, semanticsLabel with the sort
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit, sorted ascending">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p12 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p12 DataTable onSort, semanticsLabel with the sort" focusable=true level=1
+                  StaticText "p12 DataTable onSort, semanticsLabel with the sort"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit, sorted ascending" focusable=true
+                    columnheader "Price" focusable=true
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p12 ARIA SNAPSHOT
+- heading "p12 DataTable onSort, semanticsLabel with the sort" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit, sorted ascending Price Left":
+      - columnheader "Fruit, sorted ascending"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p12 TAB columnheader "Fruit, sorted ascending" | columnheader "Price" | body | flutter-view "p12 DataTable onSort, semanticsLabel wit" | columnheader "Fruit, sorted ascending" | columnheader "Price" | body | flutter-view "p12 DataTable onSort, semanticsLabel wit" | columnheader "Fruit, sorted ascending"
+  ✓  13 c19_probe.spec.js:58:3 › p12 (4.0s)
+C19WEB p13 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p13 DataTable onSort, Semantics value with the sort
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit sorted ascending">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p13 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p13 DataTable onSort, Semantics value with the sort" focusable=true level=1
+                  StaticText "p13 DataTable onSort, Semantics value with the sort"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit sorted ascending" focusable=true
+                    columnheader "Price" focusable=true
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p13 ARIA SNAPSHOT
+- heading "p13 DataTable onSort, Semantics value with the sort" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit sorted ascending Price Left":
+      - columnheader "Fruit sorted ascending"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p13 TAB columnheader "Fruit sorted ascending" | columnheader "Price" | body | flutter-view "p13 DataTable onSort, Semantics value wi" | columnheader "Fruit sorted ascending" | columnheader "Price" | body | flutter-view "p13 DataTable onSort, Semantics value wi" | columnheader "Fruit sorted ascending"
+  ✓  14 c19_probe.spec.js:58:3 › p13 (3.9s)
+C19WEB p14 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p14 DataTable onSort, Semantics button
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit">
+              <flt-semantics role="columnheader" tabindex="0" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p14 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p14 DataTable onSort, Semantics button" focusable=true level=1
+                  StaticText "p14 DataTable onSort, Semantics button"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit" focusable=true
+                    columnheader "Price" focusable=true
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p14 ARIA SNAPSHOT
+- heading "p14 DataTable onSort, Semantics button" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p14 TAB columnheader "Fruit" | columnheader "Price" | body | flutter-view "p14 DataTable onSort, Semantics buttonBe" | columnheader "Fruit" | columnheader "Price" | body | flutter-view "p14 DataTable onSort, Semantics buttonBe" | columnheader "Fruit"
+  ✓  15 c19_probe.spec.js:58:3 › p14 (3.9s)
+C19WEB p15 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p15 DataTable onSort, Semantics button container
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" tabindex="0">
+                <flt-semantics role="button">Fruit
+              <flt-semantics role="columnheader" tabindex="0">
+                <flt-semantics role="button">Price
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p15 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p15 DataTable onSort, Semantics button container" focusable=true level=1
+                  StaticText "p15 DataTable onSort, Semantics button container"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit" focusable=true
+                      button "Fruit"
+                        StaticText "Fruit"
+                    columnheader "Price" focusable=true
+                      button "Price"
+                        StaticText "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p15 ARIA SNAPSHOT
+- heading "p15 DataTable onSort, Semantics button container" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit":
+        - button "Fruit"
+      - columnheader "Price":
+        - button "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p15 TAB columnheader "Fruit" | columnheader "Price" | body | flutter-view "p15 DataTable onSort, Semantics button c" | columnheader "Fruit" | columnheader "Price" | body | flutter-view "p15 DataTable onSort, Semantics button c" | columnheader "Fruit"
+  ✓  16 c19_probe.spec.js:58:3 › p15 (3.9s)
+C19WEB p16 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p16 DataTable, TextButton in the heading
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader">
+                <flt-semantics role="button" tabindex="0" flt-tappable="">Fruit
+              <flt-semantics role="columnheader">
+                <flt-semantics role="button" tabindex="0" flt-tappable="">Price
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p16 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p16 DataTable, TextButton in the heading" focusable=true level=1
+                  StaticText "p16 DataTable, TextButton in the heading"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                      button "Fruit" focusable=true
+                        StaticText "Fruit"
+                    columnheader "Price"
+                      button "Price" focusable=true
+                        StaticText "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p16 ARIA SNAPSHOT
+- heading "p16 DataTable, TextButton in the heading" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit":
+        - button "Fruit"
+      - columnheader "Price":
+        - button "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p16 TAB button "Fruit" | button "Price" | body | flutter-view "p16 DataTable, TextButton in the heading" | button "Fruit" | button "Price" | body | flutter-view "p16 DataTable, TextButton in the heading" | button "Fruit"
+  ✓  17 c19_probe.spec.js:58:3 › p16 (3.9s)
+C19WEB p17 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p17 DataTable, TextButton in the heading, icon named
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader">
+                <flt-semantics role="button" tabindex="0" flt-tappable="">Fruit
+sorted ascending
+              <flt-semantics role="columnheader">
+                <flt-semantics role="button" tabindex="0" flt-tappable="">Price
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p17 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p17 DataTable, TextButton in the heading, icon named" focusable=true level=1
+                  StaticText "p17 DataTable, TextButton in the heading, icon named"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit sorted ascending"
+                      button "Fruit sorted ascending" focusable=true
+                        StaticText "Fruit sorted ascending"
+                    columnheader "Price"
+                      button "Price" focusable=true
+                        StaticText "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p17 ARIA SNAPSHOT
+- heading "p17 DataTable, TextButton in the heading, icon named" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit sorted ascending Price Left":
+      - columnheader "Fruit sorted ascending":
+        - button "Fruit sorted ascending"
+      - columnheader "Price":
+        - button "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p17 TAB button "Fruit
+sorted ascending" | button "Price" | body | flutter-view "p17 DataTable, TextButton in the heading" | button "Fruit
+sorted ascending" | button "Price" | body | flutter-view "p17 DataTable, TextButton in the heading" | button "Fruit
+sorted ascending"
+  ✓  18 c19_probe.spec.js:58:3 › p17 (4.0s)
+C19WEB p18 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p18 DataTable named by Semantics
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="group" aria-label="Fruit in stock">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+                <flt-semantics role="columnheader" aria-label="Price">
+                <flt-semantics role="columnheader" aria-label="Left">
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Apples
+                <flt-semantics role="cell">0.50
+                <flt-semantics role="cell">12
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Pears
+                <flt-semantics role="cell">0.75
+                <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p18 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p18 DataTable named by Semantics" focusable=true level=1
+                  StaticText "p18 DataTable named by Semantics"
+              group ""
+                generic ""
+                  StaticText "Before"
+                group "Fruit in stock"
+                  table ""
+                    row ""
+                      columnheader "Fruit"
+                      columnheader "Price"
+                      columnheader "Left"
+                    row ""
+                      cell "Apples"
+                        StaticText "Apples"
+                      cell "0.50"
+                        StaticText "0.50"
+                      cell "12"
+                        StaticText "12"
+                    row ""
+                      cell "Pears"
+                        StaticText "Pears"
+                      cell "0.75"
+                        StaticText "0.75"
+                      cell "3"
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p18 ARIA SNAPSHOT
+- heading "p18 DataTable named by Semantics" [level=1]
+- group:
+  - text: Before
+  - group "Fruit in stock":
+    - table:
+      - row "Fruit Price Left":
+        - columnheader "Fruit"
+        - columnheader "Price"
+        - columnheader "Left"
+      - row "Apples 0.50 12":
+        - cell "Apples"
+        - cell "0.50"
+        - cell "12"
+      - row "Pears 0.75 3":
+        - cell "Pears"
+        - cell "0.75"
+        - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p18 TAB body | flutter-view "p18 DataTable named by SemanticsBeforeAp" | body | flutter-view "p18 DataTable named by SemanticsBeforeAp" | body | flutter-view "p18 DataTable named by SemanticsBeforeAp" | body | flutter-view "p18 DataTable named by SemanticsBeforeAp" | body
+  ✓  19 c19_probe.spec.js:58:3 › p18 (3.9s)
+C19WEB p19 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p19 DataTable in a named region
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="region" aria-label="Fruit in stock">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+                <flt-semantics role="columnheader" aria-label="Price">
+                <flt-semantics role="columnheader" aria-label="Left">
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Apples
+                <flt-semantics role="cell">0.50
+                <flt-semantics role="cell">12
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Pears
+                <flt-semantics role="cell">0.75
+                <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p19 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p19 DataTable in a named region" focusable=true level=1
+                  StaticText "p19 DataTable in a named region"
+              group ""
+                generic ""
+                  StaticText "Before"
+                region "Fruit in stock"
+                  table ""
+                    row ""
+                      columnheader "Fruit"
+                      columnheader "Price"
+                      columnheader "Left"
+                    row ""
+                      cell "Apples"
+                        StaticText "Apples"
+                      cell "0.50"
+                        StaticText "0.50"
+                      cell "12"
+                        StaticText "12"
+                    row ""
+                      cell "Pears"
+                        StaticText "Pears"
+                      cell "0.75"
+                        StaticText "0.75"
+                      cell "3"
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p19 ARIA SNAPSHOT
+- heading "p19 DataTable in a named region" [level=1]
+- group:
+  - text: Before
+  - region "Fruit in stock":
+    - table:
+      - row "Fruit Price Left":
+        - columnheader "Fruit"
+        - columnheader "Price"
+        - columnheader "Left"
+      - row "Apples 0.50 12":
+        - cell "Apples"
+        - cell "0.50"
+        - cell "12"
+      - row "Pears 0.75 3":
+        - cell "Pears"
+        - cell "0.75"
+        - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p19 TAB body | flutter-view "p19 DataTable in a named regionBeforeApp" | body | flutter-view "p19 DataTable in a named regionBeforeApp" | body | flutter-view "p19 DataTable in a named regionBeforeApp" | body | flutter-view "p19 DataTable in a named regionBeforeApp" | body
+  ✓  20 c19_probe.spec.js:58:3 › p19 (4.0s)
+C19WEB p20 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p20 DataTable named by Semantics, not a container
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="group" aria-label="Fruit in stock">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+                <flt-semantics role="columnheader" aria-label="Price">
+                <flt-semantics role="columnheader" aria-label="Left">
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Apples
+                <flt-semantics role="cell">0.50
+                <flt-semantics role="cell">12
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Pears
+                <flt-semantics role="cell">0.75
+                <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p20 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p20 DataTable named by Semantics, not a container" focusable=true level=1
+                  StaticText "p20 DataTable named by Semantics, not a container"
+              group ""
+                generic ""
+                  StaticText "Before"
+                group "Fruit in stock"
+                  table ""
+                    row ""
+                      columnheader "Fruit"
+                      columnheader "Price"
+                      columnheader "Left"
+                    row ""
+                      cell "Apples"
+                        StaticText "Apples"
+                      cell "0.50"
+                        StaticText "0.50"
+                      cell "12"
+                        StaticText "12"
+                    row ""
+                      cell "Pears"
+                        StaticText "Pears"
+                      cell "0.75"
+                        StaticText "0.75"
+                      cell "3"
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p20 ARIA SNAPSHOT
+- heading "p20 DataTable named by Semantics, not a container" [level=1]
+- group:
+  - text: Before
+  - group "Fruit in stock":
+    - table:
+      - row "Fruit Price Left":
+        - columnheader "Fruit"
+        - columnheader "Price"
+        - columnheader "Left"
+      - row "Apples 0.50 12":
+        - cell "Apples"
+        - cell "0.50"
+        - cell "12"
+      - row "Pears 0.75 3":
+        - cell "Pears"
+        - cell "0.75"
+        - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p20 TAB body | flutter-view "p20 DataTable named by Semantics, not a " | body | flutter-view "p20 DataTable named by Semantics, not a " | body | flutter-view "p20 DataTable named by Semantics, not a " | body | flutter-view "p20 DataTable named by Semantics, not a " | body
+  ✓  21 c19_probe.spec.js:58:3 › p20 (3.9s)
+C19WEB p21 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p21 Heading before DataTable
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <h2>Fruit in stock
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p21 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p21 Heading before DataTable" focusable=true level=1
+                  StaticText "p21 Heading before DataTable"
+              group ""
+                generic ""
+                  StaticText "Before"
+                heading "Fruit in stock" level=2
+                  StaticText "Fruit in stock"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12"
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p21 ARIA SNAPSHOT
+- heading "p21 Heading before DataTable" [level=1]
+- group:
+  - text: Before
+  - heading "Fruit in stock" [level=2]
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p21 TAB body | flutter-view "p21 Heading before DataTableBeforeFruit " | body | flutter-view "p21 Heading before DataTableBeforeFruit " | body | flutter-view "p21 Heading before DataTableBeforeFruit " | body | flutter-view "p21 Heading before DataTableBeforeFruit " | body
+  ✓  22 c19_probe.spec.js:58:3 › p21 (4.0s)
+C19WEB p22 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p22 DataTable, rows selectable
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">
+                <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="true">
+              <flt-semantics role="cell" tabindex="0">Apples
+              <flt-semantics role="cell" tabindex="0">0.50
+              <flt-semantics role="cell" tabindex="0">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">
+                <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+              <flt-semantics role="cell" tabindex="0">Pears
+              <flt-semantics role="cell" tabindex="0">0.75
+              <flt-semantics role="cell" tabindex="0">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p22 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p22 DataTable, rows selectable" focusable=true level=1
+                  StaticText "p22 DataTable, rows selectable"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    cell ""
+                      checkbox "" focusable=true checked=false
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "" focusable=true
+                      checkbox "" focusable=true checked=true
+                    cell "Apples" focusable=true
+                      StaticText "Apples"
+                    cell "0.50" focusable=true
+                      StaticText "0.50"
+                    cell "12" focusable=true
+                      StaticText "12"
+                  row ""
+                    cell "" focusable=true
+                      checkbox "" focusable=true checked=false
+                    cell "Pears" focusable=true
+                      StaticText "Pears"
+                    cell "0.75" focusable=true
+                      StaticText "0.75"
+                    cell "3" focusable=true
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p22 ARIA SNAPSHOT
+- heading "p22 DataTable, rows selectable" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - cell:
+        - checkbox
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell:
+        - checkbox [checked]
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell:
+        - checkbox
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p22 TAB checkbox "" | cell "" | checkbox "" | cell "Apples" | cell "0.50" | cell "12" | cell "" | checkbox "" | cell "Pears"
+  ✓  23 c19_probe.spec.js:58:3 › p22 (4.0s)
+C19WEB p23 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p23 DataTable, rows selectable, second row not
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="true">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">
+                <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="true">
+              <flt-semantics role="cell" tabindex="0">Apples
+              <flt-semantics role="cell" tabindex="0">0.50
+              <flt-semantics role="cell" tabindex="0">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">
+                <flt-semantics role="checkbox" aria-disabled="true" aria-checked="false">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p23 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p23 DataTable, rows selectable, second row not" focusable=true level=1
+                  StaticText "p23 DataTable, rows selectable, second row not"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    cell ""
+                      checkbox "" focusable=true checked=true
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "" focusable=true
+                      checkbox "" focusable=true checked=true
+                    cell "Apples" focusable=true
+                      StaticText "Apples"
+                    cell "0.50" focusable=true
+                      StaticText "0.50"
+                    cell "12" focusable=true
+                      StaticText "12"
+                  row ""
+                    cell ""
+                      checkbox "" disabled=true checked=false
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3"
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p23 ARIA SNAPSHOT
+- heading "p23 DataTable, rows selectable, second row not" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - cell:
+        - checkbox [checked]
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell:
+        - checkbox [checked]
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell:
+        - checkbox [disabled]
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p23 TAB checkbox "" | cell "" | checkbox "" | cell "Apples" | cell "0.50" | cell "12" | body | flutter-view "p23 DataTable, rows selectable, second r" | checkbox ""
+  ✓  24 c19_probe.spec.js:58:3 › p23 (4.0s)
+C19WEB p24 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p24 DataTable, rows selectable, no checkboxes
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">Apples
+              <flt-semantics role="cell" tabindex="0">0.50
+              <flt-semantics role="cell" tabindex="0">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">Pears
+              <flt-semantics role="cell" tabindex="0">0.75
+              <flt-semantics role="cell" tabindex="0">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p24 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p24 DataTable, rows selectable, no checkboxes" focusable=true level=1
+                  StaticText "p24 DataTable, rows selectable, no checkboxes"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples" focusable=true
+                      StaticText "Apples"
+                    cell "0.50" focusable=true
+                      StaticText "0.50"
+                    cell "12" focusable=true
+                      StaticText "12"
+                  row ""
+                    cell "Pears" focusable=true
+                      StaticText "Pears"
+                    cell "0.75" focusable=true
+                      StaticText "0.75"
+                    cell "3" focusable=true
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p24 ARIA SNAPSHOT
+- heading "p24 DataTable, rows selectable, no checkboxes" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p24 TAB cell "Apples" | cell "0.50" | cell "12" | cell "Pears" | cell "0.75" | cell "3" | body | flutter-view "p24 DataTable, rows selectable, no check" | cell "Apples"
+  ✓  25 c19_probe.spec.js:58:3 › p24 (4.0s)
+C19WEB p25 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p25 DataTable, a Checkbox with a name in a cell
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">Select Apples
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+            <flt-semantics role="row">
+              <flt-semantics role="cell" tabindex="0">Select Pears
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p25 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p25 DataTable, a Checkbox with a name in a cell" focusable=true level=1
+                  StaticText "p25 DataTable, a Checkbox with a name in a cell"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Select Apples" focusable=true
+                      StaticText "Select Apples"
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                  row ""
+                    cell "Select Pears" focusable=true
+                      StaticText "Select Pears"
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p25 ARIA SNAPSHOT
+- heading "p25 DataTable, a Checkbox with a name in a cell" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Select Apples Apples 0.50":
+      - cell "Select Apples"
+      - cell "Apples"
+      - cell "0.50"
+    - row "Select Pears Pears 0.75":
+      - cell "Select Pears"
+      - cell "Pears"
+      - cell "0.75"
+  - text: "After Pressed: none 0"
+C19WEB p25 TAB cell "Select Apples" | cell "Select Pears" | body | flutter-view "p25 DataTable, a Checkbox with a name in" | cell "Select Apples" | cell "Select Pears" | body | flutter-view "p25 DataTable, a Checkbox with a name in" | cell "Select Apples"
+  ✓  26 c19_probe.spec.js:58:3 › p25 (4.0s)
+C19WEB p26 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p26 DataTable, empty cells
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">
+              <flt-semantics role="cell">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">No price
+              <flt-semantics role="cell">–
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p26 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p26 DataTable, empty cells" focusable=true level=1
+                  StaticText "p26 DataTable, empty cells"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell ""
+                    cell ""
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "No price"
+                      StaticText "No price"
+                    cell "–"
+                      StaticText "–"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p26 ARIA SNAPSHOT
+- heading "p26 DataTable, empty cells" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples":
+      - cell "Apples"
+      - cell
+      - cell
+    - row "Pears No price –":
+      - cell "Pears"
+      - cell "No price"
+      - cell "–"
+  - text: "After Pressed: none 0"
+C19WEB p26 TAB body | flutter-view "p26 DataTable, empty cellsBeforeApplesPe" | body | flutter-view "p26 DataTable, empty cellsBeforeApplesPe" | body | flutter-view "p26 DataTable, empty cellsBeforeApplesPe" | body | flutter-view "p26 DataTable, empty cellsBeforeApplesPe" | body
+  ✓  27 c19_probe.spec.js:58:3 › p26 (4.0s)
+C19WEB p27 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p27 DataTable, a button in a cell
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell">
+                <flt-semantics role="button" tabindex="0" flt-tappable="">Delete Apples
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell">
+                <flt-semantics role="button" tabindex="0" flt-tappable="">Delete Pears
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p27 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p27 DataTable, a button in a cell" focusable=true level=1
+                  StaticText "p27 DataTable, a button in a cell"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "Delete Apples"
+                      button "Delete Apples" focusable=true
+                        StaticText "Delete Apples"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "Delete Pears"
+                      button "Delete Pears" focusable=true
+                        StaticText "Delete Pears"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p27 ARIA SNAPSHOT
+- heading "p27 DataTable, a button in a cell" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 Delete Apples":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "Delete Apples":
+        - button "Delete Apples"
+    - row "Pears 0.75 Delete Pears":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "Delete Pears":
+        - button "Delete Pears"
+  - text: "After Pressed: none 0"
+C19WEB p27 TAB button "Delete Apples" | button "Delete Pears" | body | flutter-view "p27 DataTable, a button in a cellBeforeA" | button "Delete Apples" | button "Delete Pears" | body | flutter-view "p27 DataTable, a button in a cellBeforeA" | button "Delete Apples"
+  ✓  28 c19_probe.spec.js:58:3 › p27 (4.0s)
+C19WEB p28 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p28 DataTable, a cell with onTap and the edit icon
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">0.50
+              <flt-semantics role="cell" tabindex="0">12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">0.75
+              <flt-semantics role="cell" tabindex="0">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p28 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p28 DataTable, a cell with onTap and the edit icon" focusable=true level=1
+                  StaticText "p28 DataTable, a cell with onTap and the edit icon"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "0.50"
+                      StaticText "0.50"
+                    cell "12" focusable=true
+                      StaticText "12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "0.75"
+                      StaticText "0.75"
+                    cell "3" focusable=true
+                      StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p28 ARIA SNAPSHOT
+- heading "p28 DataTable, a cell with onTap and the edit icon" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples 0.50 12":
+      - cell "Apples"
+      - cell "0.50"
+      - cell "12"
+    - row "Pears 0.75 3":
+      - cell "Pears"
+      - cell "0.75"
+      - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p28 TAB cell "12" | cell "3" | body | flutter-view "p28 DataTable, a cell with onTap and the" | cell "12" | cell "3" | body | flutter-view "p28 DataTable, a cell with onTap and the" | cell "12"
+  ✓  29 c19_probe.spec.js:58:3 › p28 (3.9s)
+C19WEB p29 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p29 DataTable scrolled sideways
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="group">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+                <flt-semantics role="columnheader" aria-label="Price">
+                <flt-semantics role="columnheader" aria-label="Left">
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Apples
+                <flt-semantics role="cell">0.50
+                <flt-semantics role="cell">12
+              <flt-semantics role="row">
+                <flt-semantics role="cell">Pears
+                <flt-semantics role="cell">0.75
+                <flt-semantics role="cell">3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p29 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p29 DataTable scrolled sideways" focusable=true level=1
+                  StaticText "p29 DataTable scrolled sideways"
+              group ""
+                generic ""
+                  StaticText "Before"
+                group ""
+                  table ""
+                    row ""
+                      columnheader "Fruit"
+                      columnheader "Price"
+                      columnheader "Left"
+                    row ""
+                      cell "Apples"
+                        StaticText "Apples"
+                      cell "0.50"
+                        StaticText "0.50"
+                      cell "12"
+                        StaticText "12"
+                    row ""
+                      cell "Pears"
+                        StaticText "Pears"
+                      cell "0.75"
+                        StaticText "0.75"
+                      cell "3"
+                        StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p29 ARIA SNAPSHOT
+- heading "p29 DataTable scrolled sideways" [level=1]
+- group:
+  - text: Before
+  - group:
+    - table:
+      - row "Fruit Price Left":
+        - columnheader "Fruit"
+        - columnheader "Price"
+        - columnheader "Left"
+      - row "Apples 0.50 12":
+        - cell "Apples"
+        - cell "0.50"
+        - cell "12"
+      - row "Pears 0.75 3":
+        - cell "Pears"
+        - cell "0.75"
+        - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p29 TAB body | flutter-view "p29 DataTable scrolled sidewaysBeforeApp" | body | flutter-view "p29 DataTable scrolled sidewaysBeforeApp" | body | flutter-view "p29 DataTable scrolled sidewaysBeforeApp" | body | flutter-view "p29 DataTable scrolled sidewaysBeforeApp" | body
+  ✓  30 c19_probe.spec.js:58:3 › p29 (4.0s)
+C19WEB p30 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p30 PaginatedDataTable
+        <flt-semantics role="group">
+          <flt-semantics-scroll-overflow>
+          <flt-semantics>Before
+          <flt-semantics role="group" aria-label="1 item selected">
+            <flt-semantics role="button" tabindex="0" flt-tappable="">Refresh
+          <flt-semantics role="group">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="cell">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit">
+                <flt-semantics role="columnheader" tabindex="0" aria-label="Price">
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="true">
+                <flt-semantics role="cell" tabindex="0">Fruit 0
+                <flt-semantics role="cell" tabindex="0">0.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 1
+                <flt-semantics role="cell" tabindex="0">1.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 2
+                <flt-semantics role="cell" tabindex="0">2.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 3
+                <flt-semantics role="cell" tabindex="0">3.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 4
+                <flt-semantics role="cell" tabindex="0">4.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 5
+                <flt-semantics role="cell" tabindex="0">5.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 6
+                <flt-semantics role="cell" tabindex="0">6.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 7
+                <flt-semantics role="cell" tabindex="0">7.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 8
+                <flt-semantics role="cell" tabindex="0">8.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">
+                  <flt-semantics tabindex="0" flt-tappable="" role="checkbox" aria-checked="false">
+                <flt-semantics role="cell" tabindex="0">Fruit 9
+                <flt-semantics role="cell" tabindex="0">9.50
+          <flt-semantics role="group">
+            <flt-semantics>Rows per page:
+            <flt-semantics role="button" tabindex="0" aria-expanded="false" flt-tappable="">10
+            <flt-semantics>1–10 of 25
+            <flt-semantics role="button" aria-disabled="true">First page
+            <flt-semantics role="button" aria-disabled="true">Previous page
+            <flt-semantics role="button" tabindex="0" flt-tappable="">Next page
+            <flt-semantics role="button" tabindex="0" flt-tappable="">Last page
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p30 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p30 PaginatedDataTable" focusable=true level=1
+                  StaticText "p30 PaginatedDataTable"
+              group ""
+                generic ""
+                generic ""
+                  StaticText "Before"
+                group "1 item selected"
+                  button "Refresh" focusable=true
+                    StaticText "Refresh"
+                group ""
+                  table ""
+                    row ""
+                      cell ""
+                        checkbox "" focusable=true checked=false
+                      columnheader "Fruit" focusable=true
+                      columnheader "Price" focusable=true
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=true
+                      cell "Fruit 0" focusable=true
+                        StaticText "Fruit 0"
+                      cell "0.50" focusable=true
+                        StaticText "0.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 1" focusable=true
+                        StaticText "Fruit 1"
+                      cell "1.50" focusable=true
+                        StaticText "1.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 2" focusable=true
+                        StaticText "Fruit 2"
+                      cell "2.50" focusable=true
+                        StaticText "2.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 3" focusable=true
+                        StaticText "Fruit 3"
+                      cell "3.50" focusable=true
+                        StaticText "3.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 4" focusable=true
+                        StaticText "Fruit 4"
+                      cell "4.50" focusable=true
+                        StaticText "4.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 5" focusable=true
+                        StaticText "Fruit 5"
+                      cell "5.50" focusable=true
+                        StaticText "5.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 6" focusable=true
+                        StaticText "Fruit 6"
+                      cell "6.50" focusable=true
+                        StaticText "6.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 7" focusable=true
+                        StaticText "Fruit 7"
+                      cell "7.50" focusable=true
+                        StaticText "7.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 8" focusable=true
+                        StaticText "Fruit 8"
+                      cell "8.50" focusable=true
+                        StaticText "8.50"
+                    row ""
+                      cell "" focusable=true
+                        checkbox "" focusable=true checked=false
+                      cell "Fruit 9" focusable=true
+                        StaticText "Fruit 9"
+                      cell "9.50" focusable=true
+                        StaticText "9.50"
+                group ""
+                  generic ""
+                    StaticText "Rows per page:"
+                  button "10" focusable=true
+                    StaticText "10"
+                  generic ""
+                    StaticText "1–10 of 25"
+                  button "First page" disabled=true
+                    StaticText "First page"
+                  button "Previous page" disabled=true
+                    StaticText "Previous page"
+                  button "Next page" focusable=true
+                    StaticText "Next page"
+                  button "Last page" focusable=true
+                    StaticText "Last page"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p30 ARIA SNAPSHOT
+- heading "p30 PaginatedDataTable" [level=1]
+- group:
+  - text: Before
+  - group "1 item selected":
+    - button "Refresh"
+  - group:
+    - table:
+      - row "Fruit Price":
+        - cell:
+          - checkbox
+        - columnheader "Fruit"
+        - columnheader "Price"
+      - row "Fruit 0 0.50":
+        - cell:
+          - checkbox [checked]
+        - cell "Fruit 0"
+        - cell "0.50"
+      - row "Fruit 1 1.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 1"
+        - cell "1.50"
+      - row "Fruit 2 2.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 2"
+        - cell "2.50"
+      - row "Fruit 3 3.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 3"
+        - cell "3.50"
+      - row "Fruit 4 4.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 4"
+        - cell "4.50"
+      - row "Fruit 5 5.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 5"
+        - cell "5.50"
+      - row "Fruit 6 6.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 6"
+        - cell "6.50"
+      - row "Fruit 7 7.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 7"
+        - cell "7.50"
+      - row "Fruit 8 8.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 8"
+        - cell "8.50"
+      - row "Fruit 9 9.50":
+        - cell:
+          - checkbox
+        - cell "Fruit 9"
+        - cell "9.50"
+  - group:
+    - text: "Rows per page:"
+    - button "10"
+    - text: 1–10 of 25
+    - button "First page" [disabled]
+    - button "Previous page" [disabled]
+    - button "Next page"
+    - button "Last page"
+  - text: "After Pressed: none 0"
+C19WEB p30 TAB button "Refresh" | checkbox "" | columnheader "Fruit" | columnheader "Price" | cell "" | checkbox "" | cell "Fruit 0" | cell "0.50" | cell ""
+  ✓  31 c19_probe.spec.js:58:3 › p30 (4.0s)
+C19WEB p31 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p31 PaginatedDataTable, no selection, no sort
+        <flt-semantics role="group">
+          <flt-semantics-scroll-overflow>
+          <flt-semantics>Before
+          <flt-semantics>1 item selected
+          <flt-semantics role="group">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+                <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 0
+                <flt-semantics role="cell" tabindex="0">0.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 1
+                <flt-semantics role="cell" tabindex="0">1.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 2
+                <flt-semantics role="cell" tabindex="0">2.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 3
+                <flt-semantics role="cell" tabindex="0">3.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 4
+                <flt-semantics role="cell" tabindex="0">4.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 5
+                <flt-semantics role="cell" tabindex="0">5.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 6
+                <flt-semantics role="cell" tabindex="0">6.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 7
+                <flt-semantics role="cell" tabindex="0">7.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 8
+                <flt-semantics role="cell" tabindex="0">8.50
+              <flt-semantics role="row">
+                <flt-semantics role="cell" tabindex="0">Fruit 9
+                <flt-semantics role="cell" tabindex="0">9.50
+          <flt-semantics role="group">
+            <flt-semantics>Rows per page:
+            <flt-semantics role="button" tabindex="0" aria-expanded="false" flt-tappable="">10
+            <flt-semantics>1–10 of 25
+            <flt-semantics role="button" aria-disabled="true">First page
+            <flt-semantics role="button" aria-disabled="true">Previous page
+            <flt-semantics role="button" tabindex="0" flt-tappable="">Next page
+            <flt-semantics role="button" tabindex="0" flt-tappable="">Last page
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p31 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p31 PaginatedDataTable, no selection, no sort" focusable=true level=1
+                  StaticText "p31 PaginatedDataTable, no selection, no sort"
+              group ""
+                generic ""
+                generic ""
+                  StaticText "Before"
+                generic ""
+                  StaticText "1 item selected"
+                group ""
+                  table ""
+                    row ""
+                      columnheader "Fruit"
+                      columnheader "Price"
+                    row ""
+                      cell "Fruit 0" focusable=true
+                        StaticText "Fruit 0"
+                      cell "0.50" focusable=true
+                        StaticText "0.50"
+                    row ""
+                      cell "Fruit 1" focusable=true
+                        StaticText "Fruit 1"
+                      cell "1.50" focusable=true
+                        StaticText "1.50"
+                    row ""
+                      cell "Fruit 2" focusable=true
+                        StaticText "Fruit 2"
+                      cell "2.50" focusable=true
+                        StaticText "2.50"
+                    row ""
+                      cell "Fruit 3" focusable=true
+                        StaticText "Fruit 3"
+                      cell "3.50" focusable=true
+                        StaticText "3.50"
+                    row ""
+                      cell "Fruit 4" focusable=true
+                        StaticText "Fruit 4"
+                      cell "4.50" focusable=true
+                        StaticText "4.50"
+                    row ""
+                      cell "Fruit 5" focusable=true
+                        StaticText "Fruit 5"
+                      cell "5.50" focusable=true
+                        StaticText "5.50"
+                    row ""
+                      cell "Fruit 6" focusable=true
+                        StaticText "Fruit 6"
+                      cell "6.50" focusable=true
+                        StaticText "6.50"
+                    row ""
+                      cell "Fruit 7" focusable=true
+                        StaticText "Fruit 7"
+                      cell "7.50" focusable=true
+                        StaticText "7.50"
+                    row ""
+                      cell "Fruit 8" focusable=true
+                        StaticText "Fruit 8"
+                      cell "8.50" focusable=true
+                        StaticText "8.50"
+                    row ""
+                      cell "Fruit 9" focusable=true
+                        StaticText "Fruit 9"
+                      cell "9.50" focusable=true
+                        StaticText "9.50"
+                group ""
+                  generic ""
+                    StaticText "Rows per page:"
+                  button "10" focusable=true
+                    StaticText "10"
+                  generic ""
+                    StaticText "1–10 of 25"
+                  button "First page" disabled=true
+                    StaticText "First page"
+                  button "Previous page" disabled=true
+                    StaticText "Previous page"
+                  button "Next page" focusable=true
+                    StaticText "Next page"
+                  button "Last page" focusable=true
+                    StaticText "Last page"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p31 ARIA SNAPSHOT
+- heading "p31 PaginatedDataTable, no selection, no sort" [level=1]
+- group:
+  - text: Before 1 item selected
+  - group:
+    - table:
+      - row "Fruit Price":
+        - columnheader "Fruit"
+        - columnheader "Price"
+      - row "Fruit 0 0.50":
+        - cell "Fruit 0"
+        - cell "0.50"
+      - row "Fruit 1 1.50":
+        - cell "Fruit 1"
+        - cell "1.50"
+      - row "Fruit 2 2.50":
+        - cell "Fruit 2"
+        - cell "2.50"
+      - row "Fruit 3 3.50":
+        - cell "Fruit 3"
+        - cell "3.50"
+      - row "Fruit 4 4.50":
+        - cell "Fruit 4"
+        - cell "4.50"
+      - row "Fruit 5 5.50":
+        - cell "Fruit 5"
+        - cell "5.50"
+      - row "Fruit 6 6.50":
+        - cell "Fruit 6"
+        - cell "6.50"
+      - row "Fruit 7 7.50":
+        - cell "Fruit 7"
+        - cell "7.50"
+      - row "Fruit 8 8.50":
+        - cell "Fruit 8"
+        - cell "8.50"
+      - row "Fruit 9 9.50":
+        - cell "Fruit 9"
+        - cell "9.50"
+  - group:
+    - text: "Rows per page:"
+    - button "10"
+    - text: 1–10 of 25
+    - button "First page" [disabled]
+    - button "Previous page" [disabled]
+    - button "Next page"
+    - button "Last page"
+  - text: "After Pressed: none 0"
+C19WEB p31 TAB cell "Fruit 0" | cell "0.50" | cell "Fruit 1" | cell "1.50" | cell "Fruit 2" | cell "2.50" | cell "Fruit 3" | cell "3.50" | cell "Fruit 4"
+  ✓  32 c19_probe.spec.js:58:3 › p31 (4.0s)
+C19WEB p32 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p32 DataTable, headings in the words of each cell
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">Apples, Price: 0.50
+              <flt-semantics role="cell">Apples, Left: 12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">Pears, Price: 0.75
+              <flt-semantics role="cell">Pears, Left: 3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p32 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p32 DataTable, headings in the words of each cell" focusable=true level=1
+                  StaticText "p32 DataTable, headings in the words of each cell"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "Apples, Price: 0.50"
+                      StaticText "Apples, Price: 0.50"
+                    cell "Apples, Left: 12"
+                      StaticText "Apples, Left: 12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "Pears, Price: 0.75"
+                      StaticText "Pears, Price: 0.75"
+                    cell "Pears, Left: 3"
+                      StaticText "Pears, Left: 3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p32 ARIA SNAPSHOT
+- heading "p32 DataTable, headings in the words of each cell" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - 'row "Apples Apples, Price: 0.50 Apples, Left: 12"':
+      - cell "Apples"
+      - 'cell "Apples, Price: 0.50"'
+      - 'cell "Apples, Left: 12"'
+    - 'row "Pears Pears, Price: 0.75 Pears, Left: 3"':
+      - cell "Pears"
+      - 'cell "Pears, Price: 0.75"'
+      - 'cell "Pears, Left: 3"'
+  - text: "After Pressed: none 0"
+C19WEB p32 TAB body | flutter-view "p32 DataTable, headings in the words of " | body | flutter-view "p32 DataTable, headings in the words of " | body | flutter-view "p32 DataTable, headings in the words of " | body | flutter-view "p32 DataTable, headings in the words of " | body
+  ✓  33 c19_probe.spec.js:58:3 › p32 (3.9s)
+C19WEB p33 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p33 DataTable, only the row heading in the words of each cell
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="table">
+            <flt-semantics role="row">
+              <flt-semantics role="columnheader" aria-label="Fruit">
+              <flt-semantics role="columnheader" aria-label="Price">
+              <flt-semantics role="columnheader" aria-label="Left">
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Apples
+              <flt-semantics role="cell">Apples, 0.50
+              <flt-semantics role="cell">Apples, 12
+            <flt-semantics role="row">
+              <flt-semantics role="cell">Pears
+              <flt-semantics role="cell">Pears, 0.75
+              <flt-semantics role="cell">Pears, 3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p33 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p33 DataTable, only the row heading in the words of each cell" focusable=true level=1
+                  StaticText "p33 DataTable, only the row heading in the words of each cell"
+              group ""
+                generic ""
+                  StaticText "Before"
+                table ""
+                  row ""
+                    columnheader "Fruit"
+                    columnheader "Price"
+                    columnheader "Left"
+                  row ""
+                    cell "Apples"
+                      StaticText "Apples"
+                    cell "Apples, 0.50"
+                      StaticText "Apples, 0.50"
+                    cell "Apples, 12"
+                      StaticText "Apples, 12"
+                  row ""
+                    cell "Pears"
+                      StaticText "Pears"
+                    cell "Pears, 0.75"
+                      StaticText "Pears, 0.75"
+                    cell "Pears, 3"
+                      StaticText "Pears, 3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p33 ARIA SNAPSHOT
+- heading "p33 DataTable, only the row heading in the words of each cell" [level=1]
+- group:
+  - text: Before
+  - table:
+    - row "Fruit Price Left":
+      - columnheader "Fruit"
+      - columnheader "Price"
+      - columnheader "Left"
+    - row "Apples Apples, 0.50 Apples, 12":
+      - cell "Apples"
+      - cell "Apples, 0.50"
+      - cell "Apples, 12"
+    - row "Pears Pears, 0.75 Pears, 3":
+      - cell "Pears"
+      - cell "Pears, 0.75"
+      - cell "Pears, 3"
+  - text: "After Pressed: none 0"
+C19WEB p33 TAB body | flutter-view "p33 DataTable, only the row heading in t" | body | flutter-view "p33 DataTable, only the row heading in t" | body | flutter-view "p33 DataTable, only the row heading in t" | body | flutter-view "p33 DataTable, only the row heading in t" | body
+  ✓  34 c19_probe.spec.js:58:3 › p33 (3.9s)
+C19WEB p34 ELEMENTS
+<flt-semantics>
+  <flt-semantics>
+    <flt-semantics>
+      <flt-semantics>
+        <flt-semantics>
+          <h1 tabindex="-1">p34 Table of Text, headings in the words of each cell, named
+        <flt-semantics role="group">
+          <flt-semantics>Before
+          <flt-semantics role="group" aria-label="Fruit in stock">
+            <flt-semantics role="table">
+              <flt-semantics role="row">
+                <flt-semantics role="columnheader" aria-label="Fruit">
+                <flt-semantics role="columnheader" aria-label="Price">
+                <flt-semantics role="columnheader" aria-label="Left">
+              <flt-semantics role="row">
+                <flt-semantics role="cell">
+                  <flt-semantics>Apples
+                <flt-semantics role="cell">
+                  <flt-semantics>0.50
+                <flt-semantics role="cell">
+                  <flt-semantics>12
+              <flt-semantics role="row">
+                <flt-semantics role="cell">
+                  <flt-semantics>Pears
+                <flt-semantics role="cell">
+                  <flt-semantics>0.75
+                <flt-semantics role="cell">
+                  <flt-semantics>3
+          <flt-semantics>After
+          <flt-semantics>Pressed: none 0
+C19WEB p34 AXTREE
+generic ""
+  generic ""
+  generic ""
+  generic "" focusable=true
+    generic ""
+      generic ""
+        generic ""
+          generic ""
+            generic ""
+              generic ""
+                heading "p34 Table of Text, headings in the words of each cell, named" focusable=true level=1
+                  StaticText "p34 Table of Text, headings in the words of each cell, named"
+              group ""
+                generic ""
+                  StaticText "Before"
+                group "Fruit in stock"
+                  table ""
+                    row ""
+                      columnheader "Fruit"
+                      columnheader "Price"
+                      columnheader "Left"
+                    row ""
+                      cell "Apples"
+                        generic ""
+                          StaticText "Apples"
+                      cell "0.50"
+                        generic ""
+                          StaticText "0.50"
+                      cell "12"
+                        generic ""
+                          StaticText "12"
+                    row ""
+                      cell "Pears"
+                        generic ""
+                          StaticText "Pears"
+                      cell "0.75"
+                        generic ""
+                          StaticText "0.75"
+                      cell "3"
+                        generic ""
+                          StaticText "3"
+                generic ""
+                  StaticText "After"
+                generic ""
+                  StaticText "Pressed: none 0"
+C19WEB p34 ARIA SNAPSHOT
+- heading "p34 Table of Text, headings in the words of each cell, named" [level=1]
+- group:
+  - text: Before
+  - group "Fruit in stock":
+    - table:
+      - row "Fruit Price Left":
+        - columnheader "Fruit"
+        - columnheader "Price"
+        - columnheader "Left"
+      - row "Apples 0.50 12":
+        - cell "Apples"
+        - cell "0.50"
+        - cell "12"
+      - row "Pears 0.75 3":
+        - cell "Pears"
+        - cell "0.75"
+        - cell "3"
+  - text: "After Pressed: none 0"
+C19WEB p34 TAB body | flutter-view "p34 Table of Text, headings in the words" | body | flutter-view "p34 Table of Text, headings in the words" | body | flutter-view "p34 Table of Text, headings in the words" | body | flutter-view "p34 Table of Text, headings in the words" | body
+  ✓  35 c19_probe.spec.js:58:3 › p34 (4.0s)
+C19WEB p10 WORKED mouse click: h1 "p10 DataTable onSort" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p10 WORKED DOM click: h1 "p10 DataTable onSort" -> Pressed: none 0flutter; focus h1 "p10 DataTable onSort"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p10 WORKED Enter: h1 "p10 DataTable onSort" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p10 WORKED Space: h1 "p10 DataTable onSort" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  36 c19_probe.spec.js:88:3 › p10 worked (12.4s)
+C19WEB p11 WORKED mouse click: h1 "p11 DataTable onSort, tooltip" -> Pressed: sort 1 up 1flutter; focus columnheader "Sort by Price
+Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Fruit
+Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Price
+Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="How many are left
+Left"></flt-semantics>
+C19WEB p11 WORKED DOM click: h1 "p11 DataTable onSort, tooltip" -> Pressed: none 0flutter; focus h1 "p11 DataTable onSort, tooltip"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Fruit
+Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Price
+Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="How many are left
+Left"></flt-semantics>
+C19WEB p11 WORKED Enter: h1 "p11 DataTable onSort, tooltip" -> Pressed: sort 1 up 1flutter; focus columnheader "Sort by Price
+Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Fruit
+Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Price
+Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="How many are left
+Left"></flt-semantics>
+C19WEB p11 WORKED Space: h1 "p11 DataTable onSort, tooltip" -> Pressed: sort 1 up 1flutter; focus columnheader "Sort by Price
+Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Fruit
+Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Sort by Price
+Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="How many are left
+Left"></flt-semantics>
+  ✓  37 c19_probe.spec.js:88:3 › p11 worked (12.3s)
+C19WEB p12 WORKED mouse click: h1 "p12 DataTable onSort, semanticsLabel wit" -> Pressed: sort 1 up 1flutter; focus columnheader "Price, sorted ascending"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price, sorted ascending"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p12 WORKED DOM click: h1 "p12 DataTable onSort, semanticsLabel wit" -> Pressed: none 0flutter; focus h1 "p12 DataTable onSort, semanticsLabel wit"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit, sorted ascending"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p12 WORKED Enter: h1 "p12 DataTable onSort, semanticsLabel wit" -> Pressed: sort 1 up 1flutter; focus columnheader "Price, sorted ascending"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price, sorted ascending"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p12 WORKED Space: h1 "p12 DataTable onSort, semanticsLabel wit" -> Pressed: sort 1 up 1flutter; focus columnheader "Price, sorted ascending"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price, sorted ascending"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  38 c19_probe.spec.js:88:3 › p12 worked (12.4s)
+C19WEB p13 WORKED mouse click: h1 "p13 DataTable onSort, Semantics value wi" -> Pressed: sort 1 up 1flutter; focus columnheader "Price sorted ascending"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price sorted ascending"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p13 WORKED DOM click: h1 "p13 DataTable onSort, Semantics value wi" -> Pressed: none 0flutter; focus h1 "p13 DataTable onSort, Semantics value wi"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit sorted ascending"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p13 WORKED Enter: h1 "p13 DataTable onSort, Semantics value wi" -> Pressed: sort 1 up 1flutter; focus columnheader "Price sorted ascending"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price sorted ascending"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p13 WORKED Space: h1 "p13 DataTable onSort, Semantics value wi" -> Pressed: sort 1 up 1flutter; focus columnheader "Price sorted ascending"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price sorted ascending"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  39 c19_probe.spec.js:88:3 › p13 worked (12.3s)
+C19WEB p14 WORKED mouse click: h1 "p14 DataTable onSort, Semantics button" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p14 WORKED DOM click: h1 "p14 DataTable onSort, Semantics button" -> Pressed: none 0flutter; focus h1 "p14 DataTable onSort, Semantics button"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p14 WORKED Enter: h1 "p14 DataTable onSort, Semantics button" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p14 WORKED Space: h1 "p14 DataTable onSort, Semantics button" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0" aria-label="Fruit"></flt-semantics> <flt-semantics role="columnheader" tabindex="0" aria-label="Price"></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  40 c19_probe.spec.js:88:3 › p14 worked (12.4s)
+C19WEB p15 WORKED mouse click: h1 "p15 DataTable onSort, Semantics button c" -> Pressed: sort 1 up 1flutter; focus columnheader "Price"; headings <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p15 WORKED DOM click: h1 "p15 DataTable onSort, Semantics button c" -> Pressed: none 0flutter; focus h1 "p15 DataTable onSort, Semantics button c"; headings <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p15 WORKED Enter: h1 "p15 DataTable onSort, Semantics button c" -> Pressed: none 0flutter; focus h1 "p15 DataTable onSort, Semantics button c"; headings <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p15 WORKED Space: h1 "p15 DataTable onSort, Semantics button c" -> Pressed: none 0flutter; focus h1 "p15 DataTable onSort, Semantics button c"; headings <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader" tabindex="0"><flt-semantics role="button">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  41 c19_probe.spec.js:88:3 › p15 worked (12.4s)
+C19WEB p16 WORKED mouse click: h1 "p16 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p16 WORKED DOM click: h1 "p16 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p16 WORKED Enter: h1 "p16 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p16 WORKED Space: h1 "p16 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  42 c19_probe.spec.js:88:3 › p16 worked (12.4s)
+C19WEB p17 WORKED mouse click: h1 "p17 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price
+sorted ascending"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price
+sorted ascending</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p17 WORKED DOM click: h1 "p17 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price
+sorted ascending"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price
+sorted ascending</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p17 WORKED Enter: h1 "p17 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price
+sorted ascending"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price
+sorted ascending</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+C19WEB p17 WORKED Space: h1 "p17 DataTable, TextButton in the heading" -> Pressed: sort 1 up 1flutter; focus button "Price
+sorted ascending"; headings <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Fruit</flt-semantics></flt-semantics> <flt-semantics role="columnheader"><flt-semantics role="button" tabindex="0" flt-tappable="">Price
+sorted ascending</flt-semantics></flt-semantics> <flt-semantics role="columnheader" aria-label="Left"></flt-semantics>
+  ✓  43 c19_probe.spec.js:88:3 › p17 worked (12.4s)
+
+  43 passed (4.0m)

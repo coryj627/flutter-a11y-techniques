@@ -67,7 +67,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-021](#fl-021) | No semantics for inline or block text structure | All | Observed |
 | [FL-022](#fl-022) | Custom semantics actions are not exposed on web | Web | Observed |
 | [FL-023](#fl-023) | Material menu widgets do not use the menu roles, and their items have no button role on Android and iOS | All | Observed |
-| [FL-024](#fl-024) | Tables have structure on web only, and a plain `Table` marks no headers by itself | Android, iOS, Web | Observed |
+| [FL-024](#fl-024) | Tables have structure on web only, and a plain `Table` marks no headers by itself | Android, iOS, Web | Confirmed (iOS: observed) |
 | [FL-025](#fl-025) | iOS accessibility APIs and settings with no Flutter counterpart | iOS | Confirmed |
 | [FL-026](#fl-026) | No semantics roles for grid, tree, treegrid, feed, separator, meter, or math | All | Confirmed |
 | [FL-027](#fl-027) | A progress indicator whose value has a percent sign reports an empty range on Android | Android | Confirmed (source read) |
@@ -359,6 +359,13 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-930](#fl-930) | No role says that a cell is the heading of its row | All (measured on the web) | Confirmed |
+| [FL-931](#fl-931) | Nothing says how a table is sorted: `DataTable` draws an arrow, and there is no property for it | All | Confirmed |
+| [FL-932](#fl-932) | A `DataTable` heading with `onSort` is not a button, and on the web a click with no pointer events does nothing to it | All | Confirmed |
+| [FL-933](#fl-933) | A table has no name, and no parameter gives it one | All (measured on the web and Android) | Confirmed |
+| [FL-934](#fl-934) | The checkboxes `DataTable` adds to selectable rows have no name, and every cell of such a row is a Tab stop | All | Confirmed |
+| [FL-935](#fl-935) | On the web a checkbox, a switch or a dropdown put straight in a `DataCell` is merged into the cell and loses its role, and so is an `IconButton` with Material 2 | Web | Confirmed |
+| [FL-936](#fl-936) | `PaginatedDataTable` puts the number of selected rows in place of its title, and its rows-per-page button is named only by its number | All (measured on the web and Android) | Confirmed |
 
 ---
 
@@ -1243,20 +1250,57 @@ yet), **Fixed in x.y** (verified on that version).
 
 **Tables have structure on web only, and a plain `Table` marks no headers by itself.**
 
-- Status: Observed, Flutter 3.47.5, batch 0 probe (`docs/evidence/probes/batch-0/`).
+- Status: Confirmed for the web and Android, Flutter 3.47.5, by C19's tests
+  (`test/techniques/c19_data_table_test.dart`,
+  `web_tests/c19_data_table.spec.js`, `C19DataTableTest`) and its probe
+  (`docs/evidence/probes/c19/`). For iOS: observed in batch 0's probe
+  (`docs/evidence/probes/batch-0/`) and in V06's committed VoiceOver
+  transcript of a `DataTable`, which has each cell's text and nothing else
+  (`docs/evidence/V06/voiceover-ios.md`); C19's own VoiceOver test on iOS has
+  not run.
 - WCAG: 1.3.1 Info and Relationships.
 - What happens: on web `DataTable` is `role="table"` with `row`,
   `columnheader`, and `cell`. The widgets-layer `Table` is `table`, `row`,
   and `cell` with no header cells when its children are plain `Text`: it does
-  not infer a header row. `RenderTable` keeps a child that has
-  `SemanticsRole.columnHeader`, which is how `DataTable` marks its headings,
-  so wrapping a cell in `Semantics(role: SemanticsRole.columnHeader)` is the
-  SDK mechanism; that was read in the source and not probed. On Android neither
-  has `CollectionInfo` or `CollectionItemInfo`; the cells are plain views. On
+  not infer a header row (C19 `bad-no-headings`). On Android neither has
+  `CollectionInfo` or `CollectionItemInfo`; the table, its rows and its cells
+  are plain views, and TalkBack says the text of each cell alone: "$2.00". On
   iOS the cells are static text in reading order.
+- Why: the roles are in the framework on every platform
+  (`RenderTable.describeSemanticsConfiguration`,
+  `assembleSemanticsNode`). Android's engine has them in its enum and no code
+  for them: `RoleConfiguratorFactory` has no case for `table`, `row`, `cell` or
+  `columnHeader`, and `AccessibilityBridge.shouldSetCollectionInfo` and
+  `shouldSetCollectionItemInfo` are true only of a scroll view and its
+  children. In the iOS engine's `Source` folder nothing reads a table role,
+  and the words for UIKit's own table container
+  (`UIAccessibilityContainerDataTable`) are nowhere in it (source read).
 - Effect: on mobile a screen reader user hears cell text with no row,
   column, or header.
-- Workaround: none found yet. To be worked out in C19.
+- Workaround for the headings of a plain `Table` on the web: `Semantics(role:
+  SemanticsRole.columnHeader)` round the heading, as the direct child of the
+  `TableRow` (C19 `good-table`). The order matters. `RenderTable` keeps a
+  child as it is only if that child's own node has the role `cell` or
+  `columnHeader`. All of these were measured:
+  - the role inside a `TableCell`, or inside a widget that merges, such as
+    `MergeSemantics`: a heading inside a cell;
+  - the role round a `TableCell`: an exception in a debug build ("Incorrect
+    use of ParentDataWidget"), and in a release build headings with no name.
+  So a heading that needs `TableCell.verticalAlignment` cannot be marked
+  this way; `Table.defaultVerticalAlignment` is for the whole table. In
+  right-to-left text the headings and the cells keep their roles, and each
+  row is read from its first column (widget test; the web probe, r11, r12).
+- Workaround for Android and iOS: the headings in the words of each value,
+  with `Text(semanticsLabel: 'Price, Apples, $2.00')` (C19
+  `good-data-table`, `good-table`). TalkBack says exactly that. Cost: the app
+  writes the words of every cell and keeps them in step with its headings;
+  they have to be translated; every value is longer to hear; and there is
+  still no row or column number, no move by row or column, and nothing that
+  says "table". The words are one sentence to translate, not three parts to
+  join: their order and the comma belong to the language (not tried in
+  another). A value that is missing needs the words too, "Price, Apples, no
+  price": a label of "No price" alone does not say of what. On the web the column's heading is left out of the words,
+  or it is heard twice, so the words depend on `kIsWeb`.
 - Upstream issue: not searched yet.
 
 ## FL-025
@@ -7603,7 +7647,23 @@ yet), **Fixed in x.y** (verified on that version).
   state or from a `Focus` that hears the focus change, as V14
   `good-material` does for a `FilledButton` and a `CheckboxListTile`
   (16.30:1 against the page, 14.35:1 in dark). Verified at every V14
-  layer.
+  layer. It worked round a `Checkbox` too, in C19's widget measure.
+- Workaround for a `Checkbox`, with no widget of the app's own (C19
+  `good-checkboxes`): its `side`, a `WidgetStateBorderSide` that for the
+  focused state gives `BorderSide(width: 3, strokeAlign: 3)` in the text
+  colour. Checked and not checked, light and dark, and with `useMaterial3:
+  false`; measured in C19's widget tests, not on the web or a device. The line
+  stands clear of the box, so that it does not run into the fill of a checked
+  one, from which it is 2.66:1 apart in the app's light mode and 1.32:1 in
+  dark; a line that touches the box has the same contrast with the page. Costs:
+  while it has focus an unchecked box has this line in place of its own
+  border; and it depends on the box's `shape`. It passes with the default and
+  with a `RoundedRectangleBorder`, `CircleBorder`, `StadiumBorder`,
+  `BeveledRectangleBorder` and `RoundedSuperellipseBorder` from a
+  `CheckboxThemeData`. It does not with a `ContinuousRectangleBorder`, which
+  takes no notice of `strokeAlign`: the line lies on the box's edge, half on
+  the fill, and nothing reaches 3:1. Give such a box one of the other shapes,
+  or V14's ring.
 - How to read this entry: Flutter has not given these controls a focus
   indicator of 3:1 yet. Re-check when the pinned version changes.
 - Upstream issue: not searched yet (D25).
@@ -14386,5 +14446,274 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-930
+
+**No role says that a cell is the heading of its row.**
+
+- Status: Confirmed, Flutter 3.47.5, by source and, on the web, by
+  `web_tests/c19_data_table.spec.js` ("what Flutter does not say on the
+  web"), whose control, a table in HTML, has a `rowheader`. A widget test
+  fails when `SemanticsRole` gets one. On Android and iOS there is no table to
+  have it in ([FL-024](#fl-024)).
+- WCAG: 1.3.1 Info and Relationships.
+- What is asked: in the APG's table pattern a cell has the role `rowheader`
+  "if the cell contains title or header information for the row", and the WAI
+  tables tutorial marks the heading of a row with `<th scope="row">`.
+- What happens: `SemanticsRole` has `table`, `row`, `columnHeader` and
+  `cell`. The name of a row, "Apples", is a cell like the values beside it,
+  so a screen reader has no row heading to say with a value. The web engine
+  has no "rowheader" and no "scope" anywhere (source read).
+- Workaround: the row's name in the words of each value,
+  `Text(semanticsLabel: 'Apples, $2.00')` (C19 `good-data-table`,
+  `good-table`). The relationship is then "available in text", as 1.3.1
+  allows. Cost: as in [FL-024](#fl-024); the row's name cannot be turned off,
+  as a real heading can in some screen readers, and is heard again in every
+  column.
+- Tried on the web, and it gives something else (the probe, p06 to p09):
+  - `SemanticsRole.columnHeader` on the first cell of each row says that it
+    is the heading of a column, which is wrong, and in a `DataTable` it is a
+    heading inside a cell;
+  - `Semantics(header: true)` puts a level 2 heading in the cell, which adds
+    every row to the page's headings;
+  - `Semantics(headingLevel:)` is merged into the cell and is gone.
+  On Android `headingLevel` makes "Apples" a heading of the screen and
+  `header: true` does nothing (p08, p09; the tree, not heard). Neither ties it
+  to the values of its row.
+- Upstream issue: not searched yet (D25).
+
+## FL-931
+
+**Nothing says how a table is sorted: `DataTable` draws an arrow, and there is no property for it.**
+
+- Status: Confirmed, Flutter 3.47.5, by source, by a widget test ("the sort
+  is drawn and not said") and by `web_tests/c19_data_table.spec.js`, which
+  finds no `aria-sort`; its control in HTML has one. On Android TalkBack says
+  "Fruit" of the sorted column and of any other alike (the probe, p10; C19
+  `bad-sort-arrow-only`).
+- WCAG: 1.3.1 Info and Relationships.
+- What is asked: the APG's sortable table sets `aria-sort` on the heading of
+  the sorted column. Android has `CollectionItemInfo.getSortDirection` for
+  the same.
+- What happens: `DataTable.sortColumnIndex` and `sortAscending` choose which
+  heading shows `_SortArrow`, an icon with no label. Neither goes to
+  semantics. `SemanticsProperties` has no property for a sort, and
+  "aria-sort" is nowhere in the web engine (source read).
+- Workaround: the order in the heading's words. Both of these worked:
+  - `Icon(semanticLabel: 'sorted ascending')` as the icon of a
+    `TextButton.icon` in `DataColumn.label` (C19 `good-sort-buttons`), with
+    `sortColumnIndex` left null so that there is one arrow. TalkBack: "Fruit
+    sorted ascending / Button";
+  - `Text(semanticsLabel:)` in `DataColumn.label`, with `DataTable`'s own
+    arrow (C19 `bad-sort-not-a-button`, which is bad for another reason).
+  Cost: the words are part of the heading's name. A screen reader that says
+  the heading with each value, as VoiceOver does on the web
+  (`docs/evidence/V06/voiceover-web.md`), can be expected to say "Fruit
+  sorted ascending Apples" down the whole column. That was not heard yet.
+  In right-to-left text the name still comes before the order (widget test;
+  the web probe, r11).
+- Upstream issue: not searched yet (D25).
+
+## FL-932
+
+**A `DataTable` heading with `onSort` is not a button, and on the web a click with no pointer events does nothing to it.**
+
+- Status: Confirmed, Flutter 3.47.5, by C19's widget tests, web spec,
+  `C19DataTableTest` and TalkBack. On iOS: not measured.
+- WCAG: 4.1.2 Name, Role, Value.
+- What is asked: in the APG's sortable table the heading's text is in a
+  button.
+- What happens: `_buildHeadingCell` puts an `InkWell` with `onTap` round the
+  label, all in one node with the role `columnHeader` and no button flag.
+  - Android: TalkBack says "Price / Double-tap to activate", with no role.
+  - Web: `role="columnheader"` with `tabindex="0"`. Tab stops on it, and a
+    mouse, Enter and Space sort. A click event alone, with no pointer events
+    before it, does nothing. The engine listens for that on a node with its
+    `Tappable` behaviour, and `SemanticColumnHeader` does not add it
+    (`semantics/table.dart`; source read). Some assistive technology presses
+    a control with such a click. Whether VoiceOver's press works was not
+    tried.
+- Workaround: a `TextButton` in `DataColumn.label`, and no `onSort` (C19
+  `good-sort-buttons`). On the web it is a button in the heading, and all
+  four kinds of press work. TalkBack says "Button". Cost: the app keeps its
+  own arrow, as `DataTable` draws one only with `onSort`; the button needs a
+  `style` to fit the heading, and a line for keyboard focus
+  ([FL-430](#fl-430)); the ink covers the button and not the whole heading.
+  It is a button in the heading with `useMaterial3: false` too (the web
+  probe, r19).
+- Workaround on Android alone: `Semantics(button: true)` round the label, with
+  `onSort` (the probe, p14). It merges into the heading, and TalkBack says
+  "Price / Button / Double-tap to activate". It keeps `DataTable`'s own arrow
+  and ink. On the web it is lost: the node stays a `columnheader`, and a click
+  with no pointer events still does nothing. Heard with Material 3 only; on the
+  web the button is lost with `useMaterial3: false` too (r19). The ink's tint is the only
+  sign of keyboard focus, 1.32:1 on a light page and 1.41:1 on a dark one
+  (C19's widget measure), and needs a line of the app's own, as
+  `bad-sort-not-a-button` draws.
+- Tried: the same with `container: true` (p15). On the web it is a button in
+  the heading that cannot take focus, and a click with no pointer events,
+  Enter and Space on it did nothing. On Android it is a button with no action
+  inside a clickable node with no name: TalkBack says "Price / Button" and not
+  how to press it.
+- Upstream issue: not searched yet (D25).
+
+## FL-933
+
+**A table has no name, and no parameter gives it one.**
+
+- Status: Confirmed, Flutter 3.47.5, by source and, on the web, by
+  `web_tests/c19_data_table.spec.js`. `Table`, `DataTable` and
+  `PaginatedDataTable` have no parameter for a name that reaches the table,
+  and `RenderTable` sets a role and no label.
+- WCAG: none by itself. The WAI tables tutorial says that a caption is not
+  needed in every case to meet WCAG. 2.4.6 Headings and Labels if a name is
+  there and does not fit.
+- What is asked: the APG's table pattern has a label on the table
+  (`aria-labelledby` or `aria-label`). The iOS reference asks for a group with
+  the table's name round it.
+- What happens: on the web `role="table"` has no `aria-label`. A label given
+  by `Semantics` round the table is on a node of its own.
+- Workaround: `Semantics(container: true, explicitChildNodes: true, label:
+  'Fruit in stock')` round the table and its title, with the title that is
+  drawn in `ExcludeSemantics` (every example of C19). On the web it is a
+  `group` with that name round the table. On Android the name is a stop of its
+  own before the first heading. On iOS it is expected to be one too, as every
+  named group is ([FL-320](#fl-320)). Cost: the table itself
+  still has no name, so a screen reader that lists the tables of a page can be
+  expected to list one with none (not tried). With `role: SemanticsRole.region` the
+  wrapper is a landmark with that name instead (the probe, p19), which adds
+  each table to the page's landmarks. With two tables on a page each group has
+  its own name and its own table (widget test; the web probe, r13), so the
+  names have to differ.
+- Also works: a heading before the table (the probe, p21). Nothing then ties
+  the two, and the order is all there is.
+- Refused: `Semantics(role: SemanticsRole.table, label:)` round the table.
+  Flutter's debug check wants a row in a node with that role, and finds the
+  table's own node: "Children of Table must have the row role" (C19's widget
+  tests). In a release build, where nothing is checked, it is on the web a
+  `table "Fruit in stock"` with the real table, which has no name, inside it
+  (the probe, r17): two tables for one.
+- Upstream issue: not searched yet (D25).
+
+## FL-934
+
+**The checkboxes `DataTable` adds to selectable rows have no name, and every cell of such a row is a Tab stop.**
+
+- Status: Confirmed, Flutter 3.47.5, by a widget test ("the checkboxes of
+  selectable rows have no name, and every cell is a Tab stop") and the web
+  probe (p22, and q13 in `web-controls.txt`).
+- WCAG: 4.1.2 Name, Role, Value; 3.3.2 Labels or Instructions. The Tab stops:
+  2.4.3 Focus Order is not claimed to fail; they are only many.
+- What happens: with `DataRow.onSelectChanged`, `DataTable` puts a `Checkbox`
+  before each row and one in the heading row (`_buildCheckbox`). It gives
+  neither a `semanticLabel`, and has no parameter for one. On the web they are
+  `checkbox` with no name. Every other cell of the row, and the checkbox's own
+  cell, is an ink well that selects the row: each takes keyboard focus. A row
+  with two columns has four Tab stops, a table of ten such rows forty. On the
+  web such a cell has the role `cell` and nothing says what it does; on
+  Android TalkBack adds "Double-tap to activate" to each value, and the
+  checkboxes are `CheckBox`es with no name (p22, the tree).
+- Effect: a screen reader says "checkbox, not checked" for every row and
+  not which row. A keyboard user goes through every cell.
+- Workaround: leave `onSelectChanged` out, and give the table a column of
+  its own with a `Checkbox(semanticLabel: 'Buy Apples')` in each row (C19
+  `good-checkboxes`): one Tab stop a row, with a name. Cost: no "select all"
+  in the heading unless the app adds one; a tap elsewhere on the row does
+  nothing; on the web the checkbox needs a container ([FL-935](#fl-935)); and
+  a checked one needs a focus ring ([FL-430](#fl-430)).
+- The row's colour is not lost: keep `DataRow.selected` and leave
+  `onSelectChanged` out. The row gets the theme's colour for a selected row,
+  `primary` at 8% unless `dataRowColor` says otherwise, and no checkbox, no
+  Tab stop and no word is added (widget tests; the web probe, r15). Nothing
+  says "selected" then, so the state has to be in a control, as it is in the
+  checkbox of `good-checkboxes`. The colour alone is
+  1.11:1 against the page in the light theme and 1.16:1 in the dark one.
+- Not a full workaround: `showCheckboxColumn: false` takes the checkboxes
+  away, and then nothing says which rows are selected on the web; the cells
+  are Tab stops still (the probe, p24).
+- Upstream issue: not searched yet (D25).
+
+## FL-935
+
+**On the web a checkbox, a switch or a dropdown put straight in a `DataCell` is merged into the cell and loses its role, and so is an `IconButton` with Material 2.**
+
+- Status: Confirmed, Flutter 3.47.5, with `useMaterial3` true and false: the
+  merge by a widget test of each control below, what it does on the web by
+  the probe (r01 to r10 in `web-advice.txt`; p25, p28 and `web-controls.txt`).
+- WCAG: 4.1.2 Name, Role, Value.
+- What happens: a cell of `DataTable` is a `TableCell`, whose node has the
+  role `cell` and is not a boundary for what is in it. A control that does not
+  make a node of its own is merged into it, and the web engine gives an
+  element one role, here `cell`. A `TableCell` in a plain `Table` does the
+  same.
+
+  | Control, straight in the cell | Material 3 | `useMaterial3: false` |
+  | --- | --- | --- |
+  | `Checkbox`, `Switch`, `DropdownButton`, `CupertinoButton` | merged | merged |
+  | `Radio`, in a `RadioGroup` round the table (widget test only) | merged | merged |
+  | `IconButton`, `PopupMenuButton` | a node of its own | merged |
+  | `TextButton`, `TextField`, `Slider`, a link (`Semantics(link: true)` round an `InkWell`) | a node of its own | a node of its own |
+
+  - `Checkbox(semanticLabel: 'Buy Apples')`: `cell "Buy Apples"`, focusable,
+    with no checked state. The others are cells in the same way, and so is
+    `DataCell.onTap` (Material 3 only), which has no control to put a
+    container round: use a button. A `DropdownButton` is a cell with
+    `aria-expanded`.
+  - Why the theme matters: `IconButton.build` ends, with Material 2, in
+    `Semantics(button: true)` with no container (`material/icon_button.dart`).
+    With Material 3 it is a `ButtonStyleButton`, as `TextButton` is in both,
+    and that has a container.
+  - Two `IconButton`s in a `Row` in one cell are two buttons with Material 2
+    as well (r18): two taps cannot be merged into one node.
+  - On a `Switch` merged so, a mouse and Space worked and a click with no
+    pointer events did nothing, as in [FL-932](#fl-932) (Material 3).
+- Android is not affected, as its engine does nothing with the role `cell`: a
+  `Checkbox` straight in a `DataCell` is a `CheckBox`, and TalkBack says
+  "checked. / Select Apples / Check box / Double-tap to toggle" (p25). The
+  other controls were not tried there, but for `DataCell.onTap`, which has no
+  role there either: "12 / Double-tap to activate" (p28).
+- Workarounds, each measured on the web with every control of the table but
+  the `Radio`, with Material 3 and 2, after which each has its own role, name
+  and state in the cell. On a control that has a node of its own they do no
+  harm, so a container round every control in a cell is right with any theme:
+  - `Semantics(container: true)` round the control (C19 `good-checkboxes`);
+  - `MergeSemantics` round it. The app's `TestId` is one, so an example with
+    a test identifier works by accident; the container is there for a reader
+    who copies it without;
+  - a plain `Table` with no `TableCell` round the control, which
+    `RenderTable` then puts in a cell of its own.
+  Cost: one more widget that nothing reminds the app of.
+- Upstream issue: not searched yet (D25).
+
+## FL-936
+
+**`PaginatedDataTable` puts the number of selected rows in place of its title, and its rows-per-page button is named only by its number.**
+
+- Status: Confirmed, Flutter 3.47.5: the title by a widget test, the rest
+  observed in the probe on the web and on Android (p30, p31). iOS: not
+  measured.
+- WCAG: 2.4.6 Headings and Labels for the title; 4.1.2 and 2.5.3 are not
+  claimed: the button has a name, and it is the text that is drawn.
+- What happens:
+  - `header`, the table's title, is replaced by "1 item selected" as soon as
+    a row is selected, on the screen and in semantics. On the web the group
+    round it is then named "1 item selected". Nothing says any more what the
+    table is.
+  - The menu for the rows per page is a `button "10"`; TalkBack says
+    "collapsed. / 10 / Button". "Rows per page:" is a text before it that
+    nothing ties to it, and no parameter names it. On the Android phone that
+    text was not in the tree at all: the row at the bottom scrolls sideways
+    and starts at its end, so the text was out of view.
+  - The four buttons that turn the pages are named by their tooltips and say
+    when they are disabled. They do not say what they turn the pages of.
+  - It has the gaps of `DataTable` as well ([FL-930](#fl-930) to
+    [FL-934](#fl-934)).
+- Workaround for the title: a title of the app's own outside the
+  `PaginatedDataTable`, as the name of a group round it ([FL-933](#fl-933)),
+  and no `header`. With a row selected the group keeps its name (widget test;
+  the web probe, r16). Cost: the number of selected rows is then not shown.
+  For the button: none was tried. C19 has no example with this
+  widget.
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->
