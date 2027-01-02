@@ -95,9 +95,9 @@ class WhatEachRowMayHave(unittest.TestCase):
                 ("good-sort-buttons", "r1c1", CLICK, True), ("bad-sort-not-a-button", "r1c1", CLICK, False),
                 ("good-checkboxes", "r2c3", CHECK, True), ("good-checkboxes", "r2c2", CHECK, False)]:
             own = EXPECTED[slug][row][0][0]
-            cases += [[slug, row, [own, hint], "right" if fits else "wrong"],
-                      # Before the row's words it can be the row before's.
-                      [slug, row, [hint, own], "right"], [slug, row, [hint], "incomplete"]]
+            cases += [[slug, row, p, "right" if fits else "wrong"] for p in ([own, hint], [f"{own} {hint}"], [f"{hint} {own}"])]
+            # In a phrase before the row's words it can be the row before's.
+            cases += [[slug, row, [hint, own], "right"], [slug, row, [hint], "incomplete"]]
         self.assert_verdicts(cases)
 
     def test_the_forms_are_those_v06_recorded(self):
