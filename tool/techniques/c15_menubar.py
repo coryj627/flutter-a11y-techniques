@@ -77,5 +77,6 @@ VOICEOVER_WEB_METHOD = (
     "DOM focus on File and VoiceOver's own command (VO-Space), which opens it. One action a row; VoiceOver's "
     "last phrase is read over AppleScript every 50 ms from before the first action to the end of the walk. "
     "Every phrase is judged whole, its hints taken out, with the control that has DOM focus and the menus "
-    "that are open after the row"
+    "that are open after the row. A hint after a stop's words must be true of a button. What is said after a row "
+    "closed is its own too, marked [late], and a silent row shows what was read last before its action, marked [before]"
 )

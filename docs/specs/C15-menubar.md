@@ -190,7 +190,7 @@ so is the line that shows keyboard focus.
 | L3 iOS | **Written, never compiled or run.** The tree, F10, the arrow keys, Escape, and that no key opens the bad examples |
 | L4 TalkBack | The bar, its buttons before and after the click action, and every item, as whole utterances. The bad examples' defect is of the keyboard and is not heard |
 | L4 VoiceOver iOS | **Written, never run.** File, File once opened, and its items |
-| L4 VoiceOver web | **Written, not recorded.** F10, Down twice, Escape; then VO-Space on File. Every expected phrase is a forecast (`web_tests/vo/c15_vo_walks.js`) |
+| L4 VoiceOver web | **Written, not recorded.** F10, Down twice, Escape; then VO-Space on File. Every expected phrase is a forecast (`web_tests/vo/c15_vo_walks.js`). After F10 the bad examples must be silent. A hint after a stop's words must be true of a button in a group: one that names a menu item or a pop-up button is wrong. The walk and its judge are tested on made-up speech, with each of its calls failing in turn (`tool/test_voiceover_web_c15.py`) |
 
 ## 7. What the build found (Flutter 3.47.5)
 

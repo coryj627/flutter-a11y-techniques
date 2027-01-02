@@ -5,12 +5,11 @@
 // with no pointer and the browser's Back do. Keyboard focus is read from
 // document.activeElement after every key. Every check that a key did nothing
 // looks again a second later, and shows in the same test that keys arrive.
-// Then the web VoiceOver judge (vo/c15_vo_walks.js), on made-up phrases.
 // Spec: docs/specs/C15-menubar.md. Runs against the release build in
 // build/web.
 import { test, expect } from '@playwright/test';
 import { byId, technique } from './support/techniques.js';
-import { ALL, EXPECTED, STOPS, isHint, judge, rowsOf } from './vo/c15_vo_walks.js';
+import { ALL } from './vo/c15_vo_walks.js';
 
 const PLATFORMS = { mac: 'MacIntel', linux: 'Linux x86_64' };
 const GOOD = ['good-shortcut', 'good-accelerators'];
@@ -367,34 +366,4 @@ test.describe('a screen reader\'s click, and Back', () => {
       await expect(control(page, slug, 'open')).toBeVisible();
     });
   }
-});
-
-// The judge of the web VoiceOver walk, on made-up phrases. Nothing here was
-// heard: the walk has not been recorded.
-test.describe('the web VoiceOver judge', () => {
-  test('every row of every example: its own phrases are right, with and without a hint; other speech, and silence, are not', () => {
-    for (const slug of ALL) {
-      for (const row of rowsOf(slug)) {
-        for (const list of EXPECTED[slug][row]) {
-          expect(judge(slug, row, list).verdict, `${slug} ${row} ${list}`).toBe('right');
-          expect(judge(slug, row, [...list, 'You are currently on a button, inside of web content.']).verdict).toBe('right');
-          expect(judge(slug, row, [...list, 'File menu item']).verdict, `${slug} ${row} with a role Flutter does not give`).toBe('wrong');
-        }
-        if (EXPECTED[slug][row].every((l) => l.length)) expect(judge(slug, row, []).verdict, `${slug} ${row} silent`).toBe('wrong');
-      }
-    }
-  });
-
-  test('right words with the wrong focus or the wrong menus are wrong', () => {
-    expect(judge('good-shortcut', 'new', ['New button'], { ...STOPS.new, focus: 'file' }).verdict).toBe('wrong');
-    expect(judge('good-shortcut', 'escape', ['Share button'], { ...STOPS.escape, menus: 'file' }).verdict).toBe('wrong');
-    expect(judge('bad-no-shortcut', 'f10', [], STOPS.f10).verdict).toBe('wrong');
-  });
-
-  test('a hint alone is incomplete where speech is expected; it is no speech', () => {
-    const hint = 'To click this button, press Control-Option-Space.';
-    expect(isHint(hint)).toBe(true);
-    expect(isHint('New button')).toBe(false);
-    expect(judge('good-shortcut', 'new', [hint]).verdict).toBe('incomplete');
-  });
 });
