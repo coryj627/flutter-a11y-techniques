@@ -1,0 +1,249 @@
+// S07 probe (throwaway, never committed as code; kept as
+// docs/evidence/probes/s07/probe.dart.txt). Every fixture is a route of its
+// own, /p01 to /p28: a title, "Before", the fixture, "After". p18 and p22 to
+// p24 are whole screens.
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+void main() {
+  runApp(const ProbeApp());
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class ProbeApp extends StatelessWidget {
+  const ProbeApp({super.key});
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
+    onGenerateRoute: _route,
+  );
+
+  static Route<void> _route(RouteSettings s) {
+    final name = (s.name ?? '/').replaceFirst(RegExp('^/+'), '');
+    return MaterialPageRoute<void>(
+      settings: s,
+      builder: (_) => switch (name) {
+        _ when screens.containsKey(name) => screens[name]!,
+        _ when fixtures.containsKey(name) => page(name, fixtures[name]!.$2),
+        _ => const Scaffold(body: Center(child: Text('Probe start'))),
+      },
+    );
+  }
+}
+
+Widget page(String id, Widget child) => Scaffold(
+  appBar: AppBar(
+    title: Semantics(headingLevel: 1, child: Text('$id ${fixtures[id]!.$1}')),
+  ),
+  body: SingleChildScrollView(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [const Text('Before'), child, const Text('After')],
+    ),
+  ),
+);
+
+/// A landmark as the finished examples make one.
+Widget mark(SemanticsRole role, Widget child, [String? label]) => Semantics(
+  container: true,
+  explicitChildNodes: true,
+  role: role,
+  label: label,
+  child: child,
+);
+
+Widget h2(String text) =>
+    Semantics(headingLevel: 2, header: true, child: Text(text));
+
+Widget col(List<Widget> children) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: children,
+);
+
+Widget button(String text) => TextButton(onPressed: () {}, child: Text(text));
+
+Widget fields() => col([
+  const TextField(decoration: InputDecoration(labelText: 'Email')),
+  button('Send'),
+]);
+
+final two = col([const Text('One'), button('Two')]);
+
+final Map<String, (String, Widget)> fixtures = {
+  'p01': ('main', mark(SemanticsRole.main, two)),
+  'p02': ('main named', mark(SemanticsRole.main, two, 'Books')),
+  'p03': ('complementary', mark(SemanticsRole.complementary, two)),
+  'p04': (
+    'complementary named',
+    mark(SemanticsRole.complementary, two, 'Related'),
+  ),
+  'p05': ('contentInfo', mark(SemanticsRole.contentInfo, two)),
+  'p06': ('contentInfo named', mark(SemanticsRole.contentInfo, two, 'Legal')),
+  'p07': (
+    'region named by its heading',
+    mark(SemanticsRole.region, col([h2('Opening hours'), two]), 'Opening hours'),
+  ),
+  'p08': ('region with no name', mark(SemanticsRole.region, two)),
+  'p09': ('form role named', mark(SemanticsRole.form, fields(), 'Ask us')),
+  'p10': ('form role', mark(SemanticsRole.form, fields())),
+  'p11': ('Form widget', Form(child: fields())),
+  'p12': (
+    'Form in a named container',
+    Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Ask us',
+      child: Form(child: fields()),
+    ),
+  ),
+  'p13': (
+    'Form in the form role named',
+    mark(SemanticsRole.form, Form(child: fields()), 'Ask us'),
+  ),
+  'p14': (
+    'Form in a region named',
+    mark(SemanticsRole.region, Form(child: fields()), 'Ask us'),
+  ),
+  'p15': (
+    'Form with a label round it',
+    Semantics(label: 'Ask us', child: Form(child: fields())),
+  ),
+  'p16': (
+    'page with every landmark',
+    col([
+      mark(SemanticsRole.navigation, button('Events')),
+      mark(SemanticsRole.main, col([h2('Books'), two])),
+      mark(SemanticsRole.complementary, col([h2('Hours'), const Text('9 to 5')])),
+      mark(SemanticsRole.contentInfo, const Text('Fern Library 2027')),
+    ]),
+  ),
+  'p17': (
+    'the same page with none',
+    col([
+      button('Events'),
+      col([h2('Books'), two]),
+      col([h2('Hours'), const Text('9 to 5')]),
+      const Text('Fern Library 2027'),
+    ]),
+  ),
+  'p19': (
+    'two regions, one name',
+    col([
+      mark(SemanticsRole.region, col([h2('Hours'), two]), 'Details'),
+      mark(SemanticsRole.region, col([h2('Address'), two]), 'Details'),
+    ]),
+  ),
+  'p20': (
+    'two regions, two names',
+    col([
+      mark(SemanticsRole.region, col([h2('Hours'), two]), 'Hours'),
+      mark(SemanticsRole.region, col([h2('Address'), two]), 'Address'),
+    ]),
+  ),
+  'p21': (
+    'main role alone on two texts',
+    Semantics(
+      role: SemanticsRole.main,
+      child: col([const Text('One'), const Text('Two')]),
+    ),
+  ),
+  'p25': (
+    'main role, container, two texts',
+    Semantics(
+      role: SemanticsRole.main,
+      container: true,
+      child: col([const Text('One'), const Text('Two')]),
+    ),
+  ),
+  'p26': (
+    'named group',
+    Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: 'Site header',
+      child: two,
+    ),
+  ),
+  'p27': (
+    'SearchBar',
+    const SizedBox(width: 300, child: SearchBar(hintText: 'Find a book')),
+  ),
+  'p28': (
+    'SearchBar in a region',
+    mark(
+      SemanticsRole.region,
+      const SizedBox(width: 300, child: SearchBar(hintText: 'Find a book')),
+      'Search',
+    ),
+  ),
+  'p29': (
+    'two unnamed complementary',
+    col([
+      mark(SemanticsRole.complementary, two),
+      mark(SemanticsRole.complementary, two),
+    ]),
+  ),
+};
+
+final Map<String, Widget> screens = {
+  // main round the whole screen, the app bar and the navigation with it.
+  'p18': Semantics(
+    container: true,
+    explicitChildNodes: true,
+    role: SemanticsRole.main,
+    child: Scaffold(
+      appBar: AppBar(
+        title: Semantics(headingLevel: 1, child: const Text('p18 main round all')),
+      ),
+      body: col([
+        const Text('Before'),
+        mark(SemanticsRole.navigation, button('Events')),
+        const Text('After'),
+      ]),
+    ),
+  ),
+  // Material's own page furniture, as it comes.
+  'p22': Scaffold(
+    appBar: AppBar(
+      title: const Text('p22 Material'),
+      actions: [SearchAnchor(
+        builder: (_, c) => IconButton(
+          tooltip: 'Search',
+          icon: const Icon(Icons.search),
+          onPressed: c.openView,
+        ),
+        suggestionsBuilder: (_, _) => const [],
+      )],
+    ),
+    body: const Column(children: [Text('Before'), Text('After')]),
+    bottomNavigationBar: const BottomAppBar(child: Text('Bottom app bar')),
+  ),
+  'p23': CupertinoPageScaffold(
+    navigationBar: const CupertinoNavigationBar(middle: Text('p23 Cupertino')),
+    child: SafeArea(
+      child: Column(
+        children: [
+          const Text('Before'),
+          const CupertinoSearchTextField(),
+          CupertinoFormSection(
+            header: const Text('Contact'),
+            children: [CupertinoTextFormFieldRow(prefix: const Text('Name'))],
+          ),
+          const Text('After'),
+        ],
+      ),
+    ),
+  ),
+  'p24': const CustomScrollView(
+    slivers: [
+      CupertinoSliverNavigationBar.search(
+        largeTitle: Text('p24 Cupertino search'),
+        searchField: CupertinoSearchTextField(),
+      ),
+      SliverToBoxAdapter(child: Text('Before')),
+      SliverToBoxAdapter(child: Text('After')),
+    ],
+  ),
+};

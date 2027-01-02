@@ -1,0 +1,93 @@
+// Throwaway S07 web probe; not committed as code (kept as
+// docs/evidence/probes/s07/s07_probe.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('S07WEB', ...a);
+
+async function open(page, p) {
+  await page.goto('about:blank');
+  await page.goto(p.includes('html') ? `/${p}` : `/#/${p}`);
+  await page.waitForTimeout(2000);
+}
+
+/** The page's elements, nested, with their tags, roles and `aria-` attributes. */
+const dump = (page) => page.evaluate(() => {
+  const out = [];
+  const visit = (e, depth) => {
+    const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|href|type|action)/.test(x.name)).map((x) => ` ${x.name}="${x.value}"`).join('');
+    const text = [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim();
+    const tag = e.tagName.toLowerCase();
+    const plain = tag === 'body' || tag === 'flt-semantics-host';
+    if (!plain) out.push(`${'  '.repeat(depth)}<${tag}${a}>${text}`);
+    for (const c of e.children) if (c.tagName !== 'SPAN' && c.tagName !== 'SCRIPT') visit(c, plain ? depth : depth + 1);
+  };
+  visit(document.querySelector('flt-semantics-host') ?? document.body, 0);
+  return out;
+});
+
+/** Chromium's accessibility tree: role and name of each node that is not ignored. */
+async function ax(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const by = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, d) => {
+    if (!n) return;
+    const keep = !n.ignored && !/^(InlineTextBox|none|RootWebArea)$/.test(n.role?.value ?? '') && !(n.role?.value === 'generic' && !n.name?.value);
+    if (keep) out.push(`${'  '.repeat(d)}${n.role.value} "${n.name?.value ?? ''}"${n.description?.value ? ` description="${n.description.value}"` : ''}`);
+    for (const id of n.childIds ?? []) visit(by.get(id), keep ? d + 1 : d);
+  };
+  visit(nodes.find((n) => !n.parentId), 0);
+  return out;
+}
+
+const active = (page) => page.evaluate(() => {
+  const e = document.activeElement;
+  if (!e || e === document.body) return 'body';
+  return `${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') ?? e.textContent ?? '').trim().slice(0, 40)}"`;
+});
+
+const LANDMARKS = ['banner', 'search', 'navigation', 'main', 'complementary', 'contentinfo', 'region', 'form'];
+
+for (const p of ['landmarks_control.html', ...Array.from({ length: 29 }, (_, i) => `p${String(i + 1).padStart(2, '0')}`)]) {
+  test(p, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+    await open(page, p);
+    log(p, 'ELEMENTS\n' + (await dump(page)).join('\n'));
+    log(p, 'AXTREE\n' + (await ax(page)).join('\n'));
+    const found = [];
+    for (const r of LANDMARKS) found.push(`${r} ${await page.getByRole(r).count()}`);
+    log(p, 'GETBYROLE', found.join(', '));
+    const stops = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(250);
+      stops.push(await active(page));
+    }
+    log(p, 'TAB', stops.join(' | '));
+    log(p, 'ERRORS', errors.join(' | ') || 'none');
+  });
+}
+
+// Enter in the one field of a form: an HTML form with one text field and no
+// submit button is submitted by it, and the browser then loads the page again.
+for (const p of ['p09', 'p10', 'p11', 'p12', 'p14', 'landmarks_control.html']) {
+  test(`${p} enter`, async ({ page }) => {
+    await open(page, p);
+    const loads = [];
+    page.on('framenavigated', (f) => loads.push(f.url()));
+    await page.evaluate(() => { window.stillHere = true; });
+    const field = page.getByRole('textbox', { name: /Email/ }).first();
+    await field.click();
+    await page.waitForTimeout(700);
+    await page.keyboard.type('a@b.c', { delay: 60 });
+    const inForm = await page.evaluate(() => {
+      const e = document.activeElement;
+      return `${e.tagName} in form: ${Boolean(e.form)}`;
+    });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2000);
+    log(p, 'ENTER', inForm, '| same document:', await page.evaluate(() => window.stillHere === true), '| url', page.url().replace(/:\d+/, ''), '| loads', loads.length, '| value', JSON.stringify(await field.inputValue().catch(() => '?')));
+  });
+}
