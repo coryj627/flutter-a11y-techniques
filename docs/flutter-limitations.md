@@ -5261,8 +5261,10 @@ yet), **Fixed in x.y** (verified on that version).
   a node merged into it. Measured: the text of the row (p12), a `toggled`
   state (p13), and in a widget test keyboard focus coming to it.
   Taking both labels away is sent too when the text changes with it (p14).
-  `ExpansionTile`'s label follows its state because its `expanded` flag
-  changes in the same frame.
+  `ExpansionTile`'s label follows its state (p21) because its hint,
+  "Collapsed" or "Expanded", changes in the same frame (source read,
+  `material/expansion_tile.dart`). It sets no expanded flag
+  ([FL-264](#fl-264)).
 - Who else: `ExpandIcon` sets "Expand" or "Collapse" from `isExpanded` and
   nothing else on its node changes, so merged with its label as its
   documentation says it still has the click label "Expand" with the panel
