@@ -17,22 +17,22 @@ final s07LandmarksRegions = Technique(
       'Nothing says that a section is a landmark: a landmark role changes '
       'nothing in the tree or in what TalkBack says (limitation FL-019). A '
       'landmark\'s name is a stop of its own that says the name and nothing '
-      'else (FL-320). There is no workaround. Headings are what a TalkBack '
+      'else (FL-320). No workaround was found. Headings are what a TalkBack '
       'user can move by, and every section of the examples has one or is '
       'next to one.',
     ),
     AppPlatform.ios: PlatformStatus.limitation(
       'Nothing says that a section is a landmark (limitation FL-019), and a '
       'landmark\'s name is a stop of its own, not heard with the first thing '
-      'in the section (FL-320). There is no workaround. Measured with '
+      'in the section (FL-320). No workaround was found. Measured with '
       'earlier probes; these examples have not been run on iOS.',
     ),
     AppPlatform.web: PlatformStatus.limitation(
-      'Flutter has no role for two of the eight landmarks, the banner and the '
-      'search (limitation FL-900), so a page\'s app bar is in no landmark. '
-      'The other six work: main, navigation, complementary, content info, '
-      'region and form are each that landmark in Chromium\'s tree. Flutter\'s '
-      'Form widget is none, since it cannot be given a name (FL-901). '
+      'No way to a search landmark was found, one of the eight (limitation '
+      'FL-900). The other seven work in Chromium\'s tree. Main, navigation, '
+      'complementary, content info, region and form are roles; the banner is '
+      'a container with the header flag. Flutter\'s Form widget is no '
+      'landmark, since it cannot be given a name (FL-901). '
       'VoiceOver has not been recorded, and other browsers were not measured.',
     ),
   },
@@ -90,6 +90,10 @@ final s07LandmarksRegions = Technique(
       'https://api.flutter.dev/flutter/dart-ui/SemanticsRole.html',
     ),
     SourceLink(
+      'Flutter API: SemanticsProperties.header',
+      'https://api.flutter.dev/flutter/semantics/SemanticsProperties/header.html',
+    ),
+    SourceLink(
       'Flutter API: Form',
       'https://api.flutter.dev/flutter/widgets/Form-class.html',
     ),
@@ -97,7 +101,7 @@ final s07LandmarksRegions = Technique(
   examples: [
     TechniqueExample.good(
       slug: 'good-page',
-      title: 'Page in four landmarks',
+      title: 'Page in five landmarks',
       variant: ExampleVariant.material,
       builder: (_) => const GoodPage(),
     ),

@@ -14,10 +14,10 @@
 // its judge are in s07_vo_walks.js, every awaited call passed in; listener.js
 // reads VoiceOver beside all of them, from before the page opens to the end.
 //
-// The time: speech_end.js's longestWait for the longest walk, good-page's 17
-// rows and Back twice, is 160 s. The three seconds listened to in each row are
-// 51 s if none of the wait is in them, and the start's four lookups 40 s if
-// each takes all it may. That is 251 s, and VoiceOver's own start, so the
+// The time: speech_end.js's longestWait for the longest walk, good-page's 18
+// rows and Back twice, is 168 s. The three seconds listened to in each row are
+// 54 s if none of the wait is in them, and the start's four lookups 40 s if
+// each takes all it may. That is 262 s, and VoiceOver's own start, so the
 // limit is six minutes. It is there for a walk that hangs.
 import { voiceOverTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';

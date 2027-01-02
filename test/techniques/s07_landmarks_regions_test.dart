@@ -48,12 +48,30 @@ Future<void> _openPage(WidgetTester tester, String slug) async {
   expect(_title(_titleOf(slug)), findsOneWidget, reason: '$slug opened');
 }
 
-/// One node as a line: its role, its name, and whether it is a button, a
-/// text field or a heading.
-String _line(SemanticsData d) {
+/// What the web engine makes of a node with the header flag and no role: a
+/// heading if it has a level, or a name and nothing in it, and otherwise a
+/// `<header>` element, the banner (`isHeading` and the choice of role in the
+/// engine's semantics.dart; FL-900). Null without the flag.
+///
+/// That a node is not a link, a button, a scroll view or a route, which come
+/// before the header there, is not looked at: none here is.
+String? _headerIs(SemanticsNode node) {
+  final d = node.getSemanticsData();
+  if (!d.flagsCollection.isHeader || d.role != SemanticsRole.none) return null;
+  final isHeading =
+      d.headingLevel > 0 || d.label.isNotEmpty && !node.hasChildren;
+  return isHeading ? 'heading' : 'header';
+}
+
+/// One node as a line: its role, or `[header]` where the web engine makes a
+/// `<header>` of it, its name, and whether it is a button, a text field or a
+/// heading.
+String _line(SemanticsNode node) {
+  final d = node.getSemanticsData();
   final flags = d.flagsCollection;
   final name = (d.label.isEmpty ? d.tooltip : d.label).replaceAll('\n', ' / ');
   return [
+    if (_headerIs(node) == 'header') '[header]',
     if (d.role != SemanticsRole.none) '[${d.role.name}]',
     if (name.isNotEmpty) name,
     if (flags.isButton) 'button',
@@ -68,7 +86,7 @@ List<String> _tree(WidgetTester tester) {
   final out = <String>[];
   void add(SemanticsNode node, int depth) {
     if (node.isMergedIntoParent) return;
-    final line = _line(node.getSemanticsData());
+    final line = _line(node);
     if (line.isNotEmpty) out.add('${'  ' * depth}$line');
     for (final child in node.debugListChildrenInOrder(
       DebugSemanticsDumpOrder.traversalOrder,
@@ -86,8 +104,7 @@ List<String> _tree(WidgetTester tester) {
 
 /// What a screen reader comes to, in its order.
 List<String> _reading(WidgetTester tester) => [
-  for (final n in tester.semantics.simulatedAccessibilityTraversal())
-    _line(n.getSemanticsData()),
+  for (final n in tester.semantics.simulatedAccessibilityTraversal()) _line(n),
 ];
 
 List<String> _in(String landmark, List<String> lines) => [
@@ -115,7 +132,8 @@ const _form = [
 
 /// The page of each example: its whole tree.
 List<String> _expected(String slug) {
-  final top = ['Back button', '${_titleOf(slug)} heading 1'];
+  final bar = ['Back button', '${_titleOf(slug)} heading 1'];
+  final top = _in('[header]', bar);
   return switch (slug) {
     'good-page' => [
       ...top,
@@ -126,13 +144,14 @@ List<String> _expected(String slug) {
     ],
     // The defect: the same lines, in no landmark.
     'bad-no-landmarks' => [
-      ...top,
+      ...bar,
       ..._navigation,
       ..._books,
       ..._hours,
       _footer,
     ],
     // The defect: the app bar and the navigation are in the main landmark.
+    // There a header is no banner (the web spec).
     'bad-main-round-all' => _in('[main]', [
       ...top,
       ..._in('[navigation]', _navigation),
@@ -383,8 +402,7 @@ void main() {
           }
           await tester.pumpAndSettle();
           expect(_tree(tester), [
-            'Back button',
-            '$name heading 1',
+            ..._in('[header]', ['Back button', '$name heading 1']),
             '[main]',
             '  The page $name.',
           ]);
@@ -455,9 +473,9 @@ void main() {
       SemanticsRole.form,
     };
 
-    test('SemanticsRole has six landmarks, and no banner and no search '
-        '(FL-900)', () {
-      // Written to fail when Flutter adds either.
+    test('SemanticsRole has a role for six of the eight landmarks: none is '
+        'called a banner, a header or a search (FL-900)', () {
+      // Written to fail when Flutter adds one.
       expect(SemanticsRole.values, containsAll(landmarks));
       expect(
         SemanticsRole.values.where(
@@ -470,58 +488,210 @@ void main() {
       );
     });
 
-    testWidgets('no app bar, navigation bar or search field is in a landmark '
-        '(FL-900)', (tester) async {
+    // The bars that set the header flag on their title, and what the web
+    // engine makes of it. The probe has the same bars in Chromium
+    // (docs/evidence/probes/s07/web-banner.txt, q17 to q36 and q47).
+    Widget row(String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(text),
+        TextButton(onPressed: () {}, child: const Text('Change')),
+      ],
+    );
+    Widget sliver(Widget bar) =>
+        Scaffold(body: CustomScrollView(slivers: [bar]));
+    Widget cupertino(ObstructingPreferredSizeWidget bar) =>
+        CupertinoPageScaffold(navigationBar: bar, child: const SizedBox());
+    Widget flexible(Widget title) => sliver(
+      SliverAppBar(
+        expandedHeight: 160,
+        flexibleSpace: FlexibleSpaceBar(title: title),
+      ),
+    );
+    const text = Text('In it');
+    const twoTexts = Column(children: [text, Text('Under it')]);
+    final bars = <String, (Widget, String)>{
+      'AppBar, a text': (Scaffold(appBar: AppBar(title: text)), 'heading'),
+      'AppBar, two texts': (
+        Scaffold(appBar: AppBar(toolbarHeight: 80, title: twoTexts)),
+        'heading',
+      ),
+      'AppBar, a text and a button': (
+        Scaffold(appBar: AppBar(title: row('In it'))),
+        'header',
+      ),
+      'AppBar, a button': (
+        Scaffold(
+          appBar: AppBar(
+            title: TextButton(onPressed: () {}, child: text),
+          ),
+        ),
+        'header',
+      ),
+      'SliverAppBar, a text': (
+        sliver(const SliverAppBar(title: text)),
+        'heading',
+      ),
+      'SliverAppBar, a text and a button': (
+        sliver(SliverAppBar(title: row('In it'))),
+        'header',
+      ),
+      // Open, its title is a plain text under an empty header.
+      'SliverAppBar.medium, a text': (
+        sliver(const SliverAppBar.medium(title: text)),
+        'header',
+      ),
+      'SliverAppBar.large, a text': (
+        sliver(const SliverAppBar.large(title: text)),
+        'header',
+      ),
+      'flexibleSpace, a text': (flexible(text), 'heading'),
+      'flexibleSpace, a text and a button': (flexible(row('In it')), 'header'),
+      'CupertinoNavigationBar, a text': (
+        cupertino(const CupertinoNavigationBar(middle: text)),
+        'heading',
+      ),
+      'CupertinoNavigationBar, a text and a button': (
+        cupertino(CupertinoNavigationBar(middle: row('In it'))),
+        'header',
+      ),
+      'CupertinoNavigationBar.large, a text': (
+        cupertino(const CupertinoNavigationBar.large(largeTitle: text)),
+        'heading',
+      ),
+      'CupertinoNavigationBar.large, a text and a button': (
+        cupertino(CupertinoNavigationBar.large(largeTitle: row('In it'))),
+        'header',
+      ),
+      'CupertinoSliverNavigationBar, a text': (
+        sliver(const CupertinoSliverNavigationBar(largeTitle: text)),
+        'heading',
+      ),
+      'CupertinoSliverNavigationBar, a text and a button': (
+        sliver(CupertinoSliverNavigationBar(largeTitle: row('In it'))),
+        'header',
+      ),
+    };
+    for (final MapEntry(key: what, value: (app, expected)) in bars.entries) {
+      testWidgets('$what: on the web its title is a $expected (FL-902)', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(MaterialApp(home: app));
+        await tester.pumpAndSettle();
+        final found = <String>[];
+        final roles = <SemanticsRole>{};
+        void visit(SemanticsNode node) {
+          if (node.isMergedIntoParent) return;
+          if (_headerIs(node) case final what?) found.add(what);
+          roles.add(node.getSemanticsData().role);
+          node.visitChildren((child) {
+            visit(child);
+            return true;
+          });
+        }
+
+        visit(
+          tester
+              .binding
+              .renderViews
+              .first
+              .owner!
+              .semanticsOwner!
+              .rootSemanticsNode!,
+        );
+        expect(found, [expected]);
+        expect(roles.intersection(landmarks), isEmpty);
+        handle.dispose();
+      }, variant: _platforms);
+    }
+
+    testWidgets('BottomAppBar and the search widgets have neither a landmark '
+        'role nor the header flag (FL-900)', (tester) async {
       final handle = tester.ensureSemantics();
-      Future<void> none(String what, Widget app) async {
+      for (final (what, app) in [
+        (
+          'BottomAppBar',
+          const Scaffold(bottomNavigationBar: BottomAppBar(child: text)),
+        ),
+        ('SearchBar', const Scaffold(body: SearchBar(hintText: 'In it'))),
+        (
+          'SearchAnchor.bar',
+          Scaffold(
+            body: SearchAnchor.bar(
+              barHintText: 'In it',
+              suggestionsBuilder: (_, _) => const [],
+            ),
+          ),
+        ),
+        (
+          'CupertinoSearchTextField',
+          const CupertinoPageScaffold(
+            child: SafeArea(child: CupertinoSearchTextField()),
+          ),
+        ),
+      ]) {
         await tester.pumpWidget(MaterialApp(key: ValueKey(what), home: app));
         await tester.pumpAndSettle();
         final nodes = semanticsNodes(tester);
-        expect(nodes.where((d) => d.label.contains('In it')), isNotEmpty);
-        expect(nodes.where((d) => landmarks.contains(d.role)), isEmpty);
+        // The control: the widget is in the tree.
+        expect(
+          nodes.where((d) => d.label.isNotEmpty || d.hint.isNotEmpty),
+          isNotEmpty,
+          reason: what,
+        );
+        expect(
+          nodes.where(
+            (d) => landmarks.contains(d.role) || d.flagsCollection.isHeader,
+          ),
+          isEmpty,
+          reason: what,
+        );
       }
+      handle.dispose();
+    });
 
-      const text = Text('In it');
-      await none(
-        'AppBar',
-        Scaffold(
-          appBar: AppBar(title: text),
-          body: const SizedBox(),
-        ),
-      );
-      await none(
-        'BottomAppBar',
-        const Scaffold(bottomNavigationBar: BottomAppBar(child: text)),
-      );
-      await none(
-        'SearchBar',
-        const Scaffold(
-          body: Column(
-            children: [
-              text,
-              SearchBar(hintText: 'Find a book'),
-            ],
+    testWidgets('the two pickers that hold a Form give it no name (FL-901)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      for (final (what, picker, forms) in [
+        (
+          'date, input',
+          DatePickerDialog(
+            firstDate: DateTime(2026),
+            lastDate: DateTime(2028),
+            initialEntryMode: DatePickerEntryMode.input,
           ),
+          ['[form]'],
         ),
-      );
-      await none(
-        'SearchAnchor.bar',
-        Scaffold(
-          body: Column(
-            children: [
-              text,
-              SearchAnchor.bar(suggestionsBuilder: (_, _) => const []),
-            ],
+        (
+          'date, calendar',
+          DatePickerDialog(firstDate: DateTime(2026), lastDate: DateTime(2028)),
+          <String>[],
+        ),
+        (
+          'time, dial',
+          const TimePickerDialog(initialTime: TimeOfDay(hour: 9, minute: 0)),
+          ['[form]'],
+        ),
+        (
+          'time, input',
+          const TimePickerDialog(
+            initialTime: TimeOfDay(hour: 9, minute: 0),
+            initialEntryMode: TimePickerEntryMode.input,
           ),
+          ['[form]'],
         ),
-      );
-      await none(
-        'Cupertino',
-        const CupertinoPageScaffold(
-          navigationBar: CupertinoNavigationBar(middle: text),
-          child: SafeArea(child: CupertinoSearchTextField()),
-        ),
-      );
+      ]) {
+        await tester.pumpWidget(MaterialApp(key: ValueKey(what), home: picker));
+        await tester.pumpAndSettle();
+        expect(
+          _tree(tester).map((l) => l.trim()).where((l) => l.contains('[form]')),
+          forms,
+          reason: what,
+        );
+      }
       handle.dispose();
     });
 

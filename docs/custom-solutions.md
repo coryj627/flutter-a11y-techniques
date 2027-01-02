@@ -685,13 +685,16 @@ Nothing flagged.
 
 Nothing flagged. Each landmark is a role that `SemanticsRole` documents, given
 to a container through `Semantics(role:)`, as S08's lists are; no control is
-given a role, and nothing is built.
+given a role, and nothing is built. The banner is a container with
+`Semantics(header:)`: the property is documented, and that it is a banner on the
+web is said only in the web engine's comments
+([FL-900](flutter-limitations.md#fl-900)).
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-page` | Nothing: `Semantics(container: true, explicitChildNodes: true, role:)` round each section, with the navigation, main, complementary and content info roles | none ([FL-900](flutter-limitations.md#fl-900)) | No widget sets these roles, filled with the documented property. The app bar stays in no landmark: there is no banner role ([FL-900](flutter-limitations.md#fl-900)) | R4, R5, R6; R1 in part: APG Landmark Regions, MDN landmark, main, complementary and contentinfo roles | not custom |
-| `good-named-regions` | Nothing: the same with the region role and `label:` | none ([FL-900](flutter-limitations.md#fl-900)) | as above | R4, R6, R7, R9: APG Landmark Regions, MDN region role | not custom |
-| `good-form` | Nothing: the same with the form role and `label:` | `Form` | `Form` has the role and no parameter for a name ([FL-901](flutter-limitations.md#fl-901)), filled with the same role and a label on a `Semantics` of the app's own | R4, R8, R9: APG Landmark Regions, MDN form role | not custom |
+| `good-page` | Nothing: `Semantics(container: true, explicitChildNodes: true, role:)` round each section, with the navigation, main, complementary and content info roles, and `header: true` round the app bar | none that sets these roles; `AppBar` sets the flag on its title only ([FL-900](flutter-limitations.md#fl-900)) | The roles and the flag, filled with the documented properties | R1, R2, R4, R5, R6: APG Landmark Regions, MDN landmark, banner, main, complementary and contentinfo roles | not custom |
+| `good-named-regions` | Nothing: the same with the region role and `label:` | none that sets the role ([FL-900](flutter-limitations.md#fl-900)) | as above | R1, R2, R4, R6, R7, R9: APG Landmark Regions, MDN region role | not custom |
+| `good-form` | Nothing: the same with the form role and `label:` | `Form` | `Form` has the role and no parameter for a name ([FL-901](flutter-limitations.md#fl-901)), filled with the same role and a label on a `Semantics` of the app's own | R1, R2, R4, R8, R9: APG Landmark Regions, MDN form role | not custom |
 
 ## S08 List semantics
 

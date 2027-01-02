@@ -47,7 +47,7 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-001](#fl-001) | Disabled `CupertinoButton` reports no disabled state | All | Confirmed |
 | [FL-002](#fl-002) | Enter does not activate a `CupertinoButton` on web | Web | Confirmed |
 | [FL-003](#fl-003) | `Semantics(header: true)` alone is not a heading for VoiceOver on iOS | iOS | Confirmed |
-| [FL-004](#fl-004) | `header: true` on web is always `<h2>` | Web | Confirmed |
+| [FL-004](#fl-004) | `header: true` with no level is an `<h2>` on web, whatever its place in the page | Web | Confirmed |
 | [FL-005](#fl-005) | `header: true` alone is not a heading on Android, except directly in a list | Android | Confirmed |
 | [FL-006](#fl-006) | Any tappable node is `role="button"` on web | Web | Confirmed |
 | [FL-007](#fl-007) | `Semantics(identifier:)` inside a button strips the button's name | Android, iOS | Confirmed |
@@ -356,8 +356,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
-| [FL-900](#fl-900) | `SemanticsRole` has no banner and no search, two of the eight landmarks, and no widget sets any landmark role but `Form`, which sets `form` | Web | Confirmed |
-| [FL-901](#fl-901) | Flutter's `Form` has the form role and no parameter for a name, so on the web it is no landmark | Web | Confirmed |
+| [FL-900](#fl-900) | `SemanticsRole` has no value for a banner or a search: on the web a banner comes only from the header flag on a container, and a search landmark from nothing in the semantics tree | Web | Confirmed |
+| [FL-901](#fl-901) | Flutter's `Form` has the form role and no parameter for a name, so on the web it is no landmark; the same in the date picker's input mode and in the time picker | Web | Confirmed |
+| [FL-902](#fl-902) | On the web the title of an app bar or navigation bar is a banner and no heading when it holds more than text, and in an open `SliverAppBar.medium` or `.large` always | Web | Confirmed |
 
 ---
 
@@ -492,12 +493,15 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-004
 
-**`header: true` on web is always `<h2>`.**
+**`header: true` with no level is an `<h2>` on web, whatever its place in the page.**
 
 - Status: Confirmed, Flutter 3.47.5, web.
 - WCAG: 1.3.1 Info and Relationships.
-- What happens: every `Semantics(header: true)` node becomes `<h2>`, whatever
-  its place in the page outline, including an `AppBar` title. A page built
+- What happens: a `Semantics(header: true)` node with a label and nothing
+  inside it becomes `<h2>`, whatever its place in the page outline, including
+  an `AppBar` title that is a text. (An earlier version said "every" such
+  node. One with a button or a picture in it, or with no label, is a
+  `<header>` element and no heading: [FL-902](#fl-902).) A page built
   this way has no `<h1>`, and every heading is announced as "heading level
   2". `Semantics(headingLevel: n)` produces the matching `<h1>`–`<h6>`.
 - Reproduce: `/t/S05/bad-header-only`. Asserted in
@@ -1063,7 +1067,8 @@ yet), **Fixed in x.y** (verified on that version).
     the label is an empty stop. On a phone a heading after the
     destinations, or a bar after the page, is what lets a user get past
     them.
-- The other landmarks, measured in S07 (`docs/evidence/probes/s07/`) and
+- The other landmarks that have a `SemanticsRole`, measured in S07
+  (`docs/evidence/probes/s07/`; the banner is [FL-900](#fl-900)) and
   asserted by S07's widget tests ("the landmarks"),
   `web_tests/s07_landmarks_regions.spec.js` and `S07LandmarksRegionsTest.kt`
   (`nothingSaysThatASectionIsALandmark`, written to fail when one does).
@@ -1089,10 +1094,12 @@ yet), **Fixed in x.y** (verified on that version).
     last asks for "a unique label", and only an empty one is refused: two with the same
     name pass (S07's widget tests, "the framework's own checks"). Two forms
     with no name pass as well.
-  - No parameter names a landmark by its visible heading, as
-    `aria-labelledby` does: the words are given twice. Off the web that is one
-    more stop that says them ([FL-320](#fl-320)).
-- Workaround: none on Android and iOS. Headings
+  - `SemanticsProperties` has no property that names a node by another one,
+    as `aria-labelledby` does, and the web engine writes no such attribute
+    (source read): the words of a visible heading are given twice. Off the web
+    that is one more stop that says them ([FL-320](#fl-320)).
+- Workaround: none found on Android and iOS: what was tried is the role, with
+  and without a label, and a label with no role (S07's probe, p26). Headings
   ([S05](techniques/S05.md)) are what a user of TalkBack or VoiceOver can
   move by there, so S07's examples give a heading to each section that has
   more than one line of text or a row of buttons.
@@ -14327,39 +14334,83 @@ yet), **Fixed in x.y** (verified on that version).
 
 ## FL-900
 
-**`SemanticsRole` has no banner and no search, two of the eight landmarks, and no widget sets any landmark role but `Form`, which sets `form`.**
+**`SemanticsRole` has no value for a banner or a search: on the web a banner comes only from the header flag on a container, and a search landmark from nothing in the semantics tree.**
 
 - Status: Confirmed, Flutter 3.47.5, web (Chromium). Source read:
-  `SemanticsRole` in `dart:ui` has `main`, `navigation`, `complementary`,
-  `contentInfo`, `region` and `form`; in `packages/flutter/lib` the first five
-  are named only in the semantics layer that checks them
-  (`src/semantics/semantics.dart`), and `form` in `Form` too. Probe:
-  `docs/evidence/probes/s07/`, p22 to p24, p27, p28. Asserted by S07's widget
-  tests ("SemanticsRole has six landmarks", "no app bar, navigation bar or
-  search field is in a landmark") and `web_tests/s07_landmarks_regions.spec.js`
-  ("the landmarks that role locators find"), written to fail when one appears.
+  - `SemanticsRole` in `dart:ui` has `main`, `navigation`, `complementary`,
+    `contentInfo`, `region` and `form`. In `packages/flutter/lib` the first
+    five are named only in the semantics layer that checks them
+    (`src/semantics/semantics.dart`), and `form` there and in `Form`, which
+    two pickers build ([FL-901](#fl-901)).
+  - The web engine (`lib/web_ui/lib/src/engine/semantics/`) makes a `<header>`
+    element of a node that has the header flag, no role, and is not a heading
+    (`semantics.dart`, `header.dart`). A node is a heading there if it has a
+    heading level, or a label and no children. None of the roles and elements
+    the files of that folder write is a search; `SemanticsInputType.search`
+    gives an `<input type="search">`, a search box and no landmark.
+- Probe: `docs/evidence/probes/s07/`, second round (`web-banner.txt`,
+  `android-banner-tree.txt`, `android-banner-talkback.md`, q01 to q16, q45,
+  q46); p22, p27 and p28 of the first. Asserted by S07's widget tests ("the
+  SDK alone") and `web_tests/s07_landmarks_regions.spec.js` ("the landmarks
+  that role locators find", "the banner is a header element").
 - WCAG: none by itself. 1.3.1 Info and Relationships and 2.4.1 Bypass Blocks
   are what landmarks serve; neither requires one.
 - What is asked: the APG's landmark practice puts the site's name, its logo
   and its search at the top of a page in a banner, and a search in a search
   landmark, so that all of the page's content is in some landmark. In HTML
   these are `header` and `search`.
-- What happens: an `AppBar`, a `BottomAppBar`, a `CupertinoNavigationBar` and
-  a `SearchAnchor` are in no landmark. A `SearchBar` is a `searchbox` in none.
-  A page's title and its Back button are then outside all landmarks: a screen
-  reader user who goes through the page by landmark does not meet them.
-- The nearest there is: a `region` with a name, such as "Search" round a
-  `SearchBar` (p28). It can be found and jumped to, and it is a region: a
-  screen reader's list does not call it a search. The APG gives `region` to
-  content that no other landmark describes, so S07 has no such example.
-- Workaround: none for the two roles. For the other five landmarks, and a form with
-  a name, `Semantics(role:)` round the section (S07 `good-page`,
-  `good-named-regions`, `good-form`).
+- **The banner.** `Semantics(container: true, explicitChildNodes: true, header:
+  true)` round an `AppBar` is a `<header>` element, and Chromium's tree and
+  Playwright's role locators call it a banner (q01). The title in it stays the
+  heading it was, at the level it gives itself (q04), and the buttons in it stay
+  buttons. A `label:` is its name (q03). Without `explicitChildNodes` the
+  result is the same round an `AppBar` (q02); round a text and a button it is a
+  banner named by the text (q07), and a lone text becomes an `<h2>` and no
+  banner (q09).
+  - Inside `main`, `navigation` or `complementary` it is no banner: Chromium
+    says `sectionheader` (q10, q11, q13, q14), as for plain HTML
+    (`banner_control.html`).
+  - Inside a named `region`, which is a `role` here and not a `section`
+    element, the two disagree: Chromium's tree says banner, and the role
+    locator does not count it (q12). Inside `contentInfo` and `form` both say
+    banner (q15, q16).
+  - Android 17: the container is a plain `View` with no name and no role, no
+    heading and not focusable. TalkBack, sent to each named node, reads a page
+    with it word for word as the same page without it (q45, q46). With a
+    `label:` it is one more stop, which says the label (q03).
+  - iOS: not run. Source read: a node is an element there if it has a label, a
+    value, a hint or an action, and the header trait comes from the heading
+    level (`SemanticsObject.mm`), so no change is expected.
+- **How far that is documented.** The property is: the API says that `header`
+  marks a subtree as a header, "typically the top element of a page or
+  section" (`SemanticsProperties.header`), and an app bar is that. That the web
+  makes it a banner is not in the pages read: not at that property, not at
+  `SemanticsFlag.isHeader` in `dart:ui` (which speaks of a header that divides
+  content into sections), and not on Flutter's page "Web accessibility", which
+  does not mention the property. Only comments in the web engine say it:
+  `isHeader` there is a container of widgets that introduce a page, and
+  `header.dart` says the element "implies ARIA role \"banner\"".
+- An app bar as it comes is in no landmark when its title is a text (p22 to
+  p24, q17, q24, q26, q30, q33, q35), so the title and the Back button are
+  outside all landmarks. Where its title holds more, and in an open
+  `SliverAppBar.medium` or `.large`, the title's own header is a banner, which
+  is seldom meant: [FL-902](#fl-902).
+- **The search.** A `SearchBar` is a `searchbox` in no landmark (p27), and a
+  `SearchAnchor` a button in none (p22). The nearest found is a `region` with a
+  name, such as "Search" round a `SearchBar` (p28). Its role in
+  Chromium's tree is region and not search; no screen reader was tried. The APG
+  gives `region` to content that no other landmark describes, so S07 has no
+  such example.
+- Workaround, in the SDK: for the banner, the container above round the app bar
+  (S07's examples). For the search: none found.
+- To look at again when the pin changes: Flutter's page says that from 3.50 a
+  named route with a label is a region landmark. A banner inside one could then
+  be missed, as in q12.
 - Upstream issue: not searched yet (D25).
 
 ## FL-901
 
-**Flutter's `Form` has the form role and no parameter for a name, so on the web it is no landmark.**
+**Flutter's `Form` has the form role and no parameter for a name, so on the web it is no landmark; the same in the date picker's input mode and in the time picker.**
 
 - Status: Confirmed, Flutter 3.47.5, web (Chromium). Source read:
   `FormState.build` (`src/widgets/form.dart`) returns `Semantics(container:
@@ -14368,6 +14419,14 @@ yet), **Fixed in x.y** (verified on that version).
   Asserted by S07's widget tests ("Form has the form role and no name") and
   `web_tests/s07_landmarks_regions.spec.js` (`bad-form-no-name`), written to
   fail when it has one.
+- In the framework two widgets build a `Form` (source read: every `Form(` in
+  `packages/flutter/lib`): the date picker in input mode
+  (`material/date_picker.dart`) and the time picker in both modes
+  (`material/time_picker.dart`). Each is a `<form>` with no name in the
+  dialog, which role locators do not count (`web-banner.txt`, q40, q42, q43).
+  The date picker's calendar (q41) and the date range picker's input mode (q44)
+  have none. Asserted by S07's widget tests ("the two pickers that hold a
+  Form").
 - WCAG: none by itself.
 - What is asked: MDN, form role: "The form is not exposed as a landmark region
   unless it has an accessible name". The APG asks for a label on each form
@@ -14377,7 +14436,8 @@ yet), **Fixed in x.y** (verified on that version).
   for a plain HTML form with no name. A name given round it does not reach it:
   `Semantics(label:)` is a group round the form (p12, p15).
 - Effect: a form built the usual way is not in a list of landmarks. On Android
-  and iOS nothing is lost: the role says nothing there ([FL-019](#fl-019)).
+  and iOS that changes nothing: a form landmark with a name says no role there
+  either ([FL-019](#fl-019)).
 - Workaround, in the SDK: the form role with a label, by `Semantics(container:
   true, explicitChildNodes: true, role: SemanticsRole.form, label:)`, round
   the fields (S07 `good-form`). If the fields need a `Form` for their
@@ -14385,6 +14445,59 @@ yet), **Fixed in x.y** (verified on that version).
   other, and the outer one is the landmark (p13, Chromium only; no screen
   reader was tried). A named `region` round the `Form` is a landmark too, of
   another role (p14).
+- Upstream issue: not searched yet (D25).
+
+## FL-902
+
+**On the web the title of an app bar or navigation bar is a banner and no heading when it holds more than text, and in an open `SliverAppBar.medium` or `.large` always.**
+
+- Status: Confirmed, Flutter 3.47.5, web (Chromium). Source read: `AppBar`
+  puts `Semantics(header: true)` round its title, `SliverAppBar` round its
+  `flexibleSpace` where it has no title (`material/app_bar.dart`), and the
+  Cupertino bars round `middle` and `largeTitle` (`cupertino/nav_bar.dart`).
+  None gives a heading level. The web engine makes such a node a heading only
+  if it has a label and no children, and otherwise a `<header>` element
+  ([FL-900](#fl-900)). Probe: `docs/evidence/probes/s07/web-banner.txt`, q17 to
+  q36, q47 to q51. Asserted by S07's widget tests ("on the web its title is
+  a"), from the flag and the children in the semantics tree, written to fail
+  when a bar changes.
+- WCAG: 1.3.1 Info and Relationships: a title that is shown as the page's
+  heading is not one in the tree (S05 `bad-visual-only` has that failure, from
+  another cause). S07 has no example of it.
+- What happens, in Chromium:
+
+  | Title | `AppBar` | `SliverAppBar` | `flexibleSpace` | `CupertinoNavigationBar` | its `.large` | `CupertinoSliverNavigationBar` |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | A text | heading (q17) | heading (q24) | heading (q26) | heading (q30) | heading (q33) | heading (q35) |
+  | Two texts | one heading of both (q19) | | | one heading of both (q32) | | |
+  | A text and a button | banner (q18) | banner (q25) | banner (q27) | banner (q31) | banner (q34) | banner (q36) |
+  | A button | banner (q20) | | | | | |
+  | A text over a picture with a label | | | banner (q28) | | | |
+
+  An empty cell was not tried. Where it says banner there is no heading on the
+  page at all. A text in it is the banner's name ("q18 Text and button"),
+  and the button is inside.
+- **`SliverAppBar.medium` and `.large` with a plain text title too** (q47, q29).
+  While the bar is open the small title is faded out, and its header is an
+  empty banner; the large title below is a plain text. Scrolled, the small
+  title is an `<h2>` and the banner is gone (q49).
+- `header: true` in the page's own content does the same: a section's title and
+  a "See all" button in one `Semantics(header: true)` is a banner in the middle
+  of the page (q37), and a `sectionheader` inside the main landmark (q38). In
+  neither is the title a heading.
+- Android 17: with the flag alone no title is read as a heading, compound or
+  not (q17, q18, q25, q27, q31, q34, q36), as [FL-005](#fl-005) says. iOS was not
+  run; [FL-003](#fl-003) has the plain title there.
+- Workaround, in the SDK: give the title's text a level of its own,
+  `Semantics(headingLevel:, child: Text(...))`.
+  - With `excludeHeaderSemantics: true` on the `AppBar` the text is the heading
+    and the button stands beside it (q48). The bar then does not name its route
+    either: on Android the pane title is a single space.
+  - Without it, or in a Cupertino bar, which has no such parameter, the level
+    joins the bar's own node: a heading with the text as its name and the
+    button inside it (q21, `AppBar`; q51, `CupertinoNavigationBar`).
+  - In `SliverAppBar.large` a level on the title makes the large title the
+    heading. The empty banner stays while the bar is open (q50).
 - Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->

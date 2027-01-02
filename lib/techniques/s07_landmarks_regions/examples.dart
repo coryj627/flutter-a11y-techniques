@@ -7,9 +7,9 @@ import '../../catalog/test_id.dart';
 // landmarks are documented roles on containers (`Semantics(role:)`). They
 // reach the web only: on Android and iOS a landmark says nothing
 // (docs/flutter-limitations.md, FL-019), so each section has a heading as
-// well, which every platform can use. Flutter has no banner and no search
-// role (FL-900): the app bar is in no landmark, and no example shows a
-// search.
+// well, which every platform can use. Flutter has no role for two landmarks
+// (FL-900). The banner comes from the header flag of a container; a search
+// landmark has no such way, and no example shows a search.
 
 // #region shared
 /// A landmark round one section of a page.
@@ -30,6 +30,24 @@ Widget landmark(SemanticsRole role, {String? label, required Widget child}) =>
       label: label,
       child: child,
     );
+
+/// The banner: the top of the page, its app bar.
+///
+/// `SemanticsRole` has no banner. On the web the engine makes a container
+/// with the header flag a `<header>` element, which is a banner when it is in
+/// no main, navigation or complementary landmark
+/// (docs/flutter-limitations.md, FL-900). On Android and iOS the container
+/// has no name and is no stop. The title needs a heading level of its own
+/// (S05): the flag here makes no heading.
+PreferredSizeWidget banner(AppBar bar) => PreferredSize(
+  preferredSize: bar.preferredSize,
+  child: Semantics(
+    container: true,
+    explicitChildNodes: true,
+    header: true,
+    child: bar,
+  ),
+);
 
 /// The example: a button, `s07-<slug>-open`, that opens [page].
 class OpenPage extends StatelessWidget {
@@ -54,23 +72,32 @@ class OpenPage extends StatelessWidget {
 }
 
 /// A page with its title, a level 1 heading, in an app bar, and [sections]
-/// under it.
+/// under it. The app bar is in a [banner] unless [hasBanner] is false.
 class SitePage extends StatelessWidget {
-  const SitePage({super.key, required this.title, required this.sections});
+  const SitePage({
+    super.key,
+    required this.title,
+    required this.sections,
+    this.hasBanner = true,
+  });
 
   final String title;
   final List<Widget> sections;
+  final bool hasBanner;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Semantics(headingLevel: 1, child: Text(title))),
-    body: SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: sections,
+  Widget build(BuildContext context) {
+    final bar = AppBar(title: Semantics(headingLevel: 1, child: Text(title)));
+    return Scaffold(
+      appBar: hasBanner ? banner(bar) : bar,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: sections,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// How a section looks: a band across the page, tinted or not.
@@ -274,9 +301,9 @@ class _BookFormState extends State<BookForm> {
 // #endregion
 
 // #region good-page
-/// Each section of the page is the landmark that says what it is:
-/// navigation, main, complementary and content info. Each role is there
-/// once, so none needs a name.
+/// Each section of the page is the landmark that says what it is: banner,
+/// navigation, main, complementary and content info. Each is there once, so
+/// none needs a name.
 class GoodPage extends StatelessWidget {
   const GoodPage({super.key});
 
@@ -348,6 +375,7 @@ class BadNoLandmarks extends StatelessWidget {
     slug: slug,
     page: SitePage(
       title: 'Fern Library',
+      hasBanner: false,
       sections: [
         SiteNavigation(slug: slug),
         NewBooks(slug: slug),
@@ -361,7 +389,8 @@ class BadNoLandmarks extends StatelessWidget {
 
 // #region bad-main-round-all
 /// Defect: the main landmark is round the whole screen, so a jump to the main
-/// content lands on the app bar, with the navigation still to pass.
+/// content lands on the app bar, with the navigation still to pass. The app
+/// bar is no banner there either: a header in the main landmark is not one.
 ///
 /// The page has no side section and no footer: Flutter's debug check refuses
 /// those two roles inside a main landmark.

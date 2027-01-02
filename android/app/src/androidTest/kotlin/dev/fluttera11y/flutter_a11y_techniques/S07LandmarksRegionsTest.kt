@@ -3,8 +3,10 @@
 //
 // Each example is a button that opens a page. Android has no landmarks
 // (FL-019): a landmark's role is nowhere in the tree, and its name is a node
-// of its own (FL-320). So good-page and bad-no-landmarks are the same here,
-// and bad-main-round-all differs from them only by what its page leaves out.
+// of its own (FL-320). The banner, a container with the header flag round the
+// app bar, is a node with no name (FL-900). So good-page and
+// bad-no-landmarks are the same here, and bad-main-round-all differs from them
+// only by what its page leaves out.
 // Those defects can be seen on the web alone, and the tests are written to
 // fail when Android is given a landmark. The pages fit on CI's 320 by 640
 // screen: a node out of view is not in the tree.
@@ -22,7 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private val s07Titles = linkedMapOf(
-    "good-page" to "Page in four landmarks",
+    "good-page" to "Page in five landmarks",
     "good-named-regions" to "Regions named by their headings",
     "good-form" to "Form with a name",
     "bad-no-landmarks" to "Page with no landmarks",
@@ -199,6 +201,9 @@ class S07LandmarksRegionsTest : TechniqueTest("S07") {
         return last.orEmpty()
     }
 
+    private fun keyboardUp(): Boolean =
+        automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
     private fun press(name: String): List<String> {
         val from = focus()
         key(name)
@@ -219,10 +224,15 @@ class S07LandmarksRegionsTest : TechniqueTest("S07") {
             }
             assertEquals("$slug: Tab to Back", listOf("Back"), at)
             for (stop in stops) assertEquals("$slug: Tab", listOf(stop), press("TAB"))
+            // Tab out of a text field: for some 300 ms the input method still has
+            // the field, and a Space sent then is its own and not the button's
+            // (six failed runs of six, seen in the log). Its window goes with it.
+            assertTrue("$slug: the keyboard goes away", waitFor(5_000) { !keyboardUp() })
             val count = if (form) "Sent" else "Reserved"
             for ((i, name) in listOf("ENTER", "SPACE").withIndex()) {
                 key(name)
-                assertTrue("$slug: $name", waitFor(3_000) { everywhere().any { label(it) == "$count: ${i + 1}" } })
+                val shown = waitFor(3_000) { everywhere().any { label(it) == "$count: ${i + 1}" } }
+                assertTrue("$slug: $name; focus ${focus()}, page ${screen()}", shown)
             }
         }
     }

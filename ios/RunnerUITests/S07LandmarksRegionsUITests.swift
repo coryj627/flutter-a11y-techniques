@@ -5,7 +5,10 @@
 // from I16BreadcrumbUITests, whose helpers it has, and from what I15, I16 and
 // the batch 0 probe measured of landmarks on iOS: the role says nothing
 // (FL-019), and a landmark's name is an element and a stop of its own
-// (FL-320). What it expects of these examples is a prediction.
+// (FL-320). The banner, a container with the header flag round the app bar, has
+// not been looked at on iOS in any probe: by the embedder's source it is no
+// element, and the title's trait comes from its heading level (FL-900). What
+// this expects of these examples is a prediction.
 //
 // Each example is a button that opens a page. iOS has no landmarks in Flutter,
 // so good-page and bad-no-landmarks are the same here, and bad-main-round-all

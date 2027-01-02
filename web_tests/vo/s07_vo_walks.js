@@ -70,10 +70,15 @@ const bodyOf = (slug) => ({
  * stop is and what it is in, so that the two cannot disagree.
  */
 export function treeOf(slug) {
+  const bar = ['button Back', `heading ${TITLES[slug]}`];
   // The scroll view the body is in is a group with no name.
-  const page = ['button Back', `heading ${TITLES[slug]}`, ...inside('group', bodyOf(slug))];
-  // The defect of bad-main-round-all: the app bar is in the main landmark too.
-  return slug === 'bad-main-round-all' ? inside('main', page) : page;
+  const body = inside('group', bodyOf(slug));
+  // The defect of bad-no-landmarks: no banner either.
+  if (slug === 'bad-no-landmarks') return [...bar, ...body];
+  // The defect of bad-main-round-all: the app bar is in the main landmark too,
+  // and a header in that one is no banner. Chromium calls it "sectionheader".
+  if (slug === 'bad-main-round-all') return inside('main', [...inside('sectionheader', bar), ...body]);
+  return [...inside('banner', bar), ...body];
 }
 
 // The rows of each page: row -> [its phrase, the line of treeOf its stop is,
@@ -89,6 +94,8 @@ const WAY_ROWS = { way: ['heading level 2 Getting here', 'heading Getting here']
 const FORM_ROWS = { heading: ['heading level 2 Suggest a book', 'heading Suggest a book'], title: ['Title edit text', 'textbox Title'],
   author: ['Author edit text', 'textbox Author'], send: ['Send button', 'button Send'], count: [TEXTS.Suggestions, `text ${TEXTS.Suggestions}`] };
 const FOOTER_ROWS = { 'footer-text': ['Fern Library, founded in 1921.', FOOTER[0]] };
+// The walk starts on Back, in the banner, so only the way out of it is a row.
+const BANNER_END = { 'banner-end': ['end of banner', 'banner'] };
 const MAIN = { main: ['main', 'main'] };
 const MAIN_END = { 'main-end': ['end of main', 'main'] };
 const regions = (hours, way) => ({
@@ -113,10 +120,16 @@ const ROWS = {
   // The defect: the form is no stop. Its heading comes straight after "main".
   'bad-form-no-name': { ...MAIN, ...FORM_ROWS },
 };
-for (const slug of ALL) ROWS[slug] = { 'page-title': [`heading level 1 ${TITLES[slug]}`, `heading ${TITLES[slug]}`], ...ROWS[slug] };
+// Two have no banner: bad-no-landmarks, and bad-main-round-all, where the way
+// out of the header is guessed to be no stop.
+const NO_BANNER = ['bad-no-landmarks', 'bad-main-round-all'];
+for (const slug of ALL) {
+  ROWS[slug] = { 'page-title': [`heading level 1 ${TITLES[slug]}`, `heading ${TITLES[slug]}`],
+    ...(NO_BANNER.includes(slug) ? {} : BANNER_END), ...ROWS[slug] };
+}
 
 /** The phrases that no recording of any technique holds on a Flutter page: guesses, until S07 is recorded. */
-export const NOT_HEARD = ['main', 'end of main', 'complementary', 'end of complementary', 'content information', 'end of navigation',
+export const NOT_HEARD = ['end of banner', 'main', 'end of main', 'complementary', 'end of complementary', 'content information', 'end of navigation',
   'Opening hours region', 'end of Opening hours region', 'Getting here region', 'Details region', 'end of Details region', 'Suggest a book form'];
 
 /**
@@ -227,7 +240,7 @@ function stopOf(slug, row) {
 // a heading, a button, a text, a field and the navigation. Of the other
 // landmarks no hint was recorded: a hint is held to name the landmark's own
 // role, in VoiceOver's words.
-const LANDMARKS = { navigation: 'navigation', main: 'main', complementary: 'complementary', contentinfo: 'content information', region: 'region', form: 'form' };
+const LANDMARKS = { banner: 'banner', navigation: 'navigation', main: 'main', complementary: 'complementary', contentinfo: 'content information', region: 'region', form: 'form' };
 const ROLES = {
   button: ['button', 'button, group', 'group'],
   text: ['selectable text'],

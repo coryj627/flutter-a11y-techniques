@@ -212,16 +212,17 @@ test.describe('the page of each example, in reading order', () => {
 
 test.describe('the landmarks that role locators find', () => {
   for (const [slug, expected] of Object.entries({
-    // No banner: the app bar is in no landmark (FL-900). Written to fail when
-    // Flutter's AppBar is one.
-    'good-page': { navigation: 1, main: 1, complementary: 1, contentinfo: 1 },
-    'good-named-regions': { main: 1, region: 2 },
-    'good-form': { main: 1, form: 1 },
+    // The banner comes from the header flag on the container round the app bar
+    // (FL-900).
+    'good-page': { banner: 1, navigation: 1, main: 1, complementary: 1, contentinfo: 1 },
+    'good-named-regions': { banner: 1, main: 1, region: 2 },
+    'good-form': { banner: 1, main: 1, form: 1 },
     'bad-no-landmarks': {},
+    // The same container is no banner in the main landmark.
     'bad-main-round-all': { navigation: 1, main: 1 },
-    'bad-same-name': { main: 1, region: 2 },
+    'bad-same-name': { banner: 1, main: 1, region: 2 },
     // The defect: a form with no name is no landmark (FL-901).
-    'bad-form-no-name': { main: 1 },
+    'bad-form-no-name': { banner: 1, main: 1 },
   })) {
     test(`${slug}: ${Object.entries(expected).map(([role, n]) => `${n} ${role}`).join(', ') || 'none'}, and none is a Tab stop`, async ({ page }) => {
       await openPage(page, slug);
@@ -231,6 +232,18 @@ test.describe('the landmarks that role locators find', () => {
       }
     });
   }
+
+  test('the banner is a header element round Back and the title; in the main landmark the same element is no banner; an app bar as it comes has none', async ({ page }) => {
+    for (const [slug, headers, banners] of [['good-page', 1, 1], ['bad-main-round-all', 1, 0], ['bad-no-landmarks', 0, 0]]) {
+      await openPage(page, slug);
+      const header = page.locator('header');
+      await expect(header, slug).toHaveCount(headers);
+      await expect(page.getByRole('banner'), slug).toHaveCount(banners);
+      if (headers === 0) continue;
+      await expect(header.getByRole('button'), slug).toHaveText(['Back']);
+      await expect(header.getByRole('heading'), slug).toHaveText(['Fern Library']);
+    }
+  });
 
   test('what a jump to the main landmark leaves behind: the title and the navigation, but for bad-main-round-all', async ({ page }) => {
     for (const [slug, inMain] of [['good-page', 0], ['bad-main-round-all', 1]]) {
@@ -267,7 +280,7 @@ test.describe('the pages work', () => {
       for (const name of ['Events', 'Contact']) {
         await byId(page, `s07-${slug}-${name.toLowerCase()}`).click();
         await onPage(page, name, `The page ${name}.`);
-        expect(await landmarks(page)).toEqual({ main: 1 });
+        expect(await landmarks(page)).toEqual({ banner: 1, main: 1 });
         await back(page);
         await onPage(page, 'Fern Library', TEXTS['Fern Library']);
       }

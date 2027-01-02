@@ -139,7 +139,7 @@ class TheRows(unittest.TestCase):
     def test_each_defect_is_in_the_rows(self):
         def said(slug):
             return [phrase(slug, row) for row in EXPECTED[slug]]
-        landmarks = ["navigation", "end of navigation", "main", "end of main", "complementary", "end of complementary",
+        landmarks = ["end of banner", "navigation", "end of navigation", "main", "end of main", "complementary", "end of complementary",
                      "content information"]
         good = said("good-page")
         self.assertEqual([p for p in good if p in landmarks], landmarks)
@@ -147,7 +147,7 @@ class TheRows(unittest.TestCase):
         self.assertEqual(said("bad-no-landmarks"), [p for p in good if p not in landmarks])
         # Nothing says where the main content begins, after the navigation.
         self.assertNotIn("main", said("bad-main-round-all"))
-        self.assertEqual(said("bad-main-round-all"), [p for p in good[:10] if p != "main"])
+        self.assertEqual(said("bad-main-round-all"), [p for p in good[:11] if p not in ("main", "end of banner")])
         # Both regions have one name.
         self.assertEqual(said("bad-same-name"),
                          [p if "region" not in p else p.replace("Opening hours", "Details").replace("Getting here", "Details")
@@ -159,7 +159,7 @@ class TheRows(unittest.TestCase):
         """Every phrase of a landmark but "navigation", which I15 recorded, is listed as not heard."""
         guesses = set(json.loads(node("console.log(JSON.stringify(w.NOT_HEARD));")))
         said = {phrase(slug, row) for slug in SLUGS for row in EXPECTED[slug]}
-        self.assertEqual(guesses, {p for p in said if p.split(" ")[-1] in ("main", "complementary", "information", "region", "form", "navigation")}
+        self.assertEqual(guesses, {p for p in said if p.split(" ")[-1] in ("main", "complementary", "information", "region", "form", "navigation", "banner")}
                          - {"navigation"})
 
     def test_a_hint_that_is_not_true_of_its_stop_is_wrong(self):
@@ -170,7 +170,9 @@ class TheRows(unittest.TestCase):
             ("good-page", "books", "You are currently on a heading level 2, inside of web content.", "right"),
             ("good-page", "books", "You are currently on a heading level 1, inside of web content.", "wrong"),
             ("good-page", "news", BUTTON, "wrong"), ("good-page", "events", FIELD, "wrong"),
+            ("good-page", "page-title", "You are currently on a heading level 1, inside of a banner.", "right"),
             # The defects, heard in a hint.
+            ("bad-no-landmarks", "page-title", "You are currently on a heading level 1, inside of a banner.", "wrong"),
             ("bad-no-landmarks", "news", "You are currently on a selectable text, inside of a main.", "wrong"),
             ("bad-no-landmarks", "events", "You are currently on a button, inside of a navigation.", "wrong"),
         ]:
@@ -204,7 +206,7 @@ class TheWalkItself(unittest.TestCase):
                     self.assertTrue(self.outcome(got, slug)[0].startswith("Result: PASS"))
 
     def test_silence_or_a_wrong_phrase_fails_though_a_retry_passes(self):
-        for row in ("page-title", "main", "main-end", "aside", "footer-text"):
+        for row in ("page-title", "banner-end", "main", "main-end", "aside", "footer-text"):
             with self.subTest(row=row):
                 self.assert_fails(walk(rows={row: []}), "good-page", row)
                 self.assert_fails(walk(rows={row: [["zebra", 100]]}), "good-page", row)
@@ -235,7 +237,7 @@ class TheWalkItself(unittest.TestCase):
 console.log(JSON.stringify(w.ALL.map((x) => [w.rowsOf(x).length,
   s.longestWait([...w.rowsOf(x).map((r) => w.EXPECTED[x][r][0][0]), 'Back button', 'Back button'])])));"""))
         # The sum in the spec's comment, and the limit it sets.
-        self.assertEqual(max(wait + 3000 * rows + 4 * 10000 for rows, wait in waits), 250900)
+        self.assertEqual(max(wait + 3000 * rows + 4 * 10000 for rows, wait in waits), 261925)
         with open(SPEC) as f:
             spec = f.read()
         self.assertIn("const LIMIT_MS = 6 * 60 * 1000;", spec)
