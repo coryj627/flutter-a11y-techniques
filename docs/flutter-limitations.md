@@ -14453,7 +14453,7 @@ yet), **Fixed in x.y** (verified on that version).
   - The words themselves, for everyone: a pronunciation in parentheses after
     the word (S18's `good-pronunciation`, WCAG technique G120).
 - Not a workaround that S18 recommends: a respelling in `semanticsLabel`
-  changes the sound, and a braille display and letter-by-letter reading get
+  can change the sound, and a braille display and letter-by-letter reading get
   the respelling too (S18's `bad-respelled`; the W3C's Pronunciation Gap
   Analysis says so of `aria-label`; no braille display was tried here).
 - Upstream issue: not searched yet (D25).

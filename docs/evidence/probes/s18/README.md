@@ -48,7 +48,7 @@ kept here; `sound.md` has the numbers.
 - **Punctuation is named inside the mark.** `name?.length;` marked sounds like
   its letters with "question mark dot" and "semicolon" (0.07), and nothing like
   the unmarked text (6.25).
-- **JSON and "Jason" sound alike already** (0.10), and so do "Bass" and "Base"
+- **JSON and "Jason", each by itself, came out alike** (0.10), and so do "Bass" and "Base"
   (0.09).
 - **Kept** in p01, p03, p05 to p10, p12 to p18, p21 to p24, p30, p32, p33 and
   p35. **Lost** in p11 (`Text`'s `semanticsLabel`), p19 (an announcement), p20

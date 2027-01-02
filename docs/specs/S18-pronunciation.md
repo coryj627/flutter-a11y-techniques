@@ -187,9 +187,10 @@ TalkBack, and one more, an opened tooltip, on Android with TalkBack.
 - **Without the mark the engine guesses, and sometimes guesses the digits.**
   "0001" is "zero zero zero one" marked and unmarked (0.11 each), and "Code
   2525" is "Code two five two five" both ways (0.04 each).
-- **The respelling of `bad-respelled` gains nothing with this engine**: "JSON"
-  and "Jason" sound alike already (0.10), where "Mason" is far from it
-  (2.27).
+- **"JSON" and "Jason", each by itself, came out alike** (0.10), where "Mason"
+  was far from "JSON" (2.27). The two sentences of `bad-respelled`, the one on
+  the screen and the one in its label, were not compared, and the words round
+  a word can change how it is read.
 - **One engine, one voice.** Google's engine, its US English voice on the
   emulator. Another engine may ignore the mark, the more so because Flutter's
   span lacks an argument that Android's reference calls required (FL-020).
