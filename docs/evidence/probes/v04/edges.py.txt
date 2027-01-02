@@ -1,0 +1,19 @@
+import sys
+S=sys.argv[1]  # the folder of probe_android.py's captures
+exec(open("probe_android.py").read().split("def host")[0])  # png() and pixel()
+for slug in ("good-photo","good-background"):
+    a=png(open(S+f"/{slug}-off-screencap.png","rb").read()); b=png(open(S+f"/{slug}-on-screencap.png","rb").read())
+    L,T,R,B=42,594,546,930
+    bad={}
+    n=0
+    for y in range(T,B):
+        for x in range(L,R):
+            p,q=pixel(a,x,y),pixel(b,x,y); d=max(abs(255-i-j) for i,j in zip(p,q)); n+=1
+            if d>3: bad[(x,y)]=(d,bytes(p).hex(),bytes(q).hex())
+    print(slug,n,"pixels,",len(bad),"off by more than 3; worst",sorted(bad.items(),key=lambda t:-t[1][0])[:4])
+    for k in list(bad.items())[:12]: print(k)
+    print("x in",sorted({x for x,_ in bad})[:10],"y in",sorted({y for _,y in bad})[:20])
+    for i in range(16):
+        for j in range(16):
+            x=L+(2*i+1)*(R-L)//32; y=T+(2*j+1)*(B-T)//32
+            if (x,y) in bad: print("grid",i,j,x,y,bad[x,y])

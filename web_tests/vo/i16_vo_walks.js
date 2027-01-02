@@ -126,7 +126,7 @@ export const stateOf = () => ({ page: 'Watering cans' });
  * sentence, so that only the hint is removed from a phrase and any speech
  * before or after it in the same phrase is still judged (Codex, round 4).
  */
-const HINT_SENTENCES = [
+export const HINT_SENTENCES = [
   // Where the cursor is, in its exact shape: the role VoiceOver names (its
   // multi-word roles first, then one word, or a heading's level), and where it is ("inside of web content"),
   // with or without its full stop. Bounded, so that page speech after a hint

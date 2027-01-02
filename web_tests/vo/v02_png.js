@@ -1,7 +1,7 @@
 // V02's PNG decoder (V14's, by way of V01), shared by V02's tree spec and
 // its web VoiceOver spec, which reads the rendered page's colour as the
-// witness of the appearance its recording claims. No other technique
-// imports it.
+// witness of the appearance its recording claims. V04's tree spec reads its
+// pictures with it.
 import zlib from 'node:zlib';
 
 /** Decodes a PNG of 8-bit RGB or RGBA, not interlaced, as Chromium writes (V14's). */

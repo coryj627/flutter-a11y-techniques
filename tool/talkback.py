@@ -490,10 +490,12 @@ def unwanted(fragments, phrase):
     """Whether a phrase that must not be spoken was. An element that must
     not say "checked" must not say "not checked" either: the expectations
     that forbid "checked" mean that no checked state is spoken at all
-    (FL-045, FL-100), and are written to fail when one starts to be."""
+    (FL-045, FL-100), and are written to fail when one starts to be. Runs of
+    white space count as one, as in the whole-utterance forms: the "==" form
+    would take "Double-tap  to activate" for the usage hint."""
     if phrase.lower() == "checked" and said(fragments, "not checked"):
         return True
-    return said(fragments, phrase)
+    return said(fragments, phrase) or said([utterance_text(f) for f in fragments], phrase)
 
 
 MAX_WALKS = 3
@@ -533,7 +535,7 @@ def walk_until_heard(walk_once=None):
 # Techniques whose TalkBack walk is judged whole (walk_strictly), not row by
 # row across walks (walk_until_heard). Every other technique keeps
 # walk_until_heard.
-STRICT = {"C05", "C06", "C07", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C17", "C18", "C26", "C27", "F04", "F05", "F12", "F14", "F15", "F16", "F17", "F18", "I07", "I13", "I14", "I15", "I16", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V05", "V06", "V07", "V09", "V12"}
+STRICT = {"C05", "C06", "C07", "C08", "C09", "C10", "C11", "C13", "C14", "C16", "C17", "C18", "C26", "C27", "F04", "F05", "F12", "F14", "F15", "F16", "F17", "F18", "I07", "I13", "I14", "I15", "I16", "S06", "S08", "S09", "S10", "S11", "S12", "S16", "S17", "V01", "V02", "V03", "V04", "V05", "V06", "V07", "V09", "V12"}
 
 # A row of a strict technique that must be silent declares it with this as
 # its only required phrase: (["(must be silent)"], []). judge_walk then
@@ -597,6 +599,12 @@ def row_slots(phrase):
     return [utterance_text(p) for p in phrase[2:].split("/")] + [USAGE_HINT]
 
 
+def forbids_hint(ident):
+    """Whether `ident` must not say the usage hint: a phrase it must not
+    say is in it. Such a row has no place for the hint, cut off or whole."""
+    return any(unwanted([USAGE_HINT], phrase) for phrase in EXPECT[ident][1])
+
+
 def whole_wrong(ident, fragments, captured=()):
     """For a row whose capture was cut off: what it already shows to be
     wrong against the whole-utterance forms of said() ("== A / B" and
@@ -615,7 +623,8 @@ def whole_wrong(ident, fragments, captured=()):
       What was captured is compared trimmed, with runs of white space made
       one, case ignored; an empty capture proves nothing;
     - an utterance of any kind beyond the last place the row allows (its
-      utterances, then the usage hint once) is wrong, cut off or not.
+      utterances, then the usage hint once, unless the row forbids the hint:
+      forbids_hint) is wrong, cut off or not.
 
     For "^= A" only the first utterance is judged, the same way. A row
     that is short of its utterances is not judged here: what is missing
@@ -639,6 +648,8 @@ def whole_wrong(ident, fragments, captured=()):
     def slots_wrong(phrase):
         """Why the row cannot be the "==" row `phrase`, or None."""
         slots = row_slots(phrase)
+        if forbids_hint(ident):
+            slots.pop()
         for i, (kind, text) in enumerate(texts):
             if i >= len(slots):
                 return f"utterance {i + 1} is more than the row may hold"

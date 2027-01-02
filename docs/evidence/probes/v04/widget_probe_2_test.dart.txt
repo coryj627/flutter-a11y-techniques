@@ -1,0 +1,115 @@
+// V04 second widget-test probe (after the first review): the whole edge of
+// bad-one-colour's icon in both themes, and pictures that are see-through and
+// fade. Skia draws here; Android's Impeller is read by probe_android.py.txt.
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_a11y_techniques/techniques/v03_dark_light_themes/upload_glyph.dart';
+import 'package:flutter_a11y_techniques/techniques/v04_inverted_colours/v04_inverted_colours.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/examples.dart';
+
+const invert = ColorFilter.matrix(<double>[
+  -1, 0, 0, 0, 255, 0, -1, 0, 0, 255, 0, 0, -1, 0, 255, 0, 0, 0, 1, 0, //
+]);
+
+double ratio(int a, int b) {
+  final x = Color(0xff000000 | a).computeLuminance() + .05, y = Color(0xff000000 | b).computeLuminance() + .05;
+  return math.max(x, y) / math.min(x, y);
+}
+
+String hex(int c) => c.toRadixString(16).padLeft(6, '0');
+
+Future<void> decode(WidgetTester t, ImageProvider p) => t.runAsync(() {
+  final done = Completer<void>();
+  p.resolve(ImageConfiguration.empty).addListener(ImageStreamListener((_, _) { if (!done.isCompleted) done.complete(); }));
+  return done.future;
+});
+
+Future<(int Function(int, int), int, int)> shot(WidgetTester t) async {
+  final layer = t.binding.renderViews.first.debugLayer! as OffsetLayer;
+  return (await t.runAsync(() async {
+    final i = await layer.toImage(Offset.zero & t.view.physicalSize);
+    final b = (await i.toByteData())!;
+    return ((int x, int y) => b.getUint32((y * i.width + x) * 4) >> 8, i.width, i.height);
+  }))!;
+}
+
+void main() {
+  testWidgets('the icon\'s edge', (t) async {
+    for (final brightness in Brightness.values) {
+      for (final density in [1.0, 2.0, 2.625, 3.0]) {
+        t.view.devicePixelRatio = density;
+        t.view.physicalSize = Size(400 * density, 900 * density);
+        addTearDown(t.view.reset);
+        await t.pumpWidget(const SizedBox());
+        await decode(t, MemoryImage(uploadPng));
+        await openExample(t, v04InvertedColours, 'bad-one-colour', brightness: brightness, accessibilityFeatures: const FakeAccessibilityFeatures());
+        final r = t.getRect(byId('v04-bad-one-colour-picture'));
+        final (off, w, _) = await shot(t);
+        t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(invertColors: true);
+        await t.pumpAndSettle();
+        final (on, _, _) = await shot(t);
+        int d(double v) => (v * density).round();
+        final py = d(r.center.dy), page = off(w - d(4), py);
+        expect(on(w - d(4), py), page);
+        final solid = {for (var y = d(r.top); y < d(r.bottom); y++) for (var x = d(r.left); x < d(r.right); x++) if (ratio(off(x, y), page) > 13) (x, y)};
+        final edge = solid.where((p) => [(1, 0), (-1, 0), (0, 1), (0, -1)].any((n) => !solid.contains((p.$1 + n.$1, p.$2 + n.$2)))).toList();
+        final best = [for (final (x, y) in edge) [for (var j = y - 3; j <= y + 3; j++) for (var i = x - 3; i <= x + 3; i++) ratio(on(i, j), page)].reduce(math.max)]..sort();
+        final all = [for (var y = d(r.top) - 3; y < d(r.bottom) + 3; y++) for (var x = d(r.left) - 3; x < d(r.right) + 3; x++) ratio(on(x, y), page)];
+        final mid = solid.where((p) => !edge.contains(p)).map((p) => ratio(on(p.$1, p.$2), page)).toList()..sort();
+        debugPrint('${brightness.name} density $density page ${hex(page)}: off ${solid.length} solid points; on: median of them ${mid[mid.length ~/ 2].toStringAsFixed(2)}:1; '
+            'best within 3 px of ${edge.length} edge points: ${best.first.toStringAsFixed(2)} to ${best.last.toStringAsFixed(2)}, 3:1 or more at ${(100 * best.where((v) => v >= 3).length / best.length).round()}%; highest anywhere ${all.reduce(math.max).toStringAsFixed(2)}:1');
+      }
+    }
+  });
+
+  testWidgets('see-through pictures that fade', (t) async {
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    for (final (name, c) in const [('opaque orange', Color(0xffc87828)), ('half orange', Color(0x80c87828)), ('quarter red', Color(0x40ff0000)), ('half black', Color(0x80000000))]) {
+      final png = (await t.runAsync(() async {
+        final rec = ui.PictureRecorder();
+        Canvas(rec).drawRect(const Rect.fromLTWH(0, 0, 10, 10), Paint()..color = c);
+        return Uint8List.sublistView((await (await rec.endRecording().toImage(10, 10)).toByteData(format: ui.ImageByteFormat.png))!);
+      }))!;
+      final p = MemoryImage(png);
+      await decode(t, p);
+      final image = Image(image: p, fit: BoxFit.fill);
+      final faded = Image(image: p, fit: BoxFit.fill, opacity: const AlwaysStoppedAnimation(.5));
+      Widget told(Widget Function(BuildContext, bool) b) => Builder(builder: (x) => b(x, MediaQuery.invertColorsOf(x)));
+      Widget off(BuildContext x, Widget w) => MediaQuery(data: MediaQuery.of(x).copyWith(invertColors: false), child: w);
+      final cases = {
+        'Opacity(Image)': Opacity(opacity: .5, child: image),
+        'Image.opacity': faded,
+        'Opacity(matrix(Image told off))': told((x, on) => Opacity(opacity: .5, child: on ? ColorFiltered(colorFilter: invert, child: off(x, image)) : image)),
+        'matrix(Opacity(Image told off))': told((x, on) => on ? ColorFiltered(colorFilter: invert, child: off(x, Opacity(opacity: .5, child: image))) : Opacity(opacity: .5, child: image)),
+        'matrix(Image.opacity told off)': told((x, on) => on ? ColorFiltered(colorFilter: invert, child: off(x, faded)) : faded),
+        'Opacity(DecorationImage colorFilter)': told((x, on) => Opacity(opacity: .5, child: DecoratedBox(decoration: BoxDecoration(image: DecorationImage(image: p, fit: BoxFit.fill, colorFilter: on ? invert : null))))),
+      };
+      for (final page in const [Color(0xffffffff), Color(0xff000000)]) {
+        // What it should be: the colour turned round, at its own alpha and half of it, on the page.
+        int mix(double v, double bg) => ((v * c.a * .5 + bg * (1 - c.a * .5)) * 255).round();
+        int want(double Function(double) f) => mix(f(c.r), page.r) << 16 | mix(f(c.g), page.g) << 8 | mix(f(c.b), page.b);
+        debugPrint('$name at half on ${page == const Color(0xffffffff) ? 'white' : 'black'}: wanted off ${hex(want((v) => v))} on ${hex(want((v) => 1 - v))}');
+        for (final e in cases.entries) {
+          final seen = <String>[];
+          for (final flag in [false, true]) {
+            await t.pumpWidget(const SizedBox());
+            await t.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: MediaQuery(data: MediaQueryData(invertColors: flag),
+              child: ColoredBox(color: page, child: Center(child: SizedBox.square(dimension: 60, child: e.value))))));
+            await t.pumpAndSettle();
+            final (at, w, h) = await shot(t);
+            seen.add(hex(at(w ~/ 2, h ~/ 2)));
+          }
+          debugPrint('   ${e.key.padRight(38)} off ${seen[0]} on ${seen[1]}');
+        }
+      }
+    }
+  });
+}

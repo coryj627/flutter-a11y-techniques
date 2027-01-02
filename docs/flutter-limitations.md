@@ -359,6 +359,11 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-873](#fl-873) | The nodes of one painter are a flat list: a `CustomPainterSemantics` has no children | All | Confirmed (source read) |
 | [FL-890](#fl-890) | On the web a page that is the primary scroll view takes the scroll keys from a control that has the browser's focus and none of Flutter's: the arrow keys no longer step a `CupertinoSlider` or a picker | Web | Confirmed |
 | **FL-900 to FL-999** | Wave 9, the batch 10 techniques | | |
+| [FL-960](#fl-960) | While colours are inverted `Image` also inverts a one-colour picture, and `ImageIcon` with it: the icon is drawn in nearly the page's own colour | Android (measured), iOS (not measured) | Confirmed |
+| [FL-961](#fl-961) | `Ink.image`, `CircleAvatar`'s images and the pictures on a switch's thumb do not follow inverted colours and have no parameter for it | Android (measured), iOS (not measured) | Confirmed |
+| [FL-962](#fl-962) | Android's colour inversion keeps hues and Flutter's does not: a photo in an `Image` gets its greys back and not its colours | Android | Confirmed |
+| [FL-963](#fl-963) | `invertColors` draws the partly transparent pixels of a picture wrong: too dark, and nearly opaque | Android (measured), iOS (not measured) | Confirmed |
+| [FL-964](#fl-964) | While `invertColors` is on, Android draws an enlarged picture without smoothing | Android (measured), iOS (not measured) | Confirmed |
 
 ---
 
@@ -1271,13 +1276,17 @@ yet), **Fixed in x.y** (verified on that version).
   - Magic Tap (`accessibilityPerformMagicTap`). Escape is implemented.
   - Voice Control input labels (`accessibilityUserInputLabels`).
   - The large content viewer.
-  - `accessibilityIgnoresInvertColors`, with which a native view is kept out
-    of Smart Invert. Flutter has its own way for images (source read on
-    2027-01-01, not measured): `Image` reads `MediaQuery.invertColors`, which
-    reports the setting, and inverts its own paint; `RawImage` and
-    `DecorationImage` have an `invertColors` parameter and do not read the
-    setting themselves. Until then this entry said that an image cannot be
-    kept out of Smart Invert. To be measured in V04.
+  - `accessibilityIgnoresInvertColors`, with which a native view and all
+    that is in it is kept out of Smart Invert. Flutter goes the other way
+    about: it is told of the setting (`MediaQuery.invertColors`), and what it
+    should keep as it is it inverts itself, once more. `Image` does that
+    without being asked. Until 2027-01-01 this entry said that an image
+    cannot be kept out. Measured in V04, on Android and in widget tests, not
+    on iOS: which widgets follow the setting and what makes the others follow
+    ([FL-961](#fl-961)), where `Image` does it and should not
+    ([FL-960](#fl-960)), what it gets wrong ([FL-962](#fl-962),
+    [FL-963](#fl-963)), and that a region which is no image can be inverted
+    once more with a `ColorFiltered`.
   - A representation (SwiftUI's `accessibilityRepresentation`): there is
     no way to give a drawn view the semantics of a framework control, so
     that it is exposed as that control. The nearest in Flutter is a
@@ -8796,13 +8805,21 @@ yet), **Fixed in x.y** (verified on that version).
     matched.
   - `boldText`, `invertColors`, and `onOffSwitchLabels` were false
     throughout, and the engine has no code that sets them (source read).
-    `inverted-colors`, a media feature some browsers report, is not read;
-    Playwright cannot set it, so it was not measured.
+    `inverted-colors`, a media feature that Safari has and Chrome and Edge do
+    not (MDN), is not read. Measured in V04
+    (`docs/evidence/probes/v04/web.txt`), in Chromium and WebKit, on a page
+    whose `matchMedia` was made to answer that its colours are inverted,
+    since Playwright cannot set the feature: the engine never asked,
+    `invertColors` stayed false, and every picture was drawn as before.
+    Forcing colours does not set it either.
 - Effect: an app that reads `highContrast` is not told of a user's
-  request for more contrast made without forcing colours.
+  request for more contrast made without forcing colours. An app in a browser
+  that reports inverted colours leaves every photo a negative (V04's web
+  limitation).
 - Reproduce: `/t/V12/good-media-query` in
   `web_tests/v12_accessibility_settings.spec.js`, "prefers-contrast: more
-  leaves High contrast: off".
+  leaves High contrast: off"; `web_tests/v04_inverted_colours.spec.js`, "a page
+  whose browser says that its colours are inverted".
 - Workaround: none within the framework's settings. Flutter has not added
   `prefers-contrast` to them.
 - Upstream issue: not searched yet (D25).
@@ -14386,5 +14403,196 @@ yet), **Fixed in x.y** (verified on that version).
 - Upstream issue: not searched yet (D25).
 
 <!-- FL-900 to FL-999: Wave 9, the batch 10 techniques. Entries in this range go below, in id order. -->
+
+## FL-960
+
+**While colours are inverted `Image` also inverts a one-colour picture, and `ImageIcon` with it: the icon is drawn in nearly the page's own colour.**
+
+- Status: Confirmed, Flutter 3.47.5: widget tests (`v04_inverted_colours_test.dart`,
+  "a picture drawn in one colour is inverted too"), Android (API 37 emulator:
+  `V04InvertedColoursTest` for what the app draws, the probe for what the
+  display shows, `docs/evidence/probes/v04/`), and the framework's source
+  (`widgets/image.dart`, `widgets/image_icon.dart`). On iOS the same framework
+  code reads the same flag; it was not run there.
+- What happens: `Image` reads `MediaQuery.invertColors` and inverts whatever
+  it draws, after its own `color`. That is meant for a photo. An icon that
+  is drawn in the text's colour belongs to the page and has to be inverted
+  once, with it. `Image` inverts it once more, so that it ends in nearly the
+  page's colour. `ImageIcon` builds an `Image` with its `color` and does the
+  same. An `Icon`, which is text from a font, does not.
+  Measured on the emulator's display, V04's 48 pixel icon where it is solid,
+  in the light theme: 14.72:1 or more with the page where it is told that the
+  setting is off, and 1.20 to 1.44:1 without that; in the dark theme 13.17:1
+  or more, and 1.06 to 1.08:1. In the light theme a thin line is left round it,
+  because its soft edge is drawn wrong ([FL-963](#fl-963)). In the dark theme
+  none is: no pixel has more than 1.19:1.
+- Where: V04 `bad-one-colour`. Also V03's `good-tinted-image` (an `Image` with
+  `color:`), which is right in both themes and has this defect when colours
+  are inverted.
+- Workaround, measured for `ImageIcon`, for `Image` with `color:` and for an
+  `Image` of a black drawing: put a `MediaQuery` round the picture that says
+  the setting is off, `MediaQuery(data: MediaQuery.of(context).copyWith(invertColors:
+  false), child: …)`. V04 `good-one-colour` does. Cost: everything under it is
+  told the same, so it has to hold the icon alone. Or use an `Icon` from a
+  font, where there is one.
+- Upstream issue: not searched yet (D25).
+
+## FL-961
+
+**`Ink.image`, `CircleAvatar`'s images and the pictures on a switch's thumb do not follow inverted colours and have no parameter for it.**
+
+- Status: Confirmed, Flutter 3.47.5: widget tests (`v04_inverted_colours_test.dart`,
+  "which widgets invert a picture by themselves", with Material 3 and
+  without, and "a switch's thumb picture is not inverted"); `Ink.image` and
+  `CircleAvatar.backgroundImage` also on Android (the probe,
+  `docs/evidence/probes/v04/android.txt`); the framework's source.
+- What happens: each (for `CircleAvatar` both `backgroundImage` and
+  `foregroundImage`; for a switch those of `Switch` and `CupertinoSwitch`)
+  builds a `DecorationImage` without its `invertColors`.
+  The picture is drawn as always, and the system's inversion makes a negative
+  of it. `RawImage`, `DecorationImage` and `paintImage` do not read the
+  setting either, and take `invertColors`.
+- Workarounds, measured in the widget tests and on Android:
+  - for `Ink.image`: an `Ink` whose `decoration` is a `BoxDecoration` with a
+    `DecorationImage(invertColors: MediaQuery.invertColorsOf(context))`.
+  - for `CircleAvatar`: `child: ClipOval(child: Image(…))`. Cost: the
+    `Image` has to be given its size and `fit`.
+  - for `RawImage`, `DecorationImage` and `paintImage`: the same
+    `invertColors: MediaQuery.invertColorsOf(context)`. Never a plain `true`:
+    it inverts the picture with the setting off as well.
+  - for anything else, a map or a drawing in full colour: a `ColorFiltered`
+    with the inversion matrix that `ColorFilter.matrix`'s API page gives, only
+    while `MediaQuery.invertColorsOf(context)` is true. An `Image` under it is
+    inverted twice, which undoes it, unless the `MediaQuery` of
+    [FL-960](#fl-960) is round that `Image`, inside the `ColorFiltered`; the
+    setting is then read outside that `MediaQuery`. Measured round a plain box and
+    round an `Image`; a video, a platform view and a switch were not tried.
+- On Android each of these gives what `Image` gives, and no more
+  ([FL-962](#fl-962)).
+- Upstream issue: not searched yet (D25).
+
+## FL-962
+
+**Android's colour inversion keeps hues and Flutter's does not: a photo in an `Image` gets its greys back and not its colours.**
+
+- Status: Confirmed, Flutter 3.47.5, Android 17 (API 37) emulator: the probe
+  (`docs/evidence/probes/v04/`), on the emulator's own screenshot of its
+  display. No test in the repository can repeat it: what a test on the device
+  can capture does not have the system's inversion in it. That `Image` inverts
+  each channel by itself is in the widget tests and in `V04InvertedColoursTest`.
+- What should happen: `MediaQueryData.invertColors` is there, its API page says,
+  so that an app can invert photos, maps and video once more and have them
+  "display with natural colors".
+- What happens (`docs/evidence/probes/v04/android.txt`, a picture of eight
+  colours in an `Image`): orange c87828 is shown as 4595e5, skin e0ac8c as
+  8fc3e3, red ff0000 as 009898: each has the opposite hue. The two greys come
+  back to within 1 of 255. How light a colour is can be far off as well: green
+  00ff00 is shown as ff2cff, a relative luminance of 0.30 for 0.72, and blue
+  0000ff as 3a3a00, 0.04 for 0.07; orange and skin are within 0.04. V04's
+  photo, which has no colour as strong as those, was within 0.015 on average
+  over 256 points, and 41 of 255 off in a channel. V04's photo not inverted by
+  the app is a negative, 0.252 off in luminance; c87828 is shown as b96919.
+- What was looked at: the emulator's own screenshot. Android hands the
+  display a colour matrix and the emulator works it into its picture. Plain
+  boxes and the page, which Flutter does not invert, are inverted there. No real
+  phone was looked at.
+- Why: Flutter takes each of red, green and blue from 255. Android's matrix
+  (AOSP, `ColorDisplayService.java`, "used for luminance inversion"; the same
+  numbers were read from the emulator with `dumpsys SurfaceFlinger`) adds the
+  same amount to all three, so that the hue stays, and cuts off what goes past
+  black or white. One after the other they turn the hue half way round. A grey,
+  which has none, comes back.
+- Effect: a person who uses inverted colours sees a photo in wrong colours:
+  the skin colour that was measured is a light blue. Without Flutter's
+  inversion it is a negative with its hues kept.
+- Not the whole system's way: Google's help page says that colour inversion
+  applies to everything on the screen, media included, and no Android source
+  was found that asks an app to keep a photo out of it.
+- Workaround: none that Flutter documents. One that was measured, for Android
+  alone: a `ColorFiltered` with Android's own matrix round the `Image`, and
+  between them the `MediaQuery` of [FL-960](#fl-960), which tells the `Image`
+  that the setting is off. The `ColorFiltered` may be there only while
+  `MediaQuery.invertColorsOf(context)` is true, read from a context outside that
+  `MediaQuery`, where it still says what the user set; otherwise, and on other
+  platforms, the plain `Image`. Without the condition it inverts the picture
+  with the setting off (widget test). The probe's app has it written out
+  (`docs/evidence/probes/v04/probe.dart.txt`, `androidfilter-off`).
+  It gave muted colours back to within 5 of 255 in each channel, and strong
+  ones not (red d53d3c, green 07da07, blue 2c2c66), because what goes past
+  white or black is cut off. An opaque picture only was measured. Cost: numbers copied from AOSP, which Android can
+  change, and which are wrong on iOS if iOS inverts in another way. It is not
+  built here.
+- iOS: which way Smart Invert and Classic Invert go was not measured. If they
+  keep hues too, this entry holds there.
+- The API page also says that the flag is "currently only updated on iOS
+  devices". Android sets it, while the app runs as well (V12, V04; the engine's
+  `AccessibilityBridge.java`).
+- Upstream issue: not searched yet (D25).
+
+## FL-963
+
+**`invertColors` draws the partly transparent pixels of a picture wrong: too dark, and nearly opaque.**
+
+- Status: Confirmed, Flutter 3.47.5: widget tests (`v04_inverted_colours_test.dart`,
+  "a picture that is half transparent" and "a picture that is half transparent
+  and fades", drawn by Skia) and the probe on
+  Android (drawn by Impeller); the matrix was read in both
+  (`impeller/display_list/color_filter.h`, `display_list/skia/dl_sk_paint_dispatcher.cc`)
+  and, for the web, in `canvaskit/painting.dart`. Not run on iOS.
+- What happens: an orange (c87828) at half opacity on a white page is e3bb93.
+  Inverted before it is laid on the page it should be 9bc3eb. `Image` draws
+  000858, on a white page and on a black one: nothing shows through. So does
+  every other user of `Paint.invertColors` (`RawImage` and `DecorationImage`
+  were measured), and `Image.opacity`, which makes an opaque picture partly
+  transparent. Pixels that are wholly transparent or wholly opaque are right.
+- Why: the matrix adds the pixel's alpha where it should add 1, and makes the
+  new alpha from red, green, blue and alpha together.
+- Effect: while colours are inverted, soft shadows, smooth edges and pictures
+  that fade in have dark places. V04 `bad-one-colour`'s icon leaves a thin
+  dark line in the light theme for this reason.
+- Workarounds, measured in the widget tests and on Android:
+  - the inversion matrix from `ColorFilter.matrix`'s API page, which leaves
+    alpha alone: as a `DecorationImage`'s `colorFilter` in place of its
+    `invertColors`, or in a `ColorFiltered` round an `Image` under the
+    `MediaQuery` of [FL-960](#fl-960); either only while
+    `MediaQuery.invertColorsOf(context)` is true, read outside that
+    `MediaQuery`.
+  - for an opaque picture that fades: an `Opacity` round the `Image` in place
+    of `Image.opacity`. Cost: an offscreen layer. It mends only what
+    `Image.opacity` does. A picture that is see-through itself stays wrong
+    under it: the half transparent orange at half opacity is 7e82aa on white
+    and 00042c on black, for cde1f5 and 0e2236.
+  - for a see-through picture that fades, the two together: an `Opacity` round
+    the `ColorFiltered` with that matrix, round the `Image` under the
+    `MediaQuery` of FL-960, and without the `ColorFiltered` and the
+    `MediaQuery` while the setting is off. Or the same matrix and `MediaQuery`
+    round an `Image` with its own `opacity`. Both gave cde1f5 and 0e2236 in the
+    widget tests, and cde1f5 on a white page on Android. Measured at half
+    opacity. Cost: an offscreen layer for each.
+- Upstream issue: not searched yet (D25).
+
+## FL-964
+
+**While `invertColors` is on, Android draws an enlarged picture without smoothing.**
+
+- Status: Confirmed, Flutter 3.47.5, Android 17 (API 37) emulator, in what the
+  app draws: `V04InvertedColoursTest`
+  (`theEdgesInAnEnlargedPhotoAreNotSmoothedWhileItIsInverted`) and the probe
+  (`docs/evidence/probes/v04/edges.txt`). Source: Impeller's
+  `entity/contents/filters/color_matrix_filter_contents.cc`. iOS draws with
+  Impeller too and was not run. The web does not get there ([FL-501](#fl-501)).
+- What happens: V04's small photo is drawn larger than it is, with smoothed
+  edges (`FilterQuality.medium`). With inverted colours on, its edges are
+  stepped: 5193 of its 169344 pixels (3%) differ by more than 3 of 255 from the
+  same picture turned round, all where two colours meet. The rest is right to
+  within 3.
+- Why: the filter that inverts reads the picture with Impeller's default
+  sampler, which takes the nearest pixel, and not with the one that the
+  picture's `filterQuality` asks for.
+- Effect: small. Stepped edges in a picture that is drawn larger than its file.
+  A picture that is made smaller was not measured.
+- Workaround: none looked for. The documented matrix in a `ColorFiltered` goes
+  through the same filter by the source; its edges were not measured.
+- Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->
