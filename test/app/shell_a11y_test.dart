@@ -17,6 +17,8 @@ const _routes = {
   'technique': '/t/C01',
   'good example': '/t/C01/good-text',
   'custom solution': '/t/C01/good-custom',
+  // On Android, where the pump runs it: with its label, and not run.
+  'workaround': '/t/C01/workaround-html',
   'not found': '/nowhere',
 };
 
@@ -83,7 +85,12 @@ void main() {
   testWidgets('section headings are exposed as headings', (tester) async {
     final handle = tester.ensureSemantics();
     await _pump(tester, '/t/C01');
-    for (final heading in ['Platforms', 'Good examples', 'Bad examples']) {
+    for (final heading in [
+      'Platforms',
+      'Good examples',
+      'Bad examples',
+      'Workarounds, web only',
+    ]) {
       expect(
         tester.getSemantics(find.text(heading)),
         isSemantics(isHeader: true),
@@ -300,6 +307,83 @@ void main() {
           find.textContaining(CustomSolution.firstSentence),
           findsNothing,
           reason: route,
+        );
+      }
+    });
+  });
+
+  group('a workaround', () {
+    final note = WorkaroundNote.textFor(fakeGap);
+
+    for (final platform in AppPlatform.values) {
+      testWidgets('is listed last, under its own heading and with its label in '
+          'words (${platform.name})', (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, '/t/C01', platform: platform);
+        final tile = find.widgetWithText(ListTile, 'Embedded button');
+        // The tile is one element, so the label is part of what is read.
+        expect(
+          tester.getSemantics(tile).label,
+          'Embedded button\nWidgets layer. ${Workaround.short}.',
+        );
+        expect(find.textContaining(Workaround.short), findsOneWidget);
+        double top(Finder f) => tester.getTopLeft(f).dy;
+        final heading = top(find.text('Workarounds, web only'));
+        expect(top(find.text('Broken button')), lessThan(heading));
+        expect(heading, lessThan(top(tile)));
+        handle.dispose();
+      });
+    }
+
+    testWidgets('on the web has its whole label and gap before the example, '
+        'and runs', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pump(tester, '/t/C01/workaround-html', platform: AppPlatform.web);
+      final text = find.text(note, findRichText: true);
+      expect(note, startsWith(Workaround.label));
+      expect(note, endsWith(fakeGap));
+      expect(tester.getSemantics(text).label, note);
+      double top(Finder f) => tester.getTopLeft(f).dy;
+      final kind = top(find.text('Workaround for Fake button. Widgets layer.'));
+      final heading = top(find.text('Example'));
+      expect(kind, lessThan(top(text)));
+      expect(top(text), lessThan(heading));
+      expect(heading, lessThan(top(find.text('Embedded HTML'))));
+      expect(find.text(Workaround.notOnThisPlatform), findsNothing);
+      handle.dispose();
+    });
+
+    for (final platform in [AppPlatform.android, AppPlatform.ios, null]) {
+      testWidgets('on ${platform?.name ?? 'an unknown platform'} has its label '
+          'and says it does not run there', (tester) async {
+        await _pump(tester, '/t/C01/workaround-html', platform: platform);
+        expect(find.text(note, findRichText: true), findsOneWidget);
+        expect(find.text('Embedded HTML'), findsNothing);
+        expect(find.text(Workaround.notOnThisPlatform), findsOneWidget);
+      });
+    }
+
+    testWidgets('is never called good or bad, and no other example is called '
+        'a workaround', (tester) async {
+      await _pump(tester, '/t/C01/workaround-html');
+      expect(find.textContaining('Good example for'), findsNothing);
+      expect(find.textContaining('Bad example for'), findsNothing);
+      expect(find.byType(CustomSolutionNote), findsNothing);
+      for (final (slug, kind) in [
+        ('good-text', 'Good'),
+        ('good-custom', 'Good'),
+        ('bad-thing', 'Bad'),
+      ]) {
+        // Without this the next pump keeps the screen that is open.
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester, '/t/C01/$slug', platform: AppPlatform.android);
+        expect(find.textContaining('$kind example for'), findsOneWidget);
+        expect(find.byType(WorkaroundNote), findsNothing, reason: slug);
+        expect(find.textContaining('Workaround'), findsNothing, reason: slug);
+        expect(
+          find.text(Workaround.notOnThisPlatform),
+          findsNothing,
+          reason: slug,
         );
       }
     });

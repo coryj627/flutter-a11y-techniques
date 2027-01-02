@@ -95,6 +95,9 @@ yet), **Fixed in x.y** (verified on that version).
 | [FL-048](#fl-048) | An open overlay (a menu, a list of suggestions) disappears for a screen reader when the widget it hangs from leaves the semantics tree for a frame and comes back | iOS (Android not tested) | Confirmed |
 | [FL-049](#fl-049) | On iOS, an update that names a child the engine does not have can empty the whole app's accessibility tree, which then does not come back by itself | iOS | Confirmed |
 | **FL-070 to FL-099** | Wave 10, the limitation entries | | |
+| [FL-070](#fl-070) | Tab does not reach HTML embedded with `HtmlElementView` in order: it stops on an empty element instead, and Enter and Space go to the Flutter control that had focus last | Web | Confirmed |
+| [FL-071](#fl-071) | HTML embedded with `HtmlElementView` stays in the accessibility tree and in Shift+Tab's reach behind a modal dialog | Web | Confirmed |
+| [FL-072](#fl-072) | With the semantics tree off, a click on a Flutter control over HTML embedded with `HtmlElementView` presses both | Web | Observed |
 | **FL-100 to FL-199** | Wave 1, forms | | |
 | [FL-100](#fl-100) | TalkBack says "checked" as well as "on" for a switch that is on | Android | Confirmed; cause not found |
 | [FL-120](#fl-120) | A `CupertinoSlider` takes no keyboard focus | All | Confirmed |
@@ -1217,9 +1220,12 @@ yet), **Fixed in x.y** (verified on that version).
   says that one price is deleted. There is no SDK mechanism for emphasis,
   insertion and deletion, subscript and superscript, code, quotation,
   preformatted text, or a thematic break in the `Semantics` API; `Divider`
-  exposes an empty node. As in FL-026, native HTML embedded with
-  `HtmlElementView` on web was not probed. It is not a good example (D31) and
-  may be shown as a labelled web workaround once verified (D32).
+  exposes an empty node. Native HTML embedded with `HtmlElementView` was
+  probed on 2027-01-02 (`docs/evidence/probes/html-view/`): `del`, `ins`,
+  `em`, `blockquote` and `hr` are in Chromium's accessibility tree with their
+  roles, in order with the Flutter buttons round them; no screen reader was
+  run. It is not a good example (D31) and may be shown as a labelled web
+  workaround once verified (D32).
 - Effect: meaning carried only by text styling is lost to screen reader
   users.
 - Workaround: put the meaning in words, for example
@@ -1401,12 +1407,17 @@ yet), **Fixed in x.y** (verified on that version).
   something different.
 - Scope of this entry: the `Semantics` API only. On web the SDK can also
   embed native HTML with `HtmlElementView`, which could carry any ARIA role.
-  That route was not probed (the probe recorded only the wrapper around the
-  embedded element). Decision D31 in [requirements.md](requirements.md) keeps
-  good examples to widgets and the `Semantics` API, the mechanisms Flutter's
-  web accessibility documentation names. Under D32 an entry may show
-  embedded HTML as a labelled workaround on web, a lesser option, once it
-  has been verified. None has been yet.
+  It was probed on 2027-01-02 (`docs/evidence/probes/html-view/`): `math`,
+  `meter`, a separator, a grid and a tree are in Chromium's accessibility
+  tree with their roles, in order with the Flutter buttons round them. Those
+  that are only read (`math`, `meter`) need no keyboard; the others are not
+  reached by Tab in order, and their keys do nothing where it stops
+  ([FL-070](#fl-070)). Decision D31 in
+  [requirements.md](requirements.md) keeps good examples to widgets and the
+  `Semantics` API, the mechanisms Flutter's web accessibility documentation
+  names. Under D32 an entry may show embedded HTML as a labelled workaround
+  on web, a lesser option, once it has been verified. None has been yet: no
+  screen reader has been run on one.
 - Workaround: none through `Semantics` that keeps the pattern. Each entry
   documents the closest achievable example.
 - What a card gets in place of `article`, measured in C18 (2026-11-22,
@@ -2609,6 +2620,90 @@ yet), **Fixed in x.y** (verified on that version).
 
 <!-- FL-070 to FL-099: Wave 10, the limitation entries. Entries in this range go below, in id order. -->
 
+## FL-070
+
+**Tab does not reach HTML embedded with `HtmlElementView` in order: it stops on an empty element instead, and Enter and Space go to the Flutter control that had focus last.**
+
+- Status: Confirmed, Flutter 3.47.5, by reading the source and in a probe in
+  Chromium and WebKit (`docs/evidence/probes/html-view/`, 2027-01-02). No
+  screen reader was run.
+- WCAG: 2.1.1 Keyboard; 2.4.3 Focus Order; 4.1.2 Name, Role, Value.
+- What happens: between two Flutter buttons, a button, field, link, focusable
+  separator, grid and tree were never focused by Tab going forward from the
+  first button. Flutter's own focus node for the view was, which is an
+  element with no name and no role, and the HTML's keys did nothing there.
+  Shift+Tab from the first button did land on the HTML, out of order (not on
+  the link in WebKit). HTML with nothing to operate has the same empty stop,
+  and Shift+Tab did not land on it.
+- Keys while a Flutter button has Flutter's focus: with the HTML focused by a
+  script or by a mouse click, Enter and Space pressed the Flutter button, not
+  the HTML button, and a space typed in the field was lost. On a page that
+  scrolls the arrow keys of the field, separator, grid and tree did nothing.
+  Tab from HTML focused by a script went to the first Flutter button, not the
+  next one.
+- Keys after a mouse click with no Flutter control focused: Enter and Space on
+  the button, text, Space and ArrowLeft in the field, and the arrows of the
+  separator, grid and tree worked. Not so the button in WebKit, which a click
+  does not focus, in plain HTML either. The link opens on the click.
+- Cause, from the source: the engine listens for keys on the window and hands
+  each to what has Flutter's focus (`keyboard_binding.dart`,
+  `raw_keyboard.dart`); a key that Flutter handles never does its work in the
+  page. The view's focus node moves no focus into the HTML, and nothing tells
+  Flutter when the HTML has it (`widgets/_html_element_view_web.dart`, where
+  `clearFocus` is a TODO for
+  [flutter#39496](https://github.com/flutter/flutter/issues/39496)).
+- Workaround, in the SDK: for HTML that is only read, `ExcludeFocus` round the
+  view takes the empty stop away (an element with no name and `tabindex="0"`
+  is still in the page; no Tab or Shift+Tab press landed on it). For HTML that
+  is operated, none: `ExcludeFocus` leaves it to Shift+Tab alone, out of
+  order. About 50 lines of hand-written focus code gave each element its stop
+  and its keys in the probe, and left Shift+Tab going round between the first
+  button and the HTML. Flutter does not document it, and no example may use
+  it.
+- Upstream issue: flutter#39496 is named in the source. Not searched further.
+
+## FL-071
+
+**HTML embedded with `HtmlElementView` stays in the accessibility tree and in Shift+Tab's reach behind a modal dialog.**
+
+- Status: Confirmed, Flutter 3.47.5, by reading the source and in a probe in
+  Chromium and WebKit (`docs/evidence/probes/html-view/`, 2027-01-02). No
+  screen reader was run, and the tree was read in Chromium only.
+- WCAG: 2.4.3 Focus Order; 1.3.2 Meaningful Sequence.
+- What happens: with `showDialog` open, Flutter's controls behind the dialog
+  are gone from the tree, and the embedded HTML, text included, is still in
+  it, before the dialog. Shift+Tab from the dialog's button put focus on the
+  HTML button behind it. The dialog has `aria-modal="true"`; whether a screen
+  reader then keeps to the dialog was not measured. With another page over
+  it, the HTML is not in the tree.
+- Cause, from the source: the view's semantics node takes `aria-hidden` off
+  the HTML when it is made, and puts it back only if it is marked hidden. When
+  the dialog removes the node, nothing puts it back
+  (`semantics/platform_view.dart`, `platform_views/content_manager.dart`).
+- Workaround: none tried. Do not open a dialog over a page with embedded HTML.
+  A labelled workaround (D32) whose HTML is only read may have this limit if
+  its entry's doc names it and its page opens no dialog over the HTML.
+- Upstream issue: not searched yet.
+
+## FL-072
+
+**With the semantics tree off, a click on a Flutter control over HTML embedded with `HtmlElementView` presses both.**
+
+- Status: Observed, Flutter 3.47.5, in a probe in Chromium and WebKit
+  (`docs/evidence/probes/html-view/`, 2027-01-02).
+- WCAG: none by itself: a click does something the user did not ask for.
+- What happens: a menu item, a dialog's button and a button in a `Stack`, each
+  over an HTML button, were pressed by a click and so was the HTML button.
+  With the semantics tree on, as in this project's app, only the Flutter
+  control was: its element in the semantics tree is on top. Parts of an
+  overlay with no such element were not tried.
+- `HtmlElementView`'s documentation says that Flutter may miss events the HTML
+  handles, and names the `pointer_interceptor` plugin and
+  `pointer-events: none`. The plugin is out by D30.
+- Workaround, in the SDK: an empty `HtmlElementView` between the two, tried
+  under the button in the `Stack`: only Flutter's button was pressed.
+- Upstream issue: not searched yet.
+
 <!-- FL-100 to FL-199: Wave 1, forms. Entries in this range go below, in id order. -->
 
 ## FL-100
@@ -3178,8 +3273,8 @@ yet), **Fixed in x.y** (verified on that version).
 - Workaround: none in the SDK. For an email field, the email keyboard
   type is what gives it `autocomplete="email"`; an email field without it
   loses its purpose (`/t/F03/bad-default-keyboard`). A native `<input>`
-  through `HtmlElementView` would be a D32 workaround; the catalog has no
-  workaround kind yet, and none is built.
+  through `HtmlElementView` is no workaround: Tab does not reach it in
+  order ([FL-070](#fl-070), probed with a plain text field).
 - How to read this entry: Flutter has not yet kept a field's autofill
   hint on the web. Re-check when the pinned version changes.
 - F04 (`docs/evidence/probes/f04/web.txt`, asserted on every F04 field by

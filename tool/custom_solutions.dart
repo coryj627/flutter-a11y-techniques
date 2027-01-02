@@ -28,7 +28,7 @@ class RegisterRow {
 }
 
 final _section = RegExp(r'^## ([A-Z]\d\d) ');
-final _row = RegExp(r'^\| `((?:good|bad)-[a-z0-9-]+)` \|');
+final _row = RegExp(r'^\| `((?:good|bad|workaround)-[a-z0-9-]+)` \|');
 
 /// The rows of [source], by technique id, in the order they are written.
 ///
