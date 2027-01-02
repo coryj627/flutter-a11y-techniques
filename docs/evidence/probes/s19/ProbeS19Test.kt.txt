@@ -1,0 +1,145 @@
+// S19 probe (throwaway, not committed; kept as
+// docs/evidence/probes/s19/ProbeS19Test.kt.txt). Runs against lib/probe.dart
+// (Gradle -Ptarget=lib/probe.dart).
+//
+// probe(): every node of each fixture from "Before pNN" to "pNN end", with its
+// class, description, text, and every span on either. control(): a native
+// TextView on top of the app's window, with the same styles as Android spans,
+// read the same way, which shows that this reading finds a span that is there.
+// talkBack(): TalkBack focus on each node of each fixture in turn, and on the
+// native texts, 5 s each.
+package dev.fluttera11y.flutter_a11y_techniques
+
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.text.style.StrikethroughSpan
+import android.text.style.StyleSpan
+import android.text.style.SuperscriptSpan
+import android.util.Log
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ProbeS19Test : TechniqueTest("S19") {
+    private val tag = "S19PROBE"
+    private val ids = (1..14).map { "p%02d".format(it) }
+
+    private fun launch(id: String): android.app.Activity {
+        val intent = Intent(inst.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra("route", "/$id")
+        val activity = inst.startActivitySync(intent)
+        val end = System.currentTimeMillis() + 20_000
+        while (!anyWindowHas { it.viewIdResourceName == "$id-end" }) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$id did not open")
+            Thread.sleep(250)
+        }
+        Thread.sleep(1_000)
+        return activity
+    }
+
+    private fun spans(s: CharSequence?): String {
+        if (s !is Spanned) return if (s == null) "" else "(no spans)"
+        return s.getSpans(0, s.length, Any::class.java)
+            .joinToString(",") { "${it.javaClass.simpleName}[${s.getSpanStart(it)}-${s.getSpanEnd(it)}]" }
+    }
+
+    private fun describe(n: AccessibilityNodeInfo) =
+        "${n.viewIdResourceName ?: "-"} | ${n.type()} | desc=\"${n.contentDescription ?: ""}\" {${spans(n.contentDescription)}} " +
+            "text=\"${n.text ?: ""}\" {${spans(n.text)}}"
+
+    private fun collect(root: AccessibilityNodeInfo?, out: MutableList<AccessibilityNodeInfo>) {
+        if (root == null) return
+        out.add(root)
+        for (i in 0 until root.childCount) collect(root.getChild(i), out)
+    }
+
+    private fun appNodes(): List<AccessibilityNodeInfo> {
+        val out = mutableListOf<AccessibilityNodeInfo>()
+        for (w in automation.windows) if (w.type == AccessibilityWindowInfo.TYPE_APPLICATION) collect(w.root, out)
+        return out
+    }
+
+    private fun fixtureNodes(id: String): List<AccessibilityNodeInfo> {
+        val all = appNodes()
+        val start = all.indexOfFirst { it.name() == "Before $id" }
+        val end = all.indexOfFirst { it.viewIdResourceName == "$id-end" }
+        return if (start < 0 || end < 0) emptyList() else all.subList(start, end + 1)
+    }
+
+    /** The native texts, each in a TextView of its own, over the app. */
+    private fun addNative(activity: android.app.Activity) {
+        fun styled(vararg parts: Pair<String, Any?>) = SpannableStringBuilder().apply {
+            for ((text, span) in parts) {
+                val from = length
+                append(text)
+                if (span != null) setSpan(span, from, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        val texts = listOf(
+            styled("$20" to StrikethroughSpan(), " " to null, "$15" to StyleSpan(Typeface.BOLD)),
+            styled("10" to null, "6" to SuperscriptSpan(), " cells" to null),
+            styled("Water the " to null, "fern" to BackgroundColorSpan(Color.YELLOW), " weekly" to null),
+        )
+        inst.runOnMainSync {
+            val box = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundColor(Color.WHITE)
+                setPadding(40, 1200, 40, 40)
+            }
+            for (t in texts) box.addView(TextView(activity).apply {
+                setText(t, TextView.BufferType.SPANNABLE); textSize = 24f; isFocusable = true
+            })
+            activity.addContentView(box, ViewGroup.LayoutParams(-1, -1))
+        }
+        Thread.sleep(2_000)
+    }
+
+    private fun native() = appNodes().filter { it.type() == "android.widget.TextView" }
+
+    @Test
+    fun probe() {
+        for (id in ids) {
+            launch(id)
+            Log.i(tag, "==== $id")
+            for (n in fixtureNodes(id)) Log.i(tag, describe(n))
+        }
+        addNative(launch("p01"))
+        Log.i(tag, "==== control: native TextViews")
+        for (n in native()) Log.i(tag, describe(n))
+    }
+
+    @Test
+    fun talkBack() {
+        assumeTalkBack()
+        for (id in ids) {
+            launch(id)
+            Thread.sleep(4_000)
+            for (i in fixtureNodes(id).indices) {
+                val marker = "s19-$id-$i"
+                Log.i(talkBackTag, "FOCUS $marker")
+                talkBackFocus(marker) { fixtureNodes(id)[i] }
+                Thread.sleep(5_000)
+            }
+            Log.i(talkBackTag, "END $id")
+        }
+        addNative(launch("p01"))
+        for (i in native().indices) {
+            val marker = "s19-native-$i"
+            Log.i(talkBackTag, "FOCUS $marker")
+            talkBackFocus(marker) { native()[i] }
+            Thread.sleep(5_000)
+        }
+        Log.i(talkBackTag, "END native")
+    }
+}

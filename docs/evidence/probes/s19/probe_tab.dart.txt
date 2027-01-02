@@ -1,0 +1,63 @@
+// S19 probe of the empty Tab stop (throwaway; kept as
+// docs/evidence/probes/s19/probe_tab.dart.txt): an embedded HTML sentence
+// after a Flutter button, with what the query says round and after it.
+//   ?wrap=none|exclude|focus|scope|group&after=0|1#/
+import 'dart:js_interop';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+
+extension type _E(JSObject _) implements JSObject {
+  external set innerHTML(String v);
+}
+
+final q = Uri.base.queryParameters;
+
+void main() {
+  runApp(const MaterialApp(home: Page()));
+  SemanticsBinding.instance.ensureSemantics();
+}
+
+class Page extends StatelessWidget {
+  const Page({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget view = HtmlElementView.fromTagName(
+      tagName: 'div',
+      onElementCreated: (e) => _E(e as JSObject).innerHTML =
+          '<p>Tickets: <del>20</del> <ins>15</ins>, <em>today</em></p>',
+    );
+    return Scaffold(
+      body: Column(
+        children: [
+          TextButton(onPressed: () {}, child: const Text('Before')),
+          SizedBox(
+            height: 60,
+            // Every way the SDK documents to keep the keyboard out of a
+            // subtree.
+            child: switch (q['wrap']) {
+              'exclude' => ExcludeFocus(child: view),
+              'focus' => Focus(
+                canRequestFocus: false,
+                descendantsAreFocusable: false,
+                descendantsAreTraversable: false,
+                includeSemantics: false,
+                child: view,
+              ),
+              'scope' => FocusScope(canRequestFocus: false, child: view),
+              'group' => FocusTraversalGroup(
+                descendantsAreFocusable: false,
+                descendantsAreTraversable: false,
+                child: view,
+              ),
+              _ => view,
+            },
+          ),
+          if (q['after'] == '1')
+            TextButton(onPressed: () {}, child: const Text('After')),
+        ],
+      ),
+    );
+  }
+}

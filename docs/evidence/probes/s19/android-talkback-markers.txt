@@ -1,0 +1,1 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420; system locale ; tts_default_synth=null; tts_default_locale=null; tts_default_rate=null; packages: com.google.android.marvin.talkbackoverlay com.google.android.marvin.talkback com.google.android.tts

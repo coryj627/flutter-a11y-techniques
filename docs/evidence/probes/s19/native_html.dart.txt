@@ -1,0 +1,12 @@
+// The part of a workaround (D32) that needs `dart:js_interop`, which does not
+// compile for Android or for `flutter test`. A workaround imports this file
+// and no other; `tool/doc_code.dart` sees the import and shows the regions of
+// this file and of native_html_web.dart in the technique's doc.
+
+// #region shared-native-html-import
+// lib/catalog/native_html.dart. Off the web the stub takes the place of the
+// code below: it has the same function, which throws.
+export 'native_html_stub.dart'
+    if (dart.library.js_interop) 'native_html_web.dart';
+
+// #endregion

@@ -1,0 +1,14 @@
+import 'dart:js_interop';
+
+// #region shared-native-html-web
+// lib/catalog/native_html_web.dart.
+extension type _Element(JSObject _) implements JSObject {
+  external set innerHTML(String html);
+}
+
+/// Puts [html] into [element], which `HtmlElementView.fromTagName` made. The
+/// browser parses it as markup, so it must be the app's own fixed text and
+/// never anything a user or a server wrote.
+void fillWithHtml(Object element, String html) =>
+    _Element(element as JSObject).innerHTML = html;
+// #endregion

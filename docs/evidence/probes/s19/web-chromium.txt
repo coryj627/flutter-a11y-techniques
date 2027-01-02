@@ -1,0 +1,166 @@
+==== p01
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p01</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>$20 $15</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p01-end"><span>p01 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p01"
+                    StaticText "Before p01"
+                  StaticText "$20 $15"
+                  StaticText "p01 end"
+==== p02
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p02</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Was 20 dollars, now 15 dollars</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p02-end"><span>p02 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p02"
+                    StaticText "Before p02"
+                  StaticText "Was 20 dollars, now 15 dollars"
+                  StaticText "p02 end"
+==== p03
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p03</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Old price $20, new price $15</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p03-end"><span>p03 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p03"
+                    StaticText "Before p03"
+                  StaticText "Old price $20, new price $15"
+                  StaticText "p03 end"
+==== p04
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p04</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>whole label</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p04-end"><span>p04 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p04"
+                    StaticText "Before p04"
+                  StaticText "whole label"
+                  StaticText "p04 end"
+==== p05
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p05</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Was 20 dollars, now 15 dollars</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p05-end"><span>p05 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p05"
+                    StaticText "Before p05"
+                  StaticText "Was 20 dollars, now 15 dollars"
+                  StaticText "p05 end"
+==== p06
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p06</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Ingredients: wheat flour, sugar, milk, salt</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p06-end"><span>p06 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p06"
+                    StaticText "Before p06"
+                  StaticText "Ingredients: wheat flour, sugar, milk, salt"
+                  StaticText "p06 end"
+==== p07
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p07</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>106 cells</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p07-end"><span>p07 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p07"
+                    StaticText "Before p07"
+                  StaticText "106 cells"
+                  StaticText "p07 end"
+==== p08
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p08</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>10
+6
+ cells</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p08-end"><span>p08 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p08"
+                    StaticText "Before p08"
+                  StaticText "10 6 cells"
+                  StaticText "p08 end"
+==== p09
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p09</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>10⁶ cells</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p09-end"><span>p09 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p09"
+                    StaticText "Before p09"
+                  StaticText "10⁶ cells"
+                  StaticText "p09 end"
+==== p10
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p10</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>10 to the power of 6 cells</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p10-end"><span>p10 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p10"
+                    StaticText "Before p10"
+                  StaticText "10 to the power of 6 cells"
+                  StaticText "p10 end"
+==== p11
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p11</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>H2O</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p11-end"><span>p11 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p11"
+                    StaticText "Before p11"
+                  StaticText "H2O"
+                  StaticText "p11 end"
+==== p12
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p12</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Run flutter test first</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p12-end"><span>p12 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p12"
+                    StaticText "Before p12"
+                  StaticText "Run flutter test first"
+                  StaticText "p12 end"
+==== p13
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p13</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Water the fern weekly</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p13-end"><span>p13 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p13"
+                    StaticText "Before p13"
+                  StaticText "Water the fern weekly"
+                  StaticText "p13 end"
+==== p14
+<flt-semantics id="flt-semantic-node-4"><span tabindex="-1">Before p14</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-5"><span>Do not open before noon</span></flt-semantics>
+<flt-semantics id="flt-semantic-node-6" flt-semantics-identifier="p14-end"><span>p14 end</span></flt-semantics>
+-- accessibility tree
+RootWebArea ""
+                  generic "Before p14"
+                    StaticText "Before p14"
+                  StaticText "Do not open before noon"
+                  StaticText "p14 end"
+==== control: plain HTML
+RootWebArea ""
+  paragraph ""
+    StaticText "Was "
+    deletion ""
+      StaticText "20 dollars"
+    StaticText ", now "
+    insertion ""
+      StaticText "15 dollars"
+    StaticText ", "
+    emphasis ""
+      StaticText "today"
+    StaticText " only, 10"
+    superscript ""
+      StaticText "6"
+    StaticText ", "
+    code ""
+      StaticText "x"
+    StaticText ", "
+    mark ""
+      StaticText "fern"
+    StaticText ", "
+    strong ""
+      StaticText "milk"

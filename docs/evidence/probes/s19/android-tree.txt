@@ -1,0 +1,63 @@
+device: Android 17; Physical size: 1080x2424; Physical density: 420; system locale ; tts_default_synth=null; tts_default_locale=null; tts_default_rate=null; packages: com.google.android.marvin.talkbackoverlay com.google.android.marvin.talkback com.google.android.tts
+==== p01
+ | android.view.View | desc="Before p01" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="$20 $15" {LocaleSpan[0-7]} text="" {}
+p01-end | android.view.View | desc="p01 end" {LocaleSpan[0-7]} text="" {}
+==== p02
+ | android.view.View | desc="Before p02" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Was 20 dollars, now 15 dollars" {LocaleSpan[0-30]} text="" {}
+p02-end | android.view.View | desc="p02 end" {LocaleSpan[0-7]} text="" {}
+==== p03
+ | android.view.View | desc="Before p03" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Old price $20, new price $15" {LocaleSpan[0-28]} text="" {}
+p03-end | android.view.View | desc="p03 end" {LocaleSpan[0-7]} text="" {}
+==== p04
+ | android.view.View | desc="Before p04" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="whole label" {LocaleSpan[0-11]} text="" {}
+p04-end | android.view.View | desc="p04 end" {LocaleSpan[0-7]} text="" {}
+==== p05
+ | android.view.View | desc="Before p05" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Was 20 dollars, now 15 dollars" {LocaleSpan[0-30]} text="" {}
+p05-end | android.view.View | desc="p05 end" {LocaleSpan[0-7]} text="" {}
+==== p06
+ | android.view.View | desc="Before p06" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Ingredients: wheat flour, sugar, milk, salt" {LocaleSpan[0-43]} text="" {}
+p06-end | android.view.View | desc="p06 end" {LocaleSpan[0-7]} text="" {}
+==== p07
+ | android.view.View | desc="Before p07" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="106 cells" {LocaleSpan[0-9]} text="" {}
+p07-end | android.view.View | desc="p07 end" {LocaleSpan[0-7]} text="" {}
+==== p08
+ | android.view.View | desc="Before p08" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="10
+6
+ cells" {LocaleSpan[0-11]} text="" {}
+p08-end | android.view.View | desc="p08 end" {LocaleSpan[0-7]} text="" {}
+==== p09
+ | android.view.View | desc="Before p09" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="10⁶ cells" {LocaleSpan[0-9]} text="" {}
+p09-end | android.view.View | desc="p09 end" {LocaleSpan[0-7]} text="" {}
+==== p10
+ | android.view.View | desc="Before p10" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="10 to the power of 6 cells" {LocaleSpan[0-26]} text="" {}
+p10-end | android.view.View | desc="p10 end" {LocaleSpan[0-7]} text="" {}
+==== p11
+ | android.view.View | desc="Before p11" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="H2O" {LocaleSpan[0-3]} text="" {}
+p11-end | android.view.View | desc="p11 end" {LocaleSpan[0-7]} text="" {}
+==== p12
+ | android.view.View | desc="Before p12" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Run flutter test first" {LocaleSpan[0-22]} text="" {}
+p12-end | android.view.View | desc="p12 end" {LocaleSpan[0-7]} text="" {}
+==== p13
+ | android.view.View | desc="Before p13" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Water the fern weekly" {LocaleSpan[0-21]} text="" {}
+p13-end | android.view.View | desc="p13 end" {LocaleSpan[0-7]} text="" {}
+==== p14
+ | android.view.View | desc="Before p14" {LocaleSpan[0-10]} text="" {}
+ | android.view.View | desc="Do not open before noon" {LocaleSpan[0-23]} text="" {}
+p14-end | android.view.View | desc="p14 end" {LocaleSpan[0-7]} text="" {}
+==== control: native TextViews
+- | android.widget.TextView | desc="" {} text="$20 $15" {ChangeWatcher[0-7],ChangeWatcher[0-7],StrikethroughSpan[0-3],StyleSpan[4-7]}
+- | android.widget.TextView | desc="" {} text="106 cells" {ChangeWatcher[0-9],ChangeWatcher[0-9],SuperscriptSpan[2-3]}
+- | android.widget.TextView | desc="" {} text="Water the fern weekly" {ChangeWatcher[0-21],ChangeWatcher[0-21],BackgroundColorSpan[10-14]}
