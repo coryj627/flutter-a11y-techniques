@@ -507,6 +507,53 @@ void main() {
     }, variant: _platforms);
   });
 
+  // What FL-811 says of an app's own actions beyond bad-unnamed-stop.
+  group('actions round a tile (FL-811)', () {
+    Widget actions(Widget child) => Semantics(
+      container: true,
+      customSemanticsActions: {
+        const CustomSemanticsAction(label: 'Save'): () {},
+      },
+      child: child,
+    );
+
+    for (final (what, row, split) in [
+      (
+        'a ListTile with an onTap: one node with the name, the tap and the '
+            'actions',
+        actions(ListTile(title: const Text('Row'), onTap: () {})),
+        false,
+      ),
+      (
+        'a Card with that ListTile: the actions are on a node with no name',
+        actions(
+          Card(
+            child: ListTile(title: const Text('Row'), onTap: () {}),
+          ),
+        ),
+        true,
+      ),
+      (
+        'inside the Card, round the ListTile: one node again',
+        Card(
+          child: actions(ListTile(title: const Text('Row'), onTap: () {})),
+        ),
+        false,
+      ),
+    ]) {
+      testWidgets(what, (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, row);
+        final named = _row('Row').getSemanticsData();
+        expect(named.hasAction(SemanticsAction.tap), isTrue);
+        expect(_actions(named), split ? isEmpty : ['Save']);
+        final offering = _nodes((d) => _actions(d).isNotEmpty).single;
+        expect(_name(offering.getSemanticsData()), split ? '' : 'Row');
+        handle.dispose();
+      }, variant: _platforms);
+    }
+  });
+
   // What FL-920 says of Dismissible beyond the examples.
   group('Dismissible (FL-920)', () {
     Widget swipe(
@@ -596,6 +643,59 @@ void main() {
       }
       expect(gone, isEmpty);
       handle.dispose();
+    });
+
+    testWidgets('past a threshold of 0.8 a slow swipe over most of the row '
+        'does nothing, and a fast one still dismisses', (tester) async {
+      for (final (threshold, fast, dismissed) in [
+        // The control: the same slow swipe with the default threshold.
+        (null, false, true),
+        (0.9, false, false),
+        (0.9, true, true),
+      ]) {
+        final gone = <DismissDirection>[];
+        await _pump(
+          tester,
+          swipe(
+            gone,
+            thresholds: {
+              if (threshold != null)
+                for (final way in [
+                  DismissDirection.startToEnd,
+                  DismissDirection.endToStart,
+                ])
+                  way: threshold,
+            },
+            child: const SizedBox(
+              height: 60,
+              width: double.infinity,
+              child: Text('Row'),
+            ),
+          ),
+        );
+        final row = tester.getRect(find.byType(Dismissible));
+        expect(row.width, 800);
+        final from = row.centerRight - const Offset(20, 0);
+        if (fast) {
+          await tester.flingFrom(from, Offset(-row.width * 0.3, 0), 2000);
+        } else {
+          await tester.timedDragFrom(
+            from,
+            Offset(-row.width * 0.7, 0),
+            const Duration(seconds: 3),
+          );
+        }
+        // Not pumpAndSettle: a dismissed row that is still built is an error.
+        for (var i = 0; i < 40 && gone.isEmpty; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(
+          gone,
+          dismissed ? [DismissDirection.endToStart] : isEmpty,
+          reason: 'threshold $threshold, fast: $fast',
+        );
+        await _pump(tester, const SizedBox());
+      }
     });
 
     testWidgets('with direction none there are none', (tester) async {

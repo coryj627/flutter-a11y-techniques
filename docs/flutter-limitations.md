@@ -12829,13 +12829,17 @@ yet), **Fixed in x.y** (verified on that version).
   name is a `GestureDetector` with `excludeFromSemantics: true`. Each row is
   then one node: name, radio button, state and actions.
 - The same with an app's own actions, whatever the list (I05, 2027-01-02):
-  `Semantics(container: true, customSemanticsActions:)` round a `Card` or a
-  `ListTile` with an `onTap` is two nodes in the same way: I05's
-  `bad-unnamed-stop`, in its widget and Android tests. Walking with TalkBack's
-  next and previous keys in the I05 probe (p02) never stopped on the unnamed
-  node, and the name was read without "Actions available", so on Android
-  nobody is told of the actions. Workaround: a `ListTile` with no `onTap`, or
-  a `Row`, inside the `Semantics`.
+  `Semantics(container: true, customSemanticsActions:)` round a `Card` is two
+  nodes in the same way, since a `Card` makes a node of its own
+  (`semanticContainer`, `material/card.dart`): I05's `bad-unnamed-stop`, in
+  its widget and Android tests. Walking with TalkBack's next and previous keys
+  in the I05 probe (p02) never stopped on the unnamed node, and the name was
+  read without "Actions available", so on Android nobody is told of the
+  actions. A plain `ListTile` makes no node of its own, with an `onTap`
+  neither: its name, its tap and the actions are on one node (probe p15 on
+  Android, where TalkBack says "Actions available"; I05's widget tests).
+  Workaround: put the actions inside the `Card`, round its `ListTile` (widget
+  tests only).
 - Upstream issue: not searched yet (D25).
 
 ## FL-812
@@ -14341,11 +14345,16 @@ yet), **Fixed in x.y** (verified on that version).
   `Semantics(container: true, customSemanticsActions:)` round the
   `Dismissible`, as I05's `good-material`. Round it and not inside it: inside,
   the scroll actions stay on an outer node with no name. The scroll actions
-  are not taken away by this. What limits the damage is `confirmDismiss`: the
-  good examples make a change that the same gesture takes back, and keep the
-  item.
-- Not a workaround: `Semantics(onDismiss:)`, which a `SnackBar` adds to its own
-  `Dismissible`. It was not tried here.
+  are not taken away by this, and two parameters limit what they do:
+  - `confirmDismiss`: the good examples make a change that the same gesture
+    takes back, and keep the item.
+  - `dismissThresholds` over 0.8, such as 0.9, given for both directions: the
+    scroll actions are still there and no longer dismiss the item (probe p19
+    on Android, each performed by the test, and I05's widget tests; TalkBack's
+    gesture itself was not made on it). The price is that a slow swipe has to
+    go nearly the whole width. A fast one dismisses as before (widget tests).
+- Not tried: `Semantics(onDismiss:)`, which a `SnackBar` adds to its own
+  `Dismissible`.
 - Upstream issue: not searched yet (D25).
 
 <!-- End of the entries. -->
