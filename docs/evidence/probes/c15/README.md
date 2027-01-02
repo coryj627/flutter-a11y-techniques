@@ -75,5 +75,11 @@ How each platform was looked at, and the raw output:
   Flutter's, and not of the menu bar.
   A `FocusScope` with `parentScope` was the example for one build: in Chromium
   it took every Tab.
+- **Round 6** (2027-01-02, after the second review): where Tab and the arrow
+  keys go at the edges of the page, for each thing a route can say of them, with
+  three ways to put focus in the page, against the same page with none:
+  `probe4_walks_test.dart.txt`, output `widget-test-round6.txt`. A scope that
+  asks the route differs in six walks of 120, a `Focus` in none, and the scope
+  with `skipTraversal` in eleven, where Tab is lost for good after one round.
 
 Not covered: iOS, and any screen reader on the web.

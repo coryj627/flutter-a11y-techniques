@@ -7517,6 +7517,12 @@ yet), **Fixed in x.y** (verified on that version).
   the APG radio group leaves the group. In the F18 probe (fixture r04) a
   button followed the group and Tab went to it: a control after the group
   keeps Tab out of the other radio buttons.
+- Backwards too, in a page of a `Navigator` inside the app's own (C15 probe,
+  2027-01-02, Chromium and WebKit,
+  `docs/evidence/probes/c15/web-round5.txt`, `plain` and `nested`): Shift+Tab
+  went round the page's controls and the one outside it, and no press was
+  left to the browser. Tab did leave. The same page in the app's own
+  `Navigator` let both out (`plaintop`). No way round was looked for.
 - Upstream issue: not searched yet (D25).
 
 ## FL-422
@@ -14494,13 +14500,21 @@ yet), **Fixed in x.y** (verified on that version).
     - It has to be round the `Scaffold`, the app bar's Back included, and focus
       has to be put in the page as it opens. Without that the page's route has
       focus until the first Tab, and F10 does nothing. C15 uses a `FocusScope`
-      with `autofocus` for it. That scope has to take its
-      `traversalEdgeBehavior` from the route's: with the default, or with
-      `parentScope`, Tab never left the page for the browser (measured in
-      Chromium; the default in WebKit too), which fails 2.1.2. A
-      `Focus(autofocus: true, skipTraversal: true)` is shorter and did as
-      well, but for one case: after focus was given up (`unfocus()`, as a
-      click outside a text field does) F10 did nothing until the next Tab.
+      with `autofocus` for it. That scope has to do at its edge what the
+      route's does: with the default, or with `parentScope`, Tab never left the
+      page for the browser (measured in Chromium; the default in WebKit too),
+      which fails 2.1.2. The route sets `traversalEdgeBehavior` and
+      `directionalTraversalEdgeBehavior` on its scope's node, plain fields that
+      tell nobody of a change, so C15's node has getters that read both from
+      the scope round it. In 120 walks with Tab and the arrow keys
+      (`docs/evidence/probes/c15/widget-test-round6.txt`) it did what the page
+      without a scope did in 114. In the other six the route says `parentScope`
+      for the arrow keys, which Flutter does only for an app that asks for it:
+      Down then stays on the page's last control, since the scope itself is
+      what it finds below.
+    - A `Focus(autofocus: true, skipTraversal: true)` is shorter and did the
+      same as no scope in all 120. But after focus was given up (`unfocus()`,
+      as a click outside a text field does) F10 did nothing until the next Tab.
     - Measured in widget tests: a dialog, a dialog of the app's own
       `Navigator` over a page in one inside it, a dialog opened from a menu
       item, a second page with the same key (push, Back, `pushReplacement`)

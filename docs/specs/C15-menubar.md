@@ -247,9 +247,9 @@ Mine as the builder, 2027-01-02, for the principal and the owner to confirm:
   | --- | --- | --- | --- | --- |
   | The app's `ShortcutRegistry` (the first version) | works | works | **opens the covered bar; two pages fail a debug check** | yes |
   | `CallbackShortcuts` round the page, nothing more | **dead until Tab** | **dead until Tab** | nothing | yes |
-  | and `Focus(autofocus, skipTraversal)` | works | **dead until Tab** | nothing | not measured |
+  | and `Focus(autofocus, skipTraversal)` | works | **dead until Tab** | nothing | not measured; as with no scope in widget tests |
   | and `FocusScope(autofocus)` | works | works | nothing | **no** |
-  | and `FocusScope(autofocus)` with the route's `traversalEdgeBehavior` | works | works | nothing | yes |
+  | and `FocusScope(autofocus)` that does at its edge what the route says | works | works | nothing | yes |
 
   The last is used. The first needed bookkeeping of the route's state, and that
   still missed a dialog of an outer `Navigator` and tabs that stay built, and
@@ -269,5 +269,5 @@ is the app's own, and the owner decides:
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-shortcut` | One key: `CallbackShortcuts` round the page has F10 call `SubmenuButton.controller`'s `open()`; a `FocusScope` of the page's own puts focus in the page, and takes its `traversalEdgeBehavior` from the route's. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](../flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
+| `good-shortcut` | One key: `CallbackShortcuts` round the page has F10 call `SubmenuButton.controller`'s `open()`; a `FocusScope` of the page's own puts focus in the page, and its node asks the route's scope what keys do at the edge. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](../flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
 | `good-accelerators` | The same; `MenuAcceleratorLabel`, a documented widget, for every label, and a `ShortcutRegistrar` round the page | `MenuBar` | The same; accelerators do nothing on iOS, macOS and Android, and reach covered bars ([FL-953](../flutter-limitations.md#fl-953)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |

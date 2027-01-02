@@ -283,12 +283,12 @@ documented way to open a menu from code, and nothing is registered or let go
 of by the app. For "custom": nothing in `MenuBar`'s documentation says that the
 bar cannot be reached without such a key, and the examples still carry two
 things of their own: the key with the line that names it, and a focus scope of
-the page's own, with a node to dispose of and a line that copies the route's
-`traversalEdgeBehavior`. The owner decides.
+the page's own, with a node that asks the route's scope what Tab and the arrow
+keys do at the edge of the page. The owner decides.
 
 | Example | What is hand-built | Flutter widget for the pattern | Gap it fills | Source in the spec | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| `good-shortcut` | One key: `CallbackShortcuts` round the page has F10 call `SubmenuButton.controller`'s `open()`; a `FocusScope` of the page's own puts focus in the page, and takes its `traversalEdgeBehavior` from the route's. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
+| `good-shortcut` | One key: `CallbackShortcuts` round the page has F10 call `SubmenuButton.controller`'s `open()`; a `FocusScope` of the page's own puts focus in the page, and its node asks the route's scope what keys do at the edge. The bar, its focus and its keys are Flutter's | `MenuBar` | The closed bar takes no keyboard focus ([FL-945](flutter-limitations.md#fl-945)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
 | `good-accelerators` | The same; `MenuAcceleratorLabel`, a documented widget, for every label, and a `ShortcutRegistrar` round the page | `MenuBar` | The same; accelerators do nothing on iOS, macOS and Android, and reach covered bars ([FL-953](flutter-limitations.md#fl-953)) | R5, R6: 2.1.1, APG Menu and Menubar | borderline |
 
 ## C16 Toolbar

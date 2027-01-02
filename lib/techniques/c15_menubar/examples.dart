@@ -243,16 +243,7 @@ class _FocusInPage extends StatefulWidget {
 }
 
 class _FocusInPageState extends State<_FocusInPage> {
-  final FocusScopeNode _page = FocusScopeNode();
-
-  /// After the last control Tab does what it does on the page's route: on the
-  /// web it goes out to the browser. A `FocusScope` would go round by itself,
-  /// and hold a keyboard user in the page.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _page.traversalEdgeBehavior = FocusScope.of(context).traversalEdgeBehavior;
-  }
+  final _PageScopeNode _page = _PageScopeNode();
 
   @override
   void dispose() {
@@ -263,6 +254,22 @@ class _FocusInPageState extends State<_FocusInPage> {
   @override
   Widget build(BuildContext context) =>
       FocusScope(node: _page, autofocus: true, child: widget.child);
+}
+
+/// After the last control Tab, and an arrow key, do what they do on a page
+/// without this scope: what the page's route says. On the web Tab goes out to
+/// the browser. A scope has edges of its own, and by itself it would take
+/// Tab round and hold a keyboard user in the page. The route can change what
+/// it says and tells nobody, so it is asked each time.
+class _PageScopeNode extends FocusScopeNode {
+  @override
+  TraversalEdgeBehavior get traversalEdgeBehavior =>
+      enclosingScope?.traversalEdgeBehavior ?? super.traversalEdgeBehavior;
+
+  @override
+  TraversalEdgeBehavior get directionalTraversalEdgeBehavior =>
+      enclosingScope?.directionalTraversalEdgeBehavior ??
+      super.directionalTraversalEdgeBehavior;
 }
 // #endregion
 

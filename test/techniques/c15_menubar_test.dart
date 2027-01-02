@@ -111,6 +111,38 @@ Future<void> _key(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.pumpAndSettle();
 }
 
+/// Opens the page of [slug] in a `Navigator` between two buttons, Above and
+/// Below, whose routes say [directional] of the arrow keys at their edge.
+Future<void> _openBetween(
+  WidgetTester tester,
+  String slug, {
+  TraversalEdgeBehavior directional = TraversalEdgeBehavior.stop,
+}) async {
+  final example = c15Menubar.examples.firstWhere((e) => e.slug == slug);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: [
+            TextButton(onPressed: () {}, child: const Text('Above')),
+            Expanded(
+              child: Navigator(
+                routeDirectionalTraversalEdgeBehavior: directional,
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (context) =>
+                      Scaffold(body: example.builder(context)),
+                ),
+              ),
+            ),
+            TextButton(onPressed: () {}, child: const Text('Below')),
+          ],
+        ),
+      ),
+    ),
+  );
+  await _openPage(tester, slug);
+}
+
 /// Alt held, and then [key]. As Android the letter comes as the emulator was
 /// seen to send it, with no character (FL-952;
 /// docs/evidence/probes/c15/android-tree-round3.txt). A test that leaves the
@@ -667,6 +699,64 @@ void main() {
         await _key(tester, _f10);
         await _alt(tester, LogicalKeyboardKey.keyF);
         expect(anywhere('new'), findsNothing);
+      }, variant: _platforms);
+    }
+
+    // The good pages' own scope has to let keys out as the route says.
+    // `bad-no-shortcut` is the same page without that scope: what it does is
+    // what Flutter does, and the good ones have to do the same. They do but
+    // for an arrow key where the route says `parentScope`, which Flutter
+    // itself never does for arrow keys: the scope, as large as the page, is
+    // then what the key finds below the last control, and focus is back where
+    // it was. Without the scope the first press finds the inner Navigator,
+    // which is no control, and the second the button after it.
+    for (final slug in [..._good, 'bad-no-shortcut']) {
+      for (final (edge, down) in [
+        (TraversalEdgeBehavior.stop, ['next', 'next']),
+        (TraversalEdgeBehavior.closedLoop, ['back', 'next']),
+        (TraversalEdgeBehavior.leaveFlutterView, ['none', 'back']),
+        (
+          TraversalEdgeBehavior.parentScope,
+          slug == 'bad-no-shortcut'
+              ? ['none', 'other: Below ']
+              : ['next', 'next'],
+        ),
+      ]) {
+        testWidgets('$slug: Down at the last control, ${edge.name}', (
+          tester,
+        ) async {
+          await _openBetween(tester, slug, directional: edge);
+          await tabTo(tester, _id(slug, 'next'));
+          expect(await _stops(tester, slug, [_down, _down]), down);
+        }, variant: _platforms);
+      }
+
+      testWidgets('$slug: what the route says of Tab at the edge can change '
+          'while focus stays on the page', (tester) async {
+        await _openBetween(tester, slug);
+        // The route's scope, whose field the route sets and which tells
+        // nobody: the outermost one inside the inner Navigator.
+        final page = tester.element(byId(_id(slug, 'status')));
+        final route = FocusScope.of(page).ancestors
+            .followedBy([FocusScope.of(page)])
+            .whereType<FocusScopeNode>()
+            .singleWhere(
+              (node) =>
+                  '${node.debugLabel}'.contains('_ModalScopeState') &&
+                  Navigator.maybeOf(node.context!) == Navigator.of(page),
+            );
+        for (final (edge, next) in [
+          (TraversalEdgeBehavior.closedLoop, 'back'),
+          (TraversalEdgeBehavior.stop, 'next'),
+          (TraversalEdgeBehavior.leaveFlutterView, 'none'),
+          (TraversalEdgeBehavior.closedLoop, 'back'),
+          (TraversalEdgeBehavior.parentScope, 'other: Below '),
+        ]) {
+          await tabTo(tester, _id(slug, 'next'));
+          route.traversalEdgeBehavior = edge;
+          await _key(tester, _tab);
+          expect(_stop(tester, slug), next, reason: edge.name);
+        }
       }, variant: _platforms);
     }
 
