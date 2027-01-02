@@ -13,7 +13,7 @@ Related techniques own the parts: a link by itself is
 separators read aloud are [S12](S12-hiding-content.md); the page's
 title is [S06](S06-screen-titles.md); the app's main destinations are
 [I15](I15-navigation-structure.md), whose widgets give no links either
-([FL-831](../flutter-limitations.md#fl-831)); the other landmarks are S07.
+([FL-831](../flutter-limitations.md#fl-831)); the other landmarks are [S07](S07-landmarks-regions.md).
 
 ## 1. Rule
 

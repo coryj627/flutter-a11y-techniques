@@ -1,0 +1,81 @@
+// Throwaway S07 web probe, second round; not committed as code (kept as
+// docs/evidence/probes/s07/s07_probe_banner.spec.js.txt).
+import { test } from '@playwright/test';
+
+const log = (...a) => console.log('S07WEB', ...a);
+
+// FL-304: what an app bar's title is depends on the platform the browser names.
+const PLATFORMS = ['MacIntel', 'Linux x86_64'];
+
+async function open(page, p, platform) {
+  await page.addInitScript((value) => Object.defineProperty(navigator, 'platform', { get: () => value }), platform);
+  await page.goto('about:blank');
+  await page.goto(p.includes('html') ? `/${p}` : `/#/${p}`);
+  await page.waitForTimeout(2000);
+}
+
+/** The page's elements, nested, with their tags, roles and `aria-` attributes. */
+const dump = (page) => page.evaluate(() => {
+  const out = [];
+  const visit = (e, depth) => {
+    const a = [...e.attributes].filter((x) => /^(role|aria-|tabindex|href|type|action)/.test(x.name)).map((x) => ` ${x.name}="${x.value}"`).join('');
+    const text = [...e.childNodes].filter((n) => n.nodeType === 3 || n.tagName === 'SPAN').map((n) => n.textContent).join('').trim();
+    const tag = e.tagName.toLowerCase();
+    const plain = tag === 'body' || tag === 'flt-semantics-host';
+    if (!plain) out.push(`${'  '.repeat(depth)}<${tag}${a}>${text}`);
+    for (const c of e.children) if (c.tagName !== 'SPAN' && c.tagName !== 'SCRIPT') visit(c, plain ? depth : depth + 1);
+  };
+  visit(document.querySelector('flt-semantics-host') ?? document.body, 0);
+  return out;
+});
+
+/** Chromium's accessibility tree: role and name of each node that is not ignored. */
+async function ax(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  const by = new Map(nodes.map((n) => [n.nodeId, n]));
+  const out = [];
+  const visit = (n, d) => {
+    if (!n) return;
+    const keep = !n.ignored && !/^(InlineTextBox|none|RootWebArea)$/.test(n.role?.value ?? '') && !(n.role?.value === 'generic' && !n.name?.value);
+    if (keep) out.push(`${'  '.repeat(d)}${n.role.value} "${n.name?.value ?? ''}"${n.description?.value ? ` description="${n.description.value}"` : ''}`);
+    for (const id of n.childIds ?? []) visit(by.get(id), keep ? d + 1 : d);
+  };
+  visit(nodes.find((n) => !n.parentId), 0);
+  return out;
+}
+
+const LANDMARKS = ['banner', 'search', 'navigation', 'main', 'complementary', 'contentinfo', 'region', 'form'];
+
+/** The same after the page is scrolled, so that the bar has closed. */
+async function scrolled(page) {
+  await page.mouse.move(400, 500);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(1200);
+  return ['AFTER SCROLLING: ELEMENTS', ...await dump(page), 'AFTER SCROLLING: AXTREE', ...await ax(page)];
+}
+
+for (const platform of PLATFORMS) {
+  for (const p of ['banner_control.html', ...Array.from({ length: 51 }, (_, i) => `q${String(i + 1).padStart(2, '0')}`)]) {
+    test(`${p} ${platform}`, async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+      await open(page, p, platform);
+      const at = `${p} (${platform})`;
+      const found = [];
+      for (const r of LANDMARKS) {
+        const n = await page.getByRole(r).count();
+        if (n) found.push(`${r} ${n}`);
+      }
+      // One message, so that parallel tests do not mix their lines.
+      log(at, [
+        'ELEMENTS', ...await dump(page),
+        'AXTREE', ...await ax(page),
+        `GETBYROLE ${found.join(', ') || 'no landmark'}; headings ${JSON.stringify(await page.getByRole('heading').evaluateAll((all) => all.map((e) => `${e.tagName} ${e.textContent || e.getAttribute('aria-label')}`)))}`,
+        `HEADER ELEMENTS ${await page.locator('header').count()}`,
+        ...(p === 'q49' ? await scrolled(page) : []),
+        `ERRORS ${errors.join(' | ') || 'none'}`,
+      ].join('\n'));
+    });
+  }
+}

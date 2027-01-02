@@ -55,6 +55,7 @@ import 's03_decorative_images/s03_decorative_images.dart';
 import 's04_functional_images/s04_functional_images.dart';
 import 's05_headings/s05_headings.dart';
 import 's06_screen_titles/s06_screen_titles.dart';
+import 's07_landmarks_regions/s07_landmarks_regions.dart';
 import 's08_list_semantics/s08_list_semantics.dart';
 import 's09_content_grouping/s09_content_grouping.dart';
 import 's10_content_group_replacement/s10_content_group_replacement.dart';
@@ -134,6 +135,7 @@ final List<Technique> allTechniques = [
   s04FunctionalImages,
   s05Headings,
   s06ScreenTitles,
+  s07LandmarksRegions,
   s08ListSemantics,
   s09ContentGrouping,
   s10ContentGroupReplacement,
