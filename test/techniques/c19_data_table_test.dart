@@ -657,6 +657,40 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('a table role with a label round a Table is refused: it wants '
+        'rows in it (FL-933)', (tester) async {
+      final handle = tester.ensureSemantics();
+      Widget named({SemanticsRole role = SemanticsRole.none}) => MaterialApp(
+        home: Scaffold(
+          body: Semantics(
+            container: true,
+            explicitChildNodes: true,
+            role: role,
+            label: 'Fruit in stock',
+            child: Table(
+              children: const [
+                TableRow(children: [Text('Fruit'), Text('Price')]),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(named(role: SemanticsRole.table));
+      expect(
+        tester.takeException(),
+        isA<FlutterError>().having(
+          (e) => e.message,
+          'message',
+          'Children of Table must have the row role',
+        ),
+      );
+      // The control: the same label without the role.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(named());
+      expect(tester.takeException(), isNull);
+      handle.dispose();
+    });
+
     testWidgets('PaginatedDataTable: its title gives way to the number of '
         'rows selected (FL-936)', (tester) async {
       Future<void> showSelected(int n) => show(

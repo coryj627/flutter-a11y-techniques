@@ -14555,6 +14555,10 @@ yet), **Fixed in x.y** (verified on that version).
   each table to the page's landmarks.
 - Also works: a heading before the table (the probe, p21). Nothing then ties
   the two, and the order is all there is.
+- Refused: `Semantics(role: SemanticsRole.table, label:)` round the table.
+  Flutter's debug check wants a row in a node with that role, and finds the
+  table's own node: "Children of Table must have the row role" (C19's widget
+  tests). What it gives in a release build was not tried.
 - Upstream issue: not searched yet (D25).
 
 ## FL-934
