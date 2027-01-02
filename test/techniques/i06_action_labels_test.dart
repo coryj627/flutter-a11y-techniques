@@ -434,6 +434,119 @@ void main() {
     });
   });
 
+  // What FL-040, FL-267 and FL-910 say of Flutter beyond the examples.
+  group('which widgets take a label put round them', () {
+    Future<void> pump(
+      WidgetTester tester,
+      Widget child, {
+      bool material3 = true,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(useMaterial3: material3),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      ),
+    );
+
+    /// The nodes that a tap can be performed on, each with its labels.
+    List<(String, Map<SemanticsAction, String>)> taps(WidgetTester tester) => [
+      for (final n in semanticsNodes(tester))
+        if (n.hasAction(_tap)) (n.label, _labels(n)),
+    ];
+
+    const icon = Icon(Icons.star, semanticLabel: 'Star');
+    for (final material3 in [true, false]) {
+      testWidgets('IconButton and ExpandIcon, useMaterial3: $material3: '
+          '${material3 ? 'lost without a merge' : 'kept'}', (tester) async {
+        final handle = tester.ensureSemantics();
+        final button = Semantics(
+          onTapHint: 'show order details',
+          child: IconButton(onPressed: () {}, icon: icon),
+        );
+        await pump(tester, button, material3: material3);
+        expect(taps(tester).single.$1, 'Star');
+        expect(
+          taps(tester).single.$2,
+          material3 ? isEmpty : {_tap: 'show order details'},
+        );
+        await pump(tester, MergeSemantics(child: button), material3: material3);
+        expect(taps(tester).single.$2, {_tap: 'show order details'});
+
+        await pump(tester, ExpandIcon(onPressed: (_) {}), material3: material3);
+        expect(taps(tester).single.$2, material3 ? isEmpty : {_tap: 'Expand'});
+        handle.dispose();
+      });
+    }
+
+    testWidgets('a ListTile with a button in it: with no merge each tap is '
+        'there; with one only the first', (tester) async {
+      final handle = tester.ensureSemantics();
+      final did = <String>[];
+      final tile = Semantics(
+        onTapHint: 'open message',
+        child: ListTile(
+          title: const Text('Ana Ruiz'),
+          onTap: () => did.add('open'),
+          trailing: IconButton(onPressed: () => did.add('star'), icon: icon),
+        ),
+      );
+      // Each node that is sent: the platform has none for a merged one.
+      Future<void> tapAll() async {
+        final sent = find.semantics
+            .byPredicate(
+              (n) =>
+                  !n.isMergedIntoParent && n.getSemanticsData().hasAction(_tap),
+            )
+            .evaluate()
+            .toList();
+        for (final n in sent) {
+          n.owner!.performAction(n.id, _tap);
+          await tester.pumpAndSettle();
+        }
+      }
+
+      await pump(tester, tile);
+      expect(taps(tester).map((n) => n.$1), ['Ana Ruiz', 'Star']);
+      expect(taps(tester).first.$2, {_tap: 'open message'});
+      expect(taps(tester).last.$2, isEmpty);
+      await tapAll();
+      expect(did, ['open', 'star']);
+
+      did.clear();
+      await pump(tester, MergeSemantics(child: tile));
+      expect(taps(tester).map((n) => n.$1), ['Ana Ruiz\nStar']);
+      await tapAll();
+      expect(did, ['open']);
+      handle.dispose();
+    });
+
+    testWidgets('ExpansionPanelList: "Expand" is a name by default, and the '
+        'label of the tap with canTapOnHeader', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final onHeader in [false, true]) {
+        await pump(
+          tester,
+          ExpansionPanelList(
+            expansionCallback: (_, _) {},
+            children: [
+              ExpansionPanel(
+                canTapOnHeader: onHeader,
+                headerBuilder: (_, _) => const Text('Shipping'),
+                body: const Text('Body'),
+              ),
+            ],
+          ),
+        );
+        expect(taps(tester).single.$1, onHeader ? 'Shipping' : '');
+        expect(taps(tester).single.$2, onHeader ? {_tap: 'Expand'} : isEmpty);
+        expect(
+          semanticsNodes(tester).where((n) => n.label == 'Expand'),
+          hasLength(onHeader ? 0 : 1),
+        );
+      }
+      handle.dispose();
+    });
+  });
+
   // FL-040, written to fail when the label reaches the button.
   testWidgets('bad-label-lost: the button has no label; a node that does '
       'nothing has it', (tester) async {

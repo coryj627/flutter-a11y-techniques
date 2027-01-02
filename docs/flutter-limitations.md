@@ -2134,9 +2134,11 @@ yet), **Fixed in x.y** (verified on that version).
   `bad-label-lost`, in the widget, Android and TalkBack tests). In a
   `MergeSemantics` it reaches the button (p01). It reaches a `ListTile`, an
   `InkWell`, a `CupertinoButton` and a `CupertinoListTile` with no merge
-  (p03, p05, p07, p08). The framework's own `ExpandIcon` is caught by it
-  too: it puts its "Expand" round an `IconButton`, and alone, in no merge,
-  the button has no click label (p26).
+  (p03, p05, p07, p08). An `IconButton` loses it in Material 3, and the
+  framework's own `ExpandIcon` is caught by that: it puts its "Expand" round
+  an `IconButton`, and alone, in no merge, the button has no click label
+  (p26). With `useMaterial3: false` an `IconButton` is another widget, which
+  makes no node of its own, and both keep the label (I06's widget tests).
 - Upstream issue: not searched yet (D25). The container is deliberate; a
   `hint` (or `semanticHint`) parameter on the buttons has not been added.
 
@@ -14329,17 +14331,25 @@ yet), **Fixed in x.y** (verified on that version).
   long press as well have one. The words are given with
   `Semantics(onTapHint:, onLongPressHint:)` round the widget.
 - The exceptions set words of their own: `ExpansionTile` ("Expand for more
-  details", "Collapse"), `CupertinoExpansionTile`, `ExpandIcon` and
-  `ExpansionPanelList` ("Expand", "Collapse"), and `ModalBarrier`
-  (`semanticsOnTapHint`). Labels put round an `ExpansionTile` do not replace
-  its own (probe p21); round an `ExpandIcon` they do (p22).
+  details", "Collapse"), `CupertinoExpansionTile`, `ExpandIcon` ("Expand",
+  "Collapse"), and `ModalBarrier` (`semanticsOnTapHint`). Labels put round an
+  `ExpansionTile` do not replace its own (probe p21); round an `ExpandIcon`
+  they do (p22).
+- `ExpansionPanelList` has `ExpandIcon`'s words as a label of the action only
+  with `canTapOnHeader: true`, which merges the header. By default "Expand" is
+  the name of a node round the button, and the button's action has no label
+  ([FL-267](#fl-267); I06's widget tests, in Material 3).
 - Why it matters: the developer has to know of two `Semantics` properties
   whose names say "hint", and has to put a `MergeSemantics` round some
-  widgets and not round others ([FL-040](#fl-040)). Nothing warns when the
-  label is lost.
+  widgets and must not round others ([FL-040](#fl-040)). Nothing warns when
+  the label is lost.
 - Workaround: I06's good examples:
   `MergeSemantics(child: Semantics(onTapHint: ..., child: FilledButton(...)))`.
-  With the merge it works for every widget named here.
+  The merge is for one control with no other control in it. Round a tile that
+  holds a button, or round a whole list of panels, it makes one node of them
+  all, and only the first of their taps can be reached (documented on
+  `MergeSemantics`; I06's widget tests). A `ListTile` needs no merge, so there
+  leave it out.
 - WCAG: none by itself; the default words are true.
 - Upstream issue: not searched yet (D25).
 

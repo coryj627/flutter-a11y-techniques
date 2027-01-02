@@ -69,10 +69,14 @@ control says what it does.
 
 | Widget | `Semantics(onTapHint:)` round it | Probe |
 | --- | --- | --- |
-| `FilledButton` and the other Material buttons, `IconButton`, `SwitchListTile`, `Card` | Lost, unless a `MergeSemantics` joins them ([FL-040](../flutter-limitations.md#fl-040)) | p01, p02, p09, p23, p28 |
+| `FilledButton` and the other Material buttons, `SwitchListTile`, `Card` | Lost, unless a `MergeSemantics` joins them ([FL-040](../flutter-limitations.md#fl-040)) | p01, p02, p23, p28 |
+| `IconButton` | In Material 3 as above; with `useMaterial3: false` it reaches it | p09, widget tests |
 | `ListTile`, `InkWell`, `CupertinoButton`, `CupertinoListTile` | Reaches it, merged or not | p03 to p08 |
 | `ExpansionTile` | The tile's own words stay | p21 |
-| `ExpandIcon` | Merged, the words round it win; alone, its own words are lost | p22, p26 |
+| `ExpandIcon` | Merged, the words round it win. Alone, its own words are lost in Material 3 and kept with `useMaterial3: false` | p22, p26, widget tests |
+
+The merge is for one control. A tile with a button in it must not be merged:
+it becomes one node, and only the first tap can be reached (widget tests).
 
 None has a parameter for it (FL-910).
 
@@ -123,7 +127,7 @@ missing state (S14), a hint with the gesture in it (S15 `bad-gesture`).
 
 | Layer | What is asserted |
 | --- | --- |
-| L1 widget tests | The example list, and that none is a custom solution; the guidelines in light and dark and at 200% text on a 320 by 640 screen for the good examples. Each control: a button, its name, no hint, its exact labels, and no label on any other node. What is **sent to the engine** is read as well, by a recorder in place of the semantics update builder, since the framework's own node has the new label also where Android never gets it. Each action by semantics and by touch, and what it did; the button that pins; Tab, Enter and Space on the good ones. The label sent with each change of state, tap and long press. `bad-stale-label`: the new state is sent, the framework's node has the new label and nothing is sent for the row, until keyboard focus comes to it. `bad-label-lost`: the button has no label, and a node with no action has it |
+| L1 widget tests | The example list, and that none is a custom solution; the guidelines in light and dark and at 200% text on a 320 by 640 screen for the good examples. Each control: a button, its name, no hint, its exact labels, and no label on any other node. What is **sent to the engine** is read as well, by a recorder in place of the semantics update builder, since the framework's own node has the new label also where Android never gets it. Each action by semantics and by touch, and what it did; the button that pins; Tab, Enter and Space on the good ones. The label sent with each change of state, tap and long press. `bad-stale-label`: the new state is sent, the framework's node has the new label and nothing is sent for the row, until keyboard focus comes to it. `bad-label-lost`: the button has no label, and a node with no action has it. Beyond the examples: `IconButton` and `ExpandIcon` in Material 3 and 2, a tile with a button in it with the merge and without, and `ExpansionPanelList` |
 | L3 web | Chromium. Each control a button with its name and no description, and no label of any example in any text or attribute of the page, before and after a click (FL-911). Tab, Space and Enter on the good ones; Enter does nothing on `good-cupertino` (FL-002); a long press with the mouse pins. The defects are not visible here |
 | L3 Android | Each control a `Button` with its name and the exact labels of `ACTION_CLICK` and `ACTION_LONG_CLICK`, and no label on another node; each action performed, and what it did; a long press by touch; both changing labels, there and back. `bad-stale-label`: three changes of state by the action and three by touch, the label read three seconds after each: "resume downloads" every time. Tab, Space and Enter on the good ones |
 | L3 iOS | **Not compiled, not run.** Each control a button with its name, no label in the tree, a tap, a long press, Tab and Space |
@@ -169,7 +173,8 @@ On the good examples. iOS is not in the table: nothing was measured there.
   gesture is heard as written.
 - A label on a control without that action adds no action (probe p15 to
   p17). It is harmless, and not an example.
-- `ExpandIcon` in no merge loses the framework's own "Expand" (p26, FL-040).
+- `ExpandIcon` in no merge loses the framework's own "Expand" in Material 3
+  (p26, FL-040).
 - Dropped: a label given to the default, "activate", as a bad example, since
   the sources call the default adequate.
 - Limitation statuses, proposed and for the owner to confirm: the web (R1,
